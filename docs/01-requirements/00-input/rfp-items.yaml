@@ -4,6 +4,7 @@
 # - 冒頭の注記（架空である旨）は RFP の本文ではないので項目にしていない
 # - 顧客名は CLAUDE.md の決まりで伏せた（RFP-001）
 # - route.to の INQ-NNN は問合せの候補。inquiries.yaml はリードが作る
+meta: {title: RFP の項目, renders_to: [{doc: DOC-X03, part: "1"}]}
 items:
   # ---- ヘッダの表（3）
   - id: RFP-001
@@ -82,16 +83,19 @@ items:
     route: {to: [RQ-005, INQ-032]}
   - id: RFP-015
     text: "ロット番号と使用期限を出荷の時点で記録していないため、回収（リコール）のときに、どの医療機関へ出したかを追うのに数日かかる"
+    label: "出荷先を追うのに数日かかる"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (3)"}
     kind: 前提
     route: {to: [RQ-012, RQ-023]}
   - id: RFP-016
     text: "病院に置いている預託在庫（使った分だけ請求する在庫）の消費の報告が紙で届き、請求が遅れる"
+    label: "消費の報告が紙で請求が遅れる"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (4)"}
     kind: 前提
     route: {to: [RQ-017]}
   - id: RFP-017
     text: "医療機関ごとに単価の契約が違い、契約の単価を営業が Excel で持っているため、請求の単価の誤りが起きる"
+    label: "契約の単価が Excel で誤る"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (5)"}
     kind: 前提
     route: {to: [RQ-008, RQ-026]}
@@ -190,6 +194,7 @@ items:
     route: {to: [RQ-008, INQ-002]}
   - id: RFP-035
     text: "高度管理医療機器を、販売の許可を確かめていない医療機関に受注しないこと（当社の業務の決まり。許可の有効期限も確かめる）"
+    label: "許可の無い医療機関に受注しない"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (5)"}
     kind: 要求
     route: {to: [RQ-009, INQ-003, INQ-004]}
@@ -212,6 +217,7 @@ items:
     route: {to: [RQ-011, INQ-007]}
   - id: RFP-039
     text: "出荷の実績を倉庫管理のシステムから受け取り、ロット番号・シリアル番号・使用期限を出荷の明細ごとに記録すること"
+    label: "出荷の明細にロット番号を記録"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (2)"}
     kind: 要求
     route: {to: [RQ-012, INQ-029]}
@@ -222,6 +228,7 @@ items:
     route: {to: [RQ-013, INQ-010, INQ-004]}
   - id: RFP-041
     text: "緊急の注文（手術で使う器材など）は、当日の 15 時までに受けたものを当日に出荷すること"
+    label: "緊急の注文を当日に出荷"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (4)"}
     kind: 要求
     route: {to: [RQ-014, INQ-007, INQ-008, INQ-009]}
@@ -283,6 +290,7 @@ items:
   # ---- §3.5 回収（リコール）（2）
   - id: RFP-052
     text: "商品とロット番号を指定すると、出荷した医療機関・数量・出荷日、預託在庫の残りの一覧を出せること"
+    label: "回収の出荷先の一覧を出す"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.5 (1)"}
     kind: 要求
     route: {to: [RQ-023, INQ-029, INQ-030]}
@@ -300,6 +308,7 @@ items:
     route: {to: [RQ-024, INQ-003]}
   - id: RFP-055
     text: "商品のマスタに、医療機器の分類（一般・管理・高度管理）と、GS1 のバーコードの番号を持つこと"
+    label: "商品に分類と GS1 の番号を持つ"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.6 (2)"}
     kind: 要求
     route: {to: [RQ-025, INQ-019, INQ-031]}
@@ -349,6 +358,7 @@ items:
     route: {to: [RQ-032, INQ-004, INQ-024]}
   - id: RFP-064
     text: "セキュリティ: 医療機関の担当者の個人情報を扱う。アクセスは役割で絞ること。操作の記録を残すこと"
+    label: "個人情報を役割で絞り記録する"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 セキュリティ"}
     kind: 要求
     route: {to: [RQ-033, INQ-025]}

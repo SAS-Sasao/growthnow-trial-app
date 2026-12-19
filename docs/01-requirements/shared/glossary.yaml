@@ -1,46 +1,55 @@
 # 用語集（候補は req-elicitor。確定するのは人）
 # 全て status: 候補。定義が RFP から読めないところは TBD と書き、inquiry に問合せ（inquiries.yaml の INQ）を付けた
+# 2026-12-19: 問合せの回答（試しのために作った架空の回答）と決定（decisions.yaml）で定義の TBD を埋めた。変えた行に decided_by を付けた。
+#   TM-003 は決定（DC-025）で「緊急の受注」に寄せ、確定にした。ほかは定義を埋めた。2 回目の回答の後、業務の分科会で読み合わせて全部を確定にした（DC-058）
 # context は業務の名前で書いた。業務フローの BP は business-requirements.yaml にある（context を BP-NN に寄せるかは人が確定するときに決める）
 # 「当社」は RFP の写し（rfp-items.yaml の text）の中だけで使い、ほかでは「発注元」（TM-029）と書く。作る側は「開発側」（TM-030）
+meta: {title: 用語集, renders_to: [{doc: DOC-R01, part: "5"}, {doc: DOC-R02, part: "6"}, {doc: DOC-X02, part: "1"}]}
 items:
   - id: TM-001
     term: 受注
-    definition: "医療機関からの注文（TM-028）を発注元が受け付け、登録した記録。受け方（電話・FAX・Web・EDI）によらない。どの時点で終わるか（出荷の指示を送ったときか）は TBD"
+    definition: "医療機関からの注文（TM-028）を発注元が受け付け、登録した記録。受け方（電話・FAX・メール・Web・EDI）によらない。状態は明細ごとに持ち、登録→保留→確定→出荷の指示を送った→一部出荷→出荷した→請求した→返品した・取り消し と進む"
     context: 受注の業務
     customer_terms: []
     avoid: [オーダー]
     examples: {yes: "電話で受けた注文を営業事務が登録したもの", no: "医療機関が画面に入れかけて送っていないもの"}
     source: [RFP-021, RFP-029, RFP-030, RFP-031]
-    status: 候補
+    status: 確定
     inquiry: [INQ-007]
+    decided_by: [DC-021, DC-030, DC-058]
   - id: TM-002
     term: 受注の確定
-    definition: "TBD（RFP §3.2 (1) は「受注を確定したら出荷の指示を送る」とだけあり、誰がいつ確定するか、与信や許可の確認との前後が書かれていない）"
+    definition: "受注を出荷してよい状態にすること。登録して販売の許可と与信の確認を通った時点でシステムが行う。与信の限度を超えて保留になった受注は、経理が承認した時点でシステムが確定する"
     context: 受注の業務
     customer_terms: []
     avoid: []
     source: [RFP-037]
-    status: 候補
+    status: 確定
     inquiry: [INQ-007]
+    decided_by: [DC-024, DC-058]
   - id: TM-003
-    term: 緊急の注文
-    definition: "TBD（RFP の例は「手術で使う器材など」だけ。受注ごとに印を付けるのか、商品で決まるのかが読めない）。当日の 15 時までに受けたものは当日に出荷する。term を「緊急の受注」に寄せるかは scope の未決 Q-16（人が決める）"
+    term: 緊急の受注
+    definition: "当日に出荷する印を付けた受注。印は受注ごとに営業事務か医療機関の担当者（Web）が付け、商品では限らない。15 時までに受けたもの（Web・EDI は受け取った時刻、電話・FAX・メールは登録した時刻）は当日に出荷し、15 時を過ぎたものは翌営業日に出荷する。土曜も同じ。出荷の指示は確定から 5 分以内に送る"
     context: 受注・出荷の業務
-    customer_terms: []
+    customer_terms: [緊急の注文]
     avoid: []
+    examples: {yes: "手術で使う器材や、救急の処置で使う消耗品（カテーテル・縫合の材料）の受注に印を付けたもの", no: "印を付けずに受けた受注（毎時 0 分の出荷の指示で送る）"}
     source: [RFP-041, RFP-059]
-    status: 候補
+    status: 確定
     inquiry: [INQ-008]
     question: [Q-16]
+    decided_by: [DC-024, DC-025]
+    note: "「緊急の注文」は医療機関の言葉として customer_terms に残す。注文（TM-028）は受注として登録される前のもので、緊急かどうかを持つのは受注の側"
   - id: TM-004
     term: 出荷の指示
-    definition: "確定した受注をもとに、物流センターの倉庫管理のシステムへ送る出荷の依頼。RFP では 1 時間ごとに送る"
+    definition: "確定した受注をもとに、物流センターの倉庫管理のシステムへ送る出荷の依頼。毎時 0 分に送り、緊急の受注は確定から 5 分以内に送る。使用期限まで 90 日未満の商品を出してよいかの条件を付ける"
     context: 出荷の業務
     customer_terms: []
     avoid: []
     source: [RFP-022, RFP-037, RFP-038]
-    status: 候補
+    status: 確定
     inquiry: [INQ-007]
+    decided_by: [DC-024, DC-031, DC-058]
   - id: TM-005
     term: 出荷の実績
     definition: "倉庫管理のシステムから受け取る、実際に出荷した記録。出荷の明細ごとにロット番号・シリアル番号・使用期限を持つ"
@@ -48,7 +57,8 @@ items:
     customer_terms: [出荷の記録]
     avoid: []
     source: [RFP-022, RFP-039, RFP-063]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-006
     term: 倉庫管理のシステム
     definition: "物流センターの庫内の作業に使う既存のシステム。今回は作らず、出荷の指示を送り出荷の実績を受け取る相手"
@@ -56,89 +66,99 @@ items:
     customer_terms: []
     avoid: []
     source: [RFP-028, RFP-037, RFP-039]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-007
     term: 預託在庫
-    definition: "病院に置き、使った分だけ請求する在庫（RFP §1.2 (4) の説明）。病院ごと・ロットごとに持つ。診療所・調剤薬局にも置くか、持ち主が発注元かは TBD"
+    definition: "病院に置き、使った分だけ請求する在庫（RFP §1.2 (4) の説明）。病院ごと・ロット番号ごとに持つ。置くのは病院（85 か所）だけで、診療所・調剤薬局には置かない。物流センターから置く・補充する出荷の実績で増え、消費の報告で減る"
     context: 在庫・請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-016, RFP-023, RFP-043]
-    status: 候補
+    status: 確定
     inquiry: [INQ-013]
+    decided_by: [DC-037, DC-058]
   - id: TM-008
     term: 消費の報告
-    definition: "病院の担当者が、預託在庫から使った分をタブレットで入力したもの。入力したら請求の対象になる。発注元の確認が要るかは TBD"
+    definition: "医療機関の担当者（病院）が、預託在庫から使った分をタブレットで入力したもの。GS1 のバーコードをカメラで読み、最小の単位で入れる。営業事務が翌営業日までに確かめてから請求の対象になる"
     context: 在庫・請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-016, RFP-044, RFP-045]
-    status: 候補
+    status: 確定
     inquiry: [INQ-013]
+    decided_by: [DC-038, DC-058]
   - id: TM-009
     term: 契約の単価
-    definition: "医療機関ごとに契約で決めた商品の単価。医療機関 × 商品 × 期間で持ち、受注の時点で自動で当てる"
+    definition: "医療機関ごとに契約で決めた商品の単価（販売の単位あたり・税抜）。医療機関 × 商品 × 期間で持ち（約 180,000 組）、受注は受注の日、預託在庫の消費は使った日の単価を自動で当てる。営業が決めて営業事務が入力し、営業所長が承認する"
     context: 受注・請求の業務
     customer_terms: [単価の契約]
     avoid: []
     source: [RFP-017, RFP-033, RFP-056]
-    status: 候補
+    status: 確定
+    decided_by: [DC-028, DC-058]
   - id: TM-010
     term: 標準の単価
-    definition: "契約の単価が無い商品に当てる単価。どこに持つか（商品のマスタか）と期間を持つかは TBD"
+    definition: "契約の単価が無い商品に当てる単価。商品のマスタに適用の開始日・終了日つきで持ち、年 2 回（4 月 1 日・10 月 1 日）改定する"
     context: 受注・請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-034]
-    status: 候補
+    status: 確定
     inquiry: [INQ-002]
+    decided_by: [DC-028, DC-058]
   - id: TM-011
     term: 回収
-    definition: "商品の回収（リコール）。商品とロット番号から、出荷した医療機関・数量・出荷日と預託在庫の残りを特定する業務。代金の回収（入金）の意味では使わない（確かめる）"
+    definition: "商品の回収（リコール）。商品とロット番号から、出荷した医療機関・数量・出荷日と預託在庫の残りを特定する業務。代金の回収の意味では使わず、代金は「入金」と呼ぶ"
     context: 回収の業務
     customer_terms: [リコール]
     avoid: []
     examples: {yes: "ロットの不具合で医療機関から商品を引き上げる", no: "医療機関から代金を受け取る"}
     source: [RFP-015, RFP-019, RFP-052]
-    status: 候補
+    status: 確定
     inquiry: [INQ-030]
+    decided_by: [DC-035, DC-058]
     note: "顧客の言い方「リコール」は customer_terms に置く。要件・仕様の本文では「回収」と書く"
   - id: TM-012
     term: ロット番号
-    definition: "TBD（RFP に定義が無い。同じ条件で作った商品のまとまりの番号と読めるが確かめていない）。出荷の明細・物流センターの在庫・預託在庫・請求の明細で持つ"
+    definition: "同じ条件で作った商品のまとまりの番号（一般の意味で、発注元には確かめていない）。出荷の明細・物流センターの在庫・預託在庫・請求の明細で持ち、在庫はロット番号までで持つ。管理の要否は商品ごとにマスタに持ち、消耗品の約 9,000 品目には無い"
     context: 出荷・在庫・回収の業務
     customer_terms: [ロット]
     avoid: []
     source: [RFP-039, RFP-042, RFP-043, RFP-050, RFP-063]
-    status: 候補
+    status: 確定
     inquiry: [INQ-029]
+    decided_by: [DC-034, DC-058]
   - id: TM-013
     term: シリアル番号
-    definition: "TBD（RFP §3.2 (2) で出荷の明細に記録するとだけあり、在庫・回収で使うかが読めない）"
+    definition: "商品の 1 つ 1 つに付いた番号。出荷の明細に記録し、回収の対象の検索にも使う。在庫では持たない。シリアル番号のある商品だけが持つ"
     context: 出荷の業務
     customer_terms: []
     avoid: []
     source: [RFP-039]
-    status: 候補
+    status: 確定
     inquiry: [INQ-029]
+    decided_by: [DC-034, DC-058]
   - id: TM-014
     term: 使用期限
-    definition: "TBD（RFP に定義が無い）。ロット番号ごとに持ち、使用期限まで 90 日を切った商品は医療機関の了承がない限り出荷しない"
+    definition: "商品を使ってよい期限（一般の意味で、発注元には確かめていない）。ロット番号ごとに持つ。使用期限まで 90 日を切った商品は、医療機関のマスタに「90 日未満でも可」がある医療機関にだけ出荷する。預託在庫にも当てる"
     context: 出荷・在庫の業務
     customer_terms: []
     avoid: []
     source: [RFP-040, RFP-042]
-    status: 候補
+    status: 確定
     inquiry: [INQ-010]
+    decided_by: [DC-033, DC-058]
   - id: TM-015
     term: 医療機器の分類
-    definition: "商品のマスタに持つ区分。一般・管理・高度管理の 3 つ（RFP の言い方）。医療機器でない消耗品の扱いは TBD"
+    definition: "商品のマスタに持つ区分。一般・管理・高度管理・医療機器でない の 4 つ。登録・変更は本社の商品部が行う"
     context: マスタの業務
     customer_terms: []
     avoid: []
     source: [RFP-055]
-    status: 候補
+    status: 確定
     inquiry: [INQ-031]
+    decided_by: [DC-046, DC-058]
   - id: TM-016
     term: 高度管理医療機器
     definition: "医療機器の分類のうち「高度管理」の商品。販売の許可を確かめた医療機関にだけ受注できる（発注元の業務の決まり）。法令上の意味は確かめていない"
@@ -146,35 +166,39 @@ items:
     customer_terms: []
     avoid: []
     source: [RFP-035, RFP-055]
-    status: 候補
+    status: 確定
     inquiry: [INQ-003, INQ-004]
+    decided_by: [DC-058]
   - id: TM-017
     term: 販売の許可
-    definition: "TBD（医療機関のマスタに種類と有効期限を持つとあるが、誰が誰から受けた何の許可かが RFP から読めない）"
+    definition: "医療機関が高度管理医療機器を買うのに要る許可として、医療機関のマスタに種類と有効期限を持つもの。確かめる対象は高度管理医療機器だけで、許可が無いか期限切れの医療機関からの高度管理医療機器の明細は登録を拒否する（受注の日で判定）。法令上の意味は開発側では確かめず、品質保証・薬事の部署が確かめる"
     context: 受注・マスタの業務
     customer_terms: [許可]
     avoid: []
     source: [RFP-035, RFP-054]
-    status: 候補
+    status: 確定
     inquiry: [INQ-003]
+    decided_by: [DC-016, DC-022, DC-058]
   - id: TM-018
     term: 締め
-    definition: "請求の対象の期間を区切り、医療機関ごとに請求書を発行すること。締め日が月末に固定か医療機関ごとかは TBD"
+    definition: "請求の対象の期間を区切り、医療機関ごとに請求書を発行すること。締め日は医療機関ごとに持ち、月末・20 日・25 日の 3 種類（既定は月末）。締めの処理は締め日の 22 時〜翌 7 時に終える"
     context: 請求の業務
     customer_terms: [月の締め]
     avoid: []
     source: [RFP-024, RFP-047, RFP-048]
-    status: 候補
+    status: 確定
     inquiry: [INQ-015]
+    decided_by: [DC-040, DC-058]
   - id: TM-019
     term: 与信の限度
-    definition: "TBD（RFP §3.1 (6) に言葉だけがある。医療機関ごとの上限か、何の金額と比べるか、超えたときの扱いが読めない）"
+    definition: "医療機関ごとに経理がマスタに設定する、売掛の上限の金額。与信の残り（限度から、売掛の残り・未請求の出荷・確定した受注の未出荷の分を引いたもの）を受注の金額が超えたら、受注を保留にし、経理の課長が承認したら確定する"
     context: 受注の業務
     customer_terms: []
     avoid: []
     source: [RFP-036]
-    status: 候補
+    status: 確定
     inquiry: [INQ-005, INQ-006]
+    decided_by: [DC-023, DC-058]
   - id: TM-020
     term: 医療機関
     definition: "発注元の販売先。病院・診療所・調剤薬局（RFP §1.1）。取引はすべて企業間"
@@ -182,7 +206,8 @@ items:
     customer_terms: [取引先の医療機関]
     avoid: [取引先, 顧客]
     source: [RFP-005, RFP-006]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-021
     term: 医療機関の担当者
     definition: "医療機関の側で、Web からの注文や消費の報告の入力をする人。RFP は消費の報告では「病院の担当者」と書く。個人情報を扱う対象"
@@ -190,43 +215,48 @@ items:
     customer_terms: [病院の担当者]
     avoid: []
     source: [RFP-044, RFP-064]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-022
     term: 請求書
-    definition: "締めのあと医療機関ごとに発行する書類。PDF で出し、求めに応じて郵送する。求める医療機関には明細にロット番号を載せる"
+    definition: "締めのあと医療機関ごとに発行する書類（法人で一括の請求では請求先ごと）。PDF で出し、医療機関が画面からダウンロードする。郵送の 240 機関には印刷用のファイルを出し、経理が封入・発送する。求める 150 機関には明細にロット番号を載せる。適格請求書の記載事項を満たす"
     context: 請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-047, RFP-049, RFP-050]
-    status: 候補
+    status: 確定
     inquiry: [INQ-016]
+    decided_by: [DC-041, DC-043, DC-058]
   - id: TM-023
     term: 売上の仕訳
-    definition: "会計のシステムへ CSV で送る売上の仕訳。形式と送る頻度は TBD"
+    definition: "会計のシステムへ CSV で送る売上の仕訳。12 項目・Shift_JIS で、締めのたびに作り、締め日の翌朝 7 時までに会計のシステムの置き場へ置く。形式は経理が決める"
     context: 請求の業務
     customer_terms: [仕訳]
     avoid: []
     source: [RFP-027, RFP-051]
-    status: 候補
+    status: 確定
     inquiry: [INQ-017]
+    decided_by: [DC-044, DC-058]
   - id: TM-024
     term: EDI
-    definition: "医療機関の EDI から注文のデータを受け取る仕組み。形式は TBD"
+    definition: "医療機関の EDI から注文のデータを受け取る仕組み。稼働の時点の形式は業界の標準の形式 1 種で、18 病院からファイルで 15 分ごとに受け取り、受け付けた結果を 15 分以内に返す"
     context: 受注の業務
     customer_terms: []
     avoid: []
     source: [RFP-031, RFP-032]
-    status: 候補
+    status: 確定
     inquiry: [INQ-001]
+    decided_by: [DC-020, DC-058]
   - id: TM-025
     term: GS1 のバーコードの番号
-    definition: "商品のマスタに持つ番号。何に使うか（タブレットでの読み取りか）は TBD"
+    definition: "商品のマスタに持つ番号。消費の報告で、タブレットのカメラで GS1 のバーコード（商品のコード・ロット番号・使用期限・シリアル番号）を読むのに使う"
     context: マスタの業務
     customer_terms: []
     avoid: []
     source: [RFP-055]
-    status: 候補
+    status: 確定
     inquiry: [INQ-019]
+    decided_by: [DC-038, DC-058]
   - id: TM-026
     term: 物流センター
     definition: "発注元の拠点のうち、出荷と在庫を受け持つ所（2 か所）。庫内の作業は倉庫管理のシステムで行う"
@@ -234,16 +264,18 @@ items:
     customer_terms: []
     avoid: []
     source: [RFP-008, RFP-028]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-027
     term: 誤出荷
-    definition: "TBD（RFP は入力の誤りによるものとして月 30 件ほどと書くだけ。数え方が読めない）"
+    definition: "医療機関から連絡のあった商品・数量・納品先の誤りのうち、受注の登録の誤りから起きたもの。物流センターの庫内の取り違えは数えない。いま月 30 件で、目標は 2028-07 に月 5 件以下"
     context: 受注・出荷の業務
     customer_terms: []
     avoid: []
     source: [RFP-014]
-    status: 候補
+    status: 確定
     inquiry: [INQ-032]
+    decided_by: [DC-055, DC-058]
   - id: TM-028
     term: 注文
     definition: "医療機関が卸に出す、商品を買いたいという申し込み。受注（TM-001）として登録される前のもの（RFP §3.1）"
@@ -252,7 +284,8 @@ items:
     avoid: []
     examples: {yes: "医療機関が電話・FAX・Web・EDI で卸に出したもの", no: "営業事務が登録した後の記録（それは受注）"}
     source: [RFP-029, RFP-030, RFP-031]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-029
     term: 発注元
     definition: "RFP を出した、この案件の発注者である医療機器の卸。RFP は自分を「当社」と書く（RFP の写しの中だけで使う）"
@@ -260,7 +293,8 @@ items:
     customer_terms: [当社]
     avoid: [発行元, 顧客]
     source: [RFP-001, RFP-004]
-    status: 候補
+    status: 確定
+    decided_by: [DC-058]
   - id: TM-030
     term: 開発側
     definition: "この案件で要件定義・設計・実装をする側（GrowthNow の各チーム）"
@@ -268,115 +302,127 @@ items:
     customer_terms: []
     avoid: [当社]
     source: []
-    status: 候補
+    status: 確定
     note: "RFP に無い言葉。開発側が置いた用語（問合せ INQ ではなく用語集の候補として人の確定を待つ）"
+    decided_by: [DC-058]
   - id: TM-031
     term: 希望の納品日
-    definition: "TBD（RFP に言葉が無い。受注に持つか、出荷日とどう違うかは問合せで確かめる）"
+    definition: "受注に持つ、医療機関が希望する着く日。出荷日とは別で、出荷日は倉庫管理のシステムから受け取る"
     context: 受注の業務
     customer_terms: []
     avoid: []
     source: [RFP-029, RFP-030]
-    status: 候補
+    status: 確定
     inquiry: [INQ-092]
+    decided_by: [DC-029, DC-058]
   # 再レビュー（整合・顧客の言葉との対応）の指摘で足した候補。どれも RFP に言葉は無く、問合せ（INQ）の問いで使った言葉。source は問合せの元の RFP 項目
   - id: TM-032
     term: 納品先
-    definition: "TBD（医療機関の中で商品を届ける先（部署・病棟）と読めるが、1 つの医療機関に複数あるかが分からない）"
+    definition: "医療機関の中で商品を届ける先。1 つの医療機関に最大 40、全体で 3,800 ある。出荷する物流センターは納品先ごとにマスタに持つ"
     context: 受注・出荷の業務
     customer_terms: []
     avoid: []
     source: [RFP-047, RFP-054]
-    status: 候補
+    status: 確定
     inquiry: [INQ-084]
     note: "RFP に言葉は無い。INQ-084 の問いで使った言葉"
+    decided_by: [DC-029, DC-058]
   - id: TM-033
     term: 請求先
-    definition: "TBD（請求書を宛てる相手と読めるが、医療機関と別にできるか（法人で一括の請求など）が分からない）"
+    definition: "請求書を宛てる相手。医療機関と別のマスタに持ち、法人で一括の請求（12 法人）では複数の医療機関の請求を 1 つの請求先にまとめる"
     context: 請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-047, RFP-054]
-    status: 候補
+    status: 確定
     inquiry: [INQ-084]
     note: "RFP に言葉は無い。INQ-084 の問いで使った言葉"
+    decided_by: [DC-029, DC-058]
   - id: TM-034
     term: 受注残
-    definition: "TBD（物流センターの在庫が足りず、出荷しないまま受注に残る数量と読めるが、受注残として受けるかが分からない）"
+    definition: "物流センターの在庫が足りず、出荷しないまま受注に残る数量。受注残として受け、後で出荷する。一部だけ出荷した明細の残りも同じ"
     context: 受注・出荷の業務
     customer_terms: []
     avoid: []
     source: [RFP-029, RFP-037, RFP-042]
-    status: 候補
+    status: 確定
     inquiry: [INQ-086, INQ-075]
-    note: "RFP に言葉は無い。INQ-086 の問いで使った言葉。分けての出荷の残り（INQ-075）と同じものかも確かめる"
+    note: "RFP に言葉は無い。INQ-086 の問いで使った言葉。分けての出荷の残り（INQ-075）も受注残として扱うと決まった"
+    decided_by: [DC-027, DC-058]
   - id: TM-035
     term: 引き当て
-    definition: "TBD（受注に物流センターの在庫を割り当てることと読めるが、新しいシステムと倉庫管理のシステムのどちらで行うかが分からない）"
+    definition: "受注に物流センターの在庫を割り当てること。倉庫管理のシステムが行い、新しいシステムは在庫を見せるだけ"
     context: 受注・出荷・在庫の業務
     customer_terms: []
     avoid: []
     source: [RFP-029, RFP-037, RFP-042]
-    status: 候補
+    status: 確定
     inquiry: [INQ-086]
-    note: "RFP に言葉は無い。INQ-086 の案で使った言葉。行う側は Q-04 の境目にもかかわる"
+    note: "RFP に言葉は無い。INQ-086 の案で使った言葉。行う側は倉庫管理のシステムに決まった"
+    decided_by: [DC-027, DC-031, DC-058]
   - id: TM-036
     term: 販売の単位
-    definition: "TBD（受注・請求の数量の単位と読めるが、商品ごとに単位が 1 つか、最小の単位と分けて持つかが分からない）"
+    definition: "受注・請求の数量の単位。契約の単価・標準の単価はこの単位あたり。最小の単位と分けて持つ"
     context: マスタ・受注・請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-029, RFP-044, RFP-055]
-    status: 候補
+    status: 確定
     inquiry: [INQ-083]
     note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
+    decided_by: [DC-027, DC-058]
   - id: TM-037
     term: 最小の単位
-    definition: "TBD（販売の単位を分けた、それ以上分けない数量の単位と読めるが、持つか、消費の報告をこの単位で入れるかが分からない）"
+    definition: "販売の単位を分けた、それ以上分けない数量の単位。消費の報告はこの単位で入れる"
     context: マスタ・在庫の業務
     customer_terms: []
     avoid: []
     source: [RFP-029, RFP-044, RFP-055]
-    status: 候補
+    status: 確定
     inquiry: [INQ-083]
     note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
+    decided_by: [DC-027, DC-058]
   - id: TM-038
     term: 入数
-    definition: "TBD（販売の単位 1 つに入る最小の単位の数と読めるが、持つかが分からない）"
+    definition: "販売の単位 1 つに入る最小の単位の数。商品のマスタに持ち、販売の単位と最小の単位の換算に使う"
     context: マスタの業務
     customer_terms: []
     avoid: []
     source: [RFP-029, RFP-044, RFP-055]
-    status: 候補
+    status: 確定
     inquiry: [INQ-083]
     note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
+    decided_by: [DC-027, DC-058]
   - id: TM-039
     term: 棚卸
-    definition: "TBD（病院の預託在庫の実物とシステムの残りを突き合わせることと読めるが、行うか・頻度・担当・差の扱いが分からない）"
+    definition: "病院の預託在庫の実物とシステムの残りを突き合わせること。月 1 回（月末の前の 5 営業日のうち）営業が行い、差は営業事務が確かめてから消費の報告として登録し、請求する"
     context: 在庫の業務
     customer_terms: []
     avoid: []
     source: [RFP-016, RFP-043]
-    status: 候補
+    status: 確定
     inquiry: [INQ-088]
     note: "RFP に言葉は無い。INQ-088 の問いで使った言葉。物流センターの在庫の棚卸は倉庫管理のシステムの側と読めるが確かめていない"
+    decided_by: [DC-039, DC-058]
   - id: TM-040
     term: 返品
-    definition: "TBD（医療機関から出荷した商品が戻ることと読めるが、あるか、ロット番号ごとに記録するか、請求をどう直すかが分からない）"
+    definition: "医療機関へ出荷した商品が戻ること（月 200 明細。一部の数量だけの返品もある）。ロット番号ごとに記録して物流センターの在庫を直し、元の受注に結び付けて、次の締めでマイナスの請求の明細にする"
     context: 出荷・在庫・請求の業務
     customer_terms: []
     avoid: []
     source: [RFP-043, RFP-052]
-    status: 候補
+    status: 確定
     inquiry: [INQ-087]
     note: "RFP に言葉は無い。INQ-087 の問いで使った言葉"
+    decided_by: [DC-036, DC-058]
   - id: TM-041
     term: 引き上げ
-    definition: "TBD（病院に置いた預託在庫を発注元が持ち帰ることと読めるが、あるかが分からない）"
+    definition: "病院に置いた預託在庫を発注元が持ち帰ること（月 50 明細）。ロット番号ごとに記録して預託在庫を直す"
     context: 在庫の業務
     customer_terms: []
     avoid: []
     source: [RFP-043, RFP-052]
-    status: 候補
+    status: 確定
     inquiry: [INQ-087]
-    note: "RFP に言葉は無い。INQ-087 の問いで使った言葉。回収（TM-011）の例と scope.yaml の対象外では「商品の引き上げ」を回収の作業の意味で使っており、意味が割れる。どちらで使うかは人が確定するときに決める"
+    note: "RFP に言葉は無い。INQ-087 の問いで使った言葉。回収（TM-011）の例とスコープの対象外では「商品の引き上げ」を回収の作業の意味で使っており、意味が割れる。どちらで使うかは人が確定するときに決める"
+    decided_by: [DC-036, DC-058]

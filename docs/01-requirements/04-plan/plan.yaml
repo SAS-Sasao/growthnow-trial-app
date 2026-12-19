@@ -1,146 +1,173 @@
 # PJ 計画書・WBS（pm-planner。段 4。scope-analyst の WBS を兼ねる）
-# 入力: samples/rfp/medical-sales-rfp.md（§1.3・§5・§6）・scope.yaml・stakeholders.yaml・inquiries.yaml・functional-requirements.yaml・CLAUDE.md（人の関門）
-# - 人は SH の記号と役割で書く。RFP を出した会社は「発注元」（TM-029）、作る側は「開発側」（TM-030）
-# - 決まっている日付は dates の 4 つだけ。ほかの start・end は TBD にし、止めている問合せ（inquiry）・未決（question）を添える
-# - 日付の順の制約は after（先に終わる WBS 番号）で書く。日付そのものは推測で入れない
-# - 会議体の頻度は stakeholders.yaml の案のまま。PM の確認の前（ヘッドレスの試し）
+# 入力: samples/rfp/medical-sales-rfp.md（§1.3・§5・§6）・scope.yaml・stakeholders.yaml・inquiries.yaml・decisions.yaml・CLAUDE.md（人の関門）
+# 2026-12-19: 試しのために作った架空の回答（問合せ 101 件と未決 18 件。docs/00-project/decisions.yaml の DC-001〜056）で日程を確定した。
+#   実在の発注元の回答ではない。日付は 2027-01〜2028-04 の架空の日程
+# - 人は SH の記号で持ち、文書には役割の名前で出す。RFP を出した会社は「発注元」（TM-029）、作る側は「開発側」（TM-030）
+# - 日付の順の制約は after（先に終わる WBS 番号）で書く。実装は設計の済んだまとまりから始める（DC-001）ので、4.x の after は対応する 3.x
+# - 大日程（master_schedule）は DC-001 の schedule の写し。保守（5 年）は別の期間のため WBS に入れず、マイルストーンに開始だけを置く
+
+meta: {title: PJ 計画, renders_to: [{doc: DOC-P01, part: "1"}]}
 
 purpose:
-  # RFP §1.3 の写し（言い換えない）。text は RFP の文。測り方は RFP の他の節か問合せにつなぐ
-  - {rfp: RFP-018, text: "受注から請求までの業務を、新しいシステムで一つにつなぐ", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 1 項"}, measure: "TBD", question: Q-09}
-  - {rfp: RFP-019, text: "回収のときに、出荷先を迅速に特定できるようにする", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 2 項"}, measure: "RFP §3.5 (2) の 10 分以内と同じかを問合せ中", inquiry: INQ-018}
-  - {rfp: RFP-020, text: "預託在庫の消費から請求までの日数を短くする", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 3 項"}, measure: "TBD（いまの日数と目標の日数）", inquiry: INQ-014}
+  # RFP §1.3 の写し（言い換えない）。測り方は DC-055（2028-07 に測る）
+  - {rfp: RFP-018, text: "受注から請求までの業務を、新しいシステムで一つにつなぐ", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 1 項"}, measure: "締め日から請求書の発行まで 5 営業日 → 2 営業日。誤出荷 月 30 件 → 月 5 件以下。請求の単価の誤り 月 45 件 → 月 5 件以下（2028-07 に測る）", decision: [DC-055]}
+  - {rfp: RFP-019, text: "回収のときに、出荷先を迅速に特定できるようにする", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 2 項"}, measure: "回収の出荷先の特定 3 日 → 10 分以内（15 年分の出荷の記録が対象。2028-07 に測る）", decision: [DC-035, DC-055]}
+  - {rfp: RFP-020, text: "預託在庫の消費から請求までの日数を短くする", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 3 項"}, measure: "預託在庫の消費から請求の対象まで 18 日 → 2 営業日以内（2028-07 に測る）", decision: [DC-039, DC-055]}
 
-dates:
-  # 決まっている日付（RFP にあるもの）
-  - {what: RFP の発行日, date: "2027-01-10", source: [RFP-002]}
-  - {what: 提案の締め切り, date: "2027-02-14", source: [RFP-003]}
-  - {what: 稼働, date: "2028-01（日は TBD）", source: [RFP-070], inquiry: INQ-027, question: Q-09}
-  - {what: いまのパッケージの保守の期限・切り替えを終える期限, date: "2028-03（日は TBD）", source: [RFP-012, RFP-071]}
+milestones:
+  - {name: RFP の発行, date: "2027-01-10", source: [RFP-002]}
+  - {name: 提案の締め切り, date: "2027-02-14", source: [RFP-003]}
+  - {name: 選定の結果の通知, date: "2027-02-26", decision: [DC-002]}
+  - {name: 契約, date: "2027-03-05", decision: [DC-002]}
+  - {name: 要件の承認, date: "2027-05-28", gate: req/v1, decision: [DC-014]}
+  - {name: EDI の形式の取り決めの期限, date: "2027-05-31", decision: [DC-020]}
+  - {name: 帳票の項目と売上の仕訳の形式の受け取り, date: "2027-06-30", decision: [DC-044, DC-045]}
+  - {name: 設計の承認, date: "2027-08-27", gate: spec/v1, decision: [DC-001]}
+  - {name: 受入の承認, date: "2027-12-20", gate: 受入, decision: [DC-015]}
+  - {name: 切り替えの判定, date: "2027-12-24", decision: [DC-004]}
+  - {name: 稼働, date: "2028-01-11", source: [RFP-070], decision: [DC-004]}
+  - {name: 戻すかの判定, date: "2028-01-25", decision: [DC-005]}
+  - {name: いまのパッケージの停止, date: "2028-03-31", source: [RFP-012, RFP-071], decision: [DC-005]}
+  - {name: 保守（5 年）の開始, date: "2028-04-01", decision: [DC-013]}
+
+master_schedule:
+  # DC-001 の写し（月の粒度）。保守（2028-04〜2033-03）は表の外。開始をマイルストーンに置く
+  from: "2027-01"
+  to: "2028-04"
+  phases:
+    - {id: PH-1, name: 提案と契約, start: "2027-01", end: "2027-03", wbs: ["1"], status: 確定}
+    - {id: PH-2, name: 要件定義, start: "2027-03", end: "2027-05", wbs: ["2"], gate: req/v1, status: 確定}
+    - {id: PH-3, name: 設計, start: "2027-06", end: "2027-08", wbs: ["3"], gate: spec/v1, status: 確定}
+    - {id: PH-4, name: 実装（単体のテストを含む）, start: "2027-07", end: "2027-10", wbs: ["4"], status: 確定}
+    - {id: PH-5, name: 結合テスト, start: "2027-10", end: "2027-11", wbs: ["5.1"], status: 確定}
+    - {id: PH-6, name: 総合テスト, start: "2027-11", end: "2027-12", wbs: ["5.2"], status: 確定}
+    - {id: PH-7, name: 受入テスト, start: "2027-12", end: "2027-12", wbs: ["5.3"], gate: 受入, status: 確定}
+    - {id: PH-8, name: 移行のリハーサル, start: "2027-11", end: "2027-12", wbs: ["6.3"], status: 確定}
+    - {id: PH-9, name: 切り替え, start: "2028-01", end: "2028-01", wbs: ["6.4", "7.4"], status: 確定}
+    - {id: PH-10, name: 稼働の後の支え, start: "2028-01", end: "2028-03", wbs: ["8.1"], status: 確定}
 
 team:
-  # 開発側
-  - {role: 開発側の PM, who: SH-16, duty: "計画・日程・問合せ一覧の送付・要件の承認を求める時期・変更の管理"}
-  - {role: 開発側の要件定義チーム, who: SH-17, duty: "要件定義書一式（docs/01-requirements/）・議事録"}
-  - {role: 開発側の設計チーム・実装チーム, who: SH-18, duty: "設計書・仕様書（docs/02-design/・specs/）・実装とテスト（src/・tests/）"}
-  # 発注元
-  - {role: 経営層・決裁者, who: SH-07, duty: "要件の承認・予算・日程の決裁（権限は TBD）", inquiry: INQ-033}
-  - {role: 情報システム部（発注の窓口）, who: SH-06, duty: "問合せの回答のとりまとめ・外部連携の取り決めの窓口・医療機関への確認の窓口"}
-  - {role: 業務の担当, who: [SH-01, SH-02, SH-03, SH-04, SH-05], duty: "業務の分科会での業務要件の確認・受入テスト（担当は TBD）"}
-  - {role: 連携先・関係する案件の持ち主, who: [SH-11, SH-12, SH-13, SH-14, SH-15], duty: "外部 IF の形式の取り決め・接続のテスト・移行のデータの取り出し"}
-  - {role: 受入の関門で PR を承認する人, who: TBD, duty: "E2E のエビデンスを見て PR を承認する（CLAUDE.md 人の関門 3）"}
+  # 人数は DC-010。開発側の PM と PMO は全期間の管理（WBS 9）に入る
+  - {role: 開発側の PM, who: SH-16, duty: "計画・日程・問合せ一覧の送付・要件の承認を求める・変更の管理・受入の関門で PR を承認する（DC-015）", note: "1 名。2027-03〜2028-03"}
+  - {role: 開発側の要件定義チーム, who: SH-17, duty: "要件定義書一式・議事録", note: "業務の SE 4・アーキテクト 1・PMO 1（2027-03〜05）"}
+  - {role: 開発側の設計チーム・実装チーム, who: SH-18, duty: "設計書・仕様書・実装とテスト・移行・稼働の後の支え", note: "設計 10 名・実装 14 名（ピーク）・テスト 12 名（移行の 3 名を含む）・稼働の後の支え 6 名（いずれも PM と PMO を含む）"}
+  - {role: 開発側の保守, who: SH-18, duty: "障害の対応・ソフトウェアの更新・問合せの窓口（機能の追加は含めない）", note: "3 名・月 2 人月（2028-04〜2033-03）", decision: [DC-013]}
+  - {role: 経営層・決裁者, who: SH-07, duty: "要件の承認・予算・日程の決裁（ステアリングの会議で承認する）", decision: [DC-014]}
+  - {role: 情報システム部（発注の窓口）, who: SH-06, duty: "問合せの回答のとりまとめ・外部連携の取り決めの窓口・医療機関への案内・移したデータの承認（経理と）"}
+  - {role: 業務の担当, who: [SH-01, SH-02, SH-03, SH-04, SH-05], duty: "業務の分科会での業務要件の確認・受入テスト（業務の担当 12 名と情報システム部 3 名。2027-12-01〜12-17）", decision: [DC-015]}
+  - {role: 連携先・関係する案件の持ち主, who: [SH-11, SH-12, SH-13, SH-14, SH-15], duty: "外部 IF の形式の取り決め・試験の環境の用意（2027-10-01〜11-30）・移行のデータの取り出し", decision: [DC-018, DC-008]}
 
 meetings:
-  # stakeholders.yaml の meetings を参照する。頻度はすべて案
-  - {name: ステアリング会議, ref: stakeholders.yaml, frequency: "月 1 回（案）", phase: "全期間", decides_here: "要件の承認（2.8）・設計の承認（3.12）・稼働の範囲（Q-09）・切り替えの判定（7.3）・変更の依頼"}
-  - {name: 要件定義の定例, ref: stakeholders.yaml, frequency: "週 1 回（案）", phase: "2 要件定義（設計以降の定例は TBD）"}
-  - {name: 業務の分科会（受注・マスタ）, ref: stakeholders.yaml, frequency: "週 1 回（案）", phase: "2.2.1・2.2.6"}
-  - {name: 業務の分科会（出荷・在庫・回収）, ref: stakeholders.yaml, frequency: "週 1 回（案）", phase: "2.2.2・2.2.3・2.2.5"}
-  - {name: 業務の分科会（請求）, ref: stakeholders.yaml, frequency: "隔週（案）", phase: "2.2.4"}
-  - {name: 外部連携の調整会議, ref: stakeholders.yaml, frequency: "隔週（案）", phase: "2.2.7・2.2.8・3.7・3.8・5.1.2・6"}
-  - {name: 仕入の案件との調整会議, ref: stakeholders.yaml, frequency: "月 1 回（案）", phase: "2.2.3・2.2.6・3.3・3.6"}
+  # 頻度は DC-014 と要件定義の進め方で決めたもの。出る人は関係者の一覧の会議体
+  - {name: ステアリング会議, frequency: "月 1 回（2027-03-26・04-23・05-28、以降も月 1 回）", phase: "全期間", decides_here: "要件の承認（2.8）・設計の承認（3.12）・切り替えの判定（7.3。2027-12-24）・戻すかの判定（2028-01-25）・変更の依頼", decision: [DC-014]}
+  - {name: 要件定義の定例, frequency: "週 1 回（要件定義の期間）。設計からは開発の定例（週 1 回）に替える", phase: "2 要件定義・3〜8"}
+  - {name: 業務の分科会（受注・マスタ）, frequency: "週 1 回（2027-03〜05）", phase: "2.2.1・2.2.6"}
+  - {name: 業務の分科会（出荷・在庫・回収）, frequency: "週 1 回（2027-03〜05）", phase: "2.2.2・2.2.3・2.2.5"}
+  - {name: 業務の分科会（請求）, frequency: "隔週（2027-03〜05）", phase: "2.2.4"}
+  - {name: 外部連携の調整会議, frequency: "隔週（2027-03〜2027-11）", phase: "2.2.7・2.2.8・3.7・3.8・5.1.2・6"}
+  - {name: 仕入の案件との調整会議, frequency: "月 1 回（2027-03〜2027-08）", phase: "2.2.3・2.2.6・3.3・3.6", decision: [DC-046]}
 
 schedule:
   # ---- 1 提案と契約 ----
-  - {wbs: "1", task: 提案と契約, start: "2027-01-10", end: TBD}
-  - {wbs: "1.1", task: "RFP の受領（里程標）", start: "2027-01-10", end: "2027-01-10", source: [RFP-002]}
-  - {wbs: "1.2", task: "提案書（システムの構成・進め方・体制・日程）と見積もり（開発と 5 年の保守）の提出", start: "2027-01-10", end: "2027-02-14", source: [RFP-003, RFP-074, RFP-075], note: "end は締め切り。提出する日は TBD"}
-  - {wbs: "1.3", task: 提案の評価と契約, start: TBD, end: TBD, after: ["1.2"], note: "評価の結果を知らせる日・契約の日は RFP に記載が無い（問合せの候補 1）"}
+  - {wbs: "1", task: 提案と契約, start: "2027-01-10", end: "2027-03-05", status: 完了}
+  - {wbs: "1.1", task: "RFP の受領（里程標）", start: "2027-01-10", end: "2027-01-10", source: [RFP-002], status: 完了}
+  - {wbs: "1.2", task: "提案書（システムの構成・進め方・体制・日程）と見積もり（開発と 5 年の保守）の提出", label: "提案書と見積もりの提出", start: "2027-01-10", end: "2027-02-14", source: [RFP-003, RFP-074, RFP-075], status: 完了}
+  - {wbs: "1.3", task: 提案の評価と契約, start: "2027-02-15", end: "2027-03-05", after: ["1.2"], note: "選定の結果 2027-02-26・契約 2027-03-05", decision: [DC-002], status: 完了}
 
   # ---- 2 要件定義 ----
-  - {wbs: "2", task: 要件定義, start: TBD, end: TBD, after: ["1.3"], by: [SH-16, SH-17, SH-06]}
-  - {wbs: "2.1", task: "会議体の立ち上げと問合せ一覧の初回の送付", start: TBD, end: TBD, after: ["1.3"]}
-  - {wbs: "2.2", task: 業務のまとまりごとの業務要件・機能要件, start: TBD, end: TBD, after: ["2.1"]}
-  - {wbs: "2.2.1", task: "受注（受注の登録・Web の注文・EDI・契約の単価・販売の許可の確認・与信の限度・受注の確定。FN-001〜011）", start: TBD, end: TBD, question: [Q-01, Q-02, Q-03, Q-13, Q-15, Q-16]}
-  - {wbs: "2.2.2", task: "出荷（出荷の指示・出荷の実績・使用期限 90 日・緊急の注文。FN-012〜017）", start: TBD, end: TBD, question: [Q-04, Q-07, Q-16]}
-  - {wbs: "2.2.3", task: "在庫と預託在庫（物流センターの在庫・預託在庫・消費の報告。FN-018〜024）", start: TBD, end: TBD, question: [Q-04, Q-06, Q-11, Q-14]}
-  - {wbs: "2.2.4", task: "請求（締め・請求書・売上の仕訳。FN-025〜029）", start: TBD, end: TBD, question: [Q-03]}
-  - {wbs: "2.2.5", task: "回収（回収の対象の検索と一覧。FN-030〜031）", start: TBD, end: TBD, question: [Q-05, Q-07]}
-  - {wbs: "2.2.6", task: "マスタ（医療機関・商品・契約の単価。FN-032〜037）", start: TBD, end: TBD, question: [Q-06, Q-07], inquiry: [INQ-041]}
-  - {wbs: "2.2.7", task: "外部 IF（倉庫管理のシステム・会計のシステム・医療機関の EDI。FN-005・013・015・019・029）", start: TBD, end: TBD, question: [Q-04, Q-10], inquiry: [INQ-001, INQ-017, INQ-040]}
-  - {wbs: "2.2.8", task: "移行（マスタと過去 5 年の取引。FN-044）", start: TBD, end: TBD, question: [Q-05, Q-09], inquiry: [INQ-026, INQ-027, INQ-051, INQ-062]}
-  - {wbs: "2.3", task: "帳票の種類（5 種）と出し方（FN-027・031・038〜040）", start: TBD, end: TBD, question: [Q-08], inquiry: [INQ-020]}
-  - {wbs: "2.4", task: "非機能要件とシステム構成（業務の継続を含む）", start: TBD, end: TBD, question: [Q-12]}
-  - {wbs: "2.5", task: "問合せの回答の反映と仮置き", start: TBD, end: TBD, note: "回答の期限は inquiries.yaml の due（いまは全件 TBD）"}
-  - {wbs: "2.6", task: "用語集の確定（人が行う。確定した用語はまだ 0 件）", start: TBD, end: TBD}
-  - {wbs: "2.7", task: "見積もりの見直しと 2028-01 の稼働の範囲の決定", start: TBD, end: TBD, question: [Q-09], inquiry: [INQ-027, INQ-041]}
-  - {wbs: "2.8", task: "関門 1: 要件の承認（タグ req/v1。workflow req-release が打つ）", start: TBD, end: TBD, gate: req/v1, after: ["2.2", "2.3", "2.4", "2.5", "2.6", "2.7"], inquiry: [INQ-033], note: "uv run python tools/spec_check.py --release req が通ることが条件"}
+  - {wbs: "2", task: 要件定義, start: "2027-03-08", end: "2027-05-28", after: ["1.3"], by: [SH-16, SH-17, SH-06], decision: [DC-002]}
+  - {wbs: "2.1", task: "会議体の立ち上げと問合せ一覧の初回の送付", start: "2027-03-08", end: "2027-03-19", after: ["1.3"]}
+  - {wbs: "2.2", task: 業務のまとまりごとの業務要件・機能要件, start: "2027-03-15", end: "2027-05-21", after: ["2.1"]}
+  - {wbs: "2.2.1", task: "受注（受注の登録・Web の注文・EDI・契約の単価・販売の許可の確認・与信の限度・受注の確定）", label: "受注の要件", start: "2027-03-15", end: "2027-05-21", decision: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028]}
+  - {wbs: "2.2.2", task: "出荷（出荷の指示・出荷の実績・使用期限 90 日・緊急の受注）", label: "出荷の要件", start: "2027-03-22", end: "2027-05-21", decision: [DC-031, DC-033, DC-034]}
+  - {wbs: "2.2.3", task: "在庫と預託在庫（物流センターの在庫・預託在庫・消費の報告。FN-018〜024）", start: "2027-03-22", end: "2027-04-23", decision: [DC-032, DC-037, DC-038, DC-039]}
+  - {wbs: "2.2.4", task: "請求（締め・請求書・入金の消し込み・売上の仕訳。FN-025〜029）", start: "2027-03-29", end: "2027-05-21", decision: [DC-023, DC-040, DC-041, DC-042, DC-043, DC-044]}
+  - {wbs: "2.2.5", task: "回収（回収の対象の検索と一覧。FN-030〜031）", start: "2027-03-22", end: "2027-04-09", decision: [DC-009, DC-035]}
+  - {wbs: "2.2.6", task: "マスタ（医療機関・納品先・請求先・商品・契約の単価。FN-032〜037）", start: "2027-04-05", end: "2027-05-21", decision: [DC-028, DC-029, DC-046, DC-047]}
+  - {wbs: "2.2.7", task: "外部 IF（倉庫管理のシステム・会計のシステム・医療機関の EDI・銀行の入金の明細）", label: "外部 IF の要件", start: "2027-03-15", end: "2027-05-21", decision: [DC-020, DC-031, DC-044]}
+  - {wbs: "2.2.8", task: "移行（マスタと過去 5 年の取引。FN-044）", start: "2027-03-15", end: "2027-04-23", decision: [DC-006, DC-007, DC-008, DC-009]}
+  - {wbs: "2.3", task: "帳票の種類（5 種）と出し方（FN-027・031・038〜040）", start: "2027-04-05", end: "2027-04-23", decision: [DC-045]}
+  - {wbs: "2.4", task: "非機能要件とシステム構成（業務の継続を含む）", start: "2027-04-05", end: "2027-05-21", decision: [DC-012, DC-048, DC-049, DC-050, DC-051, DC-052, DC-053]}
+  - {wbs: "2.5", task: "問合せの回答の反映", start: "2027-03-08", end: "2027-05-21", note: "問合せ 101 件はすべて回答済み（2027-01-29〜2027-05-21）"}
+  - {wbs: "2.6", task: "用語集の確定（人が行う）", start: "2027-04-26", end: "2027-05-21", decision: [DC-025]}
+  - {wbs: "2.7", task: "見積もりの見直しと 2028-01 の稼働の範囲の決定", start: "2027-04-26", end: "2027-05-21", decision: [DC-003, DC-004, DC-010, DC-011]}
+  - {wbs: "2.8", task: "関門 1: 要件の承認", start: "2027-05-28", end: "2027-05-28", gate: req/v1, after: ["2.2", "2.3", "2.4", "2.5", "2.6", "2.7"], decision: [DC-014], note: "要件の検査（関門の版）が通ることが条件。承認はステアリングの会議"}
 
   # ---- 3 設計（承認した req/vN だけを読む） ----
-  - {wbs: "3", task: 設計, start: TBD, end: TBD, after: ["2.8"], by: [SH-18]}
-  - {wbs: "3.1", task: 受注の設計, start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.2", task: 出荷の設計, start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.3", task: 在庫と預託在庫の設計, start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.4", task: 請求の設計, start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.5", task: 回収の設計, start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.6", task: マスタの設計, start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.7", task: "外部 IF の設計と連携の形式の取り決め（SH-11・SH-12・SH-13）", start: TBD, end: TBD, after: ["2.8"], inquiry: [INQ-001, INQ-017, INQ-040]}
-  - {wbs: "3.8", task: "移行の設計（データの対応表・取り込みの方式）", start: TBD, end: TBD, after: ["2.8"], inquiry: [INQ-026]}
-  - {wbs: "3.9", task: 帳票の項目の確定, start: TBD, end: TBD, after: ["2.8"], question: [Q-08], inquiry: [INQ-020]}
-  - {wbs: "3.10", task: "非機能と基盤の設計（クラウド・ログインと役割・操作の記録・15 年の保存）", start: TBD, end: TBD, after: ["2.8"], question: [Q-05]}
-  - {wbs: "3.11", task: "受入の基準と E2E のシナリオ", start: TBD, end: TBD, after: ["2.8"]}
-  - {wbs: "3.12", task: "関門 2: 設計の承認（仕様書の凍結。タグ spec/v1。workflow spec-release が打つ）", start: TBD, end: TBD, gate: spec/v1, after: ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11"]}
+  - {wbs: "3", task: 設計, start: "2027-06-01", end: "2027-08-27", after: ["2.8"], by: [SH-18]}
+  - {wbs: "3.1", task: 受注の設計, start: "2027-06-01", end: "2027-07-30", after: ["2.8"]}
+  - {wbs: "3.2", task: 出荷の設計, start: "2027-06-01", end: "2027-07-16", after: ["2.8"]}
+  - {wbs: "3.3", task: 在庫と預託在庫の設計, start: "2027-06-14", end: "2027-08-13", after: ["2.8"]}
+  - {wbs: "3.4", task: "請求の設計（入金の消し込み・請求先・適格請求書を含む）", start: "2027-06-14", end: "2027-08-13", after: ["2.8"]}
+  - {wbs: "3.5", task: 回収の設計, start: "2027-06-01", end: "2027-07-16", after: ["2.8"]}
+  - {wbs: "3.6", task: マスタの設計, start: "2027-06-01", end: "2027-07-02", after: ["2.8"]}
+  - {wbs: "3.7", task: "外部 IF の設計と連携の形式の取り決め（SH-11・SH-12・SH-13）", start: "2027-06-01", end: "2027-07-30", after: ["2.8"], note: "倉庫管理のシステムの連携の口の仕様書は 2027-04-30 に受け取り済み。売上の仕訳の形式は 2027-06-30 に受け取る", decision: [DC-031, DC-044]}
+  - {wbs: "3.8", task: "移行の設計（データの対応表・取り込みの方式）", start: "2027-06-14", end: "2027-08-13", after: ["2.8"], decision: [DC-008]}
+  - {wbs: "3.9", task: 帳票の項目の確定, start: "2027-07-01", end: "2027-07-30", after: ["2.8"], note: "項目は発注元から 2027-06-30 までに受け取る。期限の後に増えた項目は変更の依頼", decision: [DC-045]}
+  - {wbs: "3.10", task: "非機能と基盤の設計（クラウド・ログインと役割・操作の記録・15 年の保存）。開発の環境の用意を含む", label: "非機能と基盤の設計", start: "2027-06-01", end: "2027-07-30", after: ["2.8"], decision: [DC-012, DC-049, DC-052]}
+  - {wbs: "3.11", task: "受入の基準と E2E のシナリオ", start: "2027-07-19", end: "2027-08-20", after: ["2.8"]}
+  - {wbs: "3.12", task: "関門 2: 設計の承認（仕様書の凍結）", start: "2027-08-27", end: "2027-08-27", gate: spec/v1, after: ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11"]}
 
-  # ---- 4 実装（凍結した spec/vN だけを読む。単体のテストを含む） ----
-  - {wbs: "4", task: 実装, start: TBD, end: TBD, after: ["3.12"], by: [SH-18]}
-  - {wbs: "4.1", task: 受注の実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.2", task: 出荷の実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.3", task: 在庫と預託在庫の実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.4", task: 請求の実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.5", task: 回収の実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.6", task: マスタの実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.7", task: 外部 IF の実装, start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.8", task: "移行のデータの取り込みの実装（FN-044）", start: TBD, end: TBD, after: ["3.12"]}
-  - {wbs: "4.9", task: "基盤の構築（クラウドの環境・ログインと役割・操作の記録）", start: TBD, end: TBD, after: ["3.12"]}
+  # ---- 4 実装（単体のテストを含む。設計の済んだまとまりから始め、設計と 2 か月重ねる。DC-001） ----
+  - {wbs: "4", task: 実装, start: "2027-07-05", end: "2027-10-29", after: ["3.6"], by: [SH-18], decision: [DC-001], note: "まとまりごとの設計のレビューが済んだものから始める。関門 2（spec/v1）までに作った分は spec/v1 と突き合わせて直す"}
+  - {wbs: "4.1", task: 受注の実装, start: "2027-08-02", end: "2027-10-01", after: ["3.1"]}
+  - {wbs: "4.2", task: 出荷の実装, start: "2027-07-19", end: "2027-09-17", after: ["3.2"]}
+  - {wbs: "4.3", task: 在庫と預託在庫の実装, start: "2027-08-16", end: "2027-10-15", after: ["3.3"]}
+  - {wbs: "4.4", task: 請求の実装, start: "2027-08-16", end: "2027-10-15", after: ["3.4"]}
+  - {wbs: "4.5", task: 回収の実装, start: "2027-07-19", end: "2027-09-03", after: ["3.5"]}
+  - {wbs: "4.6", task: マスタの実装, start: "2027-07-05", end: "2027-08-27", after: ["3.6"]}
+  - {wbs: "4.7", task: 外部 IF の実装, start: "2027-08-02", end: "2027-10-15", after: ["3.7"]}
+  - {wbs: "4.8", task: "移行のデータの取り込みの実装（FN-044）", start: "2027-08-16", end: "2027-10-29", after: ["3.8"]}
+  - {wbs: "4.9", task: "基盤の構築（クラウドの環境 5 つ・ログインと役割・操作の記録）", start: "2027-08-02", end: "2027-09-30", after: ["3.10"], decision: [DC-012]}
 
   # ---- 5 テスト ----
-  - {wbs: "5", task: テスト, start: TBD, end: TBD, after: ["4"]}
-  - {wbs: "5.1", task: 結合テスト, start: TBD, end: TBD, after: ["4"]}
-  - {wbs: "5.1.1", task: "業務のまとまりの間の結合（受注→出荷→在庫→請求）", start: TBD, end: TBD}
-  - {wbs: "5.1.2", task: "外部 IF の接続のテスト（倉庫管理のシステム・会計のシステム・医療機関の EDI）", start: TBD, end: TBD, inquiry: [INQ-040], note: "相手の試験の環境を使えるかは問合せの候補 5"}
-  - {wbs: "5.2", task: 総合テスト, start: TBD, end: TBD, after: ["5.1"]}
-  - {wbs: "5.2.1", task: "業務の通し（受注から請求まで・回収の対象の一覧）", start: TBD, end: TBD}
-  - {wbs: "5.2.2", task: "非機能（同時 150 名・回収の対象の一覧 10 分以内・止まってよい時間 月 1 時間以内）", start: TBD, end: TBD, inquiry: [INQ-018]}
-  - {wbs: "5.3", task: "受入テスト（発注元が行う）", start: TBD, end: TBD, after: ["5.2"], note: "行う役割と期間は問合せの候補 2"}
-  - {wbs: "5.4", task: "関門 3: 受入（人が E2E のエビデンスを見て PR を承認する）", start: TBD, end: TBD, gate: 受入, after: ["5.3"], note: "承認する人は未決の候補 A"}
+  - {wbs: "5", task: テスト, start: "2027-10-01", end: "2027-12-20", after: ["4.1", "4.2", "4.5", "4.6"]}
+  - {wbs: "5.1", task: 結合テスト, start: "2027-10-01", end: "2027-11-30", after: ["4.1", "4.2", "4.5", "4.6"], note: "実装の済んだまとまりから始める"}
+  - {wbs: "5.1.1", task: "業務のまとまりの間の結合（受注→出荷→在庫→請求）", start: "2027-10-01", end: "2027-11-12"}
+  - {wbs: "5.1.2", task: "外部 IF の接続のテスト（倉庫管理のシステム・会計のシステム・医療機関の EDI 18 病院・銀行の入金の明細）", label: "外部 IF の接続のテスト", start: "2027-10-18", end: "2027-11-30", after: ["4.7"], note: "相手の試験の環境は 2027-10-01〜11-30 に持ち主が用意する", decision: [DC-018, DC-020]}
+  - {wbs: "5.2", task: 総合テスト, start: "2027-11-15", end: "2027-12-10", after: ["5.1.1"]}
+  - {wbs: "5.2.1", task: "業務の通し（受注から請求まで・回収の対象の一覧）", start: "2027-11-15", end: "2027-12-10"}
+  - {wbs: "5.2.2", task: "非機能（同時 250 名・画面 2 秒・回収の対象の一覧 10 分以内・災害の切り替え）と第三者の脆弱性の診断", label: "非機能のテストと脆弱性の診断", start: "2027-11-15", end: "2027-11-30", decision: [DC-035, DC-048, DC-049, DC-052]}
+  - {wbs: "5.3", task: "受入テスト（業務の担当 12 名と情報システム部 3 名が行う）", start: "2027-12-01", end: "2027-12-17", after: ["5.1"], decision: [DC-015], note: "総合テストの残り（〜12-10）と重ねる。年末の繁忙の前に終える"}
+  - {wbs: "5.4", task: "関門 3: 受入（開発側の PM が E2E のエビデンスと発注元の受入テストの合格を見て PR を承認する）", label: "関門 3: 受入", start: "2027-12-20", end: "2027-12-20", gate: 受入, after: ["5.3"], decision: [DC-015]}
 
   # ---- 6 移行 ----
-  - {wbs: "6", task: 移行, start: TBD, end: TBD, after: ["3.8"]}
-  - {wbs: "6.1", task: "移行の計画（一斉か段階か・戻しの手順・移行の日）", start: TBD, end: TBD, question: [Q-09], inquiry: [INQ-026, INQ-027, INQ-051]}
-  - {wbs: "6.2", task: "いまのパッケージからのデータの取り出し（SH-15）", start: TBD, end: TBD, inquiry: [INQ-026]}
-  - {wbs: "6.3", task: "移行の予行（回数は TBD。移したデータの突き合わせを含む）", start: TBD, end: TBD, after: ["4.8", "6.2"], inquiry: [INQ-062]}
-  - {wbs: "6.4", task: 本番の移行, start: TBD, end: TBD, after: ["5.4", "6.3"], note: "行う曜日・時間帯は問合せの候補 4"}
-  - {wbs: "6.5", task: "移したデータの突き合わせ（件数と金額の合計）と発注元の承認", start: TBD, end: TBD, after: ["6.4"], inquiry: [INQ-062]}
+  - {wbs: "6", task: 移行, start: "2027-10-01", end: "2028-01-10", after: ["3.8"]}
+  - {wbs: "6.1", task: "移行の計画（一斉の移行・戻しの手順・移行の日）", start: "2027-10-01", end: "2027-10-29", decision: [DC-004, DC-005, DC-008]}
+  - {wbs: "6.2", task: "いまのパッケージからのデータの取り出し（SH-15。発注元が頼み、費用は発注元）", start: "2027-10-01", end: "2027-12-03", note: "予行 2 回分と本番の 3 回取り出す。1 回目は 2027-11-05 まで", decision: [DC-008]}
+  - {wbs: "6.3", task: "移行の予行 2 回（移したデータの突き合わせを含む）", start: "2027-11-08", end: "2027-12-17", after: ["4.8", "6.1"], note: "1 回目 2027-11-13〜14・2 回目 2027-12-11〜12", decision: [DC-007]}
+  - {wbs: "6.4", task: 本番の移行, start: "2027-12-25", end: "2028-01-10", after: ["5.4", "6.3"], note: "マスタを 2027-12-25（土）に先に移し、差分と取引・売掛の残り・預託在庫の残りを 2028-01-08（土）17 時〜01-10（月・祝）に移す。2027-12 の締めはいまのパッケージで 2028-01-07 までに終える", decision: [DC-004, DC-006, DC-008]}
+  - {wbs: "6.5", task: "移したデータの突き合わせ（件数と金額の合計）と発注元の承認（情報システム部と経理）", label: "移したデータの突き合わせ", start: "2028-01-10", end: "2028-01-10", after: ["6.4"], decision: [DC-007]}
 
   # ---- 7 切り替え ----
-  - {wbs: "7", task: 切り替え, start: TBD, end: "2028-03（日は TBD）", source: [RFP-071]}
-  - {wbs: "7.1", task: "社内の利用者（153 名）への操作の説明と手順書", start: TBD, end: TBD, after: ["3.12"], note: "範囲に入れるかは未決の候補 B"}
-  - {wbs: "7.2", task: "医療機関への案内（Web の注文・タブレット・EDI。SH-06 か営業を通す）", start: TBD, end: TBD, question: [Q-11], note: "範囲に入れるかは未決の候補 B"}
-  - {wbs: "7.3", task: "切り替えの判定（稼働するか・戻すか）", start: TBD, end: TBD, after: ["6.5", "7.1"], inquiry: [INQ-051]}
-  - {wbs: "7.4", task: "稼働（里程標）", start: "2028-01（日は TBD）", end: "2028-01（日は TBD）", after: ["7.3"], source: [RFP-070], question: [Q-09], inquiry: [INQ-027]}
-  - {wbs: "7.5", task: "いまのパッケージの停止と切り替えの完了（里程標・期限）", start: TBD, end: "2028-03（日は TBD）", after: ["7.4"], source: [RFP-012, RFP-071], inquiry: [INQ-027]}
+  - {wbs: "7", task: 切り替え, start: "2027-11-01", end: "2028-03-31", source: [RFP-071]}
+  - {wbs: "7.1", task: "社内の利用者（153 名）への操作の説明と手順書", start: "2027-12-01", end: "2028-01-07", after: ["3.12"], decision: [DC-017]}
+  - {wbs: "7.2", task: "医療機関への案内の資料（案内は情報システム部と営業が行う。開発側は資料だけ）", start: "2027-11-01", end: "2027-11-30", decision: [DC-017, DC-019]}
+  - {wbs: "7.3", task: "切り替えの判定（ステアリングの会議）", start: "2027-12-24", end: "2027-12-24", after: ["5.4", "6.3"], decision: [DC-004]}
+  - {wbs: "7.4", task: "稼働（里程標）", start: "2028-01-11", end: "2028-01-11", after: ["6.5", "7.3"], source: [RFP-070], decision: [DC-004]}
+  - {wbs: "7.5", task: "いまのパッケージの停止と切り替えの完了（里程標・期限）", start: "2028-03-01", end: "2028-03-31", after: ["7.4"], source: [RFP-012, RFP-071], decision: [DC-005], note: "戻すかの判定は 2028-01-25。戻すときは 2028-02 のうちに戻す"}
 
   # ---- 8 稼働後の支え ----
-  - {wbs: "8", task: 稼働後の支え, start: "2028-01（日は TBD）", end: TBD, after: ["7.4"]}
-  - {wbs: "8.1", task: "稼働の直後の支え（問合せの受け付け・障害の対応）", start: "2028-01（日は TBD）", end: TBD, inquiry: [INQ-027], note: "期間は INQ-027 の答え（3 月までを予備の期間にするか）で決める"}
-  - {wbs: "8.2", task: "保守（5 年）への引き継ぎ", start: TBD, end: TBD, after: ["8.1"], inquiry: [INQ-061]}
+  - {wbs: "8", task: 稼働後の支え, start: "2028-01-11", end: "2028-03-31", after: ["7.4"]}
+  - {wbs: "8.1", task: "稼働の直後の支え（問合せの受け付け・障害の対応。2028-02〜03 は予備の期間）", label: "稼働の直後の支え", start: "2028-01-11", end: "2028-03-31", decision: [DC-005]}
+  - {wbs: "8.2", task: "保守（5 年。2028-04〜2033-03）への引き継ぎ", start: "2028-03-01", end: "2028-03-31", after: ["7.4"], decision: [DC-013]}
 
   # ---- 9 プロジェクト管理（全期間） ----
-  - {wbs: "9", task: "プロジェクト管理（会議体の運営・問合せと未決の管理・変更の管理・課題とリスクの管理 risks.yaml）", start: TBD, end: TBD, after: ["1.3"], by: [SH-16]}
+  - {wbs: "9", task: "プロジェクト管理（会議体の運営・問合せと未決の管理・変更の管理・課題とリスクの管理）", label: "プロジェクト管理", start: "2027-03-08", end: "2028-03-31", after: ["1.3"], by: [SH-16]}
 
 deliverables:
-  - {what: "要件定義書一式（docs/01-requirements/）と人が読む形（out/）", wbs: "2", gate: req/v1}
-  - {what: "設計書（docs/02-design/）と仕様書（specs/）", wbs: "3", gate: spec/v1}
-  - {what: "ソースとテスト（src/・tests/）", wbs: "4"}
+  - {what: "要件定義書一式", wbs: "2", gate: req/v1}
+  - {what: "設計書と仕様書", wbs: "3", gate: spec/v1}
+  - {what: "ソースとテスト", wbs: "4"}
   - {what: "テストのエビデンス（結合・総合・E2E）", wbs: "5", gate: 受入}
   - {what: "移行の手順・予行の結果・突き合わせの結果", wbs: "6"}
-  - {what: "切り替えの手順・戻しの手順・利用者の手順書", wbs: "7"}
+  - {what: "切り替えの手順・戻しの手順・利用者の手順書・医療機関への案内の資料", wbs: "7"}
   - {what: "保守の引き継ぎの資料", wbs: "8.2"}
 
 change_control:
-  - "要件の承認（req/vN）の後に要件を変えるときは、変更の依頼として受け、影響（WBS・見積もり・仕様書）を開発側の PM（SH-16）がまとめ、ステアリング会議で決める。決めたら要件を直し、workflow req-release で req/vN+1 を打つ"
-  - "設計の凍結（spec/vN）の後に仕様書を変えるときも同じ流れで、workflow spec-release で spec/vN+1 を打つ。実装の側で仕様書とテストの期待値を直さない"
-  - "問合せの回答が来たら、inquiries.yaml の answer に出典付きで写し、反映した文書の ID を reflected_to に書く。承認の後に来た回答で要件が変わるときは、上の変更の依頼として扱う"
-  - "仮置き: 問合せの due までに回答が無いときは、proposal を仮置き（status: 仮置き）にして進める。仮置きにする判断は SH-16 と SH-06 が行い、仮置きの一覧をステアリング会議に出す。回答が仮置きと違ったら変更の依頼として扱う"
-  - "帳票の項目が発注元から未提示のまま（Q-08・INQ-020）: 案は、要件で帳票の種類（5 種）と出し方までを決め、項目は 3.9 で確定する。3.9 の期限（TBD）の後に増えた項目は変更の依頼として扱う"
-  - "EDI の形式を足すとき（Q-10）・稼働の範囲を変えるとき（Q-09）は変更の依頼として扱う"
+  - "要件の承認の後に要件を変えるときは、変更の依頼として受け、影響（WBS・見積もり・仕様書）を開発側の PM がまとめ、ステアリング会議で決める。決めたら要件を直し、要件の承認をやり直して次の版にする"
+  - "設計の凍結の後に仕様書を変えるときも同じ流れで、設計の承認をやり直して次の版にする。実装の側で仕様書とテストの期待値を直さない"
+  - "稼働までの範囲は固定する。要件の承認（2027-05-28）の後に範囲を足す依頼は、稼働の後（2028-04 以降）の変更として扱う"
+  - "帳票の項目は 2027-06-30 までに発注元から受け取り、3.9 で確定する。期限の後に増えた項目は変更の依頼として扱う"
+  - "EDI の形式は業界の標準 1 種だけ。形式を足すのは変更（別の費用）として扱う（DC-020）"
+  - "問合せの回答で要件が変わるときは、決定の記録に起こしてから反映する。承認の後に来た回答で要件が変わるときは、上の変更の依頼として扱う"
