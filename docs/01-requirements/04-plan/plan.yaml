@@ -474,5 +474,5 @@ management:
     policy: "レビューの依頼は SharePoint の文書ごとのフォルダで回す。文書を動かすフォルダで、いまどの段にあるかを誰でも分かるようにする"
     place: {name: SharePoint, where: "PJ のサイトの「レビュー」ライブラリ（文書ごとにフォルダ）", how: "01 に置いた後、レビューアを指名してコメントで依頼する", notify: "SharePoint の通知とメール"}
     folders: {requesting: 01.レビュー依頼中, addressed: 02.レビュー指摘対応済み, done: 03.レビュー完了}
-    roles: {author: 作成者（開発側の担当）, reviewer: レビューア（内部は開発側の PM、客先は情報システム部）}
+    roles: {author: 作成者, reviewer: レビューア}   # 内部レビューは開発側の PM、客先レビューは業務の部署か情報システム部（WBS の担当）
     versioning: "03.レビュー完了 に移した後に文書を変えたら、版数を上げて改版履歴に書き、01.レビュー依頼中 に置いて再びレビューを受ける。版数は承認のタグ（req/vN・spec/vN）とそろえる"
