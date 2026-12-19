@@ -1,11 +1,11 @@
-"""build_pages — 生成した文書（docs/rendered/）を GitHub Pages に出す形にまとめる。
+"""build_pages — 生成した文書（deliverables/）を GitHub Pages に出す形にまとめる。
 
-- main の docs/rendered/ をサイトの直下に置く
-- 開いている PR の docs/rendered/ を pr/{番号}/ に置き、各ページの先頭に「プレビュー」の帯を入れる
+- main の deliverables/ をサイトの直下に置く
+- 開いている PR の deliverables/ を pr/{番号}/ に置き、各ページの先頭に「プレビュー」の帯を入れる
 - サイトの直下の index.html の先頭に、プレビューの一覧の帯を入れる
 
 使い方（workflow docs-pages の中で呼ぶ）:
-    python tools/build_pages.py --main main/docs/rendered --preview 12=pr12/docs/rendered:"要件定義 1 回目" --out _site
+    python tools/build_pages.py --main main/deliverables --preview 12=pr12/deliverables:"要件定義 1 回目" --out _site
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# 生成した文書（docs/rendered/）を GitHub Pages に出す。
+# 生成した文書（deliverables/）を GitHub Pages に出す。
 # - main の文書をサイトの直下、開いている PR の文書を pr/{番号}/ にプレビューとして置く
 # - PR の更新では、main の上でこの workflow を呼び直す（github-pages の環境は main からしか出せないため）
 # - 非公開のリポジトリでも、Pages のサイトは公開になることがある（GitHub のプランによる）。顧客の情報を出してよいかを先に決める
@@ -6,10 +6,10 @@ name: docs-pages
 on:
   push:
     branches: [main]
-    paths: ["docs/rendered/**"]
+    paths: ["deliverables/**"]
   pull_request:
     types: [opened, synchronize, reopened, closed]
-    paths: ["docs/rendered/**"]
+    paths: ["deliverables/**"]
   workflow_dispatch:
 
 permissions:
@@ -54,12 +54,12 @@ jobs:
             dir="pr-$num"
             git -C main fetch --depth 1 origin "$ref"
             mkdir -p "$dir"
-            if git -C main archive FETCH_HEAD docs/rendered > "$dir.tar" 2>/dev/null; then
+            if git -C main archive FETCH_HEAD deliverables > "$dir.tar" 2>/dev/null; then
               tar -xf "$dir.tar" -C "$dir"
-              args+=(--preview "$num=$dir/docs/rendered:$title")
+              args+=(--preview "$num=$dir/deliverables:$title")
             fi
           done < prs.tsv
-          python3 main/tools/build_pages.py --main main/docs/rendered "${args[@]}" --out _site
+          python3 main/tools/build_pages.py --main main/deliverables "${args[@]}" --out _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
