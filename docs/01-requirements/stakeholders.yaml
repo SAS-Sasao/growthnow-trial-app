@@ -1,0 +1,426 @@
+# ステークホルダー一覧・会議体・コミュニケーション計画
+# 書く担当: stakeholder-analyst
+# 入力: samples/rfp/medical-sales-rfp.md（架空の RFP）・business-requirements.yaml・inquiries.yaml・glossary.yaml
+# 人は役割で書く。人名・会社名・メールアドレスは書かない。
+# 決まっていない値は TBD。open: に問合せ（INQ）を書く。新しい問合せの候補は「候補」と書き、採番はリード。
+# 用語は glossary.yaml の term に寄せた（用語はすべて候補。avoid・customer_terms の言い方は使わない）。
+# 段 2: business-requirements.yaml の target_roles と突き合わせ、SH-19〜22 を足した。役割が RFP から読めないものは dept・count を TBD にした。
+# 整合の直し: SH-20〜22 の問合せの候補を採番済みの INQ に置き換え、RFP を出した側の言い方を「発注元」（TM-029）に揃え、SH-01・02・04 に INQ-081〜088 の関係するものを足した。
+
+items:
+  # ---- 発注元の社内の利用者（RFP §1.1 の利用者） ----
+  - id: SH-01
+    role: 営業
+    dept: TBD
+    location: [本社, 営業所]
+    count: 80
+    decides:
+      - "契約の単価を決めるか（TBD・INQ-035）"
+    interests:
+      - 医療機関ごとの契約の単価を Excel で持たずに済むこと
+      - 請求の単価の誤りが無くなること
+      - 緊急の注文の受注（手術で使う器材など）が当日に出荷されること
+      - 回収のときに出荷先を迅速に特定できること
+      - "使用期限まで 90 日を切った商品の出荷の了承を医療機関から受けるのが営業か（TBD・INQ-010）"
+    meetings: [業務の分科会（受注・マスタ）, 要件定義の定例]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.1・§1.2 5・§3.2 3・§3.2 4"}]
+    open:
+      - "INQ-035: 契約の単価の登録・変更を誰が決め、誰が入力するか"
+      - "INQ-036: 与信の限度を超えた受注を承認するのが営業の上長か（SH-19 を参照）"
+      - "INQ-010: 使用期限まで 90 日を切った商品の了承を受けるのは営業・営業事務・Web の画面のどれか"
+      - "INQ-088: 病院の預託在庫の棚卸を行うか。行うなら担当は営業か（案は営業が月 1 回）"
+
+  - id: SH-02
+    role: 営業事務
+    dept: TBD
+    location: TBD
+    count: 25
+    decides: []
+    interests:
+      - 電話・FAX で受けた受注の入力の手間と入力の誤り（誤出荷 月 30 件ほど）を減らすこと
+      - 受注の時点で契約の単価が自動で当たること
+      - 月末の受注（約 1.5 倍）でも入力が滞らないこと
+      - "使用期限まで 90 日を切った商品の出荷の了承を医療機関から受けるのが営業事務か（TBD・INQ-010）"
+    meetings: [業務の分科会（受注・マスタ）]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.1・§1.2 2・§3.1 1・§3.2 3"}]
+    open:
+      - "INQ-037: 営業事務は本社だけか、営業所にもいるか"
+      - "INQ-010: 使用期限まで 90 日を切った商品の了承を受けるのは営業・営業事務・Web の画面のどれか"
+      - "INQ-013・INQ-081: 預託在庫の消費の報告を営業事務が確かめてから請求の対象にするか（消費の報告の状態 入力→確認→請求の対象 の確認は INQ-081）"
+      - "INQ-088: 棚卸で差が出たとき、営業事務が確かめてから消費の報告として登録するか"
+
+  - id: SH-03
+    role: 物流
+    dept: 物流センター
+    location: [物流センター（2 拠点）]
+    count: 40
+    decides: []
+    interests:
+      - 出荷の指示が倉庫管理のシステムへ正しく届くこと（1 時間ごと）
+      - ロット番号・シリアル番号・使用期限が出荷の明細ごとに記録されること
+      - 使用期限まで 90 日を切った商品を、医療機関の了承なしに出荷しないこと
+      - 緊急の注文の受注を当日 15 時までの受付で当日に出荷すること
+      - "新しいシステムの画面を直接使うか、倉庫管理のシステムだけを使うかは TBD（INQ-038）"
+    meetings: [業務の分科会（出荷・在庫・回収）]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.1・§2.2・§3.2・§3.3 1"}]
+    open:
+      - "INQ-038: 物流の 40 名は新しいシステムの画面を直接使うか。いいえなら、BR-007〜011 の target_roles に SH-03 を置くかを見直す"
+
+  - id: SH-04
+    role: 経理
+    dept: TBD
+    location: TBD
+    count: 8
+    decides:
+      - "与信の限度の設定（経理が持つかは TBD・INQ-036）"
+      - "売上の仕訳の CSV の形式を決めるのが経理か（TBD・INQ-017）"
+    interests:
+      - 医療機関ごとに違う締め日で請求書を発行できること
+      - 預託在庫の消費から請求までの日数を短くすること
+      - 売上の仕訳を会計のシステムへ CSV で送れること
+      - 請求書を PDF で出し、医療機関の求めに応じて郵送もできること
+    meetings: [業務の分科会（請求）]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.1・§1.2 4・§3.4"}]
+    open:
+      - "INQ-036: 与信の限度を設定するのは経理か"
+      - "INQ-016: 請求書の PDF の受け渡しの方法と、郵送の封入・発送を人が行うか（封入・発送の役割は SH-22）"
+      - "INQ-082: 消費税を請求書ごと・税率ごとに計算し端数を切り捨てるか。軽減税率の商品があるか"
+      - "INQ-084: 請求先を医療機関と別にできるか（法人で一括の請求など）"
+      - "INQ-087: 返品・預託在庫の引き上げを次の締めの請求で差し引くか"
+
+  # ---- 発注元の社内（RFP の利用者の表に無い役割） ----
+  - id: SH-05
+    role: 回収と販売の許可の確認の責任者
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides:
+      - 回収の対象（商品・ロット番号）の指定
+      - 医療機関の販売の許可の種類と有効期限の確認の結果
+    interests:
+      - 商品とロット番号から、出荷した医療機関・数量・出荷日・預託在庫の残りを 10 分以内に出せること
+      - 高度管理医療機器を、販売の許可を確かめていない医療機関から受注しないこと
+      - 出荷の実績（ロット番号・使用期限を含む）を 15 年残すこと
+    meetings: [業務の分科会（出荷・在庫・回収）, 業務の分科会（受注・マスタ）]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 3・§3.1 5・§3.5・§3.6 1・§4"}]
+    open:
+      - "INQ-034: この役割を持つ部署（品質保証・薬事など）が社内にあるか。RFP に記載が無い"
+      - "INQ-004: 販売の許可の確認・15 年の保存を発注元の業務の決まりとして要件にしてよいか"
+
+  - id: SH-06
+    role: 情報システム部（発注元で RFP を出した部署・発注の窓口）
+    dept: 情報システム部
+    location: 本社
+    count: TBD
+    decides:
+      - RFP の内容と提案の評価
+      - "要件の受入の窓口（承認の権限は TBD・INQ-033）"
+      - 外部のシステム（倉庫管理・会計・医療機関の EDI）との連携の取り決めの窓口
+    interests:
+      - 保守の期限（2028 年 3 月）までに切り替えを終えること
+      - 稼働 2028 年 1 月
+      - 改修の費用と期間が膨らまない作り（フルスクラッチ・クラウド）
+      - 非機能（利用時間・止まってよい時間・同時 150 名・操作の記録・役割でのアクセスの絞り込み）
+      - マスタと過去 5 年の取引の移行
+    meetings: [ステアリング会議, 要件定義の定例, 外部連携の調整会議, 仕入の案件との調整会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "表紙・§4・§5"}]
+    open:
+      - "INQ-033: 要件を最終的に承認する人（役割）は誰か"
+
+  - id: SH-07
+    role: 経営層・決裁者
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides: ["TBD（INQ-033）"]
+    interests: [TBD]
+    meetings: [ステアリング会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "記載なし（表紙は発注元の情報システム部のみ・§5 4 予算の上限は提示しない）"}]
+    open:
+      - "INQ-033: RFP に記載が無い。要件の承認・予算・日程の決裁を誰がするか"
+
+  # ---- 医療機関（販売先。発注元の社外） ----
+  - id: SH-08
+    role: 医療機関の担当者（Web で受注を出す）
+    dept: 医療機関（病院・診療所・調剤薬局）
+    location: 医療機関
+    count: TBD
+    decides: []
+    interests:
+      - Web から受注を出せること（スマートフォンでも使えること）
+      - 契約の単価で受注を出せること
+      - 緊急の注文の受注が当日に届くこと
+      - 使用期限まで 90 日を切った商品の出荷の了承
+    meetings: []
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 2・§3.2 3・§4 セキュリティ・§5 5"}]
+    open:
+      - "INQ-022: 医療機関の担当者の人数（医療機関 約 1,200 のうち何機関・何名が使う見込みか）"
+      - "INQ-010: 使用期限まで 90 日を切った商品の了承は、どの役割がどうやって受けるか"
+      - "INQ-025: 医療機関の担当者のログインの方式"
+
+  - id: SH-09
+    role: 病院の預託在庫の消費を入力する担当者（タブレット）
+    dept: 病院（預託在庫を置いている病院）
+    location: 病院
+    count: TBD
+    decides: []
+    interests:
+      - 預託在庫の消費の報告を紙でなくタブレットで入力できること
+      - 入力の手間が少ないこと
+    meetings: []
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 4・§3.3 2・§3.3 3"}]
+    open:
+      - "INQ-039: 預託在庫を置いている病院の数と、入力する担当者の数。SH-08 と同じ人が兼ねることがあるか"
+      - "INQ-042: タブレットを誰が用意するか"
+
+  - id: SH-10
+    role: 医療機関の請求書の受け手
+    dept: 医療機関（病院・診療所・調剤薬局）
+    location: 医療機関
+    count: TBD
+    decides:
+      - 請求書の受け取り方（PDF か郵送か）
+      - 請求の明細にロット番号を載せるか
+      - "締め日（医療機関ごとに持つかは TBD・INQ-015）"
+    interests:
+      - 請求の単価が契約どおりであること
+      - 求めに応じた請求書の形（PDF・郵送・ロット番号の記載）
+    meetings: []
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 1〜3"}]
+    open:
+      - "INQ-015: 締め日は医療機関ごとに持つか"
+      - "INQ-016: PDF の請求書の受け渡しの方法"
+
+  - id: SH-11
+    role: 医療機関の EDI の持ち主
+    dept: 医療機関（EDI で受注を出す医療機関）
+    location: 医療機関
+    count: TBD
+    decides: [受注のデータの形式（取り決め）]
+    interests: [受注のデータの形式の取り決め]
+    meetings: [外部連携の調整会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 3"}]
+    open:
+      - "INQ-001: EDI でつなぐ医療機関の数と、形式の種類。形式は誰と、いつまでに取り決めるか"
+
+  # ---- 連携先・関係する案件の持ち主 ----
+  - id: SH-12
+    role: 倉庫管理のシステムの持ち主
+    dept: TBD
+    location: 物流センター
+    count: TBD
+    decides:
+      - 出荷の指示と出荷の実績の連携の形式・頻度の受け入れ
+    interests:
+      - 既存の倉庫管理のシステムを使い続けること
+      - 出荷の指示（1 時間ごと）と出荷の実績（ロット番号・シリアル番号・使用期限）の連携
+      - 在庫をリアルタイムで見るための連携の要否
+    meetings: [外部連携の調整会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§2.2・§3.2 1〜2・§3.3 4"}]
+    open:
+      - "INQ-040: 倉庫管理のシステムの持ち主は社内の部署か、外部の会社か。連携の口の改修は誰が行うか"
+      - "INQ-011: 物流センターの在庫の正は倉庫管理のシステムか"
+
+  - id: SH-13
+    role: 会計のシステムの持ち主
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides: [売上の仕訳の CSV の形式の受け入れ]
+    interests: [売上の仕訳を CSV で受け取ること]
+    meetings: [外部連携の調整会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§2.2・§3.4 4"}]
+    open:
+      - "INQ-017: 売上の仕訳の CSV の形式を決めるのは経理か会計のシステムの持ち主か。持ち主は経理か、情報システム部か、外部か"
+
+  - id: SH-14
+    role: 仕入と買掛の別の案件の担当
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides: ["TBD（INQ-041）"]
+    interests:
+      - 在庫・商品のマスタを販売管理と共有するか分けるか
+      - 稼働の日程の合わせ方
+    meetings: [仕入の案件との調整会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§2.2"}]
+    open:
+      - "INQ-041: 仕入の案件の日程と、商品のマスタ・物流センターの在庫の持ち主はどちらの案件か"
+
+  - id: SH-15
+    role: いまのパッケージの保守の担当（移行の元）
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides: []
+    interests:
+      - 保守の期限（2028 年 3 月）
+      - マスタと過去 5 年の取引の取り出し
+    meetings: [外部連携の調整会議]
+    source: [{file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 1・§4 移行・§5 3"}]
+    open:
+      - "INQ-026: いまのパッケージからデータを取り出すのは発注元か、保守の会社か。データの形式の資料はあるか"
+
+  # ---- 開発側 ----
+  - id: SH-16
+    role: 開発側の PM
+    dept: GrowthNow
+    location: TBD
+    count: 1
+    decides:
+      - 要件定義の進め方と日程
+      - 問合せ一覧の送付
+      - 要件の承認（タグ req/vN）を求める時期
+    interests: [要件の網羅と、未決・問合せの解消, 稼働 2028 年 1 月に間に合う計画]
+    meetings: [ステアリング会議, 要件定義の定例, 外部連携の調整会議, 仕入の案件との調整会議]
+    source: [{file: CLAUDE.md, loc: "3 つのチームと触ってよい場所"}]
+    open: []
+
+  - id: SH-17
+    role: 開発側の要件定義チーム
+    dept: GrowthNow
+    location: TBD
+    count: TBD
+    decides: []
+    interests: [RFP の要求の出典のつながり, 用語の確定, 問合せの候補の洗い出し]
+    meetings: [要件定義の定例, 業務の分科会（受注・マスタ）, 業務の分科会（出荷・在庫・回収）, 業務の分科会（請求）]
+    source: [{file: CLAUDE.md, loc: "3 つのチームと触ってよい場所"}]
+    open: []
+
+  - id: SH-18
+    role: 開発側の設計チーム・実装チーム
+    dept: GrowthNow
+    location: TBD
+    count: TBD
+    decides: []
+    interests: [承認した版（req/vN）の要件, 設計に要る項目の揃い]
+    meetings: [要件定義の定例]
+    source: [{file: CLAUDE.md, loc: "人の関門"}]
+    open: []
+
+  # ---- 段 2 で足した役割（業務要件から見つかった。部署・人数は RFP から読めないので TBD） ----
+  - id: SH-19
+    role: 与信の限度を超えた受注を承認する役割
+    dept: "TBD（INQ-036: 経理か営業の上長かその他か）"
+    location: TBD
+    count: TBD
+    decides:
+      - "与信の限度を超えた受注を承認するか（扱い方は TBD・INQ-005。この案件に入れるかは Q-02）"
+    interests:
+      - "TBD（INQ-036）"
+    meetings: [業務の分科会（受注・マスタ）]
+    source:
+      - {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 6"}
+      - {file: docs/01-requirements/business-requirements.yaml, loc: "BR-006 rules"}
+    open:
+      - "INQ-036: 承認するのは経理・営業の上長・その他のどれか。経理（SH-04）か営業（SH-01）に決まったら、BR-006 の target_roles を寄せ先に直し、この行を status: 削除 にするかをリードが決める"
+      - "INQ-005: 与信の限度を超えた受注は保留・拒否・警告のどれか（拒否・警告なら承認の役割が要らない）"
+
+  - id: SH-20
+    role: 商品のマスタを登録・変更する役割
+    dept: "TBD（この案件の側か仕入と買掛の別の案件の側かは INQ-041）"
+    location: TBD
+    count: TBD
+    decides:
+      - "商品の医療機器の分類（一般・管理・高度管理）と GS1 のバーコードの番号の登録（TBD・INQ-041）"
+    interests:
+      - 商品 約 45,000 品目の医療機器の分類と GS1 のバーコードの番号が正しく持たれること
+    meetings: [業務の分科会（受注・マスタ）, 仕入の案件との調整会議]
+    source:
+      - {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1・§3.6 2"}
+      - {file: docs/01-requirements/business-requirements.yaml, loc: "BR-018 note"}
+    open:
+      - "INQ-041: 商品のマスタを持つのはこの案件か仕入の案件か。商品のマスタを登録・変更するのは営業事務・仕入の案件の側・その他のどれか"
+
+  - id: SH-21
+    role: 預託在庫を病院へ置く・補充する役割
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides: []
+    interests:
+      - "TBD（RFP に記載が無い。INQ-049）"
+    meetings: [業務の分科会（出荷・在庫・回収）]
+    source:
+      - {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 4・§3.3 2"}
+      - {file: docs/01-requirements/business-requirements.yaml, loc: "BR-012 note"}
+    open:
+      - "INQ-049: 預託在庫を病院へ置く・補充する手順と担当の役割（営業・物流・その他）。置く・補充するときを出荷の指示と出荷の実績として扱うか"
+      - "INQ-039: 預託在庫を置く病院の数"
+
+  - id: SH-22
+    role: 請求書の郵送の封入・発送をする役割
+    dept: TBD
+    location: TBD
+    count: TBD
+    decides: []
+    interests:
+      - "TBD（RFP §3.4 2 は郵送できることだけを書き、作業の担当を書いていない）"
+    meetings: [業務の分科会（請求）]
+    source:
+      - {file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 2"}
+      - {file: docs/01-requirements/business-requirements.yaml, loc: "BR-014 system_scope"}
+    open:
+      - "INQ-016: 郵送は、システムは印刷用のファイルを出すまでで、封入・発送は人が行うか。封入・発送をするのは経理・外部への委託・その他のどれか"
+
+# ---- 会議体（すべて案。RFP に会議体の記載は無い） ----
+meetings:
+  - name: ステアリング会議
+    purpose: 要件の承認・スコープの変更・日程と費用の判断
+    frequency: 月 1 回（案）
+    attendees: [SH-07, SH-06, SH-16]
+    note: 案。決裁者（SH-07）が決まるまで、承認の権限は TBD（INQ-033）
+  - name: 要件定義の定例
+    purpose: 進み具合・問合せ一覧・未決の確認
+    frequency: 週 1 回（案）
+    attendees: [SH-06, SH-01, SH-16, SH-17, SH-18]
+    note: 案。営業（SH-01）は代表者が出る想定（案）
+  - name: 業務の分科会（受注・マスタ）
+    purpose: 受注・契約の単価・医療機関の販売の許可・商品のマスタ・与信の限度の業務要件
+    frequency: 要件定義の期間中 週 1 回（案）
+    attendees: [SH-01, SH-02, SH-05, SH-06, SH-17, SH-19, SH-20]
+    note: 案。SH-19・SH-20 は役割が決まるまで出席者が TBD
+  - name: 業務の分科会（出荷・在庫・回収）
+    purpose: 出荷の指示と出荷の実績・ロット番号の記録・預託在庫・回収の業務要件
+    frequency: 要件定義の期間中 週 1 回（案）
+    attendees: [SH-03, SH-05, SH-06, SH-17, SH-21]
+    note: 案。SH-21 は役割が決まるまで出席者が TBD
+  - name: 業務の分科会（請求）
+    purpose: 締め・請求書・預託在庫の消費の請求・売上の仕訳の連携の業務要件
+    frequency: 要件定義の期間中 隔週（案）
+    attendees: [SH-04, SH-06, SH-17, SH-22]
+    note: 案。SH-22 は役割が決まるまで出席者が TBD
+  - name: 外部連携の調整会議
+    purpose: 倉庫管理・会計・医療機関の EDI との連携、いまのパッケージからの移行の取り決め
+    frequency: 隔週（案）
+    attendees: [SH-06, SH-12, SH-13, SH-11, SH-15, SH-16]
+    note: 案。医療機関の EDI の持ち主（SH-11）は情報システム部を通して調整する想定（案）
+  - name: 仕入の案件との調整会議
+    purpose: 商品のマスタ・在庫の持ち主と日程の調整
+    frequency: 月 1 回（案）
+    attendees: [SH-06, SH-14, SH-16, SH-20]
+    note: 案
+
+# ---- コミュニケーション計画（案） ----
+communication:
+  - what: 問合せ一覧の送付と回答
+    from: SH-16
+    to: SH-06
+    how: 問合せ一覧（inquiries.yaml）を人が読む形にして送る（案）
+    when: 週 1 回、要件定義の定例の前（案）
+  - what: 医療機関（SH-08・SH-09・SH-10・SH-11）への確認
+    from: SH-06
+    to: [SH-08, SH-09, SH-10, SH-11]
+    how: 開発側から医療機関へ直接は連絡しない。情報システム部か営業を通す（案）
+    when: TBD
+    note: 案。誰が窓口になるかは INQ-022・INQ-039・INQ-001 とあわせて確認
+  - what: 要件の承認の依頼
+    from: SH-16
+    to: [SH-06, SH-07]
+    how: ステアリング会議で承認を受け、workflow req-release でタグ req/vN を打つ
+    when: 要件定義の終わり（日程は TBD）
+  - what: 議事録
+    from: SH-17
+    to: 各会議の出席者
+    how: 会議の翌営業日までに共有（案）。人は役割で書く
+    when: 各会議のあと
