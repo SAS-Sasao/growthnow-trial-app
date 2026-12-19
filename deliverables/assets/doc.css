@@ -136,3 +136,12 @@ nav.toc,.tbar,.fig-zoom,#figOverlay,#figBar{display:none !important}.layout{disp
 thead{display:table-header-group}thead th,tbody.rec>tr>td.c-id{position:static}
 tbody.rec,tr{break-inside:avoid}h2,h3{break-after:avoid}a{color:#000;text-decoration:none}
 }
+
+.fr-biz td.c-biz{white-space:normal;min-width:7em}.fr-biz td.c-biz .biz{display:block}.fr-biz tbody.rec.cont td.c-biz{color:var(--muted)}
+.tbar select{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.3rem .4rem}
+nav.toc ol ol{border-left:0;margin-left:.9rem}nav.toc li.lv2 a,nav.toc li.lv3 a{padding:.15rem .75rem;font-size:12.5px}
+nav.toc li.lv3 a{font-size:12px}nav.toc li span{margin-right:.35em}
+.sec-lead{margin:.25rem 0 1rem;max-width:62rem;line-height:1.85}.paras p.para{margin:.4rem 0 .8rem;max-width:62rem;line-height:1.9}.paras .paux{margin-left:.4em}p.about{margin:.35rem 0 .75rem;max-width:62rem;line-height:1.85}
+p.about b{display:inline-block;min-width:6.5em;color:var(--accent);margin-right:.5em}h3 .no,h4 .no{color:var(--accent);margin-right:.5em;font-variant-numeric:tabular-nums}
+.refgrp{white-space:normal}.refgrp a.ref{font-size:12.5px}table.rev td.c-text{min-width:18rem}
+@media (max-width:900px){nav.toc ol ol{display:none}}

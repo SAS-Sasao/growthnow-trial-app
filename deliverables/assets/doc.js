@@ -99,3 +99,22 @@ document.querySelectorAll('[data-filter]').forEach(function (inp) {
     else if (e.key === '0') { z = 100; apply(); }
   });
 })();
+
+// 機能要件の表（業務単位）: 業務を選ぶと、その業務に入る機能を全部出す（複数の業務にまたがる機能は、どの業務を選んでも出る）
+document.querySelectorAll('[data-pfilter]').forEach(function (bar) {
+  var id = bar.getAttribute('data-pfilter');
+  var t = document.getElementById(id), out = document.getElementById(id + '-n');
+  var sel = bar.querySelector('select'), inp = bar.querySelector('input');
+  var recs = t.querySelectorAll(':scope > tbody.rec'), total = recs.length;
+  function run() {
+    var p = sel ? sel.value : '', q = inp ? inp.value.trim().toLowerCase() : '', n = 0;
+    recs.forEach(function (r) {
+      var hit = (!p || (' ' + (r.getAttribute('data-proc') || '') + ' ').indexOf(' ' + p + ' ') >= 0) &&
+                (!q || r.textContent.toLowerCase().indexOf(q) >= 0);
+      r.hidden = !hit; if (hit) n++;
+    });
+    out.textContent = (p || q) ? (total + ' 件中 ' + n + ' 件') : (total + ' 件');
+  }
+  if (sel) sel.addEventListener('change', run);
+  if (inp) inp.addEventListener('input', run);
+});
