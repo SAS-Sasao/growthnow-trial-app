@@ -3115,7 +3115,8 @@ def fig_interfaces(data: dict, *, doc_id: str, of=None, purpose=None, detail=Non
 # 想定の画面の地図（functional-requirements の screens。DOC-R02 2.1 章）
 # ════════════════════════════════════════════════════════════
 SCREEN_TYPE_MARK = {"一覧": "一覧", "登録・更新": "登録", "照会": "照会", "承認": "承認", "帳票の出力": "帳票",
-                    "ダッシュボード": "集計", "設定": "設定", "ログイン・認証": "認証", "取り込み": "取込"}
+                    "ダッシュボード": "集計", "設定": "設定", "ログイン・認証": "認証", "取り込み": "取込",
+                    "メニュー": "メニュー", "検索と一覧": "一覧", "マスタの保守": "マスタ", "利用者と権限": "権限", "通知": "通知"}
 DEVICE_MARK = {"PC": "PC", "スマートフォン": "スマホ", "タブレット": "タブ"}
 
 
@@ -3240,6 +3241,74 @@ def fig_screen_map(data: dict, *, doc_id: str, of=None, purpose=None, detail=Non
     return f.wrap(W, H, f"想定の画面の地図。使う人 {len(users)}、画面 {len(scs)}、載る機能 {len(fids)}。"
                   "使う人から画面へ、画面から載る機能へ線を引く。", purpose=purpose, detail=detail, notes=notes,
                   fig_id="fig-screen-map")
+
+
+def fig_screen_flow(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> str:
+    """想定の画面の遷移図（オーナー指摘 2026-12-20）。左から ログイン → メニュー → 検索と一覧 → 照会 → 登録・更新 の順に列を作り、
+    画面の to（遷移先）を矢印で結ぶ。to の無い画面は種類から推した遷移を破線で描き「推定」とする（tools/req_model.py の screen_edges）。
+    メニューが 2 つ以上あれば、メニューごとの段に分けて上から並べる（ログインは段ごとに描く。スライドの枚の分け方と同じ）。
+    線は列の間・段の間の通り道だけを通し、箱を横切らない。戻る遷移（左へ戻る線）は描かず、図の下に数を書く。"""
+    import req_model as RM
+    scs = [s for s in RM.live(_items(data.get("functional-requirements"), "screens")) if norm(s.get("id"))]
+    if not scs:
+        return missing("想定の画面の遷移図", "機能要件に想定の画面一覧が無い")
+    edges = RM.screen_edges(scs)
+    by = {norm(s["id"]): s for s in scs}
+    ids = list(by)
+    layer = RM.screen_layers(scs, edges)
+    blocks = RM.flow_pages(ids, {i: RM.stype(by[i]) for i in ids}, edges, layer, max_rows=10 ** 6)
+    BW, BH, GX, GY = 170.0, 54.0, 64.0, 26.0
+    f = Fig("sflow", doc_id)
+    f.text(0, 4, f"想定の画面の遷移図（画面 {len(scs)}・遷移 {len(edges)}）", size=14, weight=700)
+    y, W, n_back = 28.0, 640.0, 0
+    for k, pg in enumerate(blocks):
+        sel = set(pg)
+        es = [e for e in edges if e["from"] in sel and e["to"] in sel]
+        grid = RM.flow_grid(pg, es, RM.screen_layers([by[i] for i in pg], es))
+        if len(blocks) > 1:
+            menus = [by[i] for i in pg if RM.stype(by[i]) == "メニュー"]
+            head = "・".join(norm(m.get("label") or m.get("name")) for m in menus) or "その他の画面"
+            f.text(0, y + 12, f"{k + 1}. {head}から", size=12, weight=700)
+            y += 18
+        box, routes = RM.flow_routes(grid, es, bw=BW, bh=BH, gx=GX, gy=GY, x0=0, y0=y)
+        for r in routes:   # 線を先に（箱が上に来る）
+            if r["back"] or not r["pts"]:
+                n_back += r["back"]
+                continue
+            f.arrow(r["pts"], color=M if r["inferred"] else AC, dash=r["inferred"], sw=1.2)
+        for i, (x, yy) in box.items():
+            sc = by[i]
+            ty = RM.stype(sc)
+            name = norm(sc.get("label")) or norm(sc.get("name")) or i
+            f.box(x, yy, BW, BH, name, sub="［" + (SCREEN_TYPE_MARK.get(ty, ty) or "種類 未定") + "］", size=11,
+                  fill=SYSF if ty in RM.HUB_TYPES else BG2, stroke=AC, tbd=screen_open(sc), href=f"#id-{i}", ref=i,
+                  sw=1.6 if ty in RM.HUB_TYPES else 1.3)
+        ncol = max(c for c, _ in grid.values()) + 1
+        nrow = max(r_ for _, r_ in grid.values()) + 1
+        W = max(W, ncol * (BW + GX) - GX)
+        y += GY + nrow * (BH + GY) + 10
+    H = y + 4
+    lg = [("box", "画面（想定）"), ("sys", "ログイン・メニュー"), ("line", "遷移（記載した遷移先）"), ("dashline", "遷移（種類から推定）"),
+          ("tbd", "有無・分け方・使う人が未決")]
+    H += f.legend(0, H, lg, width=W)
+    n_inf = sum(1 for e in edges if e["inferred"])
+    notes = ["列は左から遷移の順（ログイン → メニュー → 検索と一覧 → 照会 → 登録・更新 など）。［ ］は画面の種類"]
+    if len(blocks) > 1:
+        notes.append("メニューごとに段を分けた（ログインは段ごとに描く）")
+        nm = {i: norm(by[i].get("label") or by[i].get("name")) or i for i in ids}
+        outs = list(dict.fromkeys(f"{nm[e['from']]} → {nm[e['to']]}" for pg in blocks for e in edges
+                                  if e["from"] in pg and e["to"] not in pg and RM.stype(by[e["from"]]) not in RM.HUB_TYPES))
+        if outs:
+            notes.append("段をまたぐ遷移（図に線を描いていない）: " + "、".join(outs))
+    if n_inf:
+        f.guessed.append(f"遷移 {n_inf} 本は、遷移先の記載が無いため画面の種類から推した（破線）。"
+                         "推定は 検索と一覧 → 同じ業務で使う人が重なる照会（無ければ登録・更新）・照会 → 登録・更新・ログイン → メニュー・"
+                         "メニュー → 他の画面から入らない画面")
+    if n_back:
+        notes.append(f"戻る遷移 {n_back} 本は図に描いていない（画面一覧の下の遷移の表にある）")
+    return f.wrap(W, H, f"想定の画面の遷移図。画面 {len(scs)}、遷移 {len(edges)}（うち推定 {n_inf}）。"
+                  "左のログインとメニューから、検索と一覧・照会・登録の画面へ進む順に並べる。",
+                  purpose=purpose, detail=detail, notes=notes, fig_id="fig-screen-flow")
 
 
 # ════════════════════════════════════════════════════════════
@@ -4067,6 +4136,145 @@ def fig_rfp(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> s
 # ════════════════════════════════════════════════════════════
 # 組み込み口
 # ════════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════════════
+# 10. PJ の運営: エスカレーションの流れ・文書のレビューの流れ（plan.yaml の management。tools/pj_manage.py）
+# ════════════════════════════════════════════════════════════
+def _who(v: Any) -> str:
+    return reader("・".join(norm(x) for x in v) if isinstance(v, list) else norm(v))
+
+
+def fig_escalation(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> str:
+    import pj_manage as PM
+    nodes = PM.escalation_model(data.get("plan") or {}, name=_who)
+    if not nodes:
+        return missing("エスカレーションの流れ", "PJ の運営のエスカレーションに、誰から・誰への段が無い")
+    f = Fig("esc", doc_id)
+    W, BX, BW, LX = 980, 20, 300, 380
+    LW = W - LX - 10
+    f.text(0, 4, "エスカレーションの流れ（下から上へ上げる）", size=14, weight=700)
+    # 上から描くので、下が先の並びを逆にして高さを先に決める
+    seq = list(reversed(nodes))
+    hs = [max(46, box_need(n["who"], BW, size=12)) for n in seq]
+    gaps = []
+    for k in range(len(seq) - 1):
+        lower = seq[k + 1]
+        up = lower.get("up")
+        if up and not lower.get("break"):
+            lab_h = text_h(f"判断の基準: {up['when'] or '未定'}", LW, 11) + text_h(f"上げるまでの時間: {up['within'] or '未定'}", LW, 11) + 6
+            gaps.append(max(64, lab_h + 18))
+        else:
+            gaps.append(36)
+    y = 34
+    tops = []
+    for k, n in enumerate(seq):
+        tops.append(y)
+        y += hs[k] + (gaps[k] if k < len(gaps) else 0)
+    for k, n in enumerate(seq):
+        top = k == 0
+        f.box(BX, tops[k], BW, hs[k], n["who"], size=12, fill=SYSF if top else BG2, stroke=AC if top else BD)
+    for k in range(len(seq) - 1):
+        lower = seq[k + 1]
+        up = lower.get("up")
+        if not up or lower.get("break"):
+            continue
+        x = BX + BW / 2
+        y0, y1 = tops[k + 1], tops[k] + hs[k]
+        f.arrow([(x, y0), (x, y1 + 2)], color=AC, marker="aA", sw=1.8)
+        ly = y1 + (y0 - y1) / 2 - (text_h(f"判断の基準: {up['when']}", LW, 11) + 14) / 2
+        f.add(f'<line x1="{x + 8:.1f}" y1="{(y0 + y1) / 2:.1f}" x2="{LX - 6:.1f}" y2="{(y0 + y1) / 2:.1f}" stroke="{BD}" '
+              f'stroke-width="1" stroke-dasharray="2 3"/>')
+        h1 = f.text(LX, ly, f"判断の基準: {up['when'] or '未定'}", size=11, width=LW)
+        f.text(LX, ly + h1 + 4, f"上げるまでの時間: {up['within'] or '未定'}", size=11, weight=700, width=LW,
+               fill=WARN if is_tbd(up["within"]) or not up["within"] else T)
+    H = y + 12
+    H += f.legend(0, H, [("sys", "最後に決める人（一番上）"), ("box", "上げる元の人"), ("line", "上げる向き")], width=W)
+    return f.wrap(W, H, f"エスカレーションの流れ。{len([n for n in nodes if n.get('up')])} 段。下の人から上の人へ、"
+                  "判断の基準に当たったら決めた時間のうちに上げる。", purpose=purpose, detail=detail, fig_id="fig-escalation")
+
+
+def fig_doc_review(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> str:
+    import pj_manage as PM
+    plan = data.get("plan") or {}
+    m = plan.get("management") if isinstance(plan, dict) else None
+    dconf = (m or {}).get("documents") if isinstance(m, dict) else None
+    if not isinstance(dconf, dict):
+        return missing("文書のレビューの流れ", "PJ の運営に文書管理（レビューの依頼の場所）が無い")
+    folders = PM.folders(dconf)
+    steps = PM.doc_flow(plan)
+    place = dconf.get("place") if isinstance(dconf.get("place"), dict) else {"name": dconf.get("place")}
+    pname = norm(place.get("name")) or "レビューの依頼の場所"
+    f = Fig("docrev", doc_id)
+    W = 980
+    AW, GAP = 120, 96
+    FW = (W - AW - 20 - GAP * 3) / 3
+    xs = {k: AW + 20 + GAP + i * (FW + GAP) for i, k in enumerate(PM.DEFAULT_FOLDERS)}
+    f.text(0, 4, f"文書のレビューの流れ（{pname}の文書ごとのフォルダ）", size=14, weight=700)
+    top = 64
+    # 同じフォルダに留まる段は、フォルダの箱の下に書く
+    notes: dict[str, list[str]] = {k: [] for k in PM.DEFAULT_FOLDERS}
+    moves: list[tuple[str, str, dict]] = []   # (元, 先, 段)
+    prev = "_author"
+    for s in steps:
+        k = s.get("_key") if s.get("_key") in folders else None
+        if k is None:
+            continue
+        if k == prev:
+            notes[k].append(f"{circled(s['_no'])} {_who(s['_who'])}: {norm(s['_text'])}")
+        else:
+            moves.append((prev, k, s))
+        prev = k
+    fh = max(box_need(folders[k], FW, size=12.5, sub=PM.FOLDER_MEANING[k]) for k in folders) + 8
+    NW = FW * 0.66   # 留まる段の文は箱の下の左に置き、右は戻りの線を通す
+    nh = max([sum(text_h(t_, NW - 8, 10.5) + 2 for t_ in v) + 8 for v in notes.values() if v] or [0])
+    # 置き場所の枠
+    f.add(rect(AW + 20 + GAP - 24, top - 30, W - (AW + 20 + GAP - 24), fh + nh + 52, fill=BG, stroke=INFO, dash=True))
+    f.text(AW + 20 + GAP - 14, top - 24, f"{pname}" + (f"（{norm(place.get('where'))}）" if norm(place.get("where")) else ""),
+           size=10.5, fill=INFO, weight=700, width=W - AW - GAP - 20)
+    # 作成者
+    ah = max(fh, 52)
+    f.box(0, top, AW, ah, PM.roles(dconf)["author"], size=12, fill=BG2, stroke=T)
+    for k in folders:
+        f.box(xs[k], top, FW, fh, folders[k], sub=PM.FOLDER_MEANING[k], size=12.5,
+              fill=SYSF if k == "done" else BG2, stroke=AC if k == "done" else BD)
+        if notes[k]:
+            yy = top + fh + 6
+            for t_ in notes[k]:
+                yy += f.text(xs[k] + 4, yy, t_, size=10.5, fill=M, width=NW - 8) + 2
+    cy = top + fh / 2
+    order = list(PM.DEFAULT_FOLDERS)
+    back_y = top + fh + nh + 40
+    nb = 0
+    for a, b, s in moves:
+        lab = f"{circled(s['_no'])} {_who(s['_who'])}"
+        if a == "_author":
+            x0, x1 = AW, xs[b]
+            f.arrow([(x0, cy), (x1 - 2, cy)], color=AC, marker="aA", sw=1.6)
+            f.text((x0 + x1) / 2, cy - 22, lab, size=10.5, anchor="middle", weight=700)
+        elif order.index(b) > order.index(a):
+            x0, x1 = xs[a] + FW, xs[b]
+            f.arrow([(x0, cy), (x1 - 2, cy)], color=AC, marker="aA", sw=1.6)
+            f.text((x0 + x1) / 2, cy - 22, lab, size=10.5, anchor="middle", weight=700)
+        else:   # 前のフォルダへ戻る（完了の後の改版・差し戻し）: 枠の下を回る破線
+            yb = back_y + nb * 34
+            x0, x1 = xs[a] + FW * 0.84, xs[b] + FW * 0.84
+            f.arrow([(x0, top + fh), (x0, yb), (x1, yb), (x1, top + fh + 2)], color=WARN, marker="aW", dash=True, sw=1.5)
+            f.text((x0 + x1) / 2, yb + 4, f"{lab}: {norm(s['_text'])}", size=10.5, anchor="middle", fill=T, width=x0 - x1 - 20)
+            nb += 1
+    H = back_y + nb * 34 + 20
+    H += f.legend(0, H, [("box", "フォルダ（文書がいまある段）"), ("sys", "レビューが済んだ版"), ("line", "文書を移す（番号は下の表の順）"),
+                         ("dashline", "完了の後に変えるとき（版数を上げる）")], width=W)
+    return f.wrap(W, H, f"文書のレビューの流れ。{pname}の 3 つのフォルダ（{'・'.join(folders.values())}）を、"
+                  "作成者とレビューアが番号の順に文書を移して回す。", purpose=purpose, detail=detail, fig_id="fig-doc-review")
+
+
+def circled(no: Any) -> str:
+    try:
+        n = int(str(no))
+    except ValueError:
+        return str(no)
+    return chr(0x2460 + n - 1) if 1 <= n <= 20 else str(n)
+
+
 KINDS: dict[str, tuple[str, Callable[..., str], tuple[str, ...]]] = {
     "swimlane": ("業務フロー（スイムレーン）", fig_swimlane, ("business-requirements",)),
     "process_map": ("業務の全体の流れ", fig_process_map, ("business-requirements",)),
@@ -4078,12 +4286,15 @@ KINDS: dict[str, tuple[str, Callable[..., str], tuple[str, ...]]] = {
     "scope": ("スコープ図", fig_scope, ("scope",)),
     "interfaces": ("外部 IF の関係図", fig_interfaces, ("functional-requirements",)),
     "screen_map": ("想定の画面の地図", fig_screen_map, ("functional-requirements",)),
+    "screen_flow": ("想定の画面の遷移図", fig_screen_flow, ("functional-requirements",)),
     "phases": ("工程の流れ", fig_phases, ("plan",)),
     "master_schedule": ("大日程", fig_master_schedule, ("plan",)),
     "gantt": ("線表", fig_gantt, ("plan",)),
     "estimate": ("見積の内訳", fig_estimate, ("estimate",)),
     "risks": ("リスクの地図", fig_risks, ("risks",)),
     "rfp": ("RFP の対応の網羅", fig_rfp, ("rfp-items",)),
+    "escalation": ("エスカレーションの流れ", fig_escalation, ("plan",)),
+    "doc_review": ("文書のレビューの流れ", fig_doc_review, ("plan",)),
 }
 
 

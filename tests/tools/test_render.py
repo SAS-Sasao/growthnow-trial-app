@@ -81,10 +81,13 @@ def test_章立てで流し込み_全体図と_Word_と_Excel_と逆向きの目
     assert [sys_html.index(h) for h in heads] == sorted(sys_html.index(h) for h in heads)
     # 章の図（目録の figures。アーキテクチャ全体図・外部 IF）は表の前。元の YAML が無い図は 1 行で理由
     assert sys_html.count('<figure class="fig"') >= 1 and 'role="img"' in sys_html and "aria-label=" in sys_html
-    assert sys_html.index('<figure class="fig"') < sys_html.index("<h3>アーキテクチャ全体図</h3>")
+    # 章の番号つきの h3（「4-1」など。目次と同じ番号。オーナー 2026-12-20）。冒頭の位置づけの図より後ろの、章の図で見る
+    body = sys_html[sys_html.index('<h2 id="p1">'):]
+    assert body.index('<figure class="fig"') < body.index("アーキテクチャ全体図</h3>")
     assert "fig-missing" in sys_html                                   # RFP の網羅（rfp-items.yaml が無い）
     # 項目名は日本語の見出し
-    assert ">名前</th>" in sys_html and ">業務要件</th>" in sys_html
+    # 機能要件は業務単位の表（業務 → 機能 → 処理概要。2026-12-20）。根拠の業務要件などは行の下の項目
+    assert ">業務</th>" in sys_html and ">機能</th>" in sys_html and ">業務要件</dt>" in sys_html
     # meta なしは目録の想定で入る。人が読む面には原本の YAML を書かない（オーナー 2026-12-19）。社内向けの _trace.html にだけ出す
     assert ".yaml" not in re.sub(r"<[^>]+>", " ", sys_html)
     assert res["no_meta"] == ["docs/01-requirements/03-system/functional-requirements.yaml"]
@@ -121,6 +124,7 @@ def test_章に_figures_の無い目録では前の全体図を層ごとに並�
     (root / "docs/documents.yaml").write_text(yaml.safe_dump(cat, allow_unicode=True, sort_keys=False), encoding="utf-8")
     render.render(root, tmp_path / "out", today="2026-12-19")
     html = one(tmp_path / "out", "DOC-R02", "html").read_text(encoding="utf-8")
+    html = html[html.index('<h2 id="p1">'):]   # 冒頭の「この文書の位置づけ」の関連の図は除いて、章の図を数える
     assert html.count("<svg") == 1 and "<line " not in html and "流れは描いていない" in html
 
 
@@ -219,7 +223,7 @@ def test_業務フローは図と手順の表を対にし_図の箱は手順の�
     res = render.render(root, out, today="2026-12-19")
     r01 = one(out, "DOC-R01", "html").read_text(encoding="utf-8")
     assert 'id="fig-swim-BP-01"' in r01 and 'class="flow-table"' in r01
-    assert r01.index('id="fig-swim-BP-01"') < r01.index('class="flow-table"') < r01.index("<h3>業務要件</h3>")
+    assert r01.index('id="fig-swim-BP-01"') < r01.index('class="flow-table"') < r01.index("</span>業務要件</h3>")
     assert 'href="#id-BP-01-S01"' in r01 and 'id="id-BP-01-S01"' in r01
     assert res["figures"]["DOC-R01"] >= 1
     from docx import Document
@@ -380,3 +384,12 @@ def test_基本設計書の画面の章は_設計の画面一覧が無ければ�
     plain = re.sub(r"<[^>]+>", " ", out)
     assert "想定の画面一覧" in plain and "営業事務" in plain and "元になる YAML がまだ無い" not in plain
     assert not re.search(r"SH-\d", plain) and ".yaml" not in plain
+
+
+def test_check_は原本へのリンクのブランチと有無を比べない():
+    path = "docs/01-requirements/01-requests/scope.yaml"
+    slash = f'<td><a href="https://github.com/o/r/blob/req/2026-12-19-x/{path}"><code>{path}</code></a></td>'
+    detached = f'<td><a href="https://github.com/o/r/blob/HEAD/{path}"><code>{path}</code></a></td>'
+    no_remote = f"<td><code>{path}</code></td>"
+    assert render.norm(slash) == render.norm(detached) == render.norm(no_remote)
+    assert render.norm(slash) != render.norm(no_remote.replace("scope", "other"))

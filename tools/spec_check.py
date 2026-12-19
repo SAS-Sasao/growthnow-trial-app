@@ -19,9 +19,19 @@
   P  業務の流れ（processes の flow）: P1 開始から辿れない・終了へ着かない・分かれ目の出口が 2 本未満・行き先が無い・
      画面や自動の手順に機能（fn）が無い・手順の業務の区分（phase）が phases に無い / P2 誰が（actor）・きっかけ（trigger）・終わり（outcomes）・業務の区分（phases）が分からない
   S  図の短い名前（label）: 20 字を超える・40 字を超える文に label が無い（図の箱が大きくなる）。業務フローの手順は 20 字を超えて label が無いとエラー
-  V  想定の画面（functional-requirements の screens）: V1 画面が原本に無い機能・人・業務を指す / V2 人が画面で使う機能がどの画面にも無い・screens が無い（--release req ではエラー）
+  V  想定の画面（functional-requirements の screens）: V1 画面が原本に無い機能・人・業務・遷移先（to）を指す / V2 人が画面で使う機能がどの画面にも無い・screens が無い（--release req ではエラー）/
+     V3 種類「画面」の機能要件が残っている（画面は画面一覧に一本化。移す案を出す）・共通の画面（templates/checklists/common-screens.yaml）が画面一覧に無い
   J  大日程（plan の master_schedule）: J1 始めが終わりより後・WBS に無いフェーズ / J2 表の範囲の外・TBD に問合せが無い
-  K  費用（estimate の costs）: 単価 × 数量と金額が合わない・月額や年額に根拠が無い・為替の前提が無い・仮のまま関門
+  W  詳細な WBS（plan の wbs）: W1 フェーズ・タスクが無い・schedule に無いフェーズ・日付の前後が逆 /
+     W2 担当・成果物・予定の日付が無い・状況と実績が合わない・schedule の下の段と二重・フェーズの期間の外
+  K  費用（estimate の costs）: K1 単価 × 数量と金額が合わない・月額や年額に根拠が無い・為替の前提が無い・仮のまま関門 /
+     見積の算出（tools/estimate.py の節）: K2 単金の無い役割 / K3 作業日数の無い作業の種類・WBS の L1・L5 と突き合わない /
+     K4 見積の前提の規模（画面数・機能数など）が画面一覧・機能要件の件数と食い違う・承認の後に増えたときの扱いの文が無い
+  O  PJ の目標と運営（plan の project_goals・management。tools/pj_manage.py）: O1 PJ の目標と達成基準が無い・目標・達成の基準・測り方の無い行（エラー）、
+     測る時が無い・納期・範囲・品質・費用の観点の欠け・TBD（警告。--release req ではエラー）/
+     O2 PJ の運営が無い・PJ 運営の記載事項（templates/checklists/pj-management.yaml）の空き（警告。--release req ではエラー）・知らない節の名前（エラー）
+  E  文書の作り（目録）: E1 目的（purpose）か読む人（readers）が無い（冒頭の「この文書について」が書けない）/
+     E2 HTML の章に冒頭の文（lead）が無い（表だけ・図だけの章になる）/ E3 feeds の行き先が目録に無い
 
 使い方:
   python tools/spec_check.py                 # 在るものだけ検査する
@@ -42,6 +52,7 @@ import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import render_forms  # noqa: E402
+import req_model  # noqa: E402  （機能要件 → 業務・画面の遷移・共通の画面の点検。文書と同じ判定）
 
 ID_RE = re.compile(
     r"\b(RFP-\d{3}|IN-\d{3}|RQ-\d{3}|TM-\d{3}|SH-\d{2}|Q-\d{2}|INQ-\d{3}|BR-\d{3}|BP-\d{2}|"
@@ -712,7 +723,7 @@ def check_doc_ids(repo: Repo, rep: Report):
 
 
 FIG_KINDS = ("swimlane", "process_map", "states", "architecture", "org", "stakeholders", "influence", "scope", "interfaces",
-             "phases", "master_schedule", "gantt", "screen_map", "estimate", "risks", "rfp")   # tools/diagrams.py の KINDS と同じ（tests で突き合わせる）
+             "phases", "master_schedule", "gantt", "screen_map", "screen_flow", "estimate", "risks", "rfp", "escalation", "doc_review")   # tools/diagrams.py の KINDS と同じ（tests で突き合わせる）
 
 
 def check_figures(repo: Repo, rep: Report):
@@ -770,6 +781,27 @@ def external_names(repo: "Repo") -> set[str]:
                 if ar.get("name"):
                     names.add(_s(ar["name"]))
     return names
+
+
+def check_doc_structure(repo: Repo, rep: Report):
+    """E1 目的・読む人が無い / E2 HTML の章に冒頭の文が無い / E3 feeds の行き先が目録に無い（オーナー 2026-12-20）。"""
+    docs = [d for d in (repo.catalog or {}).get("documents") or [] if isinstance(d, dict)]
+    ids = {str(d.get("id")) for d in docs}
+    for d in docs:
+        if d.get("builtin") or d.get("status") == "廃止":
+            continue
+        where = f"{CATALOG} {d.get('id')}"
+        lack = [k for k in ("purpose", "readers") if not d.get(k)]
+        if lack:
+            rep.warn("E1", where, f"{'・'.join(lack)} が無い。文書の冒頭の「この文書について」（なぜあるか・誰が読むか）が書けない")
+        if "html" in (d.get("formats") or ["html"]):
+            for p in d.get("parts") or []:
+                if isinstance(p, dict) and not str(p.get("lead") or "").strip():
+                    rep.warn("E2", f"{where} の章 {p.get('part')}", "冒頭の文（lead: この章で何を言うか・どう読むかの 1〜3 文）が無い")
+        for f in d.get("feeds") or []:
+            to = f.get("to") if isinstance(f, dict) else f
+            if str(to) not in ids:
+                rep.warn("E3", where, f"feeds の行き先 {to} が目録に無い（成果物の関連の図に線を引けない）")
 
 
 def check_flows(repo: "Repo", rep: Report):
@@ -995,6 +1027,106 @@ def check_costs(repo: "Repo", rep: Report, release: str | None):
                  "承認の前に確定するか、仮のままでよいことを決定の記録に残す")
 
 
+def check_estimate_basis(repo: "Repo", rep: Report, release: str | None):
+    """K2 単金の無い役割 / K3 作業日数の無い作業の種類 / K4 見積の前提の規模と原本の件数の食い違い。
+    estimate.yaml に rates・work_days・scope_basis（tools/estimate.py の節）があるときだけ見る。"""
+    import estimate   # tools/estimate.py（算出と同じ数え方で見る）
+    where = repo.rp("estimate.yaml")
+    doc = repo.r("estimate.yaml")
+    if not isinstance(doc, dict) or not any(k in doc for k in ("rates", "work_days", "scope_basis")):
+        return
+    types = estimate.types_of(doc)
+    rates = estimate.rate_per_day(doc)
+    sizes = estimate.size_of(doc)
+    # K2 単金
+    if types and "rates" not in doc:
+        rep.err("K2", where, "作業日数（work_days）はあるが単金（rates）が無い。estimate.py rates set で役割ごとの単金を入れる")
+    elif types:
+        missing: dict[str, list[str]] = {}
+        for t in types:
+            share = estimate.role_share(t)
+            if not share:
+                rep.err("K2", where, f"作業の種類 {_s(t.get('key'))} に役割（role / roles）が無い（単金を当てられない）")
+            for role in share:
+                if role not in rates:
+                    missing.setdefault(role, []).append(_s(t.get("key")))
+        for role, keys in missing.items():
+            rep.err("K2", where, f"役割「{role}」の単金が無い（{', '.join(keys[:5])}{' ほか' if len(keys) > 5 else ''} が使う）")
+    # K3 作業日数
+    steps = [str(s) for s in ((doc.get("work_days") or {}).get("steps") or estimate.STEPS)] if isinstance(doc.get("work_days"), dict) else estimate.STEPS
+    used_units = set()
+    keys_seen: set[str] = set()
+    for t in types:
+        key = _s(t.get("key")) or "?"
+        if key in keys_seen:
+            rep.err("K3", where, f"作業の種類 {key} が 2 つある")
+        keys_seen.add(key)
+        if estimate.num(t.get("ratio")) is not None:
+            continue
+        unit_days, st = estimate.per_unit(t)
+        if unit_days is None:
+            rep.err("K3", where, f"作業の種類 {key} に作業日数（per_unit）が無い")
+        for s in st:
+            if s not in steps:
+                rep.warn("K3", where, f"作業の種類 {key} の内訳「{s}」が WBS の L5 の名前（{'・'.join(steps)}）に無い")
+        size = _s(t.get("size")) or estimate.FIXED
+        if size != estimate.FIXED:
+            used_units.add(size)
+            if size not in sizes:
+                rep.err("K3", where, f"作業の種類 {key} の規模の単位「{size}」の数が見積の前提（scope_basis）に無い")
+    if types:
+        for r in estimate.size_rows(doc):
+            u = _s(r.get("unit"))
+            if u and u not in used_units:
+                rep.warn("K3", where, f"見積の前提の規模「{u}」を使う作業の種類が無い（作業日数が無いので費用に入らない）")
+    plan = repo.r("plan.yaml")
+    sched = [r for r in (plan.get("schedule") or []) if isinstance(r, dict)] if isinstance(plan, dict) else []
+    l1_rows = [r for r in sched if "." not in _s(r.get("wbs")) and _s(r.get("wbs"))]
+    l1 = [_s(r.get("task")) for r in l1_rows]
+    l1_no = {_s(r.get("task")): _s(r.get("wbs")) for r in l1_rows}   # 作業の種類の phase は L1 の名前（前方一致）か番号で受ける
+    # WBS の L5 の名前: plan.yaml の wbs.steps と、成果物の行（wbs.items）の steps（文字か {step: …}）
+    wbs = plan.get("wbs") if isinstance(plan, dict) and isinstance(plan.get("wbs"), dict) else {}
+    l5 = {_s(x) for x in wbs.get("steps") or [] if _s(x)}
+    for it in wbs.get("items") or []:
+        for st in (it.get("steps") or []) if isinstance(it, dict) and isinstance(it.get("steps"), list) else []:
+            name = _s(st.get("step")) if isinstance(st, dict) else _s(st)
+            if name:
+                l5.add(name)
+    # 2 回目のレビューなどの括弧書き（「客先レビュー（2 回目）」）は外して数える（WBS の割り振りの比の引き方と同じ）。
+    # 「一括」は steps: [] の行（L5 に分けない）なので突き合わせない
+    l5 = {re.split(r"[（(]", s, maxsplit=1)[0].strip() for s in l5} - {"一括", ""}
+    phases = {_s(t.get("phase")) for t in types if _s(t.get("phase"))}
+    if l1:
+        for ph in sorted(phases):
+            if not any(name == ph or name.startswith(ph) or l1_no.get(name) == ph for name in l1):
+                rep.warn("K3", where, f"作業の種類のフェーズ「{ph}」が WBS の L1（{'・'.join(n[:12] for n in l1[:8])}）に無い（WBS と突き合わせられない）")
+        for name in l1:
+            if phases and not any(name == ph or name.startswith(ph) or l1_no.get(name) == ph for ph in phases) and not re.search(r"提案|契約", name):
+                rep.warn("K3", where, f"WBS の L1「{name[:20]}」に当たる作業の種類が無い（作業日数が無いので算出に入らない）")
+    for s in sorted(l5 - set(steps)):
+        rep.warn("K3", where, f"WBS の L5「{s}」に当たる作業日数の内訳が無い（作業日数の L5 の名前 work_days.steps に無い）")
+    # K4 前提の規模と原本の件数
+    counted = estimate.count_sizes(repo.r("functional-requirements.yaml"))
+    sb = doc.get("scope_basis")
+    if types and not isinstance(sb, dict):
+        rep.warn("K4", where, "見積の前提（何画面・何機能分の見積か。scope_basis）が無い。estimate.py sizes --update で数える")
+        return
+    if not isinstance(sb, dict):
+        return
+    if empty(sb.get("change_note")):
+        rep.warn("K4", where, "見積の前提に、承認の後に増える画面・機能の扱い（会議体で認識を合わせ、変更管理台帳で管理し、追加の費用になる場合がある旨。change_note）が無い")
+    for r in estimate.size_rows(doc):
+        u = _s(r.get("unit"))
+        held = estimate.num(r.get("count"))
+        if u in counted and held is not None and held != counted[u][0]:
+            (rep.err if release == "req" else rep.warn)(
+                "K4", where, f"見積の前提の{u}の数 {held:g} が、{counted[u][1]}の件数 {counted[u][0]} と食い違う（estimate.py sizes --update で数え直す）")
+        if r.get("override") is not None and empty(r.get("reason")):
+            rep.warn("K4", where, f"見積の前提の{u}の数を手で上書きしている（{r.get('override')}）が、理由（reason）が無い")
+        if held is None and r.get("override") is None:
+            rep.warn("K4", where, f"見積の前提の{u}の数が決まっていない（estimate.py sizes set で決める）")
+
+
 MONTH_RE = re.compile(r"^(\d{4})-(\d{1,2})")
 
 
@@ -1028,13 +1160,47 @@ def check_master_schedule(repo: "Repo", rep: Report):
             rep.warn("J2", where, f"大日程の {pid} の月が TBD だが、止めている問合せ（inquiry）・未決（question）が無い")
 
 
-SCREEN_TYPES = ("一覧", "登録・更新", "照会", "承認", "帳票の出力", "ダッシュボード", "設定", "ログイン・認証", "取り込み")
+def check_pj_manage(repo: "Repo", rep: Report, release: str | None):
+    """O1 PJ の目標と達成基準 / O2 PJ の運営（tools/pj_manage.py の check。記載事項の一覧の key で空きを見る）。plan.yaml が無ければ見ない。"""
+    import pj_manage
+    doc = repo.r("plan.yaml")
+    if not isinstance(doc, dict) or not doc:
+        return
+    where = repo.rp("plan.yaml")
+    for level, code, msg in pj_manage.check(doc, release, pj_manage.load_checklist(repo.root)):
+        (rep.err if level == "error" else rep.warn)(code, where, msg)
+
+
+def check_wbs(repo: "Repo", rep: Report):
+    """W1 詳細な WBS（plan.yaml の wbs）を作れない（フェーズ・タスクが無い・日付の前後が逆）/
+    W2 抜けと食い違い（担当・成果物・予定の日付が無い・状況と実績が合わない・schedule と二重・フェーズの期間の外）。
+    L5 を既定で展開した後の作業ごとに見る（tools/wbs_sheet.py の check。Excel と同じ展開）。"""
+    import wbs_sheet
+    doc = repo.r("plan.yaml")
+    if not isinstance(doc, dict) or "wbs" not in doc:
+        return
+    statuses = None
+    lp = repo.root / "docs/lists.yaml"
+    if lp.exists():
+        try:
+            conf = yaml.safe_load(lp.read_text(encoding="utf-8")) or {}
+            v = ((conf.get("lists") or {}).get("wbs_status") or {})
+            statuses = [str(x) for x in (v.get("values") if isinstance(v, dict) else v) or []] or None
+        except yaml.YAMLError:
+            statuses = None
+    where = repo.rp("plan.yaml")
+    for level, code, msg in wbs_sheet.check(doc, statuses):
+        (rep.err if level == "error" else rep.warn)(code, where, msg)
+
+
+SCREEN_TYPES = req_model.SCREEN_TYPES + tuple(req_model.OLD_TYPES)   # 「一覧」は前の呼び名（検索と一覧として読む）
 SCREEN_DEVICES = ("PC", "スマートフォン", "タブレット")
 
 
 def check_screens(repo: "Repo", rep: Report, release: str | None):
-    """V1 想定の画面（functional-requirements の screens）が原本に無い機能・人・業務を指す（エラー）/
-    V2 人が画面で使う機能がどの画面にも無い・screens が無い（警告。--release req では screens が無いとエラー）。"""
+    """V1 想定の画面（functional-requirements の screens）が原本に無い機能・人・業務・遷移先を指す（エラー）/
+    V2 人が画面で使う機能がどの画面にも無い・screens が無い（警告。--release req では screens が無いとエラー）/
+    V3 種類「画面」の機能要件が残っている・共通の画面の点検表の画面が無い（警告。オーナー指摘 2026-12-20）。"""
     where = repo.rp("functional-requirements.yaml")
     doc = repo.r("functional-requirements.yaml")
     if not isinstance(doc, dict) or not items_of(doc):
@@ -1045,6 +1211,8 @@ def check_screens(repo: "Repo", rep: Report, release: str | None):
     procs = [b for b in ((br_doc or {}).get("processes") or [] if isinstance(br_doc, dict) else []) if isinstance(b, dict)]
     bps = {_s(b.get("id")) for b in procs}
     screens = [x for x in (doc.get("screens") or []) if isinstance(x, dict)] if isinstance(doc.get("screens"), list) else []
+    for mv in req_model.screen_kind_moves(doc):   # 画面は画面一覧に一本化した（機能要件の種類「画面」は廃止）
+        rep.warn("V3", where, f"機能要件 {mv['fn']}「{mv['name']}」の種類が「画面」。画面は画面一覧（screens）に一本化した。案: {mv['proposal']}")
     if not screens:
         msg = "想定の画面一覧（screens）が無い（システム要件で何がどう作られるかが見えない）"
         (rep.err if release == "req" else rep.warn)("V2", where, msg)
@@ -1073,6 +1241,10 @@ def check_screens(repo: "Repo", rep: Report, release: str | None):
             b = _s(b)
             if b and b != "TBD" and bps and b not in bps:
                 rep.err("V1", where, f"画面 {sid} の業務 {b} が業務要件に無い")
+        ids = {_s(x.get("id")) for x in screens}
+        for t in as_list(sc.get("to")):
+            if _s(t) and _s(t) != "TBD" and _s(t) not in ids:
+                rep.err("V1", where, f"画面 {sid} の遷移先 {t} が画面一覧に無い")
         if _s(sc.get("type")) and _s(sc.get("type")) not in SCREEN_TYPES:
             rep.warn("V2", where, f"画面 {sid} の種類「{sc.get('type')}」が決まった語（{'・'.join(SCREEN_TYPES)}）に無い")
         for dv in as_list(sc.get("device")):
@@ -1086,11 +1258,18 @@ def check_screens(repo: "Repo", rep: Report, release: str | None):
                     if _s(f):
                         need.setdefault(_s(f), f"{_s(st.get('id'))} の画面の手順")
     for fid, it in fns.items():
-        if _s(it.get("kind")) == "画面":
+        if _s(it.get("kind")) == "画面" and _s(it.get("status")) != "削除":
             need.setdefault(fid, "機能要件の kind が画面")
     missing = [f"{f}（{why}）" for f, why in need.items() if f not in on_screen]
     if missing:
         rep.warn("V2", where, f"人が画面で使う機能がどの画面にも載っていない: {len(missing)} 件（{', '.join(missing[:6])}{' ほか' if len(missing) > 6 else ''}）")
+    for x in req_model.rows(doc, "screens_excluded"):
+        if not _s(x.get("reason")):
+            rep.warn("V3", where, f"共通の画面の除外 {_s(x.get('id')) or '?'} に理由（reason）が無い（理由が無いと点検する）")
+    for g in req_model.common_screen_gaps(doc, br_doc):
+        at = f"（当てはまる業務: {g['where']}）" if g["where"] else ""
+        rep.warn("V3", where, f"共通の画面 {g['id']}「{g['name']}」が画面一覧に無い{at}。{g['why']}。足し方: {g['hint']}。"
+                              f"要らなければ screens_excluded に id と理由を書く")
 
 
 def field_of(row: dict, path: str):
@@ -1130,16 +1309,17 @@ def check_lists(repo: Repo, rep: Report, release: str | None):
                 doc = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
             except yaml.YAMLError:
                 continue
-            rows = doc.get(c.get("key", "items")) if isinstance(doc, dict) else None
+            rows = field_of(doc, str(c.get("key", "items"))) if isinstance(doc, dict) else None   # wbs.items のように . でたどる
+            rows = rows if isinstance(rows, list) else None
             bad: dict[str, list[str]] = {}
             for row in rows or []:
-                if not isinstance(row, dict):
-                    continue
+                if not isinstance(row, dict) or (str(row.get("status") or "") == "削除" and c.get("field") != "status"):
+                    continue   # 消した行（ID を使い回さないために残す行）は、選択肢の値を見ない
                 v = field_of(row, str(c.get("field")))
                 if v in (None, "") or isinstance(v, (list, dict)):
                     continue
                 if str(v) not in lists[c["list"]]:
-                    bad.setdefault(str(v), []).append(str(row.get("id") or row.get("wbs") or "?"))
+                    bad.setdefault(str(v), []).append(str(row.get("id") or row.get("wbs") or row.get("task") or "?"))
             strict = release == "req" and rel.startswith(REQ_DIR) or release == "spec" and rel.startswith(DESIGN_DIR)
             for v, ids in bad.items():
                 (rep.err if strict else rep.warn)(
@@ -1166,11 +1346,15 @@ def run(root: pathlib.Path, release: str | None, build: bool) -> Report:
     check_forms(repo, rep)
     check_doc_ids(repo, rep)
     check_figures(repo, rep)
+    check_doc_structure(repo, rep)
     check_flows(repo, rep)
     check_states(repo, rep)
     check_labels(repo, rep)
     check_costs(repo, rep, release)
+    check_estimate_basis(repo, rep, release)
     check_master_schedule(repo, rep)
+    check_pj_manage(repo, rep, release)
+    check_wbs(repo, rep)
     check_screens(repo, rep, release)
     check_lists(repo, rep, release)
     if release == "req":

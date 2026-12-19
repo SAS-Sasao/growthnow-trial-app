@@ -68,7 +68,9 @@ uv run python tools/gen_ddl.py --check          # DDL が YAML と合ってい�
 uv run python tools/render.py                   # 人が読む形（deliverables/ に文書の HTML・Word・Excel・PowerPoint。Git で管理する。--office-fit off で Office を使わない）
 uv run python tools/render.py --check           # deliverables/ が原本の YAML と合っているか。スライドは無い・古い・網羅の残りもエラー（spec-check の workflow でも見る）
 uv run python tools/visual_check.py             # 人が読む形の見かけ（Excel・Word・PowerPoint・HTML を描いて PNG で見る。Skill visual-check）
+uv run python tools/doc_import.py               # 人が手で直した文書（deliverables/_incoming/）の直しを原本に戻す案。--apply で書き戻して作り直す（Skill doc-import）
 uv run python tools/impact.py --from req/v1     # 改訂で変わった ID と影響する範囲
+uv run python tools/estimate.py calc           # 見積の算出（規模 × 単位あたりの日数 × 単金）。diff で前回・WBS の積み上げとの差
 ```
 
 ## 終わり方と完了の言い方
@@ -80,9 +82,15 @@ uv run python tools/impact.py --from req/v1     # 改訂で変わった ID と�
 
 - **成果物一覧**: `deliverables/DOC-X01_成果物一覧.xlsx` と `deliverables/index.html` の先頭。目録は `docs/documents.yaml`（成果物 ID の付け方は同じファイルの `legend`。凡例のシートにも出る）
 - **置き場所**: 人が読む成果物は `deliverables/`（生成物・Git で管理・Pages の公開元）。工程ごとのフォルダ（`00-common`・`10-pm`・`20-requirements`・`30-design`・`40-test`・`50-build`・`60-infra`）は成果物 ID の工程の文字で決まる。共通の見た目は `deliverables/assets/`。`docs/` は原本の YAML・目録・様式と選択肢の設定で、人が直接読むものではない
+- **人が手で直した文書**: 生成物を直接直しても次の作り直しで消える。`deliverables/_incoming/` に生成したときの名前で置き、`/doc-import` で直しを原本の YAML に戻してから作り直す（取り込んだ文書と案は `_incoming/done/{日時}/`。名前が `_` のフォルダは Pages に出ず、render.py・visual_check は生成物として扱わない）
+- **文書の作り**: 表紙 → この文書について（目録の `purpose`・`summary`・`readers`）→ この文書の位置づけ（成果物の関連の図。目録の `phase`・`feeds`）→ 改版履歴（`docs/00-project/revisions.yaml` と承認のタグ）→ 目次（章「1.」・節「1-1」・項「1-1-1」）→ 本文。スライドの各枚の題の上に目次の項目、各節・各章の頭に冒頭の文（`lead`）。根拠は「RFP §1.3」「業務要件定義書 4 章」「本書 p.12」の形。表だけ・図だけの枚は警告、目次と見出しの食い違いは崩れ（致命）
 - **HTML の文書**: 章ごとに図（見せる層。目録の `figures`）→ 表（詳細の層）。表と図の中の ID は定義の行へのリンク（文書をまたいでも飛ぶ）。章に図も `no_figure`（要らない理由）も無いと spec_check が F1 で警告する
 - ファイルの名前: `{成果物 ID}_{名前}.{拡張子}`。**版はファイル名に入れない**（承認のたびに名前が変わると Git の履歴と Pages のリンクが切れる）。版（承認のタグ `vN`、変えた後は `v{N+1}案`）は表紙と成果物一覧に出す
 - 生成した HTML は GitHub Pages で読む（workflow `docs-pages`。main がトップ、開いている PR は `pr/{番号}/` のプレビュー）。PR の画面では HTML は描画されない
+- **見積の単金・作業日数**: Skill `/estimate`（モード: 単金の設定・作業日数の設定・算出）。原本は `estimate.yaml` の `rates`・`work_days`・`scope_basis`（何画面・何機能分の見積か）。計算は `tools/estimate.py`。既定値（`templates/estimate/defaults.yaml`）は架空の目安なので、案件の値に直してから金額として出す
+- **PJ の目標と運営**: PJ 計画書の最初の頁は開発側の PJ の目標と達成基準（`plan.yaml` の `project_goals`。発注元の業務の目的 `purpose` とは別。無いと spec_check O1 のエラー）。第 4 部は PJ の運営（`management`。品質管理・障害管理・エスカレーション・運用保守・課題管理と変更管理・コミュニケーション・構成管理・文書管理）。形は req-docs の `schemas.md`「PJ の目標と運営」、記載事項は `templates/checklists/pj-management.yaml`（O2）。決定の記録は PJ 計画書には要約だけで、全件は DOC-P14（HTML・Excel）
+- **WBS**: PJ 計画書は大日程まで。詳細な WBS（L2〜L5・予実・担当）は `plan.yaml` の `wbs` に書き、Excel（`DOC-P02_WBS.xlsx`。フェーズごとのシート・線表・集計）に出る。形は req-docs の `schemas.md`「詳細な WBS」、検査は spec_check の W
+- **画面と機能要件**（2026-12-20）: 画面は機能要件の種類に入れず `screens`（画面一覧）に一本化する。業務の機能から画面を起こした後、`templates/checklists/common-screens.yaml` の点検表で共通の画面を足し、要らないものは `screens_excluded` に理由を書く（spec_check V3）。遷移先は `to`（無ければ種類から推して「推定」）。機能要件の表は業務単位（業務 → 機能 → 処理概要）。システム要件定義書の Excel（`tools/req_sheet.py`）に 機能要件・画面一覧・画面の遷移・状態のシート。組み立ては `tools/req_model.py`（HTML・スライド・Excel・検査で共通）
 - **選択肢**（状態・種類・高中低・レベル）: `docs/lists.yaml`。Excel ではプルダウンになり、spec_check の L1 が原本の値を照合する。案件で足してよい
 
 ## 詳細

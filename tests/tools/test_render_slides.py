@@ -66,7 +66,8 @@ def test_様式にレイアウトがそろい崩れが無い(tmp_path):
     assert {lay.name for lay in prs.slide_layouts} == EXPECTED_LAYOUTS
     assert prs.slide_width == rs.W and prs.slide_height == rs.H  # 16:9
     assert len(prs.slides) >= 10  # 型の見本（体制図・全体図・表・マトリクス・比較・フロー・金額）
-    assert rs.check_pptx(p) == []
+    assert rs.check_pptx(p, toc=False) == []   # 型の見本は目次と本編を持たない（目次と見出しの突き合わせは作った文書で見る）
+    assert any(x["kind"] == "見出しが目次に無い" for x in rs.check_pptx(p))
 
 
 def _deck_text(path):
@@ -459,7 +460,8 @@ def test_文の項目は箇条書き_画面は使う人_画面_機能_状態は�
     purpose = next(s for s in prs.slides if s.shapes.title is not None and s.shapes.title.text.startswith("目的:"))
     assert not any(sh.has_table for sh in purpose.shapes)
     runs = [r_ for sh in purpose.shapes if sh.name == "箇条書き" for p in sh.text_frame.paragraphs for r_ in p.runs]
-    assert runs[0].text.startswith("・受注から請求までをつなぐ") and runs[-1].text.strip() == "RFP-001・Q-01" and runs[-1].font.color.rgb == rs.MUTED
+    # 目的は文章（オーナー 2026-12-20: 背景・目的は箇条書きでなく文で）。根拠は文書の名前と節で、後ろに小さく灰色
+    assert runs[0].text.startswith("受注から請求までをつなぐ") and runs[-1].text.startswith("（RFP") and runs[-1].font.color.rgb == rs.MUTED
     st = [s for s in prs.slides if s.shapes.title is not None and "の状態:" in s.shapes.title.text]
     assert [s.shapes.title.text for s in st] == ["受注の状態: 3 つ・遷移 2・分かれ目 1", "請求書の状態: 3 つ・遷移 2・分かれ目 1"]
     st_text = " ".join(sh.text_frame.text for sh in st[0].shapes if sh.has_text_frame)
@@ -473,7 +475,7 @@ def test_文の項目は箇条書き_画面は使う人_画面_機能_状態は�
     assert "画面（想定）: 2 画面に機能 3。使う人 2・端末 2" in titles
     assert any(t.startswith("使う人 → 画面 → 機能: 窓口・開発側の PM") for t in titles)
     assert "単価の当てはめ" in texts and "FN-002" not in texts and "SC-01・登録・更新・PC" in texts   # 機能は名前だけ
-    assert "画面の一覧 2（画面ごとの機能）" in titles and "受注の登録、単価の当てはめ" in cells
+    assert "画面の一覧 2（画面ごとの機能と行き先）" in titles and "受注の登録、単価の当てはめ" in cells
 
 
 def test_人の_ID_と_YAML_の名前は人が読む面に出さない_出たら崩れの検査が拾う(tmp_path):
