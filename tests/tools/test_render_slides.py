@@ -1,0 +1,710 @@
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+pptx = pytest.importorskip("pptx")
+from pptx import Presentation  # noqa: E402
+
+import render_slides as rs  # noqa: E402
+
+EXPECTED_LAYOUTS = {"表紙", "目次", "章扉", "本文", "2 段", "比較", "図・表", "白紙"}
+
+
+def _w(root: Path, rel: str, data) -> None:
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+
+
+@pytest.fixture
+def case(tmp_path):
+    """原本の YAML を最小限だけ持つ案件。"""
+    root = tmp_path / "case"
+    r = "docs/01-requirements"
+    _w(root, "project.yaml", {"project": {"name": "テストの案件"}})
+    _w(root, f"{r}/02-business/stakeholders.yaml", {
+        "items": [{"id": "SH-01", "role": "決裁者", "dept": "TBD"}, {"id": "SH-02", "role": "窓口", "dept": "情シス"},
+                  {"id": "SH-03", "role": "開発側の PM", "dept": "GrowthNow"}],
+        "meetings": [{"name": "定例", "frequency": "週 1 回", "attendees": ["SH-02", "SH-03"], "purpose": "問合せ"}]})
+    _w(root, f"{r}/04-plan/plan.yaml", {
+        "team": [{"role": "経営層・決裁者", "who": "SH-01", "duty": "承認（権限は TBD）"},
+                 {"role": "発注の窓口", "who": "SH-02", "duty": "回答"}, {"role": "開発側の PM", "who": "SH-03", "duty": "計画"},
+                 {"role": "受入の承認", "who": "TBD", "duty": "承認"}],
+        "schedule": [{"wbs": "1", "task": "要件定義"}, {"wbs": "2", "task": "設計"}]})
+    _w(root, f"{r}/02-business/business-requirements.yaml", {"processes": [
+        {"id": "BP-01", "name": "受注", "to_be": ["営業事務が受注を登録する", "システムが単価を当てる", "与信の限度を超えた受注の扱いは TBD"]}]})
+    _w(root, f"{r}/03-system/architecture.yaml", {"items": [
+        {"id": "AR-01", "layer": "アプリ", "choice": "案: Web のアプリ", "reason": "単純", "rejected": ["別案: 重い"]},
+        {"id": "AR-02", "layer": "DB", "choice": "TBD（案: PostgreSQL）"},
+        {"id": "AR-03", "layer": "認証", "choice": "TBD（案: OIDC）"}]})
+    _w(root, f"{r}/04-plan/estimate.yaml", {"method": {"unit": "人日", "status": "案", "common_assumptions": ["前提 A", "B は含めない"]},
+                                             "items": [{"id": "ES-01", "wbs": "1.1", "effort_days": 10}, {"id": "ES-02", "wbs": "2.1", "effort_days": "TBD"}]})
+    _w(root, f"{r}/03-system/nonfunctional-requirements.yaml", {"items": [
+        {"id": "NF-01", "category": "可用性", "requirement": "止めない", "target": "TBD", "grade": {"id": "A.1.1.1", "level": 2}}]})
+    return root
+
+
+MAPS = {k: rs.SLIDES_DIR / f"{k}.yaml" for k in ("r01", "r02", "p01", "d01")}
+
+
+def _mapping(tmp_path, drop_guide=False) -> Path:
+    """R01 の対応表を、他の文書の対応表の無いフォルダに写す（文書をまたぐ網羅を切り離して見る）。"""
+    m = yaml.safe_load(MAPS["r01"].read_text(encoding="utf-8"))
+    if drop_guide:
+        m["slides"] = [s for s in m["slides"] if s["type"] != "guide_map"]
+    p = tmp_path / "solo" / "r01.yaml"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(yaml.safe_dump(m, allow_unicode=True), encoding="utf-8")
+    return p
+
+
+def test_様式にレイアウトがそろい崩れが無い(tmp_path):
+    p = rs.build_template(tmp_path / "t.pptx")
+    prs = Presentation(str(p))
+    assert {lay.name for lay in prs.slide_layouts} == EXPECTED_LAYOUTS
+    assert prs.slide_width == rs.W and prs.slide_height == rs.H  # 16:9
+    assert len(prs.slides) >= 10  # 型の見本（体制図・全体図・表・マトリクス・比較・フロー・金額）
+    assert rs.check_pptx(p) == []
+
+
+def _deck_text(path):
+    prs = Presentation(str(path))
+    titles = [s.shapes.title.text for s in prs.slides if s.shapes.title is not None]
+    names = {sh.name for s in prs.slides for sh in s.shapes}
+    texts = " ".join(sh.text_frame.text for s in prs.slides for sh in s.shapes if sh.has_text_frame)
+    cells = " ".join(c.text for s in prs.slides for sh in s.shapes if sh.has_table for r in sh.table.rows for c in r.cells)
+    return titles, names, texts, cells
+
+
+def test_見本を作れて記載事項の必須の一覧を受け持つ(tmp_path, case):
+    tpl = rs.build_template(tmp_path / "t.pptx")
+    outs = {k: rs.render(case, tmp_path / "out", MAPS[k], tpl) for k in ("r01", "r02", "p01")}
+    for r_ in outs.values():
+        assert rs.check_pptx(Path(r_["path"])) == []
+    t1, n1, x1, c1 = _deck_text(outs["r01"]["path"])
+    assert any(t.startswith("体制") for t in t1) and any(t.startswith("受注:") for t in t1)
+    t2, n2, x2, c2 = _deck_text(outs["r02"]["path"])
+    t3, n3, x3, c3 = _deck_text(outs["p01"]["path"])
+    # 図の要素は原本の ID を名前に持つ
+    assert {"手順:BP-01-S1", "開始:BP-01-START", "終了:BP-01-END"} <= n1 and {"AR:AR-01", "AR:AR-02"} <= n2
+    # 非機能要件は扉の 1 枚だけ（全件は DOC-R11-IPA）。グレードの全メトリクスの付録は出さない
+    assert sum("DOC-R11-IPA" in t for t in t2) == 1 and not any("非機能要求グレード 全メトリクス" in t for t in t2)
+    cov = rs.coverage(MAPS["r02"], outs["r02"]["covers"])
+    assert cov["ipa-nfr-grade-2018.yaml"]["owner"] == "DOC-R11-IPA" and cov["ipa-nfr-grade-2018.yaml"]["missing"] == []
+    assert "単価未定" in c3
+    x1, c1 = x1 + x2 + x3, c1 + c2 + c3
+    texts, cells, titles, names = x1, c1, t1 + t2 + t3, n1
+    assert "詳細:" in texts
+    # 原本に flow が無いので開始・終了は不明と書き、分岐は推して作らない
+    flat = re.sub(r"[\n\v]", "", texts)   # 括弧のある箱の文字は、禁則のため見積もりの折り目で改行を固定している
+    assert "開始（きっかけ不明）" in flat and "終了（結果不明）" in flat
+    assert not any(n.startswith("分岐:") for n in names)
+    # 原本に costs が無いことを示す
+    assert any("クラウド利用料などの費用が原本に無い" in t for t in titles)
+    # 切った文字（…）はどこにも無い
+    assert "…" not in texts and "…" not in cells
+
+
+def test_網羅の検査が抜けを拾う(tmp_path):
+    cov = rs.coverage(_mapping(tmp_path, drop_guide=True))
+    g = cov["ipa-requirements-guide-2.yaml"]
+    assert g["required"] and len(g["missing"]) > 0 and g["shared_with"] == []
+
+
+def test_要件定義ガイドは_R01_R02_P01_を合わせて残り_0_で_1_つだけでは残る(tmp_path):
+    for k in ("r01", "r02", "p01"):
+        g = rs.coverage(MAPS[k])["ipa-requirements-guide-2.yaml"]
+        assert g["missing"] == [] and g["total"] == 330 and len(g["shared_with"]) == 2, k
+    solo = yaml.safe_load(MAPS["r02"].read_text(encoding="utf-8"))
+    p = tmp_path / "solo2" / "r02.yaml"
+    p.parent.mkdir()
+    p.write_text(yaml.safe_dump(solo, allow_unicode=True), encoding="utf-8")
+    assert len(rs.coverage(p)["ipa-requirements-guide-2.yaml"]["missing"]) > 0   # R02 だけでは足りない
+
+
+def test_PJ_計画書は_DS120_の見出しを網羅し_対象外は理由つきの_3_件だけ():
+    cov = rs.coverage(MAPS["p01"])["ds120-project-plan.yaml"]
+    assert cov["total"] == 45 and cov["missing"] == [] and cov["excluded"] == 3 and cov["exclusions_without_reason"] == []
+    cl = yaml.safe_load((rs.CHECKLISTS / "ds120-project-plan.yaml").read_text(encoding="utf-8"))
+    assert cl["meta"]["counts"] == {"chapters": 9, "sections": 27, "subsections": 9, "items": 45, "skipped_heading8": 11}
+    assert "PDL1.0" in cl["meta"]["terms"] and "加工" in cl["meta"]["terms"]
+
+
+def test_対応表は文書ごとに_1_つで_廃止の_R03_は無い():
+    ms = rs.mappings()
+    assert set(ms) == {"DOC-R01", "DOC-R02", "DOC-P01", "DOC-D01"}
+    assert not (rs.SLIDES_DIR / "slides.yaml").exists()
+
+
+def test_理由の無い対象外を拾う(tmp_path):
+    m = yaml.safe_load(_mapping(tmp_path).read_text(encoding="utf-8"))
+    m["checklists"][0]["excluded"] = [{"id": "GUIDE:DD.9.*"}]
+    p = tmp_path / "s2.yaml"
+    p.write_text(yaml.safe_dump(m, allow_unicode=True), encoding="utf-8")
+    cov = rs.coverage(p)
+    assert cov["ipa-requirements-guide-2.yaml"]["exclusions_without_reason"] == ["GUIDE:DD.9.*"]
+
+
+def _sample_flow():
+    sf = yaml.safe_load(rs.SAMPLE_FLOW.read_text(encoding="utf-8"))
+    return rs.parse_flow(next(p for p in sf["processes"] if p["id"] == "BP-S1"), {x["id"]: x for x in sf["stakeholders"]}, {})
+
+
+def test_業務フローは開始終了分岐差し戻しを持つ():
+    lanes, nodes, edges, notes = _sample_flow()
+    kinds = [n["kind"] for n in nodes]
+    assert kinds.count("start") == 1 and kinds.count("end") == 2 and kinds.count("decision") == 2
+    back = [e for e in edges if e.get("back")]
+    assert len(back) == 1 and back[0]["label"] == "いいえ"   # 戻る線の札は原本の when だけ（「差し戻し」を自動で足さない）
+    assert not any("差し戻し" in (e.get("label") or "") for e in edges)
+    assert {e.get("label") for e in edges if e.get("label")} >= {"はい", "承認しない"}
+    # レーンの順: 社外 → 社内の人 → 新しいシステム → 外部のシステム
+    assert [l["type"] for l in lanes] == ["社外の人", "社内の人", "社内の人", "新しいシステム", "外部のシステム"]
+    assert notes == []
+
+
+def test_配置の関数は図形の一覧を返す():
+    lanes, nodes, edges, _ = _sample_flow()
+    items, h = rs.layout_flow(lanes, nodes, edges, 0, 0, rs.Inches(12.3))
+    shapes = {i["id"]: i for i in items if i["type"] == "node"}
+    assert shapes["BP-S1-START"]["shape"] == "terminator" and shapes["BP-S1-E1"]["style"] == "end"
+    assert shapes["BP-S1-S3"]["shape"] == "diamond"
+    assert all({"x", "y", "w", "h", "text"} <= set(n) for n in shapes.values())
+    # 手段のアイコンは図形として名前を持つ（後で差し替えられる）
+    assert any(i.get("id", "").startswith("BP-S1-S2#手段") for i in items)
+    assert any(i["type"] == "edge" and i["from"] == "BP-S1-S3" and i["to"] == "BP-S1-S2" for i in items)
+
+
+def test_箱の文字は切らない():
+    lanes, nodes, edges, _ = _sample_flow()
+    for its, _, _ in rs.flow_pages(lanes, nodes, edges, 0, 0, rs.Inches(12.3), rs.Inches(5.3)):
+        for it in its:
+            assert "…" not in str(it.get("text", ""))
+    full = {n["id"]: n.get("box") or n["text"] for n in nodes}  # 箱には短い名前（label）か全文。切らない
+    texts = " ".join(str(it.get("text", "")) for p in rs.flow_pages(lanes, nodes, edges, 0, 0, rs.Inches(12.3), rs.Inches(5.3)) for it in p[0])
+    assert all(t in texts for t in full.values())
+
+
+def test_要素の種類で形を変える():
+    shapes = {k: rs.elem_items(k, "X", 0, 0, rs.Inches(2), rs.Inches(0.8), "X")[0].get("shape", "rect") for k in ("db", "queue", "document", "external", "app")}
+    assert shapes == {"db": "can", "queue": "hcan", "document": "document", "external": "external", "app": "rect"}
+    # バッチは二重線と歯車の印
+    batch = rs.elem_items("batch", "X", 0, 0, rs.Inches(2), rs.Inches(0.8), "X")
+    assert batch[0].get("compound") == "dbl" and any("gear" == i.get("shape") for i in batch)
+    assert rs.infer_kind("DB", "PostgreSQL") == "db"
+
+
+def test_費用の表と総額():
+    sc = yaml.safe_load(rs.SAMPLE_COSTS.read_text(encoding="utf-8"))
+    rows, strong, emph, notes, tbd_n, run_y = rs.cost_table(sc["costs"], sc["assumptions"])
+    assert tbd_n == 2 and len(notes) == 10  # 初期の行は表に出さない
+    assert rows[-1][0] == "合計（税込）" and len(strong) == 4 + 3
+    # 月額 × 12 と年額の行の和（TBD の行は除く）
+    assert run_y == (18000 + 27000 + 1875 + 18000 + 9000 + 2850 + 50000) * 12 + 360000
+    cols, trows, _, _, series = rs.tco_rows(sc["costs"], sc["assumptions"])
+    assert cols[1] == "1 年目" and cols[-1] == "5 年の合計"
+    assert trows[-1][-1] == f"{1200000 + 30000000 + run_y * 5:,.0f}"
+
+
+def test_Office_が無ければ使えないと返す(monkeypatch):
+    import office_export
+    monkeypatch.setattr(office_export.shutil, "which", lambda name: None)
+    ok, why = office_export.available()
+    assert not ok and "使えない" in why
+    assert "error" in office_export.export(Path("x.pptx"), Path("."))
+
+
+def test_出力先は工程の置き場(tmp_path):
+    assert rs.deliverable_dir(tmp_path, "DOC-R03") == tmp_path / "deliverables/20-requirements"
+    assert rs.deliverable_dir(tmp_path, "DOC-P01-DS") == tmp_path / "deliverables/10-pm"
+    with pytest.raises(ValueError):
+        rs.deliverable_dir(tmp_path, "DOC-Z01")
+
+
+def test_要件定義ガイドの記載項目は全て置き場所がある():
+    cov = rs.coverage(MAPS["r01"])
+    g = cov["ipa-requirements-guide-2.yaml"]
+    assert g["required"] and g["total"] == 330 and g["missing"] == []
+
+
+def test_担当は_RFP_の_who_から取り_推した担当は推定と出す():
+    shs = {"SH-02": {"id": "SH-02", "role": "営業事務", "dept": "営業部", "side": "発注元"}}
+    rfp = {"RFP-021": {"id": "RFP-021", "who": ["営業事務"], "means": "画面"}}
+    bp = {"id": "BP-T", "name": "試し", "flow": {"trigger": "t", "outcomes": ["o"],
+                                              "steps": [{"id": "S1", "step": "受注を入れる", "source": ["RFP-021"], "fn": ["FN-001"]}]}}
+    lanes, nodes, _, notes = rs.parse_flow(bp, shs, {}, None, rfp)
+    s1 = next(n for n in nodes if n["id"] == "BP-T-S1")
+    assert s1["lane"]["key"] == "SH-02" and s1["means"] == "screen"
+    assert any("RFP" in x for x in notes)
+    bp2 = {"id": "BP-U", "name": "試し", "to_be": ["営業事務が注文を受ける"]}
+    lanes, nodes, _, notes = rs.parse_flow(bp2, shs, {}, [("営業事務", ["営業事務"], "SH-02", None)])
+    s1 = next(n for n in nodes if n["id"] == "BP-U-S1")
+    assert s1["lane"]["guess"] and s1["lane"]["rid"] == "SH-02" and any("推定" in x for x in notes)   # 推定は ID にくっつけない（見出しの札）
+
+
+def test_業務フローは区分の帯を持ち_見本は_1_枚に収まる():
+    import yaml
+    sf = yaml.safe_load(rs.SAMPLE_FLOW.read_text(encoding="utf-8"))
+    bp = next(p for p in sf["processes"] if p["id"] == "BP-S1")
+    lanes, nodes, edges, _ = rs.parse_flow(bp, {x["id"]: x for x in sf["stakeholders"]}, {})
+    assert [n["phase"] for n in nodes if n["id"].endswith(("S1", "S3", "S5", "S7"))] == ["受注の受付", "確認と承認", "受注の確定", "出荷の指示"]
+    pages = rs.flow_pages(lanes, nodes, edges, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    assert len(pages) == 1
+    roles = {it.get("role") for it in pages[0][0] if it["type"] == "node"}
+    assert {"区分:受注の受付", "区分:出荷の指示"} <= roles
+    # 長い文で label が無くても、箱には全文（1 枚に入らないときだけ ID。draw_flow が決める）
+    bp2 = {"id": "BP-L", "name": "長い", "flow": {"trigger": "t", "outcomes": ["o"], "steps": [{"id": "S1", "actor": "システム", "step": "あ" * 30}]}}
+    _, n2, _, notes = rs.parse_flow(bp2, {}, {})
+    s1 = next(n for n in n2 if n["id"] == "BP-L-S1")
+    assert s1["box"] == "あ" * 30 and s1["box_short"] == "S1" and not any("ID だけ" in x for x in notes)
+
+
+def test_試しの原本の業務は_label_か全文の箱で_2_枚までに入る():
+    root = Path("/home/toyoki05/growthnow-trial-app")
+    if not (root / "docs/01-requirements/02-business/business-requirements.yaml").exists():
+        pytest.skip("試しのリポジトリが無い")
+    b = yaml.safe_load((root / "docs/01-requirements/02-business/business-requirements.yaml").read_text(encoding="utf-8"))
+    st = yaml.safe_load((root / "docs/01-requirements/02-business/stakeholders.yaml").read_text(encoding="utf-8"))
+    sec = next(x for x in yaml.safe_load(MAPS["r01"].read_text(encoding="utf-8"))["slides"] if x.get("type") == "flow")
+    lr = [(l["name"], l["match"], l.get("actor"), l.get("type")) for l in sec.get("lanes", [])]
+    for bp in b["processes"]:
+        lanes, nodes, edges, _ = rs.parse_flow(bp, {x["id"]: x for x in st["items"]}, {}, lr)
+        assert all(n["box"] == ((n.get("src") or {}).get("label") or n["text"]) for n in nodes if n["kind"] not in ("start", "end"))   # label があれば label、無ければ全文
+        # 1 業務 1 枚が原則。label と分岐の入った新しい flow（2026-12-19）の BP-01（手順 11・分岐 3）は 2 枚（README の未確認）
+        assert len(rs.flow_pages(lanes, nodes, edges, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)) <= 2, bp["id"]
+
+
+def test_業務の全体の流れは全ての業務を帯で並べ_行は担当_セルは手順の名前で_ID_は従():
+    lane = {"社外": {"key": "SH-08#推定", "role": "医療機関", "type": "社外の人", "rid": "SH-08", "guess": True},
+            "社内": {"key": "SH-02", "role": "営業事務", "type": "社内の人", "rid": "SH-02"},
+            "SYS": {"key": "SYS", "role": "システム", "type": "新しいシステム"}}
+    procs = [{"id": f"BP-0{i}", "name": "業務", "next": [], "steps": 2,
+              "lanes": {"SYS": lane["SYS"], "SH-02": lane["社内"], "SH-08#推定": lane["社外"]},
+              "cells": {"SYS": [(1, "単価を当てる")], "SH-02": [(2, "受ける")], "SH-08#推定": [(3, "出す"), (4, "直す")]}} for i in range(1, 10)]
+    procs[0]["name"] = "受注"
+    its, h, given, fits = rs.layout_overview(procs, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    bands = [it for it in its if it.get("role", "").startswith("業務:")]
+    assert len(bands) == 9 and bands[0]["shape"] == "pentagon" and bands[1]["shape"] == "chevron"
+    assert not given and fits and h <= rs.BODY_BOTTOM - rs.BODY_TOP
+    # 帯は名前が主（太字）、ID は灰色の 2 行目
+    assert bands[0]["text"][0] == {"t": "受注", "bold": True} and bands[0]["text"][1]["t"] == "BP-01" and bands[0]["text"][1]["muted"]
+    assert h > (rs.BODY_BOTTOM - rs.BODY_TOP) * 0.95  # 高さを使い切る（下に余白を残さない）
+    heads = [it["text"] for it in its if it["type"] == "text" and it.get("bold")]
+    assert heads == ["医療機関", "営業事務", "システム"]  # 社外 → 社内 → システム
+    cells = [it["text"] for it in its if it.get("role", "").startswith("担当の手順:")]
+    assert ["③ 出す", "④ 直す"] in cells and ["① 単価を当てる"] in cells   # 「N 手順（番号）」ではなく手順の名前
+    assert not any("手順" in t for c in cells for t in c)
+    # 推定は呼び名の後ろの小さな札。人（SH）のレーンに ID の 2 行目を出さない（オーナー方針 2026-12-19）
+    assert sum(it["type"] == "tag" and it["text"] == "推定" for it in its) == 1
+    assert not any(it["type"] == "text" and "SH-" in str(it["text"]) for it in its)
+    assert all(it.get("pt", 10) >= 10 for it in its if "pt" in it)
+
+
+@pytest.mark.skipif(not __import__("office_export").available("PowerPoint")[0], reason="Windows の PowerPoint が無い")
+def test_PowerPoint_で測ると様式の表は下の帯に重ならず文字もあふれない(tmp_path):
+    p = rs.build_template(tmp_path / "t.pptx")
+    assert rs.office_layout_issues(p) == []
+
+
+def test_大日程は_WBS_の一番上の階層から作り_TBD_の端と関門を拾う():
+    plan = {"schedule": [
+        {"wbs": "1", "task": "提案と契約", "start": "2027-01-10", "end": "TBD"},
+        {"wbs": "1.1", "task": "提案", "start": "2027-01-10", "end": "2027-02-14"},
+        {"wbs": "2", "task": "要件定義", "start": "TBD", "end": "TBD"},
+        {"wbs": "2.8", "task": "関門 1: 要件の承認（タグ req/v1。workflow が打つ）", "start": "TBD", "end": "TBD"},
+        {"wbs": "3", "task": "切り替え", "start": "TBD", "end": "2028-03（日は TBD）"}]}
+    m = rs.schedule_model(plan, today=__import__("datetime").date(2026, 12, 19))
+    assert m["from_wbs"] and [p["id"] for p in m["phases"]] == ["WBS 1", "WBS 2", "WBS 3"]
+    p1, p2, p3 = m["phases"]
+    assert (p1["s"], p1["e"], p1["s_tbd"], p1["e_tbd"]) == (rs._ym("2027-01"), rs._ym("2027-02"), False, True)
+    assert p2["s"] is None and p2["e"] is None and p2["gate"] == "req/v1 要件の承認"
+    assert p3["s_tbd"] and p3["e"] == rs._ym("2028-03")
+    assert m["to"] - m["from"] + 1 == 15
+    assert any("WBS の一番上" in x for x in rs.schedule_notes(m))
+
+
+def test_大日程の見本は表の格子に矢羽根を重ね_未決と仮の札と里程標を出す(tmp_path):
+    sm = rs.schedule_model(yaml.safe_load(rs.SAMPLE_SCHEDULE.read_text(encoding="utf-8")), today=__import__("datetime").date(2026, 12, 19))
+    prs = Presentation(str(rs.TEMPLATE))
+    d = rs.Deck(prs, "DOC-T", "試し")
+    s = d.add("図・表", "大日程")
+    gs = rs.draw_schedule(s, sm, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    t = gs.table
+    assert len(t.columns) == 15 + 2 and t.cell(1, 1).text == "10月" and t.cell(0, 1).text == "2026 年"
+    assert gs.top + sum(r.height for r in t.rows) <= rs.TABLE_ROOM
+    names = [sh.name for sh in s.shapes]
+    arrows = [sh for sh in s.shapes if sh.name.startswith("矢羽根:")]
+    assert len(arrows) == 6 and arrows[0].auto_shape_type == rs.MSO_SHAPE.PENTAGON and arrows[1].auto_shape_type == rs.MSO_SHAPE.CHEVRON
+    assert names.count("印:終了 未決") == 1 and names.count("印:開始 未決") == 1 and names.count("印:仮") == 5
+    assert sum(n.startswith("里程標:") for n in names) == 4 and "今月の線" in names
+
+
+def test_大日程の月が未決のフェーズは前後の分かっている月の間に並びの順で等分して置く():
+    plan = {"schedule": [
+        {"wbs": "1", "task": "提案", "start": "2027-01", "end": "2027-02"},
+        {"wbs": "2", "task": "要件", "start": "TBD", "end": "TBD"},
+        {"wbs": "3", "task": "設計", "start": "TBD", "end": "TBD"},
+        {"wbs": "4", "task": "稼働", "start": "2027-09", "end": "2027-12"}]}
+    m = rs.schedule_model(plan, today=__import__("datetime").date(2026, 12, 19))
+    sp = rs.phase_spans(m)
+    a0 = rs._ym("2027-01")
+    assert sp[0] == (a0, a0 + 2) and sp[3] == (a0 + 8, a0 + 12)
+    assert sp[1] == (a0 + 2, a0 + 5) and sp[2] == (a0 + 5, a0 + 8)   # 2027-03〜09 の 6 か月を 2 つで等分
+    prs = Presentation(str(rs.TEMPLATE))
+    s = rs.Deck(prs, "DOC-T", "試し").add("図・表", "大日程")
+    gs = rs.draw_schedule(s, m, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    ar = {sh.name.split(":")[1]: sh for sh in s.shapes if sh.name.startswith("矢羽根:")}
+    assert ar["WBS 2"].left < ar["WBS 3"].left < ar["WBS 4"].left   # 1 月の列に集まらない
+    tags = [sh for sh in s.shapes if sh.name == "印:期間 未決"]
+    assert len(tags) == 2 and all(t.left > ar["WBS 1"].left + ar["WBS 1"].width for t in tags)
+    assert any("期間を表さない" in x for x in rs.schedule_notes(m))
+    assert gs.top + sum(r.height for r in gs.table.rows) <= rs.TABLE_ROOM
+
+
+def test_原本が無い枚は空の表を出さず_原本がまだ無いと書く(tmp_path, case):
+    tpl = rs.build_template(tmp_path / "t.pptx")
+    res = rs.render(case, tmp_path / "out", MAPS["d01"], tpl)
+    titles, _, texts, _ = _deck_text(res["path"])
+    assert sum(t.endswith("原本がまだ無い") for t in titles) >= 7 and ".yaml" not in texts and "元になる記録がまだ無い" in texts
+    # 要件の architecture.yaml（別の工程の同じ名前）を設計の原本として拾わない
+    assert not any(t.startswith("方式の決定（ADR）") for t in titles)
+    assert rs.check_pptx(Path(res["path"])) == []
+
+
+def test_作った元の指紋を残し_原本や生成器が変わると古いと言う(tmp_path, case):
+    out = tmp_path / "o" / "DOC-P01_PJ計画書.pptx"
+    r_ = rs.build(case, out, MAPS["p01"], office_fit="off")
+    assert r_["missing"] == 0 and r_["issues"] == []
+    st = rs.read_stamp(out)
+    assert "docs/01-requirements/04-plan/plan.yaml" in st["sources"] and st["generator"]
+    assert rs.stale_reasons(case, out, MAPS["p01"]) == []
+    p = case / "docs/01-requirements/04-plan/plan.yaml"
+    p.write_text(p.read_text(encoding="utf-8") + "\n# 変えた\n", encoding="utf-8")
+    assert any("原本が変わった" in x for x in rs.stale_reasons(case, out, MAPS["p01"]))
+    m2 = tmp_path / "m2" / "p01.yaml"
+    m2.parent.mkdir()
+    m2.write_text(MAPS["p01"].read_text(encoding="utf-8") + "\n# 変えた\n", encoding="utf-8")
+    assert any("生成器" in x for x in rs.stale_reasons(case, out, m2))
+
+
+def test_全体の流れは入らなければ字を_10pt_まで下げ_それでも入らなければ業務を分ける():
+    lane = {"key": "SH-02", "role": "営業事務", "type": "社内の人", "rid": "SH-02"}
+    long = [(i, "医療機関から電話とファクスで受けた注文の内容を確かめて受注として登録する") for i in range(1, 9)]
+    procs = [{"id": f"BP-{i:02d}", "name": f"業務 {i}", "next": [], "steps": 8, "lanes": {"SH-02": lane}, "cells": {"SH-02": long}} for i in range(1, 10)]
+    pages = rs.overview_pages(procs, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    assert len(pages) >= 2 and [p["id"] for _, g, _, _ in pages for p in g] == [p["id"] for p in procs]   # 並び順のまま分ける
+    assert all(pt == 10 for _, _, pt, _ in pages) or len(pages) == 1
+    few = procs[:2]
+    one = rs.overview_pages(few, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    assert len(one) == 1 and one[0][2] >= 10
+
+
+def test_label_の無い手順は括弧書きと書き出しの担当を省く_言葉は足さない():
+    t = "営業事務が電話・FAX で受けた注文を受注として画面から登録する（メールは TBD・INQ-028）"
+    assert rs.short_step(t, "営業事務") == "電話・FAX で受けた注文を受注として画面から登録する"
+    assert rs.short_step("システムが単価を当てる", "システム") == "単価を当てる"
+    assert rs.short_step("（TBD）", "x") == "（TBD）"   # 全部が括弧なら元のまま
+
+
+def test_手順の箱の番号は丸数字の印_題は名前が先_詳細は文書の名前が先(tmp_path, case):
+    assert rs.box_text({"kind": "step", "num": 3, "text": "受ける", "box": "受ける"}) == "③ 受ける"
+    assert rs.circled(21) == "(21)"
+    rs.DOC_NAMES.update({"DOC-R01": "業務要件定義書"})
+    assert rs.detail_text("DOC-R01 第 3 部（業務要件と業務フロー）・BP-07") == "業務要件定義書 第 3 部（DOC-R01・BP-07）"
+    tpl = rs.build_template(tmp_path / "t.pptx")
+    res = rs.render(case, tmp_path / "out", MAPS["r01"], tpl)
+    titles, names, texts, cells = _deck_text(res["path"])
+    assert any(t.startswith("受注:") for t in titles) and not any(t.startswith("BP-01") for t in titles)
+    assert "詳細: 業務要件定義書 " in texts and "（DOC-R01" in texts and "詳細: DOC-R01" not in texts
+    # 会議体の出席は ID だけでなく名前（ID）
+    assert "窓口、開発側の PM" in cells and "SH-02・SH-03" not in cells
+
+
+def test_ID_だけの行は灰色の従の行_名前の行が主(tmp_path):
+    prs = Presentation(str(rs.TEMPLATE))
+    s = rs.Deck(prs, "DOC-T", "試し").add("白紙", "x")
+    b = rs.box(s, 0, 0, rs.Inches(2), rs.Inches(1), "経営層・決裁者\nSH-07")
+    r0, r1 = (p.runs[0] for p in b.text_frame.paragraphs)
+    assert r1.font.color.rgb == rs.MUTED and r0.font.color.rgb != rs.MUTED
+    rs.NAMES.clear()
+    rs.NAMES.update({"SH-07": ("経営層・決裁者", "docs/x.yaml"), "BP-01": ("受注", "docs/y.yaml")})
+    assert rs.named("SH-07") == "経営層・決裁者（SH-07）" and rs.named(["SH-07", "SH-99"]) == "経営層・決裁者、SH-99"
+    assert rs.named("RFP-001") == "RFP-001" and rs.named("ふつうの文") == "ふつうの文" and rs.named("SH-07・BP-01") == "経営層・決裁者、受注"
+
+
+def test_文の項目は箇条書き_画面は使う人_画面_機能_状態は分かれ目と条件(tmp_path, case):
+    """オーナー指摘 2026-12-19: 目的・背景・前提・制約は表にせず文で、ID は後ろに小さく。R02 に画面（想定）。状態の遷移は分岐を入れる。"""
+    r = "docs/01-requirements"
+    _w(case, f"{r}/04-plan/plan.yaml", dict(yaml.safe_load((case / f"{r}/04-plan/plan.yaml").read_text(encoding="utf-8")),
+                                            purpose=[{"rfp": "RFP-001", "text": "受注から請求までをつなぐ", "measure": "TBD", "question": ["Q-01"]}]))
+    _w(case, f"{r}/03-system/functional-requirements.yaml", {
+        "items": [{"id": "FN-001", "kind": "機能", "name": "受注の登録"}, {"id": "FN-002", "kind": "機能", "name": "単価の当てはめ"}],
+        "screens": [{"id": "SC-01", "name": "受注の登録", "users": ["SH-02"], "type": "登録・更新", "device": ["PC"], "functions": ["FN-001", "FN-002"]},
+                    {"id": "SC-02", "name": "在庫の照会", "users": ["SH-02", "SH-03"], "type": "照会", "device": ["PC", "スマートフォン"], "functions": ["FN-001"]}]})
+    _w(case, f"{r}/02-business/business-requirements.yaml", {"processes": [
+        {"id": "BP-01", "name": "受注", "to_be": ["営業事務が受注を登録する"],
+         "states": {"of": "受注", "order": ["登録", "確定", "取り消し"],
+                    "transitions": [{"from": "登録", "to": "確定", "decision": "与信の限度を超えるか", "when": "超えない", "by": "SH-02"},
+                                    {"from": "登録", "to": "取り消し", "decision": "与信の限度を超えるか", "when": "超える"}]}},
+        {"id": "BP-02", "name": "請求", "to_be": ["経理が締める"],
+         "states": {"of": "請求書", "order": ["作成", "確定", "取消"],
+                    "transitions": [{"from": "作成", "to": "確定", "trigger": "締めた"}, {"from": "作成", "to": "取消", "trigger": "誤り"}]}}]})
+    tpl = rs.build_template(tmp_path / "t.pptx")
+    # R01: 目的は箇条書きの文（表に入らない）、状態は分かれ目つき
+    res = rs.render(case, tmp_path / "o1", MAPS["r01"], tpl)
+    prs = Presentation(str(res["path"]))
+    titles, names, texts, cells = _deck_text(res["path"])
+    purpose = next(s for s in prs.slides if s.shapes.title is not None and s.shapes.title.text.startswith("目的:"))
+    assert not any(sh.has_table for sh in purpose.shapes)
+    runs = [r_ for sh in purpose.shapes if sh.name == "箇条書き" for p in sh.text_frame.paragraphs for r_ in p.runs]
+    assert runs[0].text.startswith("・受注から請求までをつなぐ") and runs[-1].text.strip() == "RFP-001・Q-01" and runs[-1].font.color.rgb == rs.MUTED
+    st = [s for s in prs.slides if s.shapes.title is not None and "の状態:" in s.shapes.title.text]
+    assert [s.shapes.title.text for s in st] == ["受注の状態: 3 つ・遷移 2・分かれ目 1", "請求書の状態: 3 つ・遷移 2・分かれ目 1"]
+    st_text = " ".join(sh.text_frame.text for sh in st[0].shapes if sh.has_text_frame)
+    assert "判断: 与信の限度を超えるか" in st_text and "① 超えない" in st_text and "誰が: 窓口" in st_text and "SH-02" not in st_text
+    assert any(sh.name.startswith("判断") for sh in st[0].shapes)
+    assert "推定" in " ".join(sh.text_frame.text for sh in st[1].shapes if sh.has_text_frame) and "① 締めた" in " ".join(sh.text_frame.text for sh in st[1].shapes if sh.has_text_frame)
+    assert "窓口" in cells and "SH-0" not in cells   # 会議体の出席の行は役割の呼び名（人は ID で見せない）
+    # R02: 画面（想定）
+    res = rs.render(case, tmp_path / "o2", MAPS["r02"], tpl)
+    titles, names, texts, cells = _deck_text(res["path"])
+    assert "画面（想定）: 2 画面に機能 3。使う人 2・端末 2" in titles
+    assert any(t.startswith("使う人 → 画面 → 機能: 窓口・開発側の PM") for t in titles)
+    assert "単価の当てはめ" in texts and "FN-002" not in texts and "SC-01・登録・更新・PC" in texts   # 機能は名前だけ
+    assert "画面の一覧 2（画面ごとの機能）" in titles and "受注の登録、単価の当てはめ" in cells
+
+
+def test_人の_ID_と_YAML_の名前は人が読む面に出さない_出たら崩れの検査が拾う(tmp_path):
+    """オーナー指示 2026-12-19: 誰を ID で見せない・YAML を出典として書かない。"""
+    import people
+    rs.PEOPLE = people.People([{"id": "SH-16", "role": "開発側の PM"}, {"id": "SH-02", "role": "営業事務"}])
+    assert rs.named("SH-16") == "開発側の PM" and rs.fmt_cell(["SH-16"]) == "開発側の PM"
+    assert rs.human("SH-16 が plan.yaml に書く") == "開発側の PM が PJ 計画 に書く"
+    assert rs.human("docs/x/unknown.yaml") == "元の記録"
+    prs = Presentation(str(rs.TEMPLATE))
+    d = rs.Deck(prs, "DOC-T", "試し")
+    s = d.add("白紙", "x", detail="DOC-R01 第 1 部", source="plan.yaml の purpose")
+    assert not any(".yaml" in sh.text_frame.text for sh in s.shapes if sh.has_text_frame)   # 出典は帯に出さない
+    rs.textbox(s, rs.MARGIN, rs.BODY_TOP, rs.Inches(4), rs.Inches(0.5), "担当: SH-02（stakeholders.yaml）")
+    p = tmp_path / "x.pptx"
+    prs.save(p)
+    kinds = {i["kind"] for i in rs.check_pptx(p)}
+    assert {"人の ID（SH-NN）が見える", "YAML の名前が見える"} <= kinds
+    rs.humanize_deck(prs)
+    prs.save(p)
+    assert not {"人の ID（SH-NN）が見える", "YAML の名前が見える"} & {i["kind"] for i in rs.check_pptx(p)}
+    rs.PEOPLE = people.People()
+
+
+def test_スライドの文に_FN_001_などの_ID_が出ない_ID_の列と小さな札は除く(tmp_path, case):
+    """オーナー指摘 2026-12-19: 機能要件や業務フローの説明に ID が目立ち視認性が悪い。文は日本語（名前）で、参照の ID は文から消す。"""
+    r = "docs/01-requirements"
+    _w(case, f"{r}/03-system/functional-requirements.yaml", {"items": [
+        {"id": "FN-001", "kind": "機能", "name": "受注の登録", "description": "単価の当てはめ（FN-002）を通して登録する。扱いは TBD（INQ-071）", "br": ["BR-001"]},
+        {"id": "FN-002", "kind": "機能", "name": "単価の当てはめ", "description": "FN-001 から呼ばれる", "br": ["BR-001"]}]})
+    tpl = rs.build_template(tmp_path / "t.pptx")
+    res = rs.render(case, tmp_path / "o", MAPS["r02"], tpl)
+    assert rs.prose_ids(res["path"]) == []
+    titles, names, texts, cells = _deck_text(res["path"])
+    assert "単価の当てはめを通して登録する。扱いは TBD" in cells or "単価の当てはめを通して登録する。扱いは TBD" in texts
+    assert "FN-001" in cells          # ID の列には残る（従の印）
+    assert rs.human("FN-001・FN-002") == "FN-001・FN-002"   # ID だけの升はそのまま
+
+
+def test_業務フローの枚は_ID_だけの行を出さず_同じ行き先の印は_1_つ_閉じ括弧を行頭に落とさない():
+    """親の指摘 2026-12-19（業務フローの枚）: FN の ID の行・システムのレーンの AR の ID・「2 枚目へ」の重複・行頭の「）」。"""
+    rs.LABELS.clear()
+    rs.NAMES.clear()
+    rs.LABELS.update({"FN-003": "Web の注文", "AR-01": "販売管理のアプリ"})
+    # 1. 箱の下は機能の短い名前を 1 つ（ID は出さない）。label の無い機能は出さない
+    assert rs.fn_line({"fn": ["FN-003", "FN-004"], "means": "screen", "box": "Web で注文を出す"}) == "機能: Web の注文 ほか"
+    assert rs.fn_line({"fn": ["FN-009"], "means": "auto", "box": "x"}) == ""
+    # 2. システムのレーンの 2 行目は構成要素の短い名前（無ければ出さない）。組織の TBD は「組織は未定」
+    assert rs._sub_line({"role": "システム", "type": "新しいシステム", "rid": "AR-01", "org": "自動の処理"}).startswith("販売管理のアプリ")
+    assert rs._rid({"role": "システム", "rid": "AR-99"}) == ""
+    assert rs._sub_line({"role": "営業事務", "type": "社内の人", "rid": "SH-02", "org": "TBD"}) == "組織は未定"
+    # 4. 行頭に閉じ括弧が来ない
+    for w in (0.9, 1.0, 1.1, 1.2, 1.4):
+        t = rs.kinsoku("開始: 医療機関が注文する（電話・FAX・Web・EDI）", int(rs.Inches(w)), 10)
+        assert not any(ln[:1] in rs.CLOSE_P for ln in t.split("\n")[1:]) and not any(ln[-1:] in rs.OPEN_P for ln in t.split("\n")[:-1]), t
+    # 3. 試しの原本: 枚をまたぐ印は、同じレーン・同じ行き先なら 1 つ
+    root = Path("/home/toyoki05/growthnow-trial-app")
+    if not (root / "docs/01-requirements/02-business/business-requirements.yaml").exists():
+        return
+    b = yaml.safe_load((root / "docs/01-requirements/02-business/business-requirements.yaml").read_text(encoding="utf-8"))
+    st = yaml.safe_load((root / "docs/01-requirements/02-business/stakeholders.yaml").read_text(encoding="utf-8"))
+    sec = next(x for x in yaml.safe_load(MAPS["r01"].read_text(encoding="utf-8"))["slides"] if x.get("type") == "flow")
+    lr = [(l["name"], l["match"], l.get("actor"), l.get("type")) for l in sec.get("lanes", [])]
+    for bp in b["processes"]:
+        lanes, nodes, edges, _ = rs.parse_flow(bp, {x["id"]: x for x in st["items"]}, {}, lr)
+        for its, _, _ in rs.flow_pages(lanes, nodes, edges, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP):
+            offs = [(it["y"], str(it.get("text"))) for it in its if it.get("type") == "node" and it.get("role") == "別の枚" and "へ" in str(it.get("text"))]
+            assert len(offs) == len(set(offs)), (bp["id"], offs)
+            boxes = [it for it in its if it.get("type") == "node" and it.get("role") in ("手順", "開始", "終了", "分岐")]
+            assert not any(isinstance(l_, str) and re.search(r"\bFN-\d", l_) for it in boxes for l_ in (it["text"] if isinstance(it["text"], list) else [it["text"]])
+                           ), bp["id"]
+    rs.LABELS.clear()
+
+
+def _blank_slide():
+    from pptx import Presentation
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = rs.W, rs.H
+    return prs.slides.add_slide(prs.slide_layouts[6])
+
+
+def test_線が箱の文字を横切ると致命_端の箱に触れるだけは数えない():
+    s = _blank_slide()
+    rs.draw_layout(s, [
+        {"type": "node", "id": "A", "role": "手順", "x": rs.Inches(1), "y": rs.Inches(2), "w": rs.Inches(1), "h": rs.Inches(0.6), "text": "A", "shape": "rect", "style": "node", "pt": 10},
+        {"type": "node", "id": "B", "role": "手順", "x": rs.Inches(2.5), "y": rs.Inches(2), "w": rs.Inches(1), "h": rs.Inches(0.6), "text": "B", "shape": "rect", "style": "node", "pt": 10},
+        {"type": "node", "id": "C", "role": "手順", "x": rs.Inches(4), "y": rs.Inches(2), "w": rs.Inches(1), "h": rs.Inches(0.6), "text": "C", "shape": "rect", "style": "node", "pt": 10},
+        {"type": "edge", "from": "A", "to": "B", "from_side": "right", "to_side": "left", "name": "線:A→B"},
+        {"type": "edge", "from": "A", "to": "C", "from_side": "right", "to_side": "left", "name": "線:A→C"}])
+    hits = rs.line_crossings(s)
+    assert [(h["shape"], h["text"], h["fatal"]) for h in hits] == [("線:A→C", "手順:B", True)]
+
+
+def test_入りの印の縦の線が先に上の辺を取り_2_本目の出口は下を回る():
+    lane = lambda k: {"key": k, "role": k, "type": "社内の人"}
+    nodes = [dict(id="D", kind="decision", col=1, lane=lane("L2")), dict(id="X", kind="step", col=2, lane=lane("L2")),
+             dict(id="Y", kind="step", col=4, lane=lane("L2")), dict(id="Z", kind="step", col=3, lane=lane("L2")),
+             dict(id="off:in", kind="offpage", col=1, lane=lane("L1"), _in_to="D")]
+    edges = [{"from": "D", "to": "X", "label": "はい"}, {"from": "D", "to": "Y", "label": "いいえ"}, {"from": "off:in", "to": "D"}]
+    got = {(e["from"], e["to"]): (fs, ts) for e, fs, ts, _ in rs.flow_sides(nodes, edges, ["L1", "L2"])}
+    assert got[("off:in", "D")] == ("bottom", "top")     # 上の印から短い縦の線で上の辺に入る
+    assert got[("D", "X")] == ("right", "left")
+    assert got[("D", "Y")] == ("bottom", "bottom")       # 上は入りの線が使うので下を回る（間の箱もよける）
+
+
+def test_行頭の中黒も禁則():
+    for w in (0.9, 1.0, 1.1, 1.2, 1.4):
+        t = rs.kinsoku("開始: 医療機関が注文する（電話・FAX・Web・EDI）", int(rs.Inches(w)), 10)
+        assert not any(ln[:1] == "・" for ln in t.split("\n")[1:]), t
+
+
+def test_試しの業務フローは全ての枚で線が箱の文字も条件の札も横切らず_入りの印は行き先の列():
+    root = Path("/home/toyoki05/growthnow-trial-app")
+    if not (root / "docs/01-requirements/02-business/business-requirements.yaml").exists():
+        pytest.skip("試しのリポジトリが無い")
+    b = yaml.safe_load((root / "docs/01-requirements/02-business/business-requirements.yaml").read_text(encoding="utf-8"))
+    st = yaml.safe_load((root / "docs/01-requirements/02-business/stakeholders.yaml").read_text(encoding="utf-8"))
+    sec = next(x for x in yaml.safe_load(MAPS["r01"].read_text(encoding="utf-8"))["slides"] if x.get("type") == "flow")
+    lr = [(l["name"], l["match"], l.get("actor"), l.get("type")) for l in sec.get("lanes", [])]
+    for bp in b["processes"]:
+        lanes, nodes, edges, _ = rs.parse_flow(bp, {x["id"]: x for x in st["items"]}, {}, lr)
+        for its, _, _ in rs.flow_pages(lanes, nodes, edges, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP):
+            s = _blank_slide()
+            rs.draw_layout(s, its)
+            assert rs.line_crossings(s) == [], (bp["id"], rs.line_crossings(s))
+            byid = {it["id"]: it for it in its if it.get("type") == "node" and it.get("id")}
+            for i_, it in byid.items():
+                if it.get("role") == "別の枚" and "<" in i_:
+                    tgt = byid.get(i_.split("<", 1)[1])
+                    assert tgt is None or it["x"] == tgt["x"] or it["x"] + it["w"] <= tgt["x"] + rs.Inches(0.3), (bp["id"], i_)   # 行き先の列（上下）か、すぐ左
+
+
+def test_戻る線に原本に無い差し戻しの札を付けず_部署のある人は社内と推す():
+    shs = {"SH-19": {"id": "SH-19", "role": "経理の課長（与信の承認）", "dept": "経理"},
+           "SH-08": {"id": "SH-08", "role": "医療機関の担当者", "dept": "医療機関（病院）"}}
+    rules = [("医療機関", ["医療機関の担当者", "医療機関"], "SH-08", "社外の人")]
+    assert rs.side_guess(shs["SH-19"], rules) == "社内の人"
+    assert rs.side_guess(shs["SH-08"], rules) == "社外の人"
+    assert rs.side_guess({"role": "だれか"}, rules) is None
+    bp = {"id": "BP-09", "name": "見本", "flow": {"steps": [
+        {"id": "BP-09-S01", "kind": "start", "actor": "SH-19", "step": "始まる"},
+        {"id": "BP-09-S02", "kind": "decision", "actor": "SH-19", "step": "通るか", "branch": [{"when": "通る", "to": "S04"}, {"when": "通らない", "to": "S03"}]},
+        {"id": "BP-09-S03", "kind": "task", "actor": "SH-19", "step": "直す", "next": "S02"},
+        {"id": "BP-09-S04", "kind": "end", "outcome": "OC-1"}]}, "outcomes": [{"id": "OC-1", "result": "終わる"}]}
+    lanes, nodes, edges, notes = rs.parse_flow(bp, shs, {}, rules)
+    assert not any("差し戻し" in (e.get("label") or "") for e in edges)
+    assert any(e.get("back") and not e.get("label") for e in edges)          # 戻る線はあるが札は無い（原本に when が無い）
+    assert {l["type"] for l in lanes} == {"社内の人"}
+
+
+def test_レーンの見出しも禁則():
+    t = rs.role_text({"role": "経理の課長（与信の承認）"})
+    assert not any(ln[-1:] in rs.OPEN_P for ln in t.split("\n")[:-1]) and not any(ln[:1] in rs.CLOSE_P for ln in t.split("\n")[1:]), t
+
+
+def test_線どうしの交わりは警告_同じ出口と同じ入口は数えない():
+    s = _blank_slide()
+    n = lambda i, x, y: {"type": "node", "id": i, "role": "手順", "x": rs.Inches(x), "y": rs.Inches(y), "w": rs.Inches(0.8), "h": rs.Inches(0.4),
+                         "text": i, "shape": "rect", "style": "node", "pt": 10}
+    rs.draw_layout(s, [n("A", 1, 2), n("B", 4, 2), n("C", 2.5, 1), n("D", 2.5, 3),
+                       {"type": "edge", "from": "A", "to": "B", "from_side": "right", "to_side": "left", "name": "線:A→B"},
+                       {"type": "edge", "from": "C", "to": "D", "from_side": "bottom", "to_side": "top", "name": "線:C→D"},
+                       {"type": "edge", "from": "A", "to": "D", "from_side": "bottom", "to_side": "left", "name": "線:A→D"}])
+    w = rs.line_cross_warnings(s)
+    assert [(x["shape"], x["text"]) for x in w] == [("線:A→B", "線:C→D")]
+    assert rs.line_crossings(s) == []   # 箱は横切らない（警告だけ）
+
+
+def test_入りの印は上下に空きが無ければ行き先の箱の上に重ねる():
+    lane = {"key": "L", "role": "L", "type": "社内の人"}
+    nodes = [dict(id="X", kind="step", col=0, lane=lane, tbd=False, text="x", box="x", box_short="x", means=None, fn=[], num=1),
+             dict(id="off", kind="offpage", col=0, lane=lane, tbd=False, text="1 枚目から", _in_to="X", _above="X", num=0)]
+    sides = rs.flow_sides(nodes, [{"from": "off", "to": "X"}], ["L"])
+    assert [(fs, ts) for _, fs, ts, _ in sides] == [("bottom", "top")]
+    its, _ = rs.layout_flow([lane], nodes, [{"from": "off", "to": "X"}], rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN)
+    a, b = (next(i for i in its if i.get("id") == k and i["type"] == "node") for k in ("off", "X"))
+    assert a["x"] == b["x"] and a["y"] + a["h"] < b["y"]   # 同じ列で箱の上
+
+
+def test_大日程は里程標の名前を_2_段まで_フェーズは名前だけ():
+    ms = [{"name": f"里程標の名前 {i}", "date": f"2027-0{1 + i % 3}-1{i}"} for i in range(9)]
+    model = rs.schedule_model({"master_schedule": {"phases": [{"id": "PH-01", "name": "提案と契約", "start": "2027-01", "end": "2027-03"}]}, "milestones": ms})
+    placed, _, over = rs.mil_lanes(model["milestones"], rs.Inches(0.5), model["from"], rs.Inches(8), 10)
+    assert len({y for _, _, y, _, _ in placed}) <= 2 and len(placed) + len(over) == 9 and over
+    s = _blank_slide()
+    rs.draw_schedule(s, model, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    cells = [c.text for sh in s.shapes if sh.has_table for r in sh.table.rows for c in r.cells]
+    assert "提案と契約" in cells and not any("PH-01" in c for c in cells)
+    names = {sh.name for sh in s.shapes}
+    assert "表:里程標の一覧" in names or model.get("_ms_over")   # 入らない分は表の下の一覧か、次の枚の一覧
+
+
+def test_総額の棒の札は文字の幅で測り_枠からあふれない():
+    its = rs.layout_stack([("初期費用", [3750000, 0, 0, 0, 0]), ("開発費", [0] * 5), ("ランニング", [39060000] * 5)],
+                          rs.MARGIN, rs.Inches(3.5), rs.W - 2 * rs.MARGIN, rs.Inches(3.4))
+    labs = [i for i in its if i["type"] == "text" and "ランニング" in str(i["text"]) and i["text"] != "ランニング"]
+    assert len(labs) == 5
+    for i in labs:
+        assert all(rs.label_w(ln, 10) <= i["w"] for ln in str(i["text"]).split("\n"))
+        assert i["x"] + i["w"] <= rs.W - rs.MARGIN
+
+
+def test_システムのレーンは_2_行目を出さない():
+    assert rs._sub_line({"type": "新しいシステム", "role": "新しい販売管理のシステム", "org": "全体"}) == ""
+    assert rs._sub_line({"type": "外部のシステム", "role": "会計", "org": "連携"}) == ""
+
+
+def test_作った文に原本の項目名が見えたら崩れ_表の升は警告(tmp_path):
+    from pptx import Presentation
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = rs.W, rs.H
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    rs.textbox(s, rs.MARGIN, rs.BODY_TOP, rs.Inches(6), rs.Inches(0.5), "原本に side が無く、部署から推した", pt=12)
+    rs.table(s, rs.MARGIN, rs.Inches(3), rs.Inches(8), ["問い"], [["volume の when が TBD"]])
+    f = tmp_path / "k.pptx"
+    prs.save(f)
+    bad = [x for x in rs.check_pptx(f) if x["kind"] == "原本の項目名が見える"]
+    assert [x["text"] for x in bad] == ["side"]
+    assert any(w["kind"] == "表の升に原本の項目名（警告）" for w in rs.pptx_warnings(f))
+    assert not rs.KEY_RE.search("sidebar・labels・Flow・ID・spec/v1")   # 語の一部や大文字は数えない
+
+
+def test_大日程の矢羽根は入らなければ短い名前か先頭の語():
+    plan = {"master_schedule": {"phases": [
+        {"id": "PH-1", "name": "実装（単体のテストを含む）", "start": "2027-01", "end": "2027-02"},
+        {"id": "PH-2", "name": "結合テスト", "start": "2027-03", "end": "2027-04"},
+        {"id": "PH-3", "name": "稼働の後の支えと引き継ぎの全部", "label": "支え", "start": "2027-05", "end": "2027-06"}]}}
+    model = rs.schedule_model(plan)
+    model["to"] = model["from"] + 11
+    s = _blank_slide()
+    rs.draw_schedule(s, model, rs.MARGIN, rs.BODY_TOP, rs.W - 2 * rs.MARGIN, rs.BODY_BOTTOM - rs.BODY_TOP)
+    got = {sh.name.split(":")[1]: sh.text_frame.text for sh in s.shapes if sh.name.startswith("矢羽根")}
+    assert got["PH-1"] in ("実装（単体のテストを含む）", "実装") and got["PH-2"] in ("結合テスト", "結合") and got["PH-3"] in ("稼働の後の支えと引き継ぎの全部", "支え")
+    assert all(got.values())
