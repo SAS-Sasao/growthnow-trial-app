@@ -8,6 +8,15 @@
 
 meta: {title: PJ 計画, renders_to: [{doc: DOC-P01, part: "1"}]}
 
+# 2026-12-20: PJ の目標（project_goals）と PJ の運営（management）を足した。試しのために作った架空の値（実在の発注元・開発会社の取り決めではない）
+project_goals:
+  policy: "発注元が業務の目的を果たせるように、開発側は契約で約束した納期・範囲・品質・費用を守ることを目標にする。達成は、フェーズゲートごとの承認と、稼働の後 3 か月の障害の件数で判定する"
+  items:
+    - {aspect: 納期, goal: "2028-01-11 に全機能・全拠点で稼働する", criteria: "稼働の日が動かない。要件の承認（2027-05-28）・設計の承認（2027-08-27）・受入の承認（2027-12-20）を予定の日に通す", measure: "マイルストーンの予定と実績の差（WBS の予実）", when: "各フェーズゲートの日と稼働の日", basis: [DC-001, DC-004]}
+    - {aspect: 範囲, goal: "要件の承認で決めた範囲を作りきる", criteria: "受入の時点で、承認した要件の全件を受入テストで確かめている。範囲の変更は全件を変更管理台帳で判断している", measure: "要件と受入テストの対応（未確認 0 件）・変更管理台帳の未判断 0 件", when: "受入の承認（2027-12-20）", basis: [DC-003, DC-014]}
+    - {aspect: 品質, goal: "受入テストに合格し、稼働の後に業務を止めない", criteria: "重大な不具合 0 件で受入の承認を得る。稼働の後 3 か月の重大障害 0 件", measure: "受入テストの結果・障害の重要度ごとの件数", when: "受入の承認と 2028-04-11", basis: [DC-015]}
+    - {aspect: 費用, goal: "見積の内で作る", criteria: "実績の工数が開発の見積の内に収まる。見積を超える変更は、追加の費用を合意してから着手している", measure: "WBS の予実の工数の累計と見積の比", when: "毎月のステアリング会議と稼働の後の締め", basis: [DC-010, DC-011]}
+
 purpose:
   # RFP §1.3 の写し（言い換えない）。測り方は DC-055（2028-07 に測る）
   - {rfp: RFP-018, text: "受注から請求までの業務を、新しいシステムで一つにつなぐ", source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 1 項"}, measure: "締め日から請求書の発行まで 5 営業日 → 2 営業日。誤出荷 月 30 件 → 月 5 件以下。請求の単価の誤り 月 45 件 → 月 5 件以下（2028-07 に測る）", decision: [DC-055]}
@@ -155,6 +164,217 @@ schedule:
   # ---- 9 プロジェクト管理（全期間） ----
   - {wbs: "9", task: "プロジェクト管理（会議体の運営・問合せと未決の管理・変更の管理・課題とリスクの管理）", label: "プロジェクト管理", start: "2027-03-08", end: "2028-03-31", after: ["1.3"], by: [SH-16]}
 
+# 詳細な WBS（WBS の Excel の原本。2026-12-20 に足した）。試しのために作った架空の値（実在の案件の計画・実績ではない）
+# - L1 は上の schedule の一番上の段（1〜9）。1 行 = 1 つの成果物（L4）。steps を書かない行は L5 の 5 つに展開する
+# - 実績は 2027-05-14 の時点を想定した架空の値。要件定義のうち 3 件は遅れの例（受注の業務要件・在庫と預託在庫の業務要件・PJ 計画書の見直し）
+# - 担当は関係者の一覧の人（開発側はチームの単位）。内部レビューは開発側の PM、客先レビューは業務の部署か情報システム部
+# - 祝日は 2027〜2028 の暦から写した（試しのための値。官報で確かめていない）
+wbs:
+  steps: [作成, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]
+  split: {作成: 5, 内部レビュー: 1, 内部指摘の修正: 1, 客先レビュー: 2, 客先指摘の修正: 1}
+  reviewer: SH-16
+  approver: SH-06
+  delay_days: 暦日
+  holidays:
+    - {date: 2027-03-22, name: 春分の日の振替休日}
+    - {date: 2027-04-29, name: 昭和の日}
+    - {date: 2027-05-03, name: 憲法記念日}
+    - {date: 2027-05-04, name: みどりの日}
+    - {date: 2027-05-05, name: こどもの日}
+    - {date: 2027-07-19, name: 海の日}
+    - {date: 2027-08-11, name: 山の日}
+    - {date: 2027-09-20, name: 敬老の日}
+    - {date: 2027-09-23, name: 秋分の日}
+    - {date: 2027-10-11, name: スポーツの日}
+    - {date: 2027-11-03, name: 文化の日}
+    - {date: 2027-11-23, name: 勤労感謝の日}
+    - {date: 2027-12-29, name: 年末年始の休み}
+    - {date: 2027-12-30, name: 年末年始の休み}
+    - {date: 2027-12-31, name: 年末年始の休み}
+    - {date: 2028-01-03, name: 年末年始の休み}
+    - {date: 2028-01-10, name: 成人の日}
+    - {date: 2028-02-11, name: 建国記念の日}
+    - {date: 2028-02-23, name: 天皇誕生日}
+    - {date: 2028-03-20, name: 春分の日}
+  from: 2027-01-01
+  to: 2028-03-31
+  items:
+    # ---- 1 提案と契約（済み） ----
+    - {phase: "1", area: 共通, scope: 共通, task: 提案書と見積もりの作成, deliverable: 提案書と見積もり, by: SH-16, start: 2027-01-10, end: 2027-02-14, steps: [],
+       actual_start: 2027-01-11, actual_end: 2027-02-12}
+    - {phase: "1", area: 共通, scope: 共通, task: 提案の評価への対応と契約, deliverable: 契約書, by: SH-16, start: 2027-02-15, end: 2027-03-05, steps: [],
+       actual_start: 2027-02-15, actual_end: 2027-03-05}
+
+    # ---- 2 要件定義（実績は 2027-05-14 の時点の想定） ----
+    - {phase: "2", area: 共通, scope: 共通, task: 会議体の立ち上げ, deliverable: 会議体の一覧と議事録の様式, by: SH-16, start: 2027-03-08, end: 2027-03-19, steps: [],
+       actual_start: 2027-03-08, actual_end: 2027-03-19}
+    - {phase: "2", area: 共通, scope: 共通, task: 問合せの管理, deliverable: DOC-P11, by: SH-16, start: 2027-03-08, end: 2027-05-21, steps: [],
+       actual_start: 2027-03-08}
+    - phase: "2"
+      area: アプリ
+      scope: 受注
+      task: 受注の業務要件の作成
+      deliverable: 業務要件定義書（受注の章）
+      by: SH-17
+      approver: SH-02
+      start: 2027-03-15
+      end: 2027-04-30
+      steps:   # 遅れの例 1: 客先レビューで受注の与信の指摘が多く、修正が 1 週間延びた
+        - {step: 作成, actual_start: 2027-03-15, actual_end: 2027-04-09}
+        - {step: 内部レビュー, actual_start: 2027-04-12, actual_end: 2027-04-14}
+        - {step: 内部指摘の修正, actual_start: 2027-04-15, actual_end: 2027-04-16}
+        - {step: 客先レビュー, actual_start: 2027-04-19, actual_end: 2027-04-28}
+        - {step: 客先指摘の修正, actual_start: 2027-04-30, actual_end: 2027-05-07}
+    - {phase: "2", area: アプリ, scope: 受注, task: 受注の機能要件の作成, deliverable: システム要件定義書（受注の機能）, by: SH-17, approver: SH-02, start: 2027-04-05, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-05, actual_end: 2027-04-30}, {step: 内部レビュー, actual_start: 2027-05-06, actual_end: 2027-05-07},
+               {step: 内部指摘の修正, actual_start: 2027-05-10, actual_end: 2027-05-11}, {step: 客先レビュー, actual_start: 2027-05-12, status: レビュー中}, 客先指摘の修正]}
+    - phase: "2"
+      area: アプリ
+      scope: 出荷
+      task: 出荷の業務要件の作成
+      deliverable: 業務要件定義書（出荷の章）
+      by: SH-17
+      approver: SH-03
+      start: 2027-03-22
+      end: 2027-04-30
+      steps:
+        - {step: 作成, actual_start: 2027-03-22, actual_end: 2027-04-12}
+        - {step: 内部レビュー, actual_start: 2027-04-13, actual_end: 2027-04-14}
+        - {step: 内部指摘の修正, actual_start: 2027-04-15, actual_end: 2027-04-16}
+        - {step: 客先レビュー, actual_start: 2027-04-19, actual_end: 2027-04-23}
+        - {step: 客先指摘の修正, actual_start: 2027-04-26, actual_end: 2027-04-28}
+    - {phase: "2", area: アプリ, scope: 出荷, task: 出荷の機能要件の作成, deliverable: システム要件定義書（出荷の機能）, by: SH-17, approver: SH-03, start: 2027-04-12, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-26}, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]}
+    - phase: "2"
+      area: アプリ
+      scope: 在庫と預託在庫
+      task: 在庫と預託在庫の業務要件の作成
+      deliverable: 業務要件定義書（在庫と預託在庫の章）
+      by: SH-17
+      approver: SH-21
+      start: 2027-03-22
+      end: 2027-04-23
+      steps:   # 遅れの例 2: 消費の報告の方式（カメラの読み取り）で客先レビューを 2 回行った
+        - {step: 作成, actual_start: 2027-03-22, actual_end: 2027-04-07}
+        - {step: 内部レビュー, actual_start: 2027-04-08, actual_end: 2027-04-09}
+        - {step: 内部指摘の修正, actual_start: 2027-04-12, actual_end: 2027-04-13}
+        - {step: 客先レビュー, actual_start: 2027-04-14, actual_end: 2027-04-20}
+        - {step: 客先指摘の修正, actual_start: 2027-04-21, actual_end: 2027-04-28}
+        - {step: 客先レビュー（2 回目）, actual_start: 2027-05-06, actual_end: 2027-05-10}
+        - {step: 客先指摘の修正（2 回目）, actual_start: 2027-05-11, actual_end: 2027-05-12}
+    - {phase: "2", area: アプリ, scope: 在庫と預託在庫, task: 在庫と預託在庫の機能要件の作成, deliverable: システム要件定義書（在庫と預託在庫の機能）, by: SH-17, approver: SH-21, start: 2027-04-12, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-26}, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]}
+    - {phase: "2", area: アプリ, scope: 請求, task: 請求の業務要件の作成, deliverable: 業務要件定義書（請求の章）, by: SH-17, approver: SH-04, start: 2027-03-29, end: 2027-05-07,
+       steps: [{step: 作成, actual_start: 2027-03-29, actual_end: 2027-04-21}, {step: 内部レビュー, actual_start: 2027-04-22, actual_end: 2027-04-23},
+               {step: 内部指摘の修正, actual_start: 2027-04-26, actual_end: 2027-04-27}, {step: 客先レビュー, actual_start: 2027-04-28, actual_end: 2027-05-06},
+               {step: 客先指摘の修正, actual_start: 2027-05-06, actual_end: 2027-05-07}]}
+    - {phase: "2", area: アプリ, scope: 請求, task: 請求の機能要件の作成, deliverable: システム要件定義書（請求の機能）, by: SH-17, approver: SH-04, start: 2027-04-19, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-05-06}, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]}
+    - {phase: "2", area: アプリ, scope: 回収, task: 回収の業務要件と機能要件の作成, deliverable: 業務要件定義書（回収の章）, by: SH-17, approver: SH-05, start: 2027-03-22, end: 2027-04-09,
+       steps: [{step: 作成, actual_start: 2027-03-22, actual_end: 2027-03-31}, {step: 内部レビュー, actual_start: 2027-04-01, actual_end: 2027-04-01},
+               {step: 内部指摘の修正, actual_start: 2027-04-02, actual_end: 2027-04-02}, {step: 客先レビュー, actual_start: 2027-04-05, actual_end: 2027-04-07},
+               {step: 客先指摘の修正, actual_start: 2027-04-08, actual_end: 2027-04-09}]}
+    - {phase: "2", area: アプリ, scope: マスタ, task: マスタの業務要件と機能要件の作成, deliverable: システム要件定義書（マスタの機能）, by: SH-17, approver: SH-20, start: 2027-04-05, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-05, actual_end: 2027-05-07}, {step: 内部レビュー, actual_start: 2027-05-10, actual_end: 2027-05-11},
+               {step: 内部指摘の修正, actual_start: 2027-05-12}, 客先レビュー, 客先指摘の修正]}
+    - {phase: "2", area: アプリ, scope: 外部 IF, task: 外部 IF の要件の作成, deliverable: システム要件定義書（外部 IF の章）, by: SH-17, start: 2027-03-15, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-03-15, actual_end: 2027-04-30}, {step: 内部レビュー, actual_start: 2027-05-06, actual_end: 2027-05-07},
+               {step: 内部指摘の修正, actual_start: 2027-05-10, actual_end: 2027-05-11}, {step: 客先レビュー, actual_start: 2027-05-12, status: レビュー中}, 客先指摘の修正]}
+    - {phase: "2", area: 共通, scope: 移行, task: 移行の要件の作成, deliverable: システム要件定義書（移行の要件）, by: SH-17, start: 2027-03-15, end: 2027-04-23,
+       steps: [{step: 作成, actual_start: 2027-03-15, actual_end: 2027-04-06}, {step: 内部レビュー, actual_start: 2027-04-07, actual_end: 2027-04-08},
+               {step: 内部指摘の修正, actual_start: 2027-04-09, actual_end: 2027-04-12}, {step: 客先レビュー, actual_start: 2027-04-13, actual_end: 2027-04-20},
+               {step: 客先指摘の修正, actual_start: 2027-04-21, actual_end: 2027-04-23}]}
+    - {phase: "2", area: アプリ, scope: 帳票, task: 帳票の種類と出し方の決定, deliverable: システム要件定義書（帳票の一覧）, by: SH-17, start: 2027-04-05, end: 2027-04-23,
+       steps: [{step: 作成, actual_start: 2027-04-05, actual_end: 2027-04-14}, {step: 内部レビュー, actual_start: 2027-04-15, actual_end: 2027-04-15},
+               {step: 内部指摘の修正, actual_start: 2027-04-16, actual_end: 2027-04-16}, {step: 客先レビュー, actual_start: 2027-04-19, actual_end: 2027-04-21},
+               {step: 客先指摘の修正, actual_start: 2027-04-22, actual_end: 2027-04-23}]}
+    - {phase: "2", area: インフラ, scope: 基盤, task: 非機能要件の作成, deliverable: システム要件定義書（非機能要件）, by: SH-17, start: 2027-04-05, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-05, actual_end: 2027-05-07}, {step: 内部レビュー, actual_start: 2027-05-10, actual_end: 2027-05-11},
+               {step: 内部指摘の修正, actual_start: 2027-05-12}, 客先レビュー, 客先指摘の修正]}
+    - {phase: "2", area: インフラ, scope: 基盤, task: システム構成の案の作成, deliverable: システム要件定義書（アーキテクチャ全体図と構成の案）, by: SH-17, start: 2027-04-12, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-12}, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]}
+    - {phase: "2", area: 共通, scope: 共通, task: 用語集の確定, deliverable: 用語集, by: SH-17, start: 2027-04-26, end: 2027-05-21,
+       steps: [{step: 作成, actual_start: 2027-04-26}, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]}
+    - phase: "2"
+      area: 共通
+      scope: 共通
+      task: PJ 計画書の見直しと見積もりの見直し
+      deliverable: DOC-P01
+      by: SH-16
+      reviewer: SH-17
+      approver: SH-07
+      start: 2027-04-26
+      end: 2027-05-21
+      steps:   # 遅れの例 3: 稼働の範囲（DC-003）の決定を待ち、作成が 1 週間延びた
+        - {step: 作成, actual_start: 2027-04-26, actual_end: 2027-05-14}
+        - 内部レビュー
+        - 内部指摘の修正
+        - 客先レビュー
+        - 客先指摘の修正
+    - {phase: "2", area: 共通, scope: 共通, task: 要件の承認の準備, deliverable: 要件定義書一式（承認の版）, by: SH-16, start: 2027-05-24, end: 2027-05-28, steps: []}
+
+    # ---- 3 設計 ----
+    - {phase: "3", area: アプリ, scope: 受注, task: 受注の画面と機能の設計, deliverable: 基本設計書（受注の章）, by: SH-18, approver: SH-02, start: 2027-06-01, end: 2027-07-30,
+       steps: [作成, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正, 客先レビュー（2 回目）, 客先指摘の修正（2 回目）]}
+    - {phase: "3", area: アプリ, scope: 出荷, task: 出荷の画面と機能の設計, deliverable: 基本設計書（出荷の章）, by: SH-18, approver: SH-03, start: 2027-06-01, end: 2027-07-16}
+    - {phase: "3", area: アプリ, scope: 在庫と預託在庫, task: 在庫と預託在庫の画面と機能の設計, deliverable: 基本設計書（在庫と預託在庫の章）, by: SH-18, approver: SH-21, start: 2027-06-14, end: 2027-08-13}
+    - {phase: "3", area: アプリ, scope: 請求, task: 請求の画面と機能の設計, deliverable: 基本設計書（請求の章）, by: SH-18, approver: SH-04, start: 2027-06-14, end: 2027-08-13}
+    - {phase: "3", area: アプリ, scope: 回収, task: 回収の画面と機能の設計, deliverable: 基本設計書（回収の章）, by: SH-18, approver: SH-05, start: 2027-06-01, end: 2027-07-16}
+    - {phase: "3", area: アプリ, scope: マスタ, task: マスタの画面と機能の設計, deliverable: 基本設計書（マスタの章）, by: SH-18, approver: SH-20, start: 2027-06-01, end: 2027-07-02}
+    - {phase: "3", area: アプリ, scope: 外部 IF, task: 外部 IF の設計と連携の形式の取り決め, deliverable: 外部 IF の仕様書, by: SH-18, start: 2027-06-01, end: 2027-07-30}
+    - {phase: "3", area: アプリ, scope: 帳票, task: 帳票の項目の確定と設計, deliverable: 帳票の設計書, by: SH-18, approver: SH-04, start: 2027-07-01, end: 2027-07-30}
+    - {phase: "3", area: 共通, scope: 移行, task: 移行の設計, deliverable: 移行の設計書（データの対応表と取り込みの方式）, by: SH-18, start: 2027-06-14, end: 2027-08-13}
+    - {phase: "3", area: インフラ, scope: 基盤, task: 基盤の設計, deliverable: 基盤の設計書（クラウド・ログインと役割・操作の記録）, by: SH-18, start: 2027-06-01, end: 2027-07-30}
+    - {phase: "3", area: インフラ, scope: 運用, task: 運用の設計, deliverable: 運用の設計書（監視・バックアップ・計画の停止）, by: SH-18, start: 2027-06-14, end: 2027-08-13}
+    - {phase: "3", area: 共通, scope: 共通, task: 受入の基準と E2E のシナリオの作成, deliverable: 受入の基準書, by: SH-18, start: 2027-07-19, end: 2027-08-20}
+    - {phase: "3", area: 共通, scope: 共通, task: 設計の承認の準備, deliverable: 仕様書一式（凍結の版）, by: SH-16, start: 2027-08-23, end: 2027-08-27, steps: []}
+
+    # ---- 4 実装（単体のテストを含む）。L5 は作成と内部のレビューまで（客先のレビューは無い） ----
+    - {phase: "4", area: アプリ, scope: 受注, task: 受注の実装と単体テスト, deliverable: ソースと単体テストの結果（受注）, by: SH-18, reviewer: SH-18, start: 2027-08-02, end: 2027-10-01, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: アプリ, scope: 出荷, task: 出荷の実装と単体テスト, deliverable: ソースと単体テストの結果（出荷）, by: SH-18, reviewer: SH-18, start: 2027-07-19, end: 2027-09-17, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: アプリ, scope: 在庫と預託在庫, task: 在庫と預託在庫の実装と単体テスト, deliverable: ソースと単体テストの結果（在庫と預託在庫）, by: SH-18, reviewer: SH-18, start: 2027-08-16, end: 2027-10-15, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: アプリ, scope: 請求, task: 請求の実装と単体テスト, deliverable: ソースと単体テストの結果（請求）, by: SH-18, reviewer: SH-18, start: 2027-08-16, end: 2027-10-15, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: アプリ, scope: 回収, task: 回収の実装と単体テスト, deliverable: ソースと単体テストの結果（回収）, by: SH-18, reviewer: SH-18, start: 2027-07-19, end: 2027-09-03, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: アプリ, scope: マスタ, task: マスタの実装と単体テスト, deliverable: ソースと単体テストの結果（マスタ）, by: SH-18, reviewer: SH-18, start: 2027-07-05, end: 2027-08-27, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: アプリ, scope: 外部 IF, task: 外部 IF の実装と単体テスト, deliverable: ソースと単体テストの結果（外部 IF）, by: SH-18, reviewer: SH-18, start: 2027-08-02, end: 2027-10-15, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: 共通, scope: 移行, task: 移行のデータの取り込みの実装, deliverable: 取り込みのプログラムと単体テストの結果, by: SH-18, reviewer: SH-18, start: 2027-08-16, end: 2027-10-29, steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "4", area: インフラ, scope: 基盤, task: クラウドの環境の構築（5 つ）, deliverable: 環境の構築の記録, by: SH-18, start: 2027-08-02, end: 2027-09-03, steps: []}
+    - {phase: "4", area: インフラ, scope: 基盤, task: ログインと役割・操作の記録の構築, deliverable: 基盤の構築の記録とテストの結果, by: SH-18, reviewer: SH-18, start: 2027-08-16, end: 2027-09-30, steps: [作成, 内部レビュー, 内部指摘の修正]}
+
+    # ---- 5 テスト ----
+    - {phase: "5", area: アプリ, scope: 共通, task: 業務のまとまりの間の結合テスト, deliverable: 結合テストの結果, by: SH-18, start: 2027-10-01, end: 2027-11-12}
+    - {phase: "5", area: アプリ, scope: 外部 IF, task: 外部 IF の接続のテスト, deliverable: 接続のテストの結果, by: SH-18, start: 2027-10-18, end: 2027-11-30}
+    - {phase: "5", area: アプリ, scope: 共通, task: 総合テスト（業務の通し）, deliverable: 総合テストの結果, by: SH-18, start: 2027-11-15, end: 2027-12-10}
+    - {phase: "5", area: インフラ, scope: 基盤, task: 非機能のテストと脆弱性の診断, deliverable: 非機能のテストの結果と診断の報告, by: SH-18, start: 2027-11-15, end: 2027-11-30}
+    - {phase: "5", area: 共通, scope: 共通, task: 受入テストの支援, deliverable: 受入テストの記録, by: SH-16, start: 2027-12-01, end: 2027-12-17, steps: []}
+    - {phase: "5", area: 共通, scope: 共通, task: 受入の承認, deliverable: 受入の承認の記録, by: SH-16, start: 2027-12-20, end: 2027-12-20, steps: []}
+
+    # ---- 6 移行 ----
+    - {phase: "6", area: 共通, scope: 移行, task: 移行の計画, deliverable: 移行計画書, by: SH-18, start: 2027-10-01, end: 2027-10-29}
+    - {phase: "6", area: 共通, scope: 移行, task: 移行の予行（1 回目）, deliverable: 予行の結果（1 回目）, by: SH-18, start: 2027-11-08, end: 2027-11-19, steps: [作成, 内部レビュー, 客先レビュー]}
+    - {phase: "6", area: 共通, scope: 移行, task: 移行の予行（2 回目）, deliverable: 予行の結果（2 回目）, by: SH-18, start: 2027-12-06, end: 2027-12-17, steps: [作成, 内部レビュー, 客先レビュー]}
+    - {phase: "6", area: 共通, scope: 移行, task: 本番の移行, deliverable: 移行の結果, by: SH-18, start: 2027-12-25, end: 2028-01-10, steps: []}
+    - {phase: "6", area: 共通, scope: 移行, task: 移したデータの突き合わせ, deliverable: 突き合わせの結果（発注元の承認）, by: SH-18, start: 2028-01-10, end: 2028-01-10, steps: []}
+
+    # ---- 7 切り替え ----
+    - {phase: "7", area: 共通, scope: 共通, task: 医療機関への案内の資料の作成, deliverable: 医療機関への案内の資料, by: SH-18, start: 2027-11-01, end: 2027-11-30}
+    - {phase: "7", area: アプリ, scope: 共通, task: 利用者の手順書の作成, deliverable: 操作の手順書, by: SH-18, start: 2027-12-01, end: 2028-01-07}
+    - {phase: "7", area: 共通, scope: 共通, task: 社内の利用者への操作の説明, deliverable: 説明会の記録, by: SH-18, start: 2027-12-13, end: 2028-01-07, steps: []}
+    - {phase: "7", area: インフラ, scope: 運用, task: 切り替えの手順と戻しの手順の作成, deliverable: 切り替えの手順書, by: SH-18, start: 2027-11-01, end: 2027-12-17}
+    - {phase: "7", area: 共通, scope: 共通, task: 切り替えの判定, deliverable: 判定の記録, by: SH-16, start: 2027-12-24, end: 2027-12-24, steps: []}
+    - {phase: "7", area: インフラ, scope: 運用, task: いまのパッケージの停止, deliverable: 停止の記録, by: SH-18, start: 2028-03-01, end: 2028-03-31, steps: []}
+
+    # ---- 8 稼働後の支え ----
+    - {phase: "8", area: 共通, scope: 共通, task: 稼働の直後の支え, deliverable: 問い合わせと障害の記録, by: SH-18, start: 2028-01-11, end: 2028-03-31, steps: []}
+    - {phase: "8", area: インフラ, scope: 運用, task: 運用の手順書の更新, deliverable: 運用の手順書, by: SH-18, start: 2028-01-17, end: 2028-02-25}
+    - {phase: "8", area: 共通, scope: 共通, task: 保守への引き継ぎ, deliverable: 保守の引き継ぎの資料, by: SH-18, start: 2028-03-01, end: 2028-03-31}
+
+    # ---- 9 プロジェクト管理（全期間） ----
+    - {phase: "9", area: 共通, scope: 共通, task: 進み具合の報告, deliverable: 週次の報告, by: SH-16, start: 2027-03-08, end: 2028-03-31, steps: [], actual_start: 2027-03-12}
+    - {phase: "9", area: 共通, scope: 共通, task: 会議体の運営, deliverable: 議事録, by: SH-16, start: 2027-03-08, end: 2028-03-31, steps: [], actual_start: 2027-03-08}
+    - {phase: "9", area: 共通, scope: 共通, task: 課題とリスクの管理, deliverable: 課題・リスク管理表, by: SH-16, start: 2027-03-08, end: 2028-03-31, steps: [], actual_start: 2027-03-08}
+    - {phase: "9", area: 共通, scope: 共通, task: 変更の管理, deliverable: 変更管理台帳, by: SH-16, start: 2027-05-28, end: 2028-03-31, steps: []}
+
 deliverables:
   - {what: "要件定義書一式", wbs: "2", gate: req/v1}
   - {what: "設計書と仕様書", wbs: "3", gate: spec/v1}
@@ -171,3 +391,88 @@ change_control:
   - "帳票の項目は 2027-06-30 までに発注元から受け取り、3.9 で確定する。期限の後に増えた項目は変更の依頼として扱う"
   - "EDI の形式は業界の標準 1 種だけ。形式を足すのは変更（別の費用）として扱う（DC-020）"
   - "問合せの回答で要件が変わるときは、決定の記録に起こしてから反映する。承認の後に来た回答で要件が変わるときは、上の変更の依頼として扱う"
+
+# PJ の運営（試しのために作った架空の値。文書管理は SharePoint でやり取りする想定）
+management:
+  quality:
+    policy: "成果物ごとに、作った人と別の人が読む内部レビューを通してから客先レビューに出す。品質の目標はフェーズゲートごとに数で判定し、満たさないフェーズゲートは通さない"
+    goals:
+      - {item: 要件の網羅, target: "RFP の要求の行き先が無いもの 0 件", measure: "要件の検査（RFP の行き先）", judge: "0 件なら要件の承認に出す", when: "要件の承認の前"}
+      - {item: レビューの指摘の残り, target: "重大な指摘の未対応 0 件", measure: "文書ごとのレビューの記録", judge: "0 件でレビュー完了に移す", when: "文書ごと"}
+      - {item: テストの合格, target: "結合・総合テストの合格率 100%（保留は理由つき）", measure: "テストの結果の集計", judge: "100% で受入テストに進む", when: "総合テストの終わり"}
+      - {item: 受入テストの重大な不具合, target: "0 件", measure: "受入テストの不具合の重要度ごとの件数", judge: "0 件で受入の承認を求める", when: "受入テストの終わり（2027-12-17）"}
+    reviews:
+      - {target: "要件定義書・設計書", how: "内部レビュー（作成者と別の人）の後に客先レビュー。指摘は文書の依頼に返す", who: [SH-17, SH-06], when: "文書ごとに 1 回以上", record: "レビューの依頼（文書管理の置き場所）"}
+      - {target: "ソースとテスト", how: "プルリクエストで 1 人以上のレビュー。自動の検査が通ってから", who: [SH-18], when: "変更ごと", record: "プルリクエスト"}
+    standards:
+      - {target: "文書", standard: "自前の様式（PJ 計画書・要件定義書・設計書）と体裁の決め事", where: "ハーネスの様式（templates）"}
+      - {target: "コード", standard: "コーディング規約と自動の検査", where: "リポジトリの規約"}
+      - {target: "運用保守", standard: "障害の対応の手順・問い合わせの記録の書き方", where: "保守の引き継ぎの資料"}
+  incident:
+    policy: "障害は見つけた人が起票し、開発側の PM が重要度を決める。重大な障害は 30 分以内に発注元へ知らせ、直してから原因と再発の防ぎ方を報告する"
+    tool: "障害管理票（共有の置き場所の障害の一覧）"
+    flow:
+      - {step: 起票, who: "見つけた人", what: "現象・起きた時・影響を書く", within: "見つけてすぐ"}
+      - {step: 重要度の判定, who: [SH-16], what: "重要度を決め、報告の先を決める", within: "起票から 30 分"}
+      - {step: 切り分けと対応, who: [SH-18], what: "原因を切り分け、暫定の対処をする", within: "重要度の直す目安のうち"}
+      - {step: 確認, who: [SH-06], what: "業務が戻ったことを確かめる", within: "対処の後すぐ"}
+      - {step: 完了, who: [SH-16], what: "原因と再発の防ぎ方を書いて閉じる", within: "対処から 5 営業日"}
+    severity:
+      - {level: 重大, definition: "受注・出荷・請求のどれかが止まる。誤った請求が出る", report: "30 分以内に電話", to: [SH-06, SH-07], target: "当日中に暫定の対処"}
+      - {level: 中, definition: "業務は回るが、手作業の回避が要る", report: "当日中にメール", to: [SH-06], target: "3 営業日"}
+      - {level: 軽微, definition: "業務に影響しない（表示の崩れなど）", report: "週次の定例", to: [SH-06], target: "次の保守の版"}
+  escalation:
+    policy: "担当の中で決められないこと・期限に間に合わないことは、抱えずに決めた時間のうちに上げる。上げた人は、上げた先の判断を記録に残す"
+    levels:
+      - {from: "開発側の担当", to: [SH-16], when: "作業が 1 日以上遅れる見込み・決める権限が無い・重大の障害", within: "気づいてから 2 時間"}
+      - {from: [SH-16], to: [SH-06], when: "フェーズゲートの日に影響する・発注元の判断が要る・範囲の変更の依頼", within: "1 営業日"}
+      - {from: [SH-06], to: [SH-07], when: "稼働の日・予算・契約に影響する", within: "次のステアリング会議（急ぐときは 3 営業日）"}
+  operations:
+    policy: "稼働の後 3 か月（2028-01〜03）は開発の体制で支え、2028-04 から保守の体制（3 名）に移す。保守は障害の対応・ソフトウェアの更新・問い合わせの窓口までで、機能の追加は別の契約にする"
+    team:
+      - {role: 保守の責任者, who: [SH-18], duty: "保守の計画・月次の報告・障害の判定", period: "2028-04〜2033-03"}
+      - {role: 保守の担当, who: [SH-18], duty: "障害の対応・ソフトウェアの更新・問い合わせの回答", period: "2028-04〜2033-03（月 2 人月）"}
+      - {role: 発注元の窓口, who: [SH-06], duty: "問い合わせのとりまとめ・保守の版の受け入れ", period: "稼働の後"}
+    contact:
+      - {name: 問い合わせの窓口, who: [SH-06], hours: "平日 9:00〜18:00", means: "メールと共有の問い合わせの一覧"}
+      - {name: 重大の障害, who: [SH-18], hours: "平日 8:00〜20:00", means: "電話（当番）"}
+    in_scope: ["障害の対応（原因の調査と修正）", "OS・ミドルウェア・ライブラリの更新", "問い合わせの回答", "月次の稼働の報告"]
+    out_of_scope: ["機能の追加・変更（別の契約）", "業務の運用の代行（データの入力など）", "発注元の端末・ネットワークの保守"]
+    handover:
+      - {what: "保守の引き継ぎの資料（構成・手順・既知の不具合）", from: "開発側の設計・実装チーム", to: "開発側の保守", when: "2028-03（WBS 8.2）"}
+      - {what: "障害管理票と問い合わせの一覧", from: [SH-16], to: "開発側の保守", when: "2028-03-31"}
+  issue_change:
+    policy: "課題は課題・リスク管理表で毎週追い、変更の依頼は全件を変更管理台帳に残す。範囲・日程・費用のどれかが動く変更は、ステアリング会議で決める"
+    issues: "課題は課題・リスク管理表（この計画書の課題とリスクの章）に起こし、定例で状況と期限を見る。期限を 2 回過ぎた課題はエスカレーションする"
+    flow:
+      - {step: 依頼, who: "依頼する人", what: "変更の依頼を変更管理台帳に起こす", within: "—"}
+      - {step: 影響の見積, who: [SH-16], what: "WBS・見積・仕様書への影響をまとめる", within: "5 営業日"}
+      - {step: 判断, who: "ステアリング会議", what: "受ける・断る・稼働の後へ送るを決める", within: "次の会議"}
+      - {step: 反映, who: [SH-16], what: "決定の記録に起こし、要件・WBS・見積を直して版を上げる", within: "判断から 5 営業日"}
+    ledger:
+      name: 変更管理台帳
+      where: "共有の置き場所（文書管理と同じ SharePoint のサイト）"
+      owner: 開発側の PM
+      columns: [番号, 依頼の日, 依頼した人, 内容, 影響（範囲・日程・費用）, 判断, 判断した会議, 反映した版]
+      approve: ステアリング会議
+  communication:
+    policy: "決めることは会議体で決め、会議の外の連絡は下の手段にそろえる。口頭で決めたことは当日中に議事録か決定の記録に書く"
+    channels:
+      - {what: "進み具合と課題", means: "週次の報告（メール）", to: [SH-06], when: "毎週金曜"}
+      - {what: "問合せ一覧", means: "Excel を共有の置き場所に置いて知らせる", to: [SH-06], when: "週 1 回"}
+      - {what: "議事録", means: "会議の後に共有の置き場所へ", to: "会議に出た人", when: "会議から 2 営業日"}
+      - {what: "重大の障害・遅れ", means: "電話の後にメール", to: [SH-06, SH-07], when: "エスカレーションの時間のうち"}
+  configuration:
+    policy: "原本（YAML）・コード・生成した文書・環境の設定は、それぞれ 1 か所を正とする。正の置き場所の外で直したものは取り込んでから正とする"
+    versioning: "要件は req/vN、設計は spec/vN のタグで版を付ける。文書の版数は改版履歴に書き、承認のタグと結ぶ"
+    items:
+      - {target: "原本（要件・設計の YAML）", where: "案件のリポジトリ", how: "プルリクエストで直し、承認でタグを打つ", who: [SH-16]}
+      - {target: "ソースとテスト", where: "案件のリポジトリ", how: "ブランチとプルリクエスト", who: [SH-18]}
+      - {target: "生成した文書（HTML・Excel・PowerPoint）", where: "案件のリポジトリの成果物のフォルダ・レビューは SharePoint", how: "原本から作り直す。手で直したら取り込む", who: [SH-16]}
+      - {target: "環境の設定", where: "IaC のリポジトリ", how: "変更はプルリクエストで", who: [SH-18]}
+  documents:
+    policy: "レビューの依頼は SharePoint の文書ごとのフォルダで回す。文書を動かすフォルダで、いまどの段にあるかを誰でも分かるようにする"
+    place: {name: SharePoint, where: "PJ のサイトの「レビュー」ライブラリ（文書ごとにフォルダ）", how: "01 に置いた後、レビューアを指名してコメントで依頼する", notify: "SharePoint の通知とメール"}
+    folders: {requesting: 01.レビュー依頼中, addressed: 02.レビュー指摘対応済み, done: 03.レビュー完了}
+    roles: {author: 作成者（開発側の担当）, reviewer: レビューア（内部は開発側の PM、客先は情報システム部）}
+    versioning: "03.レビュー完了 に移した後に文書を変えたら、版数を上げて改版履歴に書き、01.レビュー依頼中 に置いて再びレビューを受ける。版数は承認のタグ（req/vN・spec/vN）とそろえる"

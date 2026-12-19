@@ -147,7 +147,7 @@ processes:
     kind: task
     actor: SH-02
     means: screen
-    fn: [FN-001, FN-002]
+    fn: [FN-001]
     ref: BR-001
     step: 営業事務が電話・FAX・メールで受けた注文を、受注として画面から登録する
     label: 電話・FAX・メールの注文を登録
@@ -160,7 +160,7 @@ processes:
     kind: task
     actor: SH-08
     means: screen
-    fn: [FN-003, FN-004]
+    fn: [FN-003]
     ref: BR-002
     step: 医療機関の担当者が医療機関向けの画面から Web で注文を出し、受注として登録される（スマートフォンでも使う）
     label: Web で注文を出す
@@ -420,7 +420,7 @@ processes:
     kind: task
     actor: SH-01
     means: screen
-    fn: [FN-020, FN-021]
+    fn: [FN-020]
     ref: BR-011
     step: 在庫を画面で見る（変化から 1 時間以内に画面に出る）
     label: 在庫を画面で見る
@@ -507,7 +507,7 @@ processes:
     kind: task
     actor: SH-09
     means: screen
-    fn: [FN-023, FN-024]
+    fn: [FN-023]
     ref: BR-013
     step: 医療機関の担当者（病院）がタブレットで消費の報告を入力する
     label: タブレットで消費を入力

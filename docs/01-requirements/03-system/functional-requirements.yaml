@@ -38,6 +38,8 @@ items:
   name: 受注の登録の画面（営業事務向け）
   label: 受注の登録の画面
   kind: 画面
+  status: 削除
+  replaced_by: SC-01
   br: [BR-001]
   description: 営業事務が電話・FAX で受けた注文を受注として入れる画面。医療機関・商品を選び、当たった単価と販売の許可の確認の結果を登録の前に表示する
   inputs: [医療機関, 納品先（医療機関の下に複数）, 商品, 数量（販売の単位）, 希望の納品日, 緊急の受注かどうか]
@@ -69,6 +71,8 @@ items:
   name: 医療機関向けの注文の画面
   label: 医療機関向けの注文の画面
   kind: 画面
+  status: 削除
+  replaced_by: SC-02
   br: [BR-002]
   description: 医療機関の担当者が Web から注文を出す画面（RFP §3.1 (2)「医療機関向けの注文の画面」）。スマートフォンでも使える（RFP §5 (5)）。画面に出す登録した後の記録は受注
   inputs: [納品先（医療機関の下に複数）, 商品, 数量（販売の単位）, 希望の納品日, 緊急の受注かどうか]
@@ -339,6 +343,8 @@ items:
   name: 在庫の照会の画面
   label: 在庫の照会の画面
   kind: 画面
+  status: 削除
+  replaced_by: SC-03
   br: [BR-011, BR-012]
   description: 在庫の照会 の画面。本社・営業所・物流センターから使う
   inputs: [商品, ロット番号, 使用期限, 物流センター, 病院]
@@ -386,6 +392,8 @@ items:
   name: タブレットの消費の報告の画面
   label: タブレットの消費の報告の画面
   kind: 画面
+  status: 削除
+  replaced_by: SC-04
   br: [BR-013]
   description: 医療機関の担当者（病院）がタブレットで消費の報告を入力する画面
   inputs: [商品, ロット番号, 数量（販売の単位）, 使った日]
@@ -764,7 +772,6 @@ screens:
   type: 登録・更新
   device: [PC]
   functions: [FN-001, FN-007, FN-008, FN-011]
-  fn: FN-002
   bp: [BP-01]
   status: 想定
   source: [RFP-029]
@@ -778,7 +785,6 @@ screens:
   type: 登録・更新
   device: [PC, スマートフォン]
   functions: [FN-003, FN-007, FN-008, FN-011]
-  fn: FN-004
   bp: [BP-01]
   status: 想定
   source: [RFP-030, RFP-073, RFP-066]
@@ -791,7 +797,6 @@ screens:
   type: 照会
   device: [PC]
   functions: [FN-020]
-  fn: FN-021
   bp: [BP-03]
   status: 想定
   source: [RFP-046, RFP-066]
@@ -805,7 +810,6 @@ screens:
   type: 登録・更新
   device: [タブレット]
   functions: [FN-023]
-  fn: FN-024
   bp: [BP-04]
   status: 想定
   source: [RFP-044, RFP-045, RFP-066]
@@ -864,7 +868,7 @@ screens:
   inquiry: [INQ-035]
   decided_by: [DC-028]
 - id: SC-09
-  name: 止まった受注の承認（有無は未決）
+  name: 止まった受注の承認
   label: 止まった受注の承認
   users: [SH-19]
   purpose: 与信の限度を超えた・販売の許可を確かめられない受注を、承認して確定するか止める
@@ -877,7 +881,7 @@ screens:
   inquiry: [INQ-005, INQ-036, INQ-003]
   decided_by: [DC-022, DC-023, DC-056]
 - id: SC-10
-  name: 帳票の出力（出し方は未決）
+  name: 帳票の出力
   label: 帳票の出力
   users: [SH-01, SH-02, SH-03, SH-04]
   purpose: 受注の一覧・出荷の一覧・預託在庫の消費の一覧を出す
@@ -894,6 +898,7 @@ screens:
   users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20]
   purpose: 使う人を確かめ、役割で見られる・できる範囲を絞る
   type: ログイン・認証
+  to: [SC-14, SC-15]
   device: [PC, スマートフォン, タブレット]
   functions: [FN-042, FN-043]
   bp: [BP-09]
@@ -927,3 +932,115 @@ screens:
   source: [RFP-049]
   inquiry: [INQ-016]
   decided_by: [DC-041]
+# 共通の画面（共通の画面の点検表で足した。2026-12-20 の試し）。遷移先（to）は想定
+- id: SC-14
+  name: メニュー（社内）
+  label: 社内のメニュー
+  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20]
+  purpose: 社内の利用者がログインの後に開き、役割で使える画面へ進む。承認待ちの受注と取り込めなかった注文の知らせを出す
+  type: メニュー
+  device: [PC]
+  functions: [FN-042]
+  bp: [BP-09]
+  status: 想定
+  to: [SC-16, SC-01, SC-03, SC-05, SC-09, SC-10, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24]
+- id: SC-15
+  name: メニュー（医療機関向け）
+  label: 医療機関のメニュー
+  users: [SH-08, SH-09, SH-10]
+  purpose: 医療機関の担当者がログインの後に開き、注文・消費の報告・請求書へ進む
+  type: メニュー
+  device: [PC, スマートフォン, タブレット]
+  functions: [FN-042]
+  bp: [BP-09]
+  status: 想定
+  to: [SC-18, SC-02, SC-04, SC-13]
+- id: SC-16
+  name: 受注の検索と一覧
+  users: [SH-01, SH-02, SH-03]
+  purpose: 受注を医療機関・商品・日付・状態で探し、選んで中身を見る
+  type: 検索と一覧
+  device: [PC]
+  functions: [FN-010]
+  bp: [BP-01]
+  status: 想定
+  to: [SC-17]
+- id: SC-17
+  name: 受注の照会
+  users: [SH-01, SH-02, SH-03]
+  purpose: 受注の明細・状態・出荷の実績を見る。確定の前なら直しへ、保留なら承認へ進む
+  type: 照会
+  device: [PC]
+  functions: [FN-010]
+  bp: [BP-01]
+  status: 想定
+  to: [SC-01, SC-09]
+- id: SC-18
+  name: 医療機関の注文の履歴
+  label: 注文の履歴
+  users: [SH-08]
+  purpose: 医療機関の担当者が自分の医療機関の注文と状態を探して見る。確定の前なら直しへ進む
+  type: 検索と一覧
+  device: [PC, スマートフォン]
+  functions: [FN-003]
+  bp: [BP-01]
+  status: 想定
+  to: [SC-02]
+- id: SC-19
+  name: 預託在庫の消費の一覧
+  users: [SH-01, SH-21]
+  purpose: 病院ごとの預託在庫の消費の報告を探して見る
+  type: 検索と一覧
+  device: [PC]
+  functions: [FN-022]
+  bp: [BP-04]
+  status: 想定
+- id: SC-20
+  name: 請求書の検索と一覧
+  users: [SH-04]
+  purpose: 請求書を請求先・締めの日・入金の状態で探し、入金の消し込みへ進む
+  type: 検索と一覧
+  device: [PC]
+  functions: [FN-026]
+  bp: [BP-05]
+  status: 想定
+  to: [SC-12]
+- id: SC-21
+  name: マスタの一覧
+  users: [SH-02, SH-04, SH-20]
+  purpose: 医療機関・商品・契約の単価のマスタを探して選び、登録・変更へ進む
+  type: マスタの保守
+  device: [PC]
+  functions: [FN-032, FN-034, FN-036]
+  bp: [BP-07]
+  status: 想定
+  to: [SC-06, SC-07, SC-08]
+- id: SC-22
+  name: 利用者と権限の管理
+  users: [SH-06]
+  purpose: 利用者の登録・停止と、役割（見られる・できる範囲）の割り当てをする
+  type: 利用者と権限
+  device: [PC]
+  functions: [FN-042]
+  bp: [BP-09]
+  status: 想定
+- id: SC-23
+  name: 操作の記録の照会
+  users: [SH-06]
+  purpose: 誰がいつ何をしたかの記録を条件で探して見る
+  type: 照会
+  device: [PC]
+  functions: [FN-043]
+  bp: [BP-09]
+  status: 想定
+- id: SC-24
+  name: 取り込めなかった注文の一覧
+  label: 取り込めなかった注文
+  users: [SH-02]
+  purpose: EDI から取り込めなかった注文のデータと理由を見て、受注の登録で直す
+  type: 取り込み
+  device: [PC]
+  functions: [FN-006]
+  bp: [BP-01]
+  status: 想定
+  to: [SC-01]
