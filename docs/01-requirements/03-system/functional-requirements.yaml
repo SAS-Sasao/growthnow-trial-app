@@ -135,7 +135,7 @@ items:
     roles: [医療機関の EDI の持ち主（SH-11）, 情報システム部（SH-06）]
     exceptions:
       - "受け取りに失敗したときの扱い（システムが自動で受け取り直すか、担当が手で行うか、知らせる先の役割）は TBD（INQ-056）"
-    inquiry: [INQ-001, INQ-043, INQ-056]
+    inquiry: [INQ-001, INQ-043, INQ-056, INQ-101]
     question: [Q-10, Q-09]
     source: [RFP-031, RFP-032]
 
@@ -312,7 +312,7 @@ items:
     roles: [倉庫管理のシステムの持ち主（SH-12）]
     exceptions:
       - "送れなかったときの扱いは TBD（INQ-056）"
-    inquiry: [INQ-007, INQ-040, INQ-044, INQ-056, INQ-084, INQ-089, INQ-092]
+    inquiry: [INQ-007, INQ-040, INQ-044, INQ-056, INQ-084, INQ-089, INQ-092, INQ-101]
     question: [Q-04]
     source: [RFP-037, RFP-038, RFP-028]
     note: "INQ-056（連携の失敗の扱い）"
@@ -366,7 +366,7 @@ items:
     roles: [倉庫管理のシステムの持ち主（SH-12）]
     exceptions:
       - "受け取れなかったときの扱いは TBD（INQ-056）"
-    inquiry: [INQ-040, INQ-044, INQ-056, INQ-029, INQ-085]
+    inquiry: [INQ-040, INQ-044, INQ-056, INQ-029, INQ-085, INQ-101]
     question: [Q-04]
     source: [RFP-039, RFP-028]
     note: "INQ-056（連携の失敗の扱い）"
@@ -457,7 +457,7 @@ items:
     roles: [倉庫管理のシステムの持ち主（SH-12）]
     exceptions:
       - "受け取れなかったときの扱いは TBD（INQ-056）"
-    inquiry: [INQ-011, INQ-012, INQ-040, INQ-056, INQ-085, INQ-094]
+    inquiry: [INQ-011, INQ-012, INQ-040, INQ-056, INQ-085, INQ-094, INQ-101]
     question: [Q-04]
     source: [RFP-042, RFP-028]
 
@@ -646,7 +646,7 @@ items:
     roles: [経理（SH-04）]
     exceptions:
       - "送った売上の仕訳の直し方（取り消しの仕訳を送るか）は TBD（INQ-078）"
-    inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087]
+    inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056]
     source: [RFP-051, RFP-027]
     note: "INQ-077（売上にする時点）・INQ-078（直し）"
 
@@ -665,7 +665,7 @@ items:
     roles: [経理（SH-04）, 会計のシステムの持ち主（SH-13）]
     exceptions:
       - "送信に失敗したときの扱い（システムが自動で送り直すか、担当が手で行うか、知らせる先の役割）は TBD（INQ-056）"
-    inquiry: [INQ-017, INQ-056, INQ-082]
+    inquiry: [INQ-017, INQ-056, INQ-082, INQ-101]
     source: [RFP-051, RFP-027]
 
   # ================= BP-06 回収 =================

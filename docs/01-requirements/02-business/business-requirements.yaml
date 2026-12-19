@@ -491,7 +491,7 @@ items:
     continuity: "TBD"
     requests: [RQ-015, RQ-018]
     terms: [TM-012, TM-014, TM-026, TM-006]
-    inquiry: [INQ-011, INQ-012, INQ-041, INQ-050]
+    inquiry: [INQ-011, INQ-012, INQ-041, INQ-050, INQ-094]
     question: [Q-04, Q-06, Q-12, Q-15]
     note: "SH-12（倉庫管理のシステムの持ち主）は在庫を送る側（FN-019）のため target_roles に入れた"
     source: [RFP-023, RFP-042, RFP-046]

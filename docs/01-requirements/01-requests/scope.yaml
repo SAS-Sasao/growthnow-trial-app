@@ -78,7 +78,7 @@ items:
   - id: Q-01
     question: "メールで受けた注文（RQ-040）を、営業事務が画面から登録する対象に入れるか？（入れるなら RQ-005 に含め、メールの取り込みの自動化はしない、でよいか？）"
     source: [RFP-013, RFP-029]
-    blocks: [RQ-040, RQ-005, BR-001, FN-001]
+    blocks: [RQ-040, RQ-005, BR-001, FN-001, ES-05]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-028]
@@ -86,7 +86,7 @@ items:
   - id: Q-02
     question: "与信の限度を超える受注の扱い（RQ-010）をこの案件の対象に入れるか？ 入れるなら与信の限度の持ち方と承認の流れまでを対象にするか？"
     source: [RFP-036]
-    blocks: [RQ-010, BR-006, FN-001, FN-009, FN-010, FN-032]
+    blocks: [RQ-010, BR-006, FN-001, FN-009, FN-010, FN-032, ES-05, RK-01]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）・経理（SH-04）
     due: TBD
     related: [INQ-005, INQ-006, INQ-036]
@@ -94,7 +94,7 @@ items:
   - id: Q-03
     question: "入金の消し込み（売掛の管理）をこの案件の範囲に入れるか？ 入れないなら、与信の残りの計算に要る入金のデータをどのシステムから受け取るか？"
     source: [RFP-024, RFP-036]
-    blocks: [RQ-004, RQ-010, RQ-019, BR-006, BR-014, BR-021, FN-009, FN-025, FN-041]
+    blocks: [RQ-004, RQ-010, RQ-019, BR-006, BR-014, BR-021, FN-009, FN-025, FN-041, ES-05, ES-08, RK-01]
     owner: 開発側の PM（SH-16）・経理（SH-04）・情報システム部（SH-06）
     due: TBD
     related: [INQ-006]
@@ -102,7 +102,7 @@ items:
   - id: Q-04
     question: "倉庫管理のシステムとの境目をどこに置くか？ 物流センターの在庫の正は倉庫管理のシステムか、新しいシステムか？ 出荷するロット番号を選ぶのはどちらか（使用期限 90 日の判定と了承の記録をどちらで行うか）？ ロット番号・シリアル番号・使用期限を読み取るのは倉庫管理のシステムの側でよいか？"
     source: [RFP-028, RFP-037, RFP-039, RFP-040, RFP-042, RFP-046]
-    blocks: [RQ-011, RQ-012, RQ-013, RQ-015, RQ-018, RQ-039, BR-007, BR-008, BR-009, BR-011, FN-012, FN-013, FN-014, FN-015, FN-016, FN-018, FN-019, FN-020, NF-15, NF-42, AR-09]
+    blocks: [RQ-011, RQ-012, RQ-013, RQ-015, RQ-018, RQ-039, BR-007, BR-008, BR-009, BR-011, FN-012, FN-013, FN-014, FN-015, FN-016, FN-018, FN-019, FN-020, NF-15, NF-42, AR-09, ES-06, ES-07, ES-11, ES-25, RK-12]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）・倉庫管理のシステムの持ち主（SH-12）
     due: TBD
     related: [INQ-010, INQ-011, INQ-040]
@@ -110,7 +110,7 @@ items:
   - id: Q-05
     question: "6〜15 年前の出荷の実績の保管をこの案件の範囲に入れるか？ 入れるなら、回収の対象の一覧（10 分以内）の検索の対象に含めるか？"
     source: [RFP-063, RFP-065, RFP-053]
-    blocks: [RQ-032, RQ-034, RQ-023, BR-008, BR-016, BR-024, FN-017, FN-030, FN-044, NF-14, NF-21, NF-28, AR-18]
+    blocks: [RQ-032, RQ-034, RQ-023, BR-008, BR-016, BR-024, FN-017, FN-030, FN-044, NF-14, NF-21, NF-28, AR-18, ES-09, ES-12, ES-28, RK-04, RK-06, RK-20]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-024, INQ-018, INQ-026]
@@ -118,7 +118,7 @@ items:
   - id: Q-06
     question: "商品のマスタと物流センターの在庫を持つのはこの案件か、仕入と買掛の別の案件か？ 別の案件の日程が稼働 2028 年 1 月に間に合わないとき、どちらが先に作るか？"
     source: [RFP-026, RFP-025, RFP-042]
-    blocks: [RQ-015, RQ-025, RQ-037, RQ-004, BR-011, BR-018, BR-021, FN-018, FN-034, FN-035, FN-041]
+    blocks: [RQ-015, RQ-025, RQ-037, RQ-004, BR-011, BR-018, BR-021, FN-018, FN-034, FN-035, FN-041, ES-07, ES-10, RK-09, RK-19]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）・仕入と買掛の別の案件の担当（SH-14）
     due: TBD
     related: [INQ-041]
@@ -126,7 +126,7 @@ items:
   - id: Q-07
     question: "法令・業界の決まりの解釈を誰が行うか？ 開発側は RFP にある業務の決まりとして要件にし、法令に合っているかは回収と販売の許可の確認の責任者（SH-05）が確かめる、でよいか？"
     source: [RFP-035, RFP-040, RFP-063]
-    blocks: [RQ-009, RQ-013, RQ-032, BR-005, BR-008, BR-009, BR-017, BR-024, FN-008, FN-014, FN-016, FN-032, NF-21]
+    blocks: [RQ-009, RQ-013, RQ-032, BR-005, BR-008, BR-009, BR-017, BR-024, FN-008, FN-014, FN-016, FN-032, NF-21, ES-06, ES-09, ES-10, RK-16]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）・回収と販売の許可の確認の責任者（SH-05）
     due: TBD
     related: [INQ-004, INQ-034]
@@ -134,7 +134,7 @@ items:
   - id: Q-08
     question: "帳票の項目が「別途」のまま、要件を承認して設計に入るか？ 入るなら、項目の確定を設計の段の作業（範囲の内）とするか、変更の管理で扱うか？"
     source: [RFP-057, RFP-058]
-    blocks: [RQ-027, BR-020, FN-027, FN-031, FN-038, FN-039, FN-040]
+    blocks: [RQ-027, BR-020, FN-027, FN-031, FN-038, FN-039, FN-040, ES-13, ES-27]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-020]
@@ -142,7 +142,7 @@ items:
   - id: Q-09
     question: "2028 年 1 月の稼働の範囲を全機能・全拠点にするか、段階に分けるか（例 EDI・預託在庫のタブレットを後にする）？"
     source: [RFP-070, RFP-071]
-    blocks: [RQ-003, RQ-007, RQ-017, BR-003, BR-013, BR-024, FN-005, FN-023, FN-044, NF-27]
+    blocks: [RQ-003, RQ-007, RQ-017, BR-003, BR-013, BR-024, FN-005, FN-023, FN-044, NF-27, ES-12, ES-17, ES-46, RK-11, RK-13]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）・経営層・決裁者（SH-07）
     due: TBD
     related: [INQ-027, INQ-033]
@@ -150,7 +150,7 @@ items:
   - id: Q-10
     question: "EDI の注文の受け取りは、稼働の時点でどこまでの形式を範囲に入れるか（1 形式だけか、医療機関ごとの複数の形式か）？"
     source: [RFP-031, RFP-032]
-    blocks: [RQ-007, BR-003, FN-005, FN-006, NF-42, AR-10]
+    blocks: [RQ-007, BR-003, FN-005, FN-006, NF-42, AR-10, ES-11, ES-25, RK-13]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-001]
@@ -158,7 +158,7 @@ items:
   - id: Q-11
     question: "医療機関で使うタブレット・スマートフォンの端末の調達・配布・設定をこの案件の範囲に入れるか？"
     source: [RFP-044, RFP-066, RFP-073]
-    blocks: [RQ-017, RQ-035, RQ-006, BR-002, BR-013, FN-003, FN-004, FN-023, FN-024, NF-39, NF-40, AR-01]
+    blocks: [RQ-017, RQ-035, RQ-006, BR-002, BR-013, FN-003, FN-004, FN-023, FN-024, NF-39, NF-40, AR-01, ES-07, ES-52]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-042]
@@ -166,7 +166,7 @@ items:
   - id: Q-12
     question: "システムが止まったときの受注・出荷の指示・消費の報告・回収の一覧の代わりの手段（業務の継続）を、要件で決めるか、運用の設計で扱うか？"
     source: [RFP-060, RFP-059]
-    blocks: [RQ-029, BR-001, BR-002, BR-003, BR-004, BR-005, BR-006, BR-007, BR-008, BR-009, BR-010, BR-011, BR-012, BR-013, BR-014, BR-015, BR-016, BR-017, BR-018, BR-019, BR-020, BR-021, BR-022, BR-023, BR-024, NF-08, AR-25]
+    blocks: [RQ-029, BR-001, BR-002, BR-003, BR-004, BR-005, BR-006, BR-007, BR-008, BR-009, BR-010, BR-011, BR-012, BR-013, BR-014, BR-015, BR-016, BR-017, BR-018, BR-019, BR-020, BR-021, BR-022, BR-023, BR-024, NF-08, AR-25, ES-14]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-050]
@@ -175,7 +175,7 @@ items:
   - id: Q-13
     question: "Q-02 で与信の限度を超える受注の扱いを対象外にしたら、BR-006 を status: 削除 にし、RQ-010 を「対象外」（理由付き）にする、でよいか？"
     source: [RFP-036]
-    blocks: [BR-006, RQ-010, FN-009]
+    blocks: [BR-006, RQ-010, FN-009, ES-05, RK-01]
     owner: 開発側の PM（SH-16）
     due: TBD
     related: [INQ-005]
@@ -184,7 +184,7 @@ items:
   - id: Q-14
     question: "物流センターから病院へ預託在庫を置く・補充する動きを、新しいシステムで出荷の指示と出荷の実績として扱うか？（扱わないなら、預託在庫の残りを何で増やすか？）"
     source: [RFP-043, RFP-052]
-    blocks: [RQ-016, RQ-023, BR-012, BR-016, FN-012, FN-022, FN-030]
+    blocks: [RQ-016, RQ-023, BR-012, BR-016, FN-012, FN-022, FN-030, ES-07]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）・営業（SH-01）
     due: TBD
     related: [INQ-013, INQ-039, INQ-049]
@@ -193,7 +193,7 @@ items:
   - id: Q-15
     question: "業務要件の system_scope で人かシステムかが TBD の段（BR-001 受注の確定・BR-003 取り込めなかったデータの扱い・BR-006 与信の限度との比べと超えた受注の承認・BR-008 ロット番号等の読み取り・BR-009 了承の記録と 90 日の判定・BR-010 緊急の注文の見分け）を、誰がいつまでに決めるか？ 業務要件の volume の when・where の TBD（時間帯・場所）も、業務フローの読み合わせで決める、でよいか？"
     source: [RFP-021, RFP-032, RFP-036, RFP-039, RFP-040, RFP-041]
-    blocks: [BR-001, BR-003, BR-004, BR-005, BR-006, BR-007, BR-008, BR-009, BR-010, BR-011, BR-012, BR-013, BR-014, BR-015, BR-016, BR-017, BR-018, BR-020, BR-024, RQ-005, RQ-007, RQ-010, RQ-012, RQ-013, RQ-014, FN-001, FN-006, FN-010, FN-011, FN-016]
+    blocks: [BR-001, BR-003, BR-004, BR-005, BR-006, BR-007, BR-008, BR-009, BR-010, BR-011, BR-012, BR-013, BR-014, BR-015, BR-016, BR-017, BR-018, BR-020, BR-024, RQ-005, RQ-007, RQ-010, RQ-012, RQ-013, RQ-014, FN-001, FN-006, FN-010, FN-011, FN-016, ES-05, RK-02, RK-17, IS-03]
     owner: 開発側の PM（SH-16）・情報システム部（SH-06）
     due: TBD
     related: [INQ-007, INQ-005, INQ-010, INQ-008, INQ-052]
@@ -202,7 +202,7 @@ items:
   - id: Q-16
     question: "用語集の TM-003「緊急の注文」を term のまま確定するか、「緊急の受注」に寄せるか？"
     source: [RFP-041, RFP-059]
-    blocks: [TM-003, BR-010, FN-011]
+    blocks: [TM-003, BR-010, FN-011, ES-05, ES-06, RK-02, RK-18, IS-02]
     owner: 用語集を確定する人（PM と発注元の業務の担当）
     due: TBD
     related: [INQ-008]
