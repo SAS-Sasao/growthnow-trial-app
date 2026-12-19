@@ -5,8 +5,9 @@
 # - 用語集はすべて候補（確定した用語は無い）。avoid・customer_terms の言い方は使わず term の方で書いた
 # - 法令・業界の決まり（販売の許可の確認・使用期限 90 日・15 年の保存）は「RFP §x の要求。発注元の業務の決まりとして扱うかは INQ-004」と書く。RFP が業務の決まりと書いているのは §3.1 (5) だけ。法令に合うかは確かめていない（Q-07）
 # - inquiry・question には実在する INQ・Q の ID だけを書いた
-# - 医療機関が出すものは「注文」、注文を卸が登録したものは「受注」と書く（用語の候補 TM-028。用語集にはまだ無い）
-# - processes の states は状態の遷移の案。INQ-081 で確かめる
+# - 医療機関が出すものは「注文」、注文を卸が登録したものは「受注」と書く（TM-028 注文。用語集に候補として在る。確定は人）
+# - processes の states は状態の遷移の案。INQ-081 で確かめる。unit は状態を持つ単位、transitions は from・to・trigger（きっかけ）・by（役割の SH-ID かシステム。決まっていなければ TBD）・inquiry（関係する問合せ）の表
+# - transitions の「（始まり）」は、その単位がまだ無い状態を指す
 
 processes:
   - id: BP-01
@@ -27,9 +28,27 @@ processes:
       - "与信の限度を超えた受注の扱いは TBD（INQ-005・Q-02）"
       - "受注の確定を誰がいつ行うかは TBD（INQ-007）"
     states:
-      note: "案。INQ-081 で確かめる"
+      note: "案。INQ-081 で確かめる。「返品した」は INQ-081 の並びに無く、足す案（INQ-087 で返品があると答えがあったとき）"
       of: 受注
-      order: [登録, "保留（販売の許可・与信）", 確定, 出荷の指示を送った, 一部出荷, 出荷した, 請求した, 取り消し]
+      unit: "受注の明細ごと（案。INQ-081 で確かめる。一部出荷があるため明細ごとに持つ）"
+      order: [登録, "保留（販売の許可・与信）", 確定, 出荷の指示を送った, 一部出荷, 出荷した, 請求した, 返品した, 取り消し]
+      transitions:
+        - {from: （始まり）, to: 登録, trigger: "営業事務が画面から登録する・医療機関の担当者が Web で注文を出す・EDI の注文のデータを受け取る", by: "SH-02・SH-08・システム", inquiry: [INQ-081]}
+        - {from: 登録, to: "保留（販売の許可・与信）", trigger: "販売の許可を確かめていない医療機関からの高度管理医療機器の受注、または与信の限度を超えた受注", by: システム, inquiry: [INQ-003, INQ-005, INQ-081]}
+        - {from: 登録, to: 確定, trigger: 受注の確定（誰がいつ行うかは INQ-007）, by: "TBD（INQ-007）", inquiry: [INQ-007, INQ-081]}
+        - {from: "保留（販売の許可・与信）", to: 確定, trigger: "販売の許可を確かめた・与信の限度の超過を承認した", by: "SH-05・SH-19（承認の役割の部署は INQ-036）", inquiry: [INQ-003, INQ-005, INQ-036, INQ-081]}
+        - {from: "保留（販売の許可・与信）", to: 取り消し, trigger: 受けないと決めた, by: "TBD（INQ-003・INQ-005）", inquiry: [INQ-003, INQ-005, INQ-072]}
+        - {from: 登録, to: 取り消し, trigger: "確定の前の取り消し（医療機関の担当者は Web から確定の前だけ取り消せる案）", by: "SH-02・SH-08", inquiry: [INQ-072]}
+        - {from: 確定, to: 取り消し, trigger: "出荷の指示を送る前の取り消し（INQ-072 の案 B）", by: SH-02, inquiry: [INQ-072]}
+        - {from: 確定, to: 出荷の指示を送った, trigger: "1 時間ごとの送り（緊急の注文の受注の送り方は INQ-007）", by: システム, inquiry: [INQ-007, INQ-081]}
+        - {from: 出荷の指示を送った, to: 出荷した, trigger: 出荷の指示と同じ数量の出荷の実績を受け取った, by: システム, inquiry: [INQ-081]}
+        - {from: 出荷の指示を送った, to: 一部出荷, trigger: "出荷の実績の数量が出荷の指示より少ない（欠品・分けての出荷）", by: システム, inquiry: [INQ-075]}
+        - {from: 一部出荷, to: 出荷した, trigger: "残りの出荷の実績を受け取った（INQ-075 の案 A）", by: システム, inquiry: [INQ-075]}
+        - {from: 一部出荷, to: 取り消し, trigger: "残りを取り消す（INQ-075 の B のとき。出荷した分の扱いは INQ-075）", by: "TBD（INQ-075）", inquiry: [INQ-075, INQ-072]}
+        - {from: 出荷した, to: 請求した, trigger: 締めで請求書に載せた（請求の対象にする時点は INQ-077）, by: システム, inquiry: [INQ-015, INQ-077]}
+        - {from: 請求した, to: 出荷した, trigger: "請求を取り消し、請求書を出し直すため請求から外した（INQ-078 の案 A）", by: "SH-04（TBD・INQ-078）", inquiry: [INQ-078]}
+        - {from: 出荷した, to: 返品した, trigger: "医療機関からの返品を元の受注に結び付けて登録した（INQ-087 の案）", by: "SH-02（TBD・INQ-087）", inquiry: [INQ-087]}
+        - {from: 請求した, to: 返品した, trigger: "請求の後の返品を登録した。次の締めでマイナスの請求の明細にする（INQ-087 の案）", by: "SH-02（TBD・INQ-087）", inquiry: [INQ-087]}
   - id: BP-02
     name: 出荷の指示と出荷の実績
     source: [RFP-015, RFP-022, RFP-028, RFP-037, RFP-038, RFP-039, RFP-040, RFP-041]
@@ -45,7 +64,16 @@ processes:
     states:
       note: "案。INQ-081 で確かめる。受注の状態のうち出荷にかかわる段"
       of: 受注
-      order: [確定, 出荷の指示を送った, 一部出荷, 出荷した]
+      unit: "受注の明細ごと（案。INQ-081 で確かめる。BP-01 と同じ単位）"
+      order: [確定, 出荷の指示を送った, 一部出荷, 出荷した, 取り消し]
+      transitions:
+        - {from: 確定, to: 出荷の指示を送った, trigger: "1 時間ごとの送り（緊急の注文の受注の送り方は INQ-007）", by: システム, inquiry: [INQ-007, INQ-081]}
+        - {from: 確定, to: 取り消し, trigger: "出荷の指示を送る前の取り消し（INQ-072 の案 B）", by: SH-02, inquiry: [INQ-072]}
+        - {from: 出荷の指示を送った, to: 取り消し, trigger: "出荷の指示を送った後の取り消しはできない案（INQ-072 の案 B）。できるなら倉庫管理のシステムへの知らせ方も決める", by: "TBD（INQ-072）", inquiry: [INQ-072, INQ-040]}
+        - {from: 出荷の指示を送った, to: 出荷した, trigger: 出荷の指示と同じ数量の出荷の実績を受け取った, by: システム, inquiry: [INQ-081, INQ-040]}
+        - {from: 出荷の指示を送った, to: 一部出荷, trigger: "出荷の実績の数量が出荷の指示より少ない（欠品・分けての出荷）", by: システム, inquiry: [INQ-075]}
+        - {from: 一部出荷, to: 出荷した, trigger: "残りの出荷の実績を受け取った（INQ-075 の案 A）", by: システム, inquiry: [INQ-075]}
+        - {from: 一部出荷, to: 取り消し, trigger: "残りを取り消す（INQ-075 の B のとき）", by: "TBD（INQ-075）", inquiry: [INQ-075, INQ-072]}
   - id: BP-03
     name: 物流センターの在庫
     source: [RFP-023, RFP-028, RFP-042, RFP-046]
@@ -69,7 +97,20 @@ processes:
     states:
       note: "案。INQ-081 で確かめる。「確認」を挟むかは INQ-013 の答えによる"
       of: 消費の報告
+      unit: "消費の報告の明細ごと（病院 × 商品 × ロット番号。案。INQ-081 で確かめる）"
       order: [入力, 確認, 請求の対象, 請求した, 取り消し]
+      transitions:
+        - {from: （始まり）, to: 入力, trigger: "病院の担当者がタブレットで消費の報告を入力した。預託在庫に無いロット番号・残りを超える数量は入力の時点で止める案（INQ-076 の案 A）", by: SH-09, inquiry: [INQ-076, INQ-081]}
+        - {from: 入力, to: 確認, trigger: 営業事務が入力を確かめた（確かめを挟むかは INQ-013）, by: SH-02, inquiry: [INQ-013, INQ-081]}
+        - {from: 確認, to: 請求の対象, trigger: 確かめた消費の報告を請求の対象にした, by: システム, inquiry: [INQ-013, INQ-081]}
+        - {from: 入力, to: 請求の対象, trigger: "確かめを挟まないとき、入力した時点で請求の対象にする（RFP §3.3 (3)）", by: システム, inquiry: [INQ-013]}
+        - {from: 請求の対象, to: 請求の対象, trigger: "数量・ロット番号の訂正（締めの前まで。INQ-076 の案）", by: SH-02, inquiry: [INQ-076]}
+        - {from: 入力, to: 取り消し, trigger: "誤った消費の報告の取り消し（締めの前まで。INQ-076 の案）", by: SH-02, inquiry: [INQ-076]}
+        - {from: 確認, to: 取り消し, trigger: "誤った消費の報告の取り消し（締めの前まで。INQ-076 の案）", by: SH-02, inquiry: [INQ-076]}
+        - {from: 請求の対象, to: 取り消し, trigger: "誤った消費の報告の取り消し（締めの前まで。INQ-076 の案）", by: SH-02, inquiry: [INQ-076]}
+        - {from: 請求の対象, to: 請求した, trigger: 締めで請求書に載せた, by: システム, inquiry: [INQ-015, INQ-077]}
+        - {from: 請求した, to: 請求の対象, trigger: "請求を取り消し、請求書を出し直すため請求から外した（INQ-078 の案 A）", by: "SH-04（TBD・INQ-078）", inquiry: [INQ-078]}
+      transitions_note: "預託在庫の引き上げ・返品は消費の報告の状態でなく、預託在庫を直す動きとして扱う案（INQ-087）。締めの後の消費の報告の訂正は、請求の取り消し（BP-05）を経て行う案（INQ-076・INQ-078）"
   - id: BP-05
     name: 締めと請求
     source: [RFP-017, RFP-024, RFP-047, RFP-048, RFP-049, RFP-050, RFP-051]
@@ -82,10 +123,19 @@ processes:
       - "求める医療機関には、請求の明細にロット番号を載せる"
       - "システムが売上の仕訳を会計のシステムへ CSV で送る。送る頻度と形式は TBD（INQ-017）"
       - "入金の消し込みをこの案件に入れるかは TBD（Q-03・INQ-006）"
+      - "締めた後に見つかった請求の誤りは、請求を取り消して請求書を出し直し、取り消しの売上の仕訳を送る案。次の締めで差し引くかは TBD（INQ-078）"
     states:
       note: "案。INQ-081 で確かめる"
       of: 請求
-      order: [締めた, 発行した, 再発行]
+      unit: "請求書ごと（案。INQ-081 で確かめる）"
+      order: [締めた, 発行した, 取り消し, 再発行]
+      transitions:
+        - {from: （始まり）, to: 締めた, trigger: 締め日に締めた（締め日は INQ-015）, by: システム, inquiry: [INQ-015, INQ-081]}
+        - {from: 締めた, to: 発行した, trigger: "請求書の PDF を出した（受け渡しの方法と郵送は INQ-016）", by: システム, inquiry: [INQ-016, INQ-081]}
+        - {from: 締めた, to: 取り消し, trigger: 発行の前に請求の誤りが見つかった, by: "SH-04（TBD・INQ-078）", inquiry: [INQ-078]}
+        - {from: 発行した, to: 取り消し, trigger: "発行の後に請求の誤りが見つかった。取り消しの売上の仕訳を会計のシステムへ送る（INQ-078 の案 A）", by: "SH-04（TBD・INQ-078）", inquiry: [INQ-078, INQ-017]}
+        - {from: 取り消し, to: 再発行, trigger: "誤りを直した請求書を出し直した（INQ-078 の案 A）", by: システム, inquiry: [INQ-078, INQ-081]}
+      transitions_note: "再発行を元の請求書の状態として持つか、新しい請求書として持つかは INQ-081・INQ-078 で確かめる。INQ-078 が B（次の締めで差し引く）なら取り消しと再発行は使わない。返品は次の締めでマイナスの請求の明細にする案で、請求の状態は動かさない（INQ-087）"
   - id: BP-06
     name: 回収
     source: [RFP-015, RFP-019, RFP-052, RFP-053]
@@ -168,7 +218,7 @@ items:
     volume:
       count: "TBD（Web で注文を出す医療機関と担当者の数・INQ-022。件数は INQ-043）"
       peak: "TBD（INQ-043）"
-      when: "TBD（医療機関が使う時間帯は RFP に記載が無い）"
+      when: "TBD（医療機関が使う時間帯は RFP に記載が無い・INQ-022。受注の時間帯の山は INQ-043）"
       where: 医療機関（Web・スマートフォン）
     kpi:
       - {name: "Web で受けた受注の割合", target: "TBD", inquiry: INQ-022}
@@ -196,9 +246,9 @@ items:
     change: "医療機関の EDI から注文のデータを受け取り、受注として登録する"
     volume:
       count: "TBD（EDI でつなぐ医療機関の数は INQ-001。件数は INQ-043）"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      peak: "TBD（INQ-043）"
+      when: "TBD（EDI で受ける注文の時間帯の山・INQ-043）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "EDI で受けた受注の割合", target: "TBD", inquiry: INQ-001}
     rules:
@@ -226,8 +276,8 @@ items:
     volume:
       count: "受注は 1 日平均 2,500 明細。医療機関 約 1,200・商品 約 45,000 品目"
       peak: "月末は約 1.5 倍"
-      when: "TBD"
-      where: "TBD"
+      when: "TBD（受注の時間帯の山・INQ-043）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "請求の単価の誤りの件数", target: "TBD", inquiry: INQ-045, note: "いまの件数と目標は RFP に記載が無い"}
     rules:
@@ -238,23 +288,23 @@ items:
     continuity: "TBD"
     requests: [RQ-008]
     terms: [TM-009, TM-010]
-    inquiry: [INQ-002, INQ-045, INQ-050]
-    question: [Q-12]
+    inquiry: [INQ-002, INQ-045, INQ-043, INQ-050]
+    question: [Q-12, Q-15]
     note: "SH-08（医療機関の担当者）は Web で出した注文の受注に単価が当たる（FN-007）ため target_roles に入れた"
     source: [RFP-017, RFP-033, RFP-034]
 
   - id: BR-005
     title: 販売の許可を確かめていない医療機関から高度管理医療機器の受注を受けない
-    purpose: 販売の許可を確かめた医療機関にだけ高度管理医療機器を販売する（RFP §3.1 (5)）
+    purpose: "高度管理医療機器を、販売の許可を確かめていない医療機関から受注しない。許可の有効期限も確かめる（RFP §3.1 (5)。RFP は業務の決まりと書く）"
     target_roles: [SH-05, SH-02, SH-01, SH-08]
     process: BP-01
     problem: "TBD（いまの販売の許可の確認の手順は RFP に記載が無い）"
     change: "システムが受注の時点で、高度管理医療機器について医療機関の販売の許可とその有効期限を確かめる"
     volume:
-      count: "TBD（高度管理医療機器の受注の件数は RFP に記載が無い）"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      count: "TBD（高度管理医療機器の受注の件数は RFP に記載が無い・INQ-091）"
+      peak: "TBD（INQ-091）"
+      when: "TBD（受注の時間帯の山・INQ-043）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "販売の許可を確かめずに受けた高度管理医療機器の受注の件数", target: "TBD", inquiry: INQ-003}
     rules:
@@ -266,8 +316,8 @@ items:
     continuity: "TBD"
     requests: [RQ-009]
     terms: [TM-016, TM-017, TM-015]
-    inquiry: [INQ-003, INQ-004, INQ-034, INQ-050]
-    question: [Q-07, Q-12]
+    inquiry: [INQ-003, INQ-004, INQ-034, INQ-091, INQ-043, INQ-050]
+    question: [Q-07, Q-12, Q-15]
     note: "SH-08（医療機関の担当者）は Web で出した注文の受注でも販売の許可の確認を受ける（FN-008）ため target_roles に入れた"
     source: [RFP-035]
 
@@ -279,10 +329,10 @@ items:
     problem: "TBD（いまの与信の確認の手順は RFP に記載が無い）"
     change: "TBD（保留・拒否・警告のどれにするか・INQ-005。この案件に入れるかは Q-02）"
     volume:
-      count: "TBD"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      count: "TBD（与信の確認の件数・INQ-091）"
+      peak: "TBD（INQ-091）"
+      when: "TBD（受注の時間帯の山・INQ-043）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "TBD", target: "TBD", inquiry: INQ-005}
     rules:
@@ -294,7 +344,7 @@ items:
     continuity: "TBD"
     requests: [RQ-010]
     terms: [TM-019]
-    inquiry: [INQ-005, INQ-006, INQ-036, INQ-050]
+    inquiry: [INQ-005, INQ-006, INQ-036, INQ-091, INQ-043, INQ-050]
     question: [Q-02, Q-03, Q-12, Q-13, Q-15]
     note: "RQ-010 は未決。Q-02 で対象外になったら status: 削除 にする（Q-13）"
     source: [RFP-036]
@@ -310,7 +360,7 @@ items:
     volume:
       count: "TBD（1 日の出荷の指示の件数と物流センター 2 か所の内訳は RFP に記載が無い・INQ-044）"
       peak: "TBD"
-      when: "1 時間ごとに送る（RFP §3.2 (1)）。送る時間帯は TBD"
+      when: "1 時間ごとに送る（RFP §3.2 (1)）。送る時間帯は TBD（業務の担当との読み合わせで確かめる・Q-15）"
       where: 物流センター（2 か所）
     kpi:
       - {name: "受注の確定から出荷の指示を送るまでの時間", target: "TBD", inquiry: INQ-007}
@@ -325,7 +375,7 @@ items:
     requests: [RQ-011]
     terms: [TM-004, TM-006, TM-002, TM-026]
     inquiry: [INQ-007, INQ-038, INQ-040, INQ-044, INQ-050]
-    question: [Q-04, Q-12]
+    question: [Q-04, Q-12, Q-15]
     source: [RFP-022, RFP-028, RFP-037, RFP-038]
 
   - id: BR-008
@@ -338,7 +388,7 @@ items:
     volume:
       count: "TBD（1 日の出荷の明細の件数は RFP に記載が無い・INQ-044）"
       peak: "TBD"
-      when: "TBD（出荷の実績を受け取る間隔は RFP に記載が無い）"
+      when: "TBD（出荷の実績を受け取る間隔は RFP に記載が無い・INQ-040）"
       where: 物流センター（2 か所）
     kpi:
       - {name: "ロット番号・使用期限を記録した出荷の明細の割合", target: "TBD", inquiry: INQ-029}
@@ -366,10 +416,10 @@ items:
     problem: "TBD（いまの使用期限の確かめ方は RFP に記載が無い）"
     change: "医療機関の了承が無ければ、使用期限まで 90 日を切った商品を出荷しない"
     volume:
-      count: "TBD"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      count: "TBD（90 日未満の了承の件数・INQ-091）"
+      peak: "TBD（INQ-091）"
+      when: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "了承なしに出荷した使用期限まで 90 日未満の商品の件数", target: "TBD", inquiry: INQ-010}
     rules:
@@ -383,7 +433,7 @@ items:
     continuity: "TBD"
     requests: [RQ-013]
     terms: [TM-014, TM-012, TM-006]
-    inquiry: [INQ-010, INQ-004, INQ-050]
+    inquiry: [INQ-010, INQ-004, INQ-091, INQ-050]
     question: [Q-04, Q-07, Q-12, Q-15]
     source: [RFP-040]
 
@@ -414,21 +464,21 @@ items:
     requests: [RQ-014]
     terms: [TM-003, TM-004]
     inquiry: [INQ-007, INQ-008, INQ-009, INQ-044, INQ-050]
-    question: [Q-12, Q-15]
+    question: [Q-12, Q-15, Q-16]
     source: [RFP-041, RFP-059]
 
   # ---------------- BP-03 物流センターの在庫 ----------------
   - id: BR-011
     title: 物流センターの在庫をロット番号・使用期限ごとに見られるようにする
-    purpose: 営業・営業事務・物流が受注と出荷の判断に在庫を使えるようにする
+    purpose: "物流センターの在庫をロット番号・使用期限ごとに持ち、見られるようにする（RFP §3.3 (1)・(4)）。営業・営業事務・物流が受注と出荷の判断に在庫を使うためという理由は RFP に無く、案（読み合わせで確かめる・Q-15）"
     target_roles: [SH-03, SH-01, SH-02, SH-12]
     process: BP-03
     problem: "TBD（いまの在庫の見え方は RFP に記載が無い）"
     change: "物流センターの在庫をロット番号・使用期限ごとに持ち、画面で見られる"
     volume:
-      count: "商品 約 45,000 品目（RFP §1.1）。ロット番号の数は TBD"
-      peak: "TBD"
-      when: "TBD"
+      count: "商品 約 45,000 品目（RFP §1.1）。ロット番号の数は TBD（Q-15）"
+      peak: "TBD（Q-15）"
+      when: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
       where: 本社・営業所・物流センター
     kpi:
       - {name: "在庫の変化から画面に出るまでの時間", target: "TBD", inquiry: INQ-012}
@@ -442,7 +492,7 @@ items:
     requests: [RQ-015, RQ-018]
     terms: [TM-012, TM-014, TM-026, TM-006]
     inquiry: [INQ-011, INQ-012, INQ-041, INQ-050]
-    question: [Q-04, Q-06, Q-12]
+    question: [Q-04, Q-06, Q-12, Q-15]
     note: "SH-12（倉庫管理のシステムの持ち主）は在庫を送る側（FN-019）のため target_roles に入れた"
     source: [RFP-023, RFP-042, RFP-046]
 
@@ -456,8 +506,8 @@ items:
     change: "預託在庫を病院ごと・ロット番号ごとに持ち、画面で見られる"
     volume:
       count: "TBD（預託在庫を置く病院の数・INQ-039）"
-      peak: "TBD"
-      when: "TBD"
+      peak: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
+      when: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
       where: 病院
     kpi:
       - {name: "消費の報告から預託在庫の残りに出るまでの時間", target: "TBD", inquiry: INQ-012}
@@ -475,7 +525,7 @@ items:
     requests: [RQ-016, RQ-018]
     terms: [TM-007, TM-012]
     inquiry: [INQ-013, INQ-039, INQ-012, INQ-049, INQ-087, INQ-088, INQ-090, INQ-050]
-    question: [Q-14, Q-12]
+    question: [Q-14, Q-12, Q-15]
     note: "預託在庫を置く・補充する手順と担当の役割は INQ-049 で聞く"
     source: [RFP-023, RFP-043, RFP-046]
 
@@ -488,8 +538,8 @@ items:
     change: "医療機関の担当者（病院）がタブレットで消費の報告を入力し、入力した分が請求の対象になる"
     volume:
       count: "TBD（預託在庫を置く病院の数・入力する担当者の数・INQ-039）"
-      peak: "TBD"
-      when: "TBD"
+      peak: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
+      when: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
       where: 病院（タブレット）
     kpi:
       - {name: "預託在庫の消費から請求までの日数", target: "TBD", inquiry: INQ-014}
@@ -504,8 +554,8 @@ items:
     continuity: "TBD（システムが止まったときの消費の報告の受け方は RFP に記載が無い・Q-12・INQ-050）"
     requests: [RQ-017]
     terms: [TM-008, TM-007, TM-021, TM-025]
-    inquiry: [INQ-013, INQ-014, INQ-019, INQ-039, INQ-042, INQ-050]
-    question: [Q-09, Q-11, Q-12]
+    inquiry: [INQ-013, INQ-014, INQ-019, INQ-039, INQ-042, INQ-076, INQ-050]
+    question: [Q-09, Q-11, Q-12, Q-15]
     source: [RFP-016, RFP-020, RFP-044, RFP-045]
 
   # ---------------- BP-05 締めと請求 ----------------
@@ -520,7 +570,7 @@ items:
       count: "医療機関 約 1,200（RFP §1.1）。郵送とロット番号の記載を求める医療機関の数は TBD（INQ-047）"
       peak: "TBD（締め日の数は INQ-015。締め日ごとの医療機関の数は INQ-047）"
       when: "締め日（月末だけか医療機関ごとかは TBD・INQ-015）"
-      where: "TBD"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "締めから請求書の発行までの日数", target: "TBD", inquiry: INQ-015}
     rules:
@@ -535,23 +585,23 @@ items:
     continuity: "TBD"
     requests: [RQ-019, RQ-020, RQ-021]
     terms: [TM-018, TM-022, TM-012, TM-009]
-    inquiry: [INQ-015, INQ-016, INQ-006, INQ-047, INQ-050]
-    question: [Q-03, Q-12]
+    inquiry: [INQ-015, INQ-016, INQ-006, INQ-047, INQ-078, INQ-050]
+    question: [Q-03, Q-12, Q-15]
     note: "締め日ごとの医療機関の数と郵送・ロット番号の記載を求める医療機関の数は INQ-047 で聞く"
     source: [RFP-024, RFP-047, RFP-048, RFP-049, RFP-050]
 
   - id: BR-015
     title: 売上の仕訳を会計のシステムへ CSV で送る
-    purpose: 経理が売上の仕訳を会計のシステムへ手で入れずに済むようにする
+    purpose: "売上の仕訳を会計のシステムへ CSV で送る（RFP §3.4 (4)・§2.2）。経理が売上の仕訳を手で入れずに済むようにするという理由は RFP に無く、案（INQ-017 で確かめる）"
     target_roles: [SH-04, SH-13]
     process: BP-05
     problem: "TBD（いまの売上の仕訳の連携の手順は RFP に記載が無い）"
     change: "システムが売上の仕訳を会計のシステムへ CSV で送る"
     volume:
-      count: "TBD"
-      peak: "TBD"
+      count: "TBD（INQ-017）"
+      peak: "TBD（INQ-017）"
       when: "TBD（日次か締めごとか・INQ-017）"
-      where: "TBD"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "TBD", target: "TBD", inquiry: INQ-017}
     rules:
@@ -564,7 +614,7 @@ items:
     requests: [RQ-022]
     terms: [TM-023]
     inquiry: [INQ-017, INQ-050]
-    question: [Q-12]
+    question: [Q-12, Q-15]
     source: [RFP-027, RFP-051]
 
   # ---------------- BP-06 回収 ----------------
@@ -576,10 +626,10 @@ items:
     problem: "回収のとき、どの医療機関へ出したかを追うのに数日かかる（RFP §1.2 (3)）"
     change: "商品とロット番号を指定すると、出荷した医療機関・数量・出荷日と預託在庫の残りの一覧が 10 分以内に出る"
     volume:
-      count: "TBD（回収の起きる回数は RFP に記載が無い）"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      count: "TBD（回収の起きる回数は RFP に記載が無い・INQ-048）"
+      peak: "TBD（INQ-048）"
+      when: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "商品とロット番号の指定から一覧が出るまでの時間（いまは数日）", target: "10 分以内（RFP §3.5 (2)）", inquiry: INQ-018}
     rules:
@@ -598,7 +648,7 @@ items:
     requests: [RQ-023, RQ-032]
     terms: [TM-011, TM-012, TM-005, TM-007, TM-013]
     inquiry: [INQ-018, INQ-029, INQ-030, INQ-034, INQ-024, INQ-048, INQ-087, INQ-089, INQ-050]
-    question: [Q-05, Q-14, Q-12]
+    question: [Q-05, Q-14, Q-12, Q-15]
     note: "回収の起きる回数と、一覧を出した後の連絡と引き上げの扱いは INQ-048 で聞く"
     source: [RFP-015, RFP-019, RFP-052, RFP-053]
 
@@ -612,9 +662,9 @@ items:
     change: "医療機関のマスタに販売の許可の種類と有効期限を持つ"
     volume:
       count: "医療機関 約 1,200（RFP §1.1）"
-      peak: "TBD"
-      when: "TBD（有効期限の更新の時期は RFP に記載が無い）"
-      where: "TBD"
+      peak: "TBD（INQ-091）"
+      when: "TBD（有効期限の更新の時期は RFP に記載が無い・INQ-091）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "有効期限が切れた販売の許可の件数", target: "TBD", inquiry: INQ-003}
     rules:
@@ -625,8 +675,8 @@ items:
     continuity: "TBD"
     requests: [RQ-024]
     terms: [TM-017, TM-020]
-    inquiry: [INQ-003, INQ-034, INQ-050]
-    question: [Q-07, Q-12]
+    inquiry: [INQ-003, INQ-034, INQ-091, INQ-050]
+    question: [Q-07, Q-12, Q-15]
     note: "FN-008 は SH-08（医療機関の担当者）を roles に持つが、SH-08 は販売の許可をマスタに持つ・登録する業務を持たない。SH-08 が受ける確認は BR-005 で扱うため、ここの target_roles には入れない"
     source: [RFP-025, RFP-054]
 
@@ -639,9 +689,9 @@ items:
     change: "商品のマスタに医療機器の分類（一般・管理・高度管理）と GS1 のバーコードの番号を持つ"
     volume:
       count: "商品 約 45,000 品目（うち手術用の器材が約 8,000）（RFP §1.1）"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      peak: "TBD（商品のマスタの登録・変更の頻度・INQ-091）"
+      when: "TBD（INQ-091）"
+      where: "TBD（商品のマスタを持つ側は INQ-041。業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "TBD", target: "TBD", inquiry: INQ-031}
     rules:
@@ -654,8 +704,8 @@ items:
     continuity: "TBD"
     requests: [RQ-025]
     terms: [TM-015, TM-016, TM-025]
-    inquiry: [INQ-019, INQ-031, INQ-041, INQ-050]
-    question: [Q-06, Q-12]
+    inquiry: [INQ-019, INQ-031, INQ-041, INQ-091, INQ-050]
+    question: [Q-06, Q-12, Q-15]
     note: "商品のマスタを登録・変更する役割は SH-20。どの部署か（この案件の側か仕入と買掛の別の案件の側か）は INQ-041"
     source: [RFP-025, RFP-055]
 
@@ -697,10 +747,10 @@ items:
     problem: "TBD（いまの帳票は RFP に記載が無い）"
     change: "受注の一覧・出荷の一覧・請求書・預託在庫の消費の一覧・回収の対象の一覧を出す"
     volume:
-      count: "TBD"
-      peak: "TBD"
-      when: "TBD"
-      where: "TBD"
+      count: "TBD（INQ-020）"
+      peak: "TBD（INQ-020）"
+      when: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "TBD", target: "TBD", inquiry: INQ-020}
     rules:
@@ -711,7 +761,7 @@ items:
     requests: [RQ-027]
     terms: [TM-022, TM-011, TM-008]
     inquiry: [INQ-020, INQ-050]
-    question: [Q-08, Q-12]
+    question: [Q-08, Q-12, Q-15]
     source: [RFP-057, RFP-058]
 
   # ---------------- BP-09 全体 ----------------
@@ -728,7 +778,7 @@ items:
       when: "平日 7 時〜22 時・土曜 8 時〜17 時（RFP §4）"
       where: "本社 1・営業所 6・物流センター 2・医療機関（Web とタブレット）（RFP §1.1・§4）"
     kpi:
-      - {name: "TBD（全体の効果を測る指標は RFP に記載が無い）", target: "TBD", inquiry: INQ-022}
+      - {name: "TBD（全体の効果を測る指標は RFP に記載が無い）", target: "TBD", inquiry: INQ-097}
     rules:
       - "フルスクラッチで作る。パッケージの改修は求めない（RFP §5 (1)）"
       - "クラウドで動かす。どのクラウドかは提案に任せる（RFP §5 (2)）"
@@ -739,7 +789,7 @@ items:
     continuity: "TBD"
     requests: [RQ-001, RQ-002, RQ-004, RQ-035, RQ-036]
     terms: [TM-020, TM-026]
-    inquiry: [INQ-022, INQ-006, INQ-033, INQ-037, INQ-050]
+    inquiry: [INQ-097, INQ-022, INQ-006, INQ-033, INQ-037, INQ-050]
     question: [Q-03, Q-06, Q-12]
     source: [RFP-006, RFP-007, RFP-008, RFP-009, RFP-010, RFP-011, RFP-018, RFP-066, RFP-067, RFP-068]
 
@@ -781,8 +831,8 @@ items:
     change: "アクセスを役割で絞り、操作の記録を残す"
     volume:
       count: "TBD（医療機関の担当者の数・INQ-022）"
-      peak: "TBD"
-      when: "TBD"
+      peak: "TBD（INQ-022）"
+      when: "TBD（医療機関の担当者が使う時間帯・INQ-022。社内は平日 7 時〜22 時・土曜 8 時〜17 時（RFP §4））"
       where: 本社・営業所・物流センター・医療機関
     kpi:
       - {name: "TBD", target: "TBD", inquiry: INQ-025}
@@ -795,7 +845,7 @@ items:
     continuity: "TBD"
     requests: [RQ-033]
     terms: [TM-021]
-    inquiry: [INQ-025, INQ-050]
+    inquiry: [INQ-025, INQ-022, INQ-050]
     question: [Q-12]
     source: [RFP-064]
 
@@ -811,7 +861,7 @@ items:
       count: "TBD（移すマスタと取引の件数・INQ-026）"
       peak: "TBD"
       when: "稼働 2028 年 1 月・切り替えの期限 2028 年 3 月（RFP §5 (3)）"
-      where: "TBD"
+      where: "TBD（業務の担当との読み合わせで確かめる・Q-15）"
     kpi:
       - {name: "切り替えを終えた時期", target: "2028 年 3 月まで（RFP §5 (3)）", inquiry: INQ-027}
     rules:
@@ -827,6 +877,6 @@ items:
     requests: [RQ-003, RQ-034, RQ-032]
     terms: [TM-005, TM-012]
     inquiry: [INQ-024, INQ-026, INQ-027, INQ-004, INQ-051, INQ-050]
-    question: [Q-05, Q-07, Q-09, Q-12]
+    question: [Q-05, Q-07, Q-09, Q-12, Q-15]
     note: "切り替えに失敗したときにいまのパッケージへ戻すかは INQ-051 で聞く"
     source: [RFP-012, RFP-063, RFP-065, RFP-070, RFP-071]

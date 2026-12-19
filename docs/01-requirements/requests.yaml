@@ -1,7 +1,8 @@
 # 要望一覧（req-elicitor）
 # 入力は RFP だけ（samples/rfp/medical-sales-rfp.md）。requester は RFP に書かれた役割。
-# RFP に頼む役割が書かれていないものは「情報システム部（発注元）」にした（発注元は TM-029。RFP の発行元の部署）
+# RFP に頼む役割が書かれていないものは「情報システム部（発注元）」にした（発注元は TM-029。RFP を出した部署）
 # inquiry には、inquiries.yaml でその RQ を blocks に持つ INQ をすべて書いた
+# question には、scope.yaml の未決（Q-01〜Q-16）でその RQ を blocks に持つ Q をすべて書いた
 items:
   - id: RQ-001
     text: "想定の規模（取引先の医療機関 約 1,200・商品 約 45,000 品目・拠点 本社 1／営業所 6／物流センター 2・利用者 営業 80／営業事務 25／物流 40／経理 8 名・受注 1 日平均 2,500 明細、月末は約 1.5 倍）で使えるようにしたい"
@@ -24,6 +25,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-027]
+    question: [Q-09]
   - id: RQ-004
     text: "受注・出荷の指示と出荷の実績・在庫・請求と売上・マスタの業務を、一つのシステムでつなぎたい"
     source: [RFP-018, RFP-021, RFP-022, RFP-023, RFP-024, RFP-025]
@@ -31,6 +33,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-006]
+    question: [Q-03, Q-06]
   - id: RQ-005
     text: "営業事務が、電話・FAX で受けた注文を画面から受注として登録したい（手入力の誤りによる誤出荷 月 30 件ほどを減らしたい。減らす目標は TBD）"
     source: [RFP-013, RFP-014, RFP-029]
@@ -38,6 +41,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-028, INQ-032, INQ-037]
+    question: [Q-01, Q-15]
   - id: RQ-006
     text: "医療機関の担当者が、医療機関向けの注文の画面から Web で注文したい。スマートフォンでも使いたい"
     source: [RFP-030, RFP-073]
@@ -45,6 +49,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-022]
+    question: [Q-11]
   - id: RQ-007
     text: "医療機関の EDI から注文のデータを受け取りたい（形式は TBD）"
     source: [RFP-031, RFP-032]
@@ -52,6 +57,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-001]
+    question: [Q-09, Q-10, Q-15]
   - id: RQ-008
     text: "受注の時点で契約の単価を自動で当て、契約の単価が無い商品には標準の単価を当てたい（請求の単価の誤りをなくしたい）"
     source: [RFP-017, RFP-033, RFP-034]
@@ -66,6 +72,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-003, INQ-004, INQ-034]
+    question: [Q-07]
   - id: RQ-010
     text: "与信の限度を超える受注を扱いたい（扱い方は TBD）"
     source: [RFP-036]
@@ -73,6 +80,7 @@ items:
     handling: 未決
     reason: "RFP は「適切に扱う」だけで、保留・拒否・警告のどれか、与信の限度の持ち方、入金の反映が書かれていない（INQ-005・INQ-006）"
     inquiry: [INQ-005, INQ-006, INQ-036]
+    question: [Q-02, Q-03, Q-13, Q-15]
   - id: RQ-011
     text: "受注を確定したら、物流センターの倉庫管理のシステムへ出荷の指示を 1 時間ごとに送りたい（倉庫管理のシステムは既存のものを使い続ける）"
     source: [RFP-022, RFP-028, RFP-037, RFP-038]
@@ -80,6 +88,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-007, INQ-038, INQ-040]
+    question: [Q-04]
   - id: RQ-012
     text: "倉庫管理のシステムから出荷の実績を受け取り、出荷の明細ごとにロット番号・シリアル番号・使用期限を記録したい"
     source: [RFP-015, RFP-039]
@@ -87,6 +96,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-029, INQ-038, INQ-040]
+    question: [Q-04, Q-15]
   - id: RQ-013
     text: "使用期限まで 90 日を切った商品は、医療機関の了承がない限り出荷しないようにしたい"
     source: [RFP-040]
@@ -94,6 +104,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-010, INQ-004]
+    question: [Q-04, Q-07, Q-15]
   - id: RQ-014
     text: "緊急の注文（手術で使う器材など）は、当日の 15 時までに受けたものを当日に出荷したい"
     source: [RFP-041]
@@ -101,6 +112,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-007, INQ-008, INQ-009]
+    question: [Q-15]
   - id: RQ-015
     text: "物流センターの在庫を、ロット番号・使用期限ごとに持ちたい"
     source: [RFP-023, RFP-042]
@@ -108,6 +120,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-011, INQ-041]
+    question: [Q-04, Q-06]
   - id: RQ-016
     text: "病院の預託在庫を、病院ごと・ロットごとに持ちたい"
     source: [RFP-023, RFP-043]
@@ -115,6 +128,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-013, INQ-039]
+    question: [Q-14]
   - id: RQ-017
     text: "病院の担当者がタブレットで預託在庫の消費の報告を入力し、入力したら請求の対象にしたい（紙の報告をやめ、消費から請求までの日数を短くしたい。目標の日数は TBD）"
     source: [RFP-016, RFP-020, RFP-044, RFP-045]
@@ -122,6 +136,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-013, INQ-014, INQ-019, INQ-039, INQ-042]
+    question: [Q-09, Q-11]
   - id: RQ-018
     text: "在庫（物流センター・預託在庫）を、すぐに画面で見たい（反映までに許す時間は TBD）"
     source: [RFP-046]
@@ -129,6 +144,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-012, INQ-011]
+    question: [Q-04]
   - id: RQ-019
     text: "締めて、医療機関ごとに請求書を発行したい（締め日は月末か医療機関ごとかが TBD）"
     source: [RFP-024, RFP-047, RFP-048]
@@ -136,6 +152,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-015]
+    question: [Q-03]
   - id: RQ-020
     text: "請求書を PDF で出し、医療機関から求められたら郵送もしたい"
     source: [RFP-049]
@@ -163,6 +180,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-018, INQ-029, INQ-030, INQ-034]
+    question: [Q-05, Q-14]
   - id: RQ-024
     text: "医療機関のマスタに、販売の許可の種類と有効期限を持ちたい"
     source: [RFP-025, RFP-054]
@@ -177,6 +195,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-019, INQ-031, INQ-041]
+    question: [Q-06]
   - id: RQ-026
     text: "契約の単価を、営業の Excel ではなくシステムで、医療機関 × 商品 × 期間で持ちたい"
     source: [RFP-017, RFP-025, RFP-056]
@@ -191,6 +210,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-020]
+    question: [Q-08]
   - id: RQ-028
     text: "平日 7 時〜22 時、土曜 8 時〜17 時に使いたい（土曜は緊急の注文のため）"
     source: [RFP-059]
@@ -205,8 +225,9 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-023]
+    question: [Q-12]
   - id: RQ-030
-    text: "画面の操作の応答を速くしたい（目標値は TBD）"
+    text: "画面の操作を快適に使いたい（目標値は TBD・INQ-021）"
     source: [RFP-061]
     requester: 情報システム部（発注元）
     handling: 要件にした
@@ -226,6 +247,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-004, INQ-024]
+    question: [Q-05, Q-07]
   - id: RQ-033
     text: "医療機関の担当者の個人情報を扱うので、アクセスを役割で絞り、操作の記録を残したい"
     source: [RFP-064]
@@ -240,6 +262,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-024, INQ-026]
+    question: [Q-05]
   - id: RQ-035
     text: "本社・営業所・物流センター・医療機関（Web とタブレット）から使いたい"
     source: [RFP-066]
@@ -247,6 +270,7 @@ items:
     handling: 要件にした
     reason: ""
     inquiry: [INQ-037, INQ-042]
+    question: [Q-11]
   - id: RQ-036
     text: "クラウドで動かしたい（どのクラウドかは提案に任せる）"
     source: [RFP-068, RFP-069]
@@ -260,6 +284,7 @@ items:
     handling: 対象外
     reason: "RFP §2.2 で別の案件で扱うとされている"
     inquiry: [INQ-041]
+    question: [Q-06]
   - id: RQ-038
     text: "会計の業務（会計のシステムへの仕訳の連携だけは RQ-022 で扱う）"
     source: [RFP-027]
@@ -272,6 +297,7 @@ items:
     requester: 情報システム部（発注元）
     handling: 対象外
     reason: "RFP §2.2 で対象外。倉庫管理のシステムは既存のものを使い続けるとされている"
+    question: [Q-04]
   - id: RQ-040
     text: "メールで受けた注文も、営業事務が受注として登録したい"
     source: [RFP-013]
@@ -279,3 +305,4 @@ items:
     handling: 未決
     reason: "§1.2 (2) ではメールでも受けているが、§3.1 (1) は電話・FAX だけを挙げている。対象か発注元に確かめる（INQ-028）"
     inquiry: [INQ-028]
+    question: [Q-01]

@@ -4,9 +4,9 @@ items:
   - id: INQ-001
     source: [RFP-031, RFP-032]
     kind: 不明確
-    question: EDI の形式は A 業界の標準 1 種 / B 医療機関ごとに複数 / C 未定、のどれですか？ つなぐ医療機関の数と、形式を取り決める相手・期限も教えてください。稼働の後に形式を足すのは、変更（別の費用）として扱ってよいですか？
+    question: EDI の形式は A 業界の標準 1 種 / B 医療機関ごとに複数 / C 未定、のどれですか？ つなぐ医療機関の数と、形式を取り決める相手・期限も教えてください。稼働の後に形式を足すのは、変更（別の費用）として扱ってよいですか？ 受け取りは A ファイル / B API のどちらで、何分ごとですか？ 受け付けた旨の返信を医療機関へ返しますか（はい・いいえ）？
     proposal: A。要件では医療機関の数と形式の名前を決め、細目は設計で決める。窓口は情報システム部
-    blocks: [RQ-007, AR-10, BR-003, FN-005, FN-006, NF-42]
+    blocks: [RQ-007, AR-10, BR-003, FN-005, FN-006, NF-42, ES-11, ES-25, ES-37, ES-41, RK-13, TM-024]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -17,7 +17,7 @@ items:
     kind: 抜け
     question: 標準の単価は商品のマスタに持つ、でよいですか？（§3.6 に置き場所がありません）
     proposal: はい。商品のマスタに期間つきで持つ
-    blocks: [RQ-008, BR-004, FN-007, FN-034, FN-035]
+    blocks: [RQ-008, BR-004, FN-007, FN-034, FN-035, TM-010]
     stage: 要件
     due: TBD
     status: 下書き
@@ -28,7 +28,7 @@ items:
     kind: 不明確
     question: 確かめる「販売の許可」は、高度管理医療機器だけが対象ですか、管理医療機器も含みますか？ 許可が無いか期限切れの医療機関からの受注は、A 登録を拒否 / B 保留、のどちらですか？
     proposal: 高度管理だけを対象にし、A 登録を拒否する
-    blocks: [RQ-009, RQ-024, BR-005, BR-017, FN-001, FN-002, FN-003, FN-004, FN-008, FN-010, FN-032]
+    blocks: [RQ-009, RQ-024, BR-005, BR-017, FN-001, FN-002, FN-003, FN-004, FN-008, FN-010, FN-032, BP-01, TM-016, TM-017]
     stage: 要件
     due: TBD
     status: 下書き
@@ -38,8 +38,8 @@ items:
     source: [RFP-035, RFP-040, RFP-063]
     kind: 不明確
     question: 法令・業界の決まり（販売の許可の確認・使用期限 90 日・出荷の記録の 15 年保存）は貴社の業務の決まりとして要件にし、法令に合っているかは貴社で確かめる、でよいですか？
-    proposal: はい（出典は RFP に置き、法令の解釈は開発側では行わず、貴社で確かめる）
-    blocks: [RQ-009, RQ-013, RQ-032, BR-005, BR-008, BR-009, BR-024, FN-008, FN-014, FN-016, FN-017, NF-21]
+    proposal: はい（出典は RFP に置き、法令の解釈は開発側では行わず、発注元で確かめる）
+    blocks: [RQ-009, RQ-013, RQ-032, BR-005, BR-008, BR-009, BR-024, FN-008, FN-014, FN-016, FN-017, NF-21, RK-16, TM-016]
     stage: 要件
     due: TBD
     status: 下書き
@@ -48,9 +48,9 @@ items:
   - id: INQ-005
     source: [RFP-036]
     kind: 不明確
-    question: 与信の限度を超えた受注は、A 保留にして承認したら確定 / B 登録を拒否 / C 警告して登録、のどれですか？ 与信の限度は医療機関ごとにマスタで持ちますか？
+    question: 与信の限度を超えた受注は、A 保留にして承認したら確定 / B 登録を拒否 / C 警告して登録、のどれですか？ 与信の限度は医療機関ごとにマスタで持ちますか？ 与信の残りは、与信の限度から A 売掛の残り / B 売掛の残り＋未請求の出荷 / C B＋確定した受注の未出荷の分、のどれを引いて求めますか？
     proposal: A。与信の限度は医療機関のマスタに持つ
-    blocks: [RQ-010, BR-006, FN-001, FN-009, FN-010, FN-032, FN-033]
+    blocks: [RQ-010, BR-006, FN-001, FN-009, FN-010, FN-032, FN-033, BP-01, RK-01, TM-019]
     stage: 要件
     due: TBD
     status: 下書き
@@ -61,7 +61,7 @@ items:
     kind: 抜け
     question: 入金の消し込み（売掛の管理）は対象ですか？（与信の残りの計算に要ります）対象外なら、入金のデータをどこから受け取りますか？
     proposal: 対象にする
-    blocks: [RQ-004, RQ-010, BR-006, BR-014, BR-021, FN-009, FN-025]
+    blocks: [RQ-004, RQ-010, BR-006, BR-014, BR-021, FN-009, FN-025, TM-019]
     stage: 要件
     due: TBD
     status: 下書き
@@ -72,7 +72,7 @@ items:
     kind: 矛盾
     question: 出荷の指示を 1 時間ごとに送ると、15 時の直前の緊急の注文が当日に出荷できない恐れがあります。緊急の注文だけは確定したらすぐ送る、でよいですか？ 受注の確定は誰がいつ行いますか？
     proposal: はい。確定は、登録して与信・販売の許可の確認を通った時点（システム）
-    blocks: [RQ-011, RQ-014, AR-08, AR-09, BR-001, BR-007, BR-010, FN-010, FN-012, FN-013, NF-16]
+    blocks: [RQ-011, RQ-014, AR-08, AR-09, BR-001, BR-007, BR-010, FN-010, FN-012, FN-013, NF-16, BP-01, BP-02, RK-02, TM-001, TM-002, TM-004]
     stage: 要件
     due: TBD
     status: 下書き
@@ -81,9 +81,9 @@ items:
   - id: INQ-008
     source: [RFP-041]
     kind: 不明確
-    question: 緊急の注文は、A 受注ごとに印を付ける / B 商品（手術用の器材など）で決まる、のどちらですか？「など」に入るものは何ですか？
+    question: 緊急の注文は、A 受注ごとに印を付ける / B 商品（手術用の器材など）で決まる、のどちらですか？「など」に入るものは何ですか？ 15 時は、注文を受けた時刻（Web・EDI は受け取った時刻、電話・FAX は登録した時刻）で判定しますか（はい・いいえ）？ 15 時を過ぎた緊急の注文は翌営業日に出荷する、でよいですか（はい・いいえ）？
     proposal: A
-    blocks: [RQ-014, BR-010, FN-001, FN-003, FN-011]
+    blocks: [RQ-014, BR-010, FN-001, FN-003, FN-011, FN-035, RK-02, TM-003]
     stage: 要件
     due: TBD
     status: 下書き
@@ -105,7 +105,7 @@ items:
     kind: 粒度の不足
     question: 使用期限まで 90 日を切った商品の医療機関の了承は、A 受注ごとに記録 / B 医療機関のマスタに「90 日未満でも可」を持つ、のどちらですか？ 了承を受けるのは営業・営業事務・Web の画面のどれですか？ 出荷するロットを選ぶのは倉庫管理のシステムですか？
     proposal: B。了承は営業が受けて記録する。ロットは倉庫管理のシステムが選び、新しいシステムは出荷の指示に条件を付ける
-    blocks: [RQ-013, BR-009, FN-016]
+    blocks: [RQ-013, BR-009, FN-016, FN-032, FN-033, TM-014]
     stage: 要件
     due: TBD
     status: 下書き
@@ -138,7 +138,7 @@ items:
     kind: 抜け
     question: 預託在庫の消費の報告は、A 入力したらそのまま請求の対象 / B 営業事務が確かめてから請求の対象、のどちらですか？ 預託在庫は病院だけに置き、診療所・調剤薬局には置きませんか？
     proposal: B。預託在庫は病院だけ
-    blocks: [RQ-016, RQ-017, BR-012, BR-013, FN-022, FN-023]
+    blocks: [RQ-016, RQ-017, BR-012, BR-013, FN-022, FN-023, BP-04, TM-007, TM-008]
     stage: 要件
     due: TBD
     status: 下書き
@@ -148,7 +148,7 @@ items:
     source: [RFP-020]
     kind: 粒度の不足
     question: 預託在庫の消費から請求までの日数の、いまの値と目標の値は何日ですか？
-    proposal: （貴社に示してもらう）
+    proposal: （発注元に示してもらう）
     blocks: [RQ-017, BR-013, FN-023]
     stage: 要件
     due: TBD
@@ -160,7 +160,7 @@ items:
     kind: 矛盾
     question: §3.4 は「月末で締め」と「締め日は医療機関ごとに違う場合がある」が並んでいます。締め日は医療機関ごとに持ちますか（はい・いいえ）？ はいなら締め日は何種類ありますか？
     proposal: はい。医療機関ごとに締め日を持ち、既定は月末にする
-    blocks: [RQ-019, BR-014, FN-025, FN-032, FN-033, NF-17]
+    blocks: [RQ-019, BR-014, FN-025, FN-032, FN-033, NF-17, BP-01, BP-04, BP-05, RK-03, RK-10, TM-018]
     stage: 要件
     due: TBD
     status: 下書き
@@ -171,7 +171,7 @@ items:
     kind: 粒度の不足
     question: PDF の請求書は、A 医療機関が画面からダウンロード / B メールで送る、のどちらですか？ 郵送は、システムは印刷用のファイルを出すまでで、封入・発送は人が行う、でよいですか？ 封入・発送をするのは、A 経理 / B 外部への委託 / C その他、のどれですか？
     proposal: A。郵送は印刷までをシステムで行う
-    blocks: [RQ-020, AR-19, BR-014, FN-026, FN-027, FN-033]
+    blocks: [RQ-020, AR-19, BR-014, FN-026, FN-027, FN-033, BP-05, TM-022]
     stage: 要件
     due: TBD
     status: 下書き
@@ -182,7 +182,7 @@ items:
     kind: 粒度の不足
     question: 会計のシステムへ送る仕訳の CSV の項目・文字コード・送る頻度（日次か締めごとか）は何ですか？ 形式を決めるのは経理・会計のシステムの持ち主のどちらですか？ CSV の渡し方は、A 会計のシステムが置き場から取る / B 新しいシステムが会計のシステムの置き場へ置く / C 経理が画面からダウンロードして取り込む、のどれですか？
     proposal: 会計のシステムの取り込みの形式に合わせ、締めのたびに送る。形式は経理が決める
-    blocks: [RQ-022, AR-08, AR-11, BR-015, FN-028, FN-029, NF-42]
+    blocks: [RQ-022, AR-08, AR-11, BR-015, FN-028, FN-029, NF-42, BP-05, ES-11, ES-25, ES-37, RK-08, RK-14, TM-023]
     stage: 設計
     due: TBD
     status: 下書き
@@ -193,7 +193,7 @@ items:
     kind: 不明確
     question: §1.3 の「迅速に」は §3.5 の「10 分以内」と同じですか？ 10 分は 15 年分の出荷の記録を対象にしたときの値ですか？（はい・いいえ）
     proposal: はい（両方）
-    blocks: [RQ-023, AR-07, AR-18, BR-016, FN-030, NF-14, NF-21]
+    blocks: [RQ-023, AR-07, AR-18, BR-016, FN-030, NF-14, NF-21, ES-43, RK-04, RK-20]
     stage: 要件
     due: TBD
     status: 下書き
@@ -204,7 +204,7 @@ items:
     kind: 抜け
     question: GS1 のバーコードは、預託在庫の消費の報告のタブレットでの読み取りに使いますか（はい・いいえ）？ 使うなら読み取る項目は何ですか？ 読み取りは A タブレットのカメラ / B 外付けのバーコードリーダー、のどちらですか？
     proposal: はい。商品・ロット番号・使用期限を読む
-    blocks: [RQ-017, RQ-025, AR-01, AR-04, BR-013, BR-018, FN-023, FN-024, FN-034, NF-40]
+    blocks: [RQ-017, RQ-025, AR-01, AR-04, BR-013, BR-018, FN-023, FN-024, FN-034, NF-40, ES-21, ES-33, TM-025]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -215,7 +215,7 @@ items:
     kind: 抜け
     question: 帳票ごとの項目と出し方（画面・PDF・CSV）は「別途」とありますが、いつ示していただけますか？
     proposal: 要件の承認までに示してもらう（帳票の数と項目は見積もりにも効く）
-    blocks: [RQ-027, BR-020, FN-027, FN-031, FN-038, FN-039, FN-040]
+    blocks: [RQ-027, BR-020, FN-027, FN-031, FN-038, FN-039, FN-040, ES-13, ES-27]
     stage: 要件
     due: TBD
     status: 下書き
@@ -226,7 +226,7 @@ items:
     kind: 不明確
     question: 画面の操作が「快適に」使える目標は、A 9 割の操作が 2 秒以内 / B 9 割の操作が 3 秒以内、のどちらですか？
     proposal: A
-    blocks: [RQ-030, BR-022, FN-002, NF-10]
+    blocks: [RQ-030, BR-022, FN-002, NF-10, RK-05]
     stage: 要件
     due: TBD
     status: 下書き
@@ -237,7 +237,7 @@ items:
     kind: 不明確
     question: 同時に使う最大 150 名に、医療機関の担当者は入りますか（はい・いいえ）？ 入らないなら、Web で注文する医療機関と担当者は何機関・何名、同時に何名ですか？ 医療機関の担当者が使う時間帯は、社内の利用時間（平日 7〜22 時・土曜 8〜17 時）と同じですか（はい・いいえ）？
     proposal: いいえ。社内の 150 名とは別に、医療機関の同時の人数を示してもらう
-    blocks: [RQ-001, RQ-006, RQ-031, AR-03, BR-002, BR-021, BR-022, FN-003, FN-004, FN-020, FN-021, FN-042, NF-01, NF-11, NF-12]
+    blocks: [RQ-001, RQ-006, RQ-031, AR-03, BR-002, BR-021, BR-022, FN-003, FN-004, FN-020, FN-021, FN-042, NF-01, NF-11, NF-12, BR-023]
     stage: 要件
     due: TBD
     status: 下書き
@@ -259,7 +259,7 @@ items:
     kind: 矛盾
     question: 出荷の記録は 15 年残す一方、移行は過去 5 年分です。6〜15 年前の出荷の記録は、A 新しいシステムへ移す / B 保管用のデータとして別に残す / C 残さない、のどれですか？ 出荷の記録以外（受注・請求・操作の記録）の保存期間は何年ですか？
     proposal: B
-    blocks: [RQ-032, RQ-034, AR-16, AR-18, AR-19, BR-008, BR-016, BR-024, FN-017, FN-030, FN-041, FN-043, FN-044, NF-14, NF-21, NF-22, NF-28, NF-32]
+    blocks: [RQ-032, RQ-034, AR-16, AR-18, AR-19, BR-008, BR-016, BR-024, FN-017, FN-030, FN-041, FN-043, FN-044, NF-14, NF-21, NF-22, NF-28, NF-32, ES-26, ES-38, RK-04, RK-06, RK-15, RK-20]
     stage: 要件
     due: TBD
     status: 下書き
@@ -268,8 +268,8 @@ items:
   - id: INQ-025
     source: [RFP-064]
     kind: 粒度の不足
-    question: 役割ごとにできること（役割の一覧）、操作の記録の保存期間と見る人、医療機関の担当者のログインの方式（個人ごとのアカウントか、医療機関で 1 つか）を教えてください
-    proposal: 個人ごとにアカウントを作る。役割の一覧は開発側が案を出し、貴社が確かめる
+    question: 役割ごとにできること（役割の一覧）、操作の記録の保存期間と見る人、医療機関の担当者のログインの方式（個人ごとのアカウントか、医療機関で 1 つか）を教えてください。医療機関の担当者が見られる・出せるのは、自分の医療機関の注文・預託在庫・マスタだけでよいですか（はい・いいえ）？
+    proposal: 個人ごとにアカウントを作る。役割の一覧は開発側が案を出し、発注元が確かめる
     blocks: [RQ-033, AR-12, AR-13, AR-16, BR-002, BR-023, FN-003, FN-004, FN-017, FN-020, FN-023, FN-024, FN-033, FN-041, FN-042, FN-043, NF-31, NF-32, NF-34]
     stage: 設計
     due: TBD
@@ -280,8 +280,8 @@ items:
     source: [RFP-065]
     kind: 抜け
     question: 移すデータの件数（マスタ・取引）、取引の範囲（受注・出荷・請求・預託在庫の残り）、方式（一斉か段階か）は何ですか？ データを取り出すのは、A 貴社 / B いまのパッケージの保守の会社、のどちらですか？
-    proposal: 取り出しは B に貴社から頼む
-    blocks: [RQ-034, AR-18, AR-24, BR-024, FN-044, NF-26]
+    proposal: 取り出しは B に発注元から頼む
+    blocks: [RQ-034, AR-18, AR-24, BR-024, FN-044, NF-26, ES-12, ES-26, ES-38, ES-46, ES-47, ES-48, ES-49, RK-06, RK-15]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -292,7 +292,7 @@ items:
     kind: 不明確
     question: 2028 年 1 月の稼働は、全機能・全拠点の一斉の切り替えですか（はい・いいえ）？ 3 月までの 2 か月は並行稼働ですか、予備の期間ですか？
     proposal: はい。2 か月は予備の期間にする
-    blocks: [RQ-003, AR-24, BR-024, FN-044, NF-27]
+    blocks: [RQ-003, AR-24, BR-024, FN-044, NF-27, ES-12, ES-17, ES-46, ES-55, ES-56]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -314,7 +314,7 @@ items:
     kind: 抜け
     question: シリアル番号は出荷の明細に記録するだけでよいですか？ 回収の検索や在庫にも要りますか？
     proposal: 記録し、回収の検索にも使う。在庫はロット番号まで
-    blocks: [RQ-012, RQ-023, BR-008, BR-016, FN-014, FN-015, FN-017, FN-030]
+    blocks: [RQ-012, RQ-023, BR-008, BR-016, FN-014, FN-015, FN-017, FN-030, TM-012, TM-013]
     stage: 要件
     due: TBD
     status: 下書き
@@ -325,7 +325,7 @@ items:
     kind: 不明確
     question: 「回収」はリコールの意味だけで、代金の回収（入金）の意味では使わない、でよいですか？
     proposal: はい
-    blocks: [RQ-023, BR-016, FN-030]
+    blocks: [RQ-023, BR-016, FN-030, TM-011]
     stage: 要件
     due: TBD
     status: 下書き
@@ -336,7 +336,7 @@ items:
     kind: 抜け
     question: 医療機器でない消耗品は、医療機器の分類をどう持ちますか？ 分類に「医療機器でない」を足す、でよいですか？
     proposal: はい
-    blocks: [RQ-025, BR-018, FN-034, FN-035]
+    blocks: [RQ-025, BR-018, FN-034, FN-035, TM-015]
     stage: 設計
     due: TBD
     status: 下書き
@@ -346,8 +346,8 @@ items:
     source: [RFP-014]
     kind: 粒度の不足
     question: 誤出荷の月 30 件を、いつまでに何件にするのが目標ですか？ 誤出荷の数え方は何ですか？
-    proposal: （貴社に示してもらう）
-    blocks: [RQ-005, BR-001]
+    proposal: （発注元に示してもらう）
+    blocks: [RQ-005, BR-001, TM-027]
     stage: 要件
     due: TBD
     status: 下書き
@@ -358,7 +358,7 @@ items:
     kind: 抜け
     question: 要件の承認と決裁をするのは、A 経営層 / B 情報システム部の長 / C その他、のどれですか？
     proposal: A。経営層を決裁者に置き、ステアリングの会議で承認する
-    blocks: [RQ-002, BR-021]
+    blocks: [RQ-002, BR-021, IS-04, RK-11]
     stage: 要件
     due: TBD
     status: 下書き
@@ -391,7 +391,7 @@ items:
     kind: 抜け
     question: 与信の限度を設定するのは経理ですか（はい・いいえ）？ 限度を超えた受注を承認するのは、A 経理 / B 営業の上長 / C その他、のどれですか？
     proposal: はい。承認は A
-    blocks: [RQ-010, BR-006, FN-009]
+    blocks: [RQ-010, BR-006, FN-009, BP-01]
     stage: 要件
     due: TBD
     status: 下書き
@@ -401,7 +401,7 @@ items:
     source: [RFP-009, RFP-029]
     kind: 不明確
     question: 営業事務は本社だけにいますか（はい・いいえ）？ いいえなら拠点ごとの人数を教えてください
-    proposal: （案なし。貴社に示してもらう）
+    proposal: （案なし。発注元に示してもらう）
     blocks: [RQ-005, RQ-035, BR-001, BR-021, FN-001, FN-002]
     stage: 設計
     due: TBD
@@ -424,7 +424,7 @@ items:
     kind: 粒度の不足
     question: 預託在庫を置く病院は何か所で、消費の報告を入力する担当者は何名ですか？ Web で注文する担当者が兼ねますか（はい・いいえ）？
     proposal: 別の役割として扱う
-    blocks: [RQ-016, RQ-017, AR-04, BR-012, BR-013, FN-022, FN-023, FN-024, NF-12, NF-19]
+    blocks: [RQ-016, RQ-017, AR-04, BR-012, BR-013, FN-022, FN-023, FN-024, NF-12, NF-19, ES-21, ES-33]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -434,9 +434,9 @@ items:
     source: [RFP-028, RFP-037, RFP-039]
     kind: 抜け
     question: 倉庫管理のシステムの持ち主は、A 貴社 / B 外部の会社、のどちらですか？ 連携の口の改修は誰が行いますか？ 出荷の指示・出荷の実績・在庫の受け渡しは、A ファイル / B API、のどちらでできますか？ 連携の口の仕様書（項目・文字コード・キー）をいただけますか？ 出荷の実績は何分ごとに受け取れますか？
-    proposal: （案なし。貴社に示してもらう）
-    blocks: [RQ-011, RQ-012, AR-09, BR-007, BR-008, FN-013, FN-014, FN-015, FN-019, NF-42]
-    stage: 見積もり
+    proposal: （案なし。発注元に示してもらう）
+    blocks: [RQ-011, RQ-012, AR-09, BR-007, BR-008, FN-013, FN-014, FN-015, FN-019, NF-42, BP-02, ES-11, ES-25, ES-37, ES-41, RK-02, RK-12]
+    stage: 要件
     due: TBD
     status: 下書き
     answer: {source: "", text: ""}
@@ -446,7 +446,7 @@ items:
     kind: 抜け
     question: 仕入と買掛の別の案件は 2028 年 1 月より前に稼働しますか（はい・いいえ）？ 商品のマスタと物流センターの在庫を持つのは、A この案件 / B 仕入の案件、のどちらですか？ 商品のマスタ（医療機器の分類・GS1 のバーコードの番号）を登録・変更するのは、A 営業事務 / B 仕入の案件の側 / C その他、のどれですか？
     proposal: A
-    blocks: [RQ-015, RQ-025, RQ-037, BR-011, BR-018, FN-018, FN-034, FN-035]
+    blocks: [RQ-015, RQ-025, RQ-037, BR-011, BR-018, FN-018, FN-034, FN-035, ES-10, ES-17, RK-09, RK-19]
     stage: 要件
     due: TBD
     status: 下書き
@@ -457,7 +457,7 @@ items:
     kind: 抜け
     question: 医療機関で使うタブレット・スマートフォンは、A 貴社が用意する / B 医療機関が用意する / C 開発側が調達する、のどれですか？
     proposal: A か B。新しいシステムはブラウザで動かし、端末を限らない
-    blocks: [RQ-017, RQ-035, AR-01, AR-04, BR-002, BR-013, FN-004, FN-024, NF-39, NF-40]
+    blocks: [RQ-017, RQ-035, AR-01, AR-04, BR-002, BR-013, FN-004, FN-024, NF-39, NF-40, ES-21, ES-33, ES-52, FN-003, FN-023]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -468,8 +468,8 @@ items:
     source: [RFP-010]
     kind: 粒度の不足
     question: 1 日 2,500 明細の、受け方ごと（電話・FAX・メール・Web・EDI）の内訳と、時間帯の山を示していただけますか？
-    proposal: （貴社に示してもらう）
-    blocks: [BR-001, BR-002, BR-003, BR-022, AR-10, FN-001, FN-002, FN-003, FN-005, FN-006, NF-13]
+    proposal: （発注元に示してもらう）
+    blocks: [BR-001, BR-002, BR-003, BR-022, AR-10, FN-001, FN-002, FN-003, FN-005, FN-006, NF-13, BR-004, BR-005, BR-006]
     stage: 要件
     due: TBD
     status: 下書き
@@ -479,7 +479,7 @@ items:
     source: [RFP-037, RFP-041]
     kind: 粒度の不足
     question: 1 日の出荷の指示の件数（物流センターごと）と、緊急の注文の受注の件数を示していただけますか？
-    proposal: （貴社に示してもらう）
+    proposal: （発注元に示してもらう）
     blocks: [BR-007, BR-008, BR-010, FN-011, FN-012, FN-013, FN-014, FN-015, FN-017, NF-16]
     stage: 要件
     due: TBD
@@ -490,7 +490,7 @@ items:
     source: [RFP-017]
     kind: 粒度の不足
     question: 請求の単価の誤りは、いま月に何件ですか？ 目標は何件ですか？
-    proposal: （貴社に示してもらう）
+    proposal: （発注元に示してもらう）
     blocks: [BR-004, BR-019]
     stage: 要件
     due: TBD
@@ -500,8 +500,8 @@ items:
   - id: INQ-046
     source: [RFP-056]
     kind: 粒度の不足
-    question: 契約の単価の組（医療機関 × 商品）の数と、改定の時期（年 1 回・随時など）を示していただけますか？
-    proposal: （貴社に示してもらう）
+    question: 契約の単価の組（医療機関 × 商品）の数と、改定の時期（年 1 回・随時など）を示していただけますか？ 同じ医療機関 × 商品の契約の単価の期間が重なる登録は、A 拒否する / B 新しい登録で古い方の期間を閉じる、のどちらですか？
+    proposal: （発注元に示してもらう）
     blocks: [BR-019, FN-007, FN-036, FN-037]
     stage: 設計
     due: TBD
@@ -512,7 +512,7 @@ items:
     source: [RFP-047, RFP-048, RFP-049, RFP-050]
     kind: 粒度の不足
     question: 締め日ごとの医療機関の数、郵送を求める医療機関の数、請求の明細にロット番号を求める医療機関の数を示していただけますか？ いまは締めから請求書の発行まで何日かかっていますか？
-    proposal: （貴社に示してもらう）
+    proposal: （発注元に示してもらう）
     blocks: [BR-014, FN-025, FN-026, NF-17]
     stage: 設計
     due: TBD
@@ -524,7 +524,7 @@ items:
     kind: 抜け
     question: 回収は年に何回起きますか？ 一覧を出した後の医療機関への連絡と引き上げは、A システムの範囲の外（人が行う）/ B システムで支える、のどちらですか？
     proposal: A
-    blocks: [BR-016, FN-030]
+    blocks: [BR-016, FN-030, FN-031]
     stage: 要件
     due: TBD
     status: 下書き
@@ -557,7 +557,7 @@ items:
     kind: 抜け
     question: 切り替えに失敗したとき、いまのパッケージへ戻しますか（はい・いいえ）？
     proposal: はい。3 月までの 2 か月を予備にあてる
-    blocks: [BR-024, AR-24, FN-044, NF-29]
+    blocks: [BR-024, AR-24, FN-044, NF-29, ES-12, ES-46, ES-53]
     stage: 見積もり
     due: TBD
     status: 下書き
@@ -577,44 +577,55 @@ items:
     reflected_to: []
   # 段 3（nfr-analyst の C-01〜18 → INQ-053〜070、fr-analyst の C-1〜9 → INQ-071〜078。fr の C-5 は INQ-056 に統合）
   - {id: INQ-053, source: [RFP-060], kind: 抜け, question: "障害で止まったとき、再開までは A 1 時間以内 / B 4 時間以内 / C 翌営業日、のどれですか？ データを戻せる時点は A 障害の直前まで / B 15 分前まで / C 前日の終わり、のどれですか？", proposal: "再開は A（月 1 時間に合わせる）、戻せる時点も A", blocks: [NF-04, NF-05, AR-07, AR-17], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-054, source: [RFP-060, RFP-068], kind: 抜け, question: "クラウドの地域ごと止まる災害のとき、別の地域で再開しますか（はい・いいえ）？", proposal: "はい。再開までの日数は貴社に示してもらう", blocks: [NF-06, AR-17, AR-20, AR-23], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-054, source: [RFP-060, RFP-068], kind: 抜け, question: "クラウドの地域ごと止まる災害のとき、別の地域で再開しますか（はい・いいえ）？", proposal: "はい。再開までの日数は発注元に示してもらう", blocks: [NF-06, AR-17, AR-20, AR-23, ES-28, ES-39], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-055, source: [RFP-060, RFP-063], kind: 抜け, question: "バックアップは 1 日 1 回取り、7 世代残す、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-07, AR-17], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-056, source: [RFP-037, RFP-039, RFP-042, RFP-051], kind: 抜け, question: "倉庫管理のシステム・会計のシステムとの連携が失敗したとき、A システムが自動で送り直し、続けて失敗したら担当に知らせる / B 担当が手で送り直す、のどちらですか？ 知らせる先の役割は誰ですか？", proposal: "A。知らせる先は情報システム部", blocks: [NF-09, FN-012, FN-013, FN-015, FN-018, FN-019, FN-020, AR-09, AR-11, AR-14, FN-021], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-057, source: [RFP-006, RFP-007, RFP-009, RFP-010], kind: 粒度の不足, question: "医療機関・商品・受注の明細・利用者の数は、稼働から 5 年で何割増えると見込みますか？", proposal: "（貴社に示してもらう）", blocks: [NF-18], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-056, source: [RFP-037, RFP-039, RFP-042, RFP-051], kind: 抜け, question: "倉庫管理のシステム・会計のシステムとの連携、EDI の受け取りが失敗したとき、A システムが自動で送り直し、続けて失敗したら担当に知らせる / B 担当が手で送り直す、のどちらですか？ 知らせる先の役割は誰ですか？", proposal: "A。知らせる先は情報システム部", blocks: [NF-09, FN-012, FN-013, FN-015, FN-018, FN-019, FN-020, AR-09, AR-11, AR-14, FN-021, FN-005, FN-028, FN-029], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-057, source: [RFP-006, RFP-007, RFP-009, RFP-010], kind: 粒度の不足, question: "医療機関・商品・受注の明細・利用者の数は、稼働から 5 年で何割増えると見込みますか？", proposal: "（発注元に示してもらう）", blocks: [NF-18, ES-28, ES-39, ES-43, ES-59], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-058, source: [RFP-047, RFP-048, RFP-049], kind: 抜け, question: "締めの処理は、A 締め日の利用時間の外（22 時〜翌 7 時）に終える / B 翌営業日の決めた時刻までに終える、のどちらですか？", proposal: "A", blocks: [NF-17, AR-08], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-059, source: [RFP-059, RFP-060], kind: 抜け, question: "監視と障害の対応をするのは、A 貴社の情報システム部 / B 開発側の保守 / C 外部への委託、のどれですか？ 利用時間の外も対応しますか（はい・いいえ）？", proposal: "B。利用時間の中だけ", blocks: [NF-20, NF-25, AR-15], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-059, source: [RFP-059, RFP-060], kind: 抜け, question: "監視と障害の対応をするのは、A 貴社の情報システム部 / B 開発側の保守 / C 外部への委託、のどれですか？ 利用時間の外も対応しますか（はい・いいえ）？", proposal: "B。利用時間の中だけ", blocks: [NF-20, NF-25, AR-15, ES-56, ES-59], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-060, source: [RFP-060], kind: 抜け, question: "障害の調査に使うシステムのログを 1 年残す、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-23, AR-15], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-061, source: [RFP-075], kind: 抜け, question: "稼働の後の保守は 5 年を前提にし、範囲に障害の対応とソフトウェアの更新を含める、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-24, AR-23], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-062, source: [RFP-065], kind: 抜け, question: "移したデータは件数と金額の合計の突き合わせで確かめ、貴社が承認する、でよいですか（はい・いいえ）？ 移行の予行は A 1 回 / B 2 回、のどちらですか？", proposal: "はい。B", blocks: [NF-30, AR-23, AR-24], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-061, source: [RFP-075], kind: 抜け, question: "稼働の後の保守は 5 年を前提にし、範囲に障害の対応とソフトウェアの更新を含める、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-24, AR-23, ES-57, ES-59], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-062, source: [RFP-065], kind: 抜け, question: "移したデータは件数と金額の合計の突き合わせで確かめ、貴社が承認する、でよいですか（はい・いいえ）？ 移行の予行は A 1 回 / B 2 回、のどちらですか？", proposal: "はい。B", blocks: [NF-30, AR-23, AR-24, ES-12, ES-26, ES-48, ES-50], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-063, source: [RFP-064], kind: 粒度の不足, question: "医療機関の担当者について持つ項目は、氏名・所属・連絡先・ログインの ID だけでよいですか（はい・いいえ）？ 従うべき貴社の個人情報の規程はありますか（はい・いいえ）？", proposal: "はい（規程があればそれに従う）", blocks: [NF-33, AR-13, AR-22], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-064, source: [RFP-064], kind: 粒度の不足, question: "医療機関の担当者のログインに多要素認証を使いますか（はい・いいえ）？ 社内の利用者のログインを社内の認証の仕組みとつなぎますか（はい・いいえ）？ 操作が無いまま何分でログアウトさせますか？", proposal: "はい・あればつなぐ・30 分", blocks: [NF-34, FN-042, AR-12, AR-13], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-064, source: [RFP-064], kind: 粒度の不足, question: "医療機関の担当者のログインに多要素認証を使いますか（はい・いいえ）？ 社内の利用者のログインを社内の認証の仕組みとつなぎますか（はい・いいえ）？ 操作が無いまま何分でログアウトさせますか？", proposal: "はい・あればつなぐ・30 分", blocks: [NF-34, FN-042, AR-12, AR-13, ES-28, ES-39], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-065, source: [RFP-064, RFP-068], kind: 抜け, question: "通信をすべて暗号化し、保存するデータも暗号化する、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-35, AR-21, AR-22], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-066, source: [RFP-064], kind: 抜け, question: "稼働の前に第三者の脆弱性の診断を行い、稼働の後はセキュリティの修正を月 1 回当てる、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-36, AR-06, AR-22], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-067, source: [RFP-066, RFP-008], kind: 抜け, question: "社内の拠点からクラウドへは、A インターネット（暗号化した通信） / B 閉域の回線、のどちらでつなぎますか？", proposal: "A", blocks: [NF-38, AR-02, AR-21], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-066, source: [RFP-064], kind: 抜け, question: "稼働の前に第三者の脆弱性の診断を行い、稼働の後はセキュリティの修正を月 1 回当てる、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-36, AR-06, AR-22, ES-28, ES-39, ES-59], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-067, source: [RFP-066, RFP-008], kind: 抜け, question: "社内の拠点からクラウドへは、A インターネット（暗号化した通信） / B 閉域の回線、のどちらでつなぎますか？", proposal: "A", blocks: [NF-38, AR-02, AR-21, ES-28, ES-39], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-068, source: [RFP-066, RFP-073, RFP-044], kind: 粒度の不足, question: "使えることを確かめる端末の OS とブラウザの版を示していただけますか？ 示せないなら、提供元のサポートがある最新の版と 1 つ前の版、でよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-39, NF-40, NF-41, AR-02, AR-03, AR-04], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-069, source: [RFP-068, RFP-049], kind: 抜け, question: "消費電力・CO2・紙の削減の目標を置きますか（はい・いいえ）？", proposal: "いいえ", blocks: [NF-44], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-070, source: [RFP-064, RFP-068], kind: 抜け, question: "データを日本国内のクラウドの地域に置く決まりはありますか（はい・いいえ）？", proposal: "はい（国内に置く）", blocks: [NF-43, AR-20], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-071, source: [RFP-029, RFP-031], kind: 抜け, question: "医療機関のマスタ・商品のマスタに無いものを含む受注は、A 登録を拒否 / B 保留にして営業事務が直す、のどちらですか？", proposal: "B", blocks: [FN-001, FN-006, FN-002, FN-004], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-072, source: [RFP-021, RFP-037], kind: 抜け, question: "登録・確定した受注の変更と取り消しは、A 確定の前だけ / B 出荷の指示を送る前まで / C できない、のどれですか？ 医療機関の担当者も Web からできますか（はい・いいえ）？", proposal: "B。医療機関の担当者は確定の前だけ", blocks: [FN-001, FN-003, FN-010], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-072, source: [RFP-021, RFP-037], kind: 抜け, question: "登録・確定した受注の変更と取り消しは、A 確定の前だけ / B 出荷の指示を送る前まで / C できない、のどれですか？ 医療機関の担当者も Web からできますか（はい・いいえ）？ 確定した受注の数量・商品を変えたら、販売の許可と与信の確認をやり直し、必要なら保留に戻す、でよいですか（はい・いいえ）？", proposal: "B。医療機関の担当者は確定の前だけ", blocks: [FN-001, FN-003, FN-010, BP-01, BP-02], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-073, source: [RFP-030, RFP-033], kind: 抜け, question: "医療機関向けの受注の画面で、医療機関の担当者に契約の単価を見せますか（はい・いいえ）？", proposal: "はい", blocks: [FN-003, FN-004, AR-03, FN-037], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-074, source: [RFP-008, RFP-037], kind: 抜け, question: "出荷する物流センター（2 か所）は、A 医療機関ごとに固定 / B 在庫のある方 / C 営業事務が選ぶ、のどれですか？", proposal: "A", blocks: [FN-012], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-075, source: [RFP-039], kind: 抜け, question: "出荷の実績の数量が出荷の指示と違う（欠品・分けての出荷）とき、残りは A 受注に残して後で出荷 / B 取り消す、のどちらですか？", proposal: "A", blocks: [FN-014, FN-025], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-076, source: [RFP-044, RFP-045], kind: 抜け, question: "消費の報告の誤り（預託在庫に無いロット番号・残りを超える数量）と、入力した後の訂正・取り消しは、A 入力の時点で止める / B 入力させて営業事務が直す、のどちらですか？", proposal: "A。訂正は締めの前まで営業事務が行う", blocks: [FN-022, FN-023, FN-024], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-077, source: [RFP-045, RFP-047, RFP-051], kind: 抜け, question: "請求の対象・売上にする時点は、物流センターからの出荷は A 出荷の実績の日 / B 納品の日、預託在庫は消費の報告の日、でよいですか？", proposal: "A", blocks: [FN-025, FN-028], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-078, source: [RFP-047, RFP-051], kind: 抜け, question: "締めた後に見つかった請求の誤りは、A 請求書を出し直し、取り消しの売上の仕訳を送る / B 次の締めで差し引く、のどちらですか？", proposal: "A", blocks: [FN-025, FN-026, FN-028], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-074, source: [RFP-008, RFP-037], kind: 抜け, question: "出荷する物流センター（2 か所）は、A 医療機関ごとに固定 / B 在庫のある方 / C 営業事務が選ぶ、のどれですか？", proposal: "A", blocks: [FN-012, FN-032, FN-033], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-075, source: [RFP-039], kind: 抜け, question: "出荷の実績の数量が出荷の指示と違う（欠品・分けての出荷）とき、残りは A 受注に残して後で出荷 / B 取り消す、のどちらですか？ 一部だけ出荷した明細は、A 出荷した分を締めで請求し、残りは後の締めで請求する / B 明細の全部を出荷してから請求する、のどちらですか？ 一部の数量だけの返品はありますか（はい・いいえ）？", proposal: "A", blocks: [FN-014, FN-025, BP-01, BP-02, TM-034], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-076, source: [RFP-044, RFP-045], kind: 抜け, question: "消費の報告の誤り（預託在庫に無いロット番号・残りを超える数量）と、入力した後の訂正・取り消しは、A 入力の時点で止める / B 入力させて営業事務が直す、のどちらですか？", proposal: "A。訂正は締めの前まで営業事務が行う", blocks: [FN-022, FN-023, FN-024, BP-04, BR-013], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-077, source: [RFP-045, RFP-047, RFP-051], kind: 抜け, question: "請求の対象・売上にする時点は、物流センターからの出荷は A 出荷の実績の日 / B 納品の日、預託在庫は消費の報告の日、でよいですか？", proposal: "A", blocks: [FN-025, FN-028, BP-01, BP-04], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-078, source: [RFP-047, RFP-051], kind: 抜け, question: "締めた後に見つかった請求の誤りは、A 請求書を出し直し、取り消しの売上の仕訳を送る / B 次の締めで差し引く、のどちらですか？", proposal: "A", blocks: [FN-025, FN-026, FN-028, BP-01, BP-04, BP-05, BR-014], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   # 段 3（system-architect の候補。C-AR-02・03・04 は INQ-019・040・017 に統合）
-  - {id: INQ-079, source: [RFP-068, RFP-069], kind: 抜け, question: "使うクラウドに決まりはありますか？ A 無し（提案に任せる）/ B 決まった提供元がある / C 使えない提供元がある、のどれですか？", proposal: "A", blocks: [AR-20, AR-06, AR-23], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-080, source: [RFP-068, RFP-075], kind: 抜け, question: "クラウドの契約と費用を持つのは、A 貴社 / B 開発側が持って運用する、のどちらですか？", proposal: "A", blocks: [AR-20, AR-23, NF-24], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-079, source: [RFP-068, RFP-069], kind: 抜け, question: "使うクラウドに決まりはありますか？ A 無し（提案に任せる）/ B 決まった提供元がある / C 使えない提供元がある、のどれですか？", proposal: "A", blocks: [AR-20, AR-06, AR-23, ES-28, ES-39], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-080, source: [RFP-068, RFP-075], kind: 抜け, question: "クラウドの契約と費用を持つのは、A 貴社 / B 開発側が持って運用する、のどちらですか？", proposal: "A", blocks: [AR-20, AR-23, NF-24, ES-28, ES-39, ES-59], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   # レビュー（網羅・設計できる粒度）の候補。粒度 N6 は INQ-040、網羅の「消費の単価」は INQ-035 に統合
-  - {id: INQ-081, source: [RFP-029, RFP-037, RFP-039, RFP-045, RFP-047], kind: 抜け, question: "受注の状態は 登録→保留（販売の許可・与信）→確定→出荷の指示を送った→一部出荷→出荷した→請求した→取り消し、消費の報告は 入力→確認→請求の対象→請求した→取り消し、請求は 締めた→発行した→再発行、でよいですか（はい・いいえ）？", proposal: "はい。開発側が状態の遷移の案を出し、業務の分科会で確かめる", blocks: [FN-001, FN-003, FN-010, FN-012, FN-014, FN-023, FN-025, FN-026, FN-038, FN-002, FN-004], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-082, source: [RFP-047, RFP-051], kind: 抜け, question: "消費税は請求書ごと・税率ごとに計算し、端数は切り捨て、でよいですか（はい・いいえ）？ 軽減税率の商品はありますか（はい・いいえ）？", proposal: "はい。軽減税率の商品は無い前提で、あれば税率をマスタに持つ", blocks: [FN-025, FN-026, FN-027, FN-028, FN-029], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-083, source: [RFP-029, RFP-044, RFP-055], kind: 抜け, question: "数量の単位は、A 商品ごとに 1 つ / B 販売の単位と最小の単位（入数で換算）を持つ、のどちらですか？ 消費の報告は最小の単位で入れますか（はい・いいえ）？", proposal: "B。消費の報告は最小の単位で入れる", blocks: [FN-001, FN-022, FN-023, FN-034, FN-035, FN-002, FN-003, FN-004, FN-024], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-084, source: [RFP-047, RFP-054], kind: 抜け, question: "1 つの医療機関に納品先（部署・病棟）が複数ありますか（はい・いいえ）？ 請求先は医療機関と別にできますか（例: 法人で一括の請求）（はい・いいえ）？", proposal: "医療機関の下に納品先を複数持ち、請求先は医療機関の単位とする", blocks: [FN-001, FN-003, FN-012, FN-025, FN-026, FN-033, FN-002, FN-004, FN-013, FN-032], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-081, source: [RFP-029, RFP-037, RFP-039, RFP-045, RFP-047], kind: 抜け, question: "受注の状態は 登録→保留（販売の許可・与信）→確定→出荷の指示を送った→一部出荷→出荷した→請求した→取り消し、消費の報告は 入力→確認→請求の対象→請求した→取り消し、請求は 締めた→発行した→再発行、でよいですか（はい・いいえ）？ 状態は A 受注ごと / B 受注の明細ごと、のどちらで持ちますか？ 移ってよい組み合わせ（移る元・移る先）と、きっかけ・動かす役割は、開発側が出す遷移の表の案で確かめる、でよいですか（はい・いいえ）？ 返品と請求の取り消しにも状態を持ちますか（はい・いいえ）？ 受注の状態に「返品した」、請求の状態に「取り消し」を足してよいですか（はい・いいえ）？ 請求書の再発行は、A 元の請求書の状態で持つ / B 新しい請求書として持ち、元は「取り消し」で残す、のどちらですか？ 請求の状態は、A 請求書ごと / B 請求の明細ごと、のどちらで持ちますか？", proposal: "はい。状態は明細ごとに持つ（一部出荷があるため）。開発側が遷移の表（移る元・移る先・きっかけ・役割）の案を出し、業務の分科会で確かめる", blocks: [FN-001, FN-003, FN-010, FN-012, FN-014, FN-023, FN-025, FN-026, FN-038, FN-002, FN-004, BP-01, BP-02, BP-04, BP-05, RK-07], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-082, source: [RFP-047, RFP-051], kind: 抜け, question: "消費税は請求書ごと・税率ごとに計算し、端数は切り捨て、でよいですか（はい・いいえ）？ 軽減税率の商品はありますか（はい・いいえ）？ 単価は A 税抜 / B 税込 のどちらですか？ 単価の小数の桁と、明細の金額（単価 × 数量）の端数の扱いは何ですか？ 請求書は適格請求書の記載事項を満たす形にしますか（はい・いいえ）？ 発注元の登録番号を請求書に載せますか（はい・いいえ）？（法令に合うかは貴社で確かめる。INQ-004 と同じ扱い）", proposal: "はい。軽減税率の商品は無い前提で、あれば税率を商品のマスタに持つ。単価は税抜・小数 2 桁、明細の金額は切り捨て", blocks: [FN-025, FN-026, FN-027, FN-028, FN-029, FN-035, RK-08], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-083, source: [RFP-029, RFP-044, RFP-055], kind: 抜け, question: "数量の単位は、A 商品ごとに 1 つ / B 販売の単位と最小の単位（入数で換算）を持つ、のどちらですか？ 消費の報告は最小の単位で入れますか（はい・いいえ）？ 契約の単価・標準の単価は、どの単位あたりですか？", proposal: "B。消費の報告は最小の単位で入れる。単価は販売の単位あたり", blocks: [FN-001, FN-022, FN-023, FN-034, FN-035, FN-002, FN-003, FN-004, FN-024, RK-09, TM-036, TM-037, TM-038], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-084, source: [RFP-047, RFP-054], kind: 抜け, question: "1 つの医療機関に納品先（部署・病棟）が複数ありますか（はい・いいえ）？ 請求先は医療機関と別にできますか（例: 法人で一括の請求）（はい・いいえ）？", proposal: "医療機関の下に納品先を複数持ち、請求先は医療機関の単位とする", blocks: [FN-001, FN-003, FN-012, FN-025, FN-026, FN-033, FN-002, FN-004, FN-013, FN-032, RK-03, RK-10, TM-032, TM-033], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-085, source: [RFP-039, RFP-042, RFP-055], kind: 抜け, question: "ロット番号・シリアル番号・使用期限は、すべての商品にありますか（はい・いいえ）？ 無い商品があるなら、商品のマスタに管理の要否を持たせますか（はい・いいえ）？", proposal: "商品ごとにロット番号・シリアル番号・使用期限の管理の要否を持つ", blocks: [FN-014, FN-017, FN-018, FN-023, FN-030, FN-035, FN-015, FN-019, FN-034], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-086, source: [RFP-029, RFP-037, RFP-042], kind: 抜け, question: "受注の時点で物流センターの在庫が足りないときは、A 受注残として受ける / B 警告して受ける / C 受けない、のどれですか？", proposal: "A。引き当ては倉庫管理のシステムに任せ、新しいシステムは在庫を見せるだけ", blocks: [FN-001, FN-003, FN-012, FN-002, FN-004], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-087, source: [RFP-043, RFP-052], kind: 抜け, question: "医療機関からの返品と、預託在庫の引き上げはありますか（はい・いいえ）？ あるなら、ロット番号ごとに記録して物流センターの在庫か預託在庫を直し、請求は次の締めで差し引く、でよいですか？", proposal: "はい。返品は元の受注に結び付けて登録し、マイナスの請求の明細にする", blocks: [FN-022, FN-025, FN-028, FN-030, BR-016, BR-012], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-088, source: [RFP-016, RFP-043], kind: 抜け, question: "病院の預託在庫の棚卸（実物とシステムの残りの突き合わせ）を行いますか（はい・いいえ）？ 行うなら頻度と担当、差が出たときに消費として請求するかを教えてください", proposal: "月 1 回、営業が行い、差は営業事務が確かめてから消費の報告として登録する", blocks: [BR-012, FN-022, FN-030], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-089, source: [RFP-042, RFP-052], kind: 抜け, question: "回収の対象のロット番号を、その後の出荷の指示から外しますか（はい・いいえ）？ 外すのは A 新しいシステム / B 倉庫管理のシステム、のどちらですか？", proposal: "はい。新しいシステムが出荷を止めるロット番号を持ち、倉庫管理のシステムへ知らせる（境目は Q-04 に合わせる）", blocks: [FN-012, FN-013, FN-030, BR-016], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-086, source: [RFP-029, RFP-037, RFP-042], kind: 抜け, question: "受注の時点で物流センターの在庫が足りないときは、A 受注残として受ける / B 警告して受ける / C 受けない、のどれですか？", proposal: "A。引き当ては倉庫管理のシステムに任せ、新しいシステムは在庫を見せるだけ", blocks: [FN-001, FN-003, FN-012, FN-002, FN-004, TM-034, TM-035], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-087, source: [RFP-043, RFP-052], kind: 抜け, question: "医療機関からの返品と、預託在庫の引き上げはありますか（はい・いいえ）？ あるなら、ロット番号ごとに記録して物流センターの在庫か預託在庫を直し、請求は次の締めで差し引く、でよいですか？", proposal: "はい。返品は元の受注に結び付けて登録し、マイナスの請求の明細にする", blocks: [FN-022, FN-025, FN-028, FN-030, BR-016, BR-012, BP-01, RK-07, TM-040, TM-041], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-088, source: [RFP-016, RFP-043], kind: 抜け, question: "病院の預託在庫の棚卸（実物とシステムの残りの突き合わせ）を行いますか（はい・いいえ）？ 行うなら頻度と担当、差が出たときに消費として請求するかを教えてください", proposal: "月 1 回、営業が行い、差は営業事務が確かめてから消費の報告として登録する", blocks: [BR-012, FN-022, FN-030, RK-07, TM-039], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-089, source: [RFP-042, RFP-052], kind: 抜け, question: "回収の対象のロット番号を、その後の出荷の指示から外しますか（はい・いいえ）？ 外すのは A 新しいシステム / B 倉庫管理のシステム、のどちらですか？", proposal: "はい。新しいシステムが出荷を止めるロット番号を持ち、倉庫管理のシステムへ知らせる（境目は Q-04 に合わせる）", blocks: [FN-012, FN-013, FN-030, BR-016, RK-12], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
   - {id: INQ-090, source: [RFP-040, RFP-043], kind: 抜け, question: "預託在庫にも使用期限まで 90 日の決まりを当てますか（はい・いいえ）？ 期限の切れた・近い預託在庫を一覧で知らせますか（はい・いいえ）？", proposal: "はい。置く・補充するときに当て、使用期限の近い預託在庫の一覧を出す", blocks: [FN-016, FN-022, BR-012], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-091, source: [RFP-035, RFP-036, RFP-040, RFP-054, RFP-055], kind: 粒度の不足, question: "高度管理医療機器の受注の件数、与信の確認の件数、90 日未満の了承の件数、販売の許可の有効期限の更新の時期、商品のマスタの登録・変更の頻度を示していただけますか？", proposal: "（貴社に示してもらう）", blocks: [FN-008, FN-009, FN-016, FN-032, FN-034], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
-  - {id: INQ-092, source: [RFP-029, RFP-030], kind: 抜け, question: "受注に「希望の納品日」を持ちますか（はい・いいえ）？ 持つなら、出荷日とどう違いますか？", proposal: "はい。医療機関が希望する着く日として持ち、出荷日は倉庫管理のシステムから受け取る", blocks: [FN-001, FN-002, FN-003, FN-004, FN-007, FN-012, FN-013], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-091, source: [RFP-035, RFP-036, RFP-040, RFP-054, RFP-055], kind: 粒度の不足, question: "高度管理医療機器の受注の件数、与信の確認の件数、90 日未満の了承の件数、販売の許可の有効期限の更新の時期、商品のマスタの登録・変更の頻度を示していただけますか？", proposal: "（発注元に示してもらう）", blocks: [FN-008, FN-009, FN-016, FN-032, FN-034, BR-005, BR-006, BR-009, BR-017, BR-018], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-092, source: [RFP-029, RFP-030], kind: 抜け, question: "受注に「希望の納品日」を持ちますか（はい・いいえ）？ 持つなら、出荷日とどう違いますか？", proposal: "はい。医療機関が希望する着く日として持ち、出荷日は倉庫管理のシステムから受け取る", blocks: [FN-001, FN-002, FN-003, FN-004, FN-007, FN-012, FN-013, TM-031], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  # 段 4（risk-manager の候補）
+  - {id: INQ-093, source: [RFP-012, RFP-070, RFP-071], kind: 抜け, question: "いまのパッケージの保守の期限は 2028 年 3 月の末日ですか（はい・いいえ）？ 保守を 2028 年 3 月より先へ延ばせますか（はい・いいえ）？", proposal: "発注元（情報システム部）から、いまのパッケージの保守の担当に確かめていただく", blocks: [RK-11, ES-55], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  # 再レビュー（設計できる粒度・整合）と段 4（pm-planner）の候補。pm-planner の「保守の期限の日」は INQ-093 に統合
+  - {id: INQ-094, source: [RFP-007, RFP-042], kind: 粒度の不足, question: "物流センターと預託在庫にあるロット番号の数の目安（品目あたり、または全体）を示していただけますか？", proposal: "（発注元に示してもらう）", blocks: [FN-018, BR-011, NF-18, FN-019], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-095, source: [RFP-005, RFP-054, RFP-064], kind: 抜け, question: "医療機関のマスタに、医療機関の種類（病院・診療所・調剤薬局）・取引の停止・担当の営業と営業所を持ちますか（はい・いいえ）？ 営業が見られるのは、担当の医療機関だけですか（はい・いいえ）？", proposal: "はい。担当の営業所・営業を持ち、営業が見られる範囲は担当の医療機関だけにする", blocks: [FN-032, FN-033, FN-042], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-096, source: [RFP-054], kind: 抜け, question: "販売の許可の有効期限が近い医療機関を、一覧で知らせますか（はい・いいえ）？ 知らせるなら何日前からですか？", proposal: "はい。60 日前から一覧で出す", blocks: [FN-032, FN-008, FN-033], stage: 設計, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-097, source: [RFP-018, RFP-019, RFP-020], kind: 抜け, question: "新しいシステムの全体の効果を測る指標（受注から請求までの日数・回収の出荷先を特定する時間・消費から請求までの日数 など）と目標を示していただけますか？", proposal: "RFP §1.3 の 3 つの目的ごとに 1 つずつ指標を置く", blocks: [BR-021], stage: 要件, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-098, source: [RFP-001, RFP-075], kind: 抜け, question: "要件定義を始める日は、A 発注元が決めて示す / B 提案の日程に合わせる、のどちらですか？", proposal: "B", blocks: [ES-58], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-099, source: [RFP-075], kind: 抜け, question: "受入テストを行うのは、A 業務の担当 / B 情報システム部 / C 両方、のどれですか？", proposal: "C", blocks: [ES-44], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-100, source: [RFP-059, RFP-070], kind: 抜け, question: "本番の移行は利用時間の外（日曜・祝日）に行ってよいですか（はい・いいえ）？", proposal: "はい", blocks: [NF-27, ES-49], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}
+  - {id: INQ-101, source: [RFP-028, RFP-032, RFP-051], kind: 抜け, question: "倉庫管理のシステム・会計のシステム・EDI の試験の環境を、結合テストの期間に使えますか（はい・いいえ）？", proposal: "はい（それぞれのシステムの持ち主が用意する）", blocks: [FN-005, FN-013, FN-015, FN-019, FN-029, ES-37, ES-41], stage: 見積もり, due: TBD, status: 下書き, answer: {source: "", text: ""}, reflected_to: []}

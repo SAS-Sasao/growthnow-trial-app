@@ -1,0 +1,514 @@
+# 見積もり（estimator。段 4）
+# 入力: plan.yaml（WBS）・functional-requirements.yaml（FN-001〜044 の kind）・nonfunctional-requirements.yaml・architecture.yaml・
+#       inquiries.yaml（stage: 見積もり）・risks.yaml・samples/rfp/medical-sales-rfp.md §6（見積もりは開発と 5 年の保守）
+# - 工数の数字はすべて「案（仮定の係数。K9 で置き換える）」。過去案件の型（GrowthNow の K9）はこの試しのリポジトリでは使えない
+# - 金額は書かない（単価は人が決める）。工数の単位は人日
+# - 仮定を置けないものは effort_days: TBD とし、止めている問合せ（inquiry）・未決（question）を添える
+# - 里程標（関門・受領・稼働）は 0 人日。その前後の作業の工数は、それぞれの WBS の行に含める
+# - 人は SH の記号と役割で書く。RFP を出した会社は「発注元」、作る側は「開発側」
+
+method:
+  unit: "人日（1 人が 1 日 8 時間働く量）"
+  status: "案（仮定の係数。K9 で置き換える）"
+  fn_count:
+    # functional-requirements.yaml の kind ごとの数（FN-001〜044 の 44 件）
+    機能: 25
+    画面: 4
+    帳票: 5
+    データ: 5
+    外部IF: 5
+  coefficients:
+    # FN 1 件あたりの人日。すべて仮定の係数で、根拠になる実績は無い（K9 で置き換える）
+    - {phase: "要件（2.2.x）", per: "FN 1 件（外部IF・帳票を含まない。外部IF は 2.2.7、帳票は 2.3 で数える）", days: 1.5}
+    - {phase: "要件（2.2.7）", per: "外部IF の FN 1 件", days: 1.5}
+    - {phase: "要件（2.3）", per: "帳票の FN 1 件（種類と出し方まで。項目は 3.9）", days: 1.0}
+    - {phase: "要件（2.4）", per: "NF 1 件（NF-01〜44）", days: 0.25}
+    - {phase: "要件（2.5）", per: "問合せ 1 件（INQ-001〜101）", days: 0.25}
+    - {phase: "要件（2.6）", per: "用語 1 件（TM 41 件）の確定の案の用意", days: 0.1}
+    - {phase: "設計（3.1〜3.6）", per: "機能・画面の FN 1 件", days: 3}
+    - {phase: "設計（3.1〜3.6）", per: "データの FN 1 件", days: 2}
+    - {phase: "設計（3.9）", per: "帳票の FN 1 件", days: 2}
+    - {phase: "設計（3.11）", per: "業務フロー 1 本（BP-01〜09）の受入の基準と E2E のシナリオ", days: 2}
+    - {phase: "実装（4.1〜4.6。単体のテストを含む）", per: "機能・画面の FN 1 件", days: 5}
+    - {phase: "実装（4.1〜4.6。単体のテストを含む）", per: "帳票の FN 1 件", days: 3}
+    - {phase: "実装（4.1〜4.6。単体のテストを含む）", per: "データの FN 1 件", days: 2}
+    - {phase: "結合テスト（5.1.1）", per: "4.1〜4.6 の工数の合計（153 人日）に掛ける率", days: 0.3}
+    - {phase: "総合テスト（5.2.1）", per: "業務フロー 1 本（BP-01〜09）", days: 3}
+    - {phase: "総合テスト（5.2.2）", per: "数字の目標がある非機能 1 件（NF-02・NF-11・NF-13・NF-14・NF-16 の 5 件）", days: 3}
+  common_assumptions:
+    - "工数は開発側の作業だけを数える。発注元（SH-01〜07）・連携先（SH-11〜15）の作業は含めない"
+    - "クラウドの利用料・端末・第三者の脆弱性の診断の費用・ソフトウェアのライセンスは工数に含めない（金額と一緒に人が決める）"
+    - "設計・実装の係数には、開発側の中のレビューと手直しを含める"
+    - "AI のチームを使うことによる工数の増減は係数に入れていない"
+    - "問合せは推す案（proposal）のとおりに答えが来る前提で数える。違う答えが来たら変更の依頼として見積もりを直す（plan.yaml change_control）"
+    - "画面の動作を確かめる端末の OS とブラウザは、提供元のサポートがある最新の版と 1 つ前の版（INQ-068 の推す案）"
+  assumed_total:
+    days: 456.25
+    note: "仮定の合計。数字を置いた行（29 行）だけを足したもの。TBD の行（25 行）と保守（5 年）を含まないので、開発の全体の工数ではない"
+
+items:
+  # ---- 1 提案と契約 ----
+  - id: ES-01
+    wbs: "1.1"
+    effort_days: 0
+    basis: "里程標（RFP の受領）。作業は無い"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 1.1"}
+  - id: ES-02
+    wbs: "1.2"
+    effort_days: TBD
+    basis: "提案書と見積もりを作る工数を、この見積もり（発注元に出すもの）に含めるかが決まっていない"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 1.2"}
+    note: "未決の候補（リードへ）: 提案と契約（1.2・1.3）の工数を見積もりに含めますか？ 推す案は含めない（開発側の営業の費用として扱う）"
+  - id: ES-03
+    wbs: "1.3"
+    effort_days: TBD
+    basis: "ES-02 と同じ。評価の結果を知らせる日・契約の日も RFP に記載が無い"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 1.3"}
+    note: "未決の候補（リードへ）は ES-02 と同じ"
+
+  # ---- 2 要件定義 ----
+  - id: ES-04
+    wbs: "2.1"
+    effort_days: 3.5
+    basis: "案（仮定の係数。K9 で置き換える）。会議体 7 つ（plan.yaml meetings）× 0.5 人日（立ち上げ 1 回の準備）"
+    assumptions:
+      - "問合せ一覧の初回の送付の作業は、会議体の立ち上げの準備に含める"
+      - "会議体の数と頻度は stakeholders.yaml の案のまま"
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.1・meetings"}
+  - id: ES-05
+    wbs: "2.2.1"
+    effort_days: 15
+    basis: "案（仮定の係数。K9 で置き換える）。受注の FN 10 件（FN-001〜011 のうち外部IF の FN-005 を除く）× 1.5 人日"
+    fn: [FN-001, FN-002, FN-003, FN-004, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011]
+    assumptions:
+      - "1.5 人日には、業務の分科会への出席・業務要件と機能要件の手直しを含める"
+      - "与信は対象に入れる（Q-02 で対象外になったら減る）"
+    question: [Q-01, Q-02, Q-03, Q-13, Q-15, Q-16]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.1"}
+  - id: ES-06
+    wbs: "2.2.2"
+    effort_days: 6
+    basis: "案（仮定の係数。K9 で置き換える）。出荷の FN 4 件（FN-012・014・016・017）× 1.5 人日"
+    fn: [FN-012, FN-014, FN-016, FN-017]
+    assumptions: ["外部IF の FN-013・015 は 2.2.7 で数える"]
+    question: [Q-04, Q-07, Q-16]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.2"}
+  - id: ES-07
+    wbs: "2.2.3"
+    effort_days: 9
+    basis: "案（仮定の係数。K9 で置き換える）。在庫と預託在庫の FN 6 件（FN-018・020〜024）× 1.5 人日"
+    fn: [FN-018, FN-020, FN-021, FN-022, FN-023, FN-024]
+    assumptions:
+      - "外部IF の FN-019 は 2.2.7 で数える"
+      - "商品のマスタと物流センターの在庫はこの案件が持つ（INQ-041 の推す案 A）"
+    question: [Q-04, Q-06, Q-11, Q-14]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.3"}
+  - id: ES-08
+    wbs: "2.2.4"
+    effort_days: 4.5
+    basis: "案（仮定の係数。K9 で置き換える）。請求の FN 3 件（FN-025・026・028）× 1.5 人日"
+    fn: [FN-025, FN-026, FN-028]
+    assumptions: ["帳票の FN-027 は 2.3、外部IF の FN-029 は 2.2.7 で数える"]
+    question: [Q-03]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.4"}
+  - id: ES-09
+    wbs: "2.2.5"
+    effort_days: 1.5
+    basis: "案（仮定の係数。K9 で置き換える）。回収の FN 1 件（FN-030）× 1.5 人日"
+    fn: [FN-030]
+    assumptions: ["帳票の FN-031 は 2.3 で数える"]
+    question: [Q-05, Q-07]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.5"}
+  - id: ES-10
+    wbs: "2.2.6"
+    effort_days: 9
+    basis: "案（仮定の係数。K9 で置き換える）。マスタの FN 6 件（FN-032〜037）× 1.5 人日"
+    fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037]
+    assumptions: ["商品のマスタはこの案件が持つ（INQ-041 の推す案 A）。B なら減る"]
+    question: [Q-06, Q-07]
+    inquiry: [INQ-041]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.6"}
+  - id: ES-11
+    wbs: "2.2.7"
+    effort_days: 7.5
+    basis: "案（仮定の係数。K9 で置き換える）。外部IF の FN 5 件（FN-005・013・015・019・029）× 1.5 人日"
+    fn: [FN-005, FN-013, FN-015, FN-019, FN-029]
+    assumptions:
+      - "要件では、医療機関の数・形式の名前・受け渡しの方式（ファイルか API か）までを決め、項目の細目は 3.7 で決める（INQ-001 の推す案）"
+      - "EDI の形式は業界の標準 1 種（INQ-001 の推す案 A）"
+    question: [Q-04, Q-10]
+    inquiry: [INQ-001, INQ-017, INQ-040]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.7"}
+  - id: ES-12
+    wbs: "2.2.8"
+    effort_days: TBD
+    basis: "移すデータの件数・取引の範囲・方式・取り出す人が分からず、数える単位を置けない（RK-15）"
+    fn: [FN-044]
+    assumptions: []
+    question: [Q-05, Q-09]
+    inquiry: [INQ-026, INQ-027, INQ-051, INQ-062]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.2.8"}
+  - id: ES-13
+    wbs: "2.3"
+    effort_days: 5
+    basis: "案（仮定の係数。K9 で置き換える）。帳票の FN 5 件（FN-027・031・038〜040）× 1.0 人日"
+    fn: [FN-027, FN-031, FN-038, FN-039, FN-040]
+    assumptions: ["要件では帳票の種類と出し方までを決め、項目は 3.9 で確定する（plan.yaml change_control）"]
+    question: [Q-08]
+    inquiry: [INQ-020]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.3"}
+  - id: ES-14
+    wbs: "2.4"
+    effort_days: 11
+    basis: "案（仮定の係数。K9 で置き換える）。NF 44 件 × 0.25 人日。システム構成（AR-01〜25）の手直しを含める"
+    assumptions: ["非機能の目標の多くは問合せの答えで埋まる。答えの反映は 2.5 で数える"]
+    question: [Q-12]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.4"}
+  - id: ES-15
+    wbs: "2.5"
+    effort_days: 25.25
+    basis: "案（仮定の係数。K9 で置き換える）。問合せ 101 件（INQ-001〜101）× 0.25 人日"
+    assumptions:
+      - "1 件ごとに、答えを写す・反映する文書を直す・検査（spec_check）を回すまでを含める"
+      - "段 5 以降に問合せが増えたら、増えた件数 × 0.25 人日を足す"
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.5"}
+  - id: ES-16
+    wbs: "2.6"
+    effort_days: 4.1
+    basis: "案（仮定の係数。K9 で置き換える）。用語 41 件（glossary.yaml）× 0.1 人日。開発側が確定の案を用意する分だけ"
+    assumptions: ["確定するのは人（plan.yaml 2.6）。確定する人の工数は含めない"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.6"}
+  - id: ES-17
+    wbs: "2.7"
+    effort_days: TBD
+    basis: "稼働の範囲（一斉か段階か）と仕入の案件との境目が決まらないと、見直しの量を置けない"
+    assumptions: []
+    question: [Q-09]
+    inquiry: [INQ-027, INQ-041]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.7"}
+  - id: ES-18
+    wbs: "2.8"
+    effort_days: 0
+    basis: "関門 1（里程標）。検査を通す作業は 2.5 に含める"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 2.8"}
+
+  # ---- 3 設計 ----
+  - id: ES-19
+    wbs: "3.1"
+    effort_days: 30
+    basis: "案（仮定の係数。K9 で置き換える）。機能 8 件・画面 2 件 × 3 人日"
+    fn: [FN-001, FN-002, FN-003, FN-004, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011]
+    assumptions: ["受注の状態の遷移は開発側の案（INQ-081 の推す案）で作る。分科会で状態が増えたら変更の依頼（RK-07）"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.1"}
+  - id: ES-20
+    wbs: "3.2"
+    effort_days: 11
+    basis: "案（仮定の係数。K9 で置き換える）。機能 3 件 × 3 人日 ＋ データ 1 件 × 2 人日"
+    fn: [FN-012, FN-014, FN-016, FN-017]
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.2"}
+  - id: ES-21
+    wbs: "3.3"
+    effort_days: 18
+    basis: "案（仮定の係数。K9 で置き換える）。機能 4 件・画面 2 件 × 3 人日"
+    fn: [FN-018, FN-020, FN-021, FN-022, FN-023, FN-024]
+    assumptions:
+      - "GS1 のバーコードは外付けのバーコードリーダーをキーボードの入力として読む（AR-04 の案）。タブレットのカメラで読むなら増える"
+      - "タブレットは発注元か医療機関が用意し、開発側は調達しない（INQ-042 の推す案）"
+    inquiry: [INQ-019, INQ-039, INQ-042]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.3"}
+  - id: ES-22
+    wbs: "3.4"
+    effort_days: 9
+    basis: "案（仮定の係数。K9 で置き換える）。機能 3 件 × 3 人日"
+    fn: [FN-025, FN-026, FN-028]
+    assumptions: ["消費税・端数の扱いは INQ-082 の推す案（RK-08）"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.4"}
+  - id: ES-23
+    wbs: "3.5"
+    effort_days: 3
+    basis: "案（仮定の係数。K9 で置き換える）。機能 1 件 × 3 人日"
+    fn: [FN-030]
+    assumptions: ["6〜15 年前の出荷の実績は保管用のデータとして別に残す（INQ-024 の案 B）。10 分以内の目標（NF-14）を満たすための構成の見直しは含めない（RK-20）"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.5"}
+  - id: ES-24
+    wbs: "3.6"
+    effort_days: 15
+    basis: "案（仮定の係数。K9 で置き換える）。機能 3 件 × 3 人日 ＋ データ 3 件 × 2 人日"
+    fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037]
+    assumptions: ["商品のマスタはこの案件が持つ（INQ-041 の推す案 A）"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.6"}
+  - id: ES-25
+    wbs: "3.7"
+    effort_days: TBD
+    basis: "EDI の形式の数・倉庫管理のシステムの連携の口（ファイルか API か・仕様書）・会計のシステムの CSV の形式が分からず、FN 5 件に係数を掛けられない（RK-12・RK-13・RK-14）。答えが来たら、外部IF の FN の数 × 形式の数 × 係数で数える"
+    fn: [FN-005, FN-013, FN-015, FN-019, FN-029]
+    assumptions: []
+    question: [Q-04, Q-10]
+    inquiry: [INQ-001, INQ-017, INQ-040]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.7"}
+  - id: ES-26
+    wbs: "3.8"
+    effort_days: TBD
+    basis: "移すデータの件数・範囲・方式が分からず、対応表の数を置けない（RK-15）"
+    fn: [FN-044]
+    assumptions: []
+    inquiry: [INQ-024, INQ-026, INQ-062]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.8"}
+  - id: ES-27
+    wbs: "3.9"
+    effort_days: 10
+    basis: "案（仮定の係数。K9 で置き換える）。帳票 5 件 × 2 人日"
+    fn: [FN-027, FN-031, FN-038, FN-039, FN-040]
+    assumptions: ["帳票の項目は 3.9 の期限までに発注元から示される。その後に増えた項目は変更の依頼（plan.yaml change_control）"]
+    question: [Q-08]
+    inquiry: [INQ-020]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.9"}
+  - id: ES-28
+    wbs: "3.10"
+    effort_days: TBD
+    basis: "FN の分（FN-042・043 の機能 2 件 × 3 人日 ＋ FN-041 のデータ 1 件 × 2 人日 = 8 人日、案）は数えられるが、クラウドの基盤・ログイン・災害の対策・ネットワークの分は答えが来ないと置けない"
+    fn: [FN-041, FN-042, FN-043]
+    assumptions: []
+    question: [Q-05]
+    inquiry: [INQ-054, INQ-057, INQ-064, INQ-066, INQ-067, INQ-079, INQ-080]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.10"}
+  - id: ES-29
+    wbs: "3.11"
+    effort_days: 18
+    basis: "案（仮定の係数。K9 で置き換える）。業務フロー 9 本（BP-01〜09）× 2 人日"
+    assumptions: ["受入の基準は業務フローごとに 1 つの E2E のシナリオの組で書く"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.11"}
+  - id: ES-30
+    wbs: "3.12"
+    effort_days: 0
+    basis: "関門 2（里程標）。仕様書の作業は 3.1〜3.11 に含める"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 3.12"}
+
+  # ---- 4 実装（単体のテストを含む） ----
+  - id: ES-31
+    wbs: "4.1"
+    effort_days: 53
+    basis: "案（仮定の係数。K9 で置き換える）。機能 8 件・画面 2 件 × 5 人日 ＋ 帳票 1 件（FN-038）× 3 人日"
+    fn: [FN-001, FN-002, FN-003, FN-004, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
+    assumptions: ["医療機関向けの受注の画面は 1 つの作りでスマートフォンと PC に合わせる（AR-03 の案）"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.1"}
+  - id: ES-32
+    wbs: "4.2"
+    effort_days: 20
+    basis: "案（仮定の係数。K9 で置き換える）。機能 3 件 × 5 人日 ＋ データ 1 件 × 2 人日 ＋ 帳票 1 件（FN-039）× 3 人日"
+    fn: [FN-012, FN-014, FN-016, FN-017, FN-039]
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.2"}
+  - id: ES-33
+    wbs: "4.3"
+    effort_days: 33
+    basis: "案（仮定の係数。K9 で置き換える）。機能 4 件・画面 2 件 × 5 人日 ＋ 帳票 1 件（FN-040）× 3 人日"
+    fn: [FN-018, FN-020, FN-021, FN-022, FN-023, FN-024, FN-040]
+    assumptions: ["ES-21 と同じ（バーコードは外付けのリーダー・端末は開発側が調達しない）"]
+    inquiry: [INQ-019, INQ-039, INQ-042]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.3"}
+  - id: ES-34
+    wbs: "4.4"
+    effort_days: 18
+    basis: "案（仮定の係数。K9 で置き換える）。機能 3 件 × 5 人日 ＋ 帳票 1 件（FN-027）× 3 人日"
+    fn: [FN-025, FN-026, FN-027, FN-028]
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.4"}
+  - id: ES-35
+    wbs: "4.5"
+    effort_days: 8
+    basis: "案（仮定の係数。K9 で置き換える）。機能 1 件 × 5 人日 ＋ 帳票 1 件（FN-031）× 3 人日"
+    fn: [FN-030, FN-031]
+    assumptions: ["ES-23 と同じ"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.5"}
+  - id: ES-36
+    wbs: "4.6"
+    effort_days: 21
+    basis: "案（仮定の係数。K9 で置き換える）。機能 3 件 × 5 人日 ＋ データ 3 件 × 2 人日"
+    fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037]
+    assumptions: ["ES-24 と同じ"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.6"}
+  - id: ES-37
+    wbs: "4.7"
+    effort_days: TBD
+    basis: "ES-25 と同じ理由で係数を掛けられない。相手の試験の環境を使えるかも分からない"
+    fn: [FN-005, FN-013, FN-015, FN-019, FN-029]
+    assumptions: []
+    inquiry: [INQ-001, INQ-017, INQ-040, INQ-101]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.7"}
+  - id: ES-38
+    wbs: "4.8"
+    effort_days: TBD
+    basis: "ES-26 と同じ理由で置けない"
+    fn: [FN-044]
+    assumptions: []
+    inquiry: [INQ-024, INQ-026]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.8"}
+  - id: ES-39
+    wbs: "4.9"
+    effort_days: TBD
+    basis: "FN の分（FN-042・043 の機能 2 件 × 5 人日 ＋ FN-041 のデータ 1 件 × 2 人日 = 12 人日、案）は数えられるが、クラウドの提供元・契約の持ち主・災害の対策・ログインの方式・つなぎ方が決まらないと基盤の構築の分を置けない"
+    fn: [FN-041, FN-042, FN-043]
+    assumptions: []
+    inquiry: [INQ-054, INQ-057, INQ-064, INQ-066, INQ-067, INQ-079, INQ-080]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 4.9"}
+
+  # ---- 5 テスト ----
+  - id: ES-40
+    wbs: "5.1.1"
+    effort_days: 45.9
+    basis: "案（仮定の係数。K9 で置き換える）。4.1〜4.6 の工数の合計 153 人日 × 0.3"
+    assumptions: ["外部IF・移行・基盤の実装（TBD）の分は含めない。それらが決まったら同じ率で足す"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 5.1.1"}
+  - id: ES-41
+    wbs: "5.1.2"
+    effort_days: TBD
+    basis: "つなぐ相手の数・形式・試験の環境を使えるかが分からない"
+    assumptions: []
+    inquiry: [INQ-001, INQ-040, INQ-101]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 5.1.2"}
+  - id: ES-42
+    wbs: "5.2.1"
+    effort_days: 27
+    basis: "案（仮定の係数。K9 で置き換える）。業務フロー 9 本（BP-01〜09）× 3 人日"
+    assumptions: ["総合テストは検証の環境（AR-23 の案）で行い、外部のシステムは試験の環境か代わりの仕組みでつなぐ"]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 5.2.1"}
+  - id: ES-43
+    wbs: "5.2.2"
+    effort_days: 15
+    basis: "案（仮定の係数。K9 で置き換える）。数字の目標がある非機能 5 件（NF-02・NF-11・NF-13・NF-14・NF-16）× 3 人日"
+    assumptions:
+      - "目標が TBD の非機能（NF-04・NF-10 ほか）は、答えが来たら 1 件 × 3 人日で足す"
+      - "回収の対象の一覧の 10 分以内は、15 年分の出荷の実績を対象に測る（INQ-018 の推す案）"
+      - "負荷をかける道具の費用は含めない"
+    inquiry: [INQ-018, INQ-057]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 5.2.2"}
+  - id: ES-44
+    wbs: "5.3"
+    effort_days: TBD
+    basis: "受入テストは発注元が行う。開発側の支えの量は、行う役割と期間が決まらないと置けない"
+    assumptions: []
+    inquiry: [INQ-099]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 5.3"}
+  - id: ES-45
+    wbs: "5.4"
+    effort_days: 0
+    basis: "関門 3（里程標）。E2E のエビデンスを用意する作業は 5.2 に含める"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 5.4"}
+
+  # ---- 6 移行 ----
+  - id: ES-46
+    wbs: "6.1"
+    effort_days: TBD
+    basis: "一斉か段階か・戻すか・移すデータの量が決まらないと置けない"
+    assumptions: []
+    question: [Q-09]
+    inquiry: [INQ-026, INQ-027, INQ-051]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 6.1"}
+  - id: ES-47
+    wbs: "6.2"
+    effort_days: TBD
+    basis: "取り出すのが発注元か、いまのパッケージの保守の担当（SH-15）かが決まらないと、開発側の作業の有無も決まらない"
+    assumptions: []
+    inquiry: [INQ-026]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 6.2"}
+  - id: ES-48
+    wbs: "6.3"
+    effort_days: TBD
+    basis: "予行の回数（1 回か 2 回か）と移すデータの量が決まらないと置けない。決まったら 1 回の量 × 回数で数える"
+    assumptions: []
+    inquiry: [INQ-026, INQ-062]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 6.3"}
+  - id: ES-49
+    wbs: "6.4"
+    effort_days: TBD
+    basis: "移すデータの量と、行う日（利用時間の外か）が決まらないと置けない"
+    assumptions: []
+    inquiry: [INQ-026, INQ-100]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 6.4"}
+  - id: ES-50
+    wbs: "6.5"
+    effort_days: TBD
+    basis: "確かめ方（件数と金額の合計の突き合わせか）が決まらないと置けない"
+    assumptions: []
+    inquiry: [INQ-062]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 6.5"}
+
+  # ---- 7 切り替え ----
+  - id: ES-51
+    wbs: "7.1"
+    effort_days: TBD
+    basis: "社内の利用者（153 名）への操作の説明と手順書を開発側の範囲に入れるかが決まっていない（plan.yaml の未決の候補 B）"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 7.1"}
+    note: "未決の候補（リードへ）: 社内の利用者への操作の説明（回数・人数）と手順書を開発側の範囲に入れますか？ plan.yaml の未決の候補 B に ID を付けてつなぐ"
+  - id: ES-52
+    wbs: "7.2"
+    effort_days: TBD
+    basis: "医療機関への案内を開発側の範囲に入れるか（未決の候補 B）と、案内する医療機関の数・端末が決まっていない"
+    assumptions: []
+    question: [Q-11]
+    inquiry: [INQ-042]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 7.2"}
+  - id: ES-53
+    wbs: "7.3"
+    effort_days: TBD
+    basis: "戻すかどうか（戻すなら戻しの手順と予行）が決まらないと置けない"
+    assumptions: []
+    inquiry: [INQ-051]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 7.3"}
+  - id: ES-54
+    wbs: "7.4"
+    effort_days: 0
+    basis: "稼働（里程標）"
+    assumptions: []
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 7.4"}
+  - id: ES-55
+    wbs: "7.5"
+    effort_days: TBD
+    basis: "いまのパッケージの停止を誰が行うか、保守の期限の日・延ばせるかが分からない"
+    assumptions: []
+    inquiry: [INQ-027, INQ-093]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 7.5"}
+
+  # ---- 8 稼働後の支え ----
+  - id: ES-56
+    wbs: "8.1"
+    effort_days: TBD
+    basis: "期間（3 月までの 2 か月を予備の期間にするか）と、障害に対応する役割・時間帯が決まらないと置けない"
+    assumptions: []
+    inquiry: [INQ-027, INQ-059]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 8.1"}
+  - id: ES-57
+    wbs: "8.2"
+    effort_days: TBD
+    basis: "保守の範囲と期間が決まらないと、引き継ぐ資料の量を置けない"
+    assumptions: []
+    inquiry: [INQ-061]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 8.2"}
+
+  # ---- 9 プロジェクト管理 ----
+  - id: ES-58
+    wbs: "9"
+    effort_days: TBD
+    basis: "数え方の案は、1〜8 の開発側の工数の合計 × 0.1（仮定の係数。K9 で置き換える）。1〜8 に TBD の行が残り、期間（要件定義を始める日）も決まらないので置けない"
+    assumptions: []
+    inquiry: [INQ-098]
+    source: {file: docs/01-requirements/plan.yaml, loc: "schedule wbs 9"}
+
+  # ---- 保守（5 年。RFP §6 の見積もりの対象。plan.yaml の WBS に行が無い） ----
+  - id: ES-59
+    wbs: "保守（5 年。plan.yaml に WBS の行が無い）"
+    effort_days: TBD
+    basis: "保守の期間・範囲（障害の対応・ソフトウェアの更新）・監視の担当・クラウドの契約の持ち主・セキュリティの修正の頻度・データの伸びが決まらないと置けない"
+    assumptions: []
+    inquiry: [INQ-057, INQ-059, INQ-061, INQ-066, INQ-080]
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§6 第 2 項"}
+    note: "候補（リードへ）: plan.yaml に保守（5 年）の WBS 番号を足すか"

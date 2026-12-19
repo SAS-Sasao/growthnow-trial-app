@@ -60,7 +60,7 @@ items:
     category: 可用性
     requirement: "クラウドの地域ごと止まる大規模な災害のときの再開"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 別の地域で再開する訓練を行い、訓練を始めてから利用者が使えるようになるまでの時間と、戻したデータの最後の更新の時刻を測る。訓練の頻度は TBD（INQ-054）"
     br: [BR-022, BR-016]
     source: [RFP-060, RFP-068]
     inquiry: [INQ-054]
@@ -111,7 +111,7 @@ items:
     category: 性能・拡張性
     requirement: "同時に使う人数"
     target: "最大 150 名"
-    measure: "同時にログインして操作する人数を負荷の試験で 150 名にし、NF-10 の応答の目標を満たすかを確かめる。150 名に医療機関の担当者を含むか、物流の 40 名が画面を使うかは TBD"
+    measure: "同時に使う人数は最大 150 名（RFP §4）。社内の利用者は 153 名（RFP §1.1）。150 名に医療機関の担当者を含むかは TBD（INQ-022）。物流の 40 名が画面を使うかは TBD（INQ-038）。同時にログインして操作する人数を負荷の試験で 150 名にし、NF-10 の応答の目標を満たすかを確かめる"
     br: [BR-022, BR-021]
     source: [RFP-062, RFP-009]
     inquiry: [INQ-022, INQ-038]
@@ -120,7 +120,7 @@ items:
     category: 性能・拡張性
     requirement: "医療機関の担当者が同時に使う人数"
     target: "TBD"
-    measure: "TBD（Web で受注を出す医療機関の担当者と、消費の報告を入力する医療機関の担当者（病院）の同時の人数）"
+    measure: "TBD（Web で注文を出す医療機関の担当者と、消費の報告を入力する医療機関の担当者（病院）の同時の人数）"
     br: [BR-002, BR-013, BR-022]
     source: [RFP-062, RFP-030, RFP-044]
     inquiry: [INQ-022, INQ-039]
@@ -178,11 +178,11 @@ items:
     category: 性能・拡張性
     requirement: "データ量と利用者の数の伸びの見込み"
     target: "TBD"
-    measure: "TBD。いまの量は医療機関 約 1,200・商品 約 45,000 品目・受注 1 日平均 2,500 明細・社内の利用者 153 名（RFP §1.1）。出荷の実績は 15 年残す（NF-21）"
+    measure: "TBD。ロット番号の数の目安は INQ-094。いまの量は医療機関 約 1,200・商品 約 45,000 品目・受注 1 日平均 2,500 明細・社内の利用者 153 名（RFP §1.1）。出荷の実績は 15 年残す（NF-21）"
     br: [BR-021, BR-008]
     source: [RFP-006, RFP-007, RFP-009, RFP-010, RFP-063]
-    inquiry: [INQ-057]
-    note: "問合せ INQ-057"
+    inquiry: [INQ-057, INQ-094]
+    note: "問合せ INQ-057・INQ-094"
 
   - id: NF-19
     category: 性能・拡張性
@@ -208,17 +208,17 @@ items:
     category: 運用・保守性
     requirement: "出荷の実績（ロット番号・使用期限を含む）の保存期間。RFP §4 の要求。発注元の業務の決まりとして扱うかは INQ-004"
     target: "出荷の記録（ロット・使用期限を含む）は 15 年残すこと"
-    measure: "出荷日から 15 年を過ぎていない出荷の実績を、回収の対象の一覧で引けるかを確かめる。ただし回収の対象の一覧の検索が 15 年分を対象にするかは TBD（INQ-018・Q-05）。法令に合うかは確かめていない（Q-07）。6〜15 年前の分（いまのパッケージにある分）の扱いは TBD"
+    measure: "保存先に関わらず、出荷日から 15 年以内の出荷の実績（ロット番号・使用期限を含む）をロット番号で取り出せることを、保存先ごとの取り出しの試験で確かめる。回収の対象の一覧の検索の範囲はこの行では扱わない（NF-14・Q-05）。法令に合うかは確かめていない（Q-07）。6〜15 年前の分（いまのパッケージにある分）の扱いは NF-28"
     br: [BR-008, BR-016, BR-024]
     source: [RFP-063]
-    inquiry: [INQ-004, INQ-018, INQ-024]
-    question: [Q-05, Q-07]
+    inquiry: [INQ-004, INQ-024]
+    question: [Q-07]
 
   - id: NF-22
     category: 運用・保守性
     requirement: "出荷の実績のほかのデータ（受注・請求書・預託在庫・消費の報告・マスタの変更の履歴）の保存期間"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: データの種類ごとに、保存期間を過ぎていない記録を取り出せることと、過ぎた記録の扱い（消す・別に残す）が決めたとおりであることを、取り出しの試験で確かめる"
     br: [BR-000, BR-014, BR-013]
     source: [RFP-063]
     inquiry: [INQ-024]
@@ -227,7 +227,7 @@ items:
     category: 運用・保守性
     requirement: "障害の調査に使うシステムのログの保存期間"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: ログの保存の設定に保存期間が入っていることを確かめ、保存期間を過ぎていないログを取り出せることを試験で確かめる"
     br: [BR-000]
     source: [RFP-060]
     inquiry: [INQ-060]
@@ -237,7 +237,7 @@ items:
     category: 運用・保守性
     requirement: "稼働の後の保守の期間と保守の範囲"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 保守の契約に書いた期間と範囲（障害の対応・問合せの対応・セキュリティの修正・軽い改修 など）の一覧を、発注元と突き合わせて確かめる"
     br: [BR-021]
     source: [RFP-075, RFP-011]
     inquiry: [INQ-061, INQ-080]
@@ -247,7 +247,7 @@ items:
     category: 運用・保守性
     requirement: "稼働の後の問合せの窓口と、障害に対応する役割"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 窓口の受付の時間帯と、障害の種類ごとに対応する役割を一覧にし、稼働の前に障害の連絡の訓練を行って、受けてから対応の役割に渡るまでの時間を測る"
     br: [BR-022]
     source: [RFP-059, RFP-060]
     inquiry: [INQ-059]
@@ -270,14 +270,14 @@ items:
     measure: "切り替えを終えた日で確かめる。一斉か段階か、2028 年 1 月〜3 月の 2 か月を並行の稼働にするか予備の期間にするかは TBD"
     br: [BR-024]
     source: [RFP-070, RFP-071]
-    inquiry: [INQ-027]
+    inquiry: [INQ-027, INQ-100]
     question: [Q-09]
 
   - id: NF-28
     category: 移行性
     requirement: "6〜15 年前の出荷の実績の扱い（移す・保管用に別に残す・残さない）"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 移すか別に残すなら、6〜15 年前の出荷の実績の件数をいまのパッケージと突き合わせ、ロット番号で取り出せることを試験で確かめる。残さないなら、残さないことを発注元が承認した記録で確かめる"
     br: [BR-024, BR-008, BR-016]
     source: [RFP-063, RFP-065]
     inquiry: [INQ-024]
@@ -287,7 +287,7 @@ items:
     category: 移行性
     requirement: "切り替えに失敗したときにいまのパッケージへ戻すか"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 戻すなら、移行の予行で戻す手順を通し、戻し始めてからいまのパッケージで業務を続けられるまでの時間を測る。切り替えの判断の基準と判断する役割を一覧にして発注元と確かめる"
     br: [BR-024]
     source: [RFP-071]
     inquiry: [INQ-051]
@@ -325,7 +325,7 @@ items:
     category: セキュリティ
     requirement: "医療機関の担当者の個人情報の扱い（持つ項目と従う規程）"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 持つ個人情報の項目の一覧をデータの定義と突き合わせ、一覧に無い項目を持っていないことと、従う規程の決まり（見られる役割など）を満たすことを、設定の確認と役割ごとの試験で確かめる"
     br: [BR-023]
     source: [RFP-064]
     inquiry: [INQ-063]
@@ -345,7 +345,7 @@ items:
     category: セキュリティ
     requirement: "通信と保存するデータの暗号化"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 保存するデータは、データベース・ファイルの置き場・バックアップの暗号化の設定を確かめる。通信は、利用者の端末と外部のシステムからの通信が暗号化されていて、暗号化しない通信がつながらないことを確かめる"
     br: [BR-023, BR-000]
     source: [RFP-064, RFP-068]
     inquiry: [INQ-065]
@@ -355,7 +355,7 @@ items:
     category: セキュリティ
     requirement: "稼働の前の脆弱性の診断と、稼働の後のセキュリティの修正の適用"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 稼働の前は、脆弱性の診断の報告で、決めた重さ以上の指摘が直っていることを確かめる。稼働の後は、セキュリティの修正が出てから適用するまでの日数を、適用の記録で測る"
     br: [BR-023, BR-000]
     source: [RFP-064, RFP-068]
     inquiry: [INQ-066]
@@ -382,7 +382,7 @@ items:
 
   - id: NF-39
     category: システム環境・エコロジー
-    requirement: "医療機関向けの受注の画面をスマートフォンで使える"
+    requirement: "医療機関向けの注文の画面をスマートフォンで使える"
     target: "医療機関の注文の画面は、スマートフォンでも使えること"
     measure: "確かめるスマートフォンの OS とブラウザの版は TBD。端末を誰が用意するかも TBD"
     br: [BR-002]
@@ -406,7 +406,7 @@ items:
     category: システム環境・エコロジー
     requirement: "社内の利用者の端末とブラウザ"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 決めた端末の OS とブラウザの版の組ごとに、主な画面を開いて操作できることを試験で確かめる"
     br: [BR-021, BR-022]
     source: [RFP-066]
     inquiry: [INQ-068]
@@ -426,7 +426,7 @@ items:
     category: システム環境・エコロジー
     requirement: "データを置くクラウドの地域（国内か）"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: データベース・ファイルの置き場・バックアップの置き場の地域の設定を確かめ、決めた地域の外に置いていないことを確かめる"
     br: [BR-023, BR-021]
     source: [RFP-064, RFP-068]
     inquiry: [INQ-070]
@@ -436,7 +436,7 @@ items:
     category: システム環境・エコロジー
     requirement: "環境への負荷（消費電力・紙の量）の目標"
     target: "TBD"
-    measure: "TBD"
+    measure: "案（開発側。target は TBD）: 紙の量は、郵送した請求書の枚数を月ごとに数える。消費電力はクラウドの提供元が出す値があれば月ごとに見る。目標を置かないなら、置かないことを発注元が承認した記録で確かめる"
     br: [BR-000]
     source: [RFP-068, RFP-049]
     inquiry: [INQ-069]

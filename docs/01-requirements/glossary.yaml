@@ -31,6 +31,7 @@ items:
     source: [RFP-041, RFP-059]
     status: 候補
     inquiry: [INQ-008]
+    question: [Q-16]
   - id: TM-004
     term: 出荷の指示
     definition: "確定した受注をもとに、物流センターの倉庫管理のシステムへ送る出荷の依頼。RFP では 1 時間ごとに送る"
@@ -96,11 +97,12 @@ items:
     definition: "商品の回収（リコール）。商品とロット番号から、出荷した医療機関・数量・出荷日と預託在庫の残りを特定する業務。代金の回収（入金）の意味では使わない（確かめる）"
     context: 回収の業務
     customer_terms: [リコール]
-    avoid: [リコール]
+    avoid: []
     examples: {yes: "ロットの不具合で医療機関から商品を引き上げる", no: "医療機関から代金を受け取る"}
     source: [RFP-015, RFP-019, RFP-052]
     status: 候補
     inquiry: [INQ-030]
+    note: "顧客の言い方「リコール」は customer_terms に置く。要件・仕様の本文では「回収」と書く"
   - id: TM-012
     term: ロット番号
     definition: "TBD（RFP に定義が無い。同じ条件で作った商品のまとまりの番号と読めるが確かめていない）。出荷の明細・物流センターの在庫・預託在庫・請求の明細で持つ"
@@ -253,7 +255,7 @@ items:
     status: 候補
   - id: TM-029
     term: 発注元
-    definition: "RFP の発行元で、この案件の発注者である医療機器の卸。RFP は自分を「当社」と書く（RFP の写しの中だけで使う）"
+    definition: "RFP を出した、この案件の発注者である医療機器の卸。RFP は自分を「当社」と書く（RFP の写しの中だけで使う）"
     context: 全体
     customer_terms: [当社]
     avoid: [発行元, 顧客]
@@ -265,8 +267,9 @@ items:
     context: 全体
     customer_terms: []
     avoid: [当社]
-    source: [RFP-001]
+    source: []
     status: 候補
+    note: "RFP に無い言葉。開発側が置いた用語（問合せ INQ ではなく用語集の候補として人の確定を待つ）"
   - id: TM-031
     term: 希望の納品日
     definition: "TBD（RFP に言葉が無い。受注に持つか、出荷日とどう違うかは問合せで確かめる）"
@@ -276,3 +279,104 @@ items:
     source: [RFP-029, RFP-030]
     status: 候補
     inquiry: [INQ-092]
+  # 再レビュー（整合・顧客の言葉との対応）の指摘で足した候補。どれも RFP に言葉は無く、問合せ（INQ）の問いで使った言葉。source は問合せの元の RFP 項目
+  - id: TM-032
+    term: 納品先
+    definition: "TBD（医療機関の中で商品を届ける先（部署・病棟）と読めるが、1 つの医療機関に複数あるかが分からない）"
+    context: 受注・出荷の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-047, RFP-054]
+    status: 候補
+    inquiry: [INQ-084]
+    note: "RFP に言葉は無い。INQ-084 の問いで使った言葉"
+  - id: TM-033
+    term: 請求先
+    definition: "TBD（請求書を宛てる相手と読めるが、医療機関と別にできるか（法人で一括の請求など）が分からない）"
+    context: 請求の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-047, RFP-054]
+    status: 候補
+    inquiry: [INQ-084]
+    note: "RFP に言葉は無い。INQ-084 の問いで使った言葉"
+  - id: TM-034
+    term: 受注残
+    definition: "TBD（物流センターの在庫が足りず、出荷しないまま受注に残る数量と読めるが、受注残として受けるかが分からない）"
+    context: 受注・出荷の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-029, RFP-037, RFP-042]
+    status: 候補
+    inquiry: [INQ-086, INQ-075]
+    note: "RFP に言葉は無い。INQ-086 の問いで使った言葉。分けての出荷の残り（INQ-075）と同じものかも確かめる"
+  - id: TM-035
+    term: 引き当て
+    definition: "TBD（受注に物流センターの在庫を割り当てることと読めるが、新しいシステムと倉庫管理のシステムのどちらで行うかが分からない）"
+    context: 受注・出荷・在庫の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-029, RFP-037, RFP-042]
+    status: 候補
+    inquiry: [INQ-086]
+    note: "RFP に言葉は無い。INQ-086 の案で使った言葉。行う側は Q-04 の境目にもかかわる"
+  - id: TM-036
+    term: 販売の単位
+    definition: "TBD（受注・請求の数量の単位と読めるが、商品ごとに単位が 1 つか、最小の単位と分けて持つかが分からない）"
+    context: マスタ・受注・請求の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-029, RFP-044, RFP-055]
+    status: 候補
+    inquiry: [INQ-083]
+    note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
+  - id: TM-037
+    term: 最小の単位
+    definition: "TBD（販売の単位を分けた、それ以上分けない数量の単位と読めるが、持つか、消費の報告をこの単位で入れるかが分からない）"
+    context: マスタ・在庫の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-029, RFP-044, RFP-055]
+    status: 候補
+    inquiry: [INQ-083]
+    note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
+  - id: TM-038
+    term: 入数
+    definition: "TBD（販売の単位 1 つに入る最小の単位の数と読めるが、持つかが分からない）"
+    context: マスタの業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-029, RFP-044, RFP-055]
+    status: 候補
+    inquiry: [INQ-083]
+    note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
+  - id: TM-039
+    term: 棚卸
+    definition: "TBD（病院の預託在庫の実物とシステムの残りを突き合わせることと読めるが、行うか・頻度・担当・差の扱いが分からない）"
+    context: 在庫の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-016, RFP-043]
+    status: 候補
+    inquiry: [INQ-088]
+    note: "RFP に言葉は無い。INQ-088 の問いで使った言葉。物流センターの在庫の棚卸は倉庫管理のシステムの側と読めるが確かめていない"
+  - id: TM-040
+    term: 返品
+    definition: "TBD（医療機関から出荷した商品が戻ることと読めるが、あるか、ロット番号ごとに記録するか、請求をどう直すかが分からない）"
+    context: 出荷・在庫・請求の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-043, RFP-052]
+    status: 候補
+    inquiry: [INQ-087]
+    note: "RFP に言葉は無い。INQ-087 の問いで使った言葉"
+  - id: TM-041
+    term: 引き上げ
+    definition: "TBD（病院に置いた預託在庫を発注元が持ち帰ることと読めるが、あるかが分からない）"
+    context: 在庫の業務
+    customer_terms: []
+    avoid: []
+    source: [RFP-043, RFP-052]
+    status: 候補
+    inquiry: [INQ-087]
+    note: "RFP に言葉は無い。INQ-087 の問いで使った言葉。回収（TM-011）の例と scope.yaml の対象外では「商品の引き上げ」を回収の作業の意味で使っており、意味が割れる。どちらで使うかは人が確定するときに決める"
