@@ -16,7 +16,7 @@ disable-model-invocation: true
 ## 0. 始める
 
 1. モードを決める: 引数が無ければ AskUserQuestion で聞く（header「見積」）。選択肢: **算出（推奨）**（規模を数え直して費用を出し、前回との差を見る）/ 単金の設定（役割ごとの単価）/ 作業日数の設定（作業の種類ごとの、規模の単位あたりの日数）
-2. ブランチ: 今のブランチが関門の前のドラフトの PR のブランチならそのまま使う。main なら `est/{YYYY-MM-DD}-{要旨}` を切る
+2. ブランチ: 今のブランチがフェーズゲートの前のドラフトの PR のブランチならそのまま使う。main なら `est/{YYYY-MM-DD}-{要旨}` を切る
 3. 実行の記録 `docs/00-project/runs/YYYYMMDD-HHMM-estimate.yaml` を書く（形は `.claude/skills/pj/references/qa.md` §5。`team: estimate`、`answers.mode` にモード）
 4. 節が無ければ足す: `uv run python tools/estimate.py init`。単金と作業日数の既定値（`templates/estimate/defaults.yaml`）は**架空の目安**であることを人に必ず言う。そのまま金額として出さない
 
@@ -37,6 +37,7 @@ disable-model-invocation: true
 ## 3. 算出
 
 1. 見積の前提（何画面・何機能分の見積か）を数え直す: `uv run python tools/estimate.py sizes --update`。画面一覧と機能要件から数えられない単位（移行データ等）は人に聞いて `sizes set {単位} {数} --reason "…"`。数えた数と違う数で見積もるときも `sizes set` で上書きし、理由を必ず書く
+   - 規模を WBS の行で見る（任意）: `uv run python tools/wbs_plan.py from-requirements` で、同じ数え方の画面・機能から設計以降の仮の行の案（実装は L3 = 画面・L4 = 機能名）を出す。書くのは要件の承認の後（`/pj`）
 2. 前提の文（`scope_basis.change_note`）を確かめる: 承認の後に増える画面・機能は会議体で認識を合わせたうえで変更管理台帳で管理し、追加の費用になる場合がある旨。言い回しを案件に合わせるときは会議体の名前（例: ステアリング会議）を入れてよい
 3. 算出: `uv run python tools/estimate.py calc` で内訳の表（作業の種類・フェーズ・役割・L5 ごと）を見せる。「算出できなかったもの」があれば先に直す
 4. 差を見せる: `uv run python tools/estimate.py diff`。前回の算出との差と、いまの WBS ごとの工数の積み上げ（`items` の ES の合計 × 1 人日の単価）との差を出し、差の大きいフェーズの理由を人と確かめる（規模に依らない作業・期間で決まる管理の作業・規模の数え漏れ が多い）
@@ -58,4 +59,4 @@ disable-model-invocation: true
 - 単価・日数を人が決めていないのに、話の流れから推して確定させる（決めたかどうかを聞く）
 - 架空の既定値を、根拠のある金額として PR や文書に書く
 - `tools/`・`templates/`・`.claude/` を案件の中で直す（汎用版から同期される。直したいときは `docs/00-project/harness-feedback.yaml` に要望を書く）
-- 関門のタグを打つ・main に直接 push する
+- フェーズゲートのタグを打つ・main に直接 push する

@@ -13,6 +13,7 @@ checks:
 # 実行の既定（/pj の Q&A の既定。答えは docs/00-project/runs/ に残る）
 run:
   limit_minutes: 180
+  deploy: local                # 実装チームのデプロイのモードの既定（local = ローカルで実施まで / poc = Vercel + Neon / aws = AWS）
 # 案件の入力の文書（RFP など）。根拠の表し方（「RFP §1.3」）と、成果物の関連の図の「入力」の列に使う
 # 試しのために作った架空の RFP（実在の会社の RFP ではない）
 inputs:

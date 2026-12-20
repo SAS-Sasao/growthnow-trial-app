@@ -179,6 +179,22 @@ def source_text(v) -> str:
     return " ".join(x for x in (name, at) if x)
 
 
+def flat_short(v) -> str | None:
+    """人の ID（とその並び）を短い呼び名（label）に。人の ID でなければ flat と同じ。表の狭い列に使う。"""
+    vals = v if isinstance(v, list) else [v]
+    if v not in (None, "", []) and all(isinstance(x, str) and people.SH_ID.fullmatch(x.strip()) for x in vals):
+        return "・".join(PEOPLE.names(vals, short=True))
+    return flat(v)
+
+
+def flat_abbr(v) -> str | None:
+    """人の ID（とその並び）を表の狭い列の呼び名（abbr → label）に。人の ID でなければ flat と同じ。WBS のチーム・担当者に使う。"""
+    vals = v if isinstance(v, list) else [v]
+    if v not in (None, "", []) and all(isinstance(x, str) and people.SH_ID.fullmatch(x.strip()) for x in vals):
+        return "・".join(PEOPLE.abbr(x) for x in vals)
+    return flat(v)
+
+
 def flat(v) -> str | None:
     if v in (None, "", [], {}):
         return None
@@ -772,7 +788,7 @@ def _wbs(wb, form, d, parts, srcs, ctx) -> tuple[dict, list[str]]:
     ws["I3"] = "担当と日程（本案件）"
     from openpyxl.styles import Alignment
     from openpyxl.utils import get_column_letter
-    for col, label, width in zip(range(9, 17), ("担当", "開始", "終了", "先に終える作業", "関門", "問合せ", "確認事項", "状態"),
+    for col, label, width in zip(range(9, 17), ("担当", "開始", "終了", "先に終える作業", "フェーズゲート", "問合せ", "確認事項", "状態"),
                                  (10, 11, 11, 12, 9, 11, 11, 9)):
         c = ws.cell(row=6, column=col, value=label)
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
