@@ -8,7 +8,7 @@ items:
   entity: 受注
   ops: C
 - fn: FN-001
-  entity: 受注の明細
+  entity: 受注明細
   ops: C
 - fn: FN-001
   entity: 医療機関
@@ -17,7 +17,7 @@ items:
   entity: 商品
   ops: R
 - fn: FN-007
-  entity: 契約の単価
+  entity: 契約単価
   ops: R
 - fn: FN-009
   entity: 受注
@@ -26,11 +26,11 @@ items:
   entity: 受注
   ops: U
 - fn: FN-010
-  entity: 出荷の指示
+  entity: 出荷指示
   ops: C
 - fn: FN-013
-  entity: 出荷の指示
+  entity: 出荷指示
   ops: RU
 - fn: FN-015
-  entity: 出荷の実績
+  entity: 出荷実績
   ops: C

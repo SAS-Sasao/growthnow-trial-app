@@ -16,11 +16,11 @@ policy:
 sets:
   - {id: MS-01, name: 医療機関と納品先, plan: MP-01, source: "いまのパッケージの得意先マスタ（TKS_MST）・納品先マスタ（NHS_MST）", count: "医療機関 1,200・納品先 3,800", entities: [EN-003], when: "2027-12-25 と本番の日の差分", load: 洗い替え}
   - {id: MS-02, name: 商品, plan: MP-02, source: "商品マスタ（SHN_MST）", count: "45,000", entities: [EN-004], when: "2027-12-25 と本番の日の差分", load: 洗い替え}
-  - {id: MS-03, name: 契約の単価, plan: MP-03, source: "単価マスタ（TNK_MST）と営業の Excel（単価表）", count: "180,000 組", entities: [EN-005], when: "2027-12-25 と本番の日の差分", load: 洗い替え}
+  - {id: MS-03, name: 契約単価, plan: MP-03, source: "単価マスタ（TNK_MST）と営業の Excel（単価表）", count: "180,000 組", entities: [EN-005], when: "2027-12-25 と本番の日の差分", load: 洗い替え}
   - {id: MS-04, name: 受注と出荷の取引（過去 5 年）, plan: MP-04, source: "受注ヘッダ（JUC_HDR）・受注明細（JUC_DTL）・出荷実績（SYK_JSK）", count: "受注の明細 約 360 万件・出荷の明細 約 360 万件・請求書 約 72,000 件", entities: [EN-001, EN-002, EN-007], when: 本番の日, load: 洗い替え, note: "請求書のエンティティは設計中（エンティティ一覧に無い）。決まったら対応表の行を足す"}
   - {id: MS-05, name: 預託在庫の残り, plan: MP-05, source: "預託在庫（YTK_ZIK）", count: "約 26,000 ロット", entities: [], when: 本番の日, load: 洗い替え, note: "預託在庫のエンティティは設計中（エンティティ一覧に無い）。決まったら対応表の行を足す"}
   - {id: MS-06, name: 売掛の残り, plan: MP-06, source: "売掛残高（URK_ZAN）", count: "1,200 機関分", entities: [], when: "本番の日（2027-12 の締めの後）", load: 洗い替え, note: "売掛のエンティティは設計中（エンティティ一覧に無い）"}
-  - {id: MS-07, name: 6〜15 年前の出荷の実績（保管用）, plan: MP-07, source: "出荷実績の保管ファイル（SYK_ARC）", count: "約 720 万件", entities: [EN-007], when: "2027-12-25", load: 追加}
+  - {id: MS-07, name: 6〜15 年前の出荷実績（保管用）, plan: MP-07, source: "出荷実績の保管ファイル（SYK_ARC）", count: "約 720 万件", entities: [EN-007], when: "2027-12-25", load: 追加}
 
 rules:
   - {id: MR-01, name: 名前の揺れの寄せ, kind: クレンジング, sets: [MS-01], rule: "同じ医療機関コードの重なりを 1 つに寄せる。寄せる組の一覧を情報システム部が承認してから投入する"}

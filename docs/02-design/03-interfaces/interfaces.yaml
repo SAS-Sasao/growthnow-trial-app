@@ -17,16 +17,16 @@ items:
   - name: ORDER_NO
     type: string(20)
     required: true
-    to: 出荷の指示.受注番号
+    to: 出荷指示.受注番号
   - name: ITEM_CD
     type: string(13)
     required: true
-    to: 出荷の指示.商品
+    to: 出荷指示.商品
     convert: こちらの商品のコードを相手のコードへ置き換える（架空の表）
   - name: QTY
     type: integer
     required: true
-    to: 出荷の指示.数量
+    to: 出荷指示.数量
   errors:
   - when: 相手のフォルダに置けない
     action: BT-01 の次の回に置き直す
@@ -48,14 +48,14 @@ items:
   - name: ORDER_NO
     type: string(20)
     required: true
-    to: 出荷の実績.受注番号
+    to: 出荷実績.受注番号
   - name: SHIP_DATE
     type: date
     required: true
-    to: 出荷の実績.出荷日
+    to: 出荷実績.出荷日
   - name: LOT
     type: string(20)
-    to: 出荷の実績.ロット番号
+    to: 出荷実績.ロット番号
   errors:
   - when: 受注番号が無い行
     action: その行だけ取り込まず、取り込めなかった一覧に出す

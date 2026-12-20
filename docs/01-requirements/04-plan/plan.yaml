@@ -332,14 +332,14 @@ wbs:
     - {key: 'bd:DOC-D10', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 移行設計, deliverable: DOC-D10, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
     - {key: 'dd:ER:BP-01', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（受注）, deliverable: 物理 ER 図（受注）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:EN-001', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（受注）, deliverable: テーブル定義書（受注）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:EN-002', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（受注）, deliverable: テーブル定義書（受注の明細）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:EN-006', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（受注）, deliverable: テーブル定義書（出荷の指示）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:EN-002', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（受注）, deliverable: テーブル定義書（受注明細）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:EN-006', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（受注）, deliverable: テーブル定義書（出荷指示）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:ER:BP-02', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（出荷指示・出荷実績）, deliverable: 物理 ER 図（出荷指示・出荷実績）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:EN-007', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（出荷指示・出荷実績）, deliverable: テーブル定義書（出荷の実績）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:EN-007', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（出荷指示・出荷実績）, deliverable: テーブル定義書（出荷実績）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:ER:その他', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（その他）, deliverable: 物理 ER 図（その他）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:EN-003', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（その他）, deliverable: テーブル定義書（医療機関）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:EN-004', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（その他）, deliverable: テーブル定義書（商品）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:EN-005', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（その他）, deliverable: テーブル定義書（契約の単価）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:EN-005', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ（その他）, deliverable: テーブル定義書（契約単価）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:DDL', from: 設計, phase: '3', area: アプリ, scope: 共通, task: データ, deliverable: DDL（表の作成の文）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:MIG-01', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 移行ツール, deliverable: 移行ツール詳細設計書（取り込み用の置き場への読み込み）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:MIG-02', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 移行ツール, deliverable: 移行ツール詳細設計書（マスタの変換）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
@@ -442,7 +442,7 @@ wbs:
     - {key: 'impl:SC-17', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 画面の表示と入力, by: SH-18, start: '2027-07-05', end: '2027-10-29', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
     - {key: 'impl:SC-01', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 画面の表示と入力, by: SH-18, start: '2027-07-05', end: '2027-10-29', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
     - {key: 'impl:FN-001', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 受注登録（営業事務）, by: SH-18, start: '2027-08-30', end: '2027-09-16', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
-    - {key: 'impl:FN-007', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単価適用（契約単価・標準単価）, by: SH-18, start: '2027-07-05', end: '2027-10-29', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
+    - {key: 'impl:FN-007', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単価適用（契約単価・標準単価）, by: SH-18, start: '2027-08-30', end: '2027-10-29', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
     - {key: 'impl:FN-009', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 与信限度確認, by: SH-18, start: '2027-07-05', end: '2027-10-29', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
     - {key: 'impl:SC-09', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 画面の表示と入力, by: SH-18, start: '2027-07-05', end: '2027-10-29', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
     - {key: 'impl:FN-010', from: 設計, phase: '4', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 受注確定, by: SH-18, start: '2027-09-17', end: '2027-10-08', steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}

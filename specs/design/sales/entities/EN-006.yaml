@@ -1,5 +1,5 @@
 id: EN-006
-name: 出荷の指示
+name: 出荷指示
 table: ship_orders
 tenant: false
 description: ''

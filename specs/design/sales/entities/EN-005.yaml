@@ -1,5 +1,5 @@
 id: EN-005
-name: 契約の単価
+name: 契約単価
 table: contract_prices
 tenant: false
 description: ''

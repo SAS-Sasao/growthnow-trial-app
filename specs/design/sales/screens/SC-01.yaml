@@ -29,13 +29,13 @@ fields:
   check: 医療機関のマスタにあること
 - name: 商品
   area: 明細
-  maps_to: 受注の明細.商品
+  maps_to: 受注明細.商品
   type: string(13)
   required: true
   check: 商品のマスタにあること
 - name: 数量
   area: 明細
-  maps_to: 受注の明細.数量
+  maps_to: 受注明細.数量
   type: integer
   required: true
   default: '1'
@@ -43,7 +43,7 @@ fields:
   max: 9999
 - name: 単価
   area: 明細
-  maps_to: 受注の明細.単価
+  maps_to: 受注明細.単価
   type: decimal(10,0)
   check: 表示だけ（契約の単価の当てはめで入る）
 events:

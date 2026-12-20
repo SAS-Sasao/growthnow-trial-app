@@ -1,5 +1,5 @@
 id: EN-007
-name: 出荷の実績
+name: 出荷実績
 table: shipments
 tenant: false
 description: ''

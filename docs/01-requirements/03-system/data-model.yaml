@@ -67,7 +67,7 @@ items:
       - {to: CE-003, card: 多対1, what: 許可を持つ医療機関}
       - {to: CE-007, card: 多対1, what: 許可で扱える医療機器の分類}
   - id: CE-006
-    name: 与信の限度
+    name: 与信限度
     type: ルール
     area: DA-02
     summary: 請求先ごとの与信の限度の金額。受注の時点で残りと比べる
@@ -97,7 +97,7 @@ items:
     relations:
       - {to: CE-007, card: 多対1, what: 商品の医療機器の分類}
   - id: CE-009
-    name: 契約の単価
+    name: 契約単価
     type: ルール
     area: DA-03
     summary: 医療機関と商品の組ごとの売値と、使える期間
@@ -143,7 +143,7 @@ items:
       - {to: CE-011, card: 1対1, what: 元になった注文（Web・EDI のとき）}
       - {to: CE-001, card: 多対1, what: 登録した営業事務}
   - id: CE-013
-    name: 受注の明細
+    name: 受注明細
     type: イベント
     area: DA-04
     summary: 受注の商品ごとの行。数量と当てた単価を持つ。状態は明細ごとに持つ
@@ -156,7 +156,7 @@ items:
       - {to: CE-009, card: 多対1, what: 当てた契約の単価}
   # 出荷と在庫
   - id: CE-014
-    name: 出荷の指示
+    name: 出荷指示
     type: イベント
     area: DA-05
     summary: 確定した受注を倉庫管理のシステムへ送る指示
@@ -167,7 +167,7 @@ items:
       - {to: CE-013, card: 多対1, what: 出荷する受注の明細}
       - {to: CE-002, card: 多対1, what: 出荷する物流センター}
   - id: CE-015
-    name: 出荷の実績
+    name: 出荷実績
     type: イベント
     area: DA-05
     summary: 出荷した商品の明細ごとのロット番号・シリアル番号・使用期限の記録

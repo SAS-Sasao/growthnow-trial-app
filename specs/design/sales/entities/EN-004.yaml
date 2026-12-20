@@ -12,7 +12,7 @@ attributes:
   column: name
   type: string(60)
   required: true
-- name: 標準の単価
+- name: 標準単価
   column: list_price
   type: decimal(10,0)
   required: true

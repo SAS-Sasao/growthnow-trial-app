@@ -1,0 +1,186 @@
+# 技術スタックの案（system-architect・要件定義の段 3）
+# 入力: architecture.yaml（AR-01〜25）・04-plan/infra-policy.yaml（IP-11〜53）・docs/00-project/decisions.yaml（DC-012・DC-049・DC-052・DC-057）・project.yaml
+# - 2026-12-21 に設計チームの入口の検査（spec_check --ready design）のために、要件の原本にある決めだけから起こした（試しのための架空の値）
+# - 要件定義の段ではすべて「案」。版と製品の細部は設計の段の技術スタック（docs/02-design/00-architecture/tech-stack.yaml。同じ TS の ID を引き継ぐ）で確定する
+# - 原本に根拠の無い製品は書かない。「仮置き」は根拠が無いまま置いた値、「設計で決める」はまだ選んでいないもの
+# - 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38。この案件の問合せではない）。試しのリポジトリの言語は Python（project.yaml）
+
+meta:
+  title: 技術スタックの案
+  renders_to: [{doc: DOC-R02, part: "5"}]
+
+items:
+  - id: TS-01
+    layer: 言語
+    choice: "API は Python（FastAPI）、画面は TypeScript（React）"
+    status: 案
+    default: false
+    candidates: ["Python（FastAPI）+ TypeScript（React）"]
+    reason: "決定 DC-057 の言語の案。API と画面を分け、社内向け・医療機関向け・タブレットの 3 つの画面と EDI の取り込みが同じ API の受注の決まりを使う（AR-05）。版は設計で確定する"
+    rejected: ["サーバの側で画面を作る作り（API を出さない）: 受注の登録の決まりを 2 か所に書くことになる（AR-05）"]
+    nf: [NF-10, NF-11]
+    br: []
+    source: [AR-05]
+    decided_by: [DC-057]
+    note: "本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38）。この案件の問合せにはしない"
+
+  - id: TS-02
+    layer: RDB
+    choice: "PostgreSQL（本番・受入・検証・開発は Aurora PostgreSQL、PoC は Neon）"
+    status: 案
+    default: true
+    candidates: ["PostgreSQL"]
+    reason: "既定。受注から請求までのつながりを 1 つの DB のトランザクションで守り（NF-13・AR-07）、ロット番号と使用期限での回収の対象の検索を索引で引く（NF-14）。2 つのゾーンの冗長と、ある時点への復元をマネージドで使う（IP-13・IP-22・IP-31）。版は設計で確定する"
+    rejected: ["ドキュメント型の DB（NoSQL）: 受注〜請求のつながりと締めの集計をアプリで組むことになる（AR-07）"]
+    nf: [NF-05, NF-13, NF-14]
+    br: []
+    source: [AR-07, AR-17, IP-13, IP-15]
+    decided_by: [DC-049]
+
+  - id: TS-03
+    layer: 開発の環境
+    choice: "Ubuntu + Docker（Docker Compose）"
+    status: 案
+    default: true
+    candidates: ["Ubuntu + Docker"]
+    reason: 既定
+    rejected: []
+    nf: []
+    br: []
+
+  - id: TS-04
+    layer: 画面
+    choice: "ブラウザで動く Web の画面（React）。画面の幅に合わせて組み替える作り（レスポンシブ）で、PC・スマートフォン・タブレットを 1 つの作りで受ける"
+    status: 案
+    default: false
+    candidates: ["React のレスポンシブの画面"]
+    reason: "端末を限らず、ブラウザで使う（DC-019・AR-01）。医療機関の注文の画面はスマートフォンと PC の両方で使う（AR-03）。確かめる OS とブラウザは提供元のサポートがある最新の版と 1 つ前の版（DC-053）"
+    rejected:
+      - "スマートフォン・タブレットのアプリ: 端末を限らない決まりに合わず、配布と版の管理の手間が増える（AR-01）"
+    nf: [NF-12, NF-39, NF-40]
+    br: []
+    source: [AR-01, AR-03, AR-04]
+    decided_by: [DC-019, DC-053]
+    note: "消費の報告で GS1 のバーコードをタブレットのカメラから読む部品（ライブラリ）は、まだ選んでいない（設計で決める）"
+
+  - id: TS-05
+    layer: 実行の基盤
+    choice: "AWS の ECS on Fargate（画面と API のコンテナを 2 つのゾーンに置く）"
+    status: 案
+    default: false
+    candidates: ["ECS on Fargate"]
+    reason: "止まってよい時間が月 1 時間以内（NF-02）・障害のときは 1 時間以内に再開（NF-04）で、OS の修正を基盤の側に任せ、台数を設定で増やせる（AR-06・IP-12・IP-21）"
+    rejected:
+      - "仮想マシンを自分で管理: OS の修正と冗長の構成を自分で持つ手間が増える（AR-06）"
+      - "サーバーレスの関数だけで作る: 締めと請求書の PDF の作成（NF-17）が実行時間の上限にかかる恐れがある（AR-06）"
+    nf: [NF-02, NF-04, NF-11, NF-36]
+    br: []
+    source: [AR-06, IP-12, IP-21]
+    decided_by: [DC-049]
+
+  - id: TS-06
+    layer: バッチ
+    choice: "クラウドのスケジューラから、画面と API と同じコードを別のコンテナのタスク（ECS）で起動する。スケジューラの製品は設計で決める"
+    status: 案
+    default: false
+    candidates: []
+    reason: "出荷の指示は 1 時間ごと・緊急は確定から 5 分以内（NF-16）、締めは利用時間の外の枠に入れる（NF-17）。アプリを 2 つ以上置くので、アプリの中で時刻を見て動かすと同じジョブが 2 度動く（AR-08）"
+    rejected:
+      - "アプリの中で時刻を見て動かす: アプリを 2 つ以上置く（AR-06）と同じジョブが 2 度動く（AR-08）"
+    nf: [NF-16, NF-17]
+    br: []
+    source: [AR-08, IP-12]
+    decided_by: [DC-020, DC-050]
+
+  - id: TS-07
+    layer: 認証
+    choice: "社内の利用者は発注元の社内の認証の仕組みとシングルサインオン（OpenID Connect か SAML。方式は設計で決める）。医療機関の担当者は Amazon Cognito で個人ごとのアカウントと多要素認証"
+    status: 案
+    default: false
+    candidates: ["社内の認証の仕組み + Amazon Cognito"]
+    reason: "社内の利用者は社内の認証の仕組みとつなぎ、医療機関の担当者は個人ごとのアカウントで多要素認証を使う（DC-052・AR-12・AR-13・IP-41）"
+    rejected:
+      - "アプリの DB にパスワードを持つ自前の認証: 多要素認証・パスワードの保管・ロックの作りを自分で持つことになる（AR-12）"
+    nf: [NF-31, NF-34]
+    br: []
+    source: [AR-12, AR-13, IP-41]
+    decided_by: [DC-052]
+    inquiry: [INQ-115, INQ-116, INQ-117, INQ-118, INQ-119]
+    note: "社内の認証の仕組みが AWS から届く場所にあるかは、インフラ方針の未決（infra-policy.yaml の open_questions）。パスワードの再設定・変更・ロックの決まりは INQ-115〜119"
+
+  - id: TS-08
+    layer: 帳票
+    choice: "請求書の PDF（郵送の印刷用のファイルを含む）は定時のジョブで作る。PDF を作る部品（ライブラリ）は設計で決める（仮置き: Python の PDF のライブラリ）"
+    status: 案
+    default: false
+    candidates: []
+    reason: "締めの処理で医療機関ごとの請求書の PDF を作る（NF-17・DC-041）。作り方は言語（TS-01）に合わせる。製品は原本に根拠が無いので選ばない"
+    rejected: []
+    nf: [NF-17]
+    br: []
+    source: [AR-08, AR-19]
+    decided_by: [DC-041]
+
+  - id: TS-09
+    layer: ファイルの置き場
+    choice: "Amazon S3（請求書の PDF と連携のファイル。保存期間を過ぎたものを消す設定・版の管理・大阪の地域への写し）"
+    status: 案
+    default: false
+    candidates: ["Amazon S3"]
+    reason: "DB を大きくせず、保存期間ごとの消し方を設定で持つ（AR-19・IP-14・IP-33）。請求書は 10 年残す（DC-009）"
+    rejected: []
+    nf: [NF-06, NF-17, NF-22]
+    br: []
+    source: [AR-19, IP-14, IP-33]
+    decided_by: [DC-009, DC-041]
+
+  - id: TS-10
+    layer: 監視
+    choice: "Amazon CloudWatch（死活・応答の時間・ジョブと連携の失敗）。アプリのログと AWS の操作の記録（CloudTrail）を 1 か所に集めて 1 年残す"
+    status: 案
+    default: false
+    candidates: ["Amazon CloudWatch"]
+    reason: "監視と障害の対応は開発側の保守が利用時間の中に行う（DC-013）。連携の失敗は 3 回の自動の送り直しの後に知らせる（DC-051・AR-15・IP-45・IP-51）"
+    rejected: []
+    nf: [NF-09, NF-10, NF-20, NF-23]
+    br: []
+    source: [AR-15, IP-45, IP-51]
+    decided_by: [DC-013, DC-051]
+
+  - id: TS-11
+    layer: クラウド
+    choice: "AWS（本番は東京の地域、災害のときの待機は大阪の地域）"
+    status: 案
+    default: true
+    candidates: ["AWS", "Microsoft Azure", "Google Cloud"]
+    reason: "既定（本番の置き場所は AWS）。国内に 2 つの地域を持つパブリッククラウドを使い、データを国内に置く（DC-012・AR-20・IP-11）"
+    rejected: []
+    nf: [NF-06]
+    br: []
+    source: [AR-20, IP-11]
+    decided_by: [DC-012]
+
+  - id: TS-12
+    layer: PoC の置き場所
+    choice: "Vercel（画面と API）+ Neon（PostgreSQL）の無料の枠"
+    status: 案
+    default: true
+    candidates: ["Vercel + Neon"]
+    reason: "既定。要件定義の間に AWS の環境を待たずに画面の見え方を発注元に見せる。本番の構成とは別物と割り切る（IP-15）"
+    rejected: []
+    nf: []
+    br: []
+    source: [IP-15]
+
+  - id: TS-13
+    layer: IaC
+    choice: "Terraform（仮置き）"
+    status: 案
+    default: true
+    candidates: ["Terraform"]
+    reason: "クラウドの構成はコードで持つ（AR-23）。何で書くかは開発側の社内の未決（cc-sier の N41）で、既定の Terraform を仮置きにした。この案件の問合せにはしない"
+    rejected: []
+    nf: []
+    br: []
+    source: [AR-23]
+    decided_by: [DC-012]

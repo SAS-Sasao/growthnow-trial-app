@@ -1,5 +1,5 @@
 id: EN-002
-name: 受注の明細
+name: 受注明細
 table: order_lines
 tenant: false
 description: ''
