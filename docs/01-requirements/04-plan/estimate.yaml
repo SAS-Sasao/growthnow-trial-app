@@ -4,7 +4,7 @@
 # - 工数は、体制の前提（DC-010）× 日程（DC-001）の人月を、業務のまとまりの大きさ（機能の数と連携の数）で WBS の行に割り付けた
 # - 1 人月 = 20 人日（DC-011）。金額は円・税抜。単価は役割ごと（DC-011）で、method.day_rate は役割の組み合わせから求めた平均
 # - クラウドの利用料・端末・第三者の脆弱性の診断・ライセンスは工数の外（DC-011）で、発注元が持つ。costs に試算を置く（料金表は引いていない架空の値のため status: 仮）
-# - 里程標（関門・受領・稼働）は 0 人日
+# - 里程標（フェーズゲート・受領・稼働）は 0 人日
 # - 2026-12-20: 画面の数を画面一覧（24 画面）に合わせて行の根拠の文を直した（工数は変えていない）。規模からの算出（calculated）は参考で、見積の金額は変えない（差の詳しい理由の見込みは判断の記録）
 
 meta: {title: 見積もり, renders_to: [{doc: DOC-P01, part: "3"}]}
@@ -172,7 +172,7 @@ items:
   - {id: ES-15, wbs: "2.5", effort_days: 30, basis: "問合せ 101 件と未決 18 件の回答を、決定の記録に起こして要件へ反映する", assumptions: []}
   - {id: ES-16, wbs: "2.6", effort_days: 6, basis: "用語 41 件の確定の案の用意と読み合わせ。確定する人の工数は含めない", assumptions: [], decision: [DC-025]}
   - {id: ES-17, wbs: "2.7", effort_days: 14, basis: "稼働の範囲（全機能・全拠点の一斉）を固定し、範囲の増えた分で見積もりを見直す", assumptions: [], decision: [DC-003, DC-004, DC-010, DC-011], question: [Q-09], inquiry: [INQ-027, INQ-041]}
-  - {id: ES-18, wbs: "2.8", effort_days: 0, basis: "関門 1（里程標）。検査を通す作業は 2.5 に含める", assumptions: []}
+  - {id: ES-18, wbs: "2.8", effort_days: 0, basis: "フェーズゲート 1（里程標）。検査を通す作業は 2.5 に含める", assumptions: []}
 
   # ---- 3 設計（2027-06〜08。アーキテクト 1・SE が 06〜07 は 7、08 は 5 = 22 人月 = 440 人日） ----
   - {id: ES-19, wbs: "3.1", effort_days: 70, basis: "受注の機能 8 件・画面 7 つ（画面一覧）と状態の遷移（受注の明細ごと）", fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011], assumptions: [], decision: [DC-030]}
@@ -186,7 +186,7 @@ items:
   - {id: ES-27, wbs: "3.9", effort_days: 20, basis: "帳票 5 件の項目の確定。項目は 2027-06-30 までに発注元から受け取る", fn: [FN-027, FN-031, FN-038, FN-039, FN-040], assumptions: [], decision: [DC-045], question: [Q-08], inquiry: [INQ-020]}
   - {id: ES-28, wbs: "3.10", effort_days: 40, basis: "クラウドの基盤（環境 5 つ）・ログインと役割（多要素認証・社内の認証とつなぐ）・操作の記録・保管・開発の環境の用意", fn: [FN-041, FN-042, FN-043], assumptions: [], decision: [DC-012, DC-049, DC-052], question: [Q-05], inquiry: [INQ-054, INQ-057, INQ-064, INQ-066, INQ-067, INQ-079, INQ-080]}
   - {id: ES-29, wbs: "3.11", effort_days: 20, basis: "業務フロー 9 本の受入の基準と E2E のシナリオ", assumptions: []}
-  - {id: ES-30, wbs: "3.12", effort_days: 0, basis: "関門 2（里程標）。仕様書の作業は 3.1〜3.11 に含める", assumptions: []}
+  - {id: ES-30, wbs: "3.12", effort_days: 0, basis: "フェーズゲート 2（里程標）。仕様書の作業は 3.1〜3.11 に含める", assumptions: []}
 
   # ---- 4 実装（2027-07〜10。単体のテストを含む。SE 1・プログラマで 25 人月 = 500 人日） ----
   - {id: ES-31, wbs: "4.1", effort_days: 85, basis: "受注の機能 8 件・画面 7 つ（画面一覧）と帳票 1 件（FN-038）", fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038], assumptions: ["医療機関向けの画面は 1 つの作りでスマートフォンと PC に合わせる"]}
@@ -205,7 +205,7 @@ items:
   - {id: ES-42, wbs: "5.2.1", effort_days: 90, basis: "業務フロー 9 本の通しと回収の対象の一覧", assumptions: []}
   - {id: ES-43, wbs: "5.2.2", effort_days: 45, basis: "数字の目標がある非機能（同時 250 名・画面 2 秒・回収の対象の一覧 10 分以内・障害と災害の再開）と脆弱性の診断の指摘の手直し", assumptions: ["負荷をかける道具の費用は含めない"], decision: [DC-035, DC-048, DC-049], inquiry: [INQ-018, INQ-057]}
   - {id: ES-44, wbs: "5.3", effort_days: 55, basis: "受入テスト（業務の担当 12 名と情報システム部 3 名。2027-12-01〜12-17）の支え: 環境・データの用意・問合せと不具合の手直し", assumptions: [], decision: [DC-015], inquiry: [INQ-099]}
-  - {id: ES-45, wbs: "5.4", effort_days: 0, basis: "関門 3（里程標）。E2E のエビデンスを用意する作業は 5.2 に含める", assumptions: []}
+  - {id: ES-45, wbs: "5.4", effort_days: 0, basis: "フェーズゲート 3（里程標）。E2E のエビデンスを用意する作業は 5.2 に含める", assumptions: []}
 
   # ---- 6 移行（2027-10〜2028-01。SE 8 人月 = 160 人日） ----
   - {id: ES-46, wbs: "6.1", effort_days: 20, basis: "一斉の移行の計画・戻しの手順・移行の日の段取り", assumptions: [], decision: [DC-004, DC-005], question: [Q-09], inquiry: [INQ-026, INQ-027, INQ-051]}

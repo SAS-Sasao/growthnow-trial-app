@@ -1,0 +1,60 @@
+meta:
+  title: 画面一覧（架空）
+  renders_to:
+  - doc: DOC-D13
+    part: '2'
+items:
+- id: SC-11
+  name: ログイン
+  fn:
+  - FN-001
+  next:
+  - SC-14
+  roles:
+  - SH-02
+- id: SC-14
+  name: メニュー（社内）
+  fn:
+  - FN-001
+  next:
+  - SC-16
+  - SC-01
+  - SC-09
+  roles:
+  - SH-02
+  - SH-19
+- id: SC-16
+  name: 受注の検索と一覧
+  fn:
+  - FN-001
+  next:
+  - SC-17
+  roles:
+  - SH-02
+- id: SC-17
+  name: 受注の照会
+  fn:
+  - FN-001
+  next:
+  - SC-01
+  - SC-09
+  roles:
+  - SH-02
+- id: SC-01
+  name: 受注の登録
+  fn:
+  - FN-001
+  - FN-007
+  - FN-009
+  next:
+  - SC-17
+  roles:
+  - SH-02
+- id: SC-09
+  name: 止まった受注の承認
+  fn:
+  - FN-010
+  next:
+  - SC-17
+  roles:
+  - SH-19

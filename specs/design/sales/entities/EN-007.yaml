@@ -1,0 +1,18 @@
+id: EN-007
+name: 出荷の実績
+table: shipments
+tenant: false
+description: ''
+attributes:
+- name: 受注番号
+  column: order_no
+  type: string(20)
+  pk: true
+  fk: EN-006.order_no
+- name: 出荷日
+  column: ship_date
+  type: date
+  required: true
+- name: ロット番号
+  column: lot_no
+  type: string(20)

@@ -1,0 +1,64 @@
+meta:
+  title: 外部 IF 一覧（架空）
+  renders_to:
+  - doc: DOC-D15
+    part: '2'
+items:
+- id: IF-01
+  name: 倉庫への出荷の指示
+  partner: 倉庫管理のシステム（架空）
+  direction: 送る
+  method: CSV のファイル
+  frequency: 10 分ごと
+  format: UTF-8 の CSV・見出しの行あり（架空）
+  fn:
+  - FN-013
+  fields:
+  - name: ORDER_NO
+    type: string(20)
+    required: true
+    to: 出荷の指示.受注番号
+  - name: ITEM_CD
+    type: string(13)
+    required: true
+    to: 出荷の指示.商品
+    convert: こちらの商品のコードを相手のコードへ置き換える（架空の表）
+  - name: QTY
+    type: integer
+    required: true
+    to: 出荷の指示.数量
+  errors:
+  - when: 相手のフォルダに置けない
+    action: BT-01 の次の回に置き直す
+  - when: 相手が取り込みを拒んだ
+    action: 拒まれた行を運用の担当へ知らせる
+  retry:
+    times: 3
+    interval: 10 分
+    then: 運用の担当へメールで知らせる（架空）
+- id: IF-02
+  name: 倉庫からの出荷の実績
+  partner: 倉庫管理のシステム（架空）
+  direction: 受ける
+  method: CSV のファイル
+  frequency: 10 分ごと
+  fn:
+  - FN-015
+  fields:
+  - name: ORDER_NO
+    type: string(20)
+    required: true
+    to: 出荷の実績.受注番号
+  - name: SHIP_DATE
+    type: date
+    required: true
+    to: 出荷の実績.出荷日
+  - name: LOT
+    type: string(20)
+    to: 出荷の実績.ロット番号
+  errors:
+  - when: 受注番号が無い行
+    action: その行だけ取り込まず、取り込めなかった一覧に出す
+  retry:
+    times: 0
+    then: 次の回のファイルで取り込む

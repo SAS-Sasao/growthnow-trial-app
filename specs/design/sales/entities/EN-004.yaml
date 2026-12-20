@@ -1,0 +1,18 @@
+id: EN-004
+name: 商品
+table: items
+tenant: false
+description: ''
+attributes:
+- name: 商品コード
+  column: item_code
+  type: string(13)
+  pk: true
+- name: 名前
+  column: name
+  type: string(60)
+  required: true
+- name: 標準の単価
+  column: list_price
+  type: decimal(10,0)
+  required: true

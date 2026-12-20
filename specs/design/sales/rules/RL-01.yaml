@@ -1,0 +1,12 @@
+id: RL-01
+name: 与信の確認
+inputs:
+- 与信の残り
+- 受注の金額
+rules:
+- id: R1
+  when: 受注の金額 <= 与信の残り
+  then: 受注は確定
+- id: R2
+  when: 受注の金額 > 与信の残り
+  then: 受注は保留

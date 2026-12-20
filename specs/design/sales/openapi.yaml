@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: 販売管理の API（架空）
+  version: 0.0.1
+paths:
+  /orders:
+    post:
+      x-id: API-001
+      x-fn:
+      - FN-001
+      - FN-007
+      - FN-009
+      summary: 受注の登録
+      x-error-codes:
+      - CREDIT_OVER
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - customer_code
+              - lines
+              properties:
+                customer_code:
+                  type: string
+                  title: 医療機関
+                  description: 医療機関コード
+                lines:
+                  type: array
+                  title: 明細
+                  description: 商品と数量の並び
+      responses:
+        '201':
+          description: 登録した
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_no:
+                    type: string
+                    title: 受注番号
+                  status:
+                    type: string
+                    title: 状態
+  /orders/{order_no}/approve:
+    post:
+      x-id: API-002
+      x-fn:
+      - FN-010
+      summary: 保留の受注の承認
+      parameters:
+      - name: order_no
+        in: path
+        required: true
+        schema:
+          type: string
+        description: 受注番号
+      responses:
+        '200':
+          description: 承認した

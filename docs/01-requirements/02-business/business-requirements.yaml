@@ -881,6 +881,7 @@ processes:
   - {id: BP-09-S06, kind: end, outcome: OC-1}
 items:
 - id: BR-001
+  label: 電話・FAX の受注の入力の誤り
   title: 電話・FAX で受けた注文を受注として登録するときの入力の誤りを減らす
   purpose: 入力の誤りによる誤出荷を減らす
   target_roles: [SH-02, SH-01]
@@ -904,6 +905,7 @@ items:
   source: [RFP-013, RFP-014, RFP-029]
   decided_by: [DC-021, DC-024, DC-025, DC-033, DC-050, DC-054, DC-055, DC-056]
 - id: BR-002
+  label: Web の注文の受注登録
   title: 医療機関が Web から注文を出し、受注として登録されるようにする
   purpose: 営業事務の入力を減らし、医療機関の担当者が自分で出した注文がそのまま受注として登録されるようにする
   target_roles: [SH-08, SH-02]
@@ -926,6 +928,7 @@ items:
   source: [RFP-030, RFP-073]
   decided_by: [DC-017, DC-019, DC-048, DC-050, DC-052, DC-054]
 - id: BR-003
+  label: EDI の注文の取り込み
   title: 医療機関の EDI から注文のデータを受け取り受注として登録する
   purpose: EDI で注文を出す医療機関の注文を、手で入力せずに受注として登録する
   target_roles: [SH-11, SH-02, SH-06]
@@ -970,6 +973,7 @@ items:
   source: [RFP-017, RFP-033, RFP-034]
   decided_by: [DC-024, DC-025, DC-028, DC-033, DC-050, DC-054, DC-055, DC-056]
 - id: BR-005
+  label: 販売の許可の確認
   title: 販売の許可を確かめていない医療機関から高度管理医療機器の受注を受けない
   purpose: 高度管理医療機器を、販売の許可を確かめていない医療機関から受注しない。許可の有効期限も確かめる（RFP §3.1 (5)。RFP は業務の決まりと書く）
   target_roles: [SH-05, SH-02, SH-01, SH-08]
@@ -1013,6 +1017,7 @@ items:
   source: [RFP-036]
   decided_by: [DC-023, DC-024, DC-025, DC-033, DC-050, DC-054, DC-056]
 - id: BR-007
+  label: 出荷の指示の送信
   title: 確定した受注の出荷の指示を倉庫管理のシステムへ送る
   purpose: 受注から出荷までを手で渡さずにつなぐ
   target_roles: [SH-03, SH-12, SH-02]
@@ -1034,6 +1039,7 @@ items:
   source: [RFP-022, RFP-028, RFP-037, RFP-038]
   decided_by: [DC-024, DC-025, DC-031, DC-033, DC-050, DC-054, DC-056]
 - id: BR-008
+  label: ロット・シリアル・期限の記録
   title: 出荷の明細ごとにロット番号・シリアル番号・使用期限を記録する
   purpose: 回収のときに出荷先を追えるようにする
   target_roles: [SH-03, SH-05, SH-12]
@@ -1056,6 +1062,7 @@ items:
   source: [RFP-015, RFP-039, RFP-063]
   decided_by: [DC-008, DC-009, DC-016, DC-024, DC-025, DC-031, DC-033, DC-034, DC-050, DC-054, DC-056]
 - id: BR-009
+  label: 使用期限の近い商品の出荷
   title: 使用期限まで 90 日を切った商品を医療機関の了承なしに出荷しない
   purpose: 使用期限の近い商品が了承なしに医療機関へ届かないようにする
   target_roles: [SH-03, SH-08, SH-01]
@@ -1078,6 +1085,7 @@ items:
   source: [RFP-040]
   decided_by: [DC-016, DC-024, DC-025, DC-031, DC-033, DC-050, DC-054, DC-056]
 - id: BR-010
+  label: 緊急の受注の当日出荷
   title: 当日の 15 時までに受けた緊急の受注を当日に出荷する
   purpose: 緊急の受注（受注ごとに印を付ける）を、当日の 15 時までに受けたものは、その受注を当日に出荷する（RFP §3.2 (4)）
   target_roles: [SH-03, SH-02, SH-08, SH-01]
@@ -1100,6 +1108,7 @@ items:
   source: [RFP-041, RFP-059]
   decided_by: [DC-024, DC-025, DC-033, DC-050, DC-054, DC-056]
 - id: BR-011
+  label: ロットごとの在庫
   title: 物流センターの在庫をロット番号・使用期限ごとに見られるようにする
   purpose: 物流センターの在庫をロット番号・使用期限ごとに持ち、見られるようにする（RFP §3.3 (1)・(4)）。営業・営業事務・物流が受注と出荷の判断に在庫を使うためという理由は RFP に無く、案（読み合わせで確かめる）
   target_roles: [SH-03, SH-01, SH-02, SH-12]
@@ -1122,6 +1131,7 @@ items:
   source: [RFP-023, RFP-042, RFP-046]
   decided_by: [DC-024, DC-025, DC-031, DC-032, DC-033, DC-034, DC-046, DC-050, DC-054, DC-056]
 - id: BR-012
+  label: 病院ごとの預託在庫
   title: 病院の預託在庫を病院ごと・ロット番号ごとに持つ
   purpose: 預託在庫の残りを回収と請求に使えるようにする
   target_roles: [SH-01, SH-05, SH-04, SH-21]
@@ -1143,6 +1153,7 @@ items:
   source: [RFP-023, RFP-043, RFP-046]
   decided_by: [DC-024, DC-025, DC-032, DC-033, DC-036, DC-037, DC-038, DC-039, DC-050, DC-056]
 - id: BR-013
+  label: 預託在庫の消費の報告
   title: 預託在庫の消費の報告をタブレットで受け請求の対象にする
   purpose: 預託在庫の消費から請求までの日数を短くする
   target_roles: [SH-09, SH-04, SH-02]
@@ -1187,6 +1198,7 @@ items:
   source: [RFP-024, RFP-047, RFP-048, RFP-049, RFP-050]
   decided_by: [DC-006, DC-023, DC-024, DC-025, DC-033, DC-040, DC-041, DC-042, DC-050, DC-055, DC-056]
 - id: BR-015
+  label: 売上の仕訳の CSV
   title: 売上の仕訳を会計のシステムへ CSV で送る
   purpose: 売上の仕訳を会計のシステムへ CSV で送る（RFP §3.4 (4)・§2.2）。経理が売上の仕訳を手で入れずに済むようにするという理由は RFP に無く、案
   target_roles: [SH-04, SH-13]
@@ -1208,6 +1220,7 @@ items:
   source: [RFP-027, RFP-051]
   decided_by: [DC-024, DC-025, DC-033, DC-044, DC-050, DC-056]
 - id: BR-016
+  label: 回収の一覧を 10 分以内
   title: 回収のとき出荷先と預託在庫の残りの一覧を 10 分以内に出す
   purpose: 回収のときに出荷先を特定するまでの時間を数日から 10 分以内にする
   target_roles: [SH-05, SH-01]
@@ -1230,6 +1243,7 @@ items:
   source: [RFP-015, RFP-019, RFP-052, RFP-053]
   decided_by: [DC-008, DC-009, DC-016, DC-024, DC-025, DC-033, DC-034, DC-035, DC-036, DC-037, DC-050, DC-056]
 - id: BR-017
+  label: 販売の許可の持ち方
   title: 医療機関のマスタに販売の許可の種類と有効期限を持つ
   purpose: 受注の時点で販売の許可を確かめられるようにする
   target_roles: [SH-05, SH-02]
@@ -1252,6 +1266,7 @@ items:
   source: [RFP-025, RFP-054]
   decided_by: [DC-016, DC-022, DC-024, DC-025, DC-033, DC-050, DC-054, DC-056]
 - id: BR-018
+  label: 医療機器の分類とバーコード
   title: 商品のマスタに医療機器の分類と GS1 のバーコードの番号を持つ
   purpose: 高度管理医療機器の見分けと GS1 のバーコードの番号を受注・出荷・消費の報告で使えるようにする
   target_roles: [SH-20, SH-02]
@@ -1273,6 +1288,7 @@ items:
   source: [RFP-025, RFP-055]
   decided_by: [DC-024, DC-025, DC-033, DC-038, DC-046, DC-050, DC-054, DC-056]
 - id: BR-019
+  label: 契約の単価をシステムで
   title: 契約の単価を Excel でなくシステムで持つ
   purpose: 請求の単価の誤りをなくす
   target_roles: [SH-01, SH-02, SH-04]
@@ -1295,6 +1311,7 @@ items:
   source: [RFP-017, RFP-025, RFP-056]
   decided_by: [DC-028, DC-050, DC-055]
 - id: BR-020
+  label: 帳票の出力
   title: 受注・出荷・請求・預託在庫・回収の帳票を出す
   purpose: 各業務の担当が受注・出荷・請求・預託在庫の消費・回収の対象を一覧で確かめられるようにする
   target_roles: [SH-01, SH-02, SH-03, SH-04, SH-05]
@@ -1335,6 +1352,7 @@ items:
   source: [RFP-006, RFP-007, RFP-008, RFP-009, RFP-010, RFP-011, RFP-018, RFP-066, RFP-067, RFP-068]
   decided_by: [DC-014, DC-023, DC-046, DC-048, DC-050, DC-054, DC-055]
 - id: BR-022
+  label: 止まる時間を月 1 時間以内
   title: 利用時間の中でシステムが止まる時間を月に 1 時間以内にする
   purpose: 平日と土曜の利用時間の中で、受注・出荷の業務がシステムの停止で止まる時間を月に 1 時間以内に抑える（RFP §4）
   target_roles: [SH-01, SH-02, SH-03, SH-04, SH-08, SH-09]
@@ -1358,6 +1376,7 @@ items:
   source: [RFP-059, RFP-060, RFP-061, RFP-062]
   decided_by: [DC-025, DC-048, DC-049, DC-050, DC-054]
 - id: BR-023
+  label: 個人情報の役割での絞り込み
   title: 医療機関の担当者の個人情報を役割で絞って扱う
   purpose: 医療機関の担当者の個人情報を見られる人を役割で限り、操作の記録を残す
   target_roles: [SH-06, SH-08, SH-09]
@@ -1379,6 +1398,7 @@ items:
   source: [RFP-064]
   decided_by: [DC-048, DC-050, DC-052]
 - id: BR-024
+  label: 移行と切り替え
   title: いまのパッケージからマスタと過去 5 年の取引を移し保守の期限までに切り替える
   purpose: 保守の期限（2028 年 3 月）までに新しいシステムへ切り替える
   target_roles: [SH-06, SH-15, SH-05]
@@ -1401,6 +1421,7 @@ items:
   source: [RFP-012, RFP-063, RFP-065, RFP-070, RFP-071]
   decided_by: [DC-001, DC-003, DC-004, DC-005, DC-006, DC-008, DC-009, DC-016, DC-024, DC-025, DC-033, DC-050, DC-056]
 - id: BR-025
+  label: 入金の消し込み
   title: 銀行の入金の明細を取り込み、入金を消し込む
   purpose: 売掛の残りを正しく持ち、与信の残りの計算に使う
   target_roles: [SH-04]

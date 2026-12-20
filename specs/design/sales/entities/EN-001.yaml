@@ -1,0 +1,38 @@
+id: EN-001
+name: 受注
+table: orders
+tenant: false
+description: 1 回の注文。明細を束ねる（架空の定義）
+attributes:
+- name: 受注番号
+  column: order_no
+  type: string(20)
+  pk: true
+- name: 医療機関
+  column: customer_code
+  type: string(10)
+  required: true
+  fk: EN-003.customer_code
+- name: 金額
+  column: amount
+  type: decimal(12,0)
+  required: true
+- name: 状態
+  column: status
+  type: enum(登録,確定,保留)
+  required: true
+- name: 登録日時
+  column: created_at
+  type: timestamp
+  required: true
+states:
+  field: 状態
+  transitions:
+  - from: 登録
+    to: 確定
+  - from: 登録
+    to: 保留
+  - from: 保留
+    to: 確定
+    by: SH-19
+    when: 経理の課長が承認した

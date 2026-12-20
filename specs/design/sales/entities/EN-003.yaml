@@ -1,0 +1,18 @@
+id: EN-003
+name: 医療機関
+table: customers
+tenant: false
+description: ''
+attributes:
+- name: 医療機関コード
+  column: customer_code
+  type: string(10)
+  pk: true
+- name: 名前
+  column: name
+  type: string(60)
+  required: true
+- name: 与信の限度
+  column: credit_limit
+  type: decimal(12,0)
+  required: true

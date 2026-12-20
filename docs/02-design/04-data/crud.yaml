@@ -1,0 +1,36 @@
+meta:
+  title: CRUD（架空）
+  renders_to:
+  - doc: DOC-D18
+    part: '1'
+items:
+- fn: FN-001
+  entity: 受注
+  ops: C
+- fn: FN-001
+  entity: 受注の明細
+  ops: C
+- fn: FN-001
+  entity: 医療機関
+  ops: R
+- fn: FN-001
+  entity: 商品
+  ops: R
+- fn: FN-007
+  entity: 契約の単価
+  ops: R
+- fn: FN-009
+  entity: 受注
+  ops: R
+- fn: FN-010
+  entity: 受注
+  ops: U
+- fn: FN-010
+  entity: 出荷の指示
+  ops: C
+- fn: FN-013
+  entity: 出荷の指示
+  ops: RU
+- fn: FN-015
+  entity: 出荷の実績
+  ops: C

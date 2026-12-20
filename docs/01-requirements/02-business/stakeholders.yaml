@@ -58,6 +58,7 @@ items:
   - id: SH-03
     role: 物流（物流センターの事務の担当）
     label: 物流センターの事務
+    abbr: 物流の事務
     dept: 物流部
     location: [物流センター（2 拠点）]
     count: 40
@@ -102,6 +103,7 @@ items:
     inquiry: [INQ-102]
     role: 品質保証・薬事の部署（回収と販売の許可の確認の責任者）
     label: 品質保証・薬事の部署
+    abbr: 品質保証・薬事
     dept: 品質保証・薬事の部署
     location: 本社
     count: 4
@@ -123,6 +125,7 @@ items:
     inquiry: [INQ-102]
     role: 情報システム部（発注元で RFP を出した部署・発注の窓口）
     label: 発注元の情報システム部
+    abbr: 発注元の情シス
     dept: 情報システム部
     location: 本社
     count: 9
@@ -325,6 +328,7 @@ items:
   - id: SH-17
     role: 開発側の要件定義チーム
     label: 開発側の要件定義チーム
+    abbr: 要件定義チーム
     dept: GrowthNow
     location: 開発側の事務所・発注元の本社（要件定義と受入テストの期間は週 2 日）
     count: 6
@@ -340,6 +344,7 @@ items:
   - id: SH-18
     role: 開発側の設計チーム・実装チーム
     label: 開発側の設計・実装チーム
+    abbr: 設計・実装チーム
     dept: GrowthNow
     location: 開発側の事務所
     count: 14
@@ -395,6 +400,7 @@ items:
     inquiry: [INQ-104]
     role: 営業（預託在庫を病院へ置く・補充する数を決める）
     label: 預託在庫の補充を決める営業
+    abbr: 預託の営業
     dept: 営業と同じ
     location: [本社, 営業所（6 か所）]
     count: 24

@@ -1,0 +1,23 @@
+id: EN-006
+name: 出荷の指示
+table: ship_orders
+tenant: false
+description: ''
+attributes:
+- name: 受注番号
+  column: order_no
+  type: string(20)
+  pk: true
+  fk: EN-001.order_no
+- name: 商品
+  column: item_code
+  type: string(13)
+  required: true
+  fk: EN-004.item_code
+- name: 数量
+  column: qty
+  type: integer
+  required: true
+- name: 送った日時
+  column: sent_at
+  type: timestamp

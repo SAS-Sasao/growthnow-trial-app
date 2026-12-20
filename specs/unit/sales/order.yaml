@@ -1,0 +1,149 @@
+items:
+- id: UT-001
+  target:
+    module: MD-01
+    function: check_credit
+  fn:
+  - FN-009
+  technique: 境界値
+  from: RL-01#R1
+  input:
+    与信の残り: 999999
+    受注の金額: 999999
+  expected: 確定
+- id: UT-002
+  target:
+    module: MD-01
+    function: check_credit
+  fn:
+  - FN-009
+  technique: 境界値
+  from: RL-01#R2
+  input:
+    与信の残り: 999999
+    受注の金額: 1000000
+  expected: 保留
+- id: UT-003
+  target:
+    module: MD-01
+    function: apply_price
+  fn:
+  - FN-007
+  technique: デシジョンテーブル
+  from: RL-02#R1
+  input:
+    契約の単価: 99
+  expected: 単価は 99
+- id: UT-004
+  target:
+    module: MD-01
+    function: apply_price
+  fn:
+  - FN-007
+  technique: デシジョンテーブル
+  from: RL-02#R2
+  input:
+    契約の単価: 無し
+    標準の単価: 111
+  expected: 単価は 111
+- id: UT-005
+  target:
+    module: MD-01
+    function: Order.confirm
+  fn:
+  - FN-010
+  technique: 状態遷移
+  from: EN-001#登録->確定
+  input:
+    状態: 登録
+  expected: 確定になる
+- id: UT-006
+  target:
+    module: MD-01
+    function: Order.hold
+  fn:
+  - FN-009
+  technique: 状態遷移
+  from: EN-001#登録->保留
+  input:
+    状態: 登録
+  expected: 保留になる
+- id: UT-007
+  target:
+    module: MD-01
+    function: Order.approve
+  fn:
+  - FN-010
+  technique: 状態遷移
+  from: EN-001#保留->確定
+  input:
+    状態: 保留
+  expected: 確定になる
+- id: UT-008
+  target:
+    module: MD-01
+    function: Order.confirm
+  fn:
+  - FN-010
+  technique: 状態遷移
+  from: EN-001#確定->禁止
+  input:
+    状態: 確定
+  expected: 変えられない（エラー）
+- id: UT-009
+  target:
+    module: MD-01
+    function: Order.hold
+  fn:
+  - FN-009
+  technique: 状態遷移
+  from: EN-001#登録->禁止
+  input:
+    状態: 登録
+    操作: 差し戻し
+  expected: 変えられない（エラー）
+- id: UT-010
+  target:
+    module: MD-01
+    function: Order.hold
+  fn:
+  - FN-009
+  technique: 状態遷移
+  from: EN-001#保留->禁止
+  input:
+    状態: 保留
+    操作: 保留
+  expected: 変えられない（エラー）
+- id: UT-011
+  target:
+    module: MD-02
+    function: RegisterOrder
+  fn:
+  - FN-001
+  technique: エラー
+  from: API-001#CREDIT_OVER
+  input:
+    受注の金額: 1000000
+  expected: CREDIT_OVER を返す
+- id: UT-012
+  target:
+    module: MD-02
+    function: RegisterOrder
+  fn:
+  - FN-001
+  technique: 境界値
+  from: SC-01#数量
+  input:
+    数量: 1
+  expected: 登録できる
+- id: UT-013
+  target:
+    module: MD-02
+    function: RegisterOrder
+  fn:
+  - FN-001
+  technique: 境界値
+  from: SC-01#数量
+  input:
+    数量: 10000
+  expected: 入力のエラー

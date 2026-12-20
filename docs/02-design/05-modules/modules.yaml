@@ -1,0 +1,34 @@
+meta:
+  title: モジュール（架空）
+  renders_to:
+  - doc: DOC-D02
+    part: '1'
+items:
+- id: MD-01
+  name: order
+  layer: domain
+  depends_on: []
+  classes:
+  - name: Order
+    kind: 集約
+    term: TM-001
+  - name: CreditCheck
+    kind: ドメインサービス
+- id: MD-02
+  name: order_app
+  layer: application
+  depends_on:
+  - MD-01
+  classes:
+  - name: RegisterOrder
+    kind: ユースケース
+- id: MD-03
+  name: wms_adapter
+  layer: adapter
+  depends_on:
+  - MD-01
+  - MD-02
+  classes:
+  - name: WmsFileGateway
+    kind: ゲートウェイ
+    term: TM-006

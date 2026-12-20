@@ -1,0 +1,73 @@
+id: SC-01
+purpose: 営業事務が電話・FAX の注文を受注として登録する（架空の設計）
+layout:
+  areas:
+  - name: 見出し
+    items:
+    - 画面の名前
+    - ログインした人
+  - name: 受注の見出し
+    items:
+    - 医療機関
+    - 希望の納品日
+  - name: 明細
+    items:
+    - 商品
+    - 数量
+    - 単価
+    - 金額
+  - name: ボタン
+    items:
+    - 登録
+    - 戻る
+fields:
+- name: 医療機関
+  area: 受注の見出し
+  maps_to: 受注.医療機関
+  type: string(10)
+  required: true
+  check: 医療機関のマスタにあること
+- name: 商品
+  area: 明細
+  maps_to: 受注の明細.商品
+  type: string(13)
+  required: true
+  check: 商品のマスタにあること
+- name: 数量
+  area: 明細
+  maps_to: 受注の明細.数量
+  type: integer
+  required: true
+  default: '1'
+  min: 1
+  max: 9999
+- name: 単価
+  area: 明細
+  maps_to: 受注の明細.単価
+  type: decimal(10,0)
+  check: 表示だけ（契約の単価の当てはめで入る）
+events:
+- trigger: 登録のボタン
+  action: 受注を登録する（API の受注の登録）
+  next: SC-17
+  message: MSG-01
+- trigger: 登録のボタン（与信を超える）
+  action: 受注を保留で登録する
+  next: SC-17
+  message: MSG-02
+- trigger: 戻るのボタン
+  action: 入力を捨てる
+  next: SC-14
+messages:
+- id: MSG-01
+  kind: 完了
+  text: 受注を登録しました
+  when: 登録できた
+- id: MSG-02
+  kind: 注意
+  text: 与信の限度を超えています。受注は保留になりました
+  when: 与信の残りを超えた
+- id: MSG-03
+  kind: エラー
+  text: マスタに無いコードです
+  when: 医療機関か商品がマスタに無い

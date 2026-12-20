@@ -1,0 +1,64 @@
+meta:
+  title: 帳票一覧（架空）
+  renders_to:
+  - doc: DOC-D14
+    part: '1'
+items:
+- id: RP-01
+  name: 受注の一覧
+  fn:
+  - FN-001
+  trigger: 受注の検索と一覧の画面から
+  format: PDF
+  paper: A4 横
+  fields:
+  - name: 受注番号
+    maps_to: 受注.受注番号
+  - name: 医療機関
+    maps_to: 医療機関.名前
+  - name: 金額
+    maps_to: 受注.金額
+    format: 3 桁ごとにカンマ
+  - name: 状態
+    maps_to: 受注.状態
+  layout:
+    areas:
+    - name: 見出し
+      items:
+      - 帳票の名前
+      - 出した日時
+    - name: 明細
+      items:
+      - 受注番号
+      - 医療機関
+      - 金額
+      - 状態
+- id: RP-02
+  name: 請求書
+  fn:
+  - FN-026
+  trigger: 月末の請求の締めのあと
+  format: PDF
+  paper: A4 縦
+  fields:
+  - name: 請求先
+    maps_to: 医療機関.名前
+  - name: 請求の金額
+    format: 3 桁ごとにカンマ
+  - 支払の期限
+  layout:
+    areas:
+    - name: 宛先
+      items:
+      - 請求先
+      - 住所
+    - name: 明細
+      items:
+      - 出荷日
+      - 商品
+      - 数量
+      - 金額
+    - name: 合計
+      items:
+      - 請求の金額
+      - 支払の期限

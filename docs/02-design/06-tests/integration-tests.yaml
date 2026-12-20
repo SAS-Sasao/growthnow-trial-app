@@ -1,0 +1,120 @@
+meta:
+  title: 結合テスト（架空）
+  renders_to:
+  - doc: DOC-T03
+    part: '1'
+items:
+- id: IT-01
+  name: 電話の注文から出荷の指示まで
+  kind: 画面
+  fn:
+  - FN-001
+  - FN-007
+  - FN-009
+  - FN-010
+  - FN-013
+  screens:
+  - SC-11
+  - SC-14
+  - SC-01
+  - SC-17
+  interfaces:
+  - IF-01
+  precondition: 架空の医療機関「テスト病院 A」に与信の残り 999,999 円
+  scenarios:
+  - 営業事務が受注を登録すると確定する
+  patterns:
+  - id: P1
+    name: 与信の内に収まる
+    steps:
+    - ログインする
+    - 受注の登録を開く
+    - 数量 1 で登録する
+    - 10 分待つ
+    input:
+    - 商品 テスト品 X
+    - 数量 1
+    expected:
+    - 受注が確定になる
+    - 倉庫への出荷の指示のファイルに 1 行出る
+  - id: P2
+    name: 与信を超える
+    steps:
+    - ログインする
+    - 受注の登録を開く
+    - 数量 9999 で登録する
+    input:
+    - 数量 9999
+    expected:
+    - 受注が保留になる
+    - メッセージ「与信の限度を超えています。受注は保留になりました」
+    - 出荷の指示は出ない
+- id: IT-02
+  name: 保留の受注の承認から出荷の指示まで
+  kind: 画面
+  fn:
+  - FN-009
+  - FN-010
+  - FN-013
+  screens:
+  - SC-09
+  - SC-17
+  interfaces:
+  - IF-01
+  patterns:
+  - id: P1
+    name: 承認する
+    steps:
+    - 経理の課長でログインする
+    - 止まった受注の承認を開く
+    - 承認する
+    expected:
+    - 受注が確定になる
+    - 出荷の指示のファイルに出る
+  - id: P2
+    name: 差し戻す
+    steps:
+    - 止まった受注の承認を開く
+    - 差し戻す
+    expected:
+    - 受注は保留のまま
+    - 出荷の指示は出ない
+- id: IT-03
+  name: 出荷の実績の取り込み
+  kind: API
+  fn:
+  - FN-015
+  interfaces:
+  - IF-02
+  patterns:
+  - id: P1
+    name: 正しいファイル
+    steps:
+    - 架空の出荷の実績のファイルを置く
+    - 倉庫との連携を動かす
+    input:
+    - 3 行のファイル
+    expected:
+    - 出荷の実績が 3 件できる
+  - id: P2
+    name: 受注番号の無い行を含む
+    steps:
+    - 1 行だけ受注番号を空にしたファイルを置く
+    - 倉庫との連携を動かす
+    expected:
+    - 2 件だけ取り込む
+    - 取り込めなかった 1 行が一覧に出る
+- id: IT-04
+  name: 出荷の実績から月末の締めと請求書まで
+  kind: API
+  fn:
+  - FN-015
+  - FN-026
+  patterns:
+  - id: P1
+    name: 出荷のある医療機関
+    steps:
+    - 月末の請求の締めを動かす
+    expected:
+    - 請求書が 1 通できる
+    - 金額は出荷の実績の合計と同じ

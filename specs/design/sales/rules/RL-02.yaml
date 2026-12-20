@@ -1,0 +1,12 @@
+id: RL-02
+name: 契約の単価の当てはめ
+inputs:
+- 医療機関
+- 商品
+rules:
+- id: R1
+  when: 契約の単価がある
+  then: 契約の単価を使う
+- id: R2
+  when: 契約の単価が無い
+  then: 標準の単価を使う

@@ -1,0 +1,23 @@
+meta:
+  title: 技術スタック（確定・架空）
+  renders_to:
+  - doc: DOC-D01
+    part: '4'
+items:
+- id: TS-01
+  layer: 言語
+  choice: Python（架空の確定）
+  status: 確定
+  version: '3.99'
+  nf:
+  - NF-13
+- id: TS-02
+  layer: RDB
+  choice: PostgreSQL（架空の確定）
+  status: 確定
+  version: '99'
+- id: TS-03
+  layer: OS とコンテナ
+  choice: Ubuntu + Docker（架空の確定）
+  status: 確定
+  version: '99.04'

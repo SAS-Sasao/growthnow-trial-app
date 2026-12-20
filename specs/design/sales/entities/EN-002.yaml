@@ -1,0 +1,28 @@
+id: EN-002
+name: 受注の明細
+table: order_lines
+tenant: false
+description: ''
+attributes:
+- name: 受注番号
+  column: order_no
+  type: string(20)
+  pk: true
+  fk: EN-001.order_no
+- name: 行番号
+  column: line_no
+  type: integer
+  pk: true
+- name: 商品
+  column: item_code
+  type: string(13)
+  required: true
+  fk: EN-004.item_code
+- name: 数量
+  column: qty
+  type: integer
+  required: true
+- name: 単価
+  column: unit_price
+  type: decimal(10,0)
+  required: true

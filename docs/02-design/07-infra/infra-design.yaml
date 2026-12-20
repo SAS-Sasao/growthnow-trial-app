@@ -1,0 +1,84 @@
+# インフラ設計（infra-planner。設計チーム）。インフラ設計書（DOC-I02）・環境一覧（DOC-I11）・パラメータシート（DOC-I12）の原本
+# 2026-12-20: 試しのために作った架空の値（アカウントの番号・URL・アドレス・金額はすべて架空。実在の環境ではない）
+# 環境の ID はインフラ方針（docs/01-requirements/04-plan/infra-policy.yaml）と同じ。
+# インフラのリポジトリの infra-architect は、この原本を写して infra.yaml と IaC を作る（値を二重に決めない）
+meta: {title: インフラ設計, renders_to: [{doc: DOC-I02, part: "1"}]}
+
+environments:
+  - {id: ENV-01, name: PoC, purpose: "要件定義の間の画面の確かめ", account: "Vercel のチーム（開発側）・Neon のプロジェクト", region: "Vercel hnd1・Neon aws-ap-northeast-1", url: "https://medsales-poc.example.vercel.app", deploy_mode: poc, iac_dir: envs/poc, status: 決定}
+  - {id: ENV-02, name: 開発, purpose: "実装チームのループの出す先", account: "medsales-dev（111111111111）", region: ap-northeast-1, url: "https://dev.medsales.example.jp", deploy_mode: aws, iac_dir: envs/aws/dev, status: 決定}
+  - {id: ENV-03, name: 検証, purpose: "結合と総合のテスト・性能のテスト", account: "medsales-stg（222222222222）", region: ap-northeast-1, url: "https://stg.medsales.example.jp", iac_dir: envs/aws/stg, status: 決定}
+  - {id: ENV-04, name: 受入, purpose: "受入テスト・移行の予行", account: "medsales-uat（333333333333）", region: ap-northeast-1, url: "https://uat.medsales.example.jp", iac_dir: envs/aws/uat, status: 決定}
+  - {id: ENV-05, name: 本番, purpose: "業務で使う", account: "medsales-prod（444444444444）", region: ap-northeast-1, url: "https://medsales.example.jp", iac_dir: envs/aws/prod, status: 決定}
+  - {id: ENV-06, name: DR の待機, purpose: "東京の地域ごと止まったときの再開", account: "medsales-prod（444444444444）", region: ap-northeast-3, url: "https://dr.medsales.example.jp（切り替えのときだけ）", iac_dir: envs/aws/dr, status: 決定}
+
+network:
+  - {id: NW-01, env: ENV-05, name: 本番の VPC, kind: VPC, cidr: 10.50.0.0/16, zone: "1a・1c", routing: "インターネットゲートウェイ（公開のサブネットだけ）"}
+  - {id: NW-02, env: ENV-05, name: 公開のサブネット, kind: サブネット, cidr: "10.50.0.0/24・10.50.1.0/24", zone: "1a・1c", routing: "0.0.0.0/0 → インターネットゲートウェイ。ロードバランサーと NAT ゲートウェイだけを置く"}
+  - {id: NW-03, env: ENV-05, name: アプリのサブネット, kind: サブネット, cidr: "10.50.10.0/24・10.50.11.0/24", zone: "1a・1c", routing: "0.0.0.0/0 → NAT ゲートウェイ（外への連携だけ）"}
+  - {id: NW-04, env: ENV-05, name: DB のサブネット, kind: サブネット, cidr: "10.50.20.0/24・10.50.21.0/24", zone: "1a・1c", routing: "VPC の中だけ（外への経路なし）"}
+  - {id: NW-05, env: ENV-02, name: 開発の VPC, kind: VPC, cidr: 10.20.0.0/16, zone: 1a, routing: "本番と同じ 3 層。ゾーンは 1 つ"}
+  - {id: NW-06, env: ENV-06, name: DR の VPC, kind: VPC, cidr: 10.60.0.0/16, zone: "3a・3c", routing: "本番と同じ 3 層（アプリは切り替えのときに作る）"}
+
+traffic:
+  - {id: TR-01, env: ENV-05, from: 医療機関の担当者（インターネット）, to: ロードバランサー（WAF つき）, port: "443", protocol: HTTPS, purpose: "医療機関の注文の画面と消費の報告の画面", nf: [NF-35, NF-38]}
+  - {id: TR-02, env: ENV-05, from: "本社・営業所・物流センターの固定の IP アドレス", to: ロードバランサー（社内向けの入り口）, port: "443", protocol: HTTPS, purpose: "社内向けの画面（ほかのアドレスからは WAF で拒む）", nf: [NF-38]}
+  - {id: TR-03, env: ENV-05, from: ロードバランサー, to: アプリのコンテナ, port: "8080", protocol: HTTP, purpose: "画面と API", nf: [NF-35]}
+  - {id: TR-04, env: ENV-05, from: アプリのコンテナ・定時のジョブ, to: DB, port: "5432", protocol: PostgreSQL（TLS）, purpose: "業務のデータ", nf: [NF-35]}
+  - {id: TR-05, env: ENV-05, from: 定時のジョブ, to: 倉庫管理のシステムの SFTP, port: "22", protocol: SFTP, purpose: "出荷の指示と出荷の実績のファイル", nf: [NF-42]}
+  - {id: TR-06, env: ENV-05, from: 定時のジョブ, to: S3（VPC エンドポイント）, port: "443", protocol: HTTPS, purpose: "請求書の PDF と連携のファイル"}
+
+services:
+  - {id: SV-01, env: ENV-05, name: 画面と API, service: ECS on Fargate, size: "1 vCPU・2 GB", units: "2（最大 6）", settings: "CPU 60% で台数を増やす。ゾーン 1a・1c に分ける", nf: [NF-02, NF-11]}
+  - {id: SV-02, env: ENV-05, name: 定時のジョブ, service: ECS on Fargate（スケジュールのタスク）, size: "2 vCPU・4 GB", units: "1", settings: "連携は 15 分ごと・締めは月末の夜", nf: [NF-17]}
+  - {id: SV-03, env: ENV-05, name: DB, service: Aurora PostgreSQL 16, size: db.r7g.large, units: "2（書き込み 1・読み取り 1）", settings: "ゾーン 1a・1c。自動の切り替え。ある時点への復元を有効", nf: [NF-04, NF-05]}
+  - {id: SV-04, env: ENV-05, name: ファイルの置き場, service: S3, size: "—", units: "1", settings: "版の管理を有効。請求書は 10 年、連携のファイルは 1 年で消す", nf: [NF-22]}
+  - {id: SV-05, env: ENV-05, name: 入り口, service: "ALB ＋ WAF", size: "—", units: "1", settings: "TLS 1.2 以上。社内向けの入り口は拠点の IP アドレスの許可の一覧", nf: [NF-35, NF-38]}
+  - {id: SV-06, env: ENV-02, name: 画面と API, service: ECS on Fargate, size: "0.5 vCPU・1 GB", units: "1", settings: "夜間と休日は 0 台に落とす"}
+  - {id: SV-07, env: ENV-02, name: DB, service: Aurora PostgreSQL 16（Serverless v2）, size: "0.5〜2 ACU", units: "1", settings: "ゾーン 1 つ"}
+  - {id: SV-08, env: ENV-01, name: 画面と API・DB, service: "Vercel ＋ Neon", size: 無料の枠, units: "1", settings: "PR ごとに Neon のブランチを作る"}
+
+iam:
+  - {id: IM-01, env: ENV-05, name: デプロイのロール, who: "アプリのリポジトリの GitHub Actions（OIDC）", allows: "ECS のサービスの更新・コンテナのイメージの登録だけ"}
+  - {id: IM-02, env: ENV-05, name: IaC の反映のロール, who: "インフラのリポジトリの GitHub Actions（OIDC・environment production の承認の後）", allows: "Terraform で作るものの作成・変更"}
+  - {id: IM-03, env: ENV-05, name: 読むだけのロール, who: "開発側の保守の担当（IAM Identity Center・多要素認証）", allows: "設定とログを読む。変更はできない"}
+  - {id: IM-04, env: ENV-05, name: アプリの実行のロール, who: アプリのコンテナ, allows: "自分の S3 のバケットの読み書き・秘密情報の読み取り・KMS の鍵の利用"}
+
+secrets:
+  - {id: SK-01, name: DB の接続のパスワード, place: Secrets Manager（環境ごと）, who: アプリの実行のロール, rotation: "30 日ごとに自動で入れ替え"}
+  - {id: SK-02, name: 倉庫管理のシステムの SFTP の鍵, place: Secrets Manager, who: 定時のジョブ, rotation: "年 1 回（倉庫管理のシステムの側と合わせる）"}
+  - {id: SK-03, name: Vercel と Neon のトークン, place: "GitHub の environment poc の secrets", who: workflow deploy, rotation: "PoC を消すときに無効にする"}
+  - {id: SK-04, name: デプロイのロールの ARN, place: "GitHub の environment production の vars", who: workflow deploy, rotation: "秘密ではない（OIDC で引き受ける。鍵を持たない）"}
+
+encryption:
+  - {id: EC-01, of: 通信, method: "TLS 1.2 以上（ロードバランサー・DB の接続・SFTP）", key: "ACM の証明書"}
+  - {id: EC-02, of: DB とバックアップ, method: "保存の暗号化", key: "KMS の鍵（環境ごと・年 1 回の自動の入れ替え）"}
+  - {id: EC-03, of: S3, method: "保存の暗号化（SSE-KMS）", key: "KMS の鍵（環境ごと）"}
+
+monitoring:
+  - {id: MN-01, env: ENV-05, item: 死活（外からの確かめ）, threshold: "2 回続けて応答なし", notify: "開発側の保守（メールとチャット）", when: 利用時間の中, nf: [NF-20, NF-02]}
+  - {id: MN-02, env: ENV-05, item: 画面の応答の時間, threshold: "95% の応答が 3 秒を超える（5 分間）", notify: 開発側の保守, when: 利用時間の中, nf: [NF-10]}
+  - {id: MN-03, env: ENV-05, item: 連携の失敗, threshold: "3 回続けて失敗", notify: "開発側の保守と発注元の情報システム部", when: "常に（利用時間の外は翌朝 7 時）", nf: [NF-09, NF-20]}
+  - {id: MN-04, env: ENV-05, item: DB の CPU, threshold: "80% を 15 分", notify: 開発側の保守, when: 常に}
+  - {id: MN-05, env: ENV-05, item: WAF で拒んだ数, threshold: "1 時間に 1,000 件", notify: 開発側の保守, when: 常に, nf: [NF-36]}
+
+backup:
+  - {id: BK-01, env: ENV-05, of: DB, method: "Aurora の自動のバックアップ＋ある時点への復元", frequency: 毎日, keep: 7 世代, rpo: 直前, rto: 1 時間, restore: "別の DB として戻してから切り替える", nf: [NF-05, NF-07]}
+  - {id: BK-02, env: ENV-05, of: DB（月末）, method: 手動のスナップショット, frequency: 月末の締めの後, keep: 13 か月, rpo: 月末, rto: 1 時間, restore: "スナップショットから別の DB として戻す", nf: [NF-07]}
+  - {id: BK-03, env: ENV-06, of: DB の写し, method: "Aurora のグローバルデータベース（大阪）", frequency: 常に, keep: 最新, rpo: "1 時間以内（ふだんは数秒）", rto: 3 営業日, restore: "大阪の写しを書き込みに上げ、IaC でアプリを作る", nf: [NF-06]}
+  - {id: BK-04, env: ENV-05, of: S3, method: "版の管理＋大阪への写し", frequency: 常に, keep: "保存期間まで", rpo: 直前, rto: 1 時間, restore: "前の版に戻す", nf: [NF-06, NF-22]}
+
+deploy_flow:
+  - {id: DF-01, step: ローカル, action: "実装チームのループが手元でテストとエビデンスを作る（デプロイのモード local）", approval: なし, env: —}
+  - {id: DF-02, step: PoC へ, action: "workflow deploy（target poc）で Vercel に出し、疎通を確かめる", approval: なし, env: ENV-01}
+  - {id: DF-03, step: 開発へ, action: "workflow deploy（target aws）でコンテナのイメージを作って出し、疎通を確かめる", approval: "environment production の人の承認", env: ENV-02}
+  - {id: DF-04, step: 検証・受入へ, action: "リリースのタグを打ち、同じイメージを上げる", approval: "開発側の PM（検証）・発注元の情報システム部（受入）", env: [ENV-03, ENV-04]}
+  - {id: DF-05, step: 本番へ, action: "受入で確かめたイメージを上げる。失敗したら前のイメージに戻す", approval: 発注元の情報システム部, env: ENV-05}
+
+costs:
+  - {id: CS-01, env: ENV-05, item: "アプリ（Fargate 2〜6 台）", monthly: "約 6 万円", basis: "2 台を常時・1 日 2 時間 4 台（架空の概算・1 ドル 150 円）", status: 仮}
+  - {id: CS-02, env: ENV-05, item: "DB（Aurora 2 台）", monthly: "約 15 万円", basis: "db.r7g.large 2 台とストレージ 200 GB（架空の概算）", status: 仮}
+  - {id: CS-03, env: ENV-05, item: "入り口（ALB ＋ WAF）", monthly: "約 3 万円", basis: "架空の概算", status: 仮}
+  - {id: CS-04, env: ENV-06, item: "DR の待機（DB の写しと S3 の写し）", monthly: "約 8 万円", basis: "グローバルデータベースの 1 台（架空の概算）", status: 仮}
+  - {id: CS-05, env: ENV-02, item: "開発（夜間と休日は止める）", monthly: "約 2 万円", basis: "架空の概算", status: 仮}
+  - {id: CS-06, env: ENV-01, item: "PoC（Vercel と Neon の無料の枠）", monthly: "0 円", basis: "無料の枠の上限の中で使う", status: 仮}

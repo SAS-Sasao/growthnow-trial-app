@@ -1,0 +1,20 @@
+id: EN-005
+name: 契約の単価
+table: contract_prices
+tenant: false
+description: ''
+attributes:
+- name: 医療機関
+  column: customer_code
+  type: string(10)
+  pk: true
+  fk: EN-003.customer_code
+- name: 商品
+  column: item_code
+  type: string(13)
+  pk: true
+  fk: EN-004.item_code
+- name: 単価
+  column: unit_price
+  type: decimal(10,0)
+  required: true

@@ -1,0 +1,24 @@
+id: SC-09
+purpose: 経理の課長が保留の受注を承認するか差し戻す（架空の設計）
+fields:
+- name: 受注番号
+  area: 一覧
+  maps_to: 受注.受注番号
+  type: string(20)
+- name: 金額
+  area: 一覧
+  maps_to: 受注.金額
+  type: decimal(12,0)
+events:
+- trigger: 承認のボタン
+  action: 受注を確定にする
+  next: SC-17
+  message: MSG-01
+- trigger: 差し戻しのボタン
+  action: 保留のまま理由を残す
+  next: SC-17
+messages:
+- id: MSG-01
+  kind: 完了
+  text: 承認しました
+  when: 承認できた
