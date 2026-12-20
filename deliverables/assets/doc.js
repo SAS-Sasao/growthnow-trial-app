@@ -69,7 +69,7 @@ document.querySelectorAll('[data-filter]').forEach(function (inp) {
     b.type = 'button'; b.className = 'fig-zoom'; b.textContent = '⤢ 拡大';
     b.setAttribute('aria-label', '図を拡大して開く');
     b.addEventListener('click', function (e) { e.stopPropagation(); open(svg, f, b); });
-    f.appendChild(b);
+    f.insertBefore(b, f.firstChild);   // 図の上の行（図の外）。図に重ねない
     svg.classList.add('zoomable');
     svg.addEventListener('click', function (e) {
       if (e.target.closest('a')) return;   // ID のリンクはそのまま飛ぶ
