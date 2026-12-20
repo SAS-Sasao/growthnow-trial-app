@@ -5,7 +5,7 @@ meta:
     part: '1'
 items:
 - id: FN-001
-  name: 受注の登録
+  name: 受注登録（営業事務）
   summary: 営業事務が電話・FAX の注文を画面から登録する（架空の設計）
   input:
   - name: 医療機関
@@ -51,7 +51,7 @@ items:
     message: マスタに無いコードです
     action: 登録しない
 - id: FN-007
-  name: 契約の単価の当てはめ
+  name: 単価適用（契約単価・標準単価）
   summary: 契約の単価があればそれを、無ければ標準の単価を当てる（架空の設計）
   input:
   - 医療機関
@@ -67,7 +67,7 @@ items:
   - RL-02
   module: MD-01
 - id: FN-009
-  name: 与信の限度との比べ
+  name: 与信限度確認
   summary: 受注の金額を与信の残りと比べ、超えれば保留にする（架空の設計）
   input:
   - 受注の金額
@@ -83,7 +83,7 @@ items:
   - RL-01
   module: MD-01
 - id: FN-010
-  name: 受注の確定
+  name: 受注確定
   summary: 確かめを通った受注を確定にし、出荷の指示へ回す（架空の設計）
   input:
   - 受注
@@ -98,7 +98,7 @@ items:
   - API-002
   module: MD-02
 - id: FN-013
-  name: 出荷の指示の連携
+  name: 出荷指示連携（倉庫管理システム）
   summary: 確定した受注の出荷の指示を倉庫管理のシステムへ送る（架空の設計）
   input:
   - 出荷の指示
@@ -111,7 +111,7 @@ items:
   - BT-01
   module: MD-03
 - id: FN-015
-  name: 出荷の実績の連携
+  name: 出荷実績連携（倉庫管理システム）
   summary: 倉庫管理のシステムから出荷の実績を受け取る（架空の設計）
   input:
   - 出荷の実績のファイル
@@ -124,7 +124,7 @@ items:
   - BT-01
   module: MD-03
 - id: FN-026
-  name: 請求書の発行
+  name: 請求書発行
   summary: 月末に締めた請求を請求書にする（架空の設計）
   input:
   - 締めた請求

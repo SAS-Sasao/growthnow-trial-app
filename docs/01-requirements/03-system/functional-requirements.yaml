@@ -19,7 +19,7 @@
 meta: {title: 機能要件, renders_to: [{doc: DOC-R02, part: "2"}, {doc: DOC-R02, part: "2.1"}]}
 items:
 - id: FN-001
-  name: 営業事務による受注の登録
+  name: 受注登録（営業事務）
   label: 営業事務による受注の登録
   kind: 機能
   br: [BR-001, BR-021]
@@ -52,7 +52,7 @@ items:
   source: [RFP-029]
   decided_by: [DC-021, DC-022, DC-027, DC-029, DC-030, DC-048, DC-054]
 - id: FN-003
-  name: 医療機関の担当者による Web での注文
+  name: Web 注文（医療機関担当者）
   label: 医療機関の Web の注文
   kind: 機能
   br: [BR-002]
@@ -86,7 +86,7 @@ items:
   source: [RFP-030, RFP-073]
   decided_by: [DC-017, DC-019, DC-021, DC-022, DC-027, DC-028, DC-029, DC-030, DC-048, DC-052]
 - id: FN-005
-  name: 医療機関の EDI からの注文のデータの受け取り
+  name: EDI 注文受信
   label: EDI の注文の受け取り
   kind: 外部IF
   br: [BR-003]
@@ -102,7 +102,7 @@ items:
   source: [RFP-031, RFP-032]
   decided_by: [DC-001, DC-003, DC-004, DC-018, DC-020, DC-051, DC-054]
 - id: FN-006
-  name: EDI の注文のデータの取り込み
+  name: EDI 注文取込
   label: EDI の注文のデータの取り込み
   kind: 機能
   br: [BR-003]
@@ -118,7 +118,7 @@ items:
   source: [RFP-031, RFP-032]
   decided_by: [DC-003, DC-020, DC-021, DC-024, DC-025, DC-033, DC-054, DC-056]
 - id: FN-007
-  name: 契約の単価・標準の単価の当てはめ
+  name: 単価適用（契約単価・標準単価）
   label: 契約の単価の当てはめ
   kind: 機能
   br: [BR-004, BR-019]
@@ -133,7 +133,7 @@ items:
   source: [RFP-033, RFP-034, RFP-056]
   decided_by: [DC-028, DC-029]
 - id: FN-008
-  name: 高度管理医療機器の受注の販売の許可の確認
+  name: 販売許可確認（高度管理医療機器）
   label: 販売の許可の確認
   kind: 機能
   br: [BR-005, BR-017]
@@ -149,7 +149,7 @@ items:
   source: [RFP-035, RFP-054]
   decided_by: [DC-016, DC-022, DC-054]
 - id: FN-009
-  name: 与信の限度との比べ
+  name: 与信限度確認
   label: 与信の限度との比べ
   kind: 機能
   br: [BR-006]
@@ -165,7 +165,7 @@ items:
   source: [RFP-036]
   decided_by: [DC-023, DC-054, DC-056]
 - id: FN-010
-  name: 受注の確定
+  name: 受注確定
   label: 受注の確定
   kind: 機能
   br: [BR-001, BR-002, BR-003, BR-007]
@@ -181,7 +181,7 @@ items:
   source: [RFP-037]
   decided_by: [DC-022, DC-023, DC-024, DC-025, DC-026, DC-030, DC-033, DC-056]
 - id: FN-011
-  name: 緊急の受注の見分け
+  name: 緊急受注判定
   label: 緊急の受注の見分け
   kind: 機能
   br: [BR-010]
@@ -197,7 +197,7 @@ items:
   source: [RFP-041, RFP-059]
   decided_by: [DC-024, DC-025, DC-033, DC-054, DC-056]
 - id: FN-012
-  name: 出荷の指示の作成
+  name: 出荷指示作成
   label: 出荷の指示の作成
   kind: 機能
   br: [BR-007, BR-010]
@@ -213,7 +213,7 @@ items:
   source: [RFP-022, RFP-037, RFP-038]
   decided_by: [DC-024, DC-027, DC-029, DC-030, DC-031, DC-035, DC-037, DC-051, DC-054, DC-056]
 - id: FN-013
-  name: 倉庫管理のシステムへの出荷の指示の連携
+  name: 出荷指示連携（倉庫管理システム）
   label: 出荷の指示の連携
   kind: 外部IF
   br: [BR-007, BR-010]
@@ -229,7 +229,7 @@ items:
   source: [RFP-037, RFP-038, RFP-028]
   decided_by: [DC-018, DC-024, DC-029, DC-031, DC-035, DC-051, DC-054, DC-056]
 - id: FN-014
-  name: 出荷の実績の記録
+  name: 出荷実績記録
   label: 出荷の実績の記録
   kind: 機能
   br: [BR-008]
@@ -245,7 +245,7 @@ items:
   source: [RFP-039, RFP-063]
   decided_by: [DC-016, DC-027, DC-030, DC-031, DC-034, DC-054]
 - id: FN-015
-  name: 倉庫管理のシステムからの出荷の実績の連携
+  name: 出荷実績連携（倉庫管理システム）
   label: 出荷の実績の連携
   kind: 外部IF
   br: [BR-008]
@@ -261,7 +261,7 @@ items:
   source: [RFP-039, RFP-028]
   decided_by: [DC-018, DC-031, DC-034, DC-051, DC-054]
 - id: FN-016
-  name: 使用期限まで 90 日を切った商品の出荷の了承の記録と出荷の指示への条件
+  name: 短期限品出荷了承
   label: 90 日未満の出荷の了承
   kind: 機能
   br: [BR-009]
@@ -277,7 +277,7 @@ items:
   source: [RFP-040]
   decided_by: [DC-016, DC-024, DC-025, DC-031, DC-033, DC-054, DC-056]
 - id: FN-017
-  name: 出荷の実績のデータ（ロット番号・シリアル番号・使用期限）
+  name: 出荷実績データ（ロット番号・シリアル番号・使用期限）
   label: 出荷の実績のデータ
   kind: データ
   br: [BR-008, BR-016, BR-024]
@@ -292,7 +292,7 @@ items:
   source: [RFP-039, RFP-063]
   decided_by: [DC-008, DC-009, DC-016, DC-034, DC-052, DC-054]
 - id: FN-018
-  name: 物流センターの在庫の取り込み
+  name: 物流センター在庫取込
   label: 物流センターの在庫の取り込み
   kind: 機能
   br: [BR-011]
@@ -308,7 +308,7 @@ items:
   source: [RFP-042, RFP-046, RFP-023]
   decided_by: [DC-031, DC-032, DC-034, DC-046, DC-051, DC-054]
 - id: FN-019
-  name: 倉庫管理のシステムからの在庫の連携
+  name: 在庫連携（倉庫管理システム）
   label: 在庫の連携
   kind: 外部IF
   br: [BR-011]
@@ -324,7 +324,7 @@ items:
   source: [RFP-042, RFP-028]
   decided_by: [DC-018, DC-031, DC-032, DC-034, DC-051, DC-054]
 - id: FN-020
-  name: 在庫の照会
+  name: 在庫照会
   label: 在庫の照会
   kind: 機能
   br: [BR-011, BR-012]
@@ -357,7 +357,7 @@ items:
   source: [RFP-046, RFP-066]
   decided_by: [DC-031, DC-032, DC-048, DC-051]
 - id: FN-022
-  name: 預託在庫の管理（病院ごと・ロット番号ごと）
+  name: 預託在庫管理（病院ごと・ロット番号ごと）
   label: 預託在庫の管理
   kind: 機能
   br: [BR-012, BR-013]
@@ -373,7 +373,7 @@ items:
   source: [RFP-043, RFP-023]
   decided_by: [DC-027, DC-033, DC-036, DC-037, DC-038, DC-039]
 - id: FN-023
-  name: 預託在庫の消費の報告の入力
+  name: 消費報告入力（預託在庫）
   label: 預託在庫の消費の報告の入力
   kind: 機能
   br: [BR-013]
@@ -423,7 +423,7 @@ items:
   source: [RFP-047, RFP-048, RFP-024]
   decided_by: [DC-006, DC-023, DC-027, DC-029, DC-030, DC-036, DC-040, DC-041, DC-042, DC-043]
 - id: FN-026
-  name: 請求書の発行
+  name: 請求書発行
   label: 請求書の発行
   kind: 機能
   br: [BR-014]
@@ -454,7 +454,7 @@ items:
   source: [RFP-057, RFP-049, RFP-050]
   decided_by: [DC-003, DC-041, DC-043, DC-045]
 - id: FN-028
-  name: 売上の仕訳の作成
+  name: 売上仕訳作成
   label: 売上の仕訳の作成
   kind: 機能
   br: [BR-015]
@@ -469,7 +469,7 @@ items:
   source: [RFP-051, RFP-027]
   decided_by: [DC-036, DC-042, DC-043, DC-044, DC-051]
 - id: FN-029
-  name: 会計のシステムへの売上の仕訳の CSV の連携
+  name: 売上仕訳連携（会計システム）
   label: 売上の仕訳の CSV の連携
   kind: 外部IF
   br: [BR-015]
@@ -484,7 +484,7 @@ items:
   source: [RFP-051, RFP-027]
   decided_by: [DC-018, DC-043, DC-044, DC-051]
 - id: FN-030
-  name: 回収の対象の検索
+  name: 回収対象検索
   label: 回収の対象の検索
   kind: 機能
   br: [BR-016]
@@ -500,7 +500,7 @@ items:
   source: [RFP-052, RFP-053]
   decided_by: [DC-008, DC-009, DC-034, DC-035, DC-036, DC-037, DC-039]
 - id: FN-031
-  name: 回収の対象の一覧
+  name: 回収対象一覧
   label: 回収の対象の一覧
   kind: 帳票
   br: [BR-016, BR-020]
@@ -516,7 +516,7 @@ items:
   source: [RFP-057, RFP-052]
   decided_by: [DC-003, DC-035, DC-045]
 - id: FN-032
-  name: 医療機関のマスタの管理
+  name: 医療機関マスタ管理
   label: 医療機関のマスタの管理
   kind: 機能
   br: [BR-017, BR-014]
@@ -532,7 +532,7 @@ items:
   source: [RFP-054, RFP-025, RFP-048, RFP-049, RFP-050]
   decided_by: [DC-006, DC-016, DC-022, DC-023, DC-029, DC-031, DC-033, DC-040, DC-047, DC-054, DC-056]
 - id: FN-033
-  name: 医療機関のマスタ
+  name: 医療機関マスタ
   label: 医療機関のマスタ
   kind: データ
   br: [BR-017, BR-014, BR-005]
@@ -546,7 +546,7 @@ items:
   source: [RFP-054, RFP-006]
   decided_by: [DC-006, DC-016, DC-022, DC-023, DC-029, DC-031, DC-033, DC-040, DC-041, DC-047, DC-052, DC-056]
 - id: FN-034
-  name: 商品のマスタの管理
+  name: 商品マスタ管理
   label: 商品のマスタの管理
   kind: 機能
   br: [BR-018]
@@ -562,7 +562,7 @@ items:
   source: [RFP-055, RFP-025]
   decided_by: [DC-027, DC-028, DC-034, DC-038, DC-046, DC-054]
 - id: FN-035
-  name: 商品のマスタ
+  name: 商品マスタ
   label: 商品のマスタ
   kind: データ
   br: [BR-018, BR-004]
@@ -577,7 +577,7 @@ items:
   source: [RFP-055, RFP-007]
   decided_by: [DC-025, DC-027, DC-028, DC-034, DC-043, DC-046, DC-056]
 - id: FN-036
-  name: 契約の単価のマスタの管理
+  name: 契約単価マスタ管理
   label: 契約の単価のマスタの管理
   kind: 機能
   br: [BR-019]
@@ -592,7 +592,7 @@ items:
   source: [RFP-056, RFP-017]
   decided_by: [DC-028]
 - id: FN-037
-  name: 契約の単価のマスタ
+  name: 契約単価マスタ
   label: 契約の単価のマスタ
   kind: データ
   br: [BR-019, BR-004]
@@ -606,7 +606,7 @@ items:
   source: [RFP-056]
   decided_by: [DC-028]
 - id: FN-038
-  name: 受注の一覧
+  name: 受注一覧
   label: 受注の一覧
   kind: 帳票
   br: [BR-020, BR-001]
@@ -622,7 +622,7 @@ items:
   source: [RFP-057]
   decided_by: [DC-003, DC-030, DC-045]
 - id: FN-039
-  name: 出荷の一覧
+  name: 出荷一覧
   label: 出荷の一覧
   kind: 帳票
   br: [BR-020, BR-007, BR-008]
@@ -638,7 +638,7 @@ items:
   source: [RFP-057]
   decided_by: [DC-003, DC-031, DC-045]
 - id: FN-040
-  name: 預託在庫の消費の一覧
+  name: 預託在庫消費一覧
   label: 預託在庫の消費の一覧
   kind: 帳票
   br: [BR-020, BR-013]
@@ -654,7 +654,7 @@ items:
   source: [RFP-057]
   decided_by: [DC-003, DC-045]
 - id: FN-041
-  name: 受注から請求までのデータのつながり
+  name: 取引追跡データ（受注〜請求）
   label: 受注から請求までのデータのつながり
   kind: データ
   br: [BR-021]
@@ -669,7 +669,7 @@ items:
   source: [RFP-018, RFP-021, RFP-022, RFP-023, RFP-024, RFP-025]
   decided_by: [DC-009, DC-023, DC-046, DC-052]
 - id: FN-042
-  name: ログインと役割によるアクセスの絞り込み
+  name: ログイン・アクセス制御
   label: ログインと役割の絞り込み
   kind: 機能
   br: [BR-023, BR-002, BR-013]
@@ -684,7 +684,7 @@ items:
   source: [RFP-064]
   decided_by: [DC-047, DC-048, DC-052]
 - id: FN-043
-  name: 操作の記録
+  name: 操作記録
   label: 操作の記録
   kind: 機能
   br: [BR-023]
@@ -699,7 +699,7 @@ items:
   source: [RFP-064]
   decided_by: [DC-009, DC-052]
 - id: FN-044
-  name: 移行のデータの取り込み
+  name: 移行データ取込
   label: 移行のデータの取り込み
   kind: 機能
   br: [BR-024]
@@ -715,7 +715,7 @@ items:
   source: [RFP-065, RFP-070, RFP-071]
   decided_by: [DC-001, DC-003, DC-004, DC-005, DC-006, DC-008, DC-009]
 - id: FN-045
-  name: 銀行の入金の明細の取り込みと消し込み
+  name: 入金明細取込・消込
   label: 入金の明細の取り込み
   kind: 外部IF
   br: [BR-025]
@@ -732,7 +732,7 @@ items:
   source: []
   note: 回答で範囲に入った（RFP に無い）
 - id: FN-046
-  name: 経理による入金の消し込み
+  name: 入金消込（経理）
   label: 経理による入金の消し込み
   kind: 機能
   br: [BR-025]
@@ -749,7 +749,7 @@ items:
   source: []
   note: 回答で範囲に入った（RFP に無い）
 - id: FN-047
-  name: 請求先のマスタ
+  name: 請求先マスタ
   label: 請求先のマスタ
   kind: データ
   br: [BR-014]
@@ -765,8 +765,8 @@ items:
   note: 回答で範囲に入った（RFP に無い）
 screens:
 - id: SC-01
-  name: 受注の登録（営業事務）
-  label: 受注の登録
+  name: 受注登録（営業事務）
+  label: 受注登録
   users: [SH-02]
   purpose: 営業事務が電話・FAX で受けた注文を受注として登録する。契約の単価・販売の許可・緊急の受注の見分けは登録のときにシステムが当てる
   type: 登録・更新
@@ -778,8 +778,8 @@ screens:
   inquiry: [INQ-028, INQ-072, INQ-068]
   decided_by: [DC-021, DC-026, DC-053]
 - id: SC-02
-  name: 医療機関向けの注文
-  label: 医療機関の注文
+  name: Web 注文（医療機関向け）
+  label: Web 注文
   users: [SH-08]
   purpose: 医療機関の担当者が Web から注文を出す（スマートフォンでも使う）
   type: 登録・更新
@@ -791,7 +791,7 @@ screens:
   inquiry: [INQ-072, INQ-073, INQ-042]
   decided_by: [DC-019, DC-026, DC-028]
 - id: SC-03
-  name: 在庫の照会
+  name: 在庫照会
   users: [SH-01, SH-02, SH-03]
   purpose: 物流センターの在庫をロット番号・使用期限ごとに見る
   type: 照会
@@ -803,8 +803,8 @@ screens:
   inquiry: [INQ-012, INQ-038, INQ-068]
   decided_by: [DC-031, DC-032, DC-053]
 - id: SC-04
-  name: 預託在庫の消費の報告（タブレット）
-  label: 消費の報告
+  name: 消費報告（タブレット）
+  label: 消費報告
   users: [SH-09]
   purpose: 医療機関の担当者（預託在庫を置く病院）が預託在庫を使った分をタブレットで入力し、請求の対象にする
   type: 登録・更新
@@ -816,7 +816,7 @@ screens:
   inquiry: [INQ-019, INQ-042, INQ-013]
   decided_by: [DC-019, DC-037, DC-038]
 - id: SC-05
-  name: 回収の対象の検索
+  name: 回収対象検索
   users: [SH-05, SH-01]
   purpose: 商品とロット番号を指定して、出荷した医療機関・数量・出荷日と預託在庫の残りの一覧を出す
   type: 照会
@@ -829,8 +829,8 @@ screens:
   note: PC は想定
   decided_by: [DC-053]
 - id: SC-06
-  name: 医療機関のマスタの登録
-  label: 医療機関のマスタ
+  name: 医療機関マスタ登録
+  label: 医療機関マスタ
   users: [SH-02, SH-04]
   purpose: 医療機関に販売の許可の種類と有効期限・90 日未満の了承・与信の限度・請求先を登録・変更する
   type: 登録・更新
@@ -842,8 +842,8 @@ screens:
   inquiry: [INQ-034, INQ-095]
   decided_by: [DC-016, DC-023, DC-029, DC-033, DC-047]
 - id: SC-07
-  name: 商品のマスタの登録
-  label: 商品のマスタ
+  name: 商品マスタ登録
+  label: 商品マスタ
   users: [SH-20]
   purpose: 商品に医療機器の分類と GS1 のバーコードの番号を登録・変更する
   type: 登録・更新
@@ -855,8 +855,8 @@ screens:
   inquiry: [INQ-041]
   decided_by: [DC-046]
 - id: SC-08
-  name: 契約の単価の登録
-  label: 契約の単価
+  name: 契約単価登録
+  label: 契約単価
   users: [SH-02]
   purpose: 契約の単価を医療機関 × 商品 × 期間で入力し、営業所長が承認する
   type: 登録・更新
@@ -868,8 +868,8 @@ screens:
   inquiry: [INQ-035]
   decided_by: [DC-028]
 - id: SC-09
-  name: 止まった受注の承認
-  label: 止まった受注の承認
+  name: 保留受注承認
+  label: 保留受注承認
   users: [SH-19]
   purpose: 与信の限度を超えた・販売の許可を確かめられない受注を、承認して確定するか止める
   type: 承認
@@ -881,8 +881,8 @@ screens:
   inquiry: [INQ-005, INQ-036, INQ-003]
   decided_by: [DC-022, DC-023, DC-056]
 - id: SC-10
-  name: 帳票の出力
-  label: 帳票の出力
+  name: 帳票出力
+  label: 帳票出力
   users: [SH-01, SH-02, SH-03, SH-04]
   purpose: 受注の一覧・出荷の一覧・預託在庫の消費の一覧を出す
   type: 帳票の出力
@@ -907,8 +907,8 @@ screens:
   inquiry: [INQ-025]
   decided_by: [DC-052]
 - id: SC-12
-  name: 入金の消し込み
-  label: 入金の消し込み
+  name: 入金消込
+  label: 入金消込
   users: [SH-04]
   purpose: 銀行の入金の明細を取り込み、請求書の番号と金額が合わない入金を請求書に結び付けて消し込む
   type: 登録・更新
@@ -920,8 +920,8 @@ screens:
   inquiry: [INQ-006]
   decided_by: [DC-023]
 - id: SC-13
-  name: 請求書のダウンロード
-  label: 請求書のダウンロード
+  name: 請求書ダウンロード
+  label: 請求書ダウンロード
   users: [SH-10]
   purpose: 医療機関の請求書の受け手が、発行の知らせを受けて自分の請求先の請求書の PDF を取り出す
   type: 帳票の出力
@@ -935,7 +935,7 @@ screens:
 # 共通の画面（共通の画面の点検表で足した。2026-12-20 の試し）。遷移先（to）は想定
 - id: SC-14
   name: メニュー（社内）
-  label: 社内のメニュー
+  label: 社内メニュー
   users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20]
   purpose: 社内の利用者がログインの後に開き、役割で使える画面へ進む。承認待ちの受注と取り込めなかった注文の知らせを出す
   type: メニュー
@@ -946,7 +946,7 @@ screens:
   to: [SC-16, SC-01, SC-03, SC-05, SC-09, SC-10, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24]
 - id: SC-15
   name: メニュー（医療機関向け）
-  label: 医療機関のメニュー
+  label: 医療機関メニュー
   users: [SH-08, SH-09, SH-10]
   purpose: 医療機関の担当者がログインの後に開き、注文・消費の報告・請求書へ進む
   type: メニュー
@@ -956,7 +956,7 @@ screens:
   status: 想定
   to: [SC-18, SC-02, SC-04, SC-13]
 - id: SC-16
-  name: 受注の検索と一覧
+  name: 受注検索・一覧
   users: [SH-01, SH-02, SH-03]
   purpose: 受注を医療機関・商品・日付・状態で探し、選んで中身を見る
   type: 検索と一覧
@@ -966,7 +966,7 @@ screens:
   status: 想定
   to: [SC-17]
 - id: SC-17
-  name: 受注の照会
+  name: 受注照会
   users: [SH-01, SH-02, SH-03]
   purpose: 受注の明細・状態・出荷の実績を見る。確定の前なら直しへ、保留なら承認へ進む
   type: 照会
@@ -976,8 +976,8 @@ screens:
   status: 想定
   to: [SC-01, SC-09]
 - id: SC-18
-  name: 医療機関の注文の履歴
-  label: 注文の履歴
+  name: 注文履歴（医療機関）
+  label: 注文履歴
   users: [SH-08]
   purpose: 医療機関の担当者が自分の医療機関の注文と状態を探して見る。確定の前なら直しへ進む
   type: 検索と一覧
@@ -987,7 +987,7 @@ screens:
   status: 想定
   to: [SC-02]
 - id: SC-19
-  name: 預託在庫の消費の一覧
+  name: 預託在庫消費一覧
   users: [SH-01, SH-21]
   purpose: 病院ごとの預託在庫の消費の報告を探して見る
   type: 検索と一覧
@@ -996,7 +996,7 @@ screens:
   bp: [BP-04]
   status: 想定
 - id: SC-20
-  name: 請求書の検索と一覧
+  name: 請求書検索・一覧
   users: [SH-04]
   purpose: 請求書を請求先・締めの日・入金の状態で探し、入金の消し込みへ進む
   type: 検索と一覧
@@ -1006,7 +1006,7 @@ screens:
   status: 想定
   to: [SC-12]
 - id: SC-21
-  name: マスタの一覧
+  name: マスタ一覧
   users: [SH-02, SH-04, SH-20]
   purpose: 医療機関・商品・契約の単価のマスタを探して選び、登録・変更へ進む
   type: マスタの保守
@@ -1016,7 +1016,7 @@ screens:
   status: 想定
   to: [SC-06, SC-07, SC-08]
 - id: SC-22
-  name: 利用者と権限の管理
+  name: 利用者・権限管理
   users: [SH-06]
   purpose: 利用者の登録・停止と、役割（見られる・できる範囲）の割り当てをする
   type: 利用者と権限
@@ -1025,7 +1025,7 @@ screens:
   bp: [BP-09]
   status: 想定
 - id: SC-23
-  name: 操作の記録の照会
+  name: 操作記録照会
   users: [SH-06]
   purpose: 誰がいつ何をしたかの記録を条件で探して見る
   type: 照会
@@ -1034,8 +1034,8 @@ screens:
   bp: [BP-09]
   status: 想定
 - id: SC-24
-  name: 取り込めなかった注文の一覧
-  label: 取り込めなかった注文
+  name: 取込エラー注文一覧
+  label: 取込エラー注文
   users: [SH-02]
   purpose: EDI から取り込めなかった注文のデータと理由を見て、受注の登録で直す
   type: 取り込み

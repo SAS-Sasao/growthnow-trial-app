@@ -5,7 +5,7 @@ meta:
     part: '2'
 items:
 - id: IF-01
-  name: 倉庫への出荷の指示
+  name: 出荷指示送信（倉庫）
   partner: 倉庫管理のシステム（架空）
   direction: 送る
   method: CSV のファイル
@@ -37,7 +37,7 @@ items:
     interval: 10 分
     then: 運用の担当へメールで知らせる（架空）
 - id: IF-02
-  name: 倉庫からの出荷の実績
+  name: 出荷実績受信（倉庫）
   partner: 倉庫管理のシステム（架空）
   direction: 受ける
   method: CSV のファイル

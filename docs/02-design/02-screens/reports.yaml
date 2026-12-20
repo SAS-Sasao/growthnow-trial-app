@@ -5,7 +5,7 @@ meta:
     part: '1'
 items:
 - id: RP-01
-  name: 受注の一覧
+  name: 受注一覧
   fn:
   - FN-001
   trigger: 受注の検索と一覧の画面から

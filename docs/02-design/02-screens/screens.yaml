@@ -24,7 +24,7 @@ items:
   - SH-02
   - SH-19
 - id: SC-16
-  name: 受注の検索と一覧
+  name: 受注検索・一覧
   fn:
   - FN-001
   next:
@@ -32,7 +32,7 @@ items:
   roles:
   - SH-02
 - id: SC-17
-  name: 受注の照会
+  name: 受注照会
   fn:
   - FN-001
   next:
@@ -41,7 +41,7 @@ items:
   roles:
   - SH-02
 - id: SC-01
-  name: 受注の登録
+  name: 受注登録（営業事務）
   fn:
   - FN-001
   - FN-007
@@ -51,7 +51,7 @@ items:
   roles:
   - SH-02
 - id: SC-09
-  name: 止まった受注の承認
+  name: 保留受注承認
   fn:
   - FN-010
   next:

@@ -1,0 +1,39 @@
+# データ移行の対応表（基本設計。データ移行の対応表 DOC-D10 の元）
+# いまのパッケージの項目 → 新しいシステムのエンティティの属性。1 行 = 1 つの項目
+# 2026-12-20: 試しのために作った架空の値。いまのパッケージの表と項目の名前は架空
+meta: {title: データ移行の対応表, renders_to: [{doc: DOC-D10, part: "1"}]}
+
+items:
+  # MS-01 医療機関と納品先
+  - {id: MAP-001, set: MS-01, old_table: TKS_MST, old_field: TKS_CD, old_name: 得意先コード, entity: EN-003, attr: customer_code, rule: "そのまま"}
+  - {id: MAP-002, set: MS-01, old_table: TKS_MST, old_field: TKS_NM, old_name: 得意先名, entity: EN-003, attr: name, rule: "名前の揺れを寄せる", rules: [MR-01]}
+  - {id: MAP-003, set: MS-01, old_table: TKS_MST, old_field: YSN_GK, old_name: 与信限度額, entity: EN-003, attr: credit_limit, rule: "円の整数にする", default: "0（空のとき。経理が埋める）"}
+  - {id: MAP-004, set: MS-01, old_table: TKS_MST, old_field: KEN_CD, old_name: 県コード, entity: EN-003, attr: "", rule: "JIS の都道府県コードに読み替える", codes: [MC-03], unmapped: "新しいエンティティの属性が設計中。住所の属性が決まったら行き先を書く"}
+  - {id: MAP-005, set: MS-01, old_table: TKS_MST, old_field: FAX_NO, old_name: FAX 番号, entity: "", attr: "", rule: "", unmapped: "移さない（新しいシステムでは注文の FAX を受付の画面で扱わない。業務要件の確認済み）"}
+  # MS-02 商品
+  - {id: MAP-006, set: MS-02, old_table: SHN_MST, old_field: SHN_CD, old_name: 商品コード, entity: EN-004, attr: item_code, rule: "そのまま"}
+  - {id: MAP-007, set: MS-02, old_table: SHN_MST, old_field: SHN_NM, old_name: 商品名, entity: EN-004, attr: name, rule: "そのまま"}
+  - {id: MAP-008, set: MS-02, old_table: SHN_MST, old_field: TEIKA, old_name: 定価, entity: EN-004, attr: list_price, rule: "円の整数にする"}
+  - {id: MAP-009, set: MS-02, old_table: SHN_MST, old_field: BNR_CD, old_name: 分類コード, entity: EN-004, attr: "", rule: "医療機器の分類に読み替える", codes: [MC-02], unmapped: "分類の属性が設計中"}
+  # MS-03 契約の単価
+  - {id: MAP-010, set: MS-03, old_table: TNK_MST, old_field: TKS_CD, old_name: 得意先コード, entity: EN-005, attr: customer_code, rule: "そのまま"}
+  - {id: MAP-011, set: MS-03, old_table: TNK_MST, old_field: SHN_CD, old_name: 商品コード, entity: EN-005, attr: item_code, rule: "そのまま"}
+  - {id: MAP-012, set: MS-03, old_table: TNK_MST, old_field: TANKA, old_name: 単価, entity: EN-005, attr: unit_price, rule: "円の整数にする。期限の切れた契約は外す", rules: [MR-03]}
+  # MS-04 受注と出荷の取引
+  - {id: MAP-013, set: MS-04, old_table: JUC_HDR, old_field: JUC_NO, old_name: 受注番号, entity: EN-001, attr: order_no, rule: "頭に「M」を付けて新しい番号と重ならないようにする"}
+  - {id: MAP-014, set: MS-04, old_table: JUC_HDR, old_field: TKS_CD, old_name: 得意先コード, entity: EN-001, attr: customer_code, rule: "そのまま"}
+  - {id: MAP-015, set: MS-04, old_table: JUC_HDR, old_field: JUC_KBN, old_name: 受注区分, entity: EN-001, attr: status, rule: "受注の状態に読み替える", codes: [MC-01]}
+  - {id: MAP-016, set: MS-04, old_table: JUC_HDR, old_field: "", old_name: "（なし）", entity: EN-001, attr: amount, rule: "明細の金額の合計から作る", rules: [MR-04]}
+  - {id: MAP-017, set: MS-04, old_table: JUC_HDR, old_field: TRK_DT, old_name: 登録日, entity: EN-001, attr: created_at, rule: "日付に 0 時 0 分を付ける"}
+  - {id: MAP-018, set: MS-04, old_table: JUC_DTL, old_field: JUC_NO, old_name: 受注番号, entity: EN-002, attr: order_no, rule: "受注の受注番号と同じ（頭に「M」）"}
+  - {id: MAP-019, set: MS-04, old_table: JUC_DTL, old_field: GYO_NO, old_name: 行番号, entity: EN-002, attr: line_no, rule: "そのまま"}
+  - {id: MAP-020, set: MS-04, old_table: JUC_DTL, old_field: SHN_CD, old_name: 商品コード, entity: EN-002, attr: item_code, rule: "そのまま"}
+  - {id: MAP-021, set: MS-04, old_table: JUC_DTL, old_field: SURYO, old_name: 数量, entity: EN-002, attr: qty, rule: "そのまま"}
+  - {id: MAP-022, set: MS-04, old_table: JUC_DTL, old_field: TANKA, old_name: 単価, entity: EN-002, attr: unit_price, rule: "円の整数にする（切り捨て）", rules: [MR-04]}
+  - {id: MAP-026, set: MS-04, old_table: SYK_JSK, old_field: JUC_NO, old_name: 受注番号, entity: EN-007, attr: order_no, rule: "受注の受注番号と同じ（頭に「M」）"}
+  - {id: MAP-023, set: MS-04, old_table: SYK_JSK, old_field: SYK_DT, old_name: 出荷日, entity: EN-007, attr: ship_date, rule: "そのまま"}
+  - {id: MAP-024, set: MS-04, old_table: SYK_JSK, old_field: LOT_NO, old_name: ロット番号, entity: EN-007, attr: lot_no, rule: "そのまま"}
+  # MS-07 保管用
+  - {id: MAP-025, set: MS-07, old_table: SYK_ARC, old_field: JUC_NO, old_name: 受注番号, entity: EN-007, attr: order_no, rule: "受注の受注番号と同じ（頭に「M」）。保管用の印を付けて入れる", default: "保管用の印 = あり（保管用の印の属性は設計中）"}
+  - {id: MAP-027, set: MS-07, old_table: SYK_ARC, old_field: SYK_DT, old_name: 出荷日, entity: EN-007, attr: ship_date, rule: "そのまま"}
+  - {id: MAP-028, set: MS-07, old_table: SYK_ARC, old_field: LOT_NO, old_name: ロット番号, entity: EN-007, attr: lot_no, rule: "そのまま"}

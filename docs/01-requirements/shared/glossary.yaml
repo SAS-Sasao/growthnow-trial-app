@@ -18,7 +18,7 @@ items:
     inquiry: [INQ-007]
     decided_by: [DC-021, DC-030, DC-058]
   - id: TM-002
-    term: 受注の確定
+    term: 受注確定
     definition: "受注を出荷してよい状態にすること。登録して販売の許可と与信の確認を通った時点でシステムが行う。与信の限度を超えて保留になった受注は、経理が承認した時点でシステムが確定する"
     context: 受注の業務
     customer_terms: []
@@ -28,7 +28,7 @@ items:
     inquiry: [INQ-007]
     decided_by: [DC-024, DC-058]
   - id: TM-003
-    term: 緊急の受注
+    term: 緊急受注
     definition: "当日に出荷する印を付けた受注。印は受注ごとに営業事務か医療機関の担当者（Web）が付け、商品では限らない。15 時までに受けたもの（Web・EDI は受け取った時刻、電話・FAX・メールは登録した時刻）は当日に出荷し、15 時を過ぎたものは翌営業日に出荷する。土曜も同じ。出荷の指示は確定から 5 分以内に送る"
     context: 受注・出荷の業務
     customer_terms: [緊急の注文]
@@ -41,7 +41,7 @@ items:
     decided_by: [DC-024, DC-025]
     note: "「緊急の注文」は医療機関の言葉として customer_terms に残す。注文（TM-028）は受注として登録される前のもので、緊急かどうかを持つのは受注の側"
   - id: TM-004
-    term: 出荷の指示
+    term: 出荷指示
     definition: "確定した受注をもとに、物流センターの倉庫管理のシステムへ送る出荷の依頼。毎時 0 分に送り、緊急の受注は確定から 5 分以内に送る。使用期限まで 90 日未満の商品を出してよいかの条件を付ける"
     context: 出荷の業務
     customer_terms: []
@@ -51,7 +51,7 @@ items:
     inquiry: [INQ-007]
     decided_by: [DC-024, DC-031, DC-058]
   - id: TM-005
-    term: 出荷の実績
+    term: 出荷実績
     definition: "倉庫管理のシステムから受け取る、実際に出荷した記録。出荷の明細ごとにロット番号・シリアル番号・使用期限を持つ"
     context: 出荷の業務
     customer_terms: [出荷の記録]
@@ -60,7 +60,7 @@ items:
     status: 確定
     decided_by: [DC-058]
   - id: TM-006
-    term: 倉庫管理のシステム
+    term: 倉庫管理システム
     definition: "物流センターの庫内の作業に使う既存のシステム。今回は作らず、出荷の指示を送り出荷の実績を受け取る相手"
     context: 出荷・在庫の業務
     customer_terms: []
@@ -79,7 +79,7 @@ items:
     inquiry: [INQ-013]
     decided_by: [DC-037, DC-058]
   - id: TM-008
-    term: 消費の報告
+    term: 消費報告
     definition: "医療機関の担当者（病院）が、預託在庫から使った分をタブレットで入力したもの。GS1 のバーコードをカメラで読み、最小の単位で入れる。営業事務が翌営業日までに確かめてから請求の対象になる"
     context: 在庫・請求の業務
     customer_terms: []
@@ -89,7 +89,7 @@ items:
     inquiry: [INQ-013]
     decided_by: [DC-038, DC-058]
   - id: TM-009
-    term: 契約の単価
+    term: 契約単価
     definition: "医療機関ごとに契約で決めた商品の単価（販売の単位あたり・税抜）。医療機関 × 商品 × 期間で持ち（約 180,000 組）、受注は受注の日、預託在庫の消費は使った日の単価を自動で当てる。営業が決めて営業事務が入力し、営業所長が承認する"
     context: 受注・請求の業務
     customer_terms: [単価の契約]
@@ -98,7 +98,7 @@ items:
     status: 確定
     decided_by: [DC-028, DC-058]
   - id: TM-010
-    term: 標準の単価
+    term: 標準単価
     definition: "契約の単価が無い商品に当てる単価。商品のマスタに適用の開始日・終了日つきで持ち、年 2 回（4 月 1 日・10 月 1 日）改定する"
     context: 受注・請求の業務
     customer_terms: []
@@ -150,7 +150,7 @@ items:
     inquiry: [INQ-010]
     decided_by: [DC-033, DC-058]
   - id: TM-015
-    term: 医療機器の分類
+    term: 医療機器分類
     definition: "商品のマスタに持つ区分。一般・管理・高度管理・医療機器でない の 4 つ。登録・変更は本社の商品部が行う"
     context: マスタの業務
     customer_terms: []
@@ -170,7 +170,7 @@ items:
     inquiry: [INQ-003, INQ-004]
     decided_by: [DC-058]
   - id: TM-017
-    term: 販売の許可
+    term: 販売許可
     definition: "医療機関が高度管理医療機器を買うのに要る許可として、医療機関のマスタに種類と有効期限を持つもの。確かめる対象は高度管理医療機器だけで、許可が無いか期限切れの医療機関からの高度管理医療機器の明細は登録を拒否する（受注の日で判定）。法令上の意味は開発側では確かめず、品質保証・薬事の部署が確かめる"
     context: 受注・マスタの業務
     customer_terms: [許可]
@@ -190,7 +190,7 @@ items:
     inquiry: [INQ-015]
     decided_by: [DC-040, DC-058]
   - id: TM-019
-    term: 与信の限度
+    term: 与信限度
     definition: "医療機関ごとに経理がマスタに設定する、売掛の上限の金額。与信の残り（限度から、売掛の残り・未請求の出荷・確定した受注の未出荷の分を引いたもの）を受注の金額が超えたら、受注を保留にし、経理の課長が承認したら確定する"
     context: 受注の業務
     customer_terms: []
@@ -209,7 +209,7 @@ items:
     status: 確定
     decided_by: [DC-058]
   - id: TM-021
-    term: 医療機関の担当者
+    term: 医療機関担当者
     definition: "医療機関の側で、Web からの注文や消費の報告の入力をする人。RFP は消費の報告では「病院の担当者」と書く。個人情報を扱う対象"
     context: 受注・在庫の業務
     customer_terms: [病院の担当者]
@@ -228,7 +228,7 @@ items:
     inquiry: [INQ-016]
     decided_by: [DC-041, DC-043, DC-058]
   - id: TM-023
-    term: 売上の仕訳
+    term: 売上仕訳
     definition: "会計のシステムへ CSV で送る売上の仕訳。12 項目・Shift_JIS で、締めのたびに作り、締め日の翌朝 7 時までに会計のシステムの置き場へ置く。形式は経理が決める"
     context: 請求の業務
     customer_terms: [仕訳]
@@ -248,7 +248,7 @@ items:
     inquiry: [INQ-001]
     decided_by: [DC-020, DC-058]
   - id: TM-025
-    term: GS1 のバーコードの番号
+    term: GS1 バーコード番号
     definition: "商品のマスタに持つ番号。消費の報告で、タブレットのカメラで GS1 のバーコード（商品のコード・ロット番号・使用期限・シリアル番号）を読むのに使う"
     context: マスタの業務
     customer_terms: []
@@ -306,7 +306,7 @@ items:
     note: "RFP に無い言葉。開発側が置いた用語（問合せ INQ ではなく用語集の候補として人の確定を待つ）"
     decided_by: [DC-058]
   - id: TM-031
-    term: 希望の納品日
+    term: 希望納品日
     definition: "受注に持つ、医療機関が希望する着く日。出荷日とは別で、出荷日は倉庫管理のシステムから受け取る"
     context: 受注の業務
     customer_terms: []
@@ -350,7 +350,7 @@ items:
     note: "RFP に言葉は無い。INQ-086 の問いで使った言葉。分けての出荷の残り（INQ-075）も受注残として扱うと決まった"
     decided_by: [DC-027, DC-058]
   - id: TM-035
-    term: 引き当て
+    term: 引当
     definition: "受注に物流センターの在庫を割り当てること。倉庫管理のシステムが行い、新しいシステムは在庫を見せるだけ"
     context: 受注・出荷・在庫の業務
     customer_terms: []
@@ -361,7 +361,7 @@ items:
     note: "RFP に言葉は無い。INQ-086 の案で使った言葉。行う側は倉庫管理のシステムに決まった"
     decided_by: [DC-027, DC-031, DC-058]
   - id: TM-036
-    term: 販売の単位
+    term: 販売単位
     definition: "受注・請求の数量の単位。契約の単価・標準の単価はこの単位あたり。最小の単位と分けて持つ"
     context: マスタ・受注・請求の業務
     customer_terms: []
@@ -372,7 +372,7 @@ items:
     note: "RFP に言葉は無い。INQ-083 の問いで使った言葉"
     decided_by: [DC-027, DC-058]
   - id: TM-037
-    term: 最小の単位
+    term: 最小単位
     definition: "販売の単位を分けた、それ以上分けない数量の単位。消費の報告はこの単位で入れる"
     context: マスタ・在庫の業務
     customer_terms: []
@@ -426,3 +426,138 @@ items:
     inquiry: [INQ-087]
     note: "RFP に言葉は無い。INQ-087 の問いで使った言葉。回収（TM-011）の例とスコープの対象外では「商品の引き上げ」を回収の作業の意味で使っており、意味が割れる。どちらで使うかは人が確定するときに決める"
     decided_by: [DC-036, DC-058]
+  - id: TM-042
+    term: 受注受付
+    definition: "受注の業務の最初の区分。医療機関からの注文を受け付けて登録するまで"
+    context: 受注の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（業務の区分の名前）。試しのために作った架空の定義"
+  - id: TM-043
+    term: 受注確認
+    definition: "受注の業務の区分。登録した受注の販売許可・与信限度・単価を確かめる"
+    context: 受注の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（業務の区分の名前）。試しのために作った架空の定義"
+  - id: TM-044
+    term: 受注登録
+    definition: "受注を登録すること。機能・画面の名前に使う"
+    context: 受注の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（機能・画面の名前）。試しのために作った架空の定義"
+  - id: TM-045
+    term: 在庫照会
+    definition: "物流センター在庫と預託在庫をロットごとに見ること。機能・画面の名前に使う"
+    context: 在庫の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（機能・画面の名前）。試しのために作った架空の定義"
+  - id: TM-046
+    term: 請求対象
+    definition: "締めの業務の区分。出荷実績と消費報告から請求する明細を決める"
+    context: 締め・請求の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（業務の区分の名前）。試しのために作った架空の定義"
+  - id: TM-047
+    term: 入金消込
+    definition: "入金明細を請求に突き合わせて、入金済みにすること"
+    context: 回収の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（業務の区分・機能・画面の名前）。試しのために作った架空の定義"
+  - id: TM-048
+    term: 入金明細
+    definition: "銀行から受け取る入金の明細のデータ（FN-045）"
+    context: 回収の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（FN-045）。試しのために作った架空の定義"
+  - id: TM-049
+    term: 保留受注
+    definition: "与信限度を超えるなどで確定せずに止まった受注（SC-09）"
+    context: 受注の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（SC-09。止まった受注）。試しのために作った架空の定義"
+  - id: TM-050
+    term: 短期限品
+    definition: "使用期限まで 90 日を切った商品（FN-016）。出荷には医療機関の了承の記録が要る"
+    context: 出荷の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（FN-016。使用期限まで 90 日を切った商品）。試しのために作った架空の定義"
+  - id: TM-051
+    term: 単価適用
+    definition: "受注の明細に契約単価か標準単価を当てること（FN-007）"
+    context: 受注の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（FN-007）。試しのために作った架空の定義"
+  - id: TM-052
+    term: 会計システム
+    definition: "発注元の会計のシステム。売上仕訳の CSV を受け取る（FN-029）"
+    context: 締め・請求の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（FN-029）。試しのために作った架空の定義"
+  - id: TM-053
+    term: 操作記録
+    definition: "誰がいつ何を操作したかの記録（FN-043・SC-23）"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（FN-043・SC-23）。試しのために作った架空の定義"
+  - id: TM-054
+    term: 切替
+    definition: "移行・切替の業務の区分。旧システムから新システムへ切り替えること"
+    context: 移行・切替の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（BP-08 の区分）。試しのために作った架空の定義"
+  - id: TM-055
+    term: 運用保守
+    definition: "稼働の後のフェーズの名前（旧「稼働後の支え」）。稼働直後の運用保守と保守体制への引き継ぎ"
+    context: 計画
+    customer_terms: []
+    avoid: [稼働後の支え]
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（指摘 107。フェーズの名前（旧「稼働後の支え」）。avoid に 稼働後の支え を書く）。試しのために作った架空の定義"
+  - id: TM-056
+    term: 取込エラー
+    definition: "EDI 注文取込で取り込めなかった注文（画面「取込エラー注文一覧」）"
+    context: 受注の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    note: "指摘 102・107 の改名で足した名前（画面 取込エラー注文一覧（FN の取込の画面））。試しのために作った架空の定義"
