@@ -138,7 +138,8 @@ tbody.rec,tr{break-inside:avoid}h2,h3{break-after:avoid}a{color:#000;text-decora
 }
 
 .fr-biz td.c-biz{white-space:normal;min-width:7em}.fr-biz td.c-biz .biz{display:block}.fr-biz tbody.rec.cont td.c-biz{color:var(--muted)}
-.tbar select{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.3rem .4rem}
+.tbar select{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:.3rem .4rem;max-width:100%;min-width:0}
+.tbar label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.3rem;max-width:100%;min-width:0}
 nav.toc ol ol{border-left:0;margin-left:.9rem}nav.toc li.lv2 a,nav.toc li.lv3 a{padding:.15rem .75rem;font-size:12.5px}
 nav.toc li.lv3 a{font-size:12px}nav.toc li span{margin-right:.35em}
 .sec-lead{margin:.25rem 0 1rem;max-width:62rem;line-height:1.85}.paras p.para{margin:.4rem 0 .8rem;max-width:62rem;line-height:1.9}.paras .paux{margin-left:.4em}p.about{margin:.35rem 0 .75rem;max-width:62rem;line-height:1.85}
