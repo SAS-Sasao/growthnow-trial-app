@@ -1,0 +1,91 @@
+# 単体テスト仕様 FN-013 出荷指示連携（倉庫管理システム）（test-designer 1。2026-12-21）
+# 架空のデータ: 出荷指示 270405000001（物流センター 0001・送信状態 未送信・送信回数 0）。倉庫出荷指示（IF-01）の口のファイルの名前 SI_0001_000123.csv（連番 123）
+#   ロット LOT-ID 9001（商品 PRD-0000000000000002・ロット番号 LOT-A001・出荷停止 偽・版 1）。利用者 qa01（品質保証・薬事 SH-05）
+items:
+- id: UT-178
+  target: {module: MD-02, function: ShippingInstruction.mark_sent}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-026#未送信->送信済み
+  input: {出荷指示: '270405000001（未送信）', 置いたファイル: SI_0001_000123.csv, 置いた日時: 2027-04-05T11:01:00+09:00}
+  expected: 送信状態が送信済み・送信回数 1・送信日時 2027-04-05T11:01:00+09:00・送信ファイル名 SI_0001_000123.csv になる
+- id: UT-179
+  target: {module: MD-14, function: SendShippingInstructions.execute}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 途中で止まったときの戻し
+  error: SEND_FAILED
+  from: EN-026#未送信->送信エラー
+  input: {出荷指示: '270405000001（未送信）', 倉庫管理システムの口: 1 回目と 5 分おきの 3 回とも置けない}
+  expected: 送信状態が送信エラー・送信回数 3 になり、同じファイルの名前 SI_0001_000123.csv で置き直す。情報システム部と開発側の保守の窓口へ「倉庫管理システムへ送れませんでした」をメールで 1 通知らせる
+- id: UT-180
+  target: {module: MD-14, function: SendShippingInstructions.execute}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 二重登録
+  from: EN-026#送信エラー->送信済み
+  input: {出荷指示: '270405000001（送信エラー・送信回数 3）', 操作: 情報システム部が送り直す, 倉庫管理システムの口: 置ける}
+  expected: 同じファイルの名前 SI_0001_000123.csv で置き、送信状態が送信済み・送信回数 4 になる（相手は同じ名前のファイルを 2 度取り込まない）
+- id: UT-181
+  target: {module: MD-02, function: ShippingInstruction.resend}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-026#未送信->禁止
+  input: {出荷指示: '270405000001（未送信）', 操作: 送信エラーからの送り直し}
+  expected: 不正な状態の遷移の例外を投げ、送信状態は未送信・送信回数 0 のまま（送り直しは送信エラーの出荷指示だけ）
+- id: UT-182
+  target: {module: MD-02, function: ShippingInstruction.mark_send_error}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-026#送信済み->禁止
+  input: {出荷指示: '270405000001（送信済み）', 操作: 送信エラーにする}
+  expected: 不正な状態の遷移の例外を投げ、送信状態は送信済みのまま。ファイルは 2 度置かない
+- id: UT-183
+  target: {module: MD-02, function: ShippingInstruction.reset}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-026#送信エラー->禁止
+  input: {出荷指示: '270405000001（送信エラー・送信回数 3）', 操作: 未送信に戻す}
+  expected: 不正な状態の遷移の例外を投げ、送信状態は送信エラー・送信回数 3 のまま
+- id: UT-184
+  target: {module: MD-14, function: SendShippingInstructions.execute}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 排他の衝突
+  input: {連携のワーカーのロック: 前の回が持ったまま, 送信待ちの行: 出荷指示 270405000001（待ち）}
+  expected: この回は何もせず終わり、送信待ちの行は待ちのまま・ファイルは置かない（次の回に送る）
+- id: UT-185
+  target: {module: MD-14, function: SendShippingInstructions.stop_lot}
+  fn: [FN-013]
+  technique: 同値分割
+  aspect: 正常
+  input: {ロット: 9001（出荷停止 偽・版 1）, 出荷停止の理由: 回収の対象, 利用者: qa01}
+  expected: ロットが出荷停止 真・版 2 になり、出荷停止ロット番号通知（IF-04）のファイル 1 本（1 行 PRD-0000000000000002・LOT-A001）を送信待ちに入れる。置けたら倉庫通知日時が入る
+- id: UT-186
+  target: {module: MD-14, function: SendShippingInstructions.stop_lot}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 二重登録
+  from: API-037#LOT_ALREADY_STOPPED
+  input: {ロット: 9001（出荷停止 真・版 2）, 出荷停止の理由: 回収の対象}
+  expected: 422 LOT_ALREADY_STOPPED（メッセージ「このロットはもう出荷停止です」）を返し、ロットは版 2 のまま。通知のファイルは増えない
+- id: UT-187
+  target: {module: MD-14, function: SendShippingInstructions.stop_lot}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-037#VERSION_CONFLICT
+  input: {ロット: 9001（出荷停止 偽・今の版 2）, 画面の版: 1}
+  expected: 409 VERSION_CONFLICT を返し、ロットは出荷停止 偽・版 2 のまま
+- id: UT-188
+  target: {module: MD-28, function: InternalRouter.post_lot_stop}
+  fn: [FN-013]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: jimu01（営業事務 SH-02）, 要求: POST /api/internal/lots/9001/stop}
+  expected: 403 FORBIDDEN を返し、ロットは出荷停止 偽のまま

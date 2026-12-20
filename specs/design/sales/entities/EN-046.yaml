@@ -1,0 +1,23 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-046
+name: 送信待ち
+concept: CE-025
+table: outbound_queue
+kind: トランザクション
+tenant: false
+description: >-
+  コミットの後に外へ送るもの（出荷指示のファイル・売上仕訳の CSV・EDI の結果の返し・メール）の行（DP-06）。業務のトランザクションと同じトランザクションで「待ち」で作り、連携のワーカーが送る。
+  状態の動き（待ち→送り中→済み、失敗は 5 分おきに 3 回まで送り直して失敗）は DP-06 の決めのとおりで、業務の状態でないので states には書かない（単体テストは連携のワーカーの機能の側で持つ）
+history: {way: 持たない, reason: 送りの状態を追うだけの行で、業務のデータは元の表に残る。送った結果は連携記録に残す}
+standalone: 送る元は連携ごとに違う表（出荷指示・締め・注文・請求）なので外部キーにできず、元の主キーの値を元データの列に持つ
+attributes:
+  - {name: 送信待ち番号, column: queue_id, type: bigint, pk: true}
+  - {name: 連携, column: channel, type: "enum(出荷指示,売上仕訳,EDI結果,メール)", required: true}
+  - {name: 送るキー, column: idempotency_key, type: string(100), required: true, unique: true, description: 同じものを送り直しても重ならないための値（連携ごとの連番のファイルの名前・メールの ID）}
+  - {name: 元データ, column: source_key, type: string(100), required: true, description: 送る元の行の主キー（出荷指示番号・締め番号・注文番号・請求書番号）}
+  - {name: 状態, column: status, type: "enum(待ち,送り中,済み,失敗)", required: true}
+  - {name: 送った回数, column: attempt_count, type: integer, required: true}
+  - {name: 次に送る時刻, column: next_attempt_at, type: timestamp, required: true}
+  - {name: 直近エラー内容, column: last_error, type: string(400)}
+  - {name: 送り終えた時刻, column: sent_at, type: timestamp}

@@ -1,0 +1,18 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-010
+name: 医療機関担当者
+concept: CE-026
+table: institution_contacts
+kind: マスタ
+tenant: false
+description: "医療機関の側で Web の注文・消費報告の入力・請求書の受け取りをする人（1,500 名。5 年で 3,000 名）。個人情報を含む"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 医療機関担当者番号, column: contact_no, type: string(12), pk: true}
+  - {name: 医療機関, column: institution_code, type: string(10), required: true, fk: EN-008.institution_code}
+  - {name: 氏名, column: contact_name, type: string(60), required: true}
+  - {name: 部署名, column: department_name, type: string(60)}
+  - {name: メールアドレス, column: email, type: string(254), required: true}
+  - {name: 請求書受取, column: invoice_recipient, type: boolean, required: true, description: 請求書の発行の知らせを受け取る人か}
+  - {name: 担当状態, column: contact_status, type: "enum(担当中,担当外)", required: true}

@@ -1,0 +1,14 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-044
+name: 営業日カレンダー
+concept: CE-002
+table: business_calendar
+kind: マスタ
+tenant: false
+description: 卸の営業日と祝日の暦（1 日 1 行）。締め日が休みのときの扱い・出荷の指示の送り先の日・棚卸の「月末の前の 5 営業日」の計算に使う。物流センターごとの土曜の稼働はセンター稼働日に持つ。誰が毎年の暦を入れるかは問合せの候補 INQ-133
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 日付, column: calendar_date, type: date, pk: true}
+  - {name: 営業日, column: is_business_day, type: boolean, required: true, description: 卸の営業日か（土日・祝日・年末年始は休み）}
+  - {name: 祝日名, column: holiday_name, type: string(40), description: 祝日のときだけ}

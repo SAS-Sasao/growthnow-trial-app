@@ -1,0 +1,180 @@
+# 単体テスト仕様 FN-010 受注確定（test-designer 1。2026-12-21）
+# 架空のデータ: 受注 202704050001（医療機関 1000000001 架空総合病院・明細 2 行・版 1）。受注確定の判定（RL-06）は明細ごとの確かめの結果を合わせる
+#   商品 PRD-0000000000000001 架空ガーゼ（一般医療機器）・PRD-0000000000000002 架空カテーテル（高度管理医療機器）
+items:
+- id: UT-133
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: INSTITUTION_SUSPENDED
+  from: RL-06#R1
+  input: {医療機関の取引状態: 取引停止, 明細: 2 行（どちらも確かめは通る）}
+  expected: 受注の全部の登録を拒否する（INSTITUTION_SUSPENDED）。受注・受注明細は作らない
+- id: UT-134
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-06#R2
+  input: {明細 1: PRD-0000000000000001 で販売許可 受けてよい, 明細 2: PRD-0000000000000002 で販売許可 受けない（販売許可なし）, 与信: 限度内, 単価: 2 行とも契約単価}
+  expected: 明細 2 は作らず拒否の理由「販売許可なし」を返す。明細 1 だけで続け、明細 1 は確定になる
+- id: UT-135
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-06#R3
+  input: {明細 1: PRD-0000000000000005（販売状態 販売終了）, 明細 2: PRD-0000000000000001（確かめは通る）, 与信: 限度内}
+  expected: 2 行とも保留・保留理由 マスタ未登録になる
+- id: UT-136
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-06#R4
+  input: {明細 1: PRD-0000000000000003（単価なし）, 明細 2: PRD-0000000000000001（契約単価）, マスタ: 全部ある, 与信: 限度内}
+  expected: 2 行とも保留・保留理由 単価なしになる
+- id: UT-137
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-06#R5
+  input: {明細: 2 行（マスタ・単価・販売許可は通る）, 与信: 超過}
+  expected: 2 行とも保留・保留理由 与信超過になる。受注の与信判定は超過
+- id: UT-138
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-06#R6
+  input: {明細: 2 行（マスタ・単価・販売許可は通る）, 与信: 限度内, 緊急受注: 印あり（当日出荷対象）}
+  expected: 2 行とも確定になる。同じトランザクションで出荷指示 1 件（送信状態 未送信）を作り、明細は出荷の指示を送ったになる
+- id: UT-139
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-010, FN-009]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-06#R7
+  input: {受注番号: '202704050021（2 行とも保留 与信超過・単価 1,200 と 800 は登録のときの値）', 利用者: kacho01, 版: 1}
+  expected: 2 行とも確定になり、単価は 1,200 と 800 のまま（当て直さない）。受注の版は 2
+- id: UT-140
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-010, FN-001]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-06#R8
+  input: {受注番号: '202704050001（明細 1 は確定・数量 10）', 変える数量: 10 から 2000, 与信の残り: 1000000, 単価: 1200, 版: 1}
+  expected: 販売許可と与信を確かめ直し、与信が超過（2,400,000 ＞ 1,000,000）なので明細 1 は保留・保留理由 与信超過になる。受注の版は 2
+- id: UT-141
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: RL-06#R9
+  input: {明細 1 の状態: 出荷の指示を送った, 操作: 数量を 10 から 12 に変える}
+  expected: ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10 のまま
+- id: UT-142
+  target: {module: MD-01, function: OrderLine.confirm}
+  fn: [FN-010]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#登録->確定
+  input: {明細の状態: 登録, 確かめの結果: 販売許可 受けてよい・マスタ あり・単価 契約単価・与信 限度内}
+  expected: 明細の状態が確定になる
+- id: UT-143
+  target: {module: MD-01, function: OrderLine.hold}
+  fn: [FN-010]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#登録->保留
+  input: {明細の状態: 登録, 確かめの結果: 与信 超過}
+  expected: 明細の状態が保留・保留理由 与信超過になる
+- id: UT-144
+  target: {module: MD-01, function: OrderLine.hold}
+  fn: [FN-010]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#確定->保留
+  input: {明細の状態: 確定, 確かめ直しの結果: 販売許可 受けない（期限切れ）}
+  expected: 明細の状態が保留・保留理由 販売許可再確認になる
+- id: UT-145
+  target: {module: MD-01, function: OrderLine.mark_shipped}
+  fn: [FN-010]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-025#登録->禁止
+  input: {明細の状態: 登録, 操作: 出荷したにする}
+  expected: 不正な状態の遷移の例外を投げ、明細は登録のまま（登録から移れるのは確定と保留だけ）
+- id: UT-146
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-010]
+  technique: エラー
+  aspect: 入力の誤り
+  error: HOLD_NOT_APPROVABLE
+  input: {受注番号: '202704050024（明細 1 は保留 販売許可再確認）', 利用者: kacho01, 版: 1}
+  expected: 422 HOLD_NOT_APPROVABLE を返し、確定しない（明細 1 は保留・版 1 のまま）
+- id: UT-147
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-010]
+  technique: エラー
+  aspect: 排他の衝突
+  error: VERSION_CONFLICT
+  input: {受注番号: '202704050021（今の版 3）', 画面の版: 2, 利用者: kacho01}
+  expected: 409 VERSION_CONFLICT を返し、明細は保留・版 3 のまま
+- id: UT-148
+  target: {module: MD-13, function: ConfirmOrder.execute}
+  fn: [FN-010]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: LOCK_TIMEOUT
+  input: {受注番号: '202704050001（明細 2 行 登録）', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注・受注明細は 0 件（受注登録のトランザクションごと戻る）
+- id: UT-149
+  target: {module: MD-13, function: ConfirmOrder.execute}
+  fn: [FN-010]
+  technique: エラー
+  aspect: 入力の誤り
+  error: NOT_FOUND
+  input: {受注番号: '209912319999（無い）'}
+  expected: 404 NOT_FOUND を返し、何も更新しない
+- id: UT-150
+  target: {module: MD-13, function: ListOrders.execute}
+  fn: [FN-010]
+  technique: 境界値
+  aspect: 境界値
+  from: API-003#RESULT_LIMIT_OVER
+  input: {要求: GET /api/internal/orders, 受注日: 2027-04-01〜2027-04-30, 合う受注: 1001 件, 画面の上限: 1000 件}
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件を絞ってください」）を返し、一覧を返さない。合う受注が 1,000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す
+- id: UT-151
+  target: {module: MD-13, function: ListOrders.export_csv}
+  fn: [FN-010]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-003#REPORT_OUTPUT_FAILED
+  input: {要求: GET /api/internal/orders（CSV で出す）, 合う受注: 120 件, 起こすこと: 置き場（S3）への書き込みが失敗}
+  expected: 500 REPORT_OUTPUT_FAILED（メッセージ「出せませんでした。急ぐときは控えのファイルを使ってください」）を返し、情報システム部へ 1 通知らせる。受注のデータは変わらない
+- id: UT-152
+  target: {module: MD-28, function: InternalRouter.get_orders}
+  fn: [FN-010]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/orders}
+  expected: 403 FORBIDDEN を返し、一覧を返さない。jimu01（営業事務）なら 200
+- id: UT-307
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: 組み合わせ
+  aspect: 入力の誤り
+  input: {明細 1: PRD-0000000000000005（販売状態 販売終了）, 明細 2: PRD-0000000000000003（単価なし）, 与信: 超過}
+  expected: R3 が先に当たり、2 行とも保留・保留理由 マスタ未登録になる（単価なし・与信超過の理由は付けない）
+- id: UT-308
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: 組み合わせ
+  aspect: 入力の誤り
+  input: {明細 1: PRD-0000000000000002 で販売許可 受けない（販売許可なし）, 明細 2: PRD-0000000000000001 で確かめは通る, 明細 2 だけの金額と与信: 超過}
+  expected: 明細 1 は作らず拒否の理由「販売許可なし」を返す。明細 2 は保留・保留理由 与信超過になる（受注明細は 1 行）

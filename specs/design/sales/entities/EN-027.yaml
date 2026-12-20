@@ -1,0 +1,16 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-027
+name: 出荷指示明細
+concept: CE-014
+table: shipping_instruction_lines
+kind: トランザクション
+tenant: false
+description: 出荷指示の行。受注明細 1 つに 1 行
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 出荷指示番号, column: instruction_no, type: string(12), pk: true, fk: EN-026.instruction_no}
+  - {name: 明細番号, column: line_no, type: integer, pk: true}
+  - {name: 受注明細, column: order_line_id, type: bigint, required: true, fk: EN-025.order_line_id}
+  - {name: 指示数量, column: quantity, type: integer, required: true, description: 販売単位。受注残も指示に載せる}
+  - {name: 引当結果, column: allocation_result, type: "enum(未連絡,引当済み,欠品)", required: true, description: 倉庫管理システムの応答の項目が決まるまでは未連絡のまま}

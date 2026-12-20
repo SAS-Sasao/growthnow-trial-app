@@ -1,0 +1,111 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-029。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-658
+  target:
+    module: MD-25
+    function: AccountingCsvGateway.put
+  fn:
+  - FN-029
+  technique: 状態遷移
+  from: EN-041#未送信->送信済み
+  input:
+    売上仕訳: 120 件（送信状態 未送信・締め CL2027103101）
+    CSV: SJ_20271031.csv
+  expected: 会計システムの置き場に SJ_20271031.csv を 1 本置く。売上仕訳 120 件の送信状態は送信済み・送信ファイル名 SJ_20271031.csv
+- id: UT-659
+  target:
+    module: MD-25
+    function: OutboxWorker.send
+  fn:
+  - FN-029
+  technique: 状態遷移
+  aspect: 途中で止まったときの戻し
+  from: EN-041#未送信->送信エラー
+  error: SEND_FAILED
+  input:
+    売上仕訳: 120 件（未送信）
+    前提: 置き場への接続が初回と 5 分おきの 3 回とも失敗する
+  expected: SEND_FAILED。売上仕訳 120 件は送信エラー、情報システム部と開発側の保守の窓口へメール 1 件
+- id: UT-660
+  target:
+    module: MD-25
+    function: OutboxWorker.send
+  fn:
+  - FN-029
+  technique: 状態遷移
+  from: EN-041#送信エラー->送信済み
+  input:
+    売上仕訳: 120 件（送信エラー）
+    操作: 情報システム部が送信待ちに戻して送り直す
+  expected: 同じ名前 SJ_20271031.csv で置き直す。売上仕訳 120 件は送信済み
+- id: UT-661
+  target:
+    module: MD-25
+    function: OutboxWorker.send
+  fn:
+  - FN-029
+  technique: 状態遷移
+  from: EN-041#未送信->禁止
+  input:
+    売上仕訳: 120 件（未送信）
+    前提: 置き場への 1 回目の接続が失敗する（送り直しの回数 1）
+  expected: 送信エラーにしない。売上仕訳は未送信のまま、5 分後に 2 回目を送る
+- id: UT-662
+  target:
+    module: MD-25
+    function: OutboxWorker.send
+  fn:
+  - FN-029
+  technique: 状態遷移
+  from: EN-041#送信済み->禁止
+  input:
+    売上仕訳: 120 件（送信済み・SJ_20271031.csv）
+    操作: 売上仕訳作成の流し直しで同じ締めの CSV を作り直す
+  expected: 送信状態は送信済みのまま（未送信・送信エラーに戻さない）。送信日時は変えない
+- id: UT-663
+  target:
+    module: MD-25
+    function: OutboxWorker.send
+  fn:
+  - FN-029
+  technique: 状態遷移
+  from: EN-041#送信エラー->禁止
+  input:
+    売上仕訳: 120 件（送信エラー）
+    操作: 売上仕訳作成の流し直し
+  expected: 送信エラーのまま（未送信に戻さない）。送り直しは情報システム部が待ちに戻したときだけ
+- id: UT-664
+  target:
+    module: MD-17
+    function: SendSalesJournal.run
+  fn:
+  - FN-029
+  technique: 同値分割
+  aspect: 入力の誤り
+  input:
+    送信待ち: 0 件（売上仕訳の CSV が無い）
+  expected: 置き場に何も置かない。送信状態を変えた売上仕訳 0 件
+- id: UT-665
+  target:
+    module: MD-17
+    function: SendSalesJournal.run
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 排他の衝突
+  input:
+    前提: 連携のワーカーのロックを別のワーカーが取っている
+  expected: 何もせず終わる。置いたファイル 0 本・送信状態を変えた売上仕訳 0 件
+- id: UT-666
+  target:
+    module: MD-25
+    function: OutboxWorker.send
+  fn:
+  - FN-029
+  technique: 同値分割
+  aspect: 二重登録
+  input:
+    前提: SJ_20271031.csv を置けた直後、送信状態の更新の前にワーカーが止まる
+  expected: 次の回で同じ名前 SJ_20271031.csv で置き直し、売上仕訳 120 件を送信済みにする。置き場のファイルは 1 本

@@ -1,0 +1,57 @@
+# 単体テスト仕様 FN-017 出荷実績データ（ロット番号・シリアル番号・使用期限）（test-designer 1。2026-12-21）
+# 架空のデータ: 出荷実績明細 SD-1001（出荷日 2021-03-15・PRD-0000000000000002・ロット番号 LOT-Z001・請求状態 未請求）
+#   保管へ移す境は INQ-139 の回答待ち。ここでは要件の「出荷日が 5 年を過ぎた」を置き、基準日 2027-04-05 で 2022-04-05 より前を移す
+#   ジョブの名前 shipment-archive
+items:
+- id: UT-221
+  target: {module: MD-14, function: ImportShipments.archive}
+  fn: [FN-017]
+  technique: 同値分割
+  aspect: 正常
+  input: {基準日: 2027-04-05, 出荷実績明細: SD-1001（出荷日 2021-03-15）と SD-2001（出荷日 2023-06-01）}
+  expected: SD-1001 だけ保管出荷実績 1 行（元の出荷実績明細 ID SD-1001・医療機関名・商品名・ロット番号 LOT-Z001・使用期限を写す）を作る。SD-2001 は移さない。ジョブの記録は移した件数 1
+- id: UT-222
+  target: {module: MD-14, function: ImportShipments.archive}
+  fn: [FN-017]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {基準日: 2027-04-05, 保管出荷実績: SD-1001 の行がもうある, 起こすこと: 同じジョブをもう 1 度流す}
+  expected: 元の出荷実績明細 ID の一意の制約で SD-1001 を 2 度作らない。保管出荷実績は 1 行のまま、移した件数 0
+- id: UT-223
+  target: {module: MD-14, function: ImportShipments.archive}
+  fn: [FN-017]
+  technique: エラー
+  aspect: 排他の衝突
+  error: LOCK_TIMEOUT
+  input: {ジョブのロック shipment-archive: 前の回が持ったまま, 起動: 今の回}
+  expected: 今の回は何もせず終わる。保管出荷実績は増えない（次の回に移す）
+- id: UT-224
+  target: {module: MD-14, function: ImportShipments.archive}
+  fn: [FN-017]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: ARCHIVE_FAILED
+  input: {基準日: 2027-04-05, 移す月: 2021-03（出荷実績明細 120 行）, 起こすこと: 80 行目を作るところで DB のエラー}
+  expected: 2021-03 の分をロールバックし保管出荷実績は 0 行。情報システム部へ「出荷実績を保管へ移せませんでした」を 1 通知らせる。流し直すと 2021-03 の 120 行を移す
+- id: UT-225
+  target: {module: MD-02, function: Shipment.mark_billed}
+  fn: [FN-017]
+  technique: 状態遷移
+  aspect: 正常
+  input: {出荷実績明細: SD-2001（請求状態 未請求）, 操作: 締めで請求済みにする}
+  expected: 請求状態が請求済みになる。請求書を取り消すと未請求に戻る
+- id: UT-226
+  target: {module: MD-02, function: Shipment.mark_billed}
+  fn: [FN-017]
+  technique: エラー
+  aspect: 入力の誤り
+  input: {出荷実績明細: SD-2001（請求状態 未請求）, 渡す請求状態: 保留（未請求・請求済みのどちらでもない）}
+  expected: 値の誤りの例外を投げ、請求状態は未請求のまま
+- id: UT-227
+  target: {module: MD-28, function: InternalRouter.get_shipments}
+  fn: [FN-017]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments（ロット番号 LOT-Z001 で探す）}
+  expected: 403 FORBIDDEN を返し、出荷実績を返さない。qa01（品質保証・薬事）なら 200

@@ -1,0 +1,18 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-034
+name: 引き上げ
+concept: CE-018
+table: consignment_withdrawals
+kind: トランザクション
+tenant: false
+description: 病院に置いた預託在庫を発注元が持ち帰った記録（月 50 明細）。ロットごとに記録して預託在庫を減らす
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 引き上げ番号, column: withdrawal_no, type: string(12), pk: true}
+  - {name: 医療機関, column: institution_code, type: string(10), required: true, fk: EN-008.institution_code}
+  - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id}
+  - {name: 引き上げ日, column: withdrawal_date, type: date, required: true}
+  - {name: 引き上げ数量, column: quantity, type: integer, required: true, description: 最小単位}
+  - {name: 戻し先物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code}
+  - {name: 引き上げ理由, column: reason, type: string(200)}

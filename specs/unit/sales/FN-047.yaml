@@ -1,0 +1,106 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-047。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-837
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 二重登録
+  from: API-050#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    請求先コード: B000000001（もうある）
+  expected: 409 DUPLICATE_KEY。請求先は 1 件のまま
+- id: UT-838
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-051#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    請求先: B000000001（今の版 3）
+    画面で読んだ版: 2
+    宛名部署: 経理課
+  expected: 409 VERSION_CONFLICT。宛名部署は変えない・版 3 のまま
+- id: UT-839
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    請求先コード: B000000060
+    請求書通知メールアドレス: keiri@
+  expected: 400 VALIDATION_ERROR。請求先 0 件
+- id: UT-840
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: 境界値
+  error: VALIDATION_ERROR
+  input:
+    請求先コード: B0000000601（11 桁）
+  expected: 400 VALIDATION_ERROR。請求先 0 件
+- id: UT-841
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: 境界値
+  input:
+    請求先コード: B000000061（10 桁）
+    名前: 架空医療法人
+    請求区分: 法人一括
+    請求書通知メールアドレス: keiri@example.invalid
+  expected: 請求先 1 件を登録する（版 1）
+- id: UT-842
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: 同値分割
+  input:
+    請求先: B000000061（請求区分 法人一括）
+    医療機関: H000000011・H000000012・H000000013 の請求先を B000000061 にする
+  expected: 3 件の医療機関が B000000061 を指す。請求先は 1 件
+- id: UT-843
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-047
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 営業事務（SH-02）
+    呼ぶ API: API-050 請求先登録
+    請求先コード: B000000062
+  expected: 403 FORBIDDEN。請求先 0 件
+- id: UT-844
+  target:
+    module: MD-23
+    function: ImportMigrationData.load
+  fn:
+  - FN-047
+  - FN-044
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  input:
+    移すまとまり: 請求先（900 件）
+    前提: 投入の途中（450 件目）で止まる
+  expected: そのまとまりは請求先 0 件に戻る。置き場を空にして入れ直すと 900 件

@@ -1,0 +1,15 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-017
+name: 税区分
+concept: CE-008
+table: tax_categories
+kind: コード
+tenant: false
+description: 消費税の税区分と税率（軽減税率の商品は無い）。売上仕訳の税区分のコードもここに持つ
+history: {way: 持たない, reason: 税率が変わるときは新しい税区分の行を足して商品の税区分を付け替え、行は直さない（過去の請求の税率を変えないため）}
+attributes:
+  - {name: 税区分コード, column: tax_code, type: string(4), pk: true}
+  - {name: 税区分名, column: tax_name, type: string(40), required: true}
+  - {name: 税率, column: tax_rate, type: "decimal(4,1)", required: true}
+  - {name: 会計税区分コード, column: accounting_tax_code, type: string(10), description: 売上仕訳の CSV に載せる会計システムの税区分。項目の定義は経理が 2027-06-30 までに出す}

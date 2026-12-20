@@ -1,0 +1,217 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-045。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-799
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: デシジョンテーブル
+  from: RL-08#R1
+  input:
+    摘要: '202710000001'
+    入金額: 110000
+    請求: 202710000001（発行した・未入金・請求金額 110,000）
+  expected: 自動で消し込む。消込 1 件（消込方法 自動・状態 有効・消込額 110,000）、請求の入金済金額 110,000・入金済み、入金の消込状態 消込済み
+- id: UT-800
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: デシジョンテーブル
+  from: RL-08#R2
+  input:
+    摘要: カクウソウゴウビヨウイン
+    入金額: 110000
+  expected: 消し込まない。消込 0 件、入金は未消込のまま一覧に出す
+- id: UT-801
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: デシジョンテーブル
+  from: RL-08#R3
+  input:
+    摘要: 202710000001 202710000002
+    入金額: 220000
+  expected: 消し込まない。消込 0 件、入金は未消込
+- id: UT-802
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: 境界値
+  from: RL-08#R4
+  input:
+    摘要: '202710000001'
+    入金額: 109999
+    請求: 202710000001（発行した・未入金・請求金額 110,000）
+  expected: 消し込まない。消込 0 件、入金は未消込、請求は未入金のまま
+- id: UT-803
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: デシジョンテーブル
+  from: RL-08#R5
+  input:
+    摘要: '202710000001'
+    入金額: 110000
+    請求: 202710000001（状態 締めた・未入金・請求金額 110,000）
+  expected: 消し込まない。消込 0 件、入金は未消込
+- id: UT-804
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: 組み合わせ
+  from: RL-08#R5
+  input:
+    摘要: '202710000009'
+    入金額: 110000
+    請求: 202710000009（状態 取り消し・請求金額 110,000）
+  expected: 消し込まない。消込 0 件、入金は未消込
+- id: UT-805
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: 組み合わせ
+  from: RL-08#R5
+  input:
+    摘要: '202710000010'
+    入金額: 110000
+    請求: 202710000010（発行した・入金済み・請求金額 110,000）
+  expected: 消し込まない。消込 0 件、入金は未消込、請求の入金済金額は 110,000 のまま
+- id: UT-806
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: 組み合わせ
+  from: RL-08#R5
+  input:
+    摘要: 209901000001（請求に無い番号）
+    入金額: 110000
+  expected: 消し込まない。消込 0 件、入金は未消込
+- id: UT-807
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: 境界値
+  from: RL-08#R4
+  input:
+    摘要: '202710000001'
+    入金額: 110001
+    請求: 202710000001（発行した・未入金・請求金額 110,000）
+  expected: 消し込まない（多い）。消込 0 件、入金は未消込
+- id: UT-808
+  target:
+    module: MD-06
+    function: Receipt.apply_auto_allocation
+  fn:
+  - FN-045
+  technique: 状態遷移
+  from: EN-042#未消込->消込済み
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 110,000）
+    請求: 202710000001（発行した・未入金・請求金額 110,000）
+  expected: 入金の消込状態は消込済み・消込済金額 110,000
+- id: UT-809
+  target:
+    module: MD-18
+    function: ImportReceiptStatements.execute
+  fn:
+  - FN-045
+  technique: エラー
+  aspect: 二重登録
+  from: API-072#FILE_ALREADY_IMPORTED
+  error: FILE_ALREADY_IMPORTED
+  input:
+    ファイル: nyukin_20271101.csv（同じ名前と中身のハッシュを 2027-11-01 に取り込み済み）
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000072
+  expected: 409 FILE_ALREADY_IMPORTED（取り込み済みのファイルです）。入金は増えない
+- id: UT-810
+  target:
+    module: MD-25
+    function: BankStatementReader.read
+  fn:
+  - FN-045
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-072#FILE_FORMAT_ERROR
+  error: FILE_FORMAT_ERROR
+  input:
+    ファイル: nyukin_20271102.csv（入金額の列が無い）
+  expected: 422 FILE_FORMAT_ERROR（ファイルの形が違います。銀行から取り直してください）。入金 0 件
+- id: UT-811
+  target:
+    module: MD-18
+    function: ImportReceiptStatements.execute
+  fn:
+  - FN-045
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-072#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  input:
+    ファイル: nyukin_20271103.csv（30 行）
+    前提: 請求 202710000001 の行を入金消込（経理）が取ったまま 5 秒を過ぎる
+  expected: 503 LOCK_TIMEOUT（混み合っています。もう一度操作してください）。ファイル全部をロールバックし、入金 0 件・消込 0 件
+- id: UT-812
+  target:
+    module: MD-18
+    function: ImportReceiptStatements.execute
+  fn:
+  - FN-045
+  technique: エラー
+  error: IDEMPOTENCY_KEY_MISMATCH
+  input:
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000073（nyukin_20271104.csv で使用済み）
+    ファイル: nyukin_20271105.csv
+  expected: 422 IDEMPOTENCY_KEY_MISMATCH（画面を開き直してください）。入金 0 件
+- id: UT-813
+  target:
+    module: MD-18
+    function: ImportReceiptStatements.execute
+  fn:
+  - FN-045
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  input:
+    ファイル: nyukin_20271106.csv（30 行・自動で消し込める 20 行）
+    前提: 受付の記録を書けない
+  expected: ロールバックする。入金 0 件・消込 0 件・請求の入金済金額は変えない
+- id: UT-814
+  target:
+    module: MD-18
+    function: ImportReceiptStatements.execute
+  fn:
+  - FN-045
+  technique: 同値分割
+  input:
+    ファイル: nyukin_20271107.csv（30 行・自動で消し込める 20 行・合わない 10 行）
+  expected: 取り込んだ 30・自動で消し込んだ 20・合わずに残った 10 を返す。入金 30 件（消込済み 20・未消込 10）
+- id: UT-815
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-045
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 営業事務（SH-02）
+    呼ぶ API: API-072 入金明細取込
+  expected: 403 FORBIDDEN。入金 0 件

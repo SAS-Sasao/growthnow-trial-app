@@ -1,0 +1,27 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-018
+name: 商品
+concept: CE-008
+table: products
+kind: マスタ
+tenant: false
+description: "卸が売る医療機器と消耗品（約 45,000 品目）。GS1 バーコード番号の無い商品があるので、主キーは発注元の商品コードにする"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 商品コード, column: product_code, type: string(20), pk: true}
+  - {name: 商品名, column: product_name, type: string(200), required: true}
+  - {name: 商品名カナ, column: product_name_kana, type: string(200)}
+  - {name: 規格, column: specification, type: string(200)}
+  - {name: メーカー名, column: maker_name, type: string(100)}
+  - {name: 医療機器分類, column: class_code, type: string(2), required: true, fk: EN-015.class_code}
+  - {name: GS1 バーコード番号, column: gtin, type: string(14), unique: true, description: 高度管理医療機器は必須（無ければ登録を止める）。ほかは空でよい}
+  - {name: 販売単位, column: sales_unit, type: string(10), required: true}
+  - {name: 最小単位, column: base_unit, type: string(10), required: true}
+  - {name: 入数, column: units_per_sales_unit, type: integer, required: true}
+  - {name: ロット番号管理要否, column: lot_managed, type: boolean, required: true}
+  - {name: シリアル番号管理要否, column: serial_managed, type: boolean, required: true}
+  - {name: 使用期限管理要否, column: expiry_managed, type: boolean, required: true}
+  - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code}
+  - {name: 販売状態, column: sales_status, type: "enum(販売中,販売終了)", required: true}
+  - {name: 販売終了日, column: discontinued_on, type: date}

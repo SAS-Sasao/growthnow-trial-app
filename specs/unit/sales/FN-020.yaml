@@ -1,0 +1,71 @@
+# 単体テスト仕様 FN-020 在庫照会（test-designer 1。2026-12-21）
+# 架空のデータ: センター在庫 0001 × LOT-A001（PRD-0000000000000002・使用期限 2028-03-31）が 40・0001 × LOT-A002（使用期限 2027-09-30）が 15
+#   預託在庫 1000000001 × LOT-A001 が 25・1000000002 × LOT-A001 が 8。最後に在庫を受け取った時刻 2027-04-05T11:00:00+09:00
+#   利用者 jimu01（営業事務）・tablet01（病院の消費を入力する担当者 SH-09。医療機関 1000000001）
+items:
+- id: UT-242
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: 同値分割
+  aspect: 正常
+  input: {利用者: jimu01, 要求: GET /api/internal/center-stocks, 商品: PRD-0000000000000002, 物流センター: '0001'}
+  expected: 200 で 2 行（LOT-A001 が 40・LOT-A002 が 15）と最後に受け取った時刻 2027-04-05T11:00:00+09:00 を返す
+- id: UT-243
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: 境界値
+  aspect: 境界値
+  input: {利用者: jimu01, 使用期限の範囲: 2028-03-31〜2028-03-31（始めと終わりが同じ日）}
+  expected: 200 で 1 行（LOT-A001 が 40）を返す
+- id: UT-244
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input: {利用者: jimu01, 使用期限の範囲: 2028-03-31〜2027-09-30（始めが終わりより後）}
+  expected: 400 VALIDATION_ERROR を返し、探さない
+- id: UT-245
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: 同値分割
+  aspect: 正常
+  input: {利用者: jimu01, 商品: PRD-0000000000000003（在庫が無い）}
+  expected: 200 で 0 行を返し、画面に「ありません」と出す
+- id: UT-246
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020, FN-023]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: tablet01（医療機関 1000000001）, 要求: GET /api/portal/consignment-stocks, 病院: '1000000002'}
+  expected: 403 FORBIDDEN（メッセージ「この操作はできません」）を返し、1000000002 の預託在庫を返さない
+- id: UT-247
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020, FN-023]
+  technique: 権限
+  aspect: 権限
+  input: {利用者: tablet01（医療機関 1000000001）, 要求: GET /api/portal/consignment-stocks（病院を指定しない）}
+  expected: 200 で 1000000001 の預託在庫 1 行（LOT-A001 が 25）だけを返す。1000000002 の 8 は返さない
+- id: UT-248
+  target: {module: MD-28, function: InternalRouter.get_center_stocks}
+  fn: [FN-020]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: tablet01（SH-09）, 要求: GET /api/internal/center-stocks}
+  expected: 403 FORBIDDEN を返し、センター在庫を返さない
+- id: UT-249
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  input: {利用者: jimu01, 要求: GET /api/internal/consignment-stocks, 起こすこと: 読み取りの途中で DB の切り替え（DP-07）が起きて接続が切れる}
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返す。読むだけなのでどの表も変わらない（センター在庫 2 行・預託在庫 2 行のまま）
+- id: UT-250
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-020]
+  technique: 境界値
+  aspect: 境界値
+  input: {利用者: tablet01, 画面: SC-04 消費報告, ロット: LOT-A001（預託在庫 25）, 消費数量: 1}
+  expected: 201 を返し、預託在庫は 24 になる。消費数量 0 なら 400 VALIDATION_ERROR で 25 のまま

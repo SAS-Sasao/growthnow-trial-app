@@ -1,0 +1,140 @@
+# 単体テスト仕様 FN-008 販売許可確認（高度管理医療機器）（test-designer 1。2026-12-21）
+# 架空のデータ: 医療機関 1000000001 架空総合病院。販売許可 L-01（許可種別 高度管理医療機器等販売業・有効開始日 2026-04-01・有効期限 2032-03-31）
+#   商品 PRD-0000000000000001 架空ガーゼ（一般医療機器。販売許可確認要否 要らない）・PRD-0000000000000002 架空カテーテル（高度管理医療機器。要る）
+#   受注日 2027-04-05
+items:
+- id: UT-098
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-02#R1
+  input: {商品: PRD-0000000000000001（一般医療機器）, 医療機関の販売許可: 0 件, 受注日: 2027-04-05}
+  expected: 受けてよい（販売許可を読まない）
+- id: UT-099
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-02#R2
+  input: {商品: PRD-0000000000000002（高度管理医療機器）, 医療機関の販売許可: L-01（2026-04-01〜2032-03-31）, 受注日: 2027-04-05}
+  expected: 受けてよい
+- id: UT-100
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: 境界値
+  aspect: 境界値
+  from: RL-02#R2
+  input: {商品: PRD-0000000000000002, 医療機関の販売許可: L-01（2026-04-01〜2032-03-31）, 受注日: 2032-03-31（有効期限と同じ日）}
+  expected: 受けてよい
+- id: UT-101
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-02#R3
+  input: {商品: PRD-0000000000000002, 医療機関の販売許可: 0 件, 受注日: 2027-04-05}
+  expected: 受けない。拒否の理由は「販売許可なし」（ほかの明細は登録できる）
+- id: UT-102
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: 境界値
+  aspect: 境界値
+  from: RL-02#R4
+  input: {商品: PRD-0000000000000002, 医療機関の販売許可: L-02（2021-04-01〜2027-04-04）, 受注日: 2027-04-05（有効期限の翌日）}
+  expected: 受けない。拒否の理由は「販売許可の期限切れ」
+- id: UT-103
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: 境界値
+  aspect: 境界値
+  from: RL-02#R5
+  input: {商品: PRD-0000000000000002, 医療機関の販売許可: L-03（2027-04-06〜2033-03-31）, 受注日: 2027-04-05（有効開始日の前の日）}
+  expected: 受けない。拒否の理由は「販売許可の期限切れ」（まだ有効でないものも期限切れと同じに扱う）
+- id: UT-104
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-008, FN-001]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-02#R6
+  input: {受注番号: '202704050001（明細 1 は PRD-0000000000000002 を数量 2・状態 確定）', 変える数量: 2 から 3, 医療機関の販売許可: L-02（有効期限 2027-04-04）, 変更の日: 2027-04-05, 版: 1}
+  expected: 200 を返し、明細 1 は数量 3・状態 保留・保留理由 販売許可再確認になる。受注の版は 2
+- id: UT-105
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-008, FN-001]
+  technique: 組み合わせ
+  aspect: 入力の誤り
+  input: {医療機関: '1000000001（販売許可 0 件）', 明細: PRD-0000000000000001 を数量 5 と PRD-0000000000000002 を数量 1}
+  expected: 201 を返す。受注明細は 1 行（PRD-0000000000000001・状態 確定）だけ作り、応答の明細 2 に拒否の理由「販売許可なし」を載せる
+- id: UT-106
+  target: {module: MD-13, function: CheckSalesLicense.execute}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  error: LICENSE_INVALID
+  input: {医療機関: '1000000001（販売許可 0 件）', 明細: PRD-0000000000000002 を数量 1 と PRD-0000000000000002 を数量 2}
+  expected: 全部の明細が受けないので LICENSE_INVALID を返し、呼んだ受注の処理は受注を作らない（受注 0 件）
+- id: UT-107
+  target: {module: MD-13, function: CheckSalesLicense.execute}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  error: MASTER_NOT_FOUND
+  input: {医療機関: '1000000001', 商品: PRD-0000000000000004（医療機器分類が空）, 受注日: 2027-04-05}
+  expected: MASTER_NOT_FOUND を返し、確かめずに呼んだ受注の処理へ返す
+- id: UT-108
+  target: {module: MD-13, function: CheckSalesLicense.execute}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input: {医療機関: '1000000001', 商品: PRD-0000000000000002, 受注日: 空}
+  expected: VALIDATION_ERROR を返し、販売許可を読まない
+- id: UT-109
+  target: {module: MD-13, function: ApplyPrice.check_order_prices}
+  fn: [FN-008, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-009#INSTITUTION_SUSPENDED
+  input: {要求: POST /api/internal/order-price-checks, 医療機関: '1000000009（取引停止）', 明細: PRD-0000000000000002 を数量 1}
+  expected: 422 INSTITUTION_SUSPENDED を返し、受注・受注明細は 0 件のまま
+- id: UT-110
+  target: {module: MD-25, function: OutboxWorker.send}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: SEND_FAILED
+  input: {送信待ちの行: 販売許可期限通知のメール 1 通（期限が 60 日以内の医療機関 2 件の一覧）, メールの送り: 4 回とも失敗}
+  expected: 5 分おきに 3 回まで送り直し、送信待ちの行を失敗（回数 3）にする。情報システム部へ「販売許可の期限の知らせを送れませんでした」を 1 通知らせる
+- id: UT-111
+  target: {module: MD-28, function: InternalRouter.post_order_price_checks}
+  fn: [FN-008]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: butsuryu01（物流 SH-03）, 要求: POST /api/internal/order-price-checks}
+  expected: 403 FORBIDDEN を返し、販売許可の結果を返さない
+- id: UT-112
+  target: {module: MD-19, function: MaintainMedicalInstitution.register_license}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 二重登録
+  from: API-044#DUPLICATE_KEY
+  input: {医療機関: '1000000001', 許可種別: 高度管理医療機器等販売業, 有効開始日: 2026-04-01（同じ組の販売許可 L-01 がある）}
+  expected: 409 DUPLICATE_KEY を返し、医療機関 1000000001 の販売許可は 1 件のまま
+- id: UT-113
+  target: {module: MD-19, function: MaintainMedicalInstitution.register_license}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-044#MASTER_NOT_FOUND
+  input: {医療機関: '1000000099（マスタに無い）', 許可種別: 高度管理医療機器等販売業, 有効開始日: 2027-04-01}
+  expected: 422 MASTER_NOT_FOUND を返し、販売許可は作らない
+- id: UT-114
+  target: {module: MD-19, function: MaintainMedicalInstitution.change_license}
+  fn: [FN-008]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-045#VERSION_CONFLICT
+  input: {医療機関: '1000000001', 販売許可: L-01（今の版 2）, 画面の版: 1, 変える有効期限: 2032-03-31 から 2033-03-31}
+  expected: 409 VERSION_CONFLICT を返し、L-01 は有効期限 2032-03-31・版 2 のまま

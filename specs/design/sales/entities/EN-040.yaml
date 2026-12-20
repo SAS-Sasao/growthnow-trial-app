@@ -1,0 +1,16 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-040
+name: 請求税額
+concept: CE-017
+table: invoice_taxes
+kind: トランザクション
+tenant: false
+description: 請求書ごと・税率ごとの消費税の額（端数は切り捨て）。適格請求書に載せる
+history: {way: 持たない, reason: 締めで作った後は直さない。誤りは請求ごと取り消して新しい請求で出し直す}
+attributes:
+  - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, fk: EN-038.invoice_no}
+  - {name: 税区分, column: tax_code, type: string(4), pk: true, fk: EN-017.tax_code}
+  - {name: 税率, column: tax_rate, type: "decimal(4,1)", required: true, snapshot: 請求書に載せた税率を残す}
+  - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true}
+  - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true}

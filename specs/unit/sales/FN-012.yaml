@@ -1,0 +1,106 @@
+# 単体テスト仕様 FN-012 出荷指示作成（test-designer 1。2026-12-21）
+# 架空のデータ: 受注 202704050001（医療機関 1000000001・納品先 1000000001-001 → 物流センター 0001・明細 2 行 確定・数量 10 と 5）
+#   受注 202704050002（医療機関 1000000002・納品先 1000000002-001 → 物流センター 0002・明細 1 行 確定）
+#   短期限品了承: 1000000001 は了承（了承日 2027-03-01）・1000000002 は無し。ジョブの名前 shipping-instruction-create
+items:
+- id: UT-165
+  target: {module: MD-02, function: ShippingInstructionPlanner.plan}
+  fn: [FN-012]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-05#R1
+  input: {受注: '202704050001', 医療機関 1000000001 の短期限品了承: 了承状態 了承}
+  expected: 出荷指示の短期限品出荷可否が可になる
+- id: UT-166
+  target: {module: MD-02, function: ShippingInstructionPlanner.plan}
+  fn: [FN-012]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-05#R2
+  input: {受注: '202704050002', 医療機関 1000000002 の短期限品了承: 無し}
+  expected: 出荷指示の短期限品出荷可否が否になる。了承状態が取り下げの医療機関でも否
+- id: UT-167
+  target: {module: MD-01, function: OrderLine.mark_instructed}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#確定->出荷の指示を送った
+  input: {明細の状態: 確定, 出荷指示番号: '270405000001'}
+  expected: 明細の状態が出荷の指示を送ったになる（ここから受注の変更・取消はできない）
+- id: UT-168
+  target: {module: MD-01, function: OrderLine.mark_instructed}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-025#保留->禁止
+  input: {明細の状態: 保留, 保留理由: 与信超過, 操作: 出荷の指示を送ったにする}
+  expected: 不正な状態の遷移の例外を投げ、明細は保留のまま。出荷指示明細は作らない
+- id: UT-169
+  target: {module: MD-14, function: CreateShippingInstructions.execute}
+  fn: [FN-012]
+  technique: 同値分割
+  aspect: 正常
+  input: {起動: 2027-04-05T11:00:00+09:00（毎時 0 分）, 状態が確定の受注: 202704050001 と 202704050002}
+  expected: 出荷指示 2 件（202704050001 は物流センター 0001・短期限品出荷可否 可、202704050002 は物流センター 0002・否。どちらも送信状態 未送信）、出荷指示明細 3 行（指示数量 10・5・1）。受注明細 3 行が出荷の指示を送ったになり、送信待ちの行が 2 行増える
+- id: UT-170
+  target: {module: MD-14, function: CreateShippingInstructions.execute}
+  fn: [FN-012]
+  technique: エラー
+  aspect: 排他の衝突
+  error: LOCK_TIMEOUT
+  input: {ジョブのロック shipping-instruction-create: 10:00 の回が持ったまま, 起動: 11:00 の回}
+  expected: 11:00 の回は何もせず終わる。出荷指示は増えず、受注明細は確定のまま（次の回に拾う）
+- id: UT-171
+  target: {module: MD-14, function: CreateShippingInstructions.execute}
+  fn: [FN-012]
+  technique: エラー
+  aspect: 入力の誤り
+  error: MASTER_NOT_FOUND
+  input: {状態が確定の受注: 202704050003（納品先 1000000001-002 の出荷物流センターが空）と 202704050001}
+  expected: 202704050003 を飛ばし（出荷指示 0 件・明細は確定のまま）、情報システム部と営業事務へ「マスタに無いコードです」を知らせる。202704050001 の出荷指示 1 件は作る
+- id: UT-172
+  target: {module: MD-14, function: CreateShippingInstructions.execute}
+  fn: [FN-012]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  input: {状態が確定の受注: 202704050001 と 202704050002（この順）, 起こすこと: 202704050002 の出荷指示明細を作るところで DB のエラー}
+  expected: 202704050002 の分だけロールバック（出荷指示 0 件・明細は確定のまま・送信待ちの行 0 行）。202704050001 の出荷指示 1 件と送信待ちの行 1 行は残る
+- id: UT-173
+  target: {module: MD-14, function: CreateShippingInstructions.execute}
+  fn: [FN-012]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {起動: 11:00 の回が終わった後に同じ回をもう 1 度流す, 状態が確定の受注: 0 件（11:00 の回で全部が出荷の指示を送ったになった）}
+  expected: 出荷指示は 2 件のまま（2 度作らない）。送信待ちの行も増えない
+- id: UT-174
+  target: {module: MD-14, function: CreateShippingInstructions.execute}
+  fn: [FN-012]
+  technique: エラー
+  aspect: 排他の衝突
+  error: VERSION_CONFLICT
+  input: {受注: '202704050001（版 1）', 起こすこと: 11:00 の回が明細を出荷の指示を送ったにして版を 2 にした後、jimu01 が画面の版 1 で数量を変える}
+  expected: 営業事務の変更は 409 VERSION_CONFLICT になり、明細は出荷の指示を送った・数量 10 のまま
+- id: UT-175
+  target: {module: MD-25, function: OutboxWorker.send}
+  fn: [FN-012]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: SEND_FAILED
+  input: {送信待ちの行: 出荷指示 270405000001, 倉庫管理システムの口: 4 回とも置けない}
+  expected: 5 分おきに 3 回まで送り直し、出荷指示の送信状態を送信エラー・送信回数 3 にする。情報システム部と開発側の保守の窓口へ「出荷指示を送れませんでした」を 1 通知らせる
+- id: UT-176
+  target: {module: MD-14, function: ListShipments.execute}
+  fn: [FN-012]
+  technique: 境界値
+  aspect: 境界値
+  from: API-021#RESULT_LIMIT_OVER
+  input: {要求: GET /api/internal/shipments（出荷一覧の CSV）, 合う出荷: 3001 件, 上限: 3000 件}
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件を絞ってください」）を返す。3,000 件なら 200 で CSV に 3,000 行
+- id: UT-177
+  target: {module: MD-28, function: InternalRouter.get_shipments}
+  fn: [FN-012]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments}
+  expected: 403 FORBIDDEN を返し、出荷指示を返さない

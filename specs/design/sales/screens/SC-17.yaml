@@ -1,0 +1,66 @@
+# 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
+id: SC-17
+purpose: 受注の見出し・明細・明細ごとの状態・出荷の実績（ロット番号・使用期限）を見る。出荷の指示を送る前なら直し（受注登録）と取り消しへ、与信超過の保留なら承認（保留受注承認）へ、出荷した明細なら返品登録へ進む
+basis:
+  - 状態は明細ごとに持つ（DC-030）。確定した受注は出荷の指示を送る前まで営業事務が変更・取り消しできる（FN-010 の exceptions・API-005・API-006）
+  - 保留の受注は経理の課長が承認したら確定する（FN-009・API-002）。与信超過のほかの保留理由は承認できない（HOLD_NOT_APPROVABLE）
+layout:
+  areas:
+    - {name: 見出し, items: [画面の名前, ログインした人, 一覧に戻る]}
+    - {name: 受注の見出し, items: [受注番号, 受注日, 受付日時, 受け方, 受注区分, 医療機関, 納品先, 希望納品日, 緊急受注, 当日出荷対象, 注文, 受付者, 税抜合計金額, 与信判定, 与信承認者, 与信承認日時, 備考]}
+    - {name: 明細, items: [明細番号, 商品, 数量, 単価, 単価種別, 金額, 出荷済数量, 返品数量, 状態, 保留理由, 取消理由, 取り消す明細の選択]}
+    - {name: 出荷実績, items: [出荷実績番号, 出荷日, 物流センター, 受注明細, ロット番号, 使用期限, シリアル番号, 出荷数量]}
+    - {name: ボタン, items: [受注を直す, 受注を取り消す, 返品を登録する, 保留の承認へ進む]}
+fields:
+  - {name: 受注番号, io: 表示, area: 受注の見出し, maps_to: 受注.受注番号, type: string(12)}
+  - {name: 受注日, io: 表示, area: 受注の見出し, maps_to: 受注.受注日, type: date}
+  - {name: 受付日時, io: 表示, area: 受注の見出し, maps_to: 受注.受付日時, type: timestamp}
+  - {name: 受け方, io: 表示, area: 受注の見出し, maps_to: 受注.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
+  - {name: 受注区分, io: 表示, area: 受注の見出し, maps_to: 受注.受注区分, type: "enum(通常,預託補充)"}
+  - {name: 医療機関, io: 表示, area: 受注の見出し, maps_to: 受注.医療機関, type: string(10), format: コードと医療機関名を並べて出す}
+  - {name: 納品先, io: 表示, area: 受注の見出し, maps_to: 受注.納品先, type: string(14), format: コードと納品先名を並べて出す}
+  - {name: 希望納品日, io: 表示, area: 受注の見出し, maps_to: 受注.希望納品日, type: date}
+  - {name: 緊急受注, io: 表示, area: 受注の見出し, maps_to: 受注.緊急受注, type: boolean}
+  - {name: 当日出荷対象, io: 表示, area: 受注の見出し, maps_to: 受注.当日出荷対象, type: boolean}
+  - {name: 注文, io: 表示, area: 受注の見出し, maps_to: 受注.注文, type: string(20), check: EDI の注文から作った受注だけ出す}
+  - {name: 受付者, io: 表示, area: 受注の見出し, maps_to: 受注.受付者, type: string(36), format: 利用者の氏名で出す}
+  - {name: 税抜合計金額, io: 表示, area: 受注の見出し, maps_to: 受注.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 与信判定, io: 表示, area: 受注の見出し, maps_to: 受注.与信判定, type: "enum(未判定,限度内,超過)"}
+  - {name: 与信承認者, io: 表示, area: 受注の見出し, maps_to: 受注.与信承認者, type: string(10), format: 社員の氏名で出す}
+  - {name: 与信承認日時, io: 表示, area: 受注の見出し, maps_to: 受注.与信承認日時, type: timestamp}
+  - {name: 備考, io: 表示, area: 受注の見出し, maps_to: 受注.備考, type: string(400)}
+  - {name: 明細番号, io: 表示, area: 明細, maps_to: 受注明細.明細番号, type: integer}
+  - {name: 商品, io: 表示, area: 明細, maps_to: 受注明細.商品, type: string(20), format: コードと商品名を並べて出す}
+  - {name: 数量, io: 表示, area: 明細, maps_to: 受注明細.数量, type: integer, format: 販売単位をつけて出す}
+  - {name: 単価, io: 表示, area: 明細, maps_to: 受注明細.単価, type: "decimal(12,2)"}
+  - {name: 単価種別, io: 表示, area: 明細, maps_to: 受注明細.単価種別, type: "enum(契約単価,標準単価)"}
+  - {name: 金額, io: 表示, area: 明細, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 出荷済数量, io: 表示, area: 明細, maps_to: 受注明細.出荷済数量, type: integer}
+  - {name: 返品数量, io: 表示, area: 明細, maps_to: 受注明細.返品数量, type: integer}
+  - {name: 状態, io: 表示, area: 明細, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し)", format: 文字で出す（色だけに頼らない）}
+  - {name: 保留理由, io: 表示, area: 明細, maps_to: 受注明細.保留理由, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)"}
+  - {name: 取消理由, io: 入力, area: 明細, maps_to: 受注明細.取消理由, type: string(200), required: true, check: 受注を取り消すときだけ入れる（1〜200 文字）}
+  - {name: 取り消す明細の選択, io: 入力, area: 明細, type: boolean, check: 状態が登録・保留・確定の明細だけ選べる。選ばなければ受注の全部の明細を取り消す}
+  - {name: 出荷実績番号, io: 表示, area: 出荷実績, maps_to: 出荷実績.出荷実績番号, type: string(14)}
+  - {name: 出荷日, io: 表示, area: 出荷実績, maps_to: 出荷実績.出荷日, type: date}
+  - {name: 物流センター, io: 表示, area: 出荷実績, maps_to: 出荷実績.物流センター, type: string(4), format: 物流センター名で出す}
+  - {name: 受注明細, io: 表示, area: 出荷実績, maps_to: 出荷実績明細.受注明細, type: bigint, format: 受注の明細番号で出す}
+  - {name: ロット番号, io: 表示, area: 出荷実績, maps_to: ロット.ロット番号, type: string(40)}
+  - {name: 使用期限, io: 表示, area: 出荷実績, maps_to: ロット.使用期限, type: date}
+  - {name: シリアル番号, io: 表示, area: 出荷実績, maps_to: 出荷実績明細.シリアル番号, type: string(40)}
+  - {name: 出荷数量, io: 表示, area: 出荷実績, maps_to: 出荷実績明細.出荷数量, type: integer}
+events:
+  - {trigger: 画面を開く（一覧の行・保留受注承認から）, action: 受注の見出し・明細・出荷実績を取る。版を覚える, api: API-004}
+  - {trigger: 受注を直すのボタン（SH-02。出荷の指示を送る前の明細があるときだけ出す）, action: 受注を受注登録の画面で開き直す（直すのは API-005）, next: SC-01}
+  - {trigger: 受注を取り消すのボタン（SH-02。出荷の指示を送る前の明細があるときだけ出す）, action: 取消理由を入れて確かめの窓を出し、選んだ明細（無ければ全部）を取り消す。与信の残りが戻る, api: API-006, message: MSG-01}
+  - {trigger: 受注を取り消すのボタン（出荷の指示を送った後）, action: 取り消さない, api: API-006, message: MSG-02}
+  - {trigger: 受注を取り消すのボタン（ほかの人が先に更新した）, action: 取り消さず、読み直すよう出す, api: API-006, message: MSG-03}
+  - {trigger: 保留の承認へ進むのボタン（保留理由が与信超過の明細があり、使える画面に保留受注承認があるときだけ出す）, action: 保留受注承認の画面でこの受注を開く, next: SC-09}
+  - {trigger: 返品を登録するのボタン（SH-02。状態が出荷した・請求した・一部出荷の明細を選んだときだけ出す）, action: 選んだ明細を返品登録の画面で開く, next: SC-25}
+  - {trigger: 一覧に戻るのボタン, action: 前の検索の条件のまま一覧に戻る, next: SC-16}
+  - {trigger: 受注が見つからない（範囲の外を含む）, action: 一覧に戻す, api: API-004, next: SC-16, message: MSG-04}
+messages:
+  - {id: MSG-01, kind: 完了, text: 受注を取り消しました, when: 取り消せた}
+  - {id: MSG-02, kind: エラー, text: 出荷指示を送った受注は直せません, when: 出荷の指示を送った後（ORDER_NOT_CHANGEABLE）}
+  - {id: MSG-03, kind: エラー, text: ほかの人が先に更新しました。読み直してください, when: 版が違う（VERSION_CONFLICT）}
+  - {id: MSG-04, kind: エラー, text: 見つかりません, when: 受注が無いか見られる範囲の外（NOT_FOUND）}

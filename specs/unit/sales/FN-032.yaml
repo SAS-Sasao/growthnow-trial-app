@@ -1,0 +1,249 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-032。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-681
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn: &id001
+  - FN-032
+  - FN-033
+  technique: エラー
+  aspect: 二重登録
+  from: API-040#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    医療機関コード: H000000001（もうある）
+    名前: 架空総合病院 2
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。医療機関は 1 件のまま
+- id: UT-682
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn: *id001
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-040#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    医療機関コード: H000000050
+    請求先: B999999999（無い）
+  expected: 422 MASTER_NOT_FOUND（マスタに無いコードです）。医療機関 0 件
+- id: UT-683
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn: *id001
+  technique: エラー
+  from: API-041#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    医療機関: H000000001（版 3）
+    担当営業所: S99（無い）
+  expected: 422 MASTER_NOT_FOUND。医療機関は版 3 のまま
+- id: UT-684
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn: *id001
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-041#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    医療機関: H000000001（今の版 4）
+    画面で読んだ版: 3
+    締め日: 20 日
+  expected: 409 VERSION_CONFLICT。締め日は月末・版 4 のまま
+- id: UT-685
+  target:
+    module: MD-07
+    function: MedicalInstitution.add_destination
+  fn: *id001
+  technique: エラー
+  from: API-042#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    医療機関: H000000001
+    納品先コード: D000000001（もうある）
+  expected: 409 DUPLICATE_KEY。納品先は増えない
+- id: UT-686
+  target:
+    module: MD-07
+    function: MedicalInstitution.add_destination
+  fn:
+  - FN-033
+  - FN-032
+  technique: 境界値
+  from: API-042#DESTINATION_LIMIT_OVER
+  error: DESTINATION_LIMIT_OVER
+  input:
+    医療機関: H000000001（納品先 40）
+    納品先コード: D000000041
+  expected: 422 DESTINATION_LIMIT_OVER（納品先は 40 までです）。納品先は 40 のまま
+- id: UT-687
+  target:
+    module: MD-07
+    function: MedicalInstitution.add_destination
+  fn: *id001
+  technique: 境界値
+  input:
+    医療機関: H000000001（納品先 39）
+    納品先コード: D000000040
+  expected: 登録する。納品先 40、医療機関の版に 1 を足す
+- id: UT-688
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-033
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-043#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    納品先: D000000001（医療機関 H000000001 の今の版 5）
+    画面で読んだ版: 4
+    出荷物流センター: C02
+  expected: 409 VERSION_CONFLICT。出荷物流センターは C01 のまま
+- id: UT-689
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_license
+  fn:
+  - FN-032
+  technique: エラー
+  from: API-044#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    医療機関: H000000001
+    販売許可種別: L01
+    有効開始日: 2025-04-01（同じ組がもうある）
+  expected: 409 DUPLICATE_KEY。販売許可は 1 件のまま
+- id: UT-690
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_license
+  fn:
+  - FN-032
+  technique: エラー
+  from: API-044#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    医療機関: H000000001
+    販売許可種別: L99（無い）
+    有効開始日: '2027-04-01'
+  expected: 422 MASTER_NOT_FOUND。販売許可 0 件
+- id: UT-691
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_license
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-045#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    販売許可: H000000001・L01・2025-04-01（医療機関の今の版 6）
+    画面で読んだ版: 5
+    有効期限: '2030-03-31'
+  expected: 409 VERSION_CONFLICT。有効期限は 2028-03-31 のまま
+- id: UT-692
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.set_credit_limit
+  fn:
+  - FN-032
+  technique: エラー
+  from: API-046#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    医療機関: H000000001（今の版 7）
+    画面で読んだ版: 6
+    与信限度額: 5000000
+  expected: 409 VERSION_CONFLICT。与信限度額は 3,000,000 のまま
+- id: UT-693
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register_short_expiry_consent
+  fn:
+  - FN-032
+  technique: エラー
+  from: API-047#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    医療機関: H000000001（今の版 8）
+    画面で読んだ版: 7
+    短期限品の了承: 了承する
+  expected: 409 VERSION_CONFLICT。短期限品了承 0 件のまま
+- id: UT-694
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.set_credit_limit
+  fn:
+  - FN-032
+  technique: 境界値
+  from: SC-06#与信限度額
+  error: VALIDATION_ERROR
+  input:
+    医療機関: H000000001
+    与信限度額: -1
+  expected: 400 VALIDATION_ERROR（入力に誤りがあります）。与信限度は変えない
+- id: UT-695
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.set_credit_limit
+  fn:
+  - FN-032
+  technique: 境界値
+  from: SC-06#与信限度額
+  input:
+    医療機関: H000000001
+    与信限度額: 0
+    利用者: 経理（SH-04）
+  expected: 与信限度額 0 で設定する（設定日・設定者 SH-04 の社員番号を入れる）。医療機関の版に 1 を足す
+- id: UT-696
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_license
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    医療機関: H000000001
+    販売許可種別: L01
+    有効開始日: '2028-04-01'
+    有効期限: '2028-03-31'
+  expected: 400 VALIDATION_ERROR。販売許可 0 件
+- id: UT-697
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_license
+  fn:
+  - FN-032
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 営業事務（SH-02）
+    医療機関: H000000001
+    販売許可種別: L01
+    有効開始日: '2027-04-01'
+  expected: 403 FORBIDDEN（この操作はできません）。販売許可 0 件
+- id: UT-698
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn: *id001
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: OPERATION_LOG_FAILED
+  input:
+    医療機関コード: H000000051
+    納品先: 2 件
+    前提: 操作記録を書けない
+  expected: OPERATION_LOG_FAILED でロールバックする。医療機関 0 件・納品先 0 件

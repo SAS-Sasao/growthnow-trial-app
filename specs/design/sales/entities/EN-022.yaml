@@ -1,0 +1,26 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-022
+name: 注文
+concept: CE-011
+table: order_requests
+kind: トランザクション
+tenant: false
+description: 医療機関の EDI から受け取った注文のデータ（受け取ったままの値）。取り込めたら受注を作り、取り込めなかったものは取込エラーとして残し営業事務が直す。Web の注文は画面で確かめてから直に受注にするので、ここには持たない
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 注文番号, column: request_no, type: string(20), pk: true}
+  - {name: 受信日時, column: received_at, type: timestamp, required: true, description: 緊急受注の 15 時の判定に使う}
+  - {name: 受信ファイル名, column: file_name, type: string(200), required: true}
+  - {name: 相手伝票番号, column: partner_slip_no, type: string(30), required: true, description: 医療機関の EDI の伝票番号。受信医療機関コードとの組で二重の取り込みを弾く}
+  - {name: 受信医療機関コード, column: received_institution_code, type: string(20), required: true, description: 受け取ったままのコード}
+  - {name: 医療機関, column: institution_code, type: string(10), fk: EN-008.institution_code, description: 受信医療機関コードを EDI 取引先コードで引いた結果。引けなければ空で取込エラー}
+  - {name: 取込状態, column: import_status, type: "enum(受付,取込済み,取込エラー,修正済み,取り消し)", required: true}
+  - {name: 取込エラー理由, column: error_reason, type: string(400)}
+states:
+  field: 取込状態
+  transitions:
+    - {from: 受付, to: 取込済み, by: システム, when: 形式とマスタの確かめを通り、受注を作った}
+    - {from: 受付, to: 取込エラー, by: システム, when: 形式に合わない・マスタに無い}
+    - {from: 取込エラー, to: 修正済み, by: SH-02, when: 営業事務が直して受注として登録した}
+    - {from: 取込エラー, to: 取り消し, by: SH-02, when: 医療機関に確かめて取り込まないと決めた}

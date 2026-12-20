@@ -1,0 +1,21 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-047
+name: 連携記録
+concept: CE-025
+table: interface_logs
+kind: トランザクション
+tenant: false
+description: 連携ごとに送った・受け取ったファイルと結果の記録（DP-10）。受け取りは中身のハッシュを一意で持ち、同じファイルを 2 度取り込まない。取り込みの処理の状態を持ち、止まったら済みでないファイルからやり直す（DP-08）
+history: {way: 持たない, reason: 足すだけの記録。処理の状態は取り込みの再開のためだけに直し、過去の値は要らない}
+standalone: ファイル単位の記録で、中の行は取り込んだ先の表（注文・出荷実績・センター在庫・入金）に入る。どの表かが連携ごとに違うので外部キーにしない
+attributes:
+  - {name: 連携記録番号, column: interface_log_id, type: bigint, pk: true}
+  - {name: 連携, column: channel, type: "enum(EDI注文,出荷指示,出荷実績,在庫,入金明細,売上仕訳,EDI結果)", required: true}
+  - {name: 向き, column: direction, type: "enum(送り,受け取り)", required: true}
+  - {name: ファイル名, column: file_name, type: string(200), required: true}
+  - {name: 内容ハッシュ, column: content_hash, type: string(64), required: true, unique: true, description: SHA-256。同じファイルの 2 度目の取り込みを弾く}
+  - {name: 件数, column: record_count, type: integer}
+  - {name: 処理状態, column: process_status, type: "enum(受け取った,処理中,済み,エラー)", required: true}
+  - {name: 結果, column: result_detail, type: string(400)}
+  - {name: 処理した時刻, column: processed_at, type: timestamp}

@@ -1,0 +1,113 @@
+# 単体テスト仕様 FN-014 出荷実績記録（test-designer 1。2026-12-21）
+# 架空のデータ: 出荷指示 270405000001（受注 202704050001・明細 1 は PRD-0000000000000002 架空カテーテル〔ロット番号・使用期限の管理 要〕を指示数量 10・
+#   明細 2 は PRD-0000000000000001 架空ガーゼ〔管理 否〕を指示数量 5）。出荷実績受信（IF-02）のファイル SR_0001_20270405_1115.csv
+items:
+- id: UT-189
+  target: {module: MD-01, function: OrderLine.record_shipment}
+  fn: [FN-014]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#出荷の指示を送った->出荷した
+  input: {明細の状態: 出荷の指示を送った, 数量: 10, 出荷済数量: 0, 出荷数量: 10}
+  expected: 出荷済数量 10・状態 出荷した
+- id: UT-190
+  target: {module: MD-01, function: OrderLine.record_shipment}
+  fn: [FN-014]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#出荷の指示を送った->一部出荷
+  input: {明細の状態: 出荷の指示を送った, 数量: 10, 出荷済数量: 0, 出荷数量: 6}
+  expected: 出荷済数量 6・状態 一部出荷
+- id: UT-191
+  target: {module: MD-01, function: OrderLine.record_shipment}
+  fn: [FN-014]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#一部出荷->出荷した
+  input: {明細の状態: 一部出荷, 数量: 10, 出荷済数量: 6, 出荷数量: 4}
+  expected: 出荷済数量 10・状態 出荷した
+- id: UT-192
+  target: {module: MD-01, function: OrderLine.record_shipment}
+  fn: [FN-014]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-025#確定->禁止
+  input: {明細の状態: 確定（出荷指示はまだ無い）, 出荷数量: 10}
+  expected: 不正な状態の遷移の例外を投げ、明細は確定・出荷済数量 0 のまま
+- id: UT-193
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: 同値分割
+  aspect: 正常
+  input: {ファイル: SR_0001_20270405_1115.csv（2 行。PRD-0000000000000002 を 10・ロット番号 LOT-A001・使用期限 2028-03-31／PRD-0000000000000001 を 5）, 出荷日: 2027-04-05}
+  expected: 出荷実績 1 件（取込区分 倉庫連携）・出荷実績明細 2 行（請求状態 未請求）ができる。ロット LOT-A001 が無ければ 1 行作る。受注明細 2 行が出荷したになり、受け取りの記録は件数 2・状態 済み
+- id: UT-194
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014, FN-022]
+  technique: 同値分割
+  aspect: 正常
+  input: {受注区分: 預託補充, 医療機関: '1000000001', 出荷: PRD-0000000000000002 を 2 箱（入数 10）・ロット番号 LOT-A001, 預託在庫: 1000000001 × LOT-A001 が 5}
+  expected: 預託在庫の預託数量が 25（5 + 2 × 10）になり、最終補充日 2027-04-05 が入る
+- id: UT-195
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: エラー
+  aspect: 二重登録
+  error: FILE_ALREADY_IMPORTED
+  input: {ファイル: SR_0001_20270405_1115.csv, 受け取りの記録: 同じファイルの名前と SHA-256 が状態 済みで 1 件ある}
+  expected: そのファイルを飛ばす。出荷実績は 1 件・受注明細の出荷済数量は 10 のまま
+- id: UT-196
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: エラー
+  aspect: 入力の誤り
+  error: SHIPMENT_LOT_MISSING
+  input: {ファイル: SR_0001_20270405_1130.csv（1 行。PRD-0000000000000002 を 10・ロット番号 空・使用期限 2028-03-31）}
+  expected: ファイルを取り込まずに止める（出荷実績 0 件・受注明細は出荷の指示を送ったのまま）。受け取りの記録は状態 エラー（「ロット番号か使用期限が欠けた出荷実績です」）。物流部と情報システム部へ 1 通知らせる
+- id: UT-197
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: エラー
+  aspect: 入力の誤り
+  error: MASTER_NOT_FOUND
+  input: {ファイル: SR_0001_20270405_1145.csv（出荷指示番号 279999999999 はこちらに無い）}
+  expected: ファイルを取り込まずに止める（出荷実績 0 件）。受け取りの記録は状態 エラー（「マスタに無いコードです」）。情報システム部へ 1 通知らせる
+- id: UT-198
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: 境界値
+  aspect: 境界値
+  error: SHIPMENT_QTY_OVER
+  input: {出荷指示明細: PRD-0000000000000002 の指示数量 10, 出荷数量: 11}
+  expected: ファイルを取り込まずに止める（出荷実績 0 件・明細は出荷の指示を送ったのまま）。受け取りの記録は状態 エラー（「出荷指示と合わない出荷実績です」）。出荷数量 10 なら取り込む（扱いの決めは INQ-151 の回答待ち）
+- id: UT-199
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: エラー
+  aspect: 排他の衝突
+  error: LOCK_TIMEOUT
+  input: {ジョブのロック: 11:15 の回が持ったまま, 起動: 11:30 の回}
+  expected: 11:30 の回は何もせず終わる。出荷実績・受け取りの記録は増えない（次の回に取り込む）
+- id: UT-200
+  target: {module: MD-14, function: ImportShipments.execute}
+  fn: [FN-014]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  input: {ファイル: SR_0001_20270405_1115.csv（預託補充の 1 行を含む）, 起こすこと: 預託在庫の行を取るところで DB のエラー}
+  expected: ファイル 1 本の分をロールバックし、出荷実績 0 件・ロット 0 行増・受注明細は出荷の指示を送ったのまま・預託在庫は 5 のまま。次の回に同じファイルを取り込み直す
+- id: UT-201
+  target: {module: MD-14, function: ListShipments.export_csv}
+  fn: [FN-014]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-021#REPORT_OUTPUT_FAILED
+  input: {要求: GET /api/internal/shipments（出荷一覧の CSV）, 合う出荷: 40 件, 起こすこと: 置き場（S3）への書き込みが失敗}
+  expected: 500 REPORT_OUTPUT_FAILED を返し、情報システム部へ 1 通知らせる。出荷実績のデータは変わらない
+- id: UT-202
+  target: {module: MD-28, function: InternalRouter.get_order}
+  fn: [FN-014]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/orders/202704050001}
+  expected: 403 FORBIDDEN を返し、出荷の状態を返さない。butsuryu01（物流）なら 200 で明細の状態 出荷したを返す

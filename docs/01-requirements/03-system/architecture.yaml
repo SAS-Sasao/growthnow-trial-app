@@ -55,7 +55,7 @@ items:
     rejected:
       - "社内と医療機関で 1 つの入り口を使い、役割だけで分ける: 社内向けの画面をインターネットに出す面が広くなる"
     nf: [NF-38, NF-41, NF-31]
-    fn: [FN-002, FN-021, FN-031, FN-042]
+    fn: [FN-001, FN-020, FN-031, FN-042]
     source: [RFP-066, RFP-008, RFP-009]
     inquiry: [INQ-067, INQ-068, INQ-038, INQ-034]
     decided_by: [DC-031, DC-052]
@@ -69,7 +69,7 @@ items:
       - "スマートフォン用と PC 用の画面を別に作る: 作る画面と試験が 2 倍になる"
       - "スマートフォンのアプリ: AR-01 と同じ理由"
     nf: [NF-39, NF-12, NF-10]
-    fn: [FN-003, FN-004]
+    fn: [FN-003]
     source: [RFP-030, RFP-073]
     inquiry: [INQ-022, INQ-068, INQ-073]
     decided_by: [DC-053]
@@ -83,7 +83,7 @@ items:
       - "外付けのバーコードリーダーをキーボードの入力として使う: 読み取りはカメラと決まり、120 台にリーダーを足す費用と配布が要る"
       - "タブレットのアプリ: AR-01 と同じ理由"
     nf: [NF-40, NF-19]
-    fn: [FN-023, FN-024]
+    fn: [FN-023]
     source: [RFP-044, RFP-055]
     inquiry: [INQ-019, INQ-039, INQ-042, INQ-068]
     decided_by: [DC-019, DC-038, DC-053]
@@ -156,7 +156,7 @@ items:
     nf: [NF-09, NF-15, NF-16, NF-42]
     fn: [FN-013, FN-015, FN-019]
     source: [RFP-028, RFP-037, RFP-038, RFP-039, RFP-042]
-    inquiry: [INQ-040, INQ-011, INQ-012, INQ-056, INQ-007]
+    inquiry: [INQ-040, INQ-011, INQ-012, INQ-056, INQ-007, INQ-161]
     question: [Q-04]
     decided_by: [DC-031, DC-033, DC-035]
 
@@ -170,7 +170,7 @@ items:
     nf: [NF-42, NF-13]
     fn: [FN-005, FN-006]
     source: [RFP-031, RFP-032]
-    inquiry: [INQ-001, INQ-052, INQ-043]
+    inquiry: [INQ-001, INQ-052, INQ-043, INQ-162]
     question: [Q-10]
     decided_by: [DC-020, DC-021]
 
@@ -184,7 +184,7 @@ items:
     nf: [NF-09, NF-42]
     fn: [FN-028, FN-029]
     source: [RFP-051, RFP-027]
-    inquiry: [INQ-017, INQ-056]
+    inquiry: [INQ-017, INQ-056, INQ-163]
     decided_by: [DC-044]
 
   # ================= 認証 =================

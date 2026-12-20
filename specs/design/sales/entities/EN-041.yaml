@@ -1,0 +1,27 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-041
+name: 売上仕訳
+concept: CE-021
+table: sales_journals
+kind: トランザクション
+tenant: false
+description: 請求から作り、会計システムへ CSV（12 項目・Shift_JIS）で送る仕訳。請求 × 税区分 × 仕訳区分 × 計上日（売上日）ごとに 1 行（取り消しの仕訳は取り消した日を計上日にするので、同じ請求の売上と取り消しが別の行になる）。この 4 つの組は一意（gen_ddl は 1 列の一意しか書けないので、複合の一意の制約は詳細設計の索引の設計で足す）。誤りは取り消しの仕訳を足して直す。CSV の項目の定義は経理が 2027-06-30 までに出す
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 仕訳番号, column: journal_no, type: string(14), pk: true}
+  - {name: 請求, column: invoice_no, type: string(12), required: true, fk: EN-038.invoice_no}
+  - {name: 仕訳区分, column: journal_type, type: "enum(売上,取り消し)", required: true}
+  - {name: 計上日, column: posting_date, type: date, required: true, description: 売上日。売上は請求の締め日、取り消しは取り消した日。まとめる単位の 1 つ}
+  - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code}
+  - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true, description: 取り消しはマイナス}
+  - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true}
+  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済み,送信エラー)", required: true}
+  - {name: 送信日時, column: sent_at, type: timestamp}
+  - {name: 送信ファイル名, column: sent_file_name, type: string(200)}
+states:
+  field: 送信状態
+  transitions:
+    - {from: 未送信, to: 送信済み, by: システム, when: 会計システムの置き場に置けた}
+    - {from: 未送信, to: 送信エラー, by: システム, when: 5 分おきに 3 回送り直しても置けない}
+    - {from: 送信エラー, to: 送信済み, by: システム, when: 情報システム部が直して送り直した}

@@ -1,0 +1,38 @@
+# 画面の詳細（ux-designer A・2026-12-21 に足した画面）。画面詳細設計書 DOC-D23 の元
+# 根拠: BP-07-S07（経理が請求先のマスタを画面で登録・変更する。法人で一括の請求をする 12 法人を含む）・INQ-112（請求先のマスタを登録するのは経理）・
+#       FN-047・DC-029・API-049/050/051
+id: SC-29
+purpose: 経理が請求先（医療機関ごとの請求先と、法人で一括の請求をする請求先）を登録・変更し、結び付いた医療機関を見る。マスタ一覧から開く
+roles: [SH-04]
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, ログインした人, 請求先コード, 請求先名]}
+  - {name: 請求先, items: [請求先コード, 請求先名, 請求区分, 宛名部署, 郵便番号, 住所, 電話番号, 請求書通知メールアドレス, 振込名義カナ]}
+  - {name: 結び付いた医療機関, items: [医療機関コード, 医療機関名, 締め日区分]}
+  - {name: 操作, items: [請求先を登録, 請求先を変更, 一覧へ戻る]}
+fields:
+- {name: 請求先コード, area: 請求先, io: 入力, maps_to: 請求先.請求先コード, type: string(10), required: true, check: 登録のときだけ入れる。重ならないこと}
+- {name: 請求先名, area: 請求先, io: 入力, maps_to: 請求先.請求先名, type: string(100), required: true}
+- {name: 請求区分, area: 請求先, io: 入力, maps_to: 請求先.請求区分, type: "enum(医療機関ごと,法人一括)", required: true, default: 医療機関ごと}
+- {name: 宛名部署, area: 請求先, io: 入力, maps_to: 請求先.宛名部署, type: string(60)}
+- {name: 郵便番号, area: 請求先, io: 入力, maps_to: 請求先.郵便番号, type: string(8), required: true, check: 999-9999 の形}
+- {name: 住所, area: 請求先, io: 入力, maps_to: 請求先.住所, type: string(200), required: true}
+- {name: 電話番号, area: 請求先, io: 入力, maps_to: 請求先.電話番号, type: string(20), check: 数字とハイフン}
+- {name: 請求書通知メールアドレス, area: 請求先, io: 入力, maps_to: 請求先.請求書通知メールアドレス, type: string(254), check: メールアドレスの形}
+- {name: 振込名義カナ, area: 請求先, io: 入力, maps_to: 請求先.振込名義カナ, type: string(100), check: 半角カナか全角カナ（銀行の振込依頼人名と突き合わせる。形は INQ-164 の回答で確定）}
+- {name: 医療機関コード, area: 結び付いた医療機関, io: 表示, maps_to: 医療機関.医療機関コード, type: string(10)}
+- {name: 医療機関名, area: 結び付いた医療機関, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 締め日区分, area: 結び付いた医療機関, io: 表示, maps_to: 医療機関.締め日区分, type: "enum(月末,20日,25日)"}
+events:
+- {trigger: 画面を開いた（マスタ一覧で選んだ）, action: 請求先の全部の項目と結び付いた医療機関を出す, api: API-049, fn: [FN-047]}
+- {trigger: 請求先を登録のボタン, action: 請求先を登録する, api: API-050, fn: [FN-047], message: MSG-01}
+- {trigger: 請求先を変更のボタン, action: 請求先を直す, api: API-051, fn: [FN-047], message: MSG-02}
+- {trigger: 登録でコードが重なった, action: 登録しない, api: API-050, message: MSG-03}
+- {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-051, message: MSG-04}
+- {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-21, message: MSG-05}
+messages:
+- {id: MSG-01, kind: 完了, text: 請求先を登録しました, when: 登録できた}
+- {id: MSG-02, kind: 完了, text: 請求先を変更しました, when: 変更できた}
+- {id: MSG-03, kind: エラー, text: 同じ請求先コードがもう登録されています, when: DUPLICATE_KEY}
+- {id: MSG-04, kind: エラー, text: ほかの人が先にこの請求先を変えました。最新の内容を読み直してから直してください, when: VERSION_CONFLICT}
+- {id: MSG-05, kind: 確認, text: 保存していない入力があります。捨てて戻りますか, when: 入力が残っている}

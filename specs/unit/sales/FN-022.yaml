@@ -1,0 +1,289 @@
+# 単体テスト仕様 FN-022 預託在庫管理（病院ごと・ロット番号ごと）（test-designer 1。2026-12-21）
+# 架空のデータ: 病院 1000000001 架空総合病院（預託在庫有無 有り）。預託在庫 1000000001 × LOT-A001（PRD-0000000000000002・入数 10）が 25
+#   受注 202703010001 の明細 1（PRD-0000000000000002・数量 3・出荷済数量 3・返品数量 0・状態 出荷した）。戻し先物流センター 0001
+#   返品 RT-000001（状態 登録）。利用者 jimu01（営業事務 SH-02）・hosp01（医療機関担当者 SH-08）
+items:
+- id: UT-251
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 同値分割
+  aspect: 正常
+  input: {受注番号: '202703010001', 明細番号: 1, ロット番号: LOT-A001, 返品日: 2027-04-05, 返品数量: 1, 戻し先物流センター: '0001', 返品理由: 破損, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000251}
+  expected: 201 で返品番号を返す。返品 1 件（状態 登録・返品数量 1）ができ、受注明細の返品数量が 1・状態が返品したになる。操作記録 1 件
+- id: UT-252
+  target: {module: MD-01, function: OrderLine.record_return}
+  fn: [FN-022]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#出荷した->返品した
+  input: {明細の状態: 出荷した, 出荷済数量: 3, 返品数量: 0, 今回の返品数量: 2}
+  expected: 明細の返品数量が 2・状態が返品したになる
+- id: UT-253
+  target: {module: MD-01, function: OrderLine.record_return}
+  fn: [FN-022]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#請求した->返品した
+  input: {明細の状態: 請求した, 出荷済数量: 3, 返品数量: 0, 今回の返品数量: 1}
+  expected: 明細の返品数量が 1・状態が返品したになる（次の締めでマイナスの請求明細にする）
+- id: UT-254
+  target: {module: MD-02, function: Return.cancel}
+  fn: [FN-022]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-031#登録->取り消し
+  input: {返品: RT-000001（状態 登録）, 利用者: jimu01, 取り消しの理由: 誤登録}
+  expected: 返品の状態が取り消しになる。受注明細の返品数量は 1 から 0 に戻る
+- id: UT-255
+  target: {module: MD-02, function: Return.unbill}
+  fn: [FN-022]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-031#登録->禁止
+  input: {返品: RT-000001（状態 登録）, 操作: 請求から外して登録に戻す}
+  expected: 不正な状態の遷移の例外を投げ、返品は登録のまま（請求から外せるのは請求したの返品だけ）
+- id: UT-256
+  target: {module: MD-02, function: Return.reactivate}
+  fn: [FN-022]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-031#取り消し->禁止
+  input: {返品: RT-000002（状態 取り消し）, 操作: 登録に戻す}
+  expected: 不正な状態の遷移の例外を投げ、返品は取り消しのまま
+- id: UT-257
+  target: {module: MD-02, function: Return.cancel}
+  fn: [FN-022]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-031#請求した->禁止
+  input: {返品: RT-000003（状態 請求した）, 利用者: jimu01, 操作: 取り消し}
+  expected: 不正な状態の遷移の例外を投げ、返品は請求したのまま（先に経理が請求書を取り消す）
+- id: UT-258
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: API-033#RETURN_QTY_OVER
+  input: {受注番号: '202703010001', 明細番号: 1, 出荷済数量: 3, 返品数量: 1（返品済み）, 今回の返品数量: 3}
+  expected: 422 RETURN_QTY_OVER（メッセージ「返品できる数量を超えています」）を返し、返品は作らない。今回の返品数量 2 なら 201
+- id: UT-259
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-033#LOCK_TIMEOUT
+  input: {受注番号: '202703010001', 明細番号: 1, 返品数量: 1, 預託在庫 1000000001 × LOT-A001 の行: 別のトランザクションが 6 秒持つ}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで返品 0 件・受注明細の返品数量 0 のまま
+- id: UT-260
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-034#NOT_IN_CONSIGNMENT
+  input: {医療機関: '1000000001', 商品: PRD-0000000000000002, ロット番号: LOT-Z999（預託在庫に無い）, 引き上げ数量: 1}
+  expected: 422 NOT_IN_CONSIGNMENT（メッセージ「預託在庫に無い商品・ロット番号です」）を返し、引き上げは作らない
+- id: UT-261
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: API-034#CONSIGNMENT_SHORTAGE
+  input: {医療機関: '1000000001', ロット番号: LOT-A001（預託在庫 25）, 引き上げ数量: 26}
+  expected: 422 CONSIGNMENT_SHORTAGE（メッセージ「預託在庫の残りを超えています」）を返し、預託在庫は 25 のまま。引き上げ数量 25 なら 201 で預託在庫 0
+- id: UT-262
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-034#LOCK_TIMEOUT
+  input: {医療機関: '1000000001', ロット番号: LOT-A001, 引き上げ数量: 5, 預託在庫の行: 消費報告の登録が持ったまま 6 秒}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで引き上げ 0 件・預託在庫は 25 のまま
+- id: UT-263
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-032#NOT_IN_CONSIGNMENT
+  input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-Z999（預託在庫に無い）, 数量: 2}
+  expected: 422 NOT_IN_CONSIGNMENT を返し、消費報告は作らない
+- id: UT-264
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: API-032#CONSIGNMENT_SHORTAGE
+  input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 26}
+  expected: 422 CONSIGNMENT_SHORTAGE を返し、消費報告は作らず預託在庫は 25 のまま
+- id: UT-265
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022, FN-007]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-032#LOCK_TIMEOUT
+  input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001, 差の数量: 2, 預託在庫の行: 別のトランザクションが 6 秒持つ}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで消費報告 0 件・消費報告明細 0 行・預託在庫は 25 のまま
+- id: UT-266
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022, FN-007]
+  technique: 同値分割
+  aspect: 正常
+  input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 2, 契約単価: 1200（販売単位あたり・入数 10）}
+  expected: 201 を返す。消費報告 1 件（報告区分 棚卸差）・消費報告明細 1 行（状態 確認・使用日 2027-04-30・単価 1,200・単価種別 契約単価・金額 240）ができ、預託在庫は 23・最終棚卸日 2027-04-30 になる（金額の割る順と丸めは INQ-150 の回答待ち）
+- id: UT-267
+  target: {module: MD-16, function: ListConsumptionReports.execute}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: API-028#RESULT_LIMIT_OVER
+  input: {要求: GET /api/internal/consumption-reports（消費一覧の CSV）, 合う消費報告明細: 5001 行, 上限: 5000 行}
+  expected: 422 RESULT_LIMIT_OVER を返す。5,000 行なら 200 で CSV に 5,000 行
+- id: UT-268
+  target: {module: MD-16, function: ListConsumptionReports.export_csv}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-028#REPORT_OUTPUT_FAILED
+  input: {要求: GET /api/internal/consumption-reports（CSV）, 合う消費報告明細: 30 行, 起こすこと: 置き場（S3）への書き込みが失敗}
+  expected: 500 REPORT_OUTPUT_FAILED を返し、情報システム部へ 1 通知らせる。消費報告のデータは変わらない
+- id: UT-269
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000251, 送る回数: 2（中身は UT-251 と同じ）}
+  expected: 2 回とも 201 で同じ返品番号を返し、返品は 1 件・受注明細の返品数量は 1 のまま
+- id: UT-270
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 二重登録
+  error: IDEMPOTENCY_KEY_MISMATCH
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000251, 1 回目: 返品数量 1, 2 回目: 返品数量 2}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH を返し、返品は 1 件・返品数量 1 のまま
+- id: UT-271
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 排他の衝突
+  error: VERSION_CONFLICT
+  input: {消費報告: CR-000001（今の版 2）, 画面の版: 1, 明細 1 の消費数量: 2 から 3}
+  expected: 409 VERSION_CONFLICT を返し、明細 1 は消費数量 2・版 2 のまま。預託在庫も変わらない
+- id: UT-272
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input: {受注番号: '202703010001', 明細番号: 1, 返品数量: 空, 返品日: 2027-04-05}
+  expected: 400 VALIDATION_ERROR（返品数量は必須）を返し、返品は作らない
+- id: UT-273
+  target: {module: MD-28, function: InternalRouter.post_returns}
+  fn: [FN-022]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: POST /api/internal/returns}
+  expected: 403 FORBIDDEN を返し、返品は作らない
+# 画面の項目の範囲（SC-25 返品登録・SC-26 引き上げ登録・SC-27 棚卸差登録。2026-12-21 リードの指示で足した）
+# 上限は画面の項目の check（出荷数量 − これまでの返品・預託数量まで）で決まる
+- id: UT-310
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-25#返品数量
+  input: {画面: SC-25 返品登録, 受注番号: '202703010001', 明細番号: 1, ロット番号: LOT-A001（出荷数量 3・これまでの返品 0）, 返品数量: 1}
+  expected: 201 を返し、返品 1 件（返品数量 1・状態 登録）ができる。受注明細の返品数量は 1
+- id: UT-311
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-25#返品数量
+  input: {画面: SC-25 返品登録, 受注番号: '202703010001', 明細番号: 1, ロット番号: LOT-A001（出荷数量 3・これまでの返品 0）, 返品数量: 0}
+  expected: 400 VALIDATION_ERROR（返品数量は 1 以上）を返し、返品は作らない。受注明細の返品数量は 0 のまま
+- id: UT-312
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-25#返品数量
+  input: {画面: SC-25 返品登録, 受注番号: '202703010001', 明細番号: 1, ロット番号: LOT-A001（出荷数量 3・これまでの返品 1）, 返品数量: 2}
+  expected: 201 を返し、返品 1 件（返品数量 2）ができる。受注明細の返品数量は 3
+- id: UT-313
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  error: RETURN_QTY_OVER
+  from: SC-25#返品数量
+  input: {画面: SC-25 返品登録, 受注番号: '202703010001', 明細番号: 1, ロット番号: LOT-A001（出荷数量 3・これまでの返品 1）, 返品数量: 3}
+  expected: 422 RETURN_QTY_OVER を返し、画面に MSG-02「返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています」を出す。返品は作らず、受注明細の返品数量は 1 のまま
+- id: UT-314
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-26#引き上げ数量
+  input: {画面: SC-26 引き上げ登録, 病院: '1000000001', ロット番号: LOT-A001（預託数量 25）, 引き上げ数量: 1, 戻し先物流センター: '0001'}
+  expected: 201 を返し、引き上げ 1 件（引き上げ数量 1）ができ、預託在庫は 24 になる
+- id: UT-315
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-26#引き上げ数量
+  input: {画面: SC-26 引き上げ登録, 病院: '1000000001', ロット番号: LOT-A001（預託数量 25）, 引き上げ数量: 0, 戻し先物流センター: '0001'}
+  expected: 400 VALIDATION_ERROR（引き上げ数量は 1 以上）を返し、引き上げは作らず預託在庫は 25 のまま
+- id: UT-316
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-26#引き上げ数量
+  input: {画面: SC-26 引き上げ登録, 病院: '1000000001', ロット番号: LOT-A001（預託数量 25）, 引き上げ数量: 25, 戻し先物流センター: '0001'}
+  expected: 201 を返し、引き上げ 1 件（引き上げ数量 25）ができ、預託在庫は 0 になる
+- id: UT-317
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: 境界値
+  aspect: 境界値
+  error: CONSIGNMENT_SHORTAGE
+  from: SC-26#引き上げ数量
+  input: {画面: SC-26 引き上げ登録, 病院: '1000000001', ロット番号: LOT-A001（預託数量 25）, 引き上げ数量: 26, 戻し先物流センター: '0001'}
+  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-02「この病院の預託在庫に無いか、預託数量を超えています」を出す。引き上げは作らず預託在庫は 25 のまま
+- id: UT-318
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022, FN-023]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-27#数えた数
+  input: {画面: SC-27 棚卸差登録, 病院: '1000000001', 棚卸日: 2027-04-30, ロット番号: LOT-A001（預託数量 25）, 数えた数: 0}
+  expected: 201 を返す。差 25 の消費報告 1 件（報告区分 棚卸差）・明細 1 行（消費数量 25・状態 確認）ができ、預託在庫は 0・最終棚卸日 2027-04-30 になる
+- id: UT-319
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022, FN-023]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-27#数えた数
+  input: {画面: SC-27 棚卸差登録, 病院: '1000000001', 棚卸日: 2027-04-30, ロット番号: LOT-A001（預託数量 25）, 数えた数: -1}
+  expected: 400 VALIDATION_ERROR（数えた数は 0 以上）を返し、消費報告は作らず預託在庫は 25・最終棚卸日は前のまま
+- id: UT-320
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022, FN-023]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-27#数えた数
+  input: {画面: SC-27 棚卸差登録, 病院: '1000000001', 棚卸日: 2027-04-30, ロット番号: LOT-A001（預託数量 25）, 数えた数: 25}
+  expected: 差 0 なので、その行は消費報告にしない（消費報告明細 0 行）。預託在庫は 25 のまま
+- id: UT-321
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022, FN-023]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-27#数えた数
+  input: {画面: SC-27 棚卸差登録, 病院: '1000000001', 棚卸日: 2027-04-30, ロット番号: LOT-A001（預託数量 25）, 数えた数: 26}
+  expected: （数えた数が多い〔負の差〕ときの扱いは INQ-176 の回答待ち。画面の詳細の今の決めの値）その行を登録の対象から外して印を付け、画面に MSG-05「数えた数がシステムの残りより多い行があります。この行は登録しません（扱いは確かめ中）」を出す。消費報告明細は 0 行・預託在庫は 25 のまま

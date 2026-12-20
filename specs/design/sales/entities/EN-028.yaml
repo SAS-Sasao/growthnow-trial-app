@@ -1,0 +1,18 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-028
+name: 出荷実績
+concept: CE-015
+table: shipments
+kind: トランザクション
+tenant: false
+description: 倉庫管理システムから 15 分ごとに受け取る出荷の記録（15 年残す）。過去 5 年の移行分は出荷指示が無い
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 出荷実績番号, column: shipment_no, type: string(14), pk: true}
+  - {name: 出荷指示, column: instruction_no, type: string(12), fk: EN-026.instruction_no, description: 移行した出荷実績は空}
+  - {name: 物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code}
+  - {name: 出荷日, column: ship_date, type: date, required: true, description: 請求の対象にする日・売上の日}
+  - {name: 取込区分, column: import_type, type: "enum(倉庫連携,移行)", required: true}
+  - {name: 受信日時, column: received_at, type: timestamp}
+  - {name: 受信ファイル名, column: file_name, type: string(200)}

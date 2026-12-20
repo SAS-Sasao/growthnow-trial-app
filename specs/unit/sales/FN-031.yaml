@@ -1,0 +1,63 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-031。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-676
+  target:
+    module: MD-20
+    function: SearchRecallTargets.result
+  fn:
+  - FN-031
+  - FN-030
+  technique: エラー
+  aspect: 入力の誤り
+  error: NOT_FOUND
+  input:
+    検索の番号: RS9999999999（無い）
+  expected: 404 NOT_FOUND（見つかりません）。一覧も CSV も出さない
+- id: UT-677
+  target:
+    module: MD-27
+    function: ListExporter.export_recall
+  fn:
+  - FN-031
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: REPORT_OUTPUT_FAILED
+  input:
+    検索の番号: RS0000000001（終わり・3 行）
+    前提: CSV の置き場に書けない
+  expected: REPORT_OUTPUT_FAILED（出せませんでした。急ぐときは控えのファイルを使ってください）。CSV 0 本、情報システム部へ知らせ 1 件、操作記録（出力）0 行
+- id: UT-678
+  target:
+    module: MD-27
+    function: ListExporter.export_recall
+  fn:
+  - FN-031
+  technique: 同値分割
+  input:
+    検索の番号: RS0000000002（終わり・0 行）
+  expected: 「対象が無い」と返す。CSV 0 本
+- id: UT-679
+  target:
+    module: MD-27
+    function: ListExporter.export_recall
+  fn:
+  - FN-031
+  technique: 同値分割
+  input:
+    検索の番号: RS0000000001（終わり・3 行）
+    形: CSV
+  expected: CSV 1 本（見出し 1 行と 3 行）。操作記録（操作種別 出力）1 行
+- id: UT-680
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-031
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 経理（SH-04）
+    呼ぶ API: API-036 回収対象検索結果
+  expected: 403 FORBIDDEN。一覧を出さない

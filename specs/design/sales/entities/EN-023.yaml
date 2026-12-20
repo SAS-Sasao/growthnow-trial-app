@@ -1,0 +1,21 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-023
+name: 注文明細
+concept: CE-011
+table: order_request_lines
+kind: トランザクション
+tenant: false
+description: EDI の注文のデータの行（受け取ったままの値と、マスタで引いた結果）。納品先は行ごとに持てるので、1 つの注文から納品先ごとに受注を分けて作る（1 注文に複数の納品先が来るかは問合せの候補 INQ-132）
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 注文番号, column: request_no, type: string(20), pk: true, fk: EN-022.request_no}
+  - {name: 明細番号, column: line_no, type: integer, pk: true}
+  - {name: 注文明細 ID, column: request_line_id, type: bigint, required: true, unique: true, description: 受注明細から元の注文明細を指すための一意の番号}
+  - {name: 受信商品コード, column: received_product_code, type: string(20), required: true}
+  - {name: 商品, column: product_code, type: string(20), fk: EN-018.product_code}
+  - {name: 受信納品先コード, column: received_destination_code, type: string(20)}
+  - {name: 納品先, column: destination_code, type: string(14), fk: EN-009.destination_code}
+  - {name: 数量, column: quantity, type: integer, required: true, description: 販売単位}
+  - {name: 希望納品日, column: requested_date, type: date}
+  - {name: 取込エラー理由, column: error_reason, type: string(400)}

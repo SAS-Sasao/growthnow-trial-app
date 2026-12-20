@@ -1,0 +1,306 @@
+# 単体テスト仕様 FN-023 消費報告入力（預託在庫）（test-designer 1。2026-12-21）
+# 架空のデータ: 病院 1000000001 架空総合病院。預託在庫 1000000001 × LOT-A001（PRD-0000000000000002・入数 10・契約単価 1,200）が 25
+#   GS1 バーコード番号 (01)04900000000028(17)280331(10)LOT-A001。消費報告 CR-000001（明細 1 は消費数量 2・状態 入力・版 1）
+#   利用者 tablet01（病院の消費を入力する担当者 SH-09・医療機関 1000000001）・jimu01（営業事務 SH-02）・eigyo01（営業 SH-01）
+items:
+- id: UT-274
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-04#消費数量
+  input: {利用者: tablet01, 読取方法: バーコード, ロット番号: LOT-A001, 消費数量: 1, 使った日: 2027-04-05}
+  expected: 201 を返す。消費報告 1 件（報告区分 タブレット）・明細 1 行（消費数量 1・状態 入力・単価 1,200・金額 120）ができ、預託在庫は 24 になる（金額の割る順と丸めは INQ-150 の回答待ち）
+- id: UT-275
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-04#消費数量
+  input: {利用者: tablet01, 読取方法: バーコード, ロット番号: LOT-A001, 消費数量: 0, 使った日: 2027-04-05}
+  expected: 400 VALIDATION_ERROR（消費数量は 1 以上）を返し、消費報告は作らず預託在庫は 25 のまま
+- id: UT-276
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-025#NOT_IN_CONSIGNMENT
+  input: {利用者: tablet01, 商品: PRD-0000000000000002, ロット番号: LOT-Z999（病院 1000000001 の預託在庫に無い）, 消費数量: 1}
+  expected: 422 NOT_IN_CONSIGNMENT（メッセージ「預託在庫に無い商品・ロット番号です」）を返し、消費報告は作らない
+- id: UT-277
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023, FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: API-025#CONSIGNMENT_SHORTAGE
+  input: {利用者: tablet01, ロット番号: LOT-A001（預託在庫 25）, 消費数量: 26}
+  expected: 422 CONSIGNMENT_SHORTAGE（メッセージ「預託在庫の残りを超えています」）を返し、預託在庫は 25 のまま。消費数量 25 なら 201 で預託在庫 0
+- id: UT-278
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-025#LOCK_TIMEOUT
+  input: {利用者: tablet01, ロット番号: LOT-A001, 消費数量: 2, 預託在庫の行: 引き上げの登録が持ったまま 6 秒}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで消費報告 0 件・受付の記録 0 件・預託在庫は 25 のまま。同じ受付の番号で送り直すと 201
+- id: UT-279
+  target: {module: MD-16, function: RegisterConsumptionReport.lookup_barcode}
+  fn: [FN-023]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-027#NOT_IN_CONSIGNMENT
+  input: {利用者: tablet01, 要求: GET /api/portal/consignment-lookup, GS1 バーコード番号: (01)04900000000028(17)280331(10)LOT-Z999}
+  expected: 422 NOT_IN_CONSIGNMENT を返し、商品・ロット番号を画面に出さない
+- id: UT-280
+  target: {module: MD-16, function: CorrectConsumptionReport.confirm}
+  fn: [FN-023]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-029#REPORT_NOT_CHANGEABLE
+  input: {利用者: jimu01, 消費報告: CR-000002（明細 1 は状態 請求した）, 版: 3}
+  expected: 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返し、明細 1 は請求したのまま
+- id: UT-281
+  target: {module: MD-16, function: CorrectConsumptionReport.confirm}
+  fn: [FN-023]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-029#VERSION_CONFLICT
+  input: {利用者: jimu01, 消費報告: CR-000001（今の版 2）, 画面の版: 1}
+  expected: 409 VERSION_CONFLICT を返し、明細 1 は入力・版 2 のまま
+- id: UT-282
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-030#REPORT_NOT_CHANGEABLE
+  input: {利用者: jimu01, 消費報告: CR-000002（明細 1 は状態 請求した）, 明細 1 の消費数量: 2 から 3, 版: 3}
+  expected: 422 REPORT_NOT_CHANGEABLE を返し、明細 1 は消費数量 2・請求したのまま。預託在庫は変わらない
+- id: UT-283
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-030#NOT_IN_CONSIGNMENT
+  input: {利用者: jimu01, 消費報告: CR-000001（版 1）, 明細 1 のロット番号: LOT-A001 から LOT-Z999}
+  expected: 422 NOT_IN_CONSIGNMENT を返し、明細 1 はロット番号 LOT-A001・版 1 のまま
+- id: UT-284
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023, FN-022]
+  technique: 境界値
+  aspect: 境界値
+  from: API-030#CONSIGNMENT_SHORTAGE
+  input: {利用者: jimu01, 消費報告: CR-000001（明細 1 は消費数量 2・版 1）, 預託在庫: 23（2 を引いた後）, 明細 1 の消費数量: 2 から 26}
+  expected: 422 CONSIGNMENT_SHORTAGE を返す（増やす分 24 ＞ 残り 23）。明細 1 は消費数量 2・預託在庫は 23 のまま。2 から 25 なら 200 で預託在庫 0
+- id: UT-285
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-030#VERSION_CONFLICT
+  input: {利用者: jimu01, 消費報告: CR-000001（今の版 2）, 画面の版: 1, 明細 1 の消費数量: 2 から 3}
+  expected: 409 VERSION_CONFLICT を返し、明細 1 は消費数量 2・版 2 のまま
+- id: UT-286
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-030#LOCK_TIMEOUT
+  input: {利用者: jimu01, 消費報告: CR-000001（版 1）, 明細 1 の消費数量: 2 から 3, 起こすこと: 締めがその医療機関の行を持ったまま 6 秒}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで明細 1 は消費数量 2・版 1、預託在庫は 23 のまま
+- id: UT-287
+  target: {module: MD-16, function: CorrectConsumptionReport.cancel}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-031#REPORT_NOT_CHANGEABLE
+  input: {利用者: jimu01, 消費報告: CR-000003（明細 1 は状態 取り消し）, 版: 2}
+  expected: 422 REPORT_NOT_CHANGEABLE を返し、明細 1 は取り消しのまま。預託在庫は変わらない
+- id: UT-288
+  target: {module: MD-16, function: CorrectConsumptionReport.cancel}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-031#VERSION_CONFLICT
+  input: {利用者: jimu01, 消費報告: CR-000001（今の版 2）, 画面の版: 1}
+  expected: 409 VERSION_CONFLICT を返し、明細 1 は入力・版 2 のまま。預託在庫は 23 のまま
+- id: UT-289
+  target: {module: MD-16, function: CorrectConsumptionReport.cancel}
+  fn: [FN-023, FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-031#LOCK_TIMEOUT
+  input: {利用者: jimu01, 消費報告: CR-000001（版 1）, 預託在庫の行: 別のトランザクションが 6 秒持つ}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで明細 1 は入力・版 1、預託在庫は 23 のまま（2 を戻さない）
+- id: UT-290
+  target: {module: MD-04, function: ConsumptionReport.confirm}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-036#入力->確認
+  input: {明細の状態: 入力, 確認者: jimu01, 確認日時: 2027-04-06T09:30:00+09:00}
+  expected: 明細の状態が確認・確認者 jimu01・確認日時 2027-04-06T09:30:00+09:00 になる
+- id: UT-291
+  target: {module: MD-04, function: ConsumptionReport.make_billable}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-036#確認->請求の対象
+  input: {明細の状態: 確認, 単価: 1200}
+  expected: 明細の状態が請求の対象になる（次の締めに載る）
+- id: UT-292
+  target: {module: MD-04, function: ConsumptionReport.correct}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-036#請求の対象->請求の対象
+  input: {明細の状態: 請求の対象, 消費数量: 2 から 3, ロット番号: LOT-A001 のまま}
+  expected: 明細の状態は請求の対象のまま・消費数量 3・金額 360 になる。預託在庫は 1 減る
+- id: UT-293
+  target: {module: MD-04, function: ConsumptionReport.cancel}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-036#入力->取り消し
+  input: {明細の状態: 入力, 消費数量: 2}
+  expected: 明細の状態が取り消しになり、預託在庫が 2 戻る
+- id: UT-294
+  target: {module: MD-04, function: ConsumptionReport.cancel}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-036#確認->取り消し
+  input: {明細の状態: 確認, 消費数量: 2}
+  expected: 明細の状態が取り消しになり、預託在庫が 2 戻る
+- id: UT-295
+  target: {module: MD-04, function: ConsumptionReport.cancel}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-036#請求の対象->取り消し
+  input: {明細の状態: 請求の対象, 消費数量: 2}
+  expected: 明細の状態が取り消しになり、預託在庫が 2 戻る。締めに載らない
+- id: UT-296
+  target: {module: MD-04, function: ConsumptionReport.make_billable}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-036#入力->禁止
+  input: {明細の状態: 入力, 操作: 請求の対象にする（確認を飛ばす）}
+  expected: 不正な状態の遷移の例外を投げ、明細は入力のまま（確かめていない明細は締めに載せない）
+- id: UT-297
+  target: {module: MD-04, function: ConsumptionReport.mark_billed}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-036#確認->禁止
+  input: {明細の状態: 確認, 操作: 請求したにする}
+  expected: 不正な状態の遷移の例外を投げ、明細は確認のまま
+- id: UT-298
+  target: {module: MD-04, function: ConsumptionReport.reopen}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-036#請求の対象->禁止
+  input: {明細の状態: 請求の対象, 操作: 入力に戻す}
+  expected: 不正な状態の遷移の例外を投げ、明細は請求の対象のまま
+- id: UT-299
+  target: {module: MD-04, function: ConsumptionReport.correct}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: REPORT_NOT_CHANGEABLE
+  from: EN-036#請求した->禁止
+  input: {明細の状態: 請求した, 消費数量: 2 から 3}
+  expected: REPORT_NOT_CHANGEABLE を投げ、明細は請求した・消費数量 2 のまま
+- id: UT-300
+  target: {module: MD-04, function: ConsumptionReport.confirm}
+  fn: [FN-023]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: REPORT_NOT_CHANGEABLE
+  from: EN-036#取り消し->禁止
+  input: {明細の状態: 取り消し, 操作: 確認}
+  expected: REPORT_NOT_CHANGEABLE を投げ、明細は取り消しのまま
+- id: UT-301
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000301, 送る回数: 2, 中身: tablet01 が LOT-A001 を消費数量 2（2 回とも同じ）}
+  expected: 2 回とも 201 で同じ消費報告番号を返し、消費報告は 1 件・預託在庫は 23（2 回目で減らない）
+- id: UT-302
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: エラー
+  aspect: 二重登録
+  error: IDEMPOTENCY_KEY_MISMATCH
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000301, 1 回目: 消費数量 2, 2 回目: 消費数量 3}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH を返し、消費報告は 1 件・消費数量 2・預託在庫 23 のまま
+- id: UT-303
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  input: {利用者: tablet01, 明細の行数: 51, 各行: LOT-B001（預託在庫 100）を消費数量 1}
+  expected: 400 VALIDATION_ERROR（明細は 50 行まで）を返し、消費報告は作らず預託在庫は 100 のまま。50 行なら 201 で明細 50 行・預託在庫 50
+- id: UT-304
+  target: {module: MD-16, function: RegisterConsumptionReport.execute}
+  fn: [FN-023]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input: {利用者: tablet01, ロット番号: LOT-A001, 消費数量: 1, 使った日: 2027-04-06（今日 2027-04-05 より後）}
+  expected: 400 VALIDATION_ERROR を返し、消費報告は作らず預託在庫は 25 のまま
+- id: UT-305
+  target: {module: MD-28, function: PortalRouter.post_consumption_reports}
+  fn: [FN-023]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/portal/consumption-reports}
+  expected: 403 FORBIDDEN を返し、消費報告は作らない
+- id: UT-306
+  target: {module: MD-28, function: InternalRouter.post_consumption_confirm}
+  fn: [FN-023]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: tablet01（SH-09）, 要求: POST /api/internal/consumption-reports/confirm, 消費報告: CR-000001}
+  expected: 403 FORBIDDEN を返し、明細 1 は入力のまま（確認は営業事務だけ）
+# 画面の項目の範囲（SC-28 消費報告確認の訂正。2026-12-21 リードの指示で足した）。上限は check「預託在庫の残り（この行の元の数を足した数）まで」
+- id: UT-322
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-28#消費数量
+  input: {画面: SC-28 消費報告確認, 消費報告: CR-000001（明細 1 は消費数量 2・版 1）, 預託在庫: 23, 明細 1 の消費数量: 2 から 1}
+  expected: 200 を返し、明細 1 は消費数量 1・版 2、預託在庫は 24 になる
+- id: UT-323
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-28#消費数量
+  input: {画面: SC-28 消費報告確認, 消費報告: CR-000001（明細 1 は消費数量 2・版 1）, 預託在庫: 23, 明細 1 の消費数量: 2 から 0}
+  expected: 400 VALIDATION_ERROR（消費数量は 1 以上。消すときは報告を取り消す）を返し、明細 1 は消費数量 2・版 1、預託在庫は 23 のまま
+- id: UT-324
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-28#消費数量
+  input: {画面: SC-28 消費報告確認, 消費報告: CR-000001（明細 1 は消費数量 2・版 1）, 預託在庫: 23, 明細 1 の消費数量: 2 から 25（残り 23 + 元の 2）}
+  expected: 200 を返し、明細 1 は消費数量 25・版 2、預託在庫は 0 になる
+- id: UT-325
+  target: {module: MD-16, function: CorrectConsumptionReport.correct}
+  fn: [FN-023]
+  technique: 境界値
+  aspect: 境界値
+  error: CONSIGNMENT_SHORTAGE
+  from: SC-28#消費数量
+  input: {画面: SC-28 消費報告確認, 消費報告: CR-000001（明細 1 は消費数量 2・版 1）, 預託在庫: 23, 明細 1 の消費数量: 2 から 26}
+  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-05「ほかの人が先に変えたか、預託在庫の残りが合いません。読み直してからもう一度操作してください」を出す。明細 1 は消費数量 2・版 1、預託在庫は 23 のまま

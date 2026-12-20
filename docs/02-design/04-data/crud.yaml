@@ -1,36 +1,277 @@
+# CRUD マトリックス（data-architect。基本設計。CRUD マトリックス DOC-D18 の元）
+# 入力: 機能要件（functional-requirements.yaml の 43 機能。削除の FN-002・004・021・024 を除く）・エンティティ定義（specs/design/sales/entities/EN-001〜048）
+# 2026-12-21: 初回の設計で作り直した（要件定義の段の仮の値を捨てた）
+# - 1 行 = 機能 × エンティティ。ops は C（作る）・R（読む）・U（直す）・D（消す）。消す（D）は利用者役割の外しと期限切れのセッションの削除だけで、ほかは状態の列で取り消す
+# - コードの表と組織（営業所・物流センター・医療機器分類・販売許可種別・税区分）を作る・保守する機能は要件に無い。どの機能も C しない（D2 の警告 5 件）。
+#   値はリリースの初めの値として入れる（本番は移行設計の「社員と組織とコードの初めの値」のまとまり）。保守の機能を足すかは問合せの候補 INQ-127。
+#   移行のデータの取り込み（FN-044）を作り手にすると、作業の前後関係（W5）がこれらを読む全部の機能の実装を移行の実装の後に並べてしまうので、ここには書かない
+# - 営業日カレンダー・センター稼働日も作る機能が要件に無い（D2 の警告）。毎年の暦を誰がどう入れるかは問合せの候補 INQ-133
+# - EDI の読み替えの表（相手のコードとこちらのコードの対応）と会計の勘定科目の表は、問合せ INQ-162・INQ-163 の回答を待ってからエンティティにする（いまは置かない）
+# - DP-09 の受付の記録（二重登録の防止の受付の番号）は、方式の決めの共通部品の表として詳細設計で足す（この回では置いていない）
 meta:
-  title: CRUD（架空）
+  title: CRUD マトリックス
   renders_to:
   - doc: DOC-D18
     part: '1'
+concepts_excluded: []   # 23 の概念のエンティティはすべて論理のエンティティにした
 items:
-- fn: FN-001
-  entity: 受注
-  ops: C
-- fn: FN-001
-  entity: 受注明細
-  ops: C
-- fn: FN-001
-  entity: 医療機関
-  ops: R
-- fn: FN-001
-  entity: 商品
-  ops: R
-- fn: FN-007
-  entity: 契約単価
-  ops: R
-- fn: FN-009
-  entity: 受注
-  ops: R
-- fn: FN-010
-  entity: 受注
-  ops: U
-- fn: FN-010
-  entity: 出荷指示
-  ops: C
-- fn: FN-013
-  entity: 出荷指示
-  ops: RU
-- fn: FN-015
-  entity: 出荷実績
-  ops: C
+# 受注
+- {fn: FN-001, entity: 受注, ops: CRU}
+- {fn: FN-001, entity: 受注明細, ops: CRU}
+- {fn: FN-001, entity: 医療機関, ops: R}
+- {fn: FN-001, entity: 納品先, ops: R}
+- {fn: FN-001, entity: 商品, ops: R}
+- {fn: FN-001, entity: 契約単価, ops: R}
+- {fn: FN-001, entity: 標準単価, ops: R}
+- {fn: FN-001, entity: 販売許可, ops: R}
+- {fn: FN-001, entity: 医療機器分類, ops: R}
+- {fn: FN-001, entity: 利用者, ops: R}
+- {fn: FN-003, entity: 受注, ops: CRU}
+- {fn: FN-003, entity: 受注明細, ops: CRU}
+- {fn: FN-003, entity: 医療機関, ops: R}
+- {fn: FN-003, entity: 納品先, ops: R}
+- {fn: FN-003, entity: 商品, ops: R}
+- {fn: FN-003, entity: 契約単価, ops: R}
+- {fn: FN-003, entity: 標準単価, ops: R}
+- {fn: FN-003, entity: 販売許可, ops: R}
+- {fn: FN-003, entity: 利用者, ops: R}
+- {fn: FN-005, entity: 注文, ops: C}
+- {fn: FN-005, entity: 注文明細, ops: C}
+- {fn: FN-005, entity: 医療機関, ops: R}
+- {fn: FN-006, entity: 注文, ops: RU}
+- {fn: FN-006, entity: 注文明細, ops: RU}
+- {fn: FN-006, entity: 受注, ops: C}
+- {fn: FN-006, entity: 受注明細, ops: C}
+- {fn: FN-006, entity: 医療機関, ops: R}
+- {fn: FN-006, entity: 納品先, ops: R}
+- {fn: FN-006, entity: 商品, ops: R}
+- {fn: FN-007, entity: 契約単価, ops: R}
+- {fn: FN-007, entity: 標準単価, ops: R}
+- {fn: FN-007, entity: 受注明細, ops: U}
+- {fn: FN-007, entity: 消費報告明細, ops: U}
+- {fn: FN-008, entity: 販売許可, ops: R}
+- {fn: FN-008, entity: 販売許可種別, ops: R}
+- {fn: FN-008, entity: 医療機器分類, ops: R}
+- {fn: FN-008, entity: 商品, ops: R}
+- {fn: FN-008, entity: 医療機関, ops: R}
+- {fn: FN-009, entity: 与信限度, ops: R}
+- {fn: FN-009, entity: 受注, ops: RU}
+- {fn: FN-009, entity: 受注明細, ops: RU}
+- {fn: FN-009, entity: 出荷実績明細, ops: R}
+- {fn: FN-009, entity: 請求, ops: R}
+- {fn: FN-010, entity: 受注, ops: RU}
+- {fn: FN-010, entity: 受注明細, ops: RU}
+- {fn: FN-011, entity: 受注, ops: RU}
+# 出荷と在庫
+- {fn: FN-012, entity: 出荷指示, ops: C}
+- {fn: FN-012, entity: 出荷指示明細, ops: C}
+- {fn: FN-012, entity: 受注, ops: R}
+- {fn: FN-012, entity: 受注明細, ops: RU}
+- {fn: FN-012, entity: 納品先, ops: R}
+- {fn: FN-012, entity: 短期限品了承, ops: R}
+- {fn: FN-012, entity: ロット, ops: R}
+- {fn: FN-013, entity: 出荷指示, ops: RU}
+- {fn: FN-013, entity: 出荷指示明細, ops: RU}
+- {fn: FN-013, entity: 受注, ops: R}
+- {fn: FN-013, entity: 受注明細, ops: R}
+- {fn: FN-013, entity: 納品先, ops: R}
+- {fn: FN-013, entity: 物流センター, ops: R}
+- {fn: FN-013, entity: ロット, ops: RU}
+- {fn: FN-014, entity: 出荷実績, ops: CRU}
+- {fn: FN-014, entity: 出荷実績明細, ops: CRU}
+- {fn: FN-014, entity: ロット, ops: CR}
+- {fn: FN-014, entity: 出荷指示, ops: R}
+- {fn: FN-014, entity: 出荷指示明細, ops: R}
+- {fn: FN-014, entity: 受注明細, ops: RU}
+- {fn: FN-014, entity: 預託在庫, ops: CRU}
+- {fn: FN-014, entity: 商品, ops: R}
+- {fn: FN-015, entity: 出荷実績, ops: C}
+- {fn: FN-015, entity: 出荷実績明細, ops: C}
+- {fn: FN-016, entity: 短期限品了承, ops: CRU}
+- {fn: FN-016, entity: 医療機関, ops: R}
+- {fn: FN-016, entity: 出荷指示, ops: R}
+- {fn: FN-017, entity: 出荷実績, ops: CRU}
+- {fn: FN-017, entity: 出荷実績明細, ops: CRU}
+- {fn: FN-017, entity: 保管出荷実績, ops: CR}
+- {fn: FN-018, entity: センター在庫, ops: CRUD}
+- {fn: FN-018, entity: ロット, ops: CR}
+- {fn: FN-018, entity: 商品, ops: R}
+- {fn: FN-018, entity: 物流センター, ops: R}
+- {fn: FN-019, entity: センター在庫, ops: C}
+- {fn: FN-019, entity: ロット, ops: C}
+- {fn: FN-020, entity: センター在庫, ops: R}
+- {fn: FN-020, entity: 預託在庫, ops: R}
+- {fn: FN-020, entity: ロット, ops: R}
+- {fn: FN-020, entity: 商品, ops: R}
+- {fn: FN-020, entity: 物流センター, ops: R}
+- {fn: FN-020, entity: 医療機関, ops: R}
+- {fn: FN-022, entity: 預託在庫, ops: CRU}
+- {fn: FN-022, entity: 引き上げ, ops: CRU}
+- {fn: FN-022, entity: 返品, ops: CRU}
+- {fn: FN-022, entity: 消費報告, ops: C}
+- {fn: FN-022, entity: 消費報告明細, ops: C}
+- {fn: FN-022, entity: 受注明細, ops: RU}
+- {fn: FN-022, entity: 出荷実績明細, ops: R}
+- {fn: FN-022, entity: ロット, ops: R}
+- {fn: FN-022, entity: 医療機関, ops: R}
+- {fn: FN-023, entity: 消費報告, ops: CRU}
+- {fn: FN-023, entity: 消費報告明細, ops: CRU}
+- {fn: FN-023, entity: 預託在庫, ops: RU}
+- {fn: FN-023, entity: ロット, ops: R}
+- {fn: FN-023, entity: 商品, ops: R}
+- {fn: FN-023, entity: 契約単価, ops: R}
+- {fn: FN-023, entity: 標準単価, ops: R}
+- {fn: FN-023, entity: 利用者, ops: R}
+# 請求と入金
+- {fn: FN-025, entity: 締め, ops: CRU}
+- {fn: FN-025, entity: 請求, ops: CRU}
+- {fn: FN-025, entity: 請求明細, ops: C}
+- {fn: FN-025, entity: 請求税額, ops: C}
+- {fn: FN-025, entity: 出荷実績明細, ops: RU}
+- {fn: FN-025, entity: 消費報告明細, ops: RU}
+- {fn: FN-025, entity: 返品, ops: RU}
+- {fn: FN-025, entity: 受注明細, ops: RU}
+- {fn: FN-025, entity: 医療機関, ops: R}
+- {fn: FN-025, entity: 請求先, ops: R}
+- {fn: FN-025, entity: 税区分, ops: R}
+- {fn: FN-025, entity: 商品, ops: R}
+- {fn: FN-025, entity: ロット, ops: R}
+- {fn: FN-026, entity: 請求, ops: RU}
+- {fn: FN-026, entity: 請求明細, ops: R}
+- {fn: FN-026, entity: 請求税額, ops: R}
+- {fn: FN-026, entity: 請求先, ops: R}
+- {fn: FN-026, entity: 医療機関, ops: R}
+- {fn: FN-026, entity: 医療機関担当者, ops: R}
+- {fn: FN-027, entity: 請求, ops: R}
+- {fn: FN-027, entity: 請求明細, ops: R}
+- {fn: FN-027, entity: 請求税額, ops: R}
+- {fn: FN-027, entity: 請求先, ops: R}
+- {fn: FN-027, entity: 医療機関, ops: R}
+- {fn: FN-027, entity: 商品, ops: R}
+- {fn: FN-028, entity: 売上仕訳, ops: C}
+- {fn: FN-028, entity: 請求, ops: R}
+- {fn: FN-028, entity: 請求税額, ops: R}
+- {fn: FN-028, entity: 税区分, ops: R}
+- {fn: FN-029, entity: 売上仕訳, ops: RU}
+# 回収
+- {fn: FN-030, entity: ロット, ops: RU}
+- {fn: FN-030, entity: 出荷実績, ops: R}
+- {fn: FN-030, entity: 出荷実績明細, ops: R}
+- {fn: FN-030, entity: 保管出荷実績, ops: R}
+- {fn: FN-030, entity: 預託在庫, ops: R}
+- {fn: FN-030, entity: 返品, ops: R}
+- {fn: FN-030, entity: 引き上げ, ops: R}
+- {fn: FN-030, entity: 受注, ops: R}
+- {fn: FN-030, entity: 受注明細, ops: R}
+- {fn: FN-030, entity: 医療機関, ops: R}
+- {fn: FN-030, entity: 商品, ops: R}
+- {fn: FN-031, entity: 出荷実績, ops: R}
+- {fn: FN-031, entity: 出荷実績明細, ops: R}
+- {fn: FN-031, entity: 保管出荷実績, ops: R}
+- {fn: FN-031, entity: 預託在庫, ops: R}
+- {fn: FN-031, entity: ロット, ops: R}
+- {fn: FN-031, entity: 医療機関, ops: R}
+# マスタ
+- {fn: FN-032, entity: 医療機関, ops: CRU}
+- {fn: FN-032, entity: 納品先, ops: CRU}
+- {fn: FN-032, entity: 販売許可, ops: CRU}
+- {fn: FN-032, entity: 与信限度, ops: CRU}
+- {fn: FN-032, entity: 短期限品了承, ops: CRU}
+- {fn: FN-032, entity: 請求先, ops: R}
+- {fn: FN-032, entity: 営業所, ops: R}
+- {fn: FN-032, entity: 社員, ops: R}
+- {fn: FN-032, entity: 物流センター, ops: R}
+- {fn: FN-032, entity: 販売許可種別, ops: R}
+- {fn: FN-033, entity: 医療機関, ops: CRU}
+- {fn: FN-033, entity: 納品先, ops: CRU}
+- {fn: FN-034, entity: 商品, ops: CRU}
+- {fn: FN-034, entity: 標準単価, ops: CRU}
+- {fn: FN-034, entity: ロット, ops: C}
+- {fn: FN-034, entity: 医療機器分類, ops: R}
+- {fn: FN-034, entity: 税区分, ops: R}
+- {fn: FN-035, entity: 商品, ops: CRU}
+- {fn: FN-035, entity: 標準単価, ops: CRU}
+- {fn: FN-036, entity: 契約単価, ops: CRU}
+- {fn: FN-036, entity: 医療機関, ops: R}
+- {fn: FN-036, entity: 商品, ops: R}
+- {fn: FN-036, entity: 社員, ops: R}
+- {fn: FN-037, entity: 契約単価, ops: CRU}
+- {fn: FN-047, entity: 請求先, ops: CRU}
+- {fn: FN-047, entity: 医療機関, ops: R}
+# 帳票と一覧
+- {fn: FN-038, entity: 受注, ops: R}
+- {fn: FN-038, entity: 受注明細, ops: R}
+- {fn: FN-038, entity: 医療機関, ops: R}
+- {fn: FN-038, entity: 商品, ops: R}
+- {fn: FN-039, entity: 出荷指示, ops: R}
+- {fn: FN-039, entity: 出荷指示明細, ops: R}
+- {fn: FN-039, entity: 出荷実績, ops: R}
+- {fn: FN-039, entity: 出荷実績明細, ops: R}
+- {fn: FN-039, entity: 受注, ops: R}
+- {fn: FN-039, entity: 物流センター, ops: R}
+- {fn: FN-039, entity: 医療機関, ops: R}
+- {fn: FN-040, entity: 消費報告, ops: R}
+- {fn: FN-040, entity: 消費報告明細, ops: R}
+- {fn: FN-040, entity: ロット, ops: R}
+- {fn: FN-040, entity: 商品, ops: R}
+- {fn: FN-040, entity: 医療機関, ops: R}
+- {fn: FN-041, entity: 受注, ops: R}
+- {fn: FN-041, entity: 受注明細, ops: R}
+- {fn: FN-041, entity: 出荷指示, ops: R}
+- {fn: FN-041, entity: 出荷実績明細, ops: R}
+- {fn: FN-041, entity: 消費報告明細, ops: R}
+- {fn: FN-041, entity: 請求明細, ops: R}
+- {fn: FN-041, entity: 売上仕訳, ops: R}
+# 共通（ログイン・操作記録）
+- {fn: FN-042, entity: 利用者, ops: CRU}
+- {fn: FN-042, entity: 役割, ops: CRU}
+- {fn: FN-042, entity: 利用者役割, ops: CRUD}
+- {fn: FN-042, entity: 社員, ops: CRU}
+- {fn: FN-042, entity: 医療機関担当者, ops: CRU}
+- {fn: FN-042, entity: 医療機関, ops: R}
+- {fn: FN-043, entity: 操作記録, ops: CR}
+- {fn: FN-043, entity: 利用者, ops: R}
+# 移行（営業所・物流センター・医療機器分類・販売許可種別・税区分は機能で作らず、初めの値として入れる。下の注）
+- {fn: FN-044, entity: 社員, ops: C}
+- {fn: FN-044, entity: 利用者, ops: C}
+- {fn: FN-044, entity: 請求先, ops: C}
+- {fn: FN-044, entity: 医療機関, ops: C}
+- {fn: FN-044, entity: 納品先, ops: C}
+- {fn: FN-044, entity: 商品, ops: C}
+- {fn: FN-044, entity: 標準単価, ops: C}
+- {fn: FN-044, entity: 契約単価, ops: C}
+- {fn: FN-044, entity: ロット, ops: C}
+- {fn: FN-044, entity: 受注, ops: C}
+- {fn: FN-044, entity: 受注明細, ops: C}
+- {fn: FN-044, entity: 出荷実績, ops: C}
+- {fn: FN-044, entity: 出荷実績明細, ops: C}
+- {fn: FN-044, entity: 請求, ops: C}
+- {fn: FN-044, entity: 請求明細, ops: C}
+- {fn: FN-044, entity: 請求税額, ops: C}
+- {fn: FN-044, entity: 預託在庫, ops: C}
+- {fn: FN-044, entity: 保管出荷実績, ops: C}
+# 入金
+- {fn: FN-045, entity: 入金, ops: C}
+- {fn: FN-045, entity: 消込, ops: C}
+- {fn: FN-045, entity: 請求, ops: RU}
+- {fn: FN-045, entity: 請求先, ops: R}
+- {fn: FN-046, entity: 入金, ops: RU}
+- {fn: FN-046, entity: 消込, ops: CRU}
+- {fn: FN-046, entity: 請求, ops: RU}
+# 2026-12-21 のデータの観点のレビューで足したエンティティ（営業日カレンダー・センター稼働日・送信待ち・連携記録・セッション）
+- {fn: FN-013, entity: 営業日カレンダー, ops: R}
+- {fn: FN-013, entity: センター稼働日, ops: R}
+- {fn: FN-013, entity: 送信待ち, ops: CRU}
+- {fn: FN-013, entity: 連携記録, ops: CR}
+- {fn: FN-025, entity: 営業日カレンダー, ops: R}
+- {fn: FN-022, entity: 営業日カレンダー, ops: R}
+- {fn: FN-029, entity: 送信待ち, ops: CRU}
+- {fn: FN-029, entity: 連携記録, ops: CR}
+- {fn: FN-005, entity: 送信待ち, ops: C}
+- {fn: FN-005, entity: 連携記録, ops: CRU}
+- {fn: FN-006, entity: 連携記録, ops: RU}
+- {fn: FN-026, entity: 送信待ち, ops: C}
+- {fn: FN-014, entity: 連携記録, ops: CRU}
+- {fn: FN-018, entity: 連携記録, ops: CRU}
+- {fn: FN-045, entity: 連携記録, ops: CRU}
+- {fn: FN-042, entity: セッション, ops: CRUD}

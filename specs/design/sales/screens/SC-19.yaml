@@ -1,0 +1,62 @@
+# 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
+id: SC-19
+purpose: 営業（預託在庫を置く・補充する役割を含む）が病院ごとの預託在庫の消費の報告を探して見て、補充の数を決める。預託在庫消費一覧（RP-04）を PDF・CSV で出す
+basis:
+  - 営業は担当の病院の消費を、使用日・病院・商品・ロット番号で見て補充の数を決める（BP-04 の as_is・FN-022・SH-21）。営業は担当の医療機関、営業所長は自分の営業所だけ見える（API-028 の x-data-scope）
+  - 消費の報告の確かめ・訂正・取り消しは営業事務が消費報告確認（SC-28）で行う。経理・営業事務が締め日ごとに一覧を出すのは帳票出力（SC-10）。この画面は照会と出力だけ
+  - 一覧は締め日ごとに出し、1 回に最大 5,000 行（FN-040・INQ-114）
+  - 状態を見て、まだ請求の対象になっていない（入力・確認）消費を見分ける（BP-04 の状態）
+layout:
+  areas:
+    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
+    - {name: 検索条件, items: [使用日, 病院, 商品, 状態, 報告区分, 読取方法, 報告日時, 探すのボタン, 条件を消すのボタン]}
+    - {name: 一覧, items: [消費報告番号, 医療機関名, 報告区分, 報告日時, 報告者, 明細番号, 商品, 商品名, ロット番号, 使用日, 消費数量, 読取方法, 単価, 金額, 状態, 確認者]}
+    - {name: ボタン, items: [預託在庫消費一覧の PDF を出す, 預託在庫消費一覧の CSV を出す]}
+search:
+  - {name: 使用日, kind: 範囲, maps_to: 消費報告明細.使用日, type: date, default: 今月の 1 日〜今日}
+  - {name: 病院, kind: 選択, maps_to: 消費報告.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ。営業は担当の病院だけ出る}
+  - {name: 商品, kind: 一致, maps_to: ロット.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
+  - {name: 状態, kind: 複数選択, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)", default: 取り消し のほか全部}
+  - {name: 報告区分, kind: 選択, maps_to: 消費報告.報告区分, type: "enum(タブレット,棚卸差)"}
+  - {name: 読取方法, kind: 選択, maps_to: 消費報告明細.読取方法, type: "enum(バーコード,手入力)"}
+  - {name: 報告日時, kind: 範囲, maps_to: 消費報告.報告日時, type: timestamp}
+list:
+  columns: [消費報告番号, 医療機関名, 報告区分, 報告日時, 報告者, 明細番号, 商品, 商品名, ロット番号, 使用日, 消費数量, 読取方法, 単価, 金額, 状態, 確認者]
+  sort: [{by: 使用日, order: 降順}, {by: 医療機関, order: 昇順}, {by: 消費報告番号, order: 昇順}, {by: 明細番号, order: 昇順}]
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す（MSG-02）}
+  note: 1 行 = 消費報告の明細 1 つ。読取方法が手入力の行は文字の「手入力」を添える。一覧の下に、条件に合う行の金額の合計を出す
+fields:
+  - {name: 使用日（から）, io: 入力, area: 検索条件, maps_to: 消費報告明細.使用日, type: date, check: 使用日（まで）以前であること}
+  - {name: 使用日（まで）, io: 入力, area: 検索条件, maps_to: 消費報告明細.使用日, type: date, check: 使用日（から）以後であること}
+  - {name: 消費報告番号, io: 表示, area: 一覧, maps_to: 消費報告.消費報告番号, type: string(12)}
+  - {name: 医療機関名, io: 表示, area: 一覧, maps_to: 医療機関.医療機関名, type: string(100)}
+  - {name: 報告区分, io: 表示, area: 一覧, maps_to: 消費報告.報告区分, type: "enum(タブレット,棚卸差)"}
+  - {name: 報告日時, io: 表示, area: 一覧, maps_to: 消費報告.報告日時, type: timestamp}
+  - {name: 報告者, io: 表示, area: 一覧, maps_to: 消費報告.報告者, type: string(36), format: 利用者の氏名で出す}
+  - {name: 明細番号, io: 表示, area: 一覧, maps_to: 消費報告明細.明細番号, type: integer}
+  - {name: 商品, io: 表示, area: 一覧, maps_to: ロット.商品, type: string(20)}
+  - {name: 商品名, io: 表示, area: 一覧, maps_to: 商品.商品名, type: string(200)}
+  - {name: ロット番号, io: 表示, area: 一覧, maps_to: ロット.ロット番号, type: string(40)}
+  - {name: 使用日, io: 表示, area: 一覧, maps_to: 消費報告明細.使用日, type: date}
+  - {name: 消費数量, io: 表示, area: 一覧, maps_to: 消費報告明細.消費数量, type: integer, format: 最小単位をつけて出す}
+  - {name: 読取方法, io: 表示, area: 一覧, maps_to: 消費報告明細.読取方法, type: "enum(バーコード,手入力)"}
+  - {name: 単価, io: 表示, area: 一覧, maps_to: 消費報告明細.単価, type: "decimal(12,2)"}
+  - {name: 金額, io: 表示, area: 一覧, maps_to: 消費報告明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 状態, io: 表示, area: 一覧, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)"}
+  - {name: 確認者, io: 表示, area: 一覧, maps_to: 消費報告明細.確認者, type: string(10), format: 社員の氏名で出す}
+events:
+  - {trigger: 画面を開く, action: 既定の条件で消費の報告を探す, api: API-028}
+  - {trigger: 探すのボタン, action: 条件で消費の報告を探す, api: API-028, message: MSG-01}
+  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-028, message: MSG-02}
+  - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
+  - {trigger: 預託在庫消費一覧の PDF を出すのボタン, action: 今の条件で預託在庫消費一覧（RP-04）の PDF を出す。出力として操作記録に残る, api: API-028, fn: FN-040, message: MSG-03}
+  - {trigger: 預託在庫消費一覧の CSV を出すのボタン, action: 今の条件で預託在庫消費一覧（RP-04）の CSV を出す。出力として操作記録に残る, api: API-028, fn: FN-040, message: MSG-03}
+  - {trigger: PDF・CSV を出すのボタン（5,000 行を超える）, action: 出さず、条件を絞るよう出す, api: API-028, fn: FN-040, message: MSG-04}
+  - {trigger: PDF・CSV を出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-028, fn: FN-040, message: MSG-05}
+  - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
+messages:
+  - {id: MSG-01, kind: 情報, text: 条件に合う消費の報告はありません, when: 探した結果が 0 件}
+  - {id: MSG-02, kind: 注意, text: 条件に合う消費の報告が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-03, kind: 完了, text: 預託在庫消費一覧を出しました, when: PDF・CSV を出せた}
+  - {id: MSG-04, kind: 注意, text: 預託在庫消費一覧は 5,000 行までです。条件を絞ってください, when: 出す行が上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-05, kind: エラー, text: 出せませんでした。急ぐときは控えのファイルを使ってください, when: PDF・CSV を作れなかった（REPORT_OUTPUT_FAILED）}

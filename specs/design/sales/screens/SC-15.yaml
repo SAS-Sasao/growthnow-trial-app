@@ -1,0 +1,27 @@
+# 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
+id: SC-15
+purpose: 医療機関の担当者がログインの後に開き、注文・消費の報告・請求書へ進む（PC・スマートフォン・タブレットの幅で使う）
+basis:
+  - 出す項目は API-084 の「使える画面」で役割ごとに出し分ける（SH-08 は注文、SH-09 は消費の報告、SH-10 は請求書。1 人が複数の役割を持つこともある）
+  - スマートフォン・タブレットの幅では 1 列に並べ、押す所は指で押せる大きさにする（.claude/rules/ui.md）
+layout:
+  areas:
+    - {name: 見出し, items: [画面の名前, ログインした人, 所属の医療機関, ログアウトのボタン]}
+    - {name: 注文, items: [Web 注文, 注文履歴]}
+    - {name: 預託在庫, items: [消費報告]}
+    - {name: 請求書, items: [請求書ダウンロード]}
+fields:
+  - {name: ログインした人, io: 表示, area: 見出し, maps_to: 医療機関担当者.氏名, type: string(60)}
+  - {name: 所属の医療機関, io: 表示, area: 見出し, maps_to: 医療機関.医療機関名, type: string(100)}
+  - {name: メニューの項目, io: 表示, area: 注文, type: string(40), check: API-084 の使える画面に無いものは出さない。区画の項目が 1 つも無ければ区画ごと出さない}
+events:
+  - {trigger: 画面を開く, action: ログインしている人・所属の医療機関・使える画面を取る, api: API-084}
+  - {trigger: Web 注文を押す, action: 注文を出す画面へ進む, next: SC-02}
+  - {trigger: 注文履歴を押す, action: 出した注文を探す画面へ進む, next: SC-18}
+  - {trigger: 消費報告を押す, action: 預託在庫の消費を入れる画面へ進む, next: SC-04}
+  - {trigger: 請求書ダウンロードを押す, action: 請求書を取り出す画面へ進む, next: SC-13}
+  - {trigger: ログアウトのボタン, action: セッションを消し、ログアウトを操作記録に残す, api: API-083, next: SC-11, message: MSG-01}
+  - {trigger: セッションが切れた（30 分操作が無い）, action: ログインの画面へ戻す, next: SC-11, message: MSG-02}
+messages:
+  - {id: MSG-01, kind: 完了, text: ログアウトしました, when: ログアウトできた}
+  - {id: MSG-02, kind: 注意, text: ログインし直してください, when: セッションが切れた（UNAUTHENTICATED）}

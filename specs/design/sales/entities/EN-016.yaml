@@ -1,0 +1,16 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-016
+name: 短期限品了承
+concept: CE-027
+table: short_expiry_consents
+kind: マスタ
+tenant: false
+description: 使用期限まで 90 日未満の商品を出してよいという医療機関の了承。営業が受け、営業事務が登録する。取り下げも履歴テーブルで追える
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
+  - {name: 了承状態, column: consent_status, type: "enum(了承,取り下げ)", required: true}
+  - {name: 了承日, column: consented_on, type: date, required: true}
+  - {name: 了承者役職, column: consenter_title, type: string(60), required: true, description: 了承した医療機関の人の役職}
+  - {name: 登録者, column: registered_by, type: string(10), required: true, fk: EN-001.employee_no}

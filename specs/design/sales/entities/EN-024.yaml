@@ -1,0 +1,28 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-024
+name: 受注
+concept: CE-012
+table: orders
+kind: トランザクション
+tenant: false
+description: 卸が受けた注文の記録（電話・FAX・メールは営業事務が、Web は医療機関担当者が、EDI は注文から登録する）。状態は受注明細ごとに持つ
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 受注番号, column: order_no, type: string(12), pk: true}
+  - {name: 受注日, column: order_date, type: date, required: true, description: 契約単価の期間に当てる日}
+  - {name: 受付日時, column: received_at, type: timestamp, required: true, description: 15 時の判定に使う（Web・EDI は受け取った時刻、電話・FAX・メールは登録した時刻）}
+  - {name: 受け方, column: channel, type: "enum(電話,FAX,メール,Web,EDI)", required: true}
+  - {name: 受注区分, column: order_type, type: "enum(通常,預託補充)", required: true, description: 預託補充は預託在庫を病院へ置く・補充する受注}
+  - {name: 医療機関, column: institution_code, type: string(10), required: true, fk: EN-008.institution_code}
+  - {name: 納品先, column: destination_code, type: string(14), required: true, fk: EN-009.destination_code}
+  - {name: 希望納品日, column: requested_date, type: date}
+  - {name: 緊急受注, column: is_urgent, type: boolean, required: true, description: 受注ごとに人が付ける印}
+  - {name: 当日出荷対象, column: same_day_shipping, type: boolean, required: true, description: 緊急受注で 15 時までに受けたもの}
+  - {name: 注文, column: request_no, type: string(20), fk: EN-022.request_no, description: EDI の注文から作ったときの元の注文。1 つの注文から納品先ごとに受注を分けて作ることがあるので一意にしない（明細の対応は受注明細の注文明細で持つ。INQ-132）}
+  - {name: 受付者, column: received_by, type: string(36), required: true, fk: EN-004.user_id, description: 登録した営業事務か、Web で注文した医療機関担当者（EDI は取り込みを流した利用者）}
+  - {name: 税抜合計金額, column: total_amount, type: "decimal(12,0)", required: true, description: 受注明細の金額の合計。与信限度との比べに使う導出の列。受注明細を足す・直す・取り消すのと同じトランザクションで計算し直す}
+  - {name: 与信判定, column: credit_result, type: "enum(未判定,限度内,超過)", required: true}
+  - {name: 与信承認者, column: credit_approved_by, type: string(10), fk: EN-001.employee_no}
+  - {name: 与信承認日時, column: credit_approved_at, type: timestamp}
+  - {name: 備考, column: remarks, type: string(400)}

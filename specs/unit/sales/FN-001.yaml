@@ -1,0 +1,255 @@
+# 単体テスト仕様 FN-001 受注登録（営業事務）（test-designer 1。設計チームの段 4。2026-12-21）
+# 架空のデータ（どのファイルも共通）:
+#   医療機関 1000000001 架空総合病院（病院・取引中・与信限度額 5,000,000）／1000000009 架空停止医院（取引停止）
+#   納品先 1000000001-001（架空総合病院 本館・出荷物流センター 0001）
+#   商品 PRD-0000000000000001 架空ガーゼ（一般医療機器・販売中・標準単価 1,500）／PRD-0000000000000002 架空カテーテル（高度管理医療機器・販売中）
+#        PRD-0000000000009999 はマスタに無い
+#   利用者 jimu01（営業事務 SH-02）・eigyo01（営業 SH-01）
+#   受付の番号（Idempotency-Key）6f1c2a9e-0000-4000-8000-000000000001
+items:
+- id: UT-001
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-01#数量
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 1, 受け方: 電話}
+  expected: 201 を返し、受注 1 件・受注明細 1 行（数量 1・単価 1,500・金額 1,500・状態 確定）ができる
+- id: UT-002
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-01#数量
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 0, 受け方: 電話}
+  expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
+- id: UT-003
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  from: SC-01#数量
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 9999, 受け方: 電話, 与信の残り: 50000000}
+  expected: 201 を返し、受注明細 1 行（数量 9,999・金額 14,998,500・状態 確定）ができる
+- id: UT-004
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  from: SC-01#数量
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 10000, 受け方: 電話}
+  expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
+- id: UT-005
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 明細の行数: 100, 各行: PRD-0000000000000001 を数量 1}
+  expected: 400 VALIDATION_ERROR（明細は 99 行まで）を返し、受注は 0 件のまま。99 行なら 201 で受注明細 99 行ができる
+- id: UT-006
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input: {医療機関: 空, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 5, 受け方: 電話}
+  expected: 400 VALIDATION_ERROR（医療機関は必須）を返し、マスタを読まず、受注は 0 件のまま
+- id: UT-007
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 正常
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 明細: PRD-0000000000000001 を 10 箱と PRD-0000000000000001 を 2 箱, 契約単価: 1200, 受け方: FAX, 受付者: jimu01}
+  expected: 201 と受注番号（12 桁）・版 1 を返す。受注 1 件（受け方 FAX・税抜合計金額 14,400・与信判定 限度内）、受注明細 2 行（単価種別 契約単価・状態 確定）、受付の記録 1 件、操作記録 1 件
+- id: UT-008
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-001#MASTER_NOT_FOUND
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000009999, 数量: 1}
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）を返し、受注・受注明細は 0 件のまま
+- id: UT-009
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-001#INSTITUTION_SUSPENDED
+  input: {医療機関: '1000000009（取引状態 取引停止）', 納品先: 1000000009-001, 商品: PRD-0000000000000001, 数量: 1}
+  expected: 422 INSTITUTION_SUSPENDED（メッセージ「取引を止めている医療機関です」）を返し、受注は 0 件のまま
+- id: UT-010
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001, FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-001#LICENSE_INVALID
+  input: {医療機関: '1000000001（販売許可 0 件）', 明細: PRD-0000000000000002 を数量 1 の 1 行だけ}
+  expected: 422 LICENSE_INVALID（メッセージ「販売許可を確かめられないため、高度管理医療機器は受けられません」）を返し、受注は 0 件のまま
+- id: UT-011
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001, FN-009]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-001#LOCK_TIMEOUT
+  input: {医療機関: '1000000001（別のトランザクションが行を FOR UPDATE で持ったまま 6 秒）', 商品: PRD-0000000000000001, 数量: 3}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注 0 件・受注明細 0 件・受付の記録 0 件。同じ受付の番号で送り直すと 201 で受注 1 件ができる
+- id: UT-012
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000001, 送る回数: 2, 中身: 1000000001 に PRD-0000000000000001 を数量 5（2 回とも同じ）}
+  expected: 2 回とも 201 で同じ受注番号を返し、受注は 1 件・受注明細は 1 行のまま（2 回目は受付の記録の結果を返す）
+- id: UT-013
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 二重登録
+  error: IDEMPOTENCY_KEY_MISMATCH
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000001, 1 回目: 数量 5, 2 回目: 数量 6}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「画面を開き直してください」）を返し、受注は 1 件で数量 5 のまま
+- id: UT-014
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-005#ORDER_NOT_CHANGEABLE
+  input: {受注番号: '202704050001', 明細 1 の状態: 出荷の指示を送った, 変える数量: 10 から 12, 版: 2}
+  expected: 422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10・版 2 のまま
+- id: UT-015
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-005#MASTER_NOT_FOUND
+  input: {受注番号: '202704050001', 明細 1 の状態: 確定, 変える商品: PRD-0000000000009999, 版: 1}
+  expected: 422 MASTER_NOT_FOUND を返し、明細 1 は商品 PRD-0000000000000001・版 1 のまま
+- id: UT-016
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001, FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-005#LICENSE_INVALID
+  input: {受注番号: '202704050001（明細 1 行だけ）', 変える商品: PRD-0000000000000002, 医療機関の販売許可: 0 件, 版: 1}
+  expected: 422 LICENSE_INVALID を返し、明細 1 は商品 PRD-0000000000000001・状態 確定・版 1 のまま
+- id: UT-017
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-005#VERSION_CONFLICT
+  input: {受注番号: '202704050001', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
+  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、受注は版 3・数量 10 のまま
+- id: UT-018
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001, FN-009]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-005#LOCK_TIMEOUT
+  input: {受注番号: '202704050001', 変える数量: 10 から 20, 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注は版 1・数量 10 のまま
+- id: UT-019
+  target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-006#ORDER_NOT_CHANGEABLE
+  input: {受注番号: '202704050001', 明細 1 の状態: 一部出荷, 版: 4}
+  expected: 422 ORDER_NOT_CHANGEABLE を返し、明細 1 は一部出荷・版 4 のまま
+- id: UT-020
+  target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-006#VERSION_CONFLICT
+  input: {受注番号: '202704050001', 今の版: 2, 画面の版: 1}
+  expected: 409 VERSION_CONFLICT を返し、明細は状態 確定・受注は版 2 のまま
+- id: UT-021
+  target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-006#LOCK_TIMEOUT
+  input: {受注番号: '202704050001', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
+  expected: 503 LOCK_TIMEOUT を返し、明細は状態 確定・受注は版 1 のまま（取消理由も空のまま）
+- id: UT-022
+  target: {module: MD-28, function: InternalRouter.post_orders}
+  fn: [FN-001]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/internal/orders に 1000000001・PRD-0000000000000001・数量 1}
+  expected: 403 FORBIDDEN（メッセージ「この操作はできません」）を返し、受注は 0 件のまま。jimu01（営業事務）なら 201
+- id: UT-023
+  target: {module: MD-01, function: OrderLine.reopen}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#保留->登録
+  input: {明細の状態: 保留, 保留理由: マスタ未登録, 直した商品: PRD-0000000000000001}
+  expected: 明細の状態が登録になり保留理由が空になる。続けて受注確定の判定をやり直し、確定になる
+- id: UT-024
+  target: {module: MD-01, function: OrderLine.cancel}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#確定->取り消し
+  input: {明細の状態: 確定, 取消理由: 医療機関から取り消しの連絡}
+  expected: 明細の状態が取り消しになり、取消理由に「医療機関から取り消しの連絡」が入る。受注の版が 1 増える
+- id: UT-025
+  target: {module: MD-01, function: OrderLine.cancel}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#出荷の指示を送った->禁止
+  input: {明細の状態: 出荷の指示を送った, 操作: 取り消し}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は出荷の指示を送ったのまま
+- id: UT-026
+  target: {module: MD-01, function: OrderLine.change_quantity}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#一部出荷->禁止
+  input: {明細の状態: 一部出荷, 数量: 10, 出荷済数量: 6, 変える数量: 8}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細は一部出荷・数量 10 のまま
+- id: UT-027
+  target: {module: MD-01, function: OrderLine.cancel}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#出荷した->禁止
+  input: {明細の状態: 出荷した, 操作: 取り消し}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は出荷したのまま（出荷の後の訂正は返品で扱う）
+- id: UT-028
+  target: {module: MD-01, function: OrderLine.cancel}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#請求した->禁止
+  input: {明細の状態: 請求した, 操作: 取り消し}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は請求したのまま
+- id: UT-029
+  target: {module: MD-01, function: OrderLine.change_quantity}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#返品した->禁止
+  input: {明細の状態: 返品した, 変える数量: 10 から 5}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細は返品した・数量 10 のまま
+- id: UT-030
+  target: {module: MD-01, function: OrderLine.change_quantity}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#取り消し->禁止
+  input: {明細の状態: 取り消し, 変える数量: 10 から 5}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細は取り消し・数量 10 のまま（取り消しから確定に戻らない）

@@ -1,0 +1,48 @@
+# 単体テスト仕様 FN-019 在庫連携（倉庫管理システム）（test-designer 1。2026-12-21）
+# 架空のデータ: 在庫受信（IF-03）の口のファイル ST_0001_20270405_1100.csv（5 列: 物流センター・商品・ロット番号・使用期限・数量。3 行）
+items:
+- id: UT-236
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-019]
+  technique: 同値分割
+  aspect: 正常
+  input: {口のファイル: ST_0001_20270405_1100.csv（5 列・3 行）}
+  expected: ファイル 1 本を受け取り、物流センター在庫取込へ渡す。センター在庫 3 行ができ、受け取りの記録は件数 3・状態 済み
+- id: UT-237
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-019]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: RECEIVE_FAILED
+  input: {口: SFTP の接続が 4 回とも切れる, 間隔: 5 分}
+  expected: 5 分おきに 3 回まで受け取り直して止める。情報システム部と開発側の保守の窓口へ「在庫のファイルを受け取れませんでした」をメールで 1 通知らせる。センター在庫は変わらない
+- id: UT-238
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-019]
+  technique: エラー
+  aspect: 入力の誤り
+  error: FILE_FORMAT_ERROR
+  input: {口のファイル: ST_0001_20270405_1115.csv（数量の列が「-3」の行がある）}
+  expected: 取り込まずに止める。受け取りの記録は状態 エラー（「ファイルの形が違います」）。情報システム部へ 1 通知らせる。センター在庫は変わらない
+- id: UT-239
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-019]
+  technique: エラー
+  aspect: 入力の誤り
+  error: FILE_FORMAT_ERROR
+  input: {口のファイル: ST_0001_20270405_1130.csv（4 列しかない）}
+  expected: 取り込まずに止める。受け取りの記録は状態 エラー（「ファイルの形が違います」）
+- id: UT-240
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-019]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {口のファイル: ST_0001_20270405_1100.csv（もう 1 度置かれた。名前と SHA-256 が受け取りの記録と同じ）}
+  expected: 取り込まずに飛ばす。センター在庫は 3 行のまま・受け取りの記録は 1 件のまま
+- id: UT-241
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-019]
+  technique: エラー
+  aspect: 排他の衝突
+  input: {ジョブのロック: 11:00 の回が持ったまま, 起動: 11:15 の回}
+  expected: 11:15 の回は口からファイルを取らずに終わる。受け取りの記録は増えない

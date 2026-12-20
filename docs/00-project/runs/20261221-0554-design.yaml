@@ -1,0 +1,113 @@
+run_id: 20261221-0554-design
+started: "2026-12-21T05:54:54+09:00"
+ended: "2026-12-21T08:20:00+09:00"
+team: design
+answers:
+  mode: 初回
+  until: design
+  env: none
+  deploy: local
+  inputs: [docs/01-requirements/]
+  limit_minutes: 180
+trigger: 初回（汎用版ハーネス 0.4.2 の試し。オーナーの指示で段 1〜7・レビュー・PR まで。PR は draft・base は req/2026-12-19-medical-sales・マージしない）
+read_versions: {req: "b1145890fd6a866e2198cc4d8522759ac5791dc2", req_tag: null, spec: null}
+ready:
+  result: そろっている
+  lacking: []
+  proceed: null
+  notes:
+    - "spec-check エラー 0 件（警告 458 件）"
+    - "答えの出ていない問合せ 8 件（INQ-115〜122。どれも下書き）。オーナーの指示で一覧に出すだけで止めない"
+    - "要件のタグを打つときに増えるエラー 3 件（I1 ×2・I4）。設計の段 1 でインフラ方針を直して 0 件にした"
+stages:
+  - stage: "1 方式と技術の確定"
+    ended: "06:20"
+    by: [system-architect, infra-planner]
+    result: "AR-01〜28（AR-26〜28 を足した）・ADR-001〜007・DP-01〜10（点検表の 5 項目すべて）・C4 のコンテナ 10・横断 15・諸元 17。技術スタック TS-01〜19（TS-08・13・14・15・16・18 は案のまま）。DC-060〜066。インフラ設計 環境 6・network 20・traffic 16・services 25・iam 10・secrets 10・encryption 7・monitoring 16・backup 9・deploy_flow 9・costs 11"
+    spec_check: "エラー 0（I2・I3 0）"
+  - stage: "2 データと構造"
+    ended: "06:45"
+    by: [data-architect, module-designer, interface-designer]
+    result: "エンティティ 43（レビューの直しで 48）・CRUD 43 機能・DDL 48 表＋履歴。移行設計 MS-01〜10・MR-01〜17・MC-01〜09・MIG-01〜05・対応表 MAP-001〜200。モジュール MD-01〜29。外部 IF IF-01〜08（全部に fields）・API-001〜094"
+    spec_check: "エラー 88（U1 87 は段 4 の分・W5 1）。D9〜D15 エラー 0。D5 0"
+    note: "data-architect は段 1 と並べて走らせた（版の列はデータ設計の標準の共通カラム version を前提）"
+  - stage: "3 機能と画面"
+    ended: "07:06"
+    by: [function-designer ×2, ux-designer ×2]
+    result: "機能 43（全部に backend・transaction・protection）・機能仕様 12 業務・バッチ BT-01〜15・決定表 RL-01〜08（規則 45）・移行ツール MIG-01〜05・画面 SC-01〜29（SC-25〜29 を足した）と画面の詳細 29・帳票 RP-01〜05"
+    spec_check: "エラー 276（U1 275 は段 4 の分・W5 1）。D4・D7・D17・D18・D21 は 0"
+  - stage: "4 仕様とテスト"
+    ended: "07:26"
+    by: [spec-writer, test-designer ×3]
+    result: "Gherkin 14 ファイル（シナリオ 152・アウトライン 56）・結合テスト IT-01〜20（パターン 265）・単体テスト 43 ファイル 573 ケース（UT-001〜325・UT-600〜847）"
+    spec_check: "エラー 5（U1 4・W5 1）→ 段 6 の前に SC-25〜28 を機能につないで直した"
+    test_check: "TC1 1（BR-009 の総合テストの観点。要件の test-plan の側）・TC2 0・TC3 0。G3 88 → 16"
+  - stage: "5 図解"
+    ended: "07:40"
+    by: [doc-visualizer]
+    result: "F 0 件。render 3 分 52 秒。設計の文書 約 225 冊。visual-check（本物の Office）で D01 のスライドに致命 2（DP に label が無い）→ 段の後に DP に label を付けた"
+  - stage: "6 落とし込みの点検"
+    ended: "07:40"
+    by: [spec-challenger]
+    result: "D19 1（BR-022）→ 直した。D20 0。design_trace の残り 4 行は要件で削除した FN-002・004・021・024（道具が削除の行を飛ばさない）"
+  - stage: "7 実装できるかの点検"
+    ended: "07:40"
+    by: [spec-challenger]
+    result: "D21 0。人が見る項目で 18 件（高 3・中 12・低 3）。預託補充の二重請求・FN-001 の受注区分・売上仕訳の計上日ほかを直した。残りは問合せの候補（INQ-153〜155 など）"
+  - stage: "レビューと 1 回の直し"
+    ended: "08:02"
+    review:
+      データ: 0.74
+      セキュリティ: 0.75
+      テストのしやすさ: 0.70
+      技術スタックと非機能要件の合致: 0.72
+      図と詳細: 0.55
+    note: "全部 0.85 未満。SKILL のとおり 1 回だけ直した（重い指摘から）。直した後の採点はしていない（時間の上限）"
+  - stage: "終わり方"
+    ended: "08:20"
+    result: "inquiries merge 59 件（INQ-123〜181）・link 108 件。wbs_plan from-design --write（同じ 633・人の行と違う 42・原本に無くなった 4）。render --office-fit off（49 文書・277 ファイル）"
+    spec_check: "エラー 0・警告 348"
+final_checks:
+  spec_check: "エラー 0 件 / 警告 348 件"
+  gen_ddl_check: 合っている
+  test_trace: "エラー 0 / 警告 1（TC1 BR-009）"
+  D16: 0
+  D17: 0
+  D18: "10（警告。レビューの直しで足した送信待ち・連携記録・セッションの更新の段が機能の backend に無い 9 件と、業務「請求先マスタ登録」の機能仕様が無い 1 件）"
+  D19: 0
+  D20: 0
+  D21: 0
+  D5: 0
+  TC1: 1
+  TC2: 0
+  TC3: 0
+changed_ids: []
+requirement_fixes:
+  - "inquiries.yaml INQ-115〜119 の blocks が 1 本の文字列になっていたのをリストに直した（リード）"
+  - "03-system/architecture.yaml AR-02〜04 の fn が削除済みの FN-002・004・021・024 を指していたのを外した・付け替えた（リード）"
+  - "03-system/data-model.yaml CE-006・CE-020 を医療機関ごとに・CE-011 を EDI の注文に絞る・CE-008 の識別子を商品コードに。CE-024〜028（利用者・操作記録・医療機関担当者・短期限品了承・返品）を足した（data-architect）"
+  - "04-plan/infra-policy.yaml 構成図の原本 cloud・components CP-01〜19・flows FL-01〜21 を足した（I1 ×2・I4 → 0）。open_questions の INQ-064・079 を外した。IP-21 を「ゾーンに 2 台ずつ、計 4 台」に（infra-planner）"
+  - "03-system/functional-requirements.yaml 想定の画面 SC-25〜29（返品登録・引き上げ登録・棚卸差登録・消費報告確認・請求先マスタ登録）を足し、SC-06・11・14・17・20・21 の users・functions・to を足した（ux-designer の案をリードが入れた）"
+  - "inquiries.py link が要件の FN・AR・NF の inquiry に新しい INQ を足した"
+decisions: [DC-060, DC-061, DC-062, DC-063, DC-064, DC-065, DC-066, DC-067, DC-068]
+inquiries_added: "INQ-123〜181（59 件。stage 設計・状態は下書き）"
+design_issues:
+  - "要件 FN-001・RL-06 R3（マスタに無いものは保留）と設計 MASTER_NOT_FOUND（拒否）の食い違い → INQ-154 の回答待ち。単体テスト UT-008 と UT-135・UT-307 の期待値が両立しない"
+  - "送信待ち・連携記録・セッション（EN-046〜048）の更新の段が機能の backend に無い（D18 9 件）"
+  - "業務「請求先マスタ登録」の機能仕様が無い（D18）"
+  - "EDI の置き場（SFTP の利用者）と医療機関の対応を持つ所が無い（IF-05 のなりすまし対策の前提）"
+  - "FN-042 の errors に MASTER_NOT_FOUND（API-088）が無い"
+  - "架空のテストデータが結合・Gherkin・単体で 3 組に分かれている"
+  - "移行計画に MS-10（社員・組織・コードの初めの値）の行（MP-08）が無い（Z5 1 件。要件の migration-plan の側）"
+  - "方式設計書 D01 のスライド 34 に表の文字の切れ 1 件（render の検査）。DP の label を付けた後の visual-check はしていない"
+  - "図と詳細のレビューの指摘: 全体図の外部システムが IF-01〜08 と合わない（要件の外部 IF の機能に counterpart が無い）・画面遷移図の並び・ER 図の線の束・基本設計書の「マスター一覧」の表記"
+  - "汎用版への申し送り: design_trace・D1 が削除の行を飛ばさない / D11 が版の行の標準単価を明細と見る / flow に分かれ道の欄が無い / 複数列の一意の制約を gen_ddl で書けない"
+result: 止めた（人を呼ぶ）
+pr: null   # git add が権限の確認で止まった（この実行では承認できない）。コミット・push・draft の PR は人が行う
+
+notes:
+  - "作業ブランチ design/2026-12-21-first を b114589（req/2026-12-19-medical-sales の先端）から切った"
+  - "render.py は --office-fit off で回した（オーナーの指示）。visual-check は段 5 で doc-visualizer が本物の Office で 1 回"
+  - "設計の原本には要件定義の段で入れた『架空の設計』の仮の値（機能 7・画面 2・エンティティ 7 など）があった。初回なので要件から作り直した"
+  - "上限 180 分のうち約 145 分で終えた。レビューの直しの後の再採点は時間の都合でしていない"
+  - "WBS: 人が書いた行と違う 42 行・原本に無くなった 4 行（dd:ER:BP-01・BP-02・その他、impl:BT-02 月末請求締め）・同じフェーズの人の行 31 行は消さずに PM の判断を待つ"

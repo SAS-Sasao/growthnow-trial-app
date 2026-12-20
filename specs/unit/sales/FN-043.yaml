@@ -1,0 +1,88 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-043。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-785
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: エラー
+  from: API-094#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  input:
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    前提: 条件に合う記録 1,001
+  expected: RESULT_LIMIT_OVER（条件に合う記録が 1,000 件を超えました。条件を絞ってください）。一覧を出さない
+- id: UT-786
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: 境界値
+  input:
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    前提: 条件に合う記録 1,000
+  expected: 1,000 件を返す。照会したことを操作記録（参照）1 行に残す
+- id: UT-787
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: OPERATION_LOG_FAILED
+  input:
+    業務の更新: 請求先 B000000070 の登録
+    前提: 操作記録の表に書けない
+  expected: OPERATION_LOG_FAILED（操作を記録できないため、処理を止めました）。請求先 0 件・操作記録 0 行（業務の更新ごとロールバック）
+- id: UT-788
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-043
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 経理（SH-04）
+    呼ぶ API: API-094 操作記録検索
+  expected: 403 FORBIDDEN（この操作はできません）。一覧を出さない
+- id: UT-789
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    操作日時の範囲: 2027-10-31〜2027-10-01（逆）
+  expected: 400 VALIDATION_ERROR。一覧を出さない
+- id: UT-790
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  technique: 同値分割
+  aspect: 二重登録
+  input:
+    業務の更新: 医療機関 H000000001 の締め日の変更 1 回
+  expected: 操作記録 1 行（操作種別 変更・対象 医療機関 H000000001）。同じ更新で 2 行足さない
+- id: UT-791
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  technique: 同値分割
+  aspect: 排他の衝突
+  error: VERSION_CONFLICT
+  input:
+    業務の更新: 医療機関 H000000001 の変更（読んだ版 3・今の版 4）
+  expected: VERSION_CONFLICT で業務の更新が戻り、操作記録も 0 行

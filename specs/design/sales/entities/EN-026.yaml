@@ -1,0 +1,25 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-026
+name: 出荷指示
+concept: CE-014
+table: shipping_instructions
+kind: トランザクション
+tenant: false
+description: "確定した受注から作り、倉庫管理システムへ送る指示（1 日 1,100 件）。1 つの受注・1 つの物流センターごとに 1 件。商品・納品先・緊急受注は受注と受注明細から引く"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 出荷指示番号, column: instruction_no, type: string(12), pk: true}
+  - {name: 受注, column: order_no, type: string(12), required: true, fk: EN-024.order_no}
+  - {name: 物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code, description: 納品先の出荷物流センター。在庫が無いときは営業事務がもう一方へ振り替える}
+  - {name: 短期限品出荷可否, column: short_expiry_allowed, type: boolean, required: true, snapshot: 出荷指示を作った時点の医療機関の了承を残す（倉庫管理システムへ送った条件と同じ値を後で確かめられるように）}
+  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済み,送信エラー)", required: true}
+  - {name: 送信回数, column: send_attempts, type: integer, required: true}
+  - {name: 送信日時, column: sent_at, type: timestamp}
+  - {name: 送信ファイル名, column: sent_file_name, type: string(200)}
+states:
+  field: 送信状態
+  transitions:
+    - {from: 未送信, to: 送信済み, by: システム, when: 倉庫管理システムの置き場に置けた}
+    - {from: 未送信, to: 送信エラー, by: システム, when: 5 分おきに 3 回送り直しても置けない}
+    - {from: 送信エラー, to: 送信済み, by: システム, when: 情報システム部が直して送り直した}

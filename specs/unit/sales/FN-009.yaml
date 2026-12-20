@@ -1,0 +1,148 @@
+# 単体テスト仕様 FN-009 与信限度確認（test-designer 1。2026-12-21）
+# 架空のデータ: 医療機関 1000000001 架空総合病院。与信限度額 5,000,000・売掛の残り 2,000,000・未請求の出荷 500,000・確定した受注の未出荷 500,000
+#   → 与信の残り 2,000,000（税抜か税込かは INQ-143 の回答待ち。ここでは税抜で置く）
+#   受注 202704050021（明細 2 行・状態 保留・保留理由 与信超過・版 1）。利用者 kacho01（経理の課長 SH-19）・jimu01（営業事務 SH-02）
+items:
+- id: UT-115
+  target: {module: MD-01, function: CreditCheck.check}
+  fn: [FN-009]
+  technique: 境界値
+  aspect: 境界値
+  from: RL-03#R1
+  input: {与信限度額: 5000000, 売掛の残り: 2000000, 未請求の出荷: 500000, 確定した受注の未出荷: 500000, 受注の金額: 2000000}
+  expected: 与信の残り 2,000,000。受注の金額と同じなので与信判定 限度内
+- id: UT-116
+  target: {module: MD-01, function: CreditCheck.check}
+  fn: [FN-009]
+  technique: 境界値
+  aspect: 境界値
+  from: RL-03#R2
+  input: {与信限度額: 5000000, 売掛の残り: 2000000, 未請求の出荷: 500000, 確定した受注の未出荷: 500000, 受注の金額: 2000001}
+  expected: 与信判定 超過。受注明細は保留・保留理由 与信超過になる
+- id: UT-117
+  target: {module: MD-01, function: CreditCheck.check}
+  fn: [FN-009]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-03#R3
+  input: {医療機関: '1000000003（与信限度の行が無い）', 受注の金額: 10000}
+  expected: （INQ-144 の回答待ち。推す案の値）与信判定 超過・受注明細は保留・保留理由 与信超過。経理へ与信限度の設定を頼む知らせを出す
+- id: UT-118
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009, FN-010]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-03#R4
+  input: {受注番号: '202704050021', 利用者: kacho01, 承認日時: 2027-04-05T10:30:00+09:00, 版: 1}
+  expected: 受注の与信判定は超過のまま、与信承認者 kacho01・与信承認日時 2027-04-05T10:30:00+09:00 が入る。受注の版は 2
+- id: UT-119
+  target: {module: MD-01, function: OrderLine.approve_credit}
+  fn: [FN-009]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#保留->確定
+  input: {明細の状態: 保留, 保留理由: 与信超過だけ, 承認: kacho01}
+  expected: 明細の状態が確定になり保留理由が空になる
+- id: UT-120
+  target: {module: MD-01, function: OrderLine.reject_credit}
+  fn: [FN-009]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#保留->取り消し
+  input: {明細の状態: 保留, 保留理由: 与信超過, 却下: kacho01, 却下の理由: 支払いの遅れ}
+  expected: 明細の状態が取り消しになり、取消理由に「支払いの遅れ」が入る
+- id: UT-121
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009, FN-010]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-002#NOT_ON_HOLD
+  input: {受注番号: '202704050022（明細の状態 確定）', 利用者: kacho01, 版: 1}
+  expected: 422 NOT_ON_HOLD（メッセージ「保留の受注ではありません」）を返し、明細は確定・版 1 のまま
+- id: UT-122
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009, FN-010]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-002#HOLD_NOT_APPROVABLE
+  input: {受注番号: '202704050023（明細 1 は保留 与信超過・明細 2 は保留 単価なし）', 利用者: kacho01, 版: 1}
+  expected: 422 HOLD_NOT_APPROVABLE（メッセージ「与信のほかの理由で保留です。営業事務が直してください」）を返し、2 行とも保留・版 1 のまま
+- id: UT-123
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009, FN-010]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-002#VERSION_CONFLICT
+  input: {受注番号: '202704050021（今の版 2）', 画面の版: 1, 利用者: kacho01}
+  expected: 409 VERSION_CONFLICT を返し、明細は保留・与信承認者は空・版 2 のまま
+- id: UT-124
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009, FN-010]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-002#LOCK_TIMEOUT
+  input: {受注番号: '202704050021', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで明細は保留・与信承認者は空・版 1 のまま
+- id: UT-125
+  target: {module: MD-13, function: ApproveHeldOrder.reject}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-007#NOT_ON_HOLD
+  input: {受注番号: '202704050022（明細の状態 確定）', 利用者: kacho01, 版: 1}
+  expected: 422 NOT_ON_HOLD を返し、明細は確定・版 1 のまま
+- id: UT-126
+  target: {module: MD-13, function: ApproveHeldOrder.reject}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-007#VERSION_CONFLICT
+  input: {受注番号: '202704050021（今の版 2）', 画面の版: 1, 利用者: kacho01}
+  expected: 409 VERSION_CONFLICT を返し、明細は保留・版 2 のまま
+- id: UT-127
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {受注番号: '202704050021', 受付の番号: 6f1c2a9e-0000-4000-8000-000000000127, 送る回数: 2（中身は同じ）, 版: 1}
+  expected: 2 回とも 200 で同じ結果（明細 確定・版 2）を返す。版は 2 のまま（3 にならない）、操作記録は 1 件
+- id: UT-128
+  target: {module: MD-13, function: ApproveHeldOrder.reject}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 二重登録
+  error: IDEMPOTENCY_KEY_MISMATCH
+  input: {受注番号: '202704050021', 受付の番号: 6f1c2a9e-0000-4000-8000-000000000127（1 回目は承認で使った）, 2 回目: 却下}
+  expected: 422 IDEMPOTENCY_KEY_MISMATCH を返し、明細は確定・版 2 のまま
+- id: UT-129
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input: {受注番号: '202704050021', 利用者: kacho01, 版: 空}
+  expected: 400 VALIDATION_ERROR（版は必須）を返し、明細は保留のまま
+- id: UT-130
+  target: {module: MD-28, function: InternalRouter.post_order_approve}
+  fn: [FN-009]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: jimu01（営業事務 SH-02）, 要求: POST /api/internal/orders/202704050021/approve, 版: 1}
+  expected: 403 FORBIDDEN を返し、明細は保留・版 1 のまま。kacho01 なら 200
+- id: UT-131
+  target: {module: MD-25, function: OutboxWorker.send}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: SEND_FAILED
+  input: {送信待ちの行: 保留受注通知のメール 1 通（2 営業日たった保留の受注 202704050021）, メールの送り: 4 回とも失敗}
+  expected: 5 分おきに 3 回まで送り直し、送信待ちの行を失敗（回数 3）にする。情報システム部へ「保留の受注の知らせを送れませんでした」を 1 通知らせる
+- id: UT-132
+  target: {module: MD-19, function: MaintainMedicalInstitution.set_credit_limit}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-046#VERSION_CONFLICT
+  input: {医療機関: '1000000001（今の版 5）', 画面の版: 4, 変える与信限度額: 5000000 から 6000000}
+  expected: 409 VERSION_CONFLICT を返し、与信限度額は 5,000,000・版 5 のまま

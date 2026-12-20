@@ -1,0 +1,27 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-020
+name: 契約単価
+concept: CE-009
+table: contract_prices
+kind: マスタ
+tenant: false
+description: "医療機関 × 商品 × 期間の単価（約 180,000 組）。営業が決め、営業事務が入力し、営業所長が承認する。承認の前の単価は受注に当てない。期間が重なる登録は、新しい登録で古い版の適用終了日を閉じる"
+history: {way: 版の行, columns: [valid_from, valid_to]}
+attributes:
+  - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
+  - {name: 商品, column: product_code, type: string(20), pk: true, fk: EN-018.product_code}
+  - {name: 適用開始日, column: valid_from, type: date, pk: true}
+  - {name: 適用終了日, column: valid_to, type: date, required: true, description: 終わりの決まっていない版は 9999-12-31}
+  - {name: 契約単価, column: contract_price, type: "decimal(12,2)", required: true, description: 販売単位あたり・税抜・小数 2 桁}
+  - {name: 承認状態, column: approval_status, type: "enum(入力,承認,差し戻し)", required: true}
+  - {name: 入力者, column: entered_by, type: string(10), required: true, fk: EN-001.employee_no}
+  - {name: 承認者, column: approved_by, type: string(10), fk: EN-001.employee_no}
+  - {name: 承認日時, column: approved_at, type: timestamp}
+  - {name: 差し戻し理由, column: reject_reason, type: string(200)}
+states:
+  field: 承認状態
+  transitions:
+    - {from: 入力, to: 承認, by: 営業所長, when: 営業所長が画面で承認した}
+    - {from: 入力, to: 差し戻し, by: 営業所長, when: 営業所長が差し戻した}
+    - {from: 差し戻し, to: 入力, by: SH-02, when: 営業事務が直して出し直した}

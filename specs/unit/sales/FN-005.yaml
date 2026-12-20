@@ -1,0 +1,56 @@
+# 単体テスト仕様 FN-005 EDI 注文受信（test-designer 1。2026-12-21）
+# 架空のデータ: EDI 注文受信（IF-05）の置き場のファイル ORD_1000000001_20270405_0900.edi（注文 2 件・注文明細 3 行。
+#   受信医療機関コード E000000001・相手伝票番号 A-0001 と A-0002）。ジョブの名前 edi-order-receive
+items:
+- id: UT-052
+  target: {module: MD-13, function: ReceiveEdiOrderFile.execute}
+  fn: [FN-005]
+  technique: 同値分割
+  aspect: 正常
+  input: {置き場のファイル: ORD_1000000001_20270405_0900.edi（注文 2 件・明細 3 行）, 受信日時: 2027-04-05T09:00:00+09:00}
+  expected: 注文 2 件（取込状態 受付・受信ファイル名 ORD_1000000001_20270405_0900.edi）・注文明細 3 行ができ、受け取りの記録 1 件（件数 2・状態 済み）を残す。EDI 注文取込へ渡す
+- id: UT-053
+  target: {module: MD-13, function: ReceiveEdiOrderFile.execute}
+  fn: [FN-005]
+  technique: エラー
+  aspect: 二重登録
+  error: FILE_ALREADY_IMPORTED
+  input: {置き場のファイル: ORD_1000000001_20270405_0900.edi, 受け取りの記録: 同じ連携・同じファイルの名前・同じ SHA-256 が 1 件ある}
+  expected: そのファイルを飛ばして次のファイルへ進む（FILE_ALREADY_IMPORTED を受け取りの記録に残す）。注文は 2 件のまま
+- id: UT-054
+  target: {module: MD-13, function: ReceiveEdiOrderFile.execute}
+  fn: [FN-005]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {置き場のファイル: ORD_1000000001_20270405_0915.edi（名前は別。中に相手伝票番号 A-0002 の注文と A-0003 の注文）, すでにある注文: 受信医療機関コード E000000001 × 相手伝票番号 A-0002}
+  expected: A-0003 の注文 1 件だけを作り、A-0002 は作らない（一意の制約）。注文は 3 件になる
+- id: UT-055
+  target: {module: MD-25, function: EdiFileGateway.fetch}
+  fn: [FN-005]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: RECEIVE_FAILED
+  input: {置き場: SFTP の接続が 4 回とも切れる, 間隔: 5 分}
+  expected: 5 分おきに 3 回まで取り直して止める。情報システム部と開発側の保守の窓口へメール 1 通（「EDI の注文のファイルを受け取れませんでした」）を送信待ちに入れ、注文は 0 件のまま
+- id: UT-056
+  target: {module: MD-13, function: ReceiveEdiOrderFile.execute}
+  fn: [FN-005]
+  technique: エラー
+  aspect: 排他の衝突
+  error: LOCK_TIMEOUT
+  input: {ジョブのロック edi-order-receive: 前の回（09:00 起動）が持ったまま, 起動: 09:15 の回}
+  expected: 09:15 の回はロックを取れず何もせず終わる。注文・受け取りの記録は増えない（次の回に受け取る）
+- id: UT-057
+  target: {module: MD-13, function: ReceiveEdiOrderFile.execute}
+  fn: [FN-005]
+  technique: 同値分割
+  aspect: 入力の誤り
+  input: {置き場のファイル: ORD_1000000001_20270405_0930.edi（注文 1 件。明細 1 の数量が「ABC」）}
+  expected: 受け取ったまま注文 1 件（取込状態 受付）・注文明細 1 行（数量「ABC」）として残す。形式の確かめは EDI 注文取込（FN-006）で行う
+- id: UT-058
+  target: {module: MD-13, function: ReceiveEdiOrderFile.execute}
+  fn: [FN-005]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  input: {置き場のファイル: ORD_1000000001_20270405_0900.edi, 起こすこと: 注文明細の 3 行目を作るところで DB のエラー}
+  expected: ファイル 1 本の分をロールバックし、注文 0 件・注文明細 0 行・受け取りの記録 0 件。次の回（15 分後）に同じファイルを受け取り直す

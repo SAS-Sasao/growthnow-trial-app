@@ -1,0 +1,298 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-046。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-816
+  target:
+    module: MD-06
+    function: Receipt.allocate
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#未消込->一部消込
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000・版 1）
+    割り当て: 請求 202710000001 に 60,000
+  expected: 入金の消込状態は一部消込・消込済金額 60,000・版 2。消込 1 件（消込方法 手動）
+- id: UT-817
+  target:
+    module: MD-06
+    function: Receipt.allocate
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#一部消込->消込済み
+  input:
+    入金: 入金 RC0000000001（一部消込・入金額 100,000・消込済金額 60,000・版 2）
+    割り当て: 請求 202710000002 に 40,000
+  expected: 入金の消込状態は消込済み・消込済金額 100,000・版 3
+- id: UT-818
+  target:
+    module: MD-06
+    function: Receipt.cancel_allocation
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#消込済み->未消込
+  input:
+    入金: 入金 RC0000000001（消込済み・消込済金額 110,000・版 2）
+    消込: 1 件（有効・消込額 110,000・請求 202710000001）
+  expected: 消込は取り消し、入金は未消込・消込済金額 0・版 3、請求の入金済金額 0・未入金
+- id: UT-819
+  target:
+    module: MD-06
+    function: Receipt.allocate
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#未消込->禁止
+  error: ALLOCATION_OVER_RECEIPT
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000）
+    割り当て: 請求 202710000001 に 60,000 と 請求 202710000002 に 40,001（合計 100,001）
+  expected: ALLOCATION_OVER_RECEIPT（入金の残りを超えています）。消込 0 件、入金は未消込のまま
+- id: UT-820
+  target:
+    module: MD-06
+    function: Receipt.allocate
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#一部消込->禁止
+  error: ALLOCATION_OVER_INVOICE
+  input:
+    入金: 入金 RC0000000001（一部消込・残り 40,000）
+    割り当て: 請求 202710000003（請求の残り 30,000）に 30,001
+  expected: ALLOCATION_OVER_INVOICE（請求の残りを超えています）。消込は増えない、入金は一部消込のまま
+- id: UT-821
+  target:
+    module: MD-06
+    function: Receipt.allocate
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#消込済み->禁止
+  error: ALLOCATION_OVER_RECEIPT
+  input:
+    入金: 入金 RC0000000001（消込済み・残り 0）
+    割り当て: 請求 202710000004 に 1
+  expected: ALLOCATION_OVER_RECEIPT。消込は増えない、入金は消込済みのまま
+- id: UT-822
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-038#取り消し->禁止
+  error: INVOICE_NOT_ISSUED
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 50,000）
+    割り当て: 請求 202710000005（状態 取り消し）に 50,000
+  expected: INVOICE_NOT_ISSUED（発行していない請求書です）。消込 0 件、請求は取り消しのまま
+- id: UT-823
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  from: API-075#ALLOCATION_OVER_RECEIPT
+  error: ALLOCATION_OVER_RECEIPT
+  input:
+    入金: 入金 RC0000000001（一部消込・入金額 100,000・消込済金額 70,000）
+    割り当て: 請求 202710000006 に 30,001
+  expected: 422 ALLOCATION_OVER_RECEIPT。消込は増えない
+- id: UT-824
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  from: API-075#ALLOCATION_OVER_INVOICE
+  error: ALLOCATION_OVER_INVOICE
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000）
+    割り当て: 請求 202710000007（請求金額 80,000・入金済金額 0）に 80,001
+  expected: 422 ALLOCATION_OVER_INVOICE。消込 0 件
+- id: UT-825
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  from: API-075#INVOICE_NOT_ISSUED
+  error: INVOICE_NOT_ISSUED
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 50,000）
+    割り当て: 請求 202710000008（状態 締めた）に 50,000
+  expected: 422 INVOICE_NOT_ISSUED。消込 0 件
+- id: UT-826
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-075#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  input:
+    入金: 入金 RC0000000001（未消込）
+    割り当て: 請求 202710000001 に 50,000
+    前提: 請求 202710000001 の行を入金明細取込が取ったまま 5 秒を過ぎる
+  expected: 503 LOCK_TIMEOUT。ロールバックし、消込 0 件・請求の入金済金額は変えない
+- id: UT-827
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-075#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    入金: 入金 RC0000000001（今の版 3）
+    画面で読んだ版: 2
+    割り当て: 請求 202710000001 に 50,000
+  expected: 409 VERSION_CONFLICT。消込 0 件、入金は版 3 のまま
+- id: UT-828
+  target:
+    module: MD-18
+    function: AllocateReceipt.cancel
+  fn:
+  - FN-046
+  technique: エラー
+  from: API-076#ALLOCATION_ALREADY_CANCELLED
+  error: ALLOCATION_ALREADY_CANCELLED
+  input:
+    消込: AL0001（状態 取り消し）
+  expected: 422 ALLOCATION_ALREADY_CANCELLED（この消込はもう取り消しています）。入金・請求の金額は変えない
+- id: UT-829
+  target:
+    module: MD-18
+    function: AllocateReceipt.cancel
+  fn:
+  - FN-046
+  technique: エラー
+  from: API-076#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  input:
+    消込: AL0002（有効・請求 202710000001）
+    前提: 請求 202710000001 の行をほかの取り込みが取ったまま 5 秒を過ぎる
+  expected: 503 LOCK_TIMEOUT。ロールバックし、消込は有効のまま
+- id: UT-830
+  target:
+    module: MD-18
+    function: AllocateReceipt.cancel
+  fn:
+  - FN-046
+  technique: エラー
+  from: API-076#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    消込: AL0002（有効）
+    入金: 入金 RC0000000001（今の版 4）
+    画面で読んだ版: 3
+  expected: 409 VERSION_CONFLICT。消込は有効のまま
+- id: UT-831
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  - FN-045
+  technique: 境界値
+  from: SC-12#消込額
+  error: VALIDATION_ERROR
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000）
+    割り当て: 請求 202710000001 に 0
+  expected: 400 VALIDATION_ERROR（入力に誤りがあります）。消込 0 件
+- id: UT-832
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  - FN-045
+  technique: 境界値
+  from: SC-12#消込額
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000）
+    割り当て: 請求 202710000001 に 1
+  expected: 消込 1 件（消込額 1）。入金は一部消込・消込済金額 1
+- id: UT-833
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: 同値分割
+  aspect: 二重登録
+  input:
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000075
+    操作: 同じ受付の番号・同じ割り当て（請求 202710000001 に 50,000）を 2 回送る
+  expected: 消込は 1 件だけ。2 回目は 1 回目の結果（入金の版 2）を返す
+- id: UT-834
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: 同値分割
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 30,000）
+    割り当て: 請求 MG0000000001（請求区分 移行残高・状態 発行した・請求金額 50,000）に 30,000
+  expected: 消込 1 件。請求の入金済金額 30,000・一部入金、残りの 20,000 は売掛に残る
+- id: UT-835
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    割り当て: 請求書番号 空・消込額 50,000
+  expected: 400 VALIDATION_ERROR。消込 0 件
+- id: UT-836
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-046
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 営業事務（SH-02）
+    呼ぶ API: API-075 入金消込
+  expected: 403 FORBIDDEN。消込 0 件
+- id: UT-845
+  target:
+    module: MD-06
+    function: Receipt.cancel_allocation
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#一部消込->未消込
+  input:
+    入金: 入金 RC0000000002（一部消込・入金額 100,000・消込済金額 60,000・版 2）
+    消込: AL0010（有効・消込額 60,000・請求 202710000001）を取り消す
+  expected: 消込 AL0010 は取り消し、入金は未消込・消込済金額 0・版 3、請求 202710000001 の入金済金額は 60,000 減る
+- id: UT-846
+  target:
+    module: MD-06
+    function: Receipt.cancel_allocation
+  fn:
+  - FN-046
+  technique: 状態遷移
+  from: EN-042#消込済み->一部消込
+  input:
+    入金: 入金 RC0000000003（消込済み・入金額 100,000・消込済金額 100,000・版 3）
+    消込: AL0011（有効・60,000・請求 202710000001）と AL0012（有効・40,000・請求 202710000002）のうち AL0012 を取り消す
+  expected: 消込 AL0012 は取り消し・AL0011 は有効のまま、入金は一部消込・消込済金額 60,000・版 4、請求 202710000002 の入金済金額は 40,000 減る

@@ -1,0 +1,67 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-040。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 12 桁、商品コード 20 桁
+items:
+- id: UT-752
+  target:
+    module: MD-16
+    function: ListConsumptionReports.execute
+  fn:
+  - FN-040
+  technique: エラー
+  from: API-028#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  input:
+    使用日の範囲: 2027-04-01〜2027-09-30
+    前提: 条件に合う行 5,001
+  expected: RESULT_LIMIT_OVER（条件を絞ってください）。一覧・PDF・CSV を出さない
+- id: UT-753
+  target:
+    module: MD-16
+    function: ListConsumptionReports.execute
+  fn:
+  - FN-040
+  technique: 境界値
+  input:
+    使用日の範囲: 2027-04-01〜2027-09-30
+    前提: 条件に合う行 5,000
+  expected: 5,000 行を返す
+- id: UT-754
+  target:
+    module: MD-27
+    function: ListExporter.export_consumption
+  fn:
+  - FN-040
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-028#REPORT_OUTPUT_FAILED
+  error: REPORT_OUTPUT_FAILED
+  input:
+    使用日の範囲: 2027-10-01〜2027-10-31
+    形: PDF
+    前提: PDF を作れない
+  expected: REPORT_OUTPUT_FAILED。PDF 0 本、情報システム部へ知らせ 1 件
+- id: UT-755
+  target:
+    module: MD-16
+    function: ListConsumptionReports.execute
+  fn:
+  - FN-040
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    使用日の範囲: 2027-10-31〜2027-10-01（逆）
+  expected: 400 VALIDATION_ERROR。一覧を出さない
+- id: UT-756
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-040
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 物流センターの事務（SH-03）
+    呼ぶ API: API-028 消費報告検索
+  expected: 403 FORBIDDEN。一覧を出さない

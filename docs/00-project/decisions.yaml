@@ -443,3 +443,78 @@ items:
     basis: [INQ-102, INQ-103, INQ-104, INQ-105, INQ-106, INQ-107, INQ-108, INQ-109, INQ-110, INQ-111, INQ-112, INQ-113, INQ-114]
     affects: [BP-01, BP-02, BP-03, BP-04, BP-05, BP-07, BP-08, BP-09, BR-002, BR-003, BR-005, BR-006, BR-007, BR-008, BR-009, BR-010, BR-011, BR-012, BR-013, BR-014, BR-015, BR-017, BR-018, BR-019, BR-020, BR-021, BR-022, BR-023, BR-024, BR-025, FN-007, FN-014, FN-016, FN-020, FN-021, FN-024, FN-027, FN-030, FN-031, FN-032, FN-033, FN-034, FN-038, FN-039, FN-040, FN-042, FN-043, FN-044, FN-045, FN-046, FN-047, SH-01, SH-02, SH-04, SH-05, SH-06, SH-07, SH-10, SH-12, SH-13, SH-14, SH-15, SH-19, SH-21, SH-22, NF-19, NF-22, AR-01, AR-19]
     supersedes: []
+  # 2026-12-21: 設計チームの段 1（system-architect）が設計で決めた方式と技術。発注元の確認は要らない開発側の事柄（DC-057 と同じ扱い）。
+  #   日付は試しの日程（設計 2027-06〜08）の中の架空の日付。人の確認は設計の承認（spec/v1）で行う
+  - id: DC-060
+    area: 方式
+    decision: "アプリの言語と枠組みを確定する。API・定時のジョブ・連携のワーカーは Python 3.13（FastAPI・Pydantic 2・SQLAlchemy 2.0・psycopg 3）、画面は TypeScript 5（React 19・Vite 7・React Router 7、ビルドは Node.js 24 LTS）。開発の環境とコンテナのイメージは Ubuntu 24.04 LTS と Docker。テストは pytest・pytest-bdd・Playwright。1 つのアプリを業務ごとのモジュールに分け、画面・API・ジョブ・ワーカーは同じコンテナのイメージで動かす。パッチの版は lock ファイルで固める"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。DC-057 の言語の案を確定したもの）"
+    basis: [DC-057, AR-05, NF-10, NF-11, NF-24]
+    affects: [TS-01, TS-03, TS-04, TS-14, TS-19, AR-05, ADR-001]
+    supersedes: []
+  - id: DC-061
+    area: 方式
+    decision: "RDB の版を PostgreSQL 16 にそろえる。本番・受入・検証・開発は Amazon Aurora PostgreSQL 16、PoC は Neon の PostgreSQL 16、手元は Docker の postgres:16。マイナーの版は Aurora の自動の更新（計画の停止の時間帯）に任せる"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。インフラ設計の SV-03 の版とそろえた）"
+    basis: [DC-049, AR-07, IP-13, IP-15, NF-13, NF-14]
+    affects: [TS-02, TS-12, AR-07]
+    supersedes: []
+  - id: DC-062
+    area: 方式
+    decision: "定時のジョブは Amazon EventBridge Scheduler から ECS のタスクで起動し、ジョブの始めに DB のアドバイザリロックを取って二重の起動を止める。外への送り（出荷指示・売上仕訳の CSV・EDI の結果・メール）は、業務の更新と同じトランザクションで送信待ちの表に入れ、常に動く連携のワーカー（ECS のサービス 1 タスク）が 1 分ごとに送る。緊急の受注の出荷指示は受注確定のときに送信待ちに入れ、確定から 5 分以内に送る。送り直しは 5 分おきに 3 回"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録）"
+    basis: [DC-024, DC-051, NF-16, NF-09, NF-17, AR-08]
+    affects: [TS-05, TS-06, AR-08, AR-14, AR-26, ADR-002, ADR-004, DP-01, DP-05, DP-06]
+    supersedes: []
+  - id: DC-063
+    area: 方式
+    decision: "認証は Amazon Cognito に社内の利用者の集まり（社内の認証の仕組みへ渡すだけ）と医療機関担当者の集まり（個人ごとのアカウントと多要素認証）の 2 つを置く。API がトークンを受け取ってサーバの側のセッションに替え、画面には HttpOnly の Cookie だけを渡す。操作が無いまま 30 分でセッションを切る。社内の認証の仕組みとのつなぎ方と多要素認証の方式は問合せで決める"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。DC-052 の決めを製品に落とした）"
+    basis: [DC-052, NF-34, NF-31, IP-41, INQ-064, INQ-114]
+    affects: [TS-07, AR-12, AR-13, ADR-005]
+    supersedes: []
+  - id: DC-064
+    area: 方式
+    decision: "請求書の PDF（郵送の印刷用のまとめた PDF を含む）は、定時のジョブが HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans JP をコンテナのイメージに入れる"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。要件の案の仮置き（Python の PDF のライブラリ）を確定した）"
+    basis: [DC-041, NF-17, AR-19]
+    affects: [TS-08, ADR-007]
+    supersedes: []
+  - id: DC-065
+    area: 方式
+    decision: "メールは Amazon SES（東京の地域）から送る。請求書の発行の知らせと連携の失敗の知らせは連携のワーカーが送信待ちから送り、医療機関担当者のパスワードの再設定は Cognito から SES を使う。送信元のドメインは問合せで決める"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録）"
+    basis: [DC-041, DC-051, INQ-114, NF-09]
+    affects: [TS-17, AR-27]
+    supersedes: []
+  - id: DC-066
+    area: 方式
+    decision: "画面は社内向けと医療機関向けの 2 つのビルドに分け、ホスト名・Cookie・API のパス（/api/internal・/api/portal）を分ける。どちらも同じ API のコンテナが静的なファイルとして返す。消費報告のタブレットの画面は医療機関向けのビルドに入れる"
+    decided_on: "2027-06-04"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。DC-052 の社内向けの画面の IP アドレスの制限を作りに落とした）"
+    basis: [DC-052, DC-053, NF-38, NF-31]
+    affects: [TS-04, AR-02, AR-03, AR-04, ADR-003]
+    supersedes: []
+  # 2026-12-21: 段 1 のレビュー（技術スタック・セキュリティ）の指摘を受けて足した
+  - id: DC-067
+    area: 方式
+    decision: "RDB の版を PostgreSQL 16 から 17 に替える（DC-061 を置き換える）。本番・受入・検証・開発は Amazon Aurora PostgreSQL 17、PoC は Neon の PostgreSQL 17、手元は Docker の postgres:17。16 は稼働から 10 か月でコミュニティのサポートが終わる見込みで、18 は Aurora と Neon で使えるかが未確認のため。どの版でも保守の終わり（2033-03）までは通せないので、2029 年の前半に次のメジャーの版へ 1 回上げる（受入の環境でブルー/グリーンのデプロイで予行し、本番は計画の停止の中で切り替える）。サポートの終わりの日付はネットで確かめていない（未確認）"
+    decided_on: "2027-06-11"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。技術スタックのレビューの指摘を受けた）"
+    basis: [DC-061, NF-24, NF-03, IP-13, IP-23]
+    affects: [TS-02, TS-12, AR-07]
+    supersedes: [DC-061]
+  - id: DC-068
+    area: 方式
+    decision: "要件の案から変えた実行の基盤と置き場の細部を決める。実行の基盤（TS-05）は Linux・x86_64、Fargate のプラットフォームの版は 1.4.0 を IaC で指定し、本番の画面と API は 4 タスク（2 つのゾーンに 2 タスクずつ・最大 6）、連携のワーカーのサービスを 1 タスク足す。ファイルの置き場（TS-09）には回収対象一覧の控えを置き、KMS の鍵で暗号化する。開発の環境とコンテナのイメージの OS（TS-03）は Ubuntu 24.04 LTS で始め、保守の中で次の LTS（26.04）へ元のイメージを替える"
+    decided_on: "2027-06-11"
+    decided_by: "開発側の設計の担当（設計チームの system-architect が案を出し、リードが記録。技術スタックのレビューの指摘を受けた）"
+    basis: [DC-049, DC-062, NF-02, NF-08, NF-24, NF-35, NF-36, IP-12, IP-21, IP-43, IP-53]
+    affects: [TS-03, TS-05, TS-09, AR-06]
+    supersedes: []

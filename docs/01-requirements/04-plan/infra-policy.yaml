@@ -25,8 +25,60 @@ selection:
   - {id: IP-14, name: ファイルの置き場, policy: "S3 に請求書の PDF と連携のファイルを置き、保存期間を過ぎたものを消す設定を持つ", reason: "DB を大きくしない。保存期間ごとの消し方を設定で持てる", nf: [NF-22, NF-17], source: [AR-19], status: 決定}
   - {id: IP-15, name: PoC の環境, policy: "Vercel（画面と API）と Neon（PostgreSQL）を無料の枠で使う", reason: "要件定義の間に AWS の環境を待たずに、画面の見え方を発注元に見せられる。本番の構成とは別物と割り切る", status: 決定}
 
+# クラウドの構成図（本番 ENV-05）。2026-12-21 設計の段 1 で足した（設計の途中の要件の直し）。値の詳しい版はインフラ設計（area・flow・component）
+# 根拠の AR は要件定義の方式の案（03-system/architecture.yaml）の ID。設計で足した方式（連携のワーカー AR-26・メールの送信 AR-27・
+#   ファイルの受け渡しの口 AR-28）は要件の方式の案に無いので、要件の側の近い AR（AR-14・AR-09・AR-10）を引き、does に設計の AR を書く
+cloud:
+  provider: AWS
+  env: ENV-05
+  account: "本番のアカウント（番号は設計で決める）"
+  region: 東京（ap-northeast-1）
+  zones: [ゾーン A（1a）, ゾーン C（1c）]
+components:
+  - {id: CP-01, name: 社内の利用者, area: user, does: "本社・営業所・物流センターの PC のブラウザ"}
+  - {id: CP-02, name: 医療機関の担当者, area: user, does: "スマートフォン・PC・タブレットのブラウザ"}
+  - {id: CP-03, name: WAF, tech: AWS WAF, area: edge, does: "攻撃を止め、社内向けの入り口を拠点の固定の IP アドレスで絞る", selection: [IP-44], source: [AR-21]}
+  - {id: CP-04, name: ロードバランサー, tech: ALB, area: public, zones: all, does: "社内向けと医療機関向けの 2 つの入り口。2 つのゾーンのコンテナへ振り分ける", selection: [IP-12, IP-44], source: [AR-02, AR-21]}
+  - {id: CP-05, name: NAT ゲートウェイ, tech: NAT ゲートウェイ, area: public, zones: all, does: "アプリから外への通信の出口（送り元の IP アドレスを固定する）", selection: [IP-44], source: [AR-21]}
+  - {id: CP-06, name: 画面と API, tech: ECS on Fargate, area: app, zones: all, does: "社内向けと医療機関向けの画面と API", selection: [IP-12], source: [AR-06]}
+  - {id: CP-07, name: 定時のジョブ, tech: ECS on Fargate, area: app, does: "取り込み・締め・請求書の PDF・控えのファイルを時刻で動かす", selection: [IP-12], source: [AR-06, AR-08]}
+  - {id: CP-08, name: 連携のワーカー, tech: ECS on Fargate, area: app, does: "送信待ちを 1 分ごとに読み、ファイルとメールを送る（1 タスク常駐。設計の AR-26）", selection: [IP-12], source: [AR-06, AR-14]}
+  - {id: CP-09, name: 業務の DB, tech: Aurora PostgreSQL, area: data, zones: all, does: "受注から入金までのデータ。2 つのゾーンで自動の切り替え", selection: [IP-13], source: [AR-07, AR-17]}
+  - {id: CP-10, name: ファイルの置き場, tech: Amazon S3, area: regional, does: "請求書の PDF・連携のファイル・控えのファイル", selection: [IP-14], source: [AR-19]}
+  - {id: CP-11, name: ファイルの受け渡しの口, tech: AWS Transfer Family, area: regional, does: "倉庫管理・EDI・会計とファイルを受け渡す SFTP の口（案。設計の AR-28）", source: [AR-09, AR-10]}
+  - {id: CP-12, name: 認証, tech: Amazon Cognito, area: regional, does: "医療機関の担当者の個人のアカウントと多要素認証。社内の利用者は社内の認証の仕組みへ渡す", selection: [IP-41], source: [AR-12, AR-13]}
+  - {id: CP-13, name: メールの送信, tech: Amazon SES, area: regional, does: "請求書の発行・連携の失敗・パスワードの再設定のメール（設計の AR-27）", source: [AR-14]}
+  - {id: CP-14, name: 監視とログ, tech: Amazon CloudWatch, area: regional, does: "死活・応答の時間・失敗を見て知らせ、ログを 1 年残す", selection: [IP-51, IP-45], source: [AR-15]}
+  - {id: CP-15, name: 倉庫管理のシステム, area: external, does: "出荷指示を受け、出荷実績と在庫を返す"}
+  - {id: CP-16, name: EDI でつなぐ病院（18）, area: external, does: "EDI の注文を送り、結果を受け取る"}
+  - {id: CP-17, name: 会計のシステム, area: external, does: "売上仕訳の CSV を取り込む"}
+  - {id: CP-18, name: 社内の認証の仕組み, area: external, does: "社内の利用者のシングルサインオン"}
+  - {id: CP-19, name: 大阪の待機の環境, area: external, does: "DB とファイルの写し（DR。ENV-06）", source: [AR-17, AR-20]}
+flows:
+  - {id: FL-01, from: CP-01, to: CP-03, what: HTTPS（社内向けの画面）}
+  - {id: FL-02, from: CP-02, to: CP-03, what: HTTPS（医療機関向けの画面）}
+  - {id: FL-03, from: CP-03, to: CP-04, what: HTTPS}
+  - {id: FL-04, from: CP-04, to: CP-06, what: HTTP（VPC の中）}
+  - {id: FL-05, from: CP-06, to: CP-09, what: PostgreSQL（TLS）}
+  - {id: FL-06, from: CP-07, to: CP-09, what: PostgreSQL（TLS）}
+  - {id: FL-07, from: CP-08, to: CP-09, what: 送信待ちを読む}
+  - {id: FL-08, from: CP-06, to: CP-10, what: 請求書の PDF}
+  - {id: FL-09, from: CP-07, to: CP-10, what: 取り込むファイル・作ったファイル}
+  - {id: FL-10, from: CP-08, to: CP-10, what: 送るファイルを置く}
+  - {id: FL-11, from: CP-11, to: CP-10, what: 受け渡しのファイル（中身は S3）}
+  - {id: FL-12, from: CP-15, to: CP-11, what: SFTP（出荷指示を取る・実績を置く）}
+  - {id: FL-13, from: CP-16, to: CP-11, what: SFTP（EDI を置く・結果を取る）}
+  - {id: FL-14, from: CP-17, to: CP-11, what: SFTP（売上仕訳の CSV を取る）}
+  - {id: FL-15, from: CP-06, to: CP-12, what: ログイン}
+  - {id: FL-16, from: CP-12, to: CP-18, what: シングルサインオン（OpenID Connect の案）}
+  - {id: FL-17, from: CP-08, to: CP-13, what: メール}
+  - {id: FL-18, from: CP-06, to: CP-14, what: ログとメトリクス}
+  - {id: FL-19, from: CP-09, to: CP-19, what: DB の写し}
+  - {id: FL-20, from: CP-10, to: CP-19, what: ファイルの写し}
+  - {id: FL-21, from: CP-06, to: CP-05, what: 外への HTTPS（認証・メール・AWS の口）}
+
 availability:
-  - {id: IP-21, name: アプリの冗長, policy: "本番と受入は 2 つのゾーンに 2 台ずつ置き、1 台が止まっても続ける。開発と検証は 1 台", reason: "止まってよい時間（月 1 時間以内）を、1 か所の障害で超えないため", nf: [NF-02, NF-04], source: [AR-06], status: 決定}
+  - {id: IP-21, name: アプリの冗長, policy: "本番と受入は 2 つのゾーンに 2 台ずつ、計 4 台置き、1 台が止まっても続ける。開発と検証は 1 台", reason: "止まってよい時間（月 1 時間以内）を、1 か所の障害で超えないため", nf: [NF-02, NF-04], source: [AR-06], status: 決定}
   - {id: IP-22, name: DB の冗長, policy: "本番と受入は 2 つのゾーンに置き、片方が止まったら自動で切り替える", reason: "切り替えは 1〜2 分で済み、再開までの時間（1 時間以内）に収まる", nf: [NF-04, NF-05], source: [AR-07], status: 決定}
   - {id: IP-23, name: 計画の停止, policy: "修正の適用は利用時間の外（日曜 0〜6 時）に行う", nf: [NF-03, NF-36], status: 決定}
 
@@ -80,5 +132,5 @@ nonfunctional:
   - {nf: NF-33, meets: "PoC に本番のデータを入れない。個人情報は暗号化した DB に置く", in_policy: [IP-03, IP-43]}
 
 open_questions:
-  - {question: "発注元の社内の認証の仕組みが、AWS から届く場所にあるか（社内にしか無いなら、つなぐ経路が要る）", proposal: "インターネット越しの OpenID Connect でつなぐ", blocks: "社内の利用者のシングルサインオンの設計", inquiry: [INQ-064]}
-  - {question: "AWS のアカウントを発注元が用意するか、開発側が用意して稼働の後に移すか", proposal: "発注元が組織のアカウントの下に環境ごとのアカウントを作る", blocks: "開発の環境を作る日（2027-09）", inquiry: [INQ-079]}
+  - {question: "発注元の社内の認証の仕組みが、AWS から届く場所にあるか（社内にしか無いなら、つなぐ経路が要る）", proposal: "インターネット越しの OpenID Connect でつなぐ", blocks: "社内の利用者のシングルサインオンの設計", note: "INQ-064 は多要素認証とつなぐかの回答で、この問いと合わないので外した（2026-12-21）。問合せの候補 INQ-166 で聞く"}
+  - {question: "AWS のアカウントを発注元が用意するか、開発側が用意して稼働の後に移すか", proposal: "発注元が組織のアカウントの下に環境ごとのアカウントを作る", blocks: "開発の環境を作る日（2027-09）", note: "INQ-079 はクラウドの提供元の決まりの回答で、この問いと合わないので外した（2026-12-21）。問合せの候補 INQ-156 で聞く"}
