@@ -11,7 +11,7 @@ history: {way: 履歴テーブル}
 attributes:
   - {name: 消費報告番号, column: report_no, type: string(12), pk: true, fk: EN-035.report_no}
   - {name: 明細番号, column: line_no, type: integer, pk: true}
-  - {name: 消費報告明細 ID, column: report_line_id, type: bigint, required: true, unique: true}
+  - {name: 消費報告明細 ID, column: report_line_id, type: bigint, required: true, unique: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス）}
   - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id}
   - {name: シリアル番号, column: serial_no, type: string(40)}
   - {name: 使用日, column: used_on, type: date, required: true, description: 契約単価の期間に当てる日・売上の日}

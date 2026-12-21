@@ -8,6 +8,9 @@
 #   API-003 に打ち切りありの条件、API-096〜100 に画面 SC-30（DC-085）
 # 2026-12-21: 改訂の 3 回目。マスタの保守と利用者の管理の登録（API-040・042・044・050・054・056・058・088）から受付の番号を外した（DP-09 は当てない。版と DUPLICATE_KEY で守る）。
 #   API-096 に SC-30 の検索条件（種類・エラーになった日時・状態・番号・送信ファイル名）と応答の送信中止理由・更新日時を足した（DC-085）
+# 2026-12-21: 改訂の 4 回目（DC-086〜088）。API-096 を全部の連携（出荷指示・出荷停止・EDI結果・メール・売上仕訳）に広げ、送り直しの単位を送信待ちの行にした（API-097・099 の説明、送信待ち再送 API-101 を足した）。
+#   受付の番号は新しく作る登録の API だけ（API-035 から外し API-037 に足した）。ハッシュはメソッド ＋ パス ＋ 本文。API-067 は出し直しをすぐ発行。OPERATION_LOG_FAILED の文を機能と揃えた
+# 2026-12-21: 改訂の 5 回目（DC-089）。出荷指示送信中止 API-098 を送信待ちの行（ファイル 1 本）の単位にした（同じファイルの送信エラーの出荷指示をまとめて止め、応答に queue_id・count）。API-101 の機能は FN-013・FN-029 のまま
 openapi: 3.1.0
 info:
   title: 販売管理の API
@@ -62,13 +65,13 @@ x-error-catalog:
   group: 共通
 - code: IDEMPOTENCY_KEY_MISMATCH
   status: 422
-  when: 同じ受付の番号で中身の違う要求が来た（DP-09）
-  message: 画面を開き直してください
+  when: 同じ受付の番号で中身の違う要求が来た（DP-09。文は DC-091）
+  message: 前と違う内容で同じ操作が送られました。画面を開き直してから操作してください
   group: 共通
 - code: DUPLICATE_REQUEST
   status: 409
-  when: 同じ受付の番号の 1 回目がまだ処理中（受付記録の処理中の行がある。処理中のまま 60 秒を過ぎた行は取り直す。DP-09・DC-084）
-  message: 処理中です。しばらくして結果を確かめてください
+  when: 同じ受付の番号の 1 回目がまだ処理中（受付記録の処理中の行がある。処理中のまま 60 秒を過ぎた行は取り直す。DP-09・DC-084。文は DC-091）
+  message: 同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください
   group: 共通
 - code: VERSION_CONFLICT
   status: 409
@@ -102,7 +105,7 @@ x-error-catalog:
   group: 受注
 - code: ORDER_LINE_NOT_TERMINABLE
   status: 422
-  when: 打ち切る明細の状態が出荷の指示を送った・一部出荷でない（確定の前は取消、出荷した・請求した・打ち切りは打ち切れない。DC-071）
+  when: 選んだ明細の 1 つでも状態が出荷の指示を送った・一部出荷でない（確定の前は取消、出荷した・請求した・打ち切りは打ち切れない。DC-071）。1 つでも当たらなければ全部を戻す（DC-090）
   message: この明細は打ち切れません
   group: 受注
 - code: NOT_ON_HOLD
@@ -113,7 +116,7 @@ x-error-catalog:
 - code: HOLD_NOT_APPROVABLE
   status: 422
   when: 与信超過のほかの保留理由（単価なし・マスタ未登録・販売許可再確認）が残っている
-  message: 与信のほかの理由で保留です。営業事務が直してください
+  message: 与信超過でない保留は承認できません（営業事務が直します）
   group: 受注
 - code: REQUEST_NOT_CORRECTABLE
   status: 422
@@ -202,7 +205,7 @@ x-error-catalog:
   group: 請求
 - code: FILE_FORMAT_ERROR
   status: 422
-  when: 入金の明細のファイルの形が違う
+  when: 入金の明細・EDI の注文のファイルの構造（項目の並びと数・文字コード・区切り）が違う（DC-091 (1)）
   message: ファイルの形が違います。銀行から取り直してください
   group: 入金
 - code: FILE_ALREADY_IMPORTED
@@ -247,7 +250,7 @@ x-error-catalog:
   group: 認証
 - code: NOT_SEND_ERROR
   status: 422
-  when: 送信状態が送信エラーでない出荷指示・売上仕訳を送り直す・送信中止にしようとした（DC-072）
+  when: 送信状態が送信エラーでない出荷指示・売上仕訳を送り直す・送信中止にしようとした・状態が失敗でない送信待ちの行か、連携が出荷指示・売上仕訳の行を送信待ち再送で送り直そうとした（DC-072・DC-087）
   message: 送信エラーのものだけ送り直し・送信中止にできます
   group: 連携
 - code: RECEIVE_FAILED
@@ -293,7 +296,7 @@ x-error-catalog:
 - code: OPERATION_LOG_FAILED
   status: 500
   when: 操作記録を書けない。業務の更新・送信待ちも同じトランザクションでロールバックする（DP-01。INQ-114）。定時のジョブの中では処理の単位を戻し、DB の誤りと同じに扱う。ログの重さは ERROR（監視 AR-15 が知らせる。方式の横断の共通のエラーコード・DC-082・DC-084）
-  message: 処理できませんでした。もう一度お試しください
+  message: 操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください
   group: 共通
 - code: MIGRATION_ROW_REJECTED
   status: なし（バッチの中。知らせと記録に使う）
@@ -1739,7 +1742,7 @@ paths:
       x-fn:
       - FN-001
       summary: 受注残打ち切り
-      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷の指示を送った の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷した にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）
+      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷の指示を送った の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷した にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）。打ち切りの承認の要否と医療機関への知らせは INQ-192 の回答待ち（推す案は承認なし・営業事務が知らせる。答えで要求と応答が変わる）
       tags:
       - 社内向け
       x-roles:
@@ -5617,7 +5620,7 @@ paths:
       x-fn:
       - FN-023
       summary: 消費報告確認
-      description: 営業事務が入力の翌営業日までに消費報告を確かめ、請求の対象にする（入力 → 確認 → 請求の対象）。報告ごとに版で守る
+      description: 営業事務が入力の翌営業日までに消費報告を確かめ、請求の対象にする（入力 → 確認 → 請求の対象）。報告ごとに版で守る。行を 5 秒待って取れなければ LOCK_TIMEOUT（503。DC-091）
       tags:
       - 社内向け
       x-roles:
@@ -5707,9 +5710,12 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Busy'
       x-error-codes:
       - REPORT_NOT_CHANGEABLE
       - VERSION_CONFLICT
+      - LOCK_TIMEOUT
       - OPERATION_LOG_FAILED
   /api/internal/consumption-reports/{report_no}/lines/{line_no}:
     put:
@@ -6203,7 +6209,7 @@ paths:
       x-fn:
       - FN-022
       summary: 返品登録
-      description: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫（写し）か預託在庫を直す。次の締めでマイナスの請求の明細になる。画面は画面一覧に無い（要確認）
+      description: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫（写し）か預託在庫を直す。次の締めでマイナスの請求の明細になる。画面は SC-25。一部出荷の明細は RETURN_QTY_OVER で受けない（一部出荷の返品を認めるかは INQ-194 の回答待ち。DC-091 (6)）
       tags:
       - 社内向け
       x-roles:
@@ -6436,14 +6442,12 @@ paths:
       - FN-030
       - FN-031
       summary: 回収対象検索
-      description: 商品とロット番号（かシリアル番号）を指定して、出荷した医療機関・数量・出荷日（6〜15 年前の保管出荷実績を含む）と預託在庫の残りを探す。10 分以内（NF-14）の検索なので受け付けて番号を返し、結果は回収対象検索結果で取る
+      description: 商品とロット番号（かシリアル番号）を指定して、出荷した医療機関・数量・出荷日（6〜15 年前の保管出荷実績を含む）と預託在庫の残りを探す。10 分以内（NF-14）の検索なので受け付けて番号を返し、結果は回収対象検索結果で取る。業務のデータを作らない検索なので受付の番号（Idempotency-Key）は取らない（DC-088）
       tags:
       - 社内向け
       x-roles:
       - SH-05
       - SH-01
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -6513,8 +6517,6 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
       x-error-codes:
-      - IDEMPOTENCY_KEY_MISMATCH
-      - DUPLICATE_REQUEST
       - OPERATION_LOG_FAILED
   /api/internal/recall-searches/{search_id}:
     get:
@@ -6668,12 +6670,13 @@ paths:
       - FN-030
       - FN-013
       summary: 出荷停止ロット番号登録
-      description: 回収の対象のロットを出荷停止にし、同じトランザクションで出荷停止ロット番号通知（IF-04）の送信待ちに入れる（登録から 15 分以内に倉庫管理システムへ）
+      description: 回収の対象のロットを出荷停止にし、同じトランザクションで出荷停止ロット番号通知（IF-04）の送信待ちに入れる（登録から 15 分以内に倉庫管理システムへ）。出荷停止を作る登録なので受付の番号（Idempotency-Key）を取る（DC-088）
       tags:
       - 社内向け
       x-roles:
       - SH-05
       parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
       - name: lot_id
         in: path
         required: true
@@ -6764,6 +6767,8 @@ paths:
       - LOT_ALREADY_STOPPED
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
   /api/internal/institutions:
     get:
       x-id: API-038
@@ -10792,7 +10797,7 @@ paths:
       - FN-027
       - FN-028
       summary: 請求書出し直し
-      description: 取り消した請求書の対象（直した後の出荷実績・消費報告）から新しい請求書（請求区分 出し直し）を作って発行する。請求書番号を採番の表から取る（DP-04）
+      description: 取り消した請求書の対象（直した後の出荷実績・消費報告）から新しい請求書（請求区分 出し直し）を作り、次の締めを待たずにその場で発行する。出し直しのトランザクションの中で、請求（状態 締めた。締め番号 closing_no は元の請求の締めから写す）・出し直しの売上仕訳（DC-069）・請求書発行（FN-026）の 1 件分の送信待ちを作り、連携のワーカーがすぐ PDF を作って発行の知らせ（郵送の要る医療機関なら郵送の印刷の対象）にする。請求書一括発行（BT-07）は出し直しの請求を読まない。請求書番号を採番の表から取る（DP-04。DC-074）（DC-086）
       tags:
       - 社内向け
       x-roles:
@@ -13323,7 +13328,7 @@ paths:
       - FN-013
       - FN-029
       summary: 送信エラー検索
-      description: 情報システム部が、送り直しても置けずに送信エラーになった出荷指示と売上仕訳を探す（送り直す・送信中止にする相手を選ぶため。DC-072）。メニュー通知（API-085）の送信エラーの連携の件数の中身。画面は SC-30 送信エラー一覧（メニュー SC-14 の送信エラーの件数から開く。DC-085）。条件は種類・エラーになった日時の範囲・状態（送信エラー・送信中止。既定は送信エラー）・番号・送信ファイル名。条件に合う行が 1,000 件を超えたら一覧を返さず RESULT_LIMIT_OVER（ほかの画面の検索と同じ上限）。データを変えない読むだけの API なので受付の番号（Idempotency-Key）は取らない。送り直し・送信中止の API-097〜100 も受付記録を使わず版で守る（FN-013・FN-029。DC-085）
+      description: 情報システム部が、送り直しても送れずに失敗した送り出しを全部の連携（出荷指示・出荷停止・EDI結果・メール・請求書発行・売上仕訳）で探す（送り直す・送信中止にする相手を選ぶため。DC-072・DC-087・DC-089）。1 行は、出荷指示・売上仕訳は業務の行（送信状態が送信エラー・送信中止）、出荷停止・EDI結果・メール・請求書発行は状態が失敗の送信待ち（EN-046）の行。どの行にも載っている送信待ちの行の番号と版を返す（送り直しの単位は送信待ちの行。DC-087）。メニュー通知（API-085）の送信エラーの連携の件数の中身。画面は SC-30 送信エラー一覧（メニュー SC-14 の送信エラーの件数から開く。DC-085）。条件は種類・エラーになった日時の範囲・状態（送信エラー・送信中止。既定は送信エラー）・番号・送信ファイル名。条件に合う行が 1,000 件を超えたら一覧を返さず RESULT_LIMIT_OVER（ほかの画面の検索と同じ上限）。データを変えない読むだけの API なので受付の番号（Idempotency-Key）は取らない。送り直し・送信中止の API-097〜101 も受付記録を使わず版で守る（DC-085・DC-088）
       tags:
       - 社内向け
       x-roles:
@@ -13333,25 +13338,33 @@ paths:
         in: query
         required: false
         schema:
-          type: string
-          enum:
-          - 出荷指示
-          - 売上仕訳
-        description: 種類（選択）。空なら両方（出荷指示 EN-026・売上仕訳 EN-041）
+          type: array
+          items:
+            type: string
+            enum:
+            - 出荷指示
+            - 出荷停止
+            - EDI結果
+            - メール
+            - 請求書発行
+            - 売上仕訳
+        description: 種類（複数選択）。空なら全部。送信待ち.連携 の値（EN-046。DC-087・DC-089）
+        style: form
+        explode: false
       - name: error_at_from
         in: query
         required: false
         schema:
           type: string
           format: date-time
-        description: エラーになった日時（から）（範囲）。送信状態を送信エラー・送信中止にした日時で、行の共通カラムの更新日時（updated_at）で探す。画面の既定は今日の 30 日前の 0 時。出荷指示.更新日時 か 売上仕訳.更新日時
+        description: エラーになった日時（から）（範囲）。送信エラー・送信中止・失敗にした日時で、行の共通カラムの更新日時（updated_at）で探す。画面の既定は今日の 30 日前の 0 時。出荷指示・売上仕訳は業務の行、ほかは送信待ちの行の更新日時
       - name: error_at_to
         in: query
         required: false
         schema:
           type: string
           format: date-time
-        description: エラーになった日時（まで）（範囲）。error_at_from 以後。出荷指示.更新日時 か 売上仕訳.更新日時
+        description: エラーになった日時（まで）（範囲）。error_at_from 以後
       - name: send_status
         in: query
         required: false
@@ -13364,7 +13377,7 @@ paths:
             - 送信中止
           default:
           - 送信エラー
-        description: 状態（複数選択）。送らなければ 送信エラー だけ。未送信・送信済みは選べない。出荷指示.送信状態 か 売上仕訳.送信状態
+        description: 状態（複数選択）。送らなければ 送信エラー だけ。未送信・送信済みは選べない。送信エラーは、出荷指示・売上仕訳は送信状態が送信エラー、ほかの連携は送信待ちの状態が失敗。送信中止は出荷指示・売上仕訳だけにある
         style: form
         explode: false
       - name: key
@@ -13372,15 +13385,15 @@ paths:
         required: false
         schema:
           type: string
-          maxLength: 14
-        description: 番号（一致）。出荷指示.出荷指示番号 か 売上仕訳.仕訳番号
+          maxLength: 100
+        description: 番号（一致）。出荷指示.出荷指示番号・売上仕訳.仕訳番号、ほかは送信待ち.元データ（出荷停止はロット、EDI結果は注文番号、メール・請求書発行は送る元の番号）
       - name: sent_file_name
         in: query
         required: false
         schema:
           type: string
           maxLength: 200
-        description: 送信ファイル名（部分一致）。同じファイルの行をまとめて見るため。出荷指示.送信ファイル名 か 売上仕訳.送信ファイル名
+        description: 送信ファイル名（部分一致）。同じファイルの行をまとめて見るため。出荷指示.送信ファイル名・売上仕訳.送信ファイル名、ほかは送信待ち.送るキー（ファイルの名前・メールの ID）
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -13405,29 +13418,51 @@ paths:
                           title: 種類
                           enum:
                           - 出荷指示
+                          - 出荷停止
+                          - EDI結果
+                          - メール
+                          - 請求書発行
                           - 売上仕訳
+                          description: 送信待ち.連携（DC-087・DC-089）
+                          x-maps-to: 送信待ち.連携
                         key:
                           type: string
                           title: 番号
-                          maxLength: 14
-                          description: 出荷指示は 出荷指示.出荷指示番号、売上仕訳は 売上仕訳.仕訳番号
+                          maxLength: 100
+                          description: 出荷指示は 出荷指示.出荷指示番号、売上仕訳は 売上仕訳.仕訳番号、ほかは 送信待ち.元データ
                         send_status:
                           type: string
                           title: 送信状態
                           enum:
                           - 送信エラー
                           - 送信中止
-                          description: 出荷指示.送信状態 か 売上仕訳.送信状態
+                          description: 出荷指示.送信状態 か 売上仕訳.送信状態。ほかの連携は送信待ちの状態が失敗なら 送信エラー
                         send_attempts:
                           type: integer
                           title: 送信回数
-                          description: 出荷指示だけ。出荷指示.送信回数
-                          x-maps-to: 出荷指示.送信回数
+                          description: 出荷指示は 出荷指示.送信回数、ほかは 送信待ち.送った回数
                         sent_file_name:
                           type: string
                           title: 送信ファイル名
                           maxLength: 200
-                          description: 置こうとしたファイルの名前。出荷指示.送信ファイル名 か 売上仕訳.送信ファイル名
+                          description: 置こうとしたファイルの名前かメールの ID。出荷指示.送信ファイル名・売上仕訳.送信ファイル名、ほかは 送信待ち.送るキー
+                        last_error:
+                          type: string
+                          title: 直近エラー内容
+                          maxLength: 400
+                          description: 送信待ち.直近エラー内容
+                          x-maps-to: 送信待ち.直近エラー内容
+                        queue_id:
+                          type: integer
+                          title: 送信待ち番号
+                          format: int64
+                          description: この行が載った送信待ちの行。送り直しはこの行の単位（同じファイルの出荷指示・売上仕訳はまとめて戻る。DC-087）。送信待ち.送信待ち番号
+                          x-maps-to: 送信待ち.送信待ち番号
+                        queue_version:
+                          type: integer
+                          title: 送信待ちの版
+                          description: 読んだときの送信待ちの行の版（共通カラム version）。送り直しで送る
+                          minimum: 1
                         send_stop_reason:
                           type: string
                           title: 送信中止理由
@@ -13441,7 +13476,7 @@ paths:
                         version:
                           type: integer
                           title: 版
-                          description: 読んだときの版（共通カラム version）。送り直し・送信中止で送る
+                          description: 読んだときの業務の行（出荷指示・売上仕訳）の版（共通カラム version）。送り直し・送信中止で送る。ほかの連携では送信待ちの版と同じ
                           minimum: 1
                   page:
                     type: integer
@@ -13473,7 +13508,7 @@ paths:
       x-fn:
       - FN-013
       summary: 出荷指示再送
-      description: 情報システム部が原因（置き場・必須の項目の欠け・相手の拒否）を直した後、送信エラーの出荷指示を送信待ちに戻す（送信状態 送信エラー → 未送信、送信回数を 0 に戻す。DC-072）。連携のワーカーが次の回に同じ出荷指示番号・同じファイルの名前で倉庫管理システムへ置き直す（IF-01・DP-06・DP-10）。出荷指示の版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      description: 情報システム部が原因（置き場・必須の項目の欠け・相手の拒否）を直した後、送信エラーの出荷指示を送り直す。送り直しの単位は送信待ちの行（ファイル 1 本）で、選んだ出荷指示が載った送信待ちの行を作り直さずに状態を 待ち に戻して送った回数を 0 にし、同じファイルに載った出荷指示をまとめて送信状態 未送信・送信回数 0 に戻す（同じ名前に違う中身を置かない。送るキーの一意の制約はそのまま。DC-072・DC-087）。連携のワーカーが同じファイルの名前で倉庫管理システムへ置き直す（IF-01・DP-06・DP-10）。選んだ出荷指示の版で守る（DP-03）。受付の番号は取らない（DC-088）。画面は SC-30 送信エラー一覧（DC-085）
       tags:
       - 社内向け
       x-roles:
@@ -13528,6 +13563,16 @@ paths:
                     title: 版
                     description: 更新した後の版
                     minimum: 1
+                  queue_id:
+                    type: integer
+                    title: 送信待ち番号
+                    format: int64
+                    description: 待ちに戻した送信待ちの行（DC-087）。送信待ち.送信待ち番号
+                    x-maps-to: 送信待ち.送信待ち番号
+                  count:
+                    type: integer
+                    title: 未送信に戻した出荷指示の件数
+                    description: 同じファイルに載っていてまとめて戻した出荷指示の数（選んだものを含む。DC-087）
                 required:
                 - instruction_no
                 - send_status
@@ -13556,7 +13601,7 @@ paths:
       x-fn:
       - FN-013
       summary: 出荷指示送信中止
-      description: 情報システム部が、送信エラーの出荷指示を倉庫管理システムへ送らないと決めて止める（送信状態 送信エラー → 送信中止。終わりの状態。DC-072）。止めた出荷指示は営業事務が物流センターへ電話で伝える。出荷指示の版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      description: 情報システム部が、送信エラーの出荷指示を倉庫管理システムへ送らないと決めて止める（送信状態 送信エラー → 送信中止。終わりの状態。DC-072）。止める単位は送り直しと同じく送信待ちの行（ファイル 1 本）で、選んだ出荷指示が載ったファイルの送信エラーの出荷指示を 1 つのトランザクションで全部送信中止にし（同じ送信中止理由を入れる）、その送信待ちの行も送信中止にする（1 件ずつ止めて残りを送り直すと、同じ名前に違う中身を置くことになるため。DC-087・DC-089）。止めた出荷指示は営業事務が物流センターへ電話で伝える。選んだ出荷指示の版で守る（DP-03）。受付の番号は取らない（DC-088）。画面は SC-30 送信エラー一覧（DC-085）
       tags:
       - 社内向け
       x-roles:
@@ -13585,7 +13630,7 @@ paths:
                   type: string
                   title: 送信中止理由
                   maxLength: 200
-                  description: 送らないと決めた理由。出荷指示.送信中止理由（DC-072）
+                  description: 送らないと決めた理由。同じファイルで止めた出荷指示の全部に入れる。出荷指示.送信中止理由（DC-072・DC-089）
                   x-maps-to: 出荷指示.送信中止理由
               required:
               - version
@@ -13618,10 +13663,23 @@ paths:
                     title: 版
                     description: 更新した後の版
                     minimum: 1
+                  queue_id:
+                    type: integer
+                    title: 送信待ち番号
+                    format: int64
+                    description: 送信中止にした送信待ちの行（ファイル 1 本。DC-089）。送信待ち.送信待ち番号
+                    x-maps-to: 送信待ち.送信待ち番号
+                  count:
+                    type: integer
+                    title: 送信中止にした出荷指示の件数
+                    description: 同じファイルに載っていてまとめて送信中止にした出荷指示の数（選んだ出荷指示を含む。DC-089）
+                    minimum: 1
                 required:
                 - instruction_no
                 - send_status
                 - version
+                - queue_id
+                - count
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -13646,7 +13704,7 @@ paths:
       x-fn:
       - FN-029
       summary: 売上仕訳再送
-      description: 情報システム部が原因を直した後、送信エラーの売上仕訳を送信待ちに戻す（送信状態 送信エラー → 未送信。DC-072）。連携のワーカーが同じ締めの CSV を同じ名前で会計システムの置き場へ置き直す（IF-07。まだ置けていないファイルなので置き直してよい。置けた後のファイルは置き直さない。DC-069）。1 本のファイルの行は一緒に戻すので、同じ送信ファイル名の送信エラーの行を全部選ぶ。行ごとに版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      description: 情報システム部が原因を直した後、送信エラーの売上仕訳を送り直す。送り直しの単位は送信待ちの行（CSV のファイル 1 本）で、その送信待ちの行を作り直さずに状態を 待ち に戻して送った回数を 0 にし、載っている売上仕訳を送信状態 未送信に戻す（送るキーの一意の制約はそのまま。DC-072・DC-087）。連携のワーカーが同じ名前で会計システムの置き場へ置き直す（IF-07。まだ置けていないファイルなので置き直してよい。置けた後のファイルは置き直さない。DC-069）。1 本のファイルの行は一緒に戻すので、同じ送信ファイル名の送信エラーの行を全部選ぶ。行ごとに版で守る（DP-03）。受付の番号は取らない（DC-088）。画面は SC-30 送信エラー一覧（DC-085）
       tags:
       - 社内向け
       x-roles:
@@ -13724,7 +13782,7 @@ paths:
       x-fn:
       - FN-029
       summary: 売上仕訳送信中止
-      description: 情報システム部が、送信エラーの売上仕訳を会計システムへ送らないと決めて止める（送信状態 送信エラー → 送信中止。終わりの状態。DC-072）。止めた売上仕訳は経理が手で会計システムに入れる。同じ送信ファイル名の送信エラーの行を全部選ぶ。行ごとに版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      description: 情報システム部が、送信エラーの売上仕訳を会計システムへ送らないと決めて止める（送信状態 送信エラー → 送信中止。終わりの状態。DC-072）。止めた売上仕訳は経理が手で会計システムに入れる。同じ送信ファイル名の送信エラーの行を全部選ぶ。行ごとに版で守る（DP-03）。同じトランザクションで、そのファイルの送信待ちの行も送信中止にする（DC-090）。画面は SC-30 送信エラー一覧（DC-085）
       tags:
       - 社内向け
       x-roles:
@@ -13797,6 +13855,105 @@ paths:
       - NOT_SEND_ERROR
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+  /api/internal/outbound-queue/{queue_id}/resend:
+    post:
+      x-id: API-101
+      x-fn:
+      - FN-013
+      - FN-029
+      summary: 送信待ち再送
+      description: 情報システム部が原因を直した後、出荷停止（IF-04）・EDI結果（IF-06）・メール・請求書発行（DC-086）の、状態が失敗の送信待ちの行を送り直す。請求書発行の行も待ちに戻すだけで、業務の行（請求書）は変えない（機能は FN-013。DC-089）。行を作り直さずに状態を 待ち に戻し、送った回数を 0 にする（送るキーの一意の制約はそのまま。同じファイルの名前・同じメールの ID で送り直す）。業務の行の状態は戻さない（業務の行の送信状態を持つのは出荷指示・売上仕訳だけで、それは出荷指示再送 API-097・売上仕訳再送 API-099 を使う。連携が出荷指示・売上仕訳の行はこの API では受けない）。送信待ちの行の版で守る（DP-03）。受付の番号は取らない（DC-088）。画面は SC-30 送信エラー一覧（DC-085・DC-087）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      parameters:
+      - name: queue_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        description: 送信待ち番号（送信待ち.送信待ち番号）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの送信待ちの行の版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                  minimum: 1
+              required:
+              - version
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queue_id:
+                    type: integer
+                    title: 送信待ち番号
+                    format: int64
+                    description: 送信待ち.送信待ち番号
+                    x-maps-to: 送信待ち.送信待ち番号
+                  channel:
+                    type: string
+                    title: 連携
+                    enum:
+                    - 出荷停止
+                    - EDI結果
+                    - メール
+                    - 請求書発行
+                    description: 送信待ち.連携（DC-089）
+                    x-maps-to: 送信待ち.連携
+                  status:
+                    type: string
+                    title: 状態
+                    enum:
+                    - 待ち
+                    description: 戻した後の状態。送信待ち.状態
+                    x-maps-to: 送信待ち.状態
+                  attempt_count:
+                    type: integer
+                    title: 送った回数
+                    description: 0 に戻した。送信待ち.送った回数
+                    x-maps-to: 送信待ち.送った回数
+                  version:
+                    type: integer
+                    title: 版
+                    description: 更新した後の版
+                    minimum: 1
+                required:
+                - queue_id
+                - status
+                - version
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - NOT_SEND_ERROR
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
 components:
   securitySchemes:
     internalSession:
@@ -13817,7 +13974,7 @@ components:
       schema:
         type: string
         format: uuid
-      description: 受付の番号。画面を開いたときに作る。2 回目は処理せず 1 回目の結果を返す（24 時間。DP-09）
+      description: 受付の番号。画面を開いたときに作る。2 回目は処理せず 1 回目の結果を返す（24 時間。DP-09）。新しく作る登録の API だけが取る（受注登録・Web 注文・取込エラー注文の修正登録・承認・却下・消費報告の登録・返品・引き上げ・棚卸の差・請求書の出し直し・出荷停止・入金明細取込・入金消込）。変更・取消・打ち切り・確認・訂正は取らず、版（version）の不一致の 409 VERSION_CONFLICT で守る。要求の中身のハッシュはメソッド ＋ パス ＋ 本文から作る（本文が版だけの承認で、受注が違っても同じハッシュにならないように）。1 回目が処理中なら 409 DUPLICATE_REQUEST、ハッシュが違えば 422 IDEMPOTENCY_KEY_MISMATCH。業務が戻ったら処理中の行を消す（DC-084・DC-088）
     page:
       name: page
       in: query

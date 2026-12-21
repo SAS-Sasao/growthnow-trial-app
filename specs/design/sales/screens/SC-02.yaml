@@ -6,7 +6,7 @@ purpose: >-
   注文履歴から開いたときは、確定の前（登録・保留）の注文を直す・取り消す
 roles: [SH-08]
 inquiry: [INQ-178, INQ-121]
-decided_by: [DC-079]
+decided_by: [DC-079, DC-091]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, 医療機関名, ログインした人]}
@@ -43,6 +43,7 @@ events:
 - {trigger: 注文を取り消すのボタン（注文履歴から開いたとき）, action: 確定の前の注文を取り消す, api: API-014, next: SC-18, message: MSG-06}
 - {trigger: 変更・取消で確定の後だった, action: 保存しない, api: [API-013, API-014], message: MSG-07}
 - {trigger: 変更・取消で版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-013, API-014], message: MSG-08}
+- {trigger: 変更・取消で混み合って医療機関の行を取れない, action: 保存せず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: [API-013, API-014], fn: [FN-003], message: MSG-12}
 - {trigger: 戻るのボタン, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-15, message: MSG-09}
 - {trigger: 明細が 99 行のときに商品を足そうとした, action: 足さない。超える分は注文を分けて出すよう出す（INQ-178 の推す案）, message: MSG-10}
 - {trigger: 数量の欄を離れた・1〜9,999 の外, action: その欄に印を付け、注文を出すのボタンを押せなくする, message: MSG-11}
@@ -57,4 +58,5 @@ messages:
 - {id: MSG-08, kind: エラー, text: ほかの方が先にこのご注文を変えました。最新の内容を読み直してください, when: VERSION_CONFLICT}
 - {id: MSG-09, kind: 確認, text: 入力した内容を捨てて戻りますか, when: 入力が残っている}
 - {id: MSG-10, kind: 注意, text: 1 回のご注文は 99 品目までです。超える分は注文を分けてお出しください, when: 99 行のときに足そうとした（INQ-178 の推す案）}
+- {id: MSG-12, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（503。DC-091 の共通の文）}
 - {id: MSG-11, kind: エラー, text: 数量は 1〜9,999 でお入れください, when: 数量が範囲の外（VALIDATION_ERROR。上限は INQ-178 の推す案）}

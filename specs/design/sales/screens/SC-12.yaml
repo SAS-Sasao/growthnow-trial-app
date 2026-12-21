@@ -9,6 +9,7 @@ purpose: >-
   誤った消込は取り消す
 roles: [SH-04]
 inquiry: [INQ-177, INQ-164]
+decided_by: [DC-091]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
@@ -57,7 +58,8 @@ events:
 - {trigger: 消し込むのボタン（Ctrl+Enter）, action: 割り当てた請求書に消し込む。足りない分は売掛に残る, api: API-075, fn: [FN-046], message: MSG-04}
 - {trigger: 消込額が入金の残り・請求の残りを超えた, action: 消し込まない, api: API-075, message: MSG-05}
 - {trigger: 消込を取り消すのボタン, action: 取消の理由を入れさせ、消込を取り消して入金と請求の残りを戻す, api: API-076, fn: [FN-046], message: MSG-06}
-- {trigger: 版が合わない・混み合って行を取れない, action: 保存せず、読み直させる, api: [API-075, API-076], message: MSG-07}
+- {trigger: 版が合わない・もう取り消してある, action: 保存せず、読み直させる, api: [API-075, API-076], message: MSG-07}
+- {trigger: 混み合って行を取れない, action: 保存せず、もう一度押させる, api: [API-075, API-076], message: MSG-09}
 - {trigger: 請求書の一覧へのボタン, action: 請求書検索・一覧へ移る, next: SC-20}
 messages:
 - {id: MSG-01, kind: 完了, text: 入金の明細を取り込みました（＜件数＞ 件。自動で消し込んだもの ＜件数＞ 件・残り ＜件数＞ 件）, when: 取り込めた}
@@ -66,5 +68,6 @@ messages:
 - {id: MSG-04, kind: 完了, text: 消し込みました。入金の残りは ＜金額＞ 円です, when: 消し込めた}
 - {id: MSG-05, kind: エラー, text: 消込額が入金の残りか請求の残りを超えています, when: ALLOCATION_OVER_RECEIPT・ALLOCATION_OVER_INVOICE・INVOICE_NOT_ISSUED}
 - {id: MSG-06, kind: 完了, text: 消込を取り消しました, when: 取り消せた}
-- {id: MSG-07, kind: エラー, text: ほかの人が先にこの入金を変えたか、混み合っています。読み直してからもう一度操作してください, when: VERSION_CONFLICT・LOCK_TIMEOUT・ALLOCATION_ALREADY_CANCELLED}
+- {id: MSG-07, kind: エラー, text: ほかの人が先にこの入金を変えました。読み直してからもう一度操作してください, when: VERSION_CONFLICT・ALLOCATION_ALREADY_CANCELLED}
+- {id: MSG-09, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（共通のコードの文に揃えるため MSG-07 から分けた。DC-091）}
 - {id: MSG-08, kind: 案内, text: 消し込めていない入金はありません, when: 0 件}

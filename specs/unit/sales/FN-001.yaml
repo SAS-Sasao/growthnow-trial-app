@@ -112,14 +112,14 @@ items:
   error: IDEMPOTENCY_KEY_MISMATCH
   from: API-001#IDEMPOTENCY_KEY_MISMATCH
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000001, 1 回目: 数量 5, 2 回目: 数量 6}
-  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「画面を開き直してください」）を返し、受注は 1 件で数量 5 のまま
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、受注は 1 件で数量 5 のまま
 - id: UT-014
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
   fn: [FN-001]
   technique: エラー
   aspect: 入力の誤り
   from: API-005#ORDER_NOT_CHANGEABLE
-  input: {受注番号: '202704050001', 明細 1 の状態: 出荷の指示を送った, 変える数量: 10 から 12, 版: 2}
+  input: {受注番号: 'J00000000002', 明細 1 の状態: 出荷の指示を送った, 変える数量: 10 から 12, 版: 2}
   expected: 422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10・版 2 のまま
 - id: UT-015
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
@@ -128,7 +128,7 @@ items:
   aspect: 入力の誤り
   from: API-005#MASTER_NOT_FOUND
   pending: INQ-154
-  input: {受注番号: '202704050001', 明細 1 の状態: 確定, 変える商品: PRD-0000000000009999, 版: 1}
+  input: {受注番号: 'J00000000002', 明細 1 の状態: 確定, 変える商品: PRD-0000000000009999, 版: 1}
   expected: 422 MASTER_NOT_FOUND を返し、明細 1 は商品 PRD-0000000000000001・版 1 のまま
 - id: UT-016
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
@@ -136,7 +136,7 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-005#LICENSE_INVALID
-  input: {受注番号: '202704050001（明細 1 行だけ）', 変える商品: PRD-0000000000000002, 医療機関の販売許可: 0 件, 版: 1}
+  input: {受注番号: 'J00000000002（明細 1 行だけ）', 変える商品: PRD-0000000000000002, 医療機関の販売許可: 0 件, 版: 1}
   expected: 422 LICENSE_INVALID を返し、明細 1 は商品 PRD-0000000000000001・状態 確定・版 1 のまま
 - id: UT-017
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
@@ -144,7 +144,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-005#VERSION_CONFLICT
-  input: {受注番号: '202704050001', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
+  input: {受注番号: 'J00000000002', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
   expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、受注は版 3・数量 10 のまま
 - id: UT-018
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
@@ -152,7 +152,7 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-005#LOCK_TIMEOUT
-  input: {受注番号: '202704050001', 変える数量: 10 から 20, 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
+  input: {受注番号: 'J00000000002', 変える数量: 10 から 20, 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注は版 1・数量 10 のまま
 - id: UT-019
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
@@ -160,7 +160,7 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-006#ORDER_NOT_CHANGEABLE
-  input: {受注番号: '202704050001', 明細 1 の状態: 一部出荷, 版: 4}
+  input: {受注番号: 'J00000000002', 明細 1 の状態: 一部出荷, 版: 4}
   expected: 422 ORDER_NOT_CHANGEABLE を返し、明細 1 は一部出荷・版 4 のまま
 - id: UT-020
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
@@ -168,7 +168,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-006#VERSION_CONFLICT
-  input: {受注番号: '202704050001', 今の版: 2, 画面の版: 1}
+  input: {受注番号: 'J00000000002', 今の版: 2, 画面の版: 1}
   expected: 409 VERSION_CONFLICT を返し、明細は状態 確定・受注は版 2 のまま
 - id: UT-021
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
@@ -176,7 +176,7 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-006#LOCK_TIMEOUT
-  input: {受注番号: '202704050001', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
+  input: {受注番号: 'J00000000002', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
   expected: 503 LOCK_TIMEOUT を返し、明細は状態 確定・受注は版 1 のまま（取消理由も空のまま）
 - id: UT-022
   target: {module: MD-28, function: InternalRouter.post_orders}
@@ -192,8 +192,8 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-025#保留->登録
-  input: {明細の状態: 保留, 保留理由: マスタ未登録, 直した商品: PRD-0000000000000001}
-  expected: 明細の状態が登録になり保留理由が空になる。続けて受注確定の判定をやり直し、確定になる
+  input: {明細の状態: 保留, 保留理由: 単価なし, 明細の商品: PRD-0000000000000003（直す前は 1000000001 との契約単価も標準単価も無い）, 直したこと: 営業事務が契約単価 1,500 を登録して明細を登録し直す, 与信: 限度内}
+  expected: 明細の状態が登録になり保留理由が空になる。続けて受注確定の判定をやり直し、単価 1,500 で確定になる
 - id: UT-024
   target: {module: MD-01, function: OrderLine.cancel}
   fn: [FN-001]
@@ -265,7 +265,7 @@ items:
   from: API-001#DUPLICATE_REQUEST
   decided_by: [DC-084]
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000001, 受付記録: 同じ受付の番号・利用者 jimu01・API-001 の行が受付状態 処理中（受付日時は 30 秒前）, 2 回目の中身: 1 回目と同じ（1000000001 に PRD-0000000000000001 を数量 5）}
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「処理中です。しばらくして結果を確かめてください」）を返し、業務の処理をしない。受注は 2 回目で増えず（0 件のまま）、受付記録は処理中の 1 行のまま
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。受注は 2 回目で増えず（0 件のまま）、受付記録は処理中の 1 行のまま
 - id: UT-849
   target: {module: MD-13, function: RegisterOrder.execute}
   fn: [FN-001]
@@ -274,7 +274,7 @@ items:
   from: API-001#OPERATION_LOG_FAILED
   decided_by: [DC-082, DC-084]
   input: {医療機関: '1000000001', 商品: PRD-0000000000000001, 数量: 5, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000849, 起こすこと: 操作記録の表への書き込みが失敗する}
-  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで受注 0 件・受注明細 0 行・操作記録 0 件。先にコミットした受付記録の処理中の行は消え 0 件になる。同じ受付の番号で送り直すと 201 で受注 1 件ができる
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで受注 0 件・受注明細 0 行・操作記録 0 件。先にコミットした受付記録の処理中の行は消え 0 件になる。同じ受付の番号で送り直すと 201 で受注 1 件ができる
 - id: UT-850
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
   fn: [FN-001]
@@ -282,7 +282,7 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-005#OPERATION_LOG_FAILED
   decided_by: [DC-082]
-  input: {受注番号: '202704050001', 明細 1 の状態: 確定, 変える数量: 10 から 12, 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
+  input: {受注番号: 'J00000000002', 明細 1 の状態: 確定, 変える数量: 10 から 12, 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細 1 は数量 10・状態 確定・受注は版 1 のまま。操作記録は 0 件
 - id: UT-851
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
@@ -291,7 +291,7 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-006#OPERATION_LOG_FAILED
   decided_by: [DC-082]
-  input: {受注番号: '202704050001', 取り消す明細: 1, 明細 1 の状態: 確定, 版: 1, 取消理由: 医療機関から取り消しの連絡, 起こすこと: 操作記録の表への書き込みが失敗する}
+  input: {受注番号: 'J00000000002', 取り消す明細: 1, 明細 1 の状態: 確定, 版: 1, 取消理由: 医療機関から取り消しの連絡, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細 1 は状態 確定・取消理由 空・受注は版 1 のまま
 - id: UT-852
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -300,7 +300,7 @@ items:
   aspect: 入力の誤り
   from: API-095#ORDER_LINE_NOT_TERMINABLE
   decided_by: [DC-071]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1 の状態: 確定（出荷の指示はまだ）, 打ち切り理由: 欠品で出せない, 版: 1}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 確定（出荷の指示はまだ）, 打ち切り理由: 欠品で出せない, 版: 1}
   expected: 422 ORDER_LINE_NOT_TERMINABLE（メッセージ「この明細は打ち切れません」）を返し、明細 1 は状態 確定・打ち切り数量 0・受注は版 1 のまま（出荷の指示の前は取消で扱う）
 - id: UT-853
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -309,7 +309,7 @@ items:
   aspect: 排他の衝突
   from: API-095#VERSION_CONFLICT
   decided_by: [DC-071]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 今の版: 3, 画面の版: 2, 打ち切り理由: 欠品で出せない}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 今の版: 3, 画面の版: 2, 打ち切り理由: 欠品で出せない}
   expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、明細 1 は出荷の指示を送った・打ち切り数量 0・受注は版 3 のまま
 - id: UT-854
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -318,7 +318,7 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-095#LOCK_TIMEOUT
   decided_by: [DC-071, DC-076]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 版: 2, 医療機関 1000000001 の行: 締めのジョブが FOR UPDATE で 6 秒持つ}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 版: 2, 医療機関 1000000001 の行: 締めのジョブが FOR UPDATE で 6 秒持つ}
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細 1 は出荷の指示を送った・打ち切り数量 0・打ち切り理由 空・受注は版 2 のまま
 - id: UT-855
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -327,7 +327,7 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-095#OPERATION_LOG_FAILED
   decided_by: [DC-071, DC-082]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 版: 2, 打ち切り理由: 欠品で出せない, 起こすこと: 操作記録の表への書き込みが失敗する}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 版: 2, 打ち切り理由: 欠品で出せない, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細 1 は出荷の指示を送った・打ち切り数量 0・受注は版 2 のまま
 - id: UT-856
   target: {module: MD-01, function: OrderLine.cut_off}
@@ -339,15 +339,15 @@ items:
   input: {明細の状態: 出荷の指示を送った, 数量: 10, 出荷済数量: 0, 打ち切り理由: 欠品で出せない, 操作した人: jimu01, 打ち切り日時: '2027-04-06T10:00:00+09:00'}
   expected: 明細の状態が打ち切りになり、打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切り日時 2027-04-06T10:00:00+09:00・打ち切った人 jimu01 が入る。受注の版が 1 増える
 - id: UT-857
-  target: {module: MD-01, function: OrderLine.cut_off}
+  target: {module: MD-01, function: OrderLine.change_quantity}
   fn: [FN-001]
   technique: 状態遷移
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
   from: EN-025#打ち切り->禁止
   decided_by: [DC-071]
-  input: {明細の状態: 打ち切り, 数量: 10, 打ち切り数量: 10, 操作: 数量を 10 から 5 に変える・取り消す・もう一度打ち切るの 3 とおり}
-  expected: 数量の変更と取り消しは ORDER_NOT_CHANGEABLE を、もう一度の打ち切りは ORDER_LINE_NOT_TERMINABLE を投げ、明細は打ち切り・数量 10・打ち切り数量 10 のまま（打ち切りは終わりの状態）
+  input: {明細の状態: 打ち切り, 数量: 10, 打ち切り数量: 10, 操作: 数量を 10 から 5 に変える}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細は打ち切り・数量 10・打ち切り数量 10 のまま（打ち切りは終わりの状態）
 - id: UT-858
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
   fn: [FN-001, FN-009]
@@ -355,7 +355,7 @@ items:
   aspect: 正常
   from: RL-06#R10
   decided_by: [DC-078]
-  input: {受注番号: '202704050031（明細 1・明細 2 とも保留・保留理由 与信超過・版 1）', 取り消す明細: 1, 取消理由: 病院が要らなくなった, 与信の残り: 0}
+  input: {受注番号: 'J00000000012（明細 1・明細 2 とも保留・保留理由 与信超過・版 1）', 取り消す明細: 1, 取消理由: 病院が要らなくなった, 与信の残り: 0}
   expected: 200 を返し、明細 1 だけ取り消しになる。明細 2 は保留・保留理由 与信超過のまま（与信を比べ直さない。CreditCheck は呼ばない）。受注は版 2 で取り消しにならない
 - id: UT-859
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -364,7 +364,7 @@ items:
   aspect: 正常
   from: RL-06#R11
   decided_by: [DC-071]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1: 出荷の指示を送った・数量 10・出荷済数量 0, 打ち切り理由: 欠品で出せない, 利用者: jimu01, 版: 2}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 出荷の指示を送った・数量 10・出荷済数量 0, 打ち切り理由: 欠品で出せない, 利用者: jimu01, 版: 2}
   expected: 200 を返し、明細 1 は打ち切り・打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切った人 jimu01 になる。受注は版 3、操作記録 1 件。締めの請求の対象にしない
 - id: UT-860
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -373,7 +373,7 @@ items:
   aspect: 正常
   from: RL-06#R12
   decided_by: [DC-071]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1: 一部出荷・数量 10・出荷済数量 6, 打ち切り理由: 残りは病院が要らない, 利用者: jimu01, 版: 3}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 一部出荷・数量 10・出荷済数量 6, 打ち切り理由: 残りは病院が要らない, 利用者: jimu01, 版: 3}
   expected: 200 を返し、明細 1 は出荷した・出荷済数量 6・打ち切り数量 4（10 − 6）・打ち切り理由「残りは病院が要らない」になる。締めで請求するのは出荷した 6 だけ。受注は版 4
 - id: UT-861
   target: {module: MD-13, function: RegisterOrder.execute}
@@ -391,8 +391,8 @@ items:
   aspect: 正常
   from: EN-049#処理中->済み
   decided_by: [DC-073, DC-084]
-  input: {受付記録: 受付の番号 6f1c2a9e-0000-4000-8000-000000000862・利用者 jimu01・API-001・受付状態 処理中, 業務の結果: 201 と受注番号 202704050041}
-  expected: 業務のトランザクションの中で、受付記録が受付状態 済み・応答コード 201・応答本文（受注番号 202704050041 を含む JSON）になる。受注 1 件と同じコミットで残る
+  input: {受付記録: 受付の番号 6f1c2a9e-0000-4000-8000-000000000862・利用者 jimu01・API-001・受付状態 処理中, 業務の結果: 201 と受注番号 J00000000013}
+  expected: 業務のトランザクションの中で、受付記録が受付状態 済み・応答コード 201・応答本文（受注番号 J00000000013 を含む JSON）になる。受注 1 件と同じコミットで残る
 - id: UT-863
   target: {module: MD-12, function: IdempotencyPort.begin}
   fn: [FN-001]
@@ -410,17 +410,17 @@ items:
   aspect: 二重登録
   from: EN-049#済み->禁止
   decided_by: [DC-084]
-  input: {受付記録: 受付の番号 6f1c2a9e-0000-4000-8000-000000000864・利用者 jimu01・API-001・受付状態 済み・応答コード 201・応答本文 受注番号 202704050042, 2 回目の要求: 同じ受付の番号・同じ中身}
-  expected: 業務の処理をせず、残した応答（201・受注番号 202704050042）を返す。受付記録は済み・応答コード 201 のまま（処理中に戻さない）。受注は 1 件のまま
+  input: {受付記録: 受付の番号 6f1c2a9e-0000-4000-8000-000000000864・利用者 jimu01・API-001・受付状態 済み・応答コード 201・応答本文 受注番号 J00000000014, 2 回目の要求: 同じ受付の番号・同じ中身}
+  expected: 業務の処理をせず、残した応答（201・受注番号 J00000000014）を返す。受付記録は済み・応答コード 201 のまま（処理中に戻さない）。受注は 1 件のまま
 - id: UT-865
   target: {module: MD-12, function: IdempotencyPort.begin}
   fn: [FN-001]
   technique: 境界値
   aspect: 境界値
   error: DUPLICATE_REQUEST
-  decided_by: [DC-084]
+  decided_by: [DC-084, DC-088]
   input: {受付記録: 受付の番号 6f1c2a9e-0000-4000-8000-000000000865・利用者 jimu01・API-001・受付状態 処理中, 処理中の行の受付日時から今まで: 60 秒と 61 秒の 2 とおり, 2 回目の要求: 同じ受付の番号・同じ中身}
-  expected: 60 秒なら DUPLICATE_REQUEST（409）を投げ、行は処理中のまま。61 秒なら行を取り直して（受付日時を今にした処理中の行）業務を進め、受注 1 件ができて行は済みになる
+  expected: 60 秒なら DUPLICATE_REQUEST（409）を投げ、行は処理中のまま。61 秒なら処理中の古い行を消してから、同じ受付の番号で処理中の行を作り直し（受付日時は今）、業務を進める。受注 1 件ができて作り直した行は済みになる（受付記録はこの受付の番号で 1 行だけ）
 - id: UT-866
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
   fn: [FN-001]
@@ -428,7 +428,7 @@ items:
   aspect: 排他の衝突
   error: ORDER_NOT_CHANGEABLE
   decided_by: [DC-076]
-  input: {受注番号: '202704050001', 取り消す明細: 1, 版: 1, 起こすこと: 医療機関 1000000001 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷の指示を送ったになる}
+  input: {受注番号: 'J00000000002', 取り消す明細: 1, 版: 1, 起こすこと: 医療機関 1000000001 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷の指示を送ったになる}
   expected: 行を取った後の更新（条件 状態が登録・保留・確定）が 0 件になり、422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返す。明細 1 は出荷の指示を送ったのまま・取消理由 空
 - id: UT-867
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -437,5 +437,62 @@ items:
   aspect: 入力の誤り
   error: VALIDATION_ERROR
   decided_by: [DC-071]
-  input: {受注番号: '202704050001', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 打ち切り理由: 空, 版: 2}
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 打ち切り理由: 空, 版: 2}
   expected: 400 VALIDATION_ERROR（打ち切り理由は必須）を返し、明細 1 は出荷の指示を送った・打ち切り数量 0 のまま
+# ---- 2026-12-21 改訂の 2 回目（DC-071・DC-088。UT-857 を操作ごとに分けた。打ち切りで状態が混じる選び方。受付記録の消し方）
+- id: UT-995
+  target: {module: MD-01, function: OrderLine.cancel}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  from: EN-025#打ち切り->禁止
+  decided_by: [DC-071]
+  input: {明細の状態: 打ち切り, 数量: 10, 打ち切り数量: 10, 操作: 取り消す（取消理由 医療機関から取り消しの連絡）}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細は打ち切り・打ち切り数量 10・取消理由 空のまま（打ち切りから取り消しには移らない）
+- id: UT-996
+  target: {module: MD-01, function: OrderLine.cut_off}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: ORDER_LINE_NOT_TERMINABLE
+  from: EN-025#打ち切り->禁止
+  decided_by: [DC-071]
+  input: {明細の状態: 打ち切り, 数量: 10, 打ち切り数量: 10, 打ち切り理由: 欠品で出せない, 操作: もう一度打ち切る（打ち切り理由 病院が要らなくなった）}
+  expected: ORDER_LINE_NOT_TERMINABLE を投げ、明細は打ち切り・打ち切り数量 10・打ち切り理由「欠品で出せない」のまま（理由を上書きしない）
+- id: UT-997
+  target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 入力の誤り
+  error: ORDER_LINE_NOT_TERMINABLE
+  decided_by: [DC-071, DC-090]
+  input: {受注番号: 'J00000000016（版 4）', 明細 1: 出荷した・数量 10・出荷済数量 10, 明細 2: 出荷の指示を送った・数量 5・出荷済数量 0, 明細 3: 一部出荷・数量 8・出荷済数量 3, 打ち切る明細: '1・2・3 の 3 つを選ぶ（出荷済みと未出荷が混じる）', 打ち切り理由: 残りは物流センターから出せない, 利用者: jimu01, 版: 4}
+  expected: 422 ORDER_LINE_NOT_TERMINABLE「この明細は打ち切れません」を返す。更新した明細の数（2）が選んだ明細の数（3）より少ないので全部を戻す。明細 1 は出荷した・明細 2 は出荷の指示を送った・明細 3 は一部出荷のまま、3 つとも打ち切り数量 0・打ち切り理由 空。受注は版 4 のまま、操作記録 0 件
+- id: UT-988
+  target: {module: MD-12, function: IdempotencyPort.discard}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 途中で止まったときの戻し
+  from: EN-049#処理中->（終わり）
+  decided_by: [DC-084, DC-088]
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000988, 1 回目: 医療機関 1000000009（取引停止）に PRD-0000000000000001 を数量 5, 受付記録: 1 回目の前に別のトランザクションで処理中の行（利用者 jimu01・API-001）をコミット済み}
+  expected: 1 回目は 422 INSTITUTION_SUSPENDED を返し、業務を戻した後に処理中の行を消す（この受付の番号の受付記録は 0 行・受注 0 件）。同じ受付の番号で医療機関を 1000000001 に直して送ると、新しい処理中の行を作って 201 で受注 1 件ができ、行は済みになる
+- id: UT-990
+  target: {module: MD-12, function: IdempotencyPort.begin}
+  fn: [FN-001]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-049#（終わり）->禁止
+  decided_by: [DC-084, DC-088]
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000990, 受付記録: 2027-04-05T10:00 に済み（応答 201・受注番号 J00000000017）で残し、期限の 24 時間を過ぎて BT-14 が消した（この受付の番号の行は 0 行）, 要求: '2027-04-06T11:00 に同じ受付の番号で中身の違う要求（数量 5 → 6）'}
+  expected: 消した行を処理中・済みに戻さず、残していた応答（J00000000017）も返さない。IDEMPOTENCY_KEY_MISMATCH にもしない。新しい受付として処理中の行を 1 行作って業務を進め、201 で新しい受注 1 件ができ、その行が済みになる
+- id: UT-332
+  target: {module: MD-12, function: IdempotencyPort.complete}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_REQUEST
+  decided_by: [DC-084, DC-088, DC-092]
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000332, 1 回目: '10:00:00 に処理中の行（受付日時 10:00:00）を作って業務を進めたが、終わるのが遅れた', 2 回目: '10:01:01（61 秒後）に同じ受付の番号・同じ中身で来て、古い行を消して処理中の行（受付日時 10:01:01）を作り直し、業務を進めた', 起こすこと: 2 回目が済みにする前に 1 回目の業務が終わり、受付記録を済みにする UPDATE（条件 受付日時 10:00:00）を出す}
+  expected: 1 回目の済みにする UPDATE は 0 件になり、1 回目の業務（受注・受注明細・操作記録）を全部戻して 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返す。2 回目は 201 で受注 1 件ができ、行（受付日時 10:01:01）は済みになる。受注はこの受付の番号で 1 件だけ

@@ -7,6 +7,7 @@ id: SC-28
 purpose: 病院が入力した消費報告を営業事務が翌営業日までに確かめて請求の対象にする。手で入れた行を照らし、誤りは締めの前に訂正・取り消す
 roles: [SH-02]
 inquiry: [INQ-177]
+decided_by: [DC-091]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 確かめ待ちの件数]}
@@ -49,12 +50,14 @@ events:
 - {trigger: 明細を訂正のボタン（締めの前）, action: 明細を直し、預託在庫の残りを差し引きで直す。単価は使用日で当て直す, api: API-030, fn: [FN-023, FN-022, FN-007], message: MSG-02}
 - {trigger: 報告を取り消すのボタン（締めの前）, action: 取消の理由を入れさせ、報告（選んだ明細）を取り消して預託在庫の残りを戻す, api: API-031, fn: [FN-023, FN-022], message: MSG-03}
 - {trigger: 締めの後・取り消し済みだった, action: 保存しない, api: [API-029, API-030, API-031], message: MSG-04}
-- {trigger: 版が合わない・預託在庫に無い・残りを超えた・混み合った, action: 保存せず、読み直させる, api: [API-029, API-030, API-031], message: MSG-05}
+- {trigger: 版が合わない・預託在庫に無い・残りを超えた, action: 保存せず、読み直させる, api: [API-029, API-030, API-031], message: MSG-05}
+- {trigger: 混み合って行を取れない, action: 保存せず、もう一度押させる, api: [API-029, API-030, API-031], message: MSG-07}
 - {trigger: 棚卸差登録へのボタン, action: 棚卸差登録へ移る, next: SC-27}
 messages:
 - {id: MSG-01, kind: 完了, text: ＜件数＞ 行を確かめ、請求の対象にしました, when: 確かめられた}
 - {id: MSG-02, kind: 完了, text: 消費報告の明細を訂正しました, when: 訂正できた}
 - {id: MSG-03, kind: 完了, text: 消費報告を取り消しました。預託在庫の残りを戻しました, when: 取り消せた}
 - {id: MSG-04, kind: エラー, text: 締めの後か取り消し済みのため、この報告は直せません, when: REPORT_NOT_CHANGEABLE}
-- {id: MSG-05, kind: エラー, text: ほかの人が先に変えたか、預託在庫の残りが合いません。読み直してからもう一度操作してください, when: VERSION_CONFLICT・NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE・LOCK_TIMEOUT}
+- {id: MSG-05, kind: エラー, text: ほかの人が先に変えたか、預託在庫の残りが合いません。読み直してからもう一度操作してください, when: VERSION_CONFLICT・NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
+- {id: MSG-07, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（共通のコードの文に揃えるため MSG-05 から分けた。DC-091）}
 - {id: MSG-06, kind: 案内, text: 確かめ待ちの消費報告はありません, when: 0 件}

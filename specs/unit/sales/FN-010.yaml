@@ -1,5 +1,5 @@
 # 単体テスト仕様 FN-010 受注確定（test-designer 1。2026-12-21）
-# 架空のデータ: 受注 202704050001（医療機関 1000000001 架空総合病院・明細 2 行・版 1）。受注確定の判定（RL-06）は明細ごとの確かめの結果を合わせる
+# 架空のデータ: 受注 J00000000002（医療機関 1000000001 架空総合病院・明細 2 行・版 1）。受注確定の判定（RL-06）は明細ごとの確かめの結果を合わせる
 #   商品 PRD-0000000000000001 架空ガーゼ（一般医療機器）・PRD-0000000000000002 架空カテーテル（高度管理医療機器）
 items:
 - id: UT-133
@@ -58,7 +58,7 @@ items:
   technique: デシジョンテーブル
   aspect: 正常
   from: RL-06#R7
-  input: {受注番号: '202704050021（2 行とも保留 与信超過・単価 1,200 と 800 は登録のときの値）', 利用者: kacho01, 版: 1}
+  input: {受注番号: 'J00000000007（2 行とも保留 与信超過・単価 1,200 と 800 は登録のときの値）', 利用者: kacho01, 版: 1}
   expected: 2 行とも確定になり、単価は 1,200 と 800 のまま（当て直さない）。受注の版は 2
 - id: UT-140
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
@@ -66,7 +66,7 @@ items:
   technique: デシジョンテーブル
   aspect: 正常
   from: RL-06#R8
-  input: {受注番号: '202704050001（明細 1 は確定・数量 10）', 変える数量: 10 から 2000, 与信の残り: 1000000, 単価: 1200, 版: 1}
+  input: {受注番号: 'J00000000002（明細 1 は確定・数量 10）', 変える数量: 10 から 2000, 与信の残り: 1000000, 単価: 1200, 版: 1}
   expected: 販売許可と与信を確かめ直し、与信が超過（2,400,000 ＞ 1,000,000）なので明細 1 は保留・保留理由 与信超過になる。受注の版は 2
 - id: UT-141
   target: {module: MD-01, function: Order.decide_lines}
@@ -115,15 +115,16 @@ items:
   technique: エラー
   aspect: 入力の誤り
   error: HOLD_NOT_APPROVABLE
-  input: {受注番号: '202704050024（明細 1 は保留 販売許可再確認）', 利用者: kacho01, 版: 1}
-  expected: 422 HOLD_NOT_APPROVABLE を返し、確定しない（明細 1 は保留・版 1 のまま）
+  from: API-002#HOLD_NOT_APPROVABLE
+  input: {受注番号: 'J00000000010（明細 1 は保留 販売許可再確認）', 利用者: kacho01, 版: 1}
+  expected: 422 HOLD_NOT_APPROVABLE（メッセージ「与信超過でない保留は承認できません（営業事務が直します）」）を返し、明細 1 は保留・版 1 のまま
 - id: UT-147
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-010]
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
-  input: {受注番号: '202704050021（今の版 3）', 画面の版: 2, 利用者: kacho01}
+  input: {受注番号: 'J00000000007（今の版 3）', 画面の版: 2, 利用者: kacho01}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 3 のまま
 - id: UT-148
   target: {module: MD-13, function: ConfirmOrder.execute}
@@ -131,7 +132,7 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   error: LOCK_TIMEOUT
-  input: {受注番号: '202704050001（明細 2 行 登録）', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ}
+  input: {受注番号: 'J00000000002（明細 2 行 登録）', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注・受注明細は 0 件（受注登録のトランザクションごと戻る）
 - id: UT-149
   target: {module: MD-13, function: ConfirmOrder.execute}
@@ -139,7 +140,7 @@ items:
   technique: エラー
   aspect: 入力の誤り
   error: NOT_FOUND
-  input: {受注番号: '209912319999（無い）'}
+  input: {受注番号: 'J00000000020（無い）'}
   expected: 404 NOT_FOUND を返し、何も更新しない
 - id: UT-150
   target: {module: MD-13, function: ListOrders.execute}

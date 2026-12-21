@@ -6,7 +6,7 @@ purpose: >-
   自分の病院の預託在庫にあるかと残りをその場で確かめる。読めないときは番号を手で入れる（営業事務が翌営業日の確認で照らす）
 roles: [SH-09]
 inquiry: [INQ-178]
-decided_by: [DC-079]
+decided_by: [DC-079, DC-091]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, 病院名, ログインした人]}
@@ -37,6 +37,6 @@ messages:
 - {id: MSG-01, kind: 完了, text: 使った分を報告しました（＜件数＞ 行）, when: 登録できた}
 - {id: MSG-02, kind: エラー, text: この病院の預託在庫にない商品・ロット番号です。番号を確かめてください, when: NOT_IN_CONSIGNMENT}
 - {id: MSG-03, kind: エラー, text: 預託在庫の残りを超えています。数量を確かめてください, when: CONSIGNMENT_SHORTAGE}
-- {id: MSG-04, kind: エラー, text: 混み合っています。もう一度報告してください, when: LOCK_TIMEOUT}
+- {id: MSG-04, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（共通のコードの文に揃えた。DC-091）}
 - {id: MSG-05, kind: 確認, text: まだ報告していない行があります。捨てて戻りますか, when: 報告していない行がある}
 - {id: MSG-06, kind: 注意, text: 1 回の報告は 50 行までです。いまの分を報告してから続けてください, when: 50 行のときに行を足そうとした（INQ-178 の推す案）}

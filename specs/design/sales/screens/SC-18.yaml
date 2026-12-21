@@ -1,6 +1,6 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-18
-decided_by: [DC-071]
+decided_by: [DC-071, DC-091]
 purpose: 医療機関の担当者が自分の医療機関の注文（受注）と明細ごとの状態・契約の単価を探して見る。確定の前なら直し（Web 注文）と取り消しへ進む（PC・スマートフォン）
 basis:
   - 医療機関の担当者が見られるのは自分の医療機関の注文だけ（FN-003・API-011 の x-data-scope）
@@ -61,6 +61,7 @@ events:
   - {trigger: 注文を取り消すのボタン（すべての明細が確定の前のときだけ出す）, action: 取消理由を入れて確かめの窓を出し、注文を取り消す, api: API-014, message: MSG-03}
   - {trigger: 注文を取り消すのボタン（確定した後）, action: 取り消さず、営業事務へ連絡するよう出す, api: API-014, message: MSG-04}
   - {trigger: 注文を取り消すのボタン（ほかの人が先に更新した）, action: 取り消さず、読み直すよう出す, api: API-014, message: MSG-05}
+  - {trigger: 注文を取り消すのボタン（混み合って医療機関の行を取れない）, action: 取り消さず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: API-014, fn: [FN-003], message: MSG-06}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-15}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う注文はありません, when: 探した結果が 0 件}
@@ -68,3 +69,4 @@ messages:
   - {id: MSG-03, kind: 完了, text: 注文を取り消しました, when: 取り消せた}
   - {id: MSG-04, kind: エラー, text: 確定した注文は直せません。営業事務へご連絡ください, when: 確定の後（ORDER_NOT_CHANGEABLE）}
   - {id: MSG-05, kind: エラー, text: ほかの人が先に更新しました。読み直してください, when: 版が違う（VERSION_CONFLICT）}
+  - {id: MSG-06, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（503。DC-091 の共通の文）}

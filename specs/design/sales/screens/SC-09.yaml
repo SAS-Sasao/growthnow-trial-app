@@ -6,6 +6,7 @@ id: SC-09
 purpose: 与信の限度を超えて保留になった受注を、経理の課長が与信の限度・残りと並べて見て、承認して確定するか止める
 roles: [SH-19]
 inquiry: [INQ-177, INQ-165]
+decided_by: [DC-091]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 承認待ちの件数]}
@@ -43,10 +44,12 @@ events:
 - {trigger: 承認しないで止めるのボタン, action: 取消理由を入れさせて止める（止めた後の扱いは INQ-165 の回答で確定。推す案は明細を取り消しにし、登録した営業事務と担当の営業へ知らせる）, api: API-007, fn: [FN-009], message: MSG-02}
 - {trigger: 与信超過でない保留を承認しようとした, action: 承認しない, api: API-002, message: MSG-03}
 - {trigger: 版が合わない・もう保留でない, action: 保存せず、一覧を読み直す, api: [API-002, API-007], message: MSG-04}
+- {trigger: 承認・止めるで混み合って医療機関の行を取れない, action: 保存せず（保留のまま）、もう一度押させる, api: [API-002, API-007], message: MSG-06}
 - {trigger: 受注照会を開くのボタン, action: 選んだ受注の受注照会へ移る, next: SC-17}
 messages:
 - {id: MSG-01, kind: 完了, text: 承認しました。受注 ＜受注番号＞ を確定しました, when: 承認できた}
 - {id: MSG-02, kind: 完了, text: 受注 ＜受注番号＞ を承認しないで止めました, when: 止められた}
-- {id: MSG-03, kind: エラー, text: 与信超過でない保留は承認できません（営業事務が直します）, when: HOLD_NOT_APPROVABLE}
+- {id: MSG-03, kind: エラー, text: 与信超過でない保留は承認できません（営業事務が直します）, when: HOLD_NOT_APPROVABLE（この文を正とし、機能・API の message と結合テスト IT-02 P5 をこれに揃える。DC-091）}
+- {id: MSG-06, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（医療機関の行を 5 秒取れない。受注は保留のまま。DC-077・DC-091）}
 - {id: MSG-04, kind: エラー, text: ほかの人が先にこの受注を変えました。一覧を読み直しました, when: VERSION_CONFLICT・NOT_ON_HOLD}
 - {id: MSG-05, kind: 案内, text: 承認待ちの受注はありません, when: 0 件}

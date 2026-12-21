@@ -9,7 +9,7 @@ tenant: false
 description: 銀行の入金明細のファイル（CSV。1 日平均 60 件）から取り込んだ入金。ファイルの項目は設計で銀行の形式に合わせて決める
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 入金番号, column: receipt_no, type: string(12), pk: true}
+  - {name: 入金番号, column: receipt_no, type: string(12), pk: true, decided_by: [DC-088], numbering: {way: シーケンス, format: "RC + 10 桁の数字（シーケンスの値を前ゼロで埋める。例 RC0000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい（銀行の番号は銀行取引番号に持つ）"}}
   - {name: 入金日, column: receipt_date, type: date, required: true}
   - {name: 入金額, column: amount, type: "decimal(12,0)", required: true}
   - {name: 振込依頼人名, column: payer_name, type: string(100), required: true}

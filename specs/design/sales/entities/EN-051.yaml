@@ -27,8 +27,9 @@ attributes:
   - {name: 結果内容, column: result_detail, type: text, description: 表ごと・月ごとの件数と、異常終了の原因}
 states:
   field: 実行状態
-  initial: 実行中
   transitions:
+    - {from: （始まり）, to: 実行中, by: システム, when: ジョブの始めにアドバイザリロック（DP-05）を取れた}
+    - {from: （始まり）, to: 見送り, by: システム, decided_by: [DC-073], when: 前の回がまだ実行中でロックが取れず、起動を見送った（行を見送りで作って何もせず終わる。終わりの状態）}
     - {from: 実行中, to: 正常終了, by: システム, when: 手順を終えた}
     - {from: 実行中, to: 異常終了, by: システム, when: エラーで止まった（監視が情報システム部へ知らせる。流し直しはバッチの rerun に従う）}
   no_manual_end:

@@ -11,7 +11,7 @@ history: {way: 履歴テーブル}
 attributes:
   - {name: 出荷実績番号, column: shipment_no, type: string(14), pk: true, fk: EN-028.shipment_no}
   - {name: 明細番号, column: line_no, type: integer, pk: true}
-  - {name: 出荷実績明細 ID, column: shipment_line_id, type: bigint, required: true, unique: true}
+  - {name: 出荷実績明細 ID, column: shipment_line_id, type: bigint, required: true, unique: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス。移した明細は投入のときに振り、投入の後にシーケンスを進める）}
   - {name: 受注明細, column: order_line_id, type: bigint, required: true, fk: EN-025.order_line_id}
   - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id, description: ロット番号を管理しない商品はロットなしの行}
   - {name: シリアル番号, column: serial_no, type: string(40)}

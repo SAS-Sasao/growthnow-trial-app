@@ -106,7 +106,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
-  input: {受注番号: '202704050001', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
+  input: {受注番号: 'J00000000002', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
   expected: 409 VERSION_CONFLICT を返し、受注明細は単価 1,200・金額 12,000 のまま（当て直した単価と金額は残らない）
 - id: UT-094
   target: {module: MD-13, function: RegisterOrder.execute}

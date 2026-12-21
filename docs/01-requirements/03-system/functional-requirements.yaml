@@ -30,7 +30,7 @@ items:
   volume: 1 日平均 2,500 明細（全ての受け方の合計）。うち電話 625・FAX 750・メール 250 明細。山は 9〜11 時に 1 日の 40%、14〜15 時に 20%。月末は 3,750 明細
   roles: [営業事務]
   exceptions: [販売の許可が無いか期限切れの医療機関からの高度管理医療機器の明細は、登録を拒否する。高度管理医療機器でない明細は登録できる, 与信の限度を超えた受注は保留にし、経理の課長が承認したら確定する, 受注の時点で物流センターの在庫が足りないときは、受注残として受ける。引き当ては倉庫管理のシステムに任せる, 医療機関のマスタ・商品のマスタに無いものを含む受注は保留にし、営業事務が直して登録する, 登録した受注の変更・取り消しは、出荷の指示を送る前までできる。確定した受注の数量・商品を変えたら販売の許可と与信の確認をやり直し、通らなければ保留に戻す]
-  inquiry: [INQ-028, INQ-081, INQ-008, INQ-003, INQ-005, INQ-035, INQ-037, INQ-043, INQ-071, INQ-072, INQ-083, INQ-084, INQ-086, INQ-092, INQ-153, INQ-154]
+  inquiry: [INQ-028, INQ-081, INQ-008, INQ-003, INQ-005, INQ-035, INQ-037, INQ-043, INQ-071, INQ-072, INQ-083, INQ-084, INQ-086, INQ-092, INQ-153, INQ-154, INQ-192]
   question: [Q-01, Q-02, Q-15]
   source: [RFP-013, RFP-029, RFP-021]
   decided_by: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-033, DC-054, DC-056]
@@ -418,7 +418,7 @@ items:
   volume: 医療機関 約 1,200。締め日ごとに月末 960・20 日 180・25 日 60 機関
   roles: [経理]
   exceptions: [締めた後に見つかった請求の誤りは、請求書を取り消して出し直し、取り消しの売上の仕訳を送る]
-  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150, INQ-185]
+  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150, INQ-185, INQ-193]
   question: [Q-03]
   source: [RFP-047, RFP-048, RFP-024]
   decided_by: [DC-006, DC-023, DC-027, DC-029, DC-030, DC-036, DC-040, DC-041, DC-042, DC-043]
@@ -465,7 +465,7 @@ items:
   volume: 締めのたびに作る（締め日は月 3 回）
   roles: [経理]
   exceptions: [送った売上の仕訳の誤りは、取り消しの売上の仕訳を送って直す]
-  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163, INQ-185]
+  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163, INQ-185, INQ-193]
   source: [RFP-051, RFP-027]
   decided_by: [DC-036, DC-042, DC-043, DC-044, DC-051]
 - id: FN-029

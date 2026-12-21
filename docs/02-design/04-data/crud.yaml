@@ -12,10 +12,11 @@
 #   読み替えの表は要らないので表を置かない。代案（病院ごとの商品のコード）になったときだけ表が要る。推す案のときに納品先に要る病院の部署のコードの列も、回答の形で決める（INQ-162 (2)）
 # - 会計の勘定科目の表は未決（INQ-163 (4) で勘定科目・税区分のコードの値を経理に聞いている）。値が売上と取り消しの貸借の数個で変わらないなら売上仕訳作成の決まりに持ち、表を置かない。
 #   経理が科目を保守する形の回答なら表にする。どちらかは回答で決める
-# - 受付記録（DP-09）は EN-049。使う機能は機能の protection に DP-09 のある機能（作る・読む・済みにする）。24 時間を過ぎた行を消すのは保存期間超過データ削除（BT-14）で、
-#   BT-14 の機能のうち保存期間の決めを持つ操作記録（FN-043）の行に D を置いた
+# - 受付記録（DP-09）は EN-049。使うのは新しく作る登録の API を持つ機能だけ（DC-088）で、作る・読む・済みにする・業務が戻ったら消す（CRUD）。
+#   24 時間を過ぎた行を消すのは保存期間超過データ削除（BT-14）で、BT-14 の機能のうち保存期間の決めを持つ操作記録（FN-043）の行に D を置いた
 # - 採番（EN-050）の行（請求書番号。番号種類 invoices.invoice_no）は機能で作らず、移行の初めの値（MS-10）で入れる。コードの表と同じく D2 の警告（作る機能が無い）が出る
-# - ジョブ記録（EN-051）は定時のジョブと移行ツールの起動ごとに作る（ADR-004）。行は手順に「ジョブの記録に残す」と書いたバッチの機能に置いた
+# - ジョブ記録（EN-051）は定時のジョブと移行ツールの起動ごとに作る（ADR-004）。全部のバッチ（BT-01〜15）について、バッチの名前の処理を受け持つ機能 1 つに C・U を置いた
+#   （バッチの fn の並びの全部に置くと、画面の機能〈マスタの保守など〉にも置くことになるため）
 meta:
   title: CRUD マトリックス
   renders_to:
@@ -82,7 +83,7 @@ items:
 # 出荷と在庫
 - {fn: FN-012, entity: 出荷指示, ops: C}
 - {fn: FN-012, entity: 出荷指示明細, ops: C}
-- {fn: FN-012, entity: 受注, ops: R}
+- {fn: FN-012, entity: 受注, ops: RU, decided_by: [DC-092]}   # 受注の行を FOR UPDATE で取り、明細の更新で受注の版を 1 足す
 - {fn: FN-012, entity: 受注明細, ops: RU}
 - {fn: FN-012, entity: 納品先, ops: R}
 - {fn: FN-012, entity: 短期限品了承, ops: R}
@@ -270,7 +271,7 @@ items:
 - {fn: FN-044, entity: 預託在庫, ops: C}
 - {fn: FN-044, entity: 保管出荷実績, ops: C}
 # 入金
-- {fn: FN-045, entity: 入金, ops: C}
+- {fn: FN-045, entity: 入金, ops: CU, decided_by: [DC-092]}   # 手順で入金を更新する段に合わせた
 - {fn: FN-045, entity: 消込, ops: C}
 - {fn: FN-045, entity: 請求, ops: RU}
 - {fn: FN-045, entity: 請求先, ops: R}
@@ -280,38 +281,58 @@ items:
 # 2026-12-21 のデータの観点のレビューで足したエンティティ（営業日カレンダー・センター稼働日・送信待ち・連携記録・セッション）
 - {fn: FN-013, entity: 営業日カレンダー, ops: R}
 - {fn: FN-013, entity: センター稼働日, ops: R}
-- {fn: FN-013, entity: 送信待ち, ops: CRU, decided_by: [DC-085]}   # C は送り直しで行を作り直す分を含む
+- {fn: FN-013, entity: 送信待ち, ops: CRU, decided_by: [DC-085, DC-087, DC-089]}   # C は連携送信（BT-03）で作る新しいファイルの行。U は送り直し（待ちに戻す）と送信中止。送り直しで行は作り直さない
 - {fn: FN-013, entity: 連携記録, ops: CR}
 - {fn: FN-025, entity: 営業日カレンダー, ops: R}
 - {fn: FN-022, entity: 営業日カレンダー, ops: R}
-- {fn: FN-029, entity: 送信待ち, ops: CRU, decided_by: [DC-085]}   # C は送り直しで行を作り直す分を含む
+- {fn: FN-029, entity: 送信待ち, ops: U, decided_by: [DC-085, DC-087, DC-089]}   # 送り直し（待ちに戻し送った回数を 0 にする）と送信中止。行は作り直さない（作るのは FN-028）
 - {fn: FN-029, entity: 連携記録, ops: CR}
 - {fn: FN-005, entity: 送信待ち, ops: C}
 - {fn: FN-005, entity: 連携記録, ops: CRU}
 - {fn: FN-006, entity: 連携記録, ops: RU}
 - {fn: FN-006, entity: 送信待ち, ops: C, decided_by: [DC-083]}   # 取込エラーの注文の修正登録・取消の後の受付結果返信（IF-06）
-- {fn: FN-026, entity: 送信待ち, ops: C}
+- {fn: FN-026, entity: 送信待ち, ops: CRU, decided_by: [DC-086, DC-089]}   # 請求書一括発行の送り出しの行を作り、出し直しの請求書発行の行（FN-025 が作る）を読んで済みにする
 - {fn: FN-014, entity: 連携記録, ops: CRU}
 - {fn: FN-018, entity: 連携記録, ops: CRU}
 - {fn: FN-045, entity: 連携記録, ops: CRU}
 - {fn: FN-042, entity: セッション, ops: CRUD}
 # 2026-12-21 改訂で足したエンティティ（受付記録・採番・ジョブ記録。DC-073・DC-074）
-- {fn: FN-001, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-003, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-006, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-009, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-022, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-023, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-030, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-045, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-046, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
-- {fn: FN-043, entity: 受付記録, ops: D, decided_by: [DC-073]}
+# 受付記録は新しく作る登録の API だけで使う（DC-088）。C は処理中の行を先に足す、R は同じ受付の番号の行を読む、U は業務の中で済みにする、
+# D は業務が戻ったときと、処理中のまま 60 秒を過ぎた行を消して取り直すとき（DC-084・DC-088）
+- {fn: FN-001, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 受注登録
+- {fn: FN-003, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # Web 注文
+- {fn: FN-006, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 取込エラー注文の修正登録
+- {fn: FN-009, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 保留受注の承認・却下
+- {fn: FN-022, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 返品・引き上げ・棚卸の差
+- {fn: FN-023, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 消費報告の登録
+- {fn: FN-025, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 請求書の出し直し（取消は版で守り、受付の番号を取らない）
+- {fn: FN-030, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 出荷停止
+- {fn: FN-045, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 入金明細取込
+- {fn: FN-046, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 入金消込
+- {fn: FN-043, entity: 受付記録, ops: D, decided_by: [DC-073]}   # BT-14 が期限の 24 時間を過ぎた行を消す
 - {fn: FN-025, entity: 採番, ops: RU, decided_by: [DC-074]}
-- {fn: FN-025, entity: 受付記録, ops: CRU, decided_by: [DC-073]}   # 経理の取消・出し直しの画面の操作（DP-09）
 - {fn: FN-025, entity: 売上仕訳, ops: C, decided_by: [DC-069]}   # 取消の売上仕訳（マイナス）と出し直しの売上仕訳（プラス）
-- {fn: FN-012, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
-- {fn: FN-017, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
-- {fn: FN-026, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
-- {fn: FN-028, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
-- {fn: FN-043, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
-- {fn: FN-044, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
+- {fn: FN-025, entity: 送信待ち, ops: C, decided_by: [DC-086, DC-089]}   # 出し直した請求書の請求書発行の行（1 件分）
+# 送信待ちの行は、出荷指示は連携のワーカー（FN-013）がファイル 1 本ごとに作り、業務のトランザクション（FN-001・FN-011・FN-012）は作らない。
+# 出荷停止・知らせのメール・請求書発行の行は、それを作る機能が業務のトランザクションで作る（DC-091 (3)）
+- {fn: FN-030, entity: 送信待ち, ops: C, decided_by: [DC-087, DC-091]}   # 出荷停止ロット番号通知（IF-04）の行
+- {fn: FN-008, entity: 送信待ち, ops: C, decided_by: [DC-091]}   # 販売許可の期限の知らせのメール
+- {fn: FN-009, entity: 送信待ち, ops: C, decided_by: [DC-091]}   # 保留受注の知らせのメール
+- {fn: FN-016, entity: 送信待ち, ops: C, decided_by: [DC-091]}   # 短期限の預託在庫の知らせのメール
+- {fn: FN-032, entity: 送信待ち, ops: C, decided_by: [DC-091]}   # 知らせのメール
+# ジョブ記録はバッチ（BT-01〜15）の起動ごとに作り（C）、終わりに直す（U）。行はバッチごとに 1 つの機能（バッチの名前の処理を受け持つ機能）に置く（ADR-004）
+- {fn: FN-006, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-01 EDI注文取込
+- {fn: FN-012, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-02 出荷指示作成
+- {fn: FN-013, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-03 連携送信
+- {fn: FN-014, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-04 出荷実績取込
+- {fn: FN-018, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-05 物流センター在庫取込
+- {fn: FN-025, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-06 締め
+- {fn: FN-026, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-07 請求書一括発行
+- {fn: FN-028, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-08 売上仕訳作成
+- {fn: FN-031, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-09 帳票控え作成
+- {fn: FN-008, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-10 販売許可期限通知
+- {fn: FN-022, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-11 短期限預託在庫通知
+- {fn: FN-009, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-12 保留受注通知
+- {fn: FN-017, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-13 保管出荷実績移動
+- {fn: FN-043, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-14 保存期間超過データ削除
+- {fn: FN-044, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-15 移行データ取込

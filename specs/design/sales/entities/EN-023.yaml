@@ -11,7 +11,7 @@ history: {way: 履歴テーブル}
 attributes:
   - {name: 注文番号, column: request_no, type: string(20), pk: true, fk: EN-022.request_no}
   - {name: 明細番号, column: line_no, type: integer, pk: true}
-  - {name: 注文明細 ID, column: request_line_id, type: bigint, required: true, unique: true, description: 受注明細から元の注文明細を指すための一意の番号}
+  - {name: 注文明細 ID, column: request_line_id, type: bigint, required: true, unique: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 受注明細から元の注文明細を指すための一意の番号（内部の連番。DB のシーケンス）}
   - {name: 受信商品コード, column: received_product_code, type: string(20), required: true}
   - {name: 商品, column: product_code, type: string(20), fk: EN-018.product_code}
   - {name: 受信納品先コード, column: received_destination_code, type: string(20)}
