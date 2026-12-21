@@ -7,11 +7,15 @@ table: order_requests
 kind: トランザクション
 tenant: false
 description: 医療機関の EDI から受け取った注文のデータ（受け取ったままの値）。取り込めたら受注を作り、取り込めなかったものは取込エラーとして残し営業事務が直す。Web の注文は画面で確かめてから直に受注にするので、ここには持たない
+decided_by: [DC-075, DC-083]
 history: {way: 履歴テーブル}
 attributes:
   - {name: 注文番号, column: request_no, type: string(20), pk: true}
   - {name: 受信日時, column: received_at, type: timestamp, required: true, description: 緊急受注の 15 時の判定に使う}
   - {name: 受信ファイル名, column: file_name, type: string(200), required: true}
+  - {name: 受信連携記録, column: interface_log_id, type: bigint, required: true, fk: EN-047.interface_log_id, decided_by: [DC-075], description: "注文を受け取ったファイルの連携記録（受け取りの記録）。EDI 注文取込（BT-01）の流し直しで、同じ病院・相手伝票番号の注文が同じファイルから前の回にコミットしたもの（前の回の結果で返す）か、別のファイルで届いた本当の二重の送り（重複で返す）かを見分ける"}
+  - {name: 結果返信状態, column: reply_status, type: "enum(未返信,確認中返信済み,返信済み)", required: true, decided_by: [DC-075, DC-083], description: "病院へ受付結果返信（IF-06）を返したかの印。作ったときは未返信。取込済みは受付（受注番号）を、販売許可で受けない明細は不可を返して返信済み。取込エラーは確認中を返して確認中返信済みにし、営業事務が直した（修正済み）か取り消した（取り消し）後の回に受付か不可を返して返信済みにする。医療機関の行を取れず受付のまま残した注文（LOCK_TIMEOUT）は未返信のまま次の回に返す"}
+  - {name: 結果返信日時, column: replied_at, type: timestamp, decided_by: [DC-075], description: 最後に受付結果返信の送信待ちに載せた日時}
   - {name: 相手伝票番号, column: partner_slip_no, type: string(30), required: true, description: 医療機関の EDI の伝票番号。受信医療機関コードとの組で二重の取り込みを弾く}
   - {name: 受信医療機関コード, column: received_institution_code, type: string(20), required: true, description: 受け取ったままのコード}
   - {name: 医療機関, column: institution_code, type: string(10), fk: EN-008.institution_code, description: 受信医療機関コードを EDI 取引先コードで引いた結果。引けなければ空で取込エラー}

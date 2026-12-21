@@ -1,0 +1,34 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+# 2026-12-21 改訂（DC-073）: 方式の二重登録の防止（DP-09）の「受付の記録の表」をエンティティにした（独立レビュー R2-01・検査 D18）
+# 検査 D11 の警告「EN-049 は EN-004（利用者）の明細（案: 利用者明細）」は当てはまらない（誤検知）。主キーに利用者の外部キーが入るのは、DC-073 の
+# 「受付の番号・利用者・API で一意」を主キーで守るため（gen_ddl は 1 列の一意しか書けない）。受付番号は行の番号でなく画面が作る UUID で、利用者の明細ではない。
+# 名前は方式の用語「受付の記録」の複合名詞のままにする
+id: EN-049
+name: 受付記録
+aliases: [受付の記録, 受付の記録の表]
+concept: CE-025
+table: idempotency_records
+kind: トランザクション
+tenant: false
+decided_by: [DC-073]
+description: >-
+  画面の登録の 1 回の送信の受付の番号（Idempotency-Key）と、その結果の記録（DP-09）。同じ受付の番号・利用者・API の 2 回目は処理をせず、
+  ここに残した 1 回目の応答を返す。受付の番号・利用者・API の組を主キーにして一意にする（別の利用者・別の API がたまたま同じ番号を送っても混ざらない）。
+  2 回目の要求の中身のハッシュが 1 回目と違うときの返し方は方式（DP-09）と API の設計に従う。期限（受け付けてから 24 時間）を過ぎた行は
+  保存期間超過データ削除（BT-14 の手順 1。毎日 3 時）が消す
+history: {way: 持たない, reason: 24 時間だけ持つ二重登録の防止の行。業務の結果は業務の表と操作記録に残り、この行の過去の値は要らない}
+attributes:
+  - {name: 受付番号, column: idempotency_key, type: string(36), pk: true, description: 画面が開いたときに作る UUID（Idempotency-Key の見出しの値）}
+  - {name: 利用者, column: user_id, type: string(36), pk: true, fk: EN-004.user_id, description: 送った利用者（ログインしている利用者）}
+  - {name: API ID, column: api_id, type: string(16), pk: true, description: 呼ばれた API の ID（API 定義の x-id。API-001 など）}
+  - {name: 要求ハッシュ, column: request_hash, type: string(64), required: true, description: 要求の本文の SHA-256。同じ受付の番号で中身の違う要求を見分ける}
+  - {name: 受付状態, column: record_status, type: "enum(処理中,済み)", required: true}
+  - {name: 応答コード, column: response_status, type: integer, description: 1 回目に返した HTTP の状態のコード。済みのとき入れる}
+  - {name: 応答本文, column: response_body, type: text, description: 1 回目に返した応答の本文（JSON）。2 回目はこれをそのまま返す}
+  - {name: 受付日時, column: received_at, type: timestamp, required: true}
+  - {name: 期限, column: expires_at, type: timestamp, required: true, description: 受付日時 + 24 時間。過ぎた行は BT-14 が消す}
+states:
+  field: 受付状態
+  transitions:
+    - {from: 処理中, to: 済み, by: システム, when: 業務の更新を終えて応答を返した（応答のコードと本文を残す）}

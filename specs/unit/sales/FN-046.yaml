@@ -296,3 +296,71 @@ items:
     入金: 入金 RC0000000003（消込済み・入金額 100,000・消込済金額 100,000・版 3）
     消込: AL0011（有効・60,000・請求 202710000001）と AL0012（有効・40,000・請求 202710000002）のうち AL0012 を取り消す
   expected: 消込 AL0012 は取り消し・AL0011 は有効のまま、入金は一部消込・消込済金額 60,000・版 4、請求 202710000002 の入金済金額は 40,000 減る
+# ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
+- id: UT-967
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 二重登録
+  from: API-075#DUPLICATE_REQUEST
+  decided_by:
+  - DC-084
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000・版 1）
+    割り当て: 請求 202710000001 に 50,000
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000967
+    受付記録: 同じ受付の番号・経理の利用者・API-075 の行が受付状態 処理中（受付日時は 10 秒前）
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ依頼を処理しています。しばらくして結果を確かめてください」）を返し、消し込まない。2 回目で消込は増えず、請求の入金済金額も増えない
+- id: UT-968
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 二重登録
+  from: API-075#IDEMPOTENCY_KEY_MISMATCH
+  decided_by:
+  - DC-084
+  input:
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000968
+    1 回目: 入金 RC0000000001 を請求 202710000001 に 50,000（201 で済み）
+    2 回目: 同じ受付の番号で請求 202710000001 に 60,000
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「画面を開き直してください」）を返し、消込は 1 件・消込額 50,000、請求 202710000001 の入金済金額は 50,000 のまま
+- id: UT-969
+  target:
+    module: MD-18
+    function: AllocateReceipt.execute
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-075#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  - DC-084
+  input:
+    入金: 入金 RC0000000001（未消込・入金額 100,000・版 1）
+    割り当て: 請求 202710000001 に 50,000
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000969
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、消し込みませんでした」）を返し、ロールバックで消込 0 件・入金は未消込・版 1、請求の入金済金額は変えない。受付記録の処理中の行は消え 0 件になる。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
+- id: UT-970
+  target:
+    module: MD-18
+    function: AllocateReceipt.cancel
+  fn:
+  - FN-046
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-076#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    入金: 入金 RC0000000002（一部消込・消込済金額 100,000・版 3）
+    消込: AL0012（有効・40,000・請求 202710000002）を取り消す
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで AL0012 は有効・入金は消込済金額 100,000・版 3、請求 202710000002 の入金済金額は変えない

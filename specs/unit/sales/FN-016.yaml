@@ -96,3 +96,13 @@ items:
   from: SC-06#与信限度額
   input: {画面: SC-06 医療機関マスタ登録, 医療機関: '1000000001', 与信限度額: -1, 版: 3}
   expected: 400 VALIDATION_ERROR（与信限度額は 0 以上）を返し、与信限度額は 5,000,000・版 3 のまま
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け）
+- id: UT-896
+  target: {module: MD-14, function: RecordShortExpiryConsent.execute}
+  fn: [FN-016]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-047#OPERATION_LOG_FAILED
+  decided_by: [DC-082]
+  input: {医療機関: '1000000001（版 3・短期限品了承 無し）', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 3, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで短期限品了承は 0 件・医療機関は版 3 のまま

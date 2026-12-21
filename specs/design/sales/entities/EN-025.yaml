@@ -6,7 +6,11 @@ concept: CE-013
 table: order_lines
 kind: トランザクション
 tenant: false
-description: 受注の商品ごとの行。数量と当てた単価と状態を持つ（状態は明細ごと）。受注明細 ID は出荷指示明細・出荷実績明細・返品から指すための一意の番号
+description: >-
+  受注の商品ごとの行。数量と当てた単価と状態を持つ（状態は明細ごと）。受注明細 ID は出荷指示明細・出荷実績明細・返品から指すための一意の番号。
+  出荷の指示を送った後に出せなくなった明細は営業事務が打ち切る（DC-071）。打ち切った数量は与信の「確定した受注の未出荷」から外し、締めは出荷した数量だけを請求する
+decided_by: [DC-071, DC-074]
+inquiry: [INQ-154, INQ-161, INQ-173, INQ-183]
 history: {way: 履歴テーブル}
 attributes:
   - {name: 受注番号, column: order_no, type: string(12), pk: true, fk: EN-024.order_no}
@@ -21,23 +25,29 @@ attributes:
   - {name: 返品数量, column: returned_quantity, type: integer, required: true}
   - {name: 注文明細, column: request_line_id, type: bigint, fk: EN-023.request_line_id, unique: true, description: EDI の注文から作ったときの元の注文明細（1 つの注文明細から受注明細は 1 つ）}
   - {name: 確定日時, column: confirmed_at, type: timestamp, description: 確定にした時刻。緊急受注の出荷の指示（確定から 5 分以内）の起点}
-  - {name: 状態, column: status, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し)", required: true}
+  - {name: 状態, column: status, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)", required: true, decided_by: [DC-071]}
   - {name: 保留理由, column: hold_reason, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)"}
   - {name: 取消理由, column: cancel_reason, type: string(200)}
+  - {name: 打ち切り数量, column: cutoff_quantity, type: integer, decided_by: [DC-071], description: 出荷しないと決めた残りの数量（販売単位）。出荷の指示を送った → 打ち切り は数量の全部、一部出荷 → 出荷した（打ち切り）は 数量 − 出荷済数量。打ち切らない明細は空}
+  - {name: 打ち切り理由, column: cutoff_reason, type: string(200), decided_by: [DC-071], description: 営業事務が入れる（欠品で出せない・病院が要らなくなった など）。打ち切ったとき必須}
+  - {name: 打ち切り日時, column: cutoff_at, type: timestamp, decided_by: [DC-071]}
+  - {name: 打ち切り者, column: cutoff_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-071, DC-080], description: 打ち切った営業事務の利用者}
 states:
   field: 状態
   transitions:
-    - {from: 登録, to: 確定, by: システム, when: 販売の許可・与信・マスタの確かめを通る}
-    - {from: 登録, to: 保留, by: システム, when: 与信の限度を超える・マスタに無いものを含む}
-    - {from: 保留, to: 確定, by: SH-19, when: 与信の超過を承認した}
-    - {from: 保留, to: 登録, by: SH-02, when: マスタに無いものを直して登録し直した}
+    - {from: 登録, to: 確定, by: システム, when: 販売の許可・与信・マスタの確かめを通る（RL-06 R6）}
+    - {from: 登録, to: 保留, by: システム, decided_by: [DC-071], when: "受注の全部の明細を保留にし、保留理由に入れる。マスタ未登録（医療機関・納品先・商品がマスタに無いか販売終了。RL-06 R3）・単価なし（RL-01 R3・RL-06 R4）・与信超過（RL-03 R2・RL-06 R5）のどれか。理由が 2 つ以上なら マスタ未登録 → 単価なし → 与信超過 の順の先の 1 つ"}
+    - {from: 保留, to: 確定, by: SH-19, when: 保留理由が与信超過の受注を経理の課長が承認した（RL-06 R7）}
+    - {from: 保留, to: 登録, by: SH-02, decided_by: [DC-071], when: "保留理由がマスタ未登録・単価なしの明細を、営業事務がマスタ・単価を直して登録し直した（受注確定の判定をやり直す）。マスタ未登録で使うかは INQ-154 の回答待ち（回答が B〈画面の受注も保留として受ける〉のとき使う。推す案 A では販売終了の確かめ直しの後だけ）"}
     - {from: 保留, to: 取り消し, by: SH-02・SH-08, when: 確定の前に取り消した}
-    - {from: 確定, to: 保留, by: システム, when: 数量・商品を変えて確かめ直し、販売の許可か与信の確かめが通らない}
+    - {from: 確定, to: 保留, by: システム, decided_by: [DC-071], when: "出荷の指示の前に商品か数量を変えて確かめ直し（RL-06 R8）、通らない。保留理由は 販売許可再確認（RL-02 R6）・マスタ未登録（変更の確かめ直しで販売終了の商品。RL-06 R3）・単価なし（RL-01 R3）・与信超過（RL-03 R2）のどれか"}
     - {from: 確定, to: 取り消し, by: SH-02, when: 出荷の指示を送る前に取り消した}
     - {from: 確定, to: 出荷の指示を送った, by: システム, when: 出荷の指示を送った（緊急受注は確定から 5 分以内、ほかは毎時 0 分）}
     - {from: 出荷の指示を送った, to: 出荷した, by: システム, when: 出荷実績が出荷の指示の数量どおり}
     - {from: 出荷の指示を送った, to: 一部出荷, by: システム, when: 出荷実績が出荷の指示の数量より少ない}
+    - {from: 出荷の指示を送った, to: 打ち切り, by: SH-02, decided_by: [DC-071], when: "物流センターから出せないと連絡を受け（欠品など）、営業事務が打ち切り理由を入れて打ち切った。打ち切り数量は数量の全部で、請求しない（終わり）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）"}
     - {from: 一部出荷, to: 出荷した, by: システム, when: 残りの出荷実績を受け取った}
+    - {from: 一部出荷, to: 出荷した, by: SH-02, decided_by: [DC-071], when: "残りを出さないと決め、営業事務が打ち切り理由を入れて残りを打ち切った（打ち切り数量 = 数量 − 出荷済数量。締めは出荷した数量だけを請求する）"}
     - {from: 出荷した, to: 請求した, by: システム, when: 締めで請求書に載せた}
     - {from: 請求した, to: 出荷した, by: SH-04, when: 請求書を取り消し、出し直すため請求から外した}
     - {from: 出荷した, to: 返品した, by: SH-02, when: 返品を元の受注に結び付けて登録した}

@@ -118,3 +118,76 @@ items:
     呼ぶ API: API-037 出荷停止ロット番号登録
     ロット: LOT-A001
   expected: 403 FORBIDDEN。ロットは出荷停止にならない
+# ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
+- id: UT-940
+  target:
+    module: MD-20
+    function: SearchRecallTargets.search
+  fn:
+  - FN-030
+  - FN-031
+  technique: エラー
+  aspect: 二重登録
+  from: API-035#DUPLICATE_REQUEST
+  decided_by:
+  - DC-084
+  input:
+    商品: P0000000000000000001
+    ロット番号: LOT-A001
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000940
+    受付記録: 同じ受付の番号・回収の責任者の利用者・API-035 の行が受付状態 処理中（受付日時は 10 秒前）
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ依頼を処理しています。しばらくして結果を確かめてください」）を返し、検索を受け付けない。検索のジョブは 2 回目で増えない
+- id: UT-941
+  target:
+    module: MD-20
+    function: SearchRecallTargets.search
+  fn:
+  - FN-030
+  - FN-031
+  technique: エラー
+  aspect: 二重登録
+  from: API-035#IDEMPOTENCY_KEY_MISMATCH
+  decided_by:
+  - DC-084
+  input:
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000941
+    1 回目: 商品 P0000000000000000001・ロット番号 LOT-A001（202 で済み。検索の番号 RS0000000002）
+    2 回目: 同じ受付の番号でロット番号 LOT-A002
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「画面を開き直してください」）を返し、LOT-A002 の検索は受け付けない。検索のジョブは RS0000000002 の 1 件のまま
+- id: UT-942
+  target:
+    module: MD-20
+    function: SearchRecallTargets.search
+  fn:
+  - FN-030
+  - FN-031
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-035#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  - DC-084
+  input:
+    商品: P0000000000000000001
+    ロット番号: LOT-A001
+    受付の番号: 7f1c0b0e-0000-4000-8000-000000000942
+    起こすこと: 検索の受付の操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで検索のジョブ 0 件。受付記録の処理中の行は消え 0 件になり、ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
+- id: UT-943
+  target:
+    module: MD-20
+    function: SearchRecallTargets.stop_lot
+  fn:
+  - FN-030
+  - FN-013
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-037#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    ロット: LOT-A001（出荷停止 偽・版 1）
+    出荷停止の理由: 回収の対象
+    画面で読んだ版: 1
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでロットは出荷停止 偽・版 1、出荷停止ロット番号通知（IF-04）の送信待ちの行は 0 行。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる

@@ -57,7 +57,7 @@ items:
     nf: [NF-38, NF-41, NF-31]
     fn: [FN-001, FN-020, FN-031, FN-042]
     source: [RFP-066, RFP-008, RFP-009]
-    inquiry: [INQ-067, INQ-068, INQ-038, INQ-034]
+    inquiry: [INQ-067, INQ-068, INQ-038, INQ-034, INQ-189]
     decided_by: [DC-031, DC-052]
 
   - id: AR-03
@@ -71,7 +71,7 @@ items:
     nf: [NF-39, NF-12, NF-10]
     fn: [FN-003]
     source: [RFP-030, RFP-073]
-    inquiry: [INQ-022, INQ-068, INQ-073]
+    inquiry: [INQ-022, INQ-068, INQ-073, INQ-189]
     decided_by: [DC-053]
 
   - id: AR-04
@@ -85,7 +85,7 @@ items:
     nf: [NF-40, NF-19]
     fn: [FN-023]
     source: [RFP-044, RFP-055]
-    inquiry: [INQ-019, INQ-039, INQ-042, INQ-068]
+    inquiry: [INQ-019, INQ-039, INQ-042, INQ-068, INQ-189]
     decided_by: [DC-019, DC-038, DC-053]
 
   # ================= アプリ =================

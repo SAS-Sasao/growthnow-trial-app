@@ -6,6 +6,7 @@ id: SC-10
 purpose: 受注一覧・出荷一覧・預託在庫消費一覧を、帳票ごとの条件で絞って画面に出し、CSV（預託在庫消費一覧は PDF も）で取り出す
 roles: [SH-01, SH-02, SH-03, SH-04]
 inquiry: [INQ-177, INQ-114]
+decided_by: [DC-071]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
@@ -36,7 +37,7 @@ fields:
 - {name: 使用日（から）, area: 条件, io: 入力, maps_to: 消費報告明細.使用日, type: date, check: 預託在庫消費一覧のとき必須}
 - {name: 使用日（まで）, area: 条件, io: 入力, maps_to: 消費報告明細.使用日, type: date, check: 使用日（から）以後}
 - {name: 医療機関, area: 条件, io: 入力, maps_to: 受注.医療機関, type: string(10), check: 名前で引いて選ぶ。営業は担当の医療機関だけ}
-- {name: 受注の状態, area: 条件, io: 入力, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し)", check: 複数選べる（明細ごとの状態）}
+- {name: 受注の状態, area: 条件, io: 入力, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)", check: 複数選べる（明細ごとの状態）}
 - {name: 物流センター, area: 条件, io: 入力, maps_to: 出荷指示.物流センター, type: string(4)}
 - {name: 病院, area: 条件, io: 入力, maps_to: 消費報告.医療機関, type: string(10), check: 預託在庫を置く病院から選ぶ}
 - {name: 消費報告の状態, area: 条件, io: 入力, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)"}

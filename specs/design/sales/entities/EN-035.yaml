@@ -9,7 +9,7 @@ tenant: false
 description: 病院が預託在庫を使ったことの報告（タブレットの 1 回の入力）。棚卸の差を営業事務が消費報告として登録することもある
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 消費報告番号, column: report_no, type: string(12), pk: true}
+  - {name: 消費報告番号, column: report_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: シーケンス, format: "C + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 C00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい"}}
   - {name: 医療機関, column: institution_code, type: string(10), required: true, fk: EN-008.institution_code}
   - {name: 報告区分, column: report_type, type: "enum(タブレット,棚卸差)", required: true}
   - {name: 報告日時, column: reported_at, type: timestamp, required: true}

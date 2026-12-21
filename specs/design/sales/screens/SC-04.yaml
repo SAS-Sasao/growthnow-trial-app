@@ -6,6 +6,7 @@ purpose: >-
   自分の病院の預託在庫にあるかと残りをその場で確かめる。読めないときは番号を手で入れる（営業事務が翌営業日の確認で照らす）
 roles: [SH-09]
 inquiry: [INQ-178]
+decided_by: [DC-079]
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, 病院名, ログインした人]}
@@ -26,7 +27,8 @@ fields:
 - {name: 読取方法, area: 使った分, io: 表示, maps_to: 消費報告明細.読取方法, type: "enum(バーコード,手入力)"}
 events:
 - {trigger: バーコードを読んだ・番号を手で入れて確かめるを押した, action: 自分の病院の預託在庫にあるかと残りを確かめ、使った分の行に足す, api: API-027, fn: [FN-023], message: MSG-02}
-- {trigger: 使った分を報告のボタン, action: 消費報告を登録し、預託在庫を減らす（1 回に 1〜50 行）, api: API-025, fn: [FN-023, FN-022, FN-007], next: SC-15, message: MSG-01}
+- {trigger: 使った分が 50 行のときにバーコードを読んだ・番号を入れた, action: 行に足さない。先に今の 50 行を報告してから続けるよう出す（1 回の報告は 1〜50 行。INQ-178 の推す案。DC-079）, message: MSG-06}
+- {trigger: 使った分を報告のボタン, action: 消費報告を登録し、預託在庫を減らす（1 回に 1〜50 行。0 行ではボタンを押せない。DC-079）, api: API-025, fn: [FN-023, FN-022, FN-007], next: SC-15, message: MSG-01}
 - {trigger: 使った分を報告のボタン・残りを超えた, action: 登録しない。超えた行に印を付ける, api: API-025, message: MSG-03}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる, api: API-025, message: MSG-04}
 - {trigger: これまでの報告を見るのボタン, action: 自分の病院の消費報告を使用日で探して出す, api: API-026}
@@ -37,3 +39,4 @@ messages:
 - {id: MSG-03, kind: エラー, text: 預託在庫の残りを超えています。数量を確かめてください, when: CONSIGNMENT_SHORTAGE}
 - {id: MSG-04, kind: エラー, text: 混み合っています。もう一度報告してください, when: LOCK_TIMEOUT}
 - {id: MSG-05, kind: 確認, text: まだ報告していない行があります。捨てて戻りますか, when: 報告していない行がある}
+- {id: MSG-06, kind: 注意, text: 1 回の報告は 50 行までです。いまの分を報告してから続けてください, when: 50 行のときに行を足そうとした（INQ-178 の推す案）}

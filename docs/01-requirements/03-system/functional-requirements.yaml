@@ -97,7 +97,7 @@ items:
   volume: EDI でつなぐのは 18 病院。EDI の受注は 1 日 500 明細
   roles: [医療機関の EDI の持ち主, 情報システム部]
   exceptions: [受け取りに失敗したら、システムが 5 分おきに 3 回まで自動で受け取り直す。続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる（利用時間の外は翌朝 7 時）]
-  inquiry: [INQ-001, INQ-043, INQ-056, INQ-101, INQ-162, INQ-167]
+  inquiry: [INQ-001, INQ-043, INQ-056, INQ-101, INQ-162, INQ-167, INQ-188]
   question: [Q-10, Q-09]
   source: [RFP-031, RFP-032]
   decided_by: [DC-001, DC-003, DC-004, DC-018, DC-020, DC-051, DC-054]
@@ -113,7 +113,7 @@ items:
   volume: EDI の受注は 1 日 500 明細（18 病院）
   roles: [営業事務]
   exceptions: [形式に合わない注文のデータは取り込まず、取り込めなかった注文のデータとして残し、営業事務が画面で直して登録する, 医療機関のマスタ・商品のマスタに無いものを含む注文のデータは保留にし、営業事務が直して登録する]
-  inquiry: [INQ-001, INQ-052, INQ-043, INQ-071, INQ-132, INQ-154, INQ-162]
+  inquiry: [INQ-001, INQ-052, INQ-043, INQ-071, INQ-132, INQ-154, INQ-162, INQ-182, INQ-188]
   question: [Q-10, Q-15]
   source: [RFP-031, RFP-032]
   decided_by: [DC-003, DC-020, DC-021, DC-024, DC-025, DC-033, DC-054, DC-056]
@@ -160,7 +160,7 @@ items:
   volume: 与信の確認はすべての受注（1 日 900 件）で行い、保留は 1 日 15 件
   roles: [与信の限度を超えた受注を承認する役割, 経理]
   exceptions: [承認されないまま 2 営業日たった保留の受注は、受注を登録した営業事務と担当の営業に一覧で知らせる]
-  inquiry: [INQ-005, INQ-006, INQ-036, INQ-091, INQ-126, INQ-138, INQ-143, INQ-144, INQ-148, INQ-149, INQ-153, INQ-165]
+  inquiry: [INQ-005, INQ-006, INQ-036, INQ-091, INQ-126, INQ-138, INQ-143, INQ-144, INQ-148, INQ-149, INQ-153, INQ-165, INQ-187]
   question: [Q-02, Q-03, Q-13]
   source: [RFP-036]
   decided_by: [DC-023, DC-054, DC-056]
@@ -224,7 +224,7 @@ items:
   volume: 出荷の指示は 1 日 1,100 件
   roles: [倉庫管理のシステムの持ち主]
   exceptions: [送れなかったら 5 分おきに 3 回まで自動で送り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる]
-  inquiry: [INQ-007, INQ-040, INQ-044, INQ-056, INQ-084, INQ-089, INQ-092, INQ-101, INQ-133, INQ-161, INQ-167, INQ-171]
+  inquiry: [INQ-007, INQ-040, INQ-044, INQ-056, INQ-084, INQ-089, INQ-092, INQ-101, INQ-133, INQ-161, INQ-167, INQ-171, INQ-191]
   question: [Q-04]
   source: [RFP-037, RFP-038, RFP-028]
   decided_by: [DC-018, DC-024, DC-029, DC-031, DC-035, DC-051, DC-054, DC-056]
@@ -240,7 +240,7 @@ items:
   volume: 出荷の指示は 1 日 1,100 件。出荷の明細は 1 日 2,500 明細（月末は 3,750 明細）
   roles: [システム（担当の役割は無い）, 物流]
   exceptions: [出荷の実績の数量が出荷の指示より少ないときは一部出荷にし、残りは受注に残して後で出荷する。出荷した分はその締めで請求する, ロット番号・使用期限の管理が要る商品で、それらが欠けた出荷の実績は取り込まずに止め、物流部と情報システム部へ知らせて倉庫管理のシステムから送り直してもらう, 'ロット番号・シリアル番号・使用期限の管理の要否は商品ごとにマスタに持つ。管理しない商品（消耗品の約 9,000 品目）は、それらが無い出荷の実績として記録する']
-  inquiry: [INQ-029, INQ-004, INQ-040, INQ-044, INQ-075, INQ-081, INQ-085, INQ-113, INQ-151, INQ-173, INQ-174]
+  inquiry: [INQ-029, INQ-004, INQ-040, INQ-044, INQ-075, INQ-081, INQ-085, INQ-113, INQ-151, INQ-173, INQ-174, INQ-183, INQ-186]
   question: [Q-04, Q-07]
   source: [RFP-039, RFP-063]
   decided_by: [DC-016, DC-027, DC-030, DC-031, DC-034, DC-054]
@@ -418,7 +418,7 @@ items:
   volume: 医療機関 約 1,200。締め日ごとに月末 960・20 日 180・25 日 60 機関
   roles: [経理]
   exceptions: [締めた後に見つかった請求の誤りは、請求書を取り消して出し直し、取り消しの売上の仕訳を送る]
-  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150]
+  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150, INQ-185]
   question: [Q-03]
   source: [RFP-047, RFP-048, RFP-024]
   decided_by: [DC-006, DC-023, DC-027, DC-029, DC-030, DC-036, DC-040, DC-041, DC-042, DC-043]
@@ -465,7 +465,7 @@ items:
   volume: 締めのたびに作る（締め日は月 3 回）
   roles: [経理]
   exceptions: [送った売上の仕訳の誤りは、取り消しの売上の仕訳を送って直す]
-  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163]
+  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163, INQ-185]
   source: [RFP-051, RFP-027]
   decided_by: [DC-036, DC-042, DC-043, DC-044, DC-051]
 - id: FN-029
@@ -480,7 +480,7 @@ items:
   volume: 締めのたびに送る（締め日は月 3 回）
   roles: [経理, 会計のシステムの持ち主]
   exceptions: [置けなかったら 5 分おきに 3 回まで自動で送り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる]
-  inquiry: [INQ-017, INQ-056, INQ-082, INQ-101, INQ-163, INQ-167]
+  inquiry: [INQ-017, INQ-056, INQ-082, INQ-101, INQ-163, INQ-167, INQ-191]
   source: [RFP-051, RFP-027]
   decided_by: [DC-018, DC-043, DC-044, DC-051]
 - id: FN-030

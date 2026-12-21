@@ -221,7 +221,7 @@ items:
   note: 製品は DC-060 で決めたが、FastAPI と Uvicorn の版をネットで確かめていないので status は案のまま。版は実装の前（環境づくり 2027-09。ENV-02）に env-engineer と固めてこの行に書き、確定にする
   default: false
   candidates: [FastAPI + SQLAlchemy 2.0, Django]
-  reason: API の定義は OpenAPI 3.1（specs/design/sales/openapi.yaml）で、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API。crosscutting）。悲観ロック（SELECT … FOR UPDATE）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
+  reason: API の定義は OpenAPI 3.1（specs/design/sales/openapi.yaml）で、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API。crosscutting）。悲観ロック（FOR UPDATE を付けた SELECT）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
   rejected:
   - 'Django: 管理の画面と ORM を持つが、画面は React で作り（TS-04）、表の定義は gen_ddl が作るため、持つ機能の多くを使わない'
   nf: [NF-10, NF-11]

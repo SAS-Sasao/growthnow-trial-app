@@ -1,0 +1,27 @@
+run_id: 20261221-1004-design
+started: "2026-12-21T10:04:00+09:00"
+ended: null
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [.claude/state/review1-input.md, docs/01-requirements/]
+  limit_minutes: null   # 「時間がかかってよい」（オーナーの指示）
+trigger: 改訂（設計チームの初回 PR #6・879dfa8 への独立レビュー R1-01〜R4-05〈全体 0.65・重い 10・軽い 15〉と、汎用版 0.4.3〈45dd14b で同期〉の新しい検査 D18・D22・D23・D24・TC4〜TC6・D19〜D21 の追加分を直す。PR #6 を更新し、マージしない）
+read_versions: {req: "45dd14bba54b849c8a692c88f37d3f2a00c86f30", req_tag: null, spec: null}
+ready:
+  result: そろっている
+  lacking: []
+  proceed: null
+  notes:
+    - "spec_check --ready design: 設計に入れる（エラー 0・警告 442・答えの出ていない問合せ 67 件）"
+previous_run: 20261221-0554-design
+before_counts:
+  spec_check_release_spec: "エラー 108 / 警告 396（D18 エラー 21・警告 6、D22 エラー 3、D23 エラー 4・警告 6、D24 警告 7、TC4 警告 30、TC5 警告 2、TC6 警告 8、D20 警告 9、D21 警告 8。ほかに R6 エラー 61・G3 エラー 16・M2・TC1・Z5 エラー各 1）"
+  test_trace_pending: "回答待ちのテスト 0 件（pending の印が無い）"
+stages: []
+decisions: [DC-069, DC-070, DC-071, DC-072, DC-073, DC-074, DC-075, DC-076, DC-077, DC-078, DC-079, DC-080, DC-081, DC-082, DC-083]
+notes:
+  - "一時のファイルは .claude/state/tmp に書けない（権限の確かめで止まる）ため、Git に入らない out/tmp-rev1/ に置いた。終わりに消す"

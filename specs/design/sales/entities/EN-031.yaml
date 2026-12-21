@@ -9,7 +9,7 @@ tenant: false
 description: 医療機関から商品が戻ったことの記録（月 200 明細）。ロットごとに記録し、元の受注明細に結び付けて、次の締めでマイナスの請求明細にする
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 返品番号, column: return_no, type: string(12), pk: true}
+  - {name: 返品番号, column: return_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: シーケンス, format: "R + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 R00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい"}}
   - {name: 受注明細, column: order_line_id, type: bigint, required: true, fk: EN-025.order_line_id}
   - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id}
   - {name: 返品日, column: return_date, type: date, required: true}

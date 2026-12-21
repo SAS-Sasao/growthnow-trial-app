@@ -12,4 +12,4 @@ attributes:
   - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
   - {name: 与信限度額, column: credit_limit, type: "decimal(12,0)", required: true}
   - {name: 設定日, column: set_on, type: date, required: true}
-  - {name: 設定者, column: set_by, type: string(10), required: true, fk: EN-001.employee_no}
+  - {name: 設定者, column: set_by, type: string(36), required: true, fk: EN-004.user_id, decided_by: [DC-080], description: 与信限度を設定した経理の利用者（社員は利用者の社員番号から引く）}

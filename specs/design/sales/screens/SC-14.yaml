@@ -1,5 +1,6 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-14
+decided_by: [DC-085]
 purpose: 社内の利用者がログインの後に開き、役割で使える画面へ進む。承認待ちの保留の受注・取り込めなかった注文・送れなかった連携の件数を知らせる
 basis:
   - 出す画面は API-080 の「使える画面」で役割ごとに出し分ける。ボタンを隠すのは見え方だけで、確かめるのは各 API（API-080 の説明）
@@ -12,18 +13,20 @@ layout:
     - {name: 在庫と回収, items: [在庫照会, 預託在庫消費一覧, 消費報告確認, 棚卸差登録, 引き上げ登録, 回収対象検索]}
     - {name: 請求, items: [請求書検索・一覧, 入金消込]}
     - {name: 帳票とマスタ, items: [帳票出力, マスタ一覧]}
-    - {name: 管理, items: [利用者・権限管理, 操作記録照会]}
+    - {name: 管理, items: [利用者・権限管理, 操作記録照会, 送信エラー一覧]}
 fields:
   - {name: ログインした人, io: 表示, area: 見出し, maps_to: 社員.氏名, type: string(60)}
   - {name: 役割, io: 表示, area: 見出し, maps_to: 役割.役割名, type: string(60), check: 複数のときは並べて出す}
   - {name: セッションの期限, io: 表示, area: 見出し, type: timestamp, check: 操作が無いまま 30 分でログアウト（FN-042）}
   - {name: 承認待ちの保留の受注の件数, io: 表示, area: 知らせ, type: integer, check: SH-19 にだけ出す。0 件のときは出さない}
   - {name: 取込エラーの注文の件数, io: 表示, area: 知らせ, type: integer, check: SH-02 にだけ出す。0 件のときは出さない}
-  - {name: 送信エラーの連携の件数, io: 表示, area: 知らせ, type: integer, check: API-085 が返したときだけ出す（直すのは情報システム部と開発側の保守の窓口。開く画面は無い）}
+  - {name: 送信エラーの連携の件数, io: 表示, area: 知らせ, type: integer, check: SH-06 にだけ出す。0 件のときは出さない。押すと送信エラー一覧（SC-30）を開く（DC-085）}
   - {name: メニューの項目, io: 表示, area: 受注, type: string(40), check: API-080 の使える画面に無いものは出さない。区画の項目が 1 つも無ければ区画ごと出さない}
 events:
   - {trigger: 画面を開く, action: ログインしている人・役割・使える画面を取る, api: API-080}
-  - {trigger: 画面を開く（知らせ）, action: 知らせの件数を取る（SH-02・SH-19 のときだけ）, api: API-085}
+  - {trigger: 画面を開く（知らせ）, action: 知らせの件数を取る（SH-02・SH-19・SH-06 のときだけ）, api: API-085}
+  - {trigger: 送信エラーの連携の件数を押す, action: 送信エラーの出荷指示・売上仕訳の一覧へ進む（DC-085）, next: SC-30}
+  - {trigger: 送信エラー一覧を押す, action: 送信エラーの出荷指示・売上仕訳を探す画面へ進む（DC-085）, next: SC-30}
   - {trigger: 承認待ちの保留の受注の件数を押す, action: 保留の受注の承認へ進む, next: SC-09}
   - {trigger: 取込エラーの注文の件数を押す, action: 取り込めなかった注文の一覧へ進む, next: SC-24}
   - {trigger: 受注検索・一覧を押す, action: 受注を探す画面へ進む, next: SC-16}
@@ -50,3 +53,4 @@ messages:
   - {id: MSG-02, kind: 注意, text: ログインし直してください, when: セッションが切れた（UNAUTHENTICATED）}
   - {id: MSG-03, kind: 注意, text: "承認待ちの保留の受注が {件数} 件あります", when: 承認待ちの保留の受注が 1 件以上（SH-19）}
   - {id: MSG-04, kind: 注意, text: "取り込めなかった注文が {件数} 件あります", when: 取込エラーの注文が 1 件以上（SH-02）}
+  - {id: MSG-05, kind: 注意, text: "送れなかった出荷指示・売上仕訳が {件数} 件あります", when: 送信エラーの出荷指示・売上仕訳が 1 件以上（SH-06。DC-085）}

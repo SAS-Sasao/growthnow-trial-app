@@ -242,8 +242,119 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   error: OPERATION_LOG_FAILED
+  from: API-040#OPERATION_LOG_FAILED
   input:
     医療機関コード: H000000051
     納品先: 2 件
     前提: 操作記録を書けない
   expected: OPERATION_LOG_FAILED でロールバックする。医療機関 0 件・納品先 0 件
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け。操作記録を書けないときは業務の更新ごと戻す）
+- id: UT-944
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  - FN-033
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-041#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    医療機関: H000000001（版 3・担当営業所 S01）
+    変える担当営業所: S02
+    画面で読んだ版: 3
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、登録しませんでした」）を返し、ロールバックで医療機関は担当営業所 S01・版 3 のまま
+- id: UT-945
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  - FN-033
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-042#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    医療機関: H000000001（納品先 3 件）
+    納品先コード: D000000004
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで H000000001 の納品先は 3 件のまま（D000000004 は作らない）
+- id: UT-946
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  - FN-033
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-043#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    納品先: D000000001（医療機関 H000000001・出荷物流センター C01・版 5）
+    変える出荷物流センター: C02
+    画面で読んだ版: 5
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで D000000001 は出荷物流センター C01・版 5 のまま
+- id: UT-947
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register_license
+  fn:
+  - FN-032
+  - FN-008
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-044#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    医療機関: H000000002（販売許可 0 件）
+    許可種別: 高度管理医療機器等販売業
+    有効開始日: '2027-04-01'
+    有効期限: '2033-03-31'
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで H000000002 の販売許可は 0 件のまま
+- id: UT-948
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_license
+  fn:
+  - FN-032
+  - FN-008
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-045#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    医療機関: H000000001
+    販売許可: 高度管理医療機器等販売業・有効開始日 2026-04-01（有効期限 2032-03-31・版 2）
+    変える有効期限: 2033-03-31
+    画面で読んだ版: 2
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで販売許可は有効期限 2032-03-31・版 2 のまま
+- id: UT-949
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.set_credit_limit
+  fn:
+  - FN-032
+  - FN-009
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-046#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    医療機関: H000000001（与信限度額 5,000,000・版 5）
+    変える与信限度額: 6000000
+    画面で読んだ版: 5
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで与信限度額は 5,000,000・版 5 のまま

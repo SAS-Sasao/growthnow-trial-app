@@ -277,6 +277,7 @@ items:
   - FN-042
   technique: 同値分割
   aspect: 途中で止まったときの戻し
+  from: API-088#OPERATION_LOG_FAILED
   input:
     利用者区分: 社員
     社員番号: E000000021
@@ -294,3 +295,134 @@ items:
     認証の結果: 有効なトークン（医療機関担当者 MC0000000003・多要素認証 済み）
     利用者: U0103（利用中・医療機関 H000000001）
   expected: セッションを作り、見られる範囲は H000000001 だけ。最終ログイン日時を入れ、操作記録（ログイン）1 行
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け。操作記録を書けないときはその操作ごと戻す）
+- id: UT-956
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-078#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    認証の結果: 社内の認証の仕組みの有効なトークン（利用者 U0001・利用中・最終ログイン日時 2027-10-01T09:00:00+09:00）
+    起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ログインさせない。セッション 0 件、最終ログイン日時は 2027-10-01T09:00:00+09:00 のまま
+- id: UT-957
+  target:
+    module: MD-21
+    function: Login.logout
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-079#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（社内・セッション 1 件）
+    起こすこと: 操作記録（ログアウト）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでセッションは 1 件のまま（ログインしたまま）。操作記録は増えない
+- id: UT-958
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-082#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    認証の結果: 医療機関担当者の認証の仕組みの有効なトークン（利用者 U0103・医療機関 H000000001・利用中）
+    起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ログインさせない。セッション 0 件、U0103 の最終ログイン日時は変わらない
+- id: UT-959
+  target:
+    module: MD-21
+    function: Login.logout
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-083#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0103（医療機関担当者・セッション 1 件）
+    起こすこと: 操作記録（ログアウト）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでセッションは 1 件のまま。操作記録は増えない
+- id: UT-960
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-089#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（ログイン ID user01@example.invalid・版 4）
+    変えるログイン ID: user01b@example.invalid
+    画面で読んだ版: 4
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでログイン ID は user01@example.invalid・版 4 のまま
+- id: UT-961
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.assign_roles
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-090#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（役割 営業事務・版 4）
+    付ける役割: 営業事務・経理
+    画面で読んだ版: 4
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで利用者役割は営業事務の 1 行・版 4 のまま
+- id: UT-962
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-091#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（利用状態 利用中・版 8・セッション 2 件）
+    画面で読んだ版: 8
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0001 は利用中・版 8、セッションは 2 件のまま
+- id: UT-963
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-092#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0010（利用状態 停止・版 3）
+    画面で読んだ版: 3
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0010 は停止・版 3 のまま

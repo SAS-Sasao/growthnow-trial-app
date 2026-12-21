@@ -1,19 +1,36 @@
 # CRUD マトリックス（data-architect。基本設計。CRUD マトリックス DOC-D18 の元）
-# 入力: 機能要件（functional-requirements.yaml の 43 機能。削除の FN-002・004・021・024 を除く）・エンティティ定義（specs/design/sales/entities/EN-001〜048）
+# 入力: 機能要件（functional-requirements.yaml の 43 機能。削除の FN-002・004・021・024 を除く）・エンティティ定義（specs/design/sales/entities/EN-001〜051）
 # 2026-12-21: 初回の設計で作り直した（要件定義の段の仮の値を捨てた）
+# 2026-12-21 改訂（独立レビュー R2-01・R2-02 と検査 D18。DC-073・DC-074）: 受付記録（EN-049）・採番（EN-050）・ジョブ記録（EN-051）を足し、
+#   方式・機能・バッチの文に出る表でエンティティにしないものを not_tables に理由つきで書いた
 # - 1 行 = 機能 × エンティティ。ops は C（作る）・R（読む）・U（直す）・D（消す）。消す（D）は利用者役割の外しと期限切れのセッションの削除だけで、ほかは状態の列で取り消す
 # - コードの表と組織（営業所・物流センター・医療機器分類・販売許可種別・税区分）を作る・保守する機能は要件に無い。どの機能も C しない（D2 の警告 5 件）。
 #   値はリリースの初めの値として入れる（本番は移行設計の「社員と組織とコードの初めの値」のまとまり）。保守の機能を足すかは問合せの候補 INQ-127。
 #   移行のデータの取り込み（FN-044）を作り手にすると、作業の前後関係（W5）がこれらを読む全部の機能の実装を移行の実装の後に並べてしまうので、ここには書かない
 # - 営業日カレンダー・センター稼働日も作る機能が要件に無い（D2 の警告）。毎年の暦を誰がどう入れるかは問合せの候補 INQ-133
-# - EDI の読み替えの表（相手のコードとこちらのコードの対応）と会計の勘定科目の表は、問合せ INQ-162・INQ-163 の回答を待ってからエンティティにする（いまは置かない）
-# - DP-09 の受付の記録（二重登録の防止の受付の番号）は、方式の決めの共通部品の表として詳細設計で足す（この回では置いていない）
+# - EDI の読み替えの表（病院のコードとこちらのコードの対応）は未決（INQ-162）。推す案（商品は GS1 バーコード番号、納品先は営業事務が納品先のマスタに病院の部署のコードを登録する）では
+#   読み替えの表は要らないので表を置かない。代案（病院ごとの商品のコード）になったときだけ表が要る。推す案のときに納品先に要る病院の部署のコードの列も、回答の形で決める（INQ-162 (2)）
+# - 会計の勘定科目の表は未決（INQ-163 (4) で勘定科目・税区分のコードの値を経理に聞いている）。値が売上と取り消しの貸借の数個で変わらないなら売上仕訳作成の決まりに持ち、表を置かない。
+#   経理が科目を保守する形の回答なら表にする。どちらかは回答で決める
+# - 受付記録（DP-09）は EN-049。使う機能は機能の protection に DP-09 のある機能（作る・読む・済みにする）。24 時間を過ぎた行を消すのは保存期間超過データ削除（BT-14）で、
+#   BT-14 の機能のうち保存期間の決めを持つ操作記録（FN-043）の行に D を置いた
+# - 採番（EN-050）の行（請求書番号。番号種類 invoices.invoice_no）は機能で作らず、移行の初めの値（MS-10）で入れる。コードの表と同じく D2 の警告（作る機能が無い）が出る
+# - ジョブ記録（EN-051）は定時のジョブと移行ツールの起動ごとに作る（ADR-004）。行は手順に「ジョブの記録に残す」と書いたバッチの機能に置いた
 meta:
   title: CRUD マトリックス
   renders_to:
   - doc: DOC-D18
     part: '1'
 concepts_excluded: []   # 23 の概念のエンティティはすべて論理のエンティティにした
+not_tables:   # 方式・機能・バッチの文に出る「〜の表」「〜の記録」のうち、業務の DB の表（エンティティ）にしないもの（DC-073）
+  - name: 決定の記録
+    reason: "決定の記録の文書（docs/00-project/decisions.yaml の DC）のこと（DP-03 の「この行を直して決定の記録に残す」）。設計の文書で、システムの表ではない"
+  - name: 取り込みの前の置き場
+    reason: "「置き場の表」（DP-08）。移行の取り込み用の置き場（ステージングの表。DP-08・AR-24・MIG-01）。いまのパッケージの表ごとに 1 つ、列はすべて文字列で、形はいまの表の項目の定義（INQ-123 の回答待ち）で決まる。移行ツールが移行の間だけ作って使い、業務の表（db/schema.sql）には入れない。列は移行ツールの設計（MIG-01 の読み込みの定義）とデータ移行の対応表で決める"
+  - name: コードの読み替え
+    reason: "「読み替えの表」（FN-044 の段 2「コードの読み替えの表」）。移行のコードの読み替え（移行設計 migration-design.yaml の codes の MC-01〜09）を移行ツールが読む形にしたファイル（FN-044 の段 2・BT-15・MIG-02・MIG-03）。中身は移行設計の読み替えが原本で、業務の表には入れない"
+  - name: 照合の結果の表
+    reason: "件数と金額の照合（MIG-05・BT-15）が出す結果の一覧（表ごとの件数・月ごとの金額と数量・差の理由）。情報システム部と経理が承認する移行の記録の文書（2028-03-31 まで残す）で、業務の表には入れない"
 items:
 # 受注
 - {fn: FN-001, entity: 受注, ops: CRU}
@@ -70,8 +87,8 @@ items:
 - {fn: FN-012, entity: 納品先, ops: R}
 - {fn: FN-012, entity: 短期限品了承, ops: R}
 - {fn: FN-012, entity: ロット, ops: R}
-- {fn: FN-013, entity: 出荷指示, ops: RU}
-- {fn: FN-013, entity: 出荷指示明細, ops: RU}
+- {fn: FN-013, entity: 出荷指示, ops: RU, decided_by: [DC-072, DC-085]}   # U は送信の結果と、SC-30 の送り直し（未送信へ）・送信中止
+- {fn: FN-013, entity: 出荷指示明細, ops: R, decided_by: [DC-071]}   # 引当結果は FN-013 で変えない（DC-071）
 - {fn: FN-013, entity: 受注, ops: R}
 - {fn: FN-013, entity: 受注明細, ops: R}
 - {fn: FN-013, entity: 納品先, ops: R}
@@ -81,7 +98,8 @@ items:
 - {fn: FN-014, entity: 出荷実績明細, ops: CRU}
 - {fn: FN-014, entity: ロット, ops: CR}
 - {fn: FN-014, entity: 出荷指示, ops: R}
-- {fn: FN-014, entity: 出荷指示明細, ops: R}
+- {fn: FN-014, entity: 出荷指示明細, ops: RU, decided_by: [DC-071]}   # 引当結果を入れる（DC-071・INQ-173）
+- {fn: FN-014, entity: 送信待ち, ops: C, decided_by: [DC-070, DC-071]}   # 短期限品の違反・欠品の知らせのメール
 - {fn: FN-014, entity: 受注明細, ops: RU}
 - {fn: FN-014, entity: 預託在庫, ops: CRU}
 - {fn: FN-014, entity: 商品, ops: R}
@@ -148,11 +166,12 @@ items:
 - {fn: FN-027, entity: 請求先, ops: R}
 - {fn: FN-027, entity: 医療機関, ops: R}
 - {fn: FN-027, entity: 商品, ops: R}
-- {fn: FN-028, entity: 売上仕訳, ops: C}
+- {fn: FN-028, entity: 売上仕訳, ops: CU, decided_by: [DC-069]}
+- {fn: FN-028, entity: 送信待ち, ops: C, decided_by: [DC-069]}
 - {fn: FN-028, entity: 請求, ops: R}
 - {fn: FN-028, entity: 請求税額, ops: R}
 - {fn: FN-028, entity: 税区分, ops: R}
-- {fn: FN-029, entity: 売上仕訳, ops: RU}
+- {fn: FN-029, entity: 売上仕訳, ops: RU, decided_by: [DC-072, DC-085]}   # U は送信の結果と、SC-30 の送り直し（未送信へ）・送信中止
 # 回収
 - {fn: FN-030, entity: ロット, ops: RU}
 - {fn: FN-030, entity: 出荷実績, ops: R}
@@ -261,17 +280,38 @@ items:
 # 2026-12-21 のデータの観点のレビューで足したエンティティ（営業日カレンダー・センター稼働日・送信待ち・連携記録・セッション）
 - {fn: FN-013, entity: 営業日カレンダー, ops: R}
 - {fn: FN-013, entity: センター稼働日, ops: R}
-- {fn: FN-013, entity: 送信待ち, ops: CRU}
+- {fn: FN-013, entity: 送信待ち, ops: CRU, decided_by: [DC-085]}   # C は送り直しで行を作り直す分を含む
 - {fn: FN-013, entity: 連携記録, ops: CR}
 - {fn: FN-025, entity: 営業日カレンダー, ops: R}
 - {fn: FN-022, entity: 営業日カレンダー, ops: R}
-- {fn: FN-029, entity: 送信待ち, ops: CRU}
+- {fn: FN-029, entity: 送信待ち, ops: CRU, decided_by: [DC-085]}   # C は送り直しで行を作り直す分を含む
 - {fn: FN-029, entity: 連携記録, ops: CR}
 - {fn: FN-005, entity: 送信待ち, ops: C}
 - {fn: FN-005, entity: 連携記録, ops: CRU}
 - {fn: FN-006, entity: 連携記録, ops: RU}
+- {fn: FN-006, entity: 送信待ち, ops: C, decided_by: [DC-083]}   # 取込エラーの注文の修正登録・取消の後の受付結果返信（IF-06）
 - {fn: FN-026, entity: 送信待ち, ops: C}
 - {fn: FN-014, entity: 連携記録, ops: CRU}
 - {fn: FN-018, entity: 連携記録, ops: CRU}
 - {fn: FN-045, entity: 連携記録, ops: CRU}
 - {fn: FN-042, entity: セッション, ops: CRUD}
+# 2026-12-21 改訂で足したエンティティ（受付記録・採番・ジョブ記録。DC-073・DC-074）
+- {fn: FN-001, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-003, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-006, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-009, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-022, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-023, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-030, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-045, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-046, entity: 受付記録, ops: CRU, decided_by: [DC-073]}
+- {fn: FN-043, entity: 受付記録, ops: D, decided_by: [DC-073]}
+- {fn: FN-025, entity: 採番, ops: RU, decided_by: [DC-074]}
+- {fn: FN-025, entity: 受付記録, ops: CRU, decided_by: [DC-073]}   # 経理の取消・出し直しの画面の操作（DP-09）
+- {fn: FN-025, entity: 売上仕訳, ops: C, decided_by: [DC-069]}   # 取消の売上仕訳（マイナス）と出し直しの売上仕訳（プラス）
+- {fn: FN-012, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
+- {fn: FN-017, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
+- {fn: FN-026, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
+- {fn: FN-028, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
+- {fn: FN-043, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}
+- {fn: FN-044, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}

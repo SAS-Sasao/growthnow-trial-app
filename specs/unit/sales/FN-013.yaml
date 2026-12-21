@@ -20,13 +20,14 @@ items:
   input: {出荷指示: '270405000001（未送信）', 倉庫管理システムの口: 1 回目と 5 分おきの 3 回とも置けない}
   expected: 送信状態が送信エラー・送信回数 3 になり、同じファイルの名前 SI_0001_000123.csv で置き直す。情報システム部と開発側の保守の窓口へ「倉庫管理システムへ送れませんでした」をメールで 1 通知らせる
 - id: UT-180
-  target: {module: MD-14, function: SendShippingInstructions.execute}
+  target: {module: MD-14, function: SendShippingInstructions.resend}
   fn: [FN-013]
   technique: 状態遷移
   aspect: 二重登録
-  from: EN-026#送信エラー->送信済み
-  input: {出荷指示: '270405000001（送信エラー・送信回数 3）', 操作: 情報システム部が送り直す, 倉庫管理システムの口: 置ける}
-  expected: 同じファイルの名前 SI_0001_000123.csv で置き、送信状態が送信済み・送信回数 4 になる（相手は同じ名前のファイルを 2 度取り込まない）
+  from: EN-026#送信エラー->未送信
+  decided_by: [DC-072, DC-085]
+  input: {出荷指示: '270405000001（送信エラー・送信回数 3・版 4）', 操作: 情報システム部 sys01 が SC-30 から送り直す, 版: 4, 倉庫管理システムの口: 次の回は置ける}
+  expected: 200 を返し、送信状態が未送信・送信回数 0・版 5 になり、送信待ちの行（同じファイルの名前 SI_0001_000123.csv）を 1 行作り直す。操作記録 1 件。連携のワーカーの次の回で同じ名前で置き、送信済み・送信回数 1 になる（相手は同じ名前のファイルを 2 度取り込まない）
 - id: UT-181
   target: {module: MD-02, function: ShippingInstruction.resend}
   fn: [FN-013]
@@ -44,13 +45,14 @@ items:
   input: {出荷指示: '270405000001（送信済み）', 操作: 送信エラーにする}
   expected: 不正な状態の遷移の例外を投げ、送信状態は送信済みのまま。ファイルは 2 度置かない
 - id: UT-183
-  target: {module: MD-02, function: ShippingInstruction.reset}
+  target: {module: MD-02, function: ShippingInstruction.mark_sent}
   fn: [FN-013]
   technique: 状態遷移
   aspect: 入力の誤り
   from: EN-026#送信エラー->禁止
-  input: {出荷指示: '270405000001（送信エラー・送信回数 3）', 操作: 未送信に戻す}
-  expected: 不正な状態の遷移の例外を投げ、送信状態は送信エラー・送信回数 3 のまま
+  decided_by: [DC-072]
+  input: {出荷指示: '270405000001（送信エラー・送信回数 3）', 操作: 送り直しを通さずに送信済みにする}
+  expected: 不正な状態の遷移の例外を投げ、送信状態は送信エラー・送信回数 3 のまま（送信エラーから移れるのは送り直しの未送信と送信中止だけ）
 - id: UT-184
   target: {module: MD-14, function: SendShippingInstructions.execute}
   fn: [FN-013]
@@ -89,3 +91,87 @@ items:
   error: FORBIDDEN
   input: {利用者: jimu01（営業事務 SH-02）, 要求: POST /api/internal/lots/9001/stop}
   expected: 403 FORBIDDEN を返し、ロットは出荷停止 偽のまま
+# ---- 2026-12-21 改訂（DC-072・DC-082・DC-085。送信エラーの送り直しと送信中止。U1・TC2 の抜け）
+#   利用者 sys01（情報システム部 SH-06）。送信エラーの出荷指示 270405000003（送信回数 3・版 4）
+- id: UT-902
+  target: {module: MD-14, function: SendShippingInstructions.resend}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-097#NOT_SEND_ERROR
+  decided_by: [DC-072]
+  input: {利用者: sys01, 出荷指示: '270405000001（送信済み・版 2）', 版: 2}
+  expected: 422 NOT_SEND_ERROR（メッセージ「送信エラーのものだけ送り直し・送信中止にできます」）を返し、送信状態は送信済み・版 2 のまま。送信待ちの行は増えない
+- id: UT-903
+  target: {module: MD-14, function: SendShippingInstructions.resend}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-097#VERSION_CONFLICT
+  decided_by: [DC-072]
+  input: {利用者: sys01, 出荷指示: '270405000003（送信エラー・今の版 5）', 画面の版: 4}
+  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、送信状態は送信エラー・版 5 のまま。送信待ちの行は増えない
+- id: UT-904
+  target: {module: MD-14, function: SendShippingInstructions.resend}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-097#OPERATION_LOG_FAILED
+  decided_by: [DC-072, DC-082]
+  input: {利用者: sys01, 出荷指示: '270405000003（送信エラー・版 4）', 版: 4, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで送信状態は送信エラー・送信回数 3・版 4、送信待ちの行は 0 行増
+- id: UT-905
+  target: {module: MD-14, function: SendShippingInstructions.stop_sending}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-098#NOT_SEND_ERROR
+  decided_by: [DC-072]
+  input: {利用者: sys01, 出荷指示: '270405000001（未送信・版 1）', 版: 1, 送信中止理由: 物流センターへ電話で伝えた}
+  expected: 422 NOT_SEND_ERROR を返し、送信状態は未送信・送信中止理由 空・版 1 のまま
+- id: UT-906
+  target: {module: MD-14, function: SendShippingInstructions.stop_sending}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-098#VERSION_CONFLICT
+  decided_by: [DC-072]
+  input: {利用者: sys01, 出荷指示: '270405000003（送信エラー・今の版 5）', 画面の版: 4, 送信中止理由: 物流センターへ電話で伝えた}
+  expected: 409 VERSION_CONFLICT を返し、送信状態は送信エラー・送信中止理由 空・版 5 のまま
+- id: UT-907
+  target: {module: MD-14, function: SendShippingInstructions.stop_sending}
+  fn: [FN-013]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-098#OPERATION_LOG_FAILED
+  decided_by: [DC-072, DC-082]
+  input: {利用者: sys01, 出荷指示: '270405000003（送信エラー・版 4）', 版: 4, 送信中止理由: 物流センターへ電話で伝えた, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで送信状態は送信エラー・送信中止理由 空・版 4 のまま
+- id: UT-908
+  target: {module: MD-02, function: ShippingInstruction.stop_sending}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-026#送信エラー->送信中止
+  decided_by: [DC-072]
+  input: {出荷指示: '270405000003（送信エラー・送信回数 3・版 4）', 送信中止理由: 物流センターへ電話で伝えた, 操作した人: sys01}
+  expected: 送信状態が送信中止になり、送信中止理由「物流センターへ電話で伝えた」が入る。版 5。送信待ちの行は作らない（倉庫管理システムへは送らない）
+- id: UT-909
+  target: {module: MD-02, function: ShippingInstruction.resend}
+  fn: [FN-013]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: NOT_SEND_ERROR
+  from: EN-026#送信中止->禁止
+  decided_by: [DC-072]
+  input: {出荷指示: '270405000003（送信中止）', 操作: 送り直す}
+  expected: NOT_SEND_ERROR を投げ、送信状態は送信中止のまま（送信中止は終わりの状態）。送信待ちの行は作らない
+- id: UT-910
+  target: {module: MD-14, function: SendShippingInstructions.search_send_errors}
+  fn: [FN-013, FN-029]
+  technique: 境界値
+  aspect: 境界値
+  from: API-096#RESULT_LIMIT_OVER
+  decided_by: [DC-085]
+  input: {利用者: sys01, 条件: 種類 空（両方）・状態 送信エラー, 合う行: 出荷指示 600 件と売上仕訳 401 件（計 1001 件）}
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件を絞ってください」）を返し、一覧を返さない。合う行が 1,000 件（出荷指示 600 件と売上仕訳 400 件）なら 200 で 1,000 行を返す

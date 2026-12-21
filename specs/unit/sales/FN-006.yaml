@@ -25,16 +25,18 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-022#取込エラー->修正済み
-  input: {注文: R-202704050002（取込エラー・版 1）, 直した納品先: 1000000001-001, 利用者: jimu01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000061}
-  expected: 200 を返し、注文の取込状態が修正済み・版 2 になる。受注 1 件と受注明細 1 行（状態 確定）ができる
+  decided_by: [DC-083]
+  input: {注文: R-202704050002（取込エラー・版 1。前の受付結果返信では確認中）, 直した納品先: 1000000001-001, 利用者: jimu01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000061}
+  expected: 200 を返し、注文の取込状態が修正済み・版 2 になる。受注 1 件と受注明細 1 行（状態 確定）ができ、同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（R-202704050002 は 受付・受注番号つき）
 - id: UT-062
   target: {module: MD-13, function: ImportEdiOrders.cancel}
   fn: [FN-006]
   technique: 状態遷移
   aspect: 正常
   from: EN-022#取込エラー->取り消し
-  input: {注文: R-202704050002（取込エラー・版 1）, 利用者: jimu01}
-  expected: 200 を返し、注文の取込状態が取り消し・版 2 になる。受注は作らない
+  decided_by: [DC-083]
+  input: {注文: R-202704050002（取込エラー・版 1。前の受付結果返信では確認中）, 利用者: jimu01}
+  expected: 200 を返し、注文の取込状態が取り消し・版 2 になる。受注は作らない。同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（R-202704050002 は 不可）
 - id: UT-063
   target: {module: MD-01, function: OrderRequest.mark_corrected}
   fn: [FN-006]
@@ -158,7 +160,8 @@ items:
   aspect: 途中で止まったときの戻し
   error: LOCK_TIMEOUT
   input: {注文: R-202704050007 と R-202704050008（どちらも受付・同じ医療機関 1000000001）, 起こすこと: R-202704050007 の与信の確かめで医療機関の行を 5 秒待って取れない}
-  expected: R-202704050007 はロールバックして受付のまま（受注 0 件）。R-202704050008 はその後に取り込み、取込済み・受注 1 件になる。次の回に R-202704050007 を取り直す
+  decided_by: [DC-075, DC-083]
+  expected: R-202704050007 はセーブポイントまで戻して受付のまま（受注 0 件・取込エラーにしない）。R-202704050008 はその後に取り込み、取込済み・受注 1 件になる。今回の受付結果返信の送信待ちには R-202704050008（受付）だけを載せ、R-202704050007 は載せない。次の回に R-202704050007 を新しいファイルの注文より先に取り直し、その回の返信に載せる
 - id: UT-078
   target: {module: MD-13, function: ImportEdiOrders.execute}
   fn: [FN-006]
@@ -181,3 +184,40 @@ items:
   error: FORBIDDEN
   input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/internal/order-requests/R-202704050002/correct}
   expected: 403 FORBIDDEN を返し、注文は取込エラー・版 1 のまま
+# ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
+- id: UT-876
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 二重登録
+  from: API-019#IDEMPOTENCY_KEY_MISMATCH
+  decided_by: [DC-084]
+  input: {注文: R-202704050002（1 回目で修正済み・版 2）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000876, 1 回目: 直した納品先 1000000001-001, 2 回目: 同じ受付の番号で直した納品先 1000000001-002}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「画面を開き直してください」）を返し、注文は修正済み・版 2、受注は 1 件で納品先 1000000001-001 のまま
+- id: UT-877
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 二重登録
+  from: API-019#DUPLICATE_REQUEST
+  decided_by: [DC-084]
+  input: {注文: R-202704050002（取込エラー・版 1）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000877, 受付記録: 同じ受付の番号・jimu01・API-019 の行が受付状態 処理中（受付日時は 15 秒前）, 2 回目の中身: 1 回目と同じ}
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ依頼を処理しています。しばらくして結果を確かめてください」）を返し、業務の処理をしない。2 回目で受注・受付結果返信の送信待ちは増えない
+- id: UT-878
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-019#OPERATION_LOG_FAILED
+  decided_by: [DC-082, DC-084]
+  input: {注文: R-202704050002（取込エラー・版 1）, 直した納品先: 1000000001-001, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000878, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで注文は取込エラー・版 1、受注 0 件、受付結果返信の送信待ち 0 行。受付記録の処理中の行は消え 0 件になる
+- id: UT-879
+  target: {module: MD-13, function: ImportEdiOrders.cancel}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-020#OPERATION_LOG_FAILED
+  decided_by: [DC-082]
+  input: {注文: R-202704050002（取込エラー・版 1）, 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで注文は取込エラー・版 1 のまま、受付結果返信の送信待ち 0 行

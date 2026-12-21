@@ -75,3 +75,21 @@ items:
     呼ぶ API: API-067 請求書出し直し
     請求: 202710000001（取り消し）
   expected: 403 FORBIDDEN。取り消しの売上仕訳・出し直しの請求とも 0 件
+# ---- 2026-12-21 改訂（DC-069。TC2 の抜け）
+- id: UT-930
+  target:
+    module: MD-17
+    function: CreateSalesJournal.run
+  fn:
+  - FN-028
+  technique: エラー
+  aspect: 二重登録
+  error: CSV_ALREADY_SENT
+  decided_by:
+  - DC-069
+  input:
+    締め: CL2027103101（完了）
+    売上仕訳: 120 件（送信状態 送信済み・送信ファイル名 SJ_20271031.csv）
+    送信待ち: SJ_20271031.csv の行が済み
+    操作: 売上仕訳作成を同じ締めで流し直す
+  expected: 売上仕訳を作り直さず、CSV も置き直さずに終わる（流し直しのジョブ記録は正常終了・結果内容に「この締めの売上仕訳はもう送りました」）。売上仕訳は 120 件・送信済みのまま、送信待ちの行は増えない

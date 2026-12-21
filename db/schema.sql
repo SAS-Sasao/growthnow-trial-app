@@ -719,8 +719,10 @@ COMMENT ON COLUMN user_roles_history.version IS '版';
 CREATE INDEX user_roles_history_key ON user_roles_history (user_id, role_code);
 
 -- EN-007 操作記録
+CREATE SEQUENCE operation_logs_log_no_seq;
+COMMENT ON SEQUENCE operation_logs_log_no_seq IS '操作記録番号';
 CREATE TABLE operation_logs (
-  log_no bigint NOT NULL,
+  log_no bigint NOT NULL DEFAULT nextval('operation_logs_log_no_seq'),
   user_id varchar(36) NOT NULL,
   operated_at timestamptz NOT NULL,
   operation_type varchar(32) NOT NULL,
@@ -745,7 +747,7 @@ CREATE TABLE operation_logs (
   CONSTRAINT operation_logs_result_ck CHECK (result IN ('成功', '拒否'))
 );
 COMMENT ON TABLE operation_logs IS '操作記録';
-COMMENT ON COLUMN operation_logs.log_no IS '操作記録番号';
+COMMENT ON COLUMN operation_logs.log_no IS '操作記録番号。シーケンス operation_logs_log_no_seq から取る';
 COMMENT ON COLUMN operation_logs.user_id IS '利用者 ID';
 COMMENT ON COLUMN operation_logs.operated_at IS '操作日時';
 COMMENT ON COLUMN operation_logs.operation_type IS '操作種別';
@@ -909,7 +911,7 @@ CREATE TABLE sales_licenses (
   valid_to date NOT NULL,
   license_no varchar(40) NOT NULL,
   verified_on date NOT NULL,
-  verified_by varchar(10) NOT NULL,
+  verified_by varchar(36) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -920,7 +922,7 @@ CREATE TABLE sales_licenses (
   CONSTRAINT sales_licenses_pk PRIMARY KEY (institution_code, license_type_code, valid_from),
   CONSTRAINT sales_licenses_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institutions (institution_code),
   CONSTRAINT sales_licenses_license_type_code_fk FOREIGN KEY (license_type_code) REFERENCES license_types (license_type_code),
-  CONSTRAINT sales_licenses_verified_by_fk FOREIGN KEY (verified_by) REFERENCES employees (employee_no)
+  CONSTRAINT sales_licenses_verified_by_fk FOREIGN KEY (verified_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE sales_licenses IS '販売許可';
 COMMENT ON COLUMN sales_licenses.institution_code IS '医療機関';
@@ -943,7 +945,7 @@ CREATE TABLE credit_limits (
   institution_code varchar(10) NOT NULL,
   credit_limit numeric(12,0) NOT NULL,
   set_on date NOT NULL,
-  set_by varchar(10) NOT NULL,
+  set_by varchar(36) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -953,7 +955,7 @@ CREATE TABLE credit_limits (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT credit_limits_pk PRIMARY KEY (institution_code),
   CONSTRAINT credit_limits_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institutions (institution_code),
-  CONSTRAINT credit_limits_set_by_fk FOREIGN KEY (set_by) REFERENCES employees (employee_no)
+  CONSTRAINT credit_limits_set_by_fk FOREIGN KEY (set_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE credit_limits IS '与信限度';
 COMMENT ON COLUMN credit_limits.institution_code IS '医療機関';
@@ -975,7 +977,7 @@ CREATE TABLE credit_limits_history (
   institution_code varchar(10) NOT NULL,
   credit_limit numeric(12,0) NOT NULL,
   set_on date NOT NULL,
-  set_by varchar(10) NOT NULL,
+  set_by varchar(36) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1008,7 +1010,7 @@ CREATE TABLE short_expiry_consents (
   consent_status varchar(32) NOT NULL,
   consented_on date NOT NULL,
   consenter_title varchar(60) NOT NULL,
-  registered_by varchar(10) NOT NULL,
+  registered_by varchar(36) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1019,7 +1021,7 @@ CREATE TABLE short_expiry_consents (
   CONSTRAINT short_expiry_consents_pk PRIMARY KEY (institution_code),
   CONSTRAINT short_expiry_consents_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institutions (institution_code),
   CONSTRAINT short_expiry_consents_consent_status_ck CHECK (consent_status IN ('了承', '取り下げ')),
-  CONSTRAINT short_expiry_consents_registered_by_fk FOREIGN KEY (registered_by) REFERENCES employees (employee_no)
+  CONSTRAINT short_expiry_consents_registered_by_fk FOREIGN KEY (registered_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE short_expiry_consents IS '短期限品了承';
 COMMENT ON COLUMN short_expiry_consents.institution_code IS '医療機関';
@@ -1043,7 +1045,7 @@ CREATE TABLE short_expiry_consents_history (
   consent_status varchar(32) NOT NULL,
   consented_on date NOT NULL,
   consenter_title varchar(60) NOT NULL,
-  registered_by varchar(10) NOT NULL,
+  registered_by varchar(36) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1252,8 +1254,8 @@ CREATE TABLE contract_prices (
   valid_to date NOT NULL,
   contract_price numeric(12,2) NOT NULL,
   approval_status varchar(32) NOT NULL,
-  entered_by varchar(10) NOT NULL,
-  approved_by varchar(10),
+  entered_by varchar(36) NOT NULL,
+  approved_by varchar(36),
   approved_at timestamptz,
   reject_reason varchar(200),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -1267,8 +1269,8 @@ CREATE TABLE contract_prices (
   CONSTRAINT contract_prices_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institutions (institution_code),
   CONSTRAINT contract_prices_product_code_fk FOREIGN KEY (product_code) REFERENCES products (product_code),
   CONSTRAINT contract_prices_approval_status_ck CHECK (approval_status IN ('入力', '承認', '差し戻し')),
-  CONSTRAINT contract_prices_entered_by_fk FOREIGN KEY (entered_by) REFERENCES employees (employee_no),
-  CONSTRAINT contract_prices_approved_by_fk FOREIGN KEY (approved_by) REFERENCES employees (employee_no)
+  CONSTRAINT contract_prices_entered_by_fk FOREIGN KEY (entered_by) REFERENCES users (user_id),
+  CONSTRAINT contract_prices_approved_by_fk FOREIGN KEY (approved_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE contract_prices IS '契約単価';
 COMMENT ON COLUMN contract_prices.institution_code IS '医療機関';
@@ -1374,11 +1376,56 @@ COMMENT ON COLUMN lots_history.updated_program IS '更新プログラム';
 COMMENT ON COLUMN lots_history.version IS '版';
 CREATE INDEX lots_history_key ON lots_history (lot_id);
 
+-- EN-047 連携記録
+CREATE TABLE interface_logs (
+  interface_log_id bigint NOT NULL,
+  channel varchar(32) NOT NULL,
+  direction varchar(32) NOT NULL,
+  file_name varchar(200) NOT NULL,
+  content_hash varchar(64) NOT NULL,
+  record_count integer,
+  process_status varchar(32) NOT NULL,
+  result_detail varchar(400),
+  processed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by varchar(36) NOT NULL,
+  created_program varchar(64) NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by varchar(36) NOT NULL,
+  updated_program varchar(64) NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT interface_logs_pk PRIMARY KEY (interface_log_id),
+  CONSTRAINT interface_logs_channel_ck CHECK (channel IN ('EDI注文', '出荷指示', '出荷実績', '在庫', '入金明細', '売上仕訳', 'EDI結果')),
+  CONSTRAINT interface_logs_direction_ck CHECK (direction IN ('送り', '受け取り')),
+  CONSTRAINT interface_logs_content_hash_uq UNIQUE (content_hash),
+  CONSTRAINT interface_logs_process_status_ck CHECK (process_status IN ('受け取った', '処理中', '済み', 'エラー'))
+);
+COMMENT ON TABLE interface_logs IS '連携記録';
+COMMENT ON COLUMN interface_logs.interface_log_id IS '連携記録番号';
+COMMENT ON COLUMN interface_logs.channel IS '連携';
+COMMENT ON COLUMN interface_logs.direction IS '向き';
+COMMENT ON COLUMN interface_logs.file_name IS 'ファイル名';
+COMMENT ON COLUMN interface_logs.content_hash IS '内容ハッシュ';
+COMMENT ON COLUMN interface_logs.record_count IS '件数';
+COMMENT ON COLUMN interface_logs.process_status IS '処理状態';
+COMMENT ON COLUMN interface_logs.result_detail IS '結果';
+COMMENT ON COLUMN interface_logs.processed_at IS '処理した時刻';
+COMMENT ON COLUMN interface_logs.created_at IS '作成日時';
+COMMENT ON COLUMN interface_logs.created_by IS '作成者';
+COMMENT ON COLUMN interface_logs.created_program IS '作成プログラム';
+COMMENT ON COLUMN interface_logs.updated_at IS '更新日時';
+COMMENT ON COLUMN interface_logs.updated_by IS '更新者';
+COMMENT ON COLUMN interface_logs.updated_program IS '更新プログラム';
+COMMENT ON COLUMN interface_logs.version IS '版';
+
 -- EN-022 注文
 CREATE TABLE order_requests (
   request_no varchar(20) NOT NULL,
   received_at timestamptz NOT NULL,
   file_name varchar(200) NOT NULL,
+  interface_log_id bigint NOT NULL,
+  reply_status varchar(32) NOT NULL,
+  replied_at timestamptz,
   partner_slip_no varchar(30) NOT NULL,
   received_institution_code varchar(20) NOT NULL,
   institution_code varchar(10),
@@ -1392,6 +1439,8 @@ CREATE TABLE order_requests (
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT order_requests_pk PRIMARY KEY (request_no),
+  CONSTRAINT order_requests_interface_log_id_fk FOREIGN KEY (interface_log_id) REFERENCES interface_logs (interface_log_id),
+  CONSTRAINT order_requests_reply_status_ck CHECK (reply_status IN ('未返信', '確認中返信済み', '返信済み')),
   CONSTRAINT order_requests_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institutions (institution_code),
   CONSTRAINT order_requests_import_status_ck CHECK (import_status IN ('受付', '取込済み', '取込エラー', '修正済み', '取り消し'))
 );
@@ -1399,6 +1448,9 @@ COMMENT ON TABLE order_requests IS '注文';
 COMMENT ON COLUMN order_requests.request_no IS '注文番号';
 COMMENT ON COLUMN order_requests.received_at IS '受信日時';
 COMMENT ON COLUMN order_requests.file_name IS '受信ファイル名';
+COMMENT ON COLUMN order_requests.interface_log_id IS '受信連携記録';
+COMMENT ON COLUMN order_requests.reply_status IS '結果返信状態';
+COMMENT ON COLUMN order_requests.replied_at IS '結果返信日時';
 COMMENT ON COLUMN order_requests.partner_slip_no IS '相手伝票番号';
 COMMENT ON COLUMN order_requests.received_institution_code IS '受信医療機関コード';
 COMMENT ON COLUMN order_requests.institution_code IS '医療機関';
@@ -1419,6 +1471,9 @@ CREATE TABLE order_requests_history (
   request_no varchar(20) NOT NULL,
   received_at timestamptz NOT NULL,
   file_name varchar(200) NOT NULL,
+  interface_log_id bigint NOT NULL,
+  reply_status varchar(32) NOT NULL,
+  replied_at timestamptz,
   partner_slip_no varchar(30) NOT NULL,
   received_institution_code varchar(20) NOT NULL,
   institution_code varchar(10),
@@ -1433,6 +1488,7 @@ CREATE TABLE order_requests_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT order_requests_history_pk PRIMARY KEY (history_no),
   CONSTRAINT order_requests_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
+  CONSTRAINT order_requests_history_reply_status_ck CHECK (reply_status IN ('未返信', '確認中返信済み', '返信済み')),
   CONSTRAINT order_requests_history_import_status_ck CHECK (import_status IN ('受付', '取込済み', '取込エラー', '修正済み', '取り消し'))
 );
 COMMENT ON TABLE order_requests_history IS '注文履歴';
@@ -1441,6 +1497,9 @@ COMMENT ON COLUMN order_requests_history.operation IS '操作';
 COMMENT ON COLUMN order_requests_history.request_no IS '注文番号';
 COMMENT ON COLUMN order_requests_history.received_at IS '受信日時';
 COMMENT ON COLUMN order_requests_history.file_name IS '受信ファイル名';
+COMMENT ON COLUMN order_requests_history.interface_log_id IS '受信連携記録';
+COMMENT ON COLUMN order_requests_history.reply_status IS '結果返信状態';
+COMMENT ON COLUMN order_requests_history.replied_at IS '結果返信日時';
 COMMENT ON COLUMN order_requests_history.partner_slip_no IS '相手伝票番号';
 COMMENT ON COLUMN order_requests_history.received_institution_code IS '受信医療機関コード';
 COMMENT ON COLUMN order_requests_history.institution_code IS '医療機関';
@@ -1546,6 +1605,8 @@ COMMENT ON COLUMN order_request_lines_history.version IS '版';
 CREATE INDEX order_request_lines_history_key ON order_request_lines_history (request_no, line_no);
 
 -- EN-024 受注
+CREATE SEQUENCE orders_order_no_seq;
+COMMENT ON SEQUENCE orders_order_no_seq IS '受注番号（J + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 J00000000001）。年を含まず、年で 1 に戻さない。取り消し・戻しで欠番が出てよい。移した過去の受注番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す）';
 CREATE TABLE orders (
   order_no varchar(12) NOT NULL,
   order_date date NOT NULL,
@@ -1561,7 +1622,7 @@ CREATE TABLE orders (
   received_by varchar(36) NOT NULL,
   total_amount numeric(12,0) NOT NULL,
   credit_result varchar(32) NOT NULL,
-  credit_approved_by varchar(10),
+  credit_approved_by varchar(36),
   credit_approved_at timestamptz,
   remarks varchar(400),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -1579,10 +1640,10 @@ CREATE TABLE orders (
   CONSTRAINT orders_request_no_fk FOREIGN KEY (request_no) REFERENCES order_requests (request_no),
   CONSTRAINT orders_received_by_fk FOREIGN KEY (received_by) REFERENCES users (user_id),
   CONSTRAINT orders_credit_result_ck CHECK (credit_result IN ('未判定', '限度内', '超過')),
-  CONSTRAINT orders_credit_approved_by_fk FOREIGN KEY (credit_approved_by) REFERENCES employees (employee_no)
+  CONSTRAINT orders_credit_approved_by_fk FOREIGN KEY (credit_approved_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE orders IS '受注';
-COMMENT ON COLUMN orders.order_no IS '受注番号';
+COMMENT ON COLUMN orders.order_no IS '受注番号。シーケンス orders_order_no_seq から取る（J + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 J00000000001）。年を含まず、年で 1 に戻さない。取り消し・戻しで欠番が出てよい。移した過去の受注番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す）';
 COMMENT ON COLUMN orders.order_date IS '受注日';
 COMMENT ON COLUMN orders.received_at IS '受付日時';
 COMMENT ON COLUMN orders.channel IS '受け方';
@@ -1625,7 +1686,7 @@ CREATE TABLE orders_history (
   received_by varchar(36) NOT NULL,
   total_amount numeric(12,0) NOT NULL,
   credit_result varchar(32) NOT NULL,
-  credit_approved_by varchar(10),
+  credit_approved_by varchar(36),
   credit_approved_at timestamptz,
   remarks varchar(400),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -1687,6 +1748,10 @@ CREATE TABLE order_lines (
   status varchar(32) NOT NULL,
   hold_reason varchar(32),
   cancel_reason varchar(200),
+  cutoff_quantity integer,
+  cutoff_reason varchar(200),
+  cutoff_at timestamptz,
+  cutoff_by varchar(36),
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1701,8 +1766,9 @@ CREATE TABLE order_lines (
   CONSTRAINT order_lines_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
   CONSTRAINT order_lines_request_line_id_uq UNIQUE (request_line_id),
   CONSTRAINT order_lines_request_line_id_fk FOREIGN KEY (request_line_id) REFERENCES order_request_lines (request_line_id),
-  CONSTRAINT order_lines_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷の指示を送った', '一部出荷', '出荷した', '請求した', '返品した', '取り消し')),
-  CONSTRAINT order_lines_hold_reason_ck CHECK (hold_reason IN ('与信超過', 'マスタ未登録', '単価なし', '販売許可再確認'))
+  CONSTRAINT order_lines_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷の指示を送った', '一部出荷', '出荷した', '請求した', '返品した', '取り消し', '打ち切り')),
+  CONSTRAINT order_lines_hold_reason_ck CHECK (hold_reason IN ('与信超過', 'マスタ未登録', '単価なし', '販売許可再確認')),
+  CONSTRAINT order_lines_cutoff_by_fk FOREIGN KEY (cutoff_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE order_lines IS '受注明細';
 COMMENT ON COLUMN order_lines.order_no IS '受注番号';
@@ -1720,6 +1786,10 @@ COMMENT ON COLUMN order_lines.confirmed_at IS '確定日時';
 COMMENT ON COLUMN order_lines.status IS '状態';
 COMMENT ON COLUMN order_lines.hold_reason IS '保留理由';
 COMMENT ON COLUMN order_lines.cancel_reason IS '取消理由';
+COMMENT ON COLUMN order_lines.cutoff_quantity IS '打ち切り数量';
+COMMENT ON COLUMN order_lines.cutoff_reason IS '打ち切り理由';
+COMMENT ON COLUMN order_lines.cutoff_at IS '打ち切り日時';
+COMMENT ON COLUMN order_lines.cutoff_by IS '打ち切り者';
 COMMENT ON COLUMN order_lines.created_at IS '作成日時';
 COMMENT ON COLUMN order_lines.created_by IS '作成者';
 COMMENT ON COLUMN order_lines.created_program IS '作成プログラム';
@@ -1747,6 +1817,10 @@ CREATE TABLE order_lines_history (
   status varchar(32) NOT NULL,
   hold_reason varchar(32),
   cancel_reason varchar(200),
+  cutoff_quantity integer,
+  cutoff_reason varchar(200),
+  cutoff_at timestamptz,
+  cutoff_by varchar(36),
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1757,7 +1831,7 @@ CREATE TABLE order_lines_history (
   CONSTRAINT order_lines_history_pk PRIMARY KEY (history_no),
   CONSTRAINT order_lines_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT order_lines_history_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
-  CONSTRAINT order_lines_history_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷の指示を送った', '一部出荷', '出荷した', '請求した', '返品した', '取り消し')),
+  CONSTRAINT order_lines_history_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷の指示を送った', '一部出荷', '出荷した', '請求した', '返品した', '取り消し', '打ち切り')),
   CONSTRAINT order_lines_history_hold_reason_ck CHECK (hold_reason IN ('与信超過', 'マスタ未登録', '単価なし', '販売許可再確認'))
 );
 COMMENT ON TABLE order_lines_history IS '受注明細履歴';
@@ -1778,6 +1852,10 @@ COMMENT ON COLUMN order_lines_history.confirmed_at IS '確定日時';
 COMMENT ON COLUMN order_lines_history.status IS '状態';
 COMMENT ON COLUMN order_lines_history.hold_reason IS '保留理由';
 COMMENT ON COLUMN order_lines_history.cancel_reason IS '取消理由';
+COMMENT ON COLUMN order_lines_history.cutoff_quantity IS '打ち切り数量';
+COMMENT ON COLUMN order_lines_history.cutoff_reason IS '打ち切り理由';
+COMMENT ON COLUMN order_lines_history.cutoff_at IS '打ち切り日時';
+COMMENT ON COLUMN order_lines_history.cutoff_by IS '打ち切り者';
 COMMENT ON COLUMN order_lines_history.created_at IS '作成日時';
 COMMENT ON COLUMN order_lines_history.created_by IS '作成者';
 COMMENT ON COLUMN order_lines_history.created_program IS '作成プログラム';
@@ -1788,6 +1866,8 @@ COMMENT ON COLUMN order_lines_history.version IS '版';
 CREATE INDEX order_lines_history_key ON order_lines_history (order_no, line_no);
 
 -- EN-026 出荷指示
+CREATE SEQUENCE shipping_instructions_instruction_no_seq;
+COMMENT ON SEQUENCE shipping_instructions_instruction_no_seq IS '出荷指示番号（S + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 S00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
 CREATE TABLE shipping_instructions (
   instruction_no varchar(12) NOT NULL,
   order_no varchar(12) NOT NULL,
@@ -1797,6 +1877,7 @@ CREATE TABLE shipping_instructions (
   send_attempts integer NOT NULL,
   sent_at timestamptz,
   sent_file_name varchar(200),
+  send_stop_reason varchar(200),
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1807,10 +1888,10 @@ CREATE TABLE shipping_instructions (
   CONSTRAINT shipping_instructions_pk PRIMARY KEY (instruction_no),
   CONSTRAINT shipping_instructions_order_no_fk FOREIGN KEY (order_no) REFERENCES orders (order_no),
   CONSTRAINT shipping_instructions_center_code_fk FOREIGN KEY (center_code) REFERENCES distribution_centers (center_code),
-  CONSTRAINT shipping_instructions_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー'))
+  CONSTRAINT shipping_instructions_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止'))
 );
 COMMENT ON TABLE shipping_instructions IS '出荷指示';
-COMMENT ON COLUMN shipping_instructions.instruction_no IS '出荷指示番号';
+COMMENT ON COLUMN shipping_instructions.instruction_no IS '出荷指示番号。シーケンス shipping_instructions_instruction_no_seq から取る（S + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 S00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
 COMMENT ON COLUMN shipping_instructions.order_no IS '受注';
 COMMENT ON COLUMN shipping_instructions.center_code IS '物流センター';
 COMMENT ON COLUMN shipping_instructions.short_expiry_allowed IS '短期限品出荷可否';
@@ -1818,6 +1899,7 @@ COMMENT ON COLUMN shipping_instructions.send_status IS '送信状態';
 COMMENT ON COLUMN shipping_instructions.send_attempts IS '送信回数';
 COMMENT ON COLUMN shipping_instructions.sent_at IS '送信日時';
 COMMENT ON COLUMN shipping_instructions.sent_file_name IS '送信ファイル名';
+COMMENT ON COLUMN shipping_instructions.send_stop_reason IS '送信中止理由';
 COMMENT ON COLUMN shipping_instructions.created_at IS '作成日時';
 COMMENT ON COLUMN shipping_instructions.created_by IS '作成者';
 COMMENT ON COLUMN shipping_instructions.created_program IS '作成プログラム';
@@ -1838,6 +1920,7 @@ CREATE TABLE shipping_instructions_history (
   send_attempts integer NOT NULL,
   sent_at timestamptz,
   sent_file_name varchar(200),
+  send_stop_reason varchar(200),
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -1847,7 +1930,7 @@ CREATE TABLE shipping_instructions_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT shipping_instructions_history_pk PRIMARY KEY (history_no),
   CONSTRAINT shipping_instructions_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT shipping_instructions_history_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー'))
+  CONSTRAINT shipping_instructions_history_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止'))
 );
 COMMENT ON TABLE shipping_instructions_history IS '出荷指示履歴';
 COMMENT ON COLUMN shipping_instructions_history.history_no IS '履歴番号';
@@ -1860,6 +1943,7 @@ COMMENT ON COLUMN shipping_instructions_history.send_status IS '送信状態';
 COMMENT ON COLUMN shipping_instructions_history.send_attempts IS '送信回数';
 COMMENT ON COLUMN shipping_instructions_history.sent_at IS '送信日時';
 COMMENT ON COLUMN shipping_instructions_history.sent_file_name IS '送信ファイル名';
+COMMENT ON COLUMN shipping_instructions_history.send_stop_reason IS '送信中止理由';
 COMMENT ON COLUMN shipping_instructions_history.created_at IS '作成日時';
 COMMENT ON COLUMN shipping_instructions_history.created_by IS '作成者';
 COMMENT ON COLUMN shipping_instructions_history.created_program IS '作成プログラム';
@@ -2146,6 +2230,8 @@ COMMENT ON COLUMN archived_shipments.updated_program IS '更新プログラム';
 COMMENT ON COLUMN archived_shipments.version IS '版';
 
 -- EN-031 返品
+CREATE SEQUENCE returns_return_no_seq;
+COMMENT ON SEQUENCE returns_return_no_seq IS '返品番号（R + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 R00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
 CREATE TABLE returns (
   return_no varchar(12) NOT NULL,
   order_line_id bigint NOT NULL,
@@ -2169,7 +2255,7 @@ CREATE TABLE returns (
   CONSTRAINT returns_status_ck CHECK (status IN ('登録', '請求した', '取り消し'))
 );
 COMMENT ON TABLE returns IS '返品';
-COMMENT ON COLUMN returns.return_no IS '返品番号';
+COMMENT ON COLUMN returns.return_no IS '返品番号。シーケンス returns_return_no_seq から取る（R + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 R00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
 COMMENT ON COLUMN returns.order_line_id IS '受注明細';
 COMMENT ON COLUMN returns.lot_id IS 'ロット';
 COMMENT ON COLUMN returns.return_date IS '返品日';
@@ -2406,6 +2492,8 @@ COMMENT ON COLUMN consignment_withdrawals_history.version IS '版';
 CREATE INDEX consignment_withdrawals_history_key ON consignment_withdrawals_history (withdrawal_no);
 
 -- EN-035 消費報告
+CREATE SEQUENCE consumption_reports_report_no_seq;
+COMMENT ON SEQUENCE consumption_reports_report_no_seq IS '消費報告番号（C + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 C00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
 CREATE TABLE consumption_reports (
   report_no varchar(12) NOT NULL,
   institution_code varchar(10) NOT NULL,
@@ -2425,7 +2513,7 @@ CREATE TABLE consumption_reports (
   CONSTRAINT consumption_reports_reported_by_fk FOREIGN KEY (reported_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE consumption_reports IS '消費報告';
-COMMENT ON COLUMN consumption_reports.report_no IS '消費報告番号';
+COMMENT ON COLUMN consumption_reports.report_no IS '消費報告番号。シーケンス consumption_reports_report_no_seq から取る（C + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 C00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
 COMMENT ON COLUMN consumption_reports.institution_code IS '医療機関';
 COMMENT ON COLUMN consumption_reports.report_type IS '報告区分';
 COMMENT ON COLUMN consumption_reports.reported_at IS '報告日時';
@@ -2489,7 +2577,7 @@ CREATE TABLE consumption_report_lines (
   price_type varchar(32) NOT NULL,
   amount numeric(12,0) NOT NULL,
   status varchar(32) NOT NULL,
-  confirmed_by varchar(10),
+  confirmed_by varchar(36),
   confirmed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
@@ -2505,7 +2593,7 @@ CREATE TABLE consumption_report_lines (
   CONSTRAINT consumption_report_lines_capture_method_ck CHECK (capture_method IN ('バーコード', '手入力')),
   CONSTRAINT consumption_report_lines_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
   CONSTRAINT consumption_report_lines_status_ck CHECK (status IN ('入力', '確認', '請求の対象', '請求した', '取り消し')),
-  CONSTRAINT consumption_report_lines_confirmed_by_fk FOREIGN KEY (confirmed_by) REFERENCES employees (employee_no)
+  CONSTRAINT consumption_report_lines_confirmed_by_fk FOREIGN KEY (confirmed_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE consumption_report_lines IS '消費報告明細';
 COMMENT ON COLUMN consumption_report_lines.report_no IS '消費報告番号';
@@ -2546,7 +2634,7 @@ CREATE TABLE consumption_report_lines_history (
   price_type varchar(32) NOT NULL,
   amount numeric(12,0) NOT NULL,
   status varchar(32) NOT NULL,
-  confirmed_by varchar(10),
+  confirmed_by varchar(36),
   confirmed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
@@ -2662,7 +2750,7 @@ CREATE TABLE invoices (
   CONSTRAINT invoices_original_invoice_no_fk FOREIGN KEY (original_invoice_no) REFERENCES invoices (invoice_no)
 );
 COMMENT ON TABLE invoices IS '請求';
-COMMENT ON COLUMN invoices.invoice_no IS '請求書番号';
+COMMENT ON COLUMN invoices.invoice_no IS '請求書番号。採番の表 number_sequences の番号の種類 invoices.invoice_no の行を取って足す（欠番を出さない）（IV + 10 桁の数字（採番 EN-050 の番号種類 invoices.invoice_no の次の値を前ゼロで埋める。例 IV0000000001）。年を含まず、年で 1 に戻さない。欠番を許さない（請求を作るトランザクションの中で採番の行を FOR UPDATE で取って 1 足す。DP-04）。取り消した請求書の番号は残し、出し直しは新しい番号を採る。移した過去の請求書番号と移行残高の請求の番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す）';
 COMMENT ON COLUMN invoices.closing_no IS '締め';
 COMMENT ON COLUMN invoices.billing_code IS '請求先';
 COMMENT ON COLUMN invoices.invoice_type IS '請求区分';
@@ -2850,6 +2938,7 @@ CREATE TABLE sales_journals (
   send_status varchar(32) NOT NULL,
   sent_at timestamptz,
   sent_file_name varchar(200),
+  send_stop_reason varchar(200),
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -2861,7 +2950,7 @@ CREATE TABLE sales_journals (
   CONSTRAINT sales_journals_invoice_no_fk FOREIGN KEY (invoice_no) REFERENCES invoices (invoice_no),
   CONSTRAINT sales_journals_journal_type_ck CHECK (journal_type IN ('売上', '取り消し')),
   CONSTRAINT sales_journals_tax_code_fk FOREIGN KEY (tax_code) REFERENCES tax_categories (tax_code),
-  CONSTRAINT sales_journals_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー'))
+  CONSTRAINT sales_journals_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止'))
 );
 COMMENT ON TABLE sales_journals IS '売上仕訳';
 COMMENT ON COLUMN sales_journals.journal_no IS '仕訳番号';
@@ -2874,6 +2963,7 @@ COMMENT ON COLUMN sales_journals.tax_amount IS '消費税額';
 COMMENT ON COLUMN sales_journals.send_status IS '送信状態';
 COMMENT ON COLUMN sales_journals.sent_at IS '送信日時';
 COMMENT ON COLUMN sales_journals.sent_file_name IS '送信ファイル名';
+COMMENT ON COLUMN sales_journals.send_stop_reason IS '送信中止理由';
 COMMENT ON COLUMN sales_journals.created_at IS '作成日時';
 COMMENT ON COLUMN sales_journals.created_by IS '作成者';
 COMMENT ON COLUMN sales_journals.created_program IS '作成プログラム';
@@ -2896,6 +2986,7 @@ CREATE TABLE sales_journals_history (
   send_status varchar(32) NOT NULL,
   sent_at timestamptz,
   sent_file_name varchar(200),
+  send_stop_reason varchar(200),
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -2906,7 +2997,7 @@ CREATE TABLE sales_journals_history (
   CONSTRAINT sales_journals_history_pk PRIMARY KEY (history_no),
   CONSTRAINT sales_journals_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT sales_journals_history_journal_type_ck CHECK (journal_type IN ('売上', '取り消し')),
-  CONSTRAINT sales_journals_history_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー'))
+  CONSTRAINT sales_journals_history_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止'))
 );
 COMMENT ON TABLE sales_journals_history IS '売上仕訳履歴';
 COMMENT ON COLUMN sales_journals_history.history_no IS '履歴番号';
@@ -2921,6 +3012,7 @@ COMMENT ON COLUMN sales_journals_history.tax_amount IS '消費税額';
 COMMENT ON COLUMN sales_journals_history.send_status IS '送信状態';
 COMMENT ON COLUMN sales_journals_history.sent_at IS '送信日時';
 COMMENT ON COLUMN sales_journals_history.sent_file_name IS '送信ファイル名';
+COMMENT ON COLUMN sales_journals_history.send_stop_reason IS '送信中止理由';
 COMMENT ON COLUMN sales_journals_history.created_at IS '作成日時';
 COMMENT ON COLUMN sales_journals_history.created_by IS '作成者';
 COMMENT ON COLUMN sales_journals_history.created_program IS '作成プログラム';
@@ -3259,48 +3351,6 @@ COMMENT ON COLUMN outbound_queue.updated_by IS '更新者';
 COMMENT ON COLUMN outbound_queue.updated_program IS '更新プログラム';
 COMMENT ON COLUMN outbound_queue.version IS '版';
 
--- EN-047 連携記録
-CREATE TABLE interface_logs (
-  interface_log_id bigint NOT NULL,
-  channel varchar(32) NOT NULL,
-  direction varchar(32) NOT NULL,
-  file_name varchar(200) NOT NULL,
-  content_hash varchar(64) NOT NULL,
-  record_count integer,
-  process_status varchar(32) NOT NULL,
-  result_detail varchar(400),
-  processed_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  created_by varchar(36) NOT NULL,
-  created_program varchar(64) NOT NULL,
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  updated_by varchar(36) NOT NULL,
-  updated_program varchar(64) NOT NULL,
-  version integer NOT NULL DEFAULT 1,
-  CONSTRAINT interface_logs_pk PRIMARY KEY (interface_log_id),
-  CONSTRAINT interface_logs_channel_ck CHECK (channel IN ('EDI注文', '出荷指示', '出荷実績', '在庫', '入金明細', '売上仕訳', 'EDI結果')),
-  CONSTRAINT interface_logs_direction_ck CHECK (direction IN ('送り', '受け取り')),
-  CONSTRAINT interface_logs_content_hash_uq UNIQUE (content_hash),
-  CONSTRAINT interface_logs_process_status_ck CHECK (process_status IN ('受け取った', '処理中', '済み', 'エラー'))
-);
-COMMENT ON TABLE interface_logs IS '連携記録';
-COMMENT ON COLUMN interface_logs.interface_log_id IS '連携記録番号';
-COMMENT ON COLUMN interface_logs.channel IS '連携';
-COMMENT ON COLUMN interface_logs.direction IS '向き';
-COMMENT ON COLUMN interface_logs.file_name IS 'ファイル名';
-COMMENT ON COLUMN interface_logs.content_hash IS '内容ハッシュ';
-COMMENT ON COLUMN interface_logs.record_count IS '件数';
-COMMENT ON COLUMN interface_logs.process_status IS '処理状態';
-COMMENT ON COLUMN interface_logs.result_detail IS '結果';
-COMMENT ON COLUMN interface_logs.processed_at IS '処理した時刻';
-COMMENT ON COLUMN interface_logs.created_at IS '作成日時';
-COMMENT ON COLUMN interface_logs.created_by IS '作成者';
-COMMENT ON COLUMN interface_logs.created_program IS '作成プログラム';
-COMMENT ON COLUMN interface_logs.updated_at IS '更新日時';
-COMMENT ON COLUMN interface_logs.updated_by IS '更新者';
-COMMENT ON COLUMN interface_logs.updated_program IS '更新プログラム';
-COMMENT ON COLUMN interface_logs.version IS '版';
-
 -- EN-048 セッション
 CREATE TABLE sessions (
   session_hash varchar(64) NOT NULL,
@@ -3331,3 +3381,110 @@ COMMENT ON COLUMN sessions.updated_at IS '更新日時';
 COMMENT ON COLUMN sessions.updated_by IS '更新者';
 COMMENT ON COLUMN sessions.updated_program IS '更新プログラム';
 COMMENT ON COLUMN sessions.version IS '版';
+
+-- EN-049 受付記録
+CREATE TABLE idempotency_records (
+  idempotency_key varchar(36) NOT NULL,
+  user_id varchar(36) NOT NULL,
+  api_id varchar(16) NOT NULL,
+  request_hash varchar(64) NOT NULL,
+  record_status varchar(32) NOT NULL,
+  response_status integer,
+  response_body text,
+  received_at timestamptz NOT NULL,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by varchar(36) NOT NULL,
+  created_program varchar(64) NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by varchar(36) NOT NULL,
+  updated_program varchar(64) NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT idempotency_records_pk PRIMARY KEY (idempotency_key, user_id, api_id),
+  CONSTRAINT idempotency_records_user_id_fk FOREIGN KEY (user_id) REFERENCES users (user_id),
+  CONSTRAINT idempotency_records_record_status_ck CHECK (record_status IN ('処理中', '済み'))
+);
+COMMENT ON TABLE idempotency_records IS '受付記録';
+COMMENT ON COLUMN idempotency_records.idempotency_key IS '受付番号';
+COMMENT ON COLUMN idempotency_records.user_id IS '利用者';
+COMMENT ON COLUMN idempotency_records.api_id IS 'API ID';
+COMMENT ON COLUMN idempotency_records.request_hash IS '要求ハッシュ';
+COMMENT ON COLUMN idempotency_records.record_status IS '受付状態';
+COMMENT ON COLUMN idempotency_records.response_status IS '応答コード';
+COMMENT ON COLUMN idempotency_records.response_body IS '応答本文';
+COMMENT ON COLUMN idempotency_records.received_at IS '受付日時';
+COMMENT ON COLUMN idempotency_records.expires_at IS '期限';
+COMMENT ON COLUMN idempotency_records.created_at IS '作成日時';
+COMMENT ON COLUMN idempotency_records.created_by IS '作成者';
+COMMENT ON COLUMN idempotency_records.created_program IS '作成プログラム';
+COMMENT ON COLUMN idempotency_records.updated_at IS '更新日時';
+COMMENT ON COLUMN idempotency_records.updated_by IS '更新者';
+COMMENT ON COLUMN idempotency_records.updated_program IS '更新プログラム';
+COMMENT ON COLUMN idempotency_records.version IS '版';
+
+-- EN-050 採番
+CREATE TABLE number_sequences (
+  number_type varchar(64) NOT NULL,
+  next_value bigint NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by varchar(36) NOT NULL,
+  created_program varchar(64) NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by varchar(36) NOT NULL,
+  updated_program varchar(64) NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT number_sequences_pk PRIMARY KEY (number_type)
+);
+COMMENT ON TABLE number_sequences IS '採番';
+COMMENT ON COLUMN number_sequences.number_type IS '番号種類';
+COMMENT ON COLUMN number_sequences.next_value IS '次番号';
+COMMENT ON COLUMN number_sequences.created_at IS '作成日時';
+COMMENT ON COLUMN number_sequences.created_by IS '作成者';
+COMMENT ON COLUMN number_sequences.created_program IS '作成プログラム';
+COMMENT ON COLUMN number_sequences.updated_at IS '更新日時';
+COMMENT ON COLUMN number_sequences.updated_by IS '更新者';
+COMMENT ON COLUMN number_sequences.updated_program IS '更新プログラム';
+COMMENT ON COLUMN number_sequences.version IS '版';
+
+-- EN-051 ジョブ記録
+CREATE SEQUENCE job_runs_job_run_id_seq;
+COMMENT ON SEQUENCE job_runs_job_run_id_seq IS 'ジョブ記録番号';
+CREATE TABLE job_runs (
+  job_run_id bigint NOT NULL DEFAULT nextval('job_runs_job_run_id_seq'),
+  job_id varchar(16) NOT NULL,
+  trigger_type varchar(32) NOT NULL,
+  started_by varchar(36),
+  started_at timestamptz NOT NULL,
+  finished_at timestamptz,
+  run_status varchar(32) NOT NULL,
+  processed_count integer,
+  result_detail text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by varchar(36) NOT NULL,
+  created_program varchar(64) NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by varchar(36) NOT NULL,
+  updated_program varchar(64) NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT job_runs_pk PRIMARY KEY (job_run_id),
+  CONSTRAINT job_runs_trigger_type_ck CHECK (trigger_type IN ('定時', '手動')),
+  CONSTRAINT job_runs_started_by_fk FOREIGN KEY (started_by) REFERENCES users (user_id),
+  CONSTRAINT job_runs_run_status_ck CHECK (run_status IN ('実行中', '正常終了', '異常終了', '見送り'))
+);
+COMMENT ON TABLE job_runs IS 'ジョブ記録';
+COMMENT ON COLUMN job_runs.job_run_id IS 'ジョブ記録番号。シーケンス job_runs_job_run_id_seq から取る';
+COMMENT ON COLUMN job_runs.job_id IS 'ジョブ ID';
+COMMENT ON COLUMN job_runs.trigger_type IS '起動区分';
+COMMENT ON COLUMN job_runs.started_by IS '起動者';
+COMMENT ON COLUMN job_runs.started_at IS '開始日時';
+COMMENT ON COLUMN job_runs.finished_at IS '終了日時';
+COMMENT ON COLUMN job_runs.run_status IS '実行状態';
+COMMENT ON COLUMN job_runs.processed_count IS '処理件数';
+COMMENT ON COLUMN job_runs.result_detail IS '結果内容';
+COMMENT ON COLUMN job_runs.created_at IS '作成日時';
+COMMENT ON COLUMN job_runs.created_by IS '作成者';
+COMMENT ON COLUMN job_runs.created_program IS '作成プログラム';
+COMMENT ON COLUMN job_runs.updated_at IS '更新日時';
+COMMENT ON COLUMN job_runs.updated_by IS '更新者';
+COMMENT ON COLUMN job_runs.updated_program IS '更新プログラム';
+COMMENT ON COLUMN job_runs.version IS '版';

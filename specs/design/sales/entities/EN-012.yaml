@@ -15,4 +15,4 @@ attributes:
   - {name: 有効期限, column: valid_to, type: date, required: true}
   - {name: 許可番号, column: license_no, type: string(40), required: true}
   - {name: 確認日, column: verified_on, type: date, required: true}
-  - {name: 確認者, column: verified_by, type: string(10), required: true, fk: EN-001.employee_no}
+  - {name: 確認者, column: verified_by, type: string(36), required: true, fk: EN-004.user_id, decided_by: [DC-080], description: 販売許可を確かめた品質保証・薬事の担当の利用者（社員は利用者の社員番号から引く）}

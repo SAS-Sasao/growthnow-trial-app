@@ -127,6 +127,7 @@ items:
   fn: [FN-022, FN-007]
   technique: 同値分割
   aspect: 正常
+  pending: INQ-150
   input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 2, 契約単価: 1200（販売単位あたり・入数 10）}
   expected: 201 を返す。消費報告 1 件（報告区分 棚卸差）・消費報告明細 1 行（状態 確認・使用日 2027-04-30・単価 1,200・単価種別 契約単価・金額 240）ができ、預託在庫は 23・最終棚卸日 2027-04-30 になる（金額の割る順と丸めは INQ-150 の回答待ち）
 - id: UT-267
@@ -158,6 +159,7 @@ items:
   technique: エラー
   aspect: 二重登録
   error: IDEMPOTENCY_KEY_MISMATCH
+  from: API-033#IDEMPOTENCY_KEY_MISMATCH
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000251, 1 回目: 返品数量 1, 2 回目: 返品数量 2}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH を返し、返品は 1 件・返品数量 1 のまま
 - id: UT-271
@@ -285,5 +287,79 @@ items:
   technique: 境界値
   aspect: 境界値
   from: SC-27#数えた数
+  pending: INQ-176
   input: {画面: SC-27 棚卸差登録, 病院: '1000000001', 棚卸日: 2027-04-30, ロット番号: LOT-A001（預託数量 25）, 数えた数: 26}
   expected: （数えた数が多い〔負の差〕ときの扱いは INQ-176 の回答待ち。画面の詳細の今の決めの値）その行を登録の対象から外して印を付け、画面に MSG-05「数えた数がシステムの残りより多い行があります。この行は登録しません（扱いは確かめ中）」を出す。消費報告明細は 0 行・預託在庫は 25 のまま
+# ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
+- id: UT-911
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 二重登録
+  from: API-032#DUPLICATE_REQUEST
+  decided_by: [DC-084]
+  input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001, 差の数量: 2, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000911, 受付記録: 同じ受付の番号・jimu01・API-032 の行が受付状態 処理中（受付日時は 10 秒前）}
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「処理中です。しばらくして結果を確かめてください」）を返し、業務の処理をしない。2 回目で消費報告は増えず、預託在庫は 2 回目で減らない
+- id: UT-912
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 二重登録
+  from: API-032#IDEMPOTENCY_KEY_MISMATCH
+  decided_by: [DC-084]
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000912, 1 回目: LOT-A001 の差の数量 2（201 で済み）, 2 回目: 同じ受付の番号で差の数量 3}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「画面を開き直してください」）を返し、棚卸差の消費報告は 1 件・差の数量 2・預託在庫 23 のまま
+- id: UT-913
+  target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-032#OPERATION_LOG_FAILED
+  decided_by: [DC-082, DC-084]
+  input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 2, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで消費報告 0 件・消費報告明細 0 行・預託在庫は 25 のまま。受付記録の処理中の行は消え 0 件になる
+- id: UT-914
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 二重登録
+  from: API-033#DUPLICATE_REQUEST
+  decided_by: [DC-084]
+  input: {受注番号: '202703010001', 明細番号: 1, 返品数量: 1, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000914, 受付記録: 同じ受付の番号・jimu01・API-033 の行が受付状態 処理中（受付日時は 10 秒前）}
+  expected: 2 回目は 409 DUPLICATE_REQUEST を返し、業務の処理をしない。2 回目で返品は増えず、受注明細 1 の返品数量は 2 回目で増えない
+- id: UT-915
+  target: {module: MD-16, function: ManageConsignmentStock.register_return}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-033#OPERATION_LOG_FAILED
+  decided_by: [DC-082, DC-084]
+  input: {受注番号: '202703010001', 明細番号: 1（出荷済数量 3・返品数量 0）, 返品数量: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで返品 0 件・受注明細 1 は返品数量 0・状態 出荷したのまま。受付記録の処理中の行は消え 0 件になる
+- id: UT-916
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 二重登録
+  from: API-034#DUPLICATE_REQUEST
+  decided_by: [DC-084]
+  input: {医療機関: '1000000001', ロット番号: LOT-A001, 引き上げ数量: 5, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000916, 受付記録: 同じ受付の番号・jimu01・API-034 の行が受付状態 処理中（受付日時は 10 秒前）}
+  expected: 2 回目は 409 DUPLICATE_REQUEST を返し、業務の処理をしない。2 回目で引き上げは増えず、預託在庫は 2 回目で減らない
+- id: UT-917
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 二重登録
+  from: API-034#IDEMPOTENCY_KEY_MISMATCH
+  decided_by: [DC-084]
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000917, 1 回目: LOT-A001 を引き上げ数量 5（201 で済み）, 2 回目: 同じ受付の番号で引き上げ数量 6}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH を返し、引き上げは 1 件・引き上げ数量 5・預託在庫 20 のまま
+- id: UT-918
+  target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
+  fn: [FN-022]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-034#OPERATION_LOG_FAILED
+  decided_by: [DC-082, DC-084]
+  input: {医療機関: '1000000001', ロット番号: LOT-A001（預託在庫 25）, 引き上げ数量: 5, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで引き上げ 0 件・預託在庫は 25 のまま。受付記録の処理中の行は消え 0 件になる

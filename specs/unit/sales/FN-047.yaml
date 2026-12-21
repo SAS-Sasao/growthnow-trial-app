@@ -104,3 +104,37 @@ items:
     移すまとまり: 請求先（900 件）
     前提: 投入の途中（450 件目）で止まる
   expected: そのまとまりは請求先 0 件に戻る。置き場を空にして入れ直すと 900 件
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け）
+- id: UT-971
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-050#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    請求先コード: B000000071
+    宛名部署: 経理課
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、登録しませんでした」）を返し、ロールバックで請求先 B000000071 は 0 件
+- id: UT-972
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-051#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    請求先: B000000001（宛名部署 経理課・版 3）
+    変える宛名部署: 財務課
+    画面で読んだ版: 3
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで B000000001 は宛名部署 経理課・版 3 のまま

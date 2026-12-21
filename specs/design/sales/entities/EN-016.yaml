@@ -13,4 +13,4 @@ attributes:
   - {name: 了承状態, column: consent_status, type: "enum(了承,取り下げ)", required: true}
   - {name: 了承日, column: consented_on, type: date, required: true}
   - {name: 了承者役職, column: consenter_title, type: string(60), required: true, description: 了承した医療機関の人の役職}
-  - {name: 登録者, column: registered_by, type: string(10), required: true, fk: EN-001.employee_no}
+  - {name: 登録者, column: registered_by, type: string(36), required: true, fk: EN-004.user_id, decided_by: [DC-080], description: 了承を登録した営業事務の利用者（社員は利用者の社員番号から引く）}

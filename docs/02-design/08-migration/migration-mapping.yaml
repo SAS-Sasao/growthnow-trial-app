@@ -75,7 +75,7 @@ items:
   - {id: MAP-063, set: MS-03, old_table: "営業の Excel の単価表（TBD）", old_field: TBD, old_name: 単価表の単価, entity: EN-020, attr: contract_price, rule: 税抜・小数 2 桁にする, rules: [MR-06]}
   - {id: MAP-064, set: MS-03, old_table: "営業の Excel の単価表（TBD）", old_field: TBD, old_name: 単価表の期間, entity: EN-020, attr: valid_from, rule: "期間の始めを適用開始日、終わりを適用終了日にする（期間が無い行は TBD）", rules: [MR-06]}
   - {id: MAP-065, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 承認状態, entity: EN-020, attr: approval_status, rule: 使っている単価なので承認として入れる（問合せの候補で確かめる）, default: 承認}
-  - {id: MAP-066, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 入力者, entity: EN-020, attr: entered_by, rule: 移行の担当の社員番号を入れる, default: 情報システム部の移行の担当の社員番号}
+  - {id: MAP-066, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 入力者, entity: EN-020, attr: entered_by, rule: 移行の利用者の利用者 ID を入れる（入力者は利用者を指す。DC-080）, default: 移行の利用者の利用者 ID, decided_by: [DC-080]}
   # ---------------------------------------------------------------- MS-04 受注
   - {id: MAP-067, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注番号, entity: EN-024, attr: order_no, rule: 頭に移行の印を付ける, rules: [MR-07]}
   - {id: MAP-068, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注日, entity: EN-024, attr: order_date, rule: そのまま}
@@ -212,10 +212,13 @@ items:
   - {id: MAP-194, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 利用者役割の役割, entity: EN-006, attr: role_code, rule: "社員の部門と役職から役割を当てる対応の表で入れ、各部門の責任者が稼働の前に確かめる（対応の表は TBD）", rules: [MR-17]}
   - {id: MAP-195, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割の付与日, entity: EN-006, attr: granted_on, rule: 本番の移行の日, rules: [MR-17]}
   - {id: MAP-196, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: EDI 取引先コード, entity: EN-008, attr: edi_partner_code, rule: "いまは無い項目。情報システム部が EDI でつなぐ 18 病院のコードを稼働の前に登録する（コードの形と読み替えは EDI の連携の問合せの回答待ち。TBD）", default: 空}
-  - {id: MAP-197, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 契約単価の承認者, entity: EN-020, attr: approved_by, rule: "移行の照合を承認した営業所長の社員番号（医療機関の担当の営業所の所長。承認済みとして入れてよいかは問合せの候補で確かめる。TBD）"}
+  - {id: MAP-197, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 契約単価の承認者, entity: EN-020, attr: approved_by, rule: "移行の照合を承認した営業所長の利用者 ID（医療機関の担当の営業所の所長の社員の利用者。承認者は利用者を指す。DC-080。承認済みとして入れてよいかは問合せの候補で確かめる。TBD）", decided_by: [DC-080]}
   - {id: MAP-198, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 契約単価の承認日時, entity: EN-020, attr: approved_at, rule: 本番の移行で営業所長が照合の結果を承認した日時}
   - {id: MAP-199, set: MS-10, old_table: TBD, old_field: TBD, old_name: 退職日, entity: EN-001, attr: retired_on, rule: "いまの社員のデータに退職の日があればそのまま。無ければ空にし、退職の区分の社員の日は人事が稼働の前に登録する（TBD）", default: 空}
   - {id: MAP-200, set: MS-02, old_table: "（なし）", old_field: "（なし）", old_name: 販売終了日, entity: EN-018, attr: discontinued_on, rule: 販売中の商品だけ移すので空で入れる。販売をやめる予定の日は商品部が稼働の後に登録する, default: 空}
+  # ---------------------------------------------------------------- 2026-12-21 改訂で足した行（採番 EN-050 の初めの値。DC-074）
+  - {id: MAP-201, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 採番の番号種類, entity: EN-050, attr: number_type, rule: 請求書番号の 1 行を入れる（番号種類は請求の表と列の名前 invoices.invoice_no）, rules: [MR-17], default: invoices.invoice_no, decided_by: [DC-074]}
+  - {id: MAP-202, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 採番の次の値, entity: EN-050, attr: next_value, rule: "1 を入れる（新しい請求書番号は IV で始まり、移した過去の番号と重ならない。INQ-123 の回答でいまの番号の続きにすると決まれば、移した最後の番号 + 1）", rules: [MR-17], default: "1", decided_by: [DC-074]}
   # ---------------------------------------------------------------- 移さない項目
   - {id: MAP-188, set: MS-01, old_table: TBD, old_field: TBD, old_name: 得意先の FAX 番号, unmapped: "移さない（新しいシステムの医療機関には持たない。発注元が要ると言えば医療機関に足す。TBD）"}
   - {id: MAP-189, set: MS-01, old_table: TBD, old_field: TBD, old_name: いまの与信の金額（あれば）, unmapped: "移さない。与信限度は経理が稼働の前に新しいシステムで登録する（いまのパッケージに限度の項目があるなら移す案を問合せの候補で確かめる）"}

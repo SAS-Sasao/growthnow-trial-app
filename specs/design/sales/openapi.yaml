@@ -1,6 +1,13 @@
 # API 定義（OpenAPI 3.1。interface-designer。API 一覧 DOC-D16・機能詳細設計書の入出力の元）
 # 2026-12-21: 初回の設計で作り直した（要件定義の段の仮の値を捨てた）。画面 24（SC-01〜24）と機能要件から要る API を起こした
 # 2026-12-21: セキュリティのレビューの指摘で直した（操作ごとの security・return_to の制限・x-data-scope・仮の役割コード・バッチのエラーのコード）
+# 2026-12-21: 独立レビューの改訂。要求の形を機能の入力に揃えた（行数・受け方・緊急受注の既定・必須。DC-079）。受注残打ち切り API-095（DC-071）・送信エラーの検索と送り直しと送信中止 API-096〜100（DC-072）を足した。取込エラー注文の修正登録・取消で受付結果返信を送る（DC-083）
+#   決定の記録は schemas.md に x- の欄が無いので、各操作の description の末尾に（DC-NNN）で書いた
+# 2026-12-21: 改訂の 2 回目。共通のコード DUPLICATE_REQUEST（409）・ORDER_LINE_NOT_TERMINABLE（422）を足し、OPERATION_LOG_FAILED を方式の共通のコード（500）に揃えた（DC-082・DC-084）。
+#   受付の番号を取る API は IDEMPOTENCY_KEY_MISMATCH・DUPLICATE_REQUEST を、機能が操作記録を書く API は OPERATION_LOG_FAILED（応答 500 ServerError）を x-error-codes に並べた（機能の errors に合わせた）。
+#   API-003 に打ち切りありの条件、API-096〜100 に画面 SC-30（DC-085）
+# 2026-12-21: 改訂の 3 回目。マスタの保守と利用者の管理の登録（API-040・042・044・050・054・056・058・088）から受付の番号を外した（DP-09 は当てない。版と DUPLICATE_KEY で守る）。
+#   API-096 に SC-30 の検索条件（種類・エラーになった日時・状態・番号・送信ファイル名）と応答の送信中止理由・更新日時を足した（DC-085）
 openapi: 3.1.0
 info:
   title: 販売管理の API
@@ -58,6 +65,11 @@ x-error-catalog:
   when: 同じ受付の番号で中身の違う要求が来た（DP-09）
   message: 画面を開き直してください
   group: 共通
+- code: DUPLICATE_REQUEST
+  status: 409
+  when: 同じ受付の番号の 1 回目がまだ処理中（受付記録の処理中の行がある。処理中のまま 60 秒を過ぎた行は取り直す。DP-09・DC-084）
+  message: 処理中です。しばらくして結果を確かめてください
+  group: 共通
 - code: VERSION_CONFLICT
   status: 409
   when: 読んだときの版と今の版が違う（DP-03）
@@ -87,6 +99,11 @@ x-error-catalog:
   status: 422
   when: 出荷指示を送った後の受注の変更・取消。医療機関担当者は確定の後
   message: 出荷指示を送った受注は直せません（医療機関の方は確定の後は営業事務へご連絡ください）
+  group: 受注
+- code: ORDER_LINE_NOT_TERMINABLE
+  status: 422
+  when: 打ち切る明細の状態が出荷の指示を送った・一部出荷でない（確定の前は取消、出荷した・請求した・打ち切りは打ち切れない。DC-071）
+  message: この明細は打ち切れません
   group: 受注
 - code: NOT_ON_HOLD
   status: 422
@@ -228,6 +245,11 @@ x-error-catalog:
   when: 停止した利用者
   message: この利用者は止まっています
   group: 認証
+- code: NOT_SEND_ERROR
+  status: 422
+  when: 送信状態が送信エラーでない出荷指示・売上仕訳を送り直す・送信中止にしようとした（DC-072）
+  message: 送信エラーのものだけ送り直し・送信中止にできます
+  group: 連携
 - code: RECEIVE_FAILED
   status: なし（バッチの中。知らせと記録に使う）
   when: 受け取りのファイルを取れない・取り込めない（5 分おきに 3 回の後）
@@ -269,10 +291,10 @@ x-error-catalog:
   message: 締めに失敗しました。同じ締め日で流し直してください
   group: バッチ（API の x-error-codes には入れない）
 - code: OPERATION_LOG_FAILED
-  status: なし（バッチの中。知らせと記録に使う）
-  when: 操作記録を書けない（その操作を止める。INQ-114）
-  message: 操作記録を書けないため、操作を止めました
-  group: バッチ（API の x-error-codes には入れない）
+  status: 500
+  when: 操作記録を書けない。業務の更新・送信待ちも同じトランザクションでロールバックする（DP-01。INQ-114）。定時のジョブの中では処理の単位を戻し、DB の誤りと同じに扱う。ログの重さは ERROR（監視 AR-15 が知らせる。方式の横断の共通のエラーコード・DC-082・DC-084）
+  message: 処理できませんでした。もう一度お試しください
+  group: 共通
 - code: MIGRATION_ROW_REJECTED
   status: なし（バッチの中。知らせと記録に使う）
   when: 移行の取り込みで検査を通らない行
@@ -295,7 +317,7 @@ paths:
       - FN-010
       - FN-011
       summary: 受注登録
-      description: 営業事務が電話・FAX・メールの注文を受注として登録する。単価の当てはめ・販売許可の確認・与信の確認・緊急受注の見分けを通し、通れば確定（緊急受注は出荷指示の送信待ちに入れる）、与信超過・単価なし・マスタ未登録は保留。販売許可で受けない明細は作らずに返す。受付の番号（Idempotency-Key）で二重の登録を弾く（DP-09）
+      description: 営業事務が電話・FAX・メールの注文を受注として登録する。単価の当てはめ・販売許可の確認・与信の確認・緊急受注の見分けを通し、通れば確定（緊急受注は出荷指示の送信待ちに入れる）、与信超過・単価なし・マスタ未登録は保留。販売許可で受けない明細は作らずに返す。受付の番号（Idempotency-Key）で二重の登録を弾く（DP-09）。明細の行数・受け方の値・緊急受注の既定を機能の入力に揃えた（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -330,7 +352,8 @@ paths:
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注.緊急受注
+                  default: false
+                  description: 送らなければ false（付けない）。受注.緊急受注（DC-079）
                   x-maps-to: 受注.緊急受注
                 channel:
                   type: string
@@ -339,9 +362,7 @@ paths:
                   - 電話
                   - FAX
                   - メール
-                  - Web
-                  - EDI
-                  description: 社内の登録は 電話・FAX・メール のどれか。受注.受け方
+                  description: 社内の登録は 電話・FAX・メール のどれか（Web・EDI はほかの API と取込が入れる）。受注.受け方（DC-079）
                   x-maps-to: 受注.受け方
                 order_type:
                   type: string
@@ -360,6 +381,8 @@ paths:
                 lines:
                   type: array
                   title: 明細
+                  minItems: 1
+                  maxItems: 99
                   items:
                     type: object
                     properties:
@@ -372,20 +395,19 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
                     required:
                     - product_code
                     - quantity
-                  description: 1〜99 行
+                  description: 1〜99 行（DC-079）
               required:
               - institution_code
               - destination_code
               - channel
               - order_type
-              - is_urgent
               - lines
       security:
       - internalSession: []
@@ -493,6 +515,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -522,18 +545,23 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - MASTER_NOT_FOUND
       - INSTITUTION_SUSPENDED
       - LICENSE_INVALID
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
     get:
       x-id: API-003
       x-fn:
       - FN-010
       - FN-038
       summary: 受注検索
-      description: 受注を受注日・医療機関・商品・状態などで探す（受注検索・一覧 SC-16 と帳票出力 SC-10 の受注一覧）。format=csv で受注一覧の CSV（上限 10,000 行）
+      description: 受注を受注日・医療機関・商品・状態などで探す（受注検索・一覧 SC-16 と帳票出力 SC-10 の受注一覧）。format=csv で受注一覧の CSV（上限 10,000 行）。明細の状態に 打ち切り を、条件に 打ち切りあり（has_cutoff）を足した（DC-071）
       tags:
       - 社内向け
       x-roles:
@@ -601,9 +629,16 @@ paths:
             - 請求した
             - 返品した
             - 取り消し
+            - 打ち切り
         description: 明細の状態（複数選択）。受注明細.状態
         style: form
         explode: false
+      - name: has_cutoff
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: 打ち切りあり（選択）。true なら打ち切り数量が 1 以上の明細がある受注だけ、false ならそういう明細が無い受注だけ。送らなければ絞らない。一部出荷の残りを打ち切った明細は状態が出荷したになり、状態では探せないため（SC-16。DC-071）。受注明細.打ち切り数量
       - name: channel
         in: query
         required: false
@@ -925,6 +960,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -958,11 +994,16 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_ON_HOLD
       - HOLD_NOT_APPROVABLE
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/orders/{order_no}:
     get:
       x-id: API-004
@@ -1174,6 +1215,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -1265,7 +1307,7 @@ paths:
       - FN-008
       - FN-009
       summary: 受注変更
-      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）
+      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -1316,6 +1358,9 @@ paths:
                 lines:
                   type: array
                   title: 明細（全部の行を送る。送らない行は取り消し）
+                  minItems: 1
+                  maxItems: 99
+                  description: 1〜99 行（DC-079）
                   items:
                     type: object
                     properties:
@@ -1333,7 +1378,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -1342,6 +1387,7 @@ paths:
                     - quantity
               required:
               - version
+              - destination_code
               - lines
       security:
       - internalSession: []
@@ -1449,6 +1495,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -1482,19 +1529,22 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ORDER_NOT_CHANGEABLE
       - MASTER_NOT_FOUND
       - LICENSE_INVALID
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/internal/orders/{order_no}/cancel:
     post:
       x-id: API-006
       x-fn:
       - FN-001
       summary: 受注取消
-      description: 出荷指示を送る前の受注（または指定の明細）を取り消す。与信の残りを戻す
+      description: 出荷指示を送る前の受注（または指定の明細）を取り消す。与信の残りを戻す。取り消す明細の番号の行数を機能の入力に揃えた（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -1522,7 +1572,9 @@ paths:
                 line_nos:
                   type: array
                   title: 取り消す明細の番号
-                  description: 空なら全部の明細
+                  description: 送らなければ全部の明細。送るなら 1〜99 個（DC-079）
+                  minItems: 1
+                  maxItems: 99
                   items:
                     type: integer
                 cancel_reason:
@@ -1640,6 +1692,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -1673,10 +1726,156 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ORDER_NOT_CHANGEABLE
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
+  /api/internal/orders/{order_no}/cutoff:
+    post:
+      x-id: API-095
+      x-fn:
+      - FN-001
+      summary: 受注残打ち切り
+      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷の指示を送った の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷した にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-02
+      parameters:
+      - name: order_no
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 12
+        description: 受注番号（受注.受注番号）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの受注の版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                  minimum: 1
+                line_nos:
+                  type: array
+                  title: 打ち切る明細
+                  description: 明細番号を 1〜99 個。どれも状態が 出荷の指示を送った か 一部出荷 の明細（DC-071・DC-079）。受注明細.明細番号
+                  minItems: 1
+                  maxItems: 99
+                  items:
+                    type: integer
+                    x-maps-to: 受注明細.明細番号
+                cutoff_reason:
+                  type: string
+                  title: 打ち切り理由
+                  maxLength: 200
+                  description: 欠品で出せない・病院が要らなくなった など。受注明細.打ち切り理由（DC-071）
+                  x-maps-to: 受注明細.打ち切り理由
+              required:
+              - version
+              - line_nos
+              - cutoff_reason
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_no:
+                    type: string
+                    title: 受注番号
+                    maxLength: 12
+                    description: 受注.受注番号
+                    x-maps-to: 受注.受注番号
+                  version:
+                    type: integer
+                    title: 版
+                    description: 更新した後の受注の版（共通カラム version）
+                    minimum: 1
+                  lines:
+                    type: array
+                    title: 明細の結果
+                    items:
+                      type: object
+                      properties:
+                        line_no:
+                          type: integer
+                          title: 明細番号
+                          description: 受注明細.明細番号
+                          x-maps-to: 受注明細.明細番号
+                        product_code:
+                          type: string
+                          title: 商品
+                          maxLength: 20
+                          description: 受注明細.商品
+                          x-maps-to: 受注明細.商品
+                        quantity:
+                          type: integer
+                          title: 数量
+                          description: 受注明細.数量
+                          x-maps-to: 受注明細.数量
+                        cutoff_quantity:
+                          type: integer
+                          title: 打ち切り数量
+                          description: 打ち切った数量（販売単位）。受注明細.打ち切り数量（DC-071）
+                          x-maps-to: 受注明細.打ち切り数量
+                        cutoff_reason:
+                          type: string
+                          title: 打ち切り理由
+                          maxLength: 200
+                          description: 受注明細.打ち切り理由
+                          x-maps-to: 受注明細.打ち切り理由
+                        cutoff_at:
+                          type: string
+                          title: 打ち切り日時
+                          format: date-time
+                          description: 受注明細.打ち切り日時
+                          x-maps-to: 受注明細.打ち切り日時
+                        status:
+                          type: string
+                          title: 状態
+                          enum:
+                          - 打ち切り
+                          - 出荷した
+                          description: 打ち切った後の状態（出荷の指示を送った → 打ち切り・一部出荷 → 出荷した。DC-071）。受注明細.状態
+                          x-maps-to: 受注明細.状態
+                required:
+                - order_no
+                - version
+                - lines
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '503':
+          $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - ORDER_LINE_NOT_TERMINABLE
+      - VERSION_CONFLICT
+      - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/internal/orders/{order_no}/reject:
     post:
       x-id: API-007
@@ -1824,6 +2023,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -1855,9 +2055,17 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '503':
+          $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_ON_HOLD
       - VERSION_CONFLICT
+      - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/order-holds:
     get:
       x-id: API-008
@@ -2016,7 +2224,7 @@ paths:
       - FN-007
       - FN-008
       summary: 受注事前確認
-      description: 登録の前に、当たる単価（契約単価か標準単価か）と販売許可の確認の結果を明細ごとに返す（受注登録 SC-01 の表示）。データは変えない
+      description: 登録の前に、当たる単価（契約単価か標準単価か）と販売許可の確認の結果を明細ごとに返す（受注登録 SC-01 の表示）。データは変えない。明細の行数と数量の上限を受注登録に揃えた（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -2043,6 +2251,9 @@ paths:
                 lines:
                   type: array
                   title: 明細
+                  minItems: 1
+                  maxItems: 99
+                  description: 1〜99 行（受注登録の明細と同じ。DC-079）
                   items:
                     type: object
                     properties:
@@ -2055,7 +2266,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -2134,7 +2345,7 @@ paths:
       - FN-010
       - FN-011
       summary: Web 注文登録
-      description: 医療機関の担当者が Web から注文を出し、受注として登録する。医療機関は利用者の所属から決め、要求には持たない。単価・販売許可・与信・緊急の見分けは受注登録と同じ。受け方は Web
+      description: 医療機関の担当者が Web から注文を出し、受注として登録する。医療機関は利用者の所属から決め、要求には持たない。単価・販売許可・与信・緊急の見分けは受注登録と同じ。受け方は Web。明細の行数と緊急受注の既定を機能の入力に揃えた（DC-079）
       tags:
       - 医療機関向け
       x-roles:
@@ -2164,7 +2375,8 @@ paths:
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注.緊急受注
+                  default: false
+                  description: 送らなければ false（付けない）。受注.緊急受注（DC-079）
                   x-maps-to: 受注.緊急受注
                 remarks:
                   type: string
@@ -2175,6 +2387,8 @@ paths:
                 lines:
                   type: array
                   title: 明細
+                  minItems: 1
+                  maxItems: 99
                   items:
                     type: object
                     properties:
@@ -2187,17 +2401,16 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
                     required:
                     - product_code
                     - quantity
-                  description: 1〜99 行
+                  description: 1〜99 行（DC-079）
               required:
               - destination_code
-              - is_urgent
               - lines
       security:
       - portalSession: []
@@ -2305,6 +2518,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -2334,11 +2548,16 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - MASTER_NOT_FOUND
       - LICENSE_INVALID
       - INSTITUTION_SUSPENDED
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
     get:
       x-id: API-011
       x-fn:
@@ -2403,6 +2622,7 @@ paths:
             - 請求した
             - 返品した
             - 取り消し
+            - 打ち切り
         description: 明細の状態（複数選択）。受注明細.状態
         style: form
         explode: false
@@ -2709,6 +2929,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -2800,7 +3021,7 @@ paths:
       - FN-008
       - FN-009
       summary: Web 注文変更
-      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）
+      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）
       tags:
       - 医療機関向け
       x-roles:
@@ -2852,6 +3073,9 @@ paths:
                 lines:
                   type: array
                   title: 明細（全部の行を送る）
+                  minItems: 1
+                  maxItems: 99
+                  description: 1〜99 行（DC-079）
                   items:
                     type: object
                     properties:
@@ -2869,7 +3093,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -2878,6 +3102,7 @@ paths:
                     - quantity
               required:
               - version
+              - destination_code
               - lines
       security:
       - portalSession: []
@@ -2985,6 +3210,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -3018,12 +3244,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ORDER_NOT_CHANGEABLE
       - MASTER_NOT_FOUND
       - LICENSE_INVALID
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/portal/orders/{order_no}/cancel:
     post:
       x-id: API-014
@@ -3170,6 +3399,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -3201,9 +3431,15 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '503':
+          $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ORDER_NOT_CHANGEABLE
       - VERSION_CONFLICT
+      - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/portal/products:
     get:
       x-id: API-015
@@ -3697,7 +3933,7 @@ paths:
       - FN-009
       - FN-010
       summary: 取込エラー注文修正登録
-      description: 取り込めなかった注文を営業事務が直して受注として登録し、注文を修正済みにする（INQ-052）。受注の登録の決まりは受注登録と同じ
+      description: 取り込めなかった注文を営業事務が直して受注として登録し、注文を修正済みにする（INQ-052）。受注の登録の決まりは受注登録と同じ。登録できたら、確認中と返していた病院へ受付結果返信（IF-06）の 受付（販売許可で拒否した明細は 不可）を送信待ちに入れる（DC-083）。明細の行数と緊急受注の既定を受注登録に揃えた（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -3744,11 +3980,15 @@ paths:
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注.緊急受注
+                  default: false
+                  description: 送らなければ false（付けない）。受注.緊急受注（DC-079）
                   x-maps-to: 受注.緊急受注
                 lines:
                   type: array
                   title: 明細
+                  minItems: 1
+                  maxItems: 99
+                  description: 1〜99 行（受注登録と同じ。DC-079）
                   items:
                     type: object
                     properties:
@@ -3761,7 +4001,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -3879,6 +4119,7 @@ paths:
                           - 請求した
                           - 返品した
                           - 取り消し
+                          - 打ち切り
                           description: 受注明細.状態
                           x-maps-to: 受注明細.状態
                         hold_reason:
@@ -3912,19 +4153,24 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - REQUEST_NOT_CORRECTABLE
       - MASTER_NOT_FOUND
       - LICENSE_INVALID
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/order-requests/{request_no}/cancel:
     post:
       x-id: API-020
       x-fn:
       - FN-006
       summary: 取込エラー注文取消
-      description: 受注にしない注文（病院の送り間違いなど）を取り消しにする
+      description: 受注にしない注文（病院の送り間違いなど）を取り消しにする。確認中と返していた病院へ受付結果返信（IF-06）の 不可 を、取消の理由をつけて送信待ちに入れる（DC-083）
       tags:
       - 社内向け
       x-roles:
@@ -4000,9 +4246,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - REQUEST_NOT_CORRECTABLE
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/shipments:
     get:
       x-id: API-021
@@ -4679,7 +4928,7 @@ paths:
       - FN-007
       - FN-022
       summary: 消費報告登録
-      description: 病院の担当者が預託在庫から使った分を入れ、預託在庫を減らす（消費報告 SC-04）。預託在庫の行を先に取る（DP-04）。単価は使った日で当てる
+      description: 病院の担当者が預託在庫から使った分を入れ、預託在庫を減らす（消費報告 SC-04）。預託在庫の行を先に取る（DP-04）。単価は使った日で当てる。明細の行数を機能の入力に揃えた（DC-079）
       tags:
       - 医療機関向け
       x-roles:
@@ -4743,7 +4992,9 @@ paths:
                     - used_on
                     - quantity
                     - capture_method
-                  description: 1〜50 行
+                  description: 1〜50 行（DC-079）
+                  minItems: 1
+                  maxItems: 50
               required:
               - lines
       security:
@@ -4836,10 +5087,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_IN_CONSIGNMENT
       - CONSIGNMENT_SHORTAGE
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
     get:
       x-id: API-026
       x-fn:
@@ -5449,9 +5705,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - REPORT_NOT_CHANGEABLE
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/consumption-reports/{report_no}/lines/{line_no}:
     put:
       x-id: API-030
@@ -5620,12 +5879,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - REPORT_NOT_CHANGEABLE
       - NOT_IN_CONSIGNMENT
       - CONSIGNMENT_SHORTAGE
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/internal/consumption-reports/{report_no}/cancel:
     post:
       x-id: API-031
@@ -5633,7 +5895,7 @@ paths:
       - FN-023
       - FN-022
       summary: 消費報告取消
-      description: 締めの前まで、営業事務が消費報告（または明細）を取り消し、預託在庫の残りを戻す
+      description: 締めの前まで、営業事務が消費報告（または明細）を取り消し、預託在庫の残りを戻す。取り消す明細の行数を機能の入力に揃えた（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -5661,7 +5923,9 @@ paths:
                 line_nos:
                   type: array
                   title: 取り消す明細
-                  description: 空なら全部
+                  description: 送らなければ全部の明細。送るなら 1〜50 個（DC-079）
+                  minItems: 1
+                  maxItems: 50
                   items:
                     type: integer
                 reason:
@@ -5765,10 +6029,13 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - REPORT_NOT_CHANGEABLE
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/internal/consumption-reports/stocktake:
     post:
       x-id: API-032
@@ -5921,10 +6188,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_IN_CONSIGNMENT
       - CONSIGNMENT_SHORTAGE
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/returns:
     post:
       x-id: API-033
@@ -6039,9 +6311,14 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - RETURN_QTY_OVER
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/withdrawals:
     post:
       x-id: API-034
@@ -6143,10 +6420,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_IN_CONSIGNMENT
       - CONSIGNMENT_SHORTAGE
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/recall-searches:
     post:
       x-id: API-035
@@ -6228,6 +6510,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/recall-searches/{search_id}:
     get:
       x-id: API-036
@@ -6409,7 +6697,7 @@ paths:
                   type: string
                   title: 出荷停止理由
                   maxLength: 200
-                  description: ロット.出荷停止理由
+                  description: 出荷停止にするときは必須（画面 SC-05 の項目の決め。機能 FN-030 の入力は回収対象検索にも使うため必須でない。DC-079）。ロット.出荷停止理由
                   x-maps-to: ロット.出荷停止理由
               required:
               - version
@@ -6470,9 +6758,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - LOT_ALREADY_STOPPED
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/institutions:
     get:
       x-id: API-038
@@ -6671,14 +6962,12 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関登録
-      description: 医療機関を登録する。与信限度・販売許可・短期限品了承はそれぞれの API で登録する（持つ役割が違うため）
+      description: 医療機関を登録する。与信限度・販売許可・短期限品了承はそれぞれの API で登録する（持つ役割が違うため）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（画面の既定は false。DC-079）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-02
       - SH-04
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -6811,6 +7100,8 @@ paths:
               - billing_code
               - office_code
               - closing_day_type
+              - invoice_mail_required
+              - lot_on_invoice
               - trade_status
       security:
       - internalSession: []
@@ -6843,9 +7134,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - MASTER_NOT_FOUND
+      - OPERATION_LOG_FAILED
   /api/internal/institutions/{institution_code}:
     get:
       x-id: API-039
@@ -7171,7 +7465,7 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関変更
-      description: 医療機関を直す。締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（項目の単位の権限は役割の一覧で確定する）
+      description: 医療機関を直す。締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（項目の単位の権限は役割の一覧で確定する）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -7316,6 +7610,8 @@ paths:
               - billing_code
               - office_code
               - closing_day_type
+              - invoice_mail_required
+              - lot_on_invoice
               - trade_status
       security:
       - internalSession: []
@@ -7350,22 +7646,24 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - MASTER_NOT_FOUND
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/institutions/{institution_code}/destinations:
     post:
       x-id: API-042
       x-fn:
       - FN-032
       summary: 納品先登録
-      description: 医療機関の下に納品先を足す（1 つの医療機関に最大 40）
+      description: 医療機関の下に納品先を足す（1 つの医療機関に最大 40）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らない（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-02
       parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       - name: institution_code
         in: path
         required: true
@@ -7463,9 +7761,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - DESTINATION_LIMIT_OVER
+      - OPERATION_LOG_FAILED
   /api/internal/destinations/{destination_code}:
     put:
       x-id: API-043
@@ -7572,8 +7873,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/institutions/{institution_code}/licenses:
     post:
       x-id: API-044
@@ -7581,13 +7885,12 @@ paths:
       - FN-032
       - FN-008
       summary: 販売許可登録
-      description: 品質保証・薬事の部署が医療機関の販売許可（種別・有効期限）を登録する。確認者はログインした人
+      description: 品質保証・薬事の部署が医療機関の販売許可（種別・有効期限）を登録する。確認者はログインした人。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ許可の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-05
       parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       - name: institution_code
         in: path
         required: true
@@ -7618,7 +7921,7 @@ paths:
                   type: string
                   title: 有効期限
                   format: date
-                  description: 販売許可.有効期限
+                  description: 販売許可を登録するときは必須（画面 SC-06 の項目の決め。機能 FN-032 の入力は医療機関の登録で販売許可を入れないこともあるため必須でない。DC-079）。販売許可.有効期限
                   x-maps-to: 販売許可.有効期限
                 license_no:
                   type: string
@@ -7676,9 +7979,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - MASTER_NOT_FOUND
+      - OPERATION_LOG_FAILED
   /api/internal/institutions/{institution_code}/licenses/{license_type_code}/{valid_from}:
     put:
       x-id: API-045
@@ -7772,8 +8078,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/institutions/{institution_code}/credit-limit:
     put:
       x-id: API-046
@@ -7849,8 +8158,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/institutions/{institution_code}/short-expiry-consent:
     put:
       x-id: API-047
@@ -7858,7 +8170,7 @@ paths:
       - FN-016
       - FN-032
       summary: 短期限品了承登録
-      description: 営業が医療機関から受けた 90 日未満の了承（了承日・了承した医療機関の役職）を営業事務が登録・取り下げる
+      description: 営業が医療機関から受けた 90 日未満の了承（了承日・了承した医療機関の役職）を営業事務が登録・取り下げる。版は医療機関の版で、いつも要る（DC-079）
       tags:
       - 社内向け
       x-roles:
@@ -7881,7 +8193,8 @@ paths:
                 version:
                   type: integer
                   title: 版
-                  description: 初めての登録なら空。あれば読んだときの版（DP-03）
+                  description: 読んだときの医療機関の版（了承の登録でも取り下げでも、医療機関の版で守り、医療機関の版に 1 を足す。FN-016）。違えば VERSION_CONFLICT（409。DP-03。DC-079）
+                  minimum: 1
                 consent_status:
                   type: string
                   title: 了承状態
@@ -7903,6 +8216,7 @@ paths:
                   description: 短期限品了承.了承者役職
                   x-maps-to: 短期限品了承.了承者役職
               required:
+              - version
               - consent_status
               - consented_on
               - consenter_title
@@ -7939,8 +8253,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/billing-parties:
     get:
       x-id: API-048
@@ -8047,13 +8364,11 @@ paths:
       x-fn:
       - FN-047
       summary: 請求先登録
-      description: 請求先を登録する（法人一括の請求は請求区分 法人一括）
+      description: 請求先を登録する（法人一括の請求は請求区分 法人一括）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-04
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8153,8 +8468,11 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
+      - OPERATION_LOG_FAILED
   /api/internal/billing-parties/{billing_code}:
     get:
       x-id: API-049
@@ -8387,8 +8705,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/products:
     get:
       x-id: API-052
@@ -8558,13 +8879,11 @@ paths:
       x-fn:
       - FN-034
       summary: 商品登録
-      description: 商品を登録する。高度管理医療機器で GS1 バーコード番号が無ければ登録しない（FN-034 の例外）
+      description: 商品を登録する。高度管理医療機器で GS1 バーコード番号が無ければ登録しない（FN-034 の例外）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-20
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8709,10 +9028,13 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - GTIN_REQUIRED
       - MASTER_NOT_FOUND
+      - OPERATION_LOG_FAILED
   /api/internal/products/{product_code}:
     get:
       x-id: API-053
@@ -9043,10 +9365,13 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - GTIN_REQUIRED
       - MASTER_NOT_FOUND
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/products/{product_code}/standard-prices:
     post:
       x-id: API-056
@@ -9054,13 +9379,12 @@ paths:
       - FN-034
       - FN-007
       summary: 標準単価登録
-      description: 標準単価を適用開始日つきで足す（改定は 4 月 1 日・10 月 1 日）。前の行の適用終了日を前日で閉じる
+      description: 標準単価を適用開始日つきで足す（改定は 4 月 1 日・10 月 1 日）。前の行の適用終了日を前日で閉じる。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ適用開始日の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-20
       parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       - name: product_code
         in: path
         required: true
@@ -9091,7 +9415,7 @@ paths:
                   type: number
                   title: 標準単価
                   multipleOf: 0.01
-                  description: 標準単価.標準単価
+                  description: 標準単価を足すときは必須（画面 SC-07 の項目の決め。機能 FN-034 の入力は商品の登録で標準単価を入れないこともあるため必須でない。DC-079）。標準単価.標準単価
                   x-maps-to: 標準単価.標準単価
                   minimum: 0
               required:
@@ -9130,9 +9454,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/contract-prices:
     get:
       x-id: API-057
@@ -9323,13 +9650,11 @@ paths:
       x-fn:
       - FN-036
       summary: 契約単価登録
-      description: 営業が決めた契約単価を営業事務が入れる（承認状態 入力）。承認の前は受注に当てない
+      description: 営業が決めた契約単価を営業事務が入れる（承認状態 入力）。承認の前は受注に当てない。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じキーの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-02
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -9407,9 +9732,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - MASTER_NOT_FOUND
+      - OPERATION_LOG_FAILED
   /api/internal/contract-prices/{institution_code}/{product_code}/{valid_from}:
     put:
       x-id: API-059
@@ -9507,9 +9835,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - PRICE_NOT_EDITABLE
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/contract-prices/{institution_code}/{product_code}/{valid_from}/approve:
     post:
       x-id: API-060
@@ -9599,9 +9930,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_PENDING_APPROVAL
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/contract-prices/{institution_code}/{product_code}/{valid_from}/reject:
     post:
       x-id: API-061
@@ -9692,9 +10026,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - NOT_PENDING_APPROVAL
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/codes/{code_kind}:
     get:
       x-id: API-062
@@ -10438,11 +10775,14 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - INVOICE_NOT_CANCELLABLE
       - INVOICE_HAS_ALLOCATION
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/internal/invoices/{invoice_no}/reissue:
     post:
       x-id: API-067
@@ -10530,10 +10870,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - INVOICE_NOT_CANCELLED
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/closings:
     get:
       x-id: API-068
@@ -10964,10 +11309,15 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - FILE_FORMAT_ERROR
       - FILE_ALREADY_IMPORTED
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/receipts:
     get:
       x-id: API-073
@@ -11422,12 +11772,17 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ALLOCATION_OVER_RECEIPT
       - ALLOCATION_OVER_INVOICE
       - INVOICE_NOT_ISSUED
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - IDEMPOTENCY_KEY_MISMATCH
+      - DUPLICATE_REQUEST
+      - OPERATION_LOG_FAILED
   /api/internal/receipts/{receipt_no}/allocations/{allocation_no}/cancel:
     post:
       x-id: API-076
@@ -11557,10 +11912,13 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '503':
           $ref: '#/components/responses/Busy'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ALLOCATION_ALREADY_CANCELLED
       - VERSION_CONFLICT
       - LOCK_TIMEOUT
+      - OPERATION_LOG_FAILED
   /api/internal/auth/login:
     get:
       x-id: API-077
@@ -11633,9 +11991,12 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - LOGIN_FAILED
       - ACCOUNT_SUSPENDED
+      - OPERATION_LOG_FAILED
   /api/internal/auth/logout:
     post:
       x-id: API-079
@@ -11681,6 +12042,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
   /api/internal/me:
     get:
       x-id: API-080
@@ -11829,9 +12194,12 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - LOGIN_FAILED
       - ACCOUNT_SUSPENDED
+      - OPERATION_LOG_FAILED
   /api/portal/auth/logout:
     post:
       x-id: API-083
@@ -11870,6 +12238,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
   /api/portal/me:
     get:
       x-id: API-084
@@ -12136,13 +12508,11 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者登録
-      description: 利用者を登録し、医療機関担当者なら認証のアカウントを作って初めのパスワードの案内をメールで送る。医療機関担当者は医療機関担当者の情報も一緒に作る
+      description: 利用者を登録し、医療機関担当者なら認証のアカウントを作って初めのパスワードの案内をメールで送る。医療機関担当者は医療機関担当者の情報も一緒に作る。利用者の管理なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ利用者の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
       - SH-06
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -12258,10 +12628,13 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - ROLE_NOT_ALLOWED
       - MASTER_NOT_FOUND
+      - OPERATION_LOG_FAILED
   /api/internal/users/{user_id}:
     get:
       x-id: API-087
@@ -12459,9 +12832,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/users/{user_id}/roles:
     put:
       x-id: API-090
@@ -12535,9 +12911,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - ROLE_NOT_ALLOWED
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/users/{user_id}/suspend:
     post:
       x-id: API-091
@@ -12611,8 +12990,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/users/{user_id}/resume:
     post:
       x-id: API-092
@@ -12679,8 +13061,11 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
   /api/internal/roles:
     get:
       x-id: API-093
@@ -12926,8 +13311,492 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - RESULT_LIMIT_OVER
+      - OPERATION_LOG_FAILED
+  /api/internal/send-errors:
+    get:
+      x-id: API-096
+      x-fn:
+      - FN-013
+      - FN-029
+      summary: 送信エラー検索
+      description: 情報システム部が、送り直しても置けずに送信エラーになった出荷指示と売上仕訳を探す（送り直す・送信中止にする相手を選ぶため。DC-072）。メニュー通知（API-085）の送信エラーの連携の件数の中身。画面は SC-30 送信エラー一覧（メニュー SC-14 の送信エラーの件数から開く。DC-085）。条件は種類・エラーになった日時の範囲・状態（送信エラー・送信中止。既定は送信エラー）・番号・送信ファイル名。条件に合う行が 1,000 件を超えたら一覧を返さず RESULT_LIMIT_OVER（ほかの画面の検索と同じ上限）。データを変えない読むだけの API なので受付の番号（Idempotency-Key）は取らない。送り直し・送信中止の API-097〜100 も受付記録を使わず版で守る（FN-013・FN-029。DC-085）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      parameters:
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 出荷指示
+          - 売上仕訳
+        description: 種類（選択）。空なら両方（出荷指示 EN-026・売上仕訳 EN-041）
+      - name: error_at_from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: エラーになった日時（から）（範囲）。送信状態を送信エラー・送信中止にした日時で、行の共通カラムの更新日時（updated_at）で探す。画面の既定は今日の 30 日前の 0 時。出荷指示.更新日時 か 売上仕訳.更新日時
+      - name: error_at_to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: エラーになった日時（まで）（範囲）。error_at_from 以後。出荷指示.更新日時 か 売上仕訳.更新日時
+      - name: send_status
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - 送信エラー
+            - 送信中止
+          default:
+          - 送信エラー
+        description: 状態（複数選択）。送らなければ 送信エラー だけ。未送信・送信済みは選べない。出荷指示.送信状態 か 売上仕訳.送信状態
+        style: form
+        explode: false
+      - name: key
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 14
+        description: 番号（一致）。出荷指示.出荷指示番号 か 売上仕訳.仕訳番号
+      - name: sent_file_name
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+        description: 送信ファイル名（部分一致）。同じファイルの行をまとめて見るため。出荷指示.送信ファイル名 か 売上仕訳.送信ファイル名
+      - $ref: '#/components/parameters/page'
+      - $ref: '#/components/parameters/size'
+      - $ref: '#/components/parameters/sort'
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    title: 送信エラーの一覧
+                    items:
+                      type: object
+                      properties:
+                        kind:
+                          type: string
+                          title: 種類
+                          enum:
+                          - 出荷指示
+                          - 売上仕訳
+                        key:
+                          type: string
+                          title: 番号
+                          maxLength: 14
+                          description: 出荷指示は 出荷指示.出荷指示番号、売上仕訳は 売上仕訳.仕訳番号
+                        send_status:
+                          type: string
+                          title: 送信状態
+                          enum:
+                          - 送信エラー
+                          - 送信中止
+                          description: 出荷指示.送信状態 か 売上仕訳.送信状態
+                        send_attempts:
+                          type: integer
+                          title: 送信回数
+                          description: 出荷指示だけ。出荷指示.送信回数
+                          x-maps-to: 出荷指示.送信回数
+                        sent_file_name:
+                          type: string
+                          title: 送信ファイル名
+                          maxLength: 200
+                          description: 置こうとしたファイルの名前。出荷指示.送信ファイル名 か 売上仕訳.送信ファイル名
+                        send_stop_reason:
+                          type: string
+                          title: 送信中止理由
+                          maxLength: 200
+                          description: 送信中止の行だけ。出荷指示.送信中止理由 か 売上仕訳.送信中止理由（DC-072）
+                        updated_at:
+                          type: string
+                          title: 更新日時
+                          format: date-time
+                          description: エラーになった日時（送信状態を送信エラー・送信中止にした日時）。行の共通カラムの更新日時（updated_at）
+                        version:
+                          type: integer
+                          title: 版
+                          description: 読んだときの版（共通カラム version）。送り直し・送信中止で送る
+                          minimum: 1
+                  page:
+                    type: integer
+                    title: ページ
+                  size:
+                    type: integer
+                    title: 1 ページの件数
+                  total:
+                    type: integer
+                    title: 条件に合う件数
+                required:
+                - items
+                - page
+                - size
+                - total
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
+  /api/internal/shipping-instructions/{instruction_no}/resend:
+    post:
+      x-id: API-097
+      x-fn:
+      - FN-013
+      summary: 出荷指示再送
+      description: 情報システム部が原因（置き場・必須の項目の欠け・相手の拒否）を直した後、送信エラーの出荷指示を送信待ちに戻す（送信状態 送信エラー → 未送信、送信回数を 0 に戻す。DC-072）。連携のワーカーが次の回に同じ出荷指示番号・同じファイルの名前で倉庫管理システムへ置き直す（IF-01・DP-06・DP-10）。出荷指示の版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      parameters:
+      - name: instruction_no
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 12
+        description: 出荷指示番号（出荷指示.出荷指示番号）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの出荷指示の版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                  minimum: 1
+              required:
+              - version
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instruction_no:
+                    type: string
+                    title: 出荷指示番号
+                    maxLength: 12
+                    description: 出荷指示.出荷指示番号
+                    x-maps-to: 出荷指示.出荷指示番号
+                  send_status:
+                    type: string
+                    title: 送信状態
+                    enum:
+                    - 未送信
+                    description: 送信待ちに戻した後の状態。出荷指示.送信状態
+                    x-maps-to: 出荷指示.送信状態
+                  version:
+                    type: integer
+                    title: 版
+                    description: 更新した後の版
+                    minimum: 1
+                required:
+                - instruction_no
+                - send_status
+                - version
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - NOT_SEND_ERROR
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/shipping-instructions/{instruction_no}/send-cancel:
+    post:
+      x-id: API-098
+      x-fn:
+      - FN-013
+      summary: 出荷指示送信中止
+      description: 情報システム部が、送信エラーの出荷指示を倉庫管理システムへ送らないと決めて止める（送信状態 送信エラー → 送信中止。終わりの状態。DC-072）。止めた出荷指示は営業事務が物流センターへ電話で伝える。出荷指示の版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      parameters:
+      - name: instruction_no
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 12
+        description: 出荷指示番号（出荷指示.出荷指示番号）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの出荷指示の版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                  minimum: 1
+                send_stop_reason:
+                  type: string
+                  title: 送信中止理由
+                  maxLength: 200
+                  description: 送らないと決めた理由。出荷指示.送信中止理由（DC-072）
+                  x-maps-to: 出荷指示.送信中止理由
+              required:
+              - version
+              - send_stop_reason
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instruction_no:
+                    type: string
+                    title: 出荷指示番号
+                    maxLength: 12
+                    description: 出荷指示.出荷指示番号
+                    x-maps-to: 出荷指示.出荷指示番号
+                  send_status:
+                    type: string
+                    title: 送信状態
+                    enum:
+                    - 送信中止
+                    description: 出荷指示.送信状態
+                    x-maps-to: 出荷指示.送信状態
+                  version:
+                    type: integer
+                    title: 版
+                    description: 更新した後の版
+                    minimum: 1
+                required:
+                - instruction_no
+                - send_status
+                - version
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - NOT_SEND_ERROR
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/sales-journals/resend:
+    post:
+      x-id: API-099
+      x-fn:
+      - FN-029
+      summary: 売上仕訳再送
+      description: 情報システム部が原因を直した後、送信エラーの売上仕訳を送信待ちに戻す（送信状態 送信エラー → 未送信。DC-072）。連携のワーカーが同じ締めの CSV を同じ名前で会計システムの置き場へ置き直す（IF-07。まだ置けていないファイルなので置き直してよい。置けた後のファイルは置き直さない。DC-069）。1 本のファイルの行は一緒に戻すので、同じ送信ファイル名の送信エラーの行を全部選ぶ。行ごとに版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                journals:
+                  type: array
+                  title: 送り直す売上仕訳
+                  minItems: 1
+                  items:
+                    type: object
+                    properties:
+                      journal_no:
+                        type: string
+                        title: 仕訳番号
+                        maxLength: 14
+                        description: 売上仕訳.仕訳番号
+                        x-maps-to: 売上仕訳.仕訳番号
+                      version:
+                        type: integer
+                        title: 版
+                        description: 読んだときの版（共通カラム version）。違えば VERSION_CONFLICT（409）
+                        minimum: 1
+                    required:
+                    - journal_no
+                    - version
+              required:
+              - journals
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    title: 送信待ちに戻した件数
+                  sent_file_name:
+                    type: string
+                    title: 送信ファイル名
+                    maxLength: 200
+                    description: 置き直すファイルの名前。売上仕訳.送信ファイル名
+                    x-maps-to: 売上仕訳.送信ファイル名
+                required:
+                - count
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - NOT_SEND_ERROR
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/sales-journals/send-cancel:
+    post:
+      x-id: API-100
+      x-fn:
+      - FN-029
+      summary: 売上仕訳送信中止
+      description: 情報システム部が、送信エラーの売上仕訳を会計システムへ送らないと決めて止める（送信状態 送信エラー → 送信中止。終わりの状態。DC-072）。止めた売上仕訳は経理が手で会計システムに入れる。同じ送信ファイル名の送信エラーの行を全部選ぶ。行ごとに版で守る（DP-03）。画面は SC-30 送信エラー一覧（DC-085）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                journals:
+                  type: array
+                  title: 送信中止にする売上仕訳
+                  minItems: 1
+                  items:
+                    type: object
+                    properties:
+                      journal_no:
+                        type: string
+                        title: 仕訳番号
+                        maxLength: 14
+                        description: 売上仕訳.仕訳番号
+                        x-maps-to: 売上仕訳.仕訳番号
+                      version:
+                        type: integer
+                        title: 版
+                        description: 読んだときの版（共通カラム version）。違えば VERSION_CONFLICT（409）
+                        minimum: 1
+                    required:
+                    - journal_no
+                    - version
+                send_stop_reason:
+                  type: string
+                  title: 送信中止理由
+                  maxLength: 200
+                  description: 送らないと決めた理由（経理が手で入れる、など）。売上仕訳.送信中止理由（DC-072）
+                  x-maps-to: 売上仕訳.送信中止理由
+              required:
+              - journals
+              - send_stop_reason
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    title: 送信中止にした件数
+                required:
+                - count
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - NOT_SEND_ERROR
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
 components:
   securitySchemes:
     internalSession:
@@ -13109,6 +13978,12 @@ components:
             $ref: '#/components/schemas/Problem'
     BusinessError:
       description: 業務のエラー（x-error-codes のコード）
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServerError:
+      description: 処理できなかった（OPERATION_LOG_FAILED など。業務の更新は戻した。もう一度試してよい）
       content:
         application/problem+json:
           schema:

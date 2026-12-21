@@ -21,7 +21,7 @@ attributes:
   - {name: 単価種別, column: price_type, type: "enum(契約単価,標準単価)", required: true}
   - {name: 金額, column: amount, type: "decimal(12,0)", required: true, description: 最小単位の数量を入数で販売単位に換算して単価を掛け、円未満を切り捨てる}
   - {name: 状態, column: status, type: "enum(入力,確認,請求の対象,請求した,取り消し)", required: true}
-  - {name: 確認者, column: confirmed_by, type: string(10), fk: EN-001.employee_no}
+  - {name: 確認者, column: confirmed_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-080], description: 消費報告を確かめた営業事務の利用者（社員は利用者の社員番号から引く）}
   - {name: 確認日時, column: confirmed_at, type: timestamp}
 states:
   field: 状態

@@ -225,8 +225,62 @@ items:
   technique: 同値分割
   aspect: 途中で止まったときの戻し
   error: OPERATION_LOG_FAILED
+  from: API-060#OPERATION_LOG_FAILED
   input:
     契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）（承認状態 入力・版 1）
     古い行: 2027-04-01〜9999-12-31（承認）
     前提: 操作記録を書けない
   expected: OPERATION_LOG_FAILED でロールバックする。承認状態は入力・版 1、古い行の適用終了日は 9999-12-31 のまま
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け）
+- id: UT-953
+  target:
+    module: MD-19
+    function: MaintainContractPrice.register
+  fn:
+  - FN-036
+  - FN-037
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-058#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    契約単価: 契約単価（H000000002 × P0000000000000000001 × 2027-10-01）・単価 1,150.00
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで H000000002 × P0000000000000000001 の契約単価は 0 行のまま
+- id: UT-954
+  target:
+    module: MD-19
+    function: MaintainContractPrice.change
+  fn:
+  - FN-036
+  - FN-037
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-059#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）（承認状態 入力・単価 1,100.00・版 1）
+    直す単価: 1,050.00
+    画面で読んだ版: 1
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで単価 1,100.00・承認状態 入力・版 1 のまま
+- id: UT-955
+  target:
+    module: MD-19
+    function: MaintainContractPrice.reject
+  fn:
+  - FN-036
+  - FN-037
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-061#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）（承認状態 入力・版 1）
+    操作: 差し戻し
+    差し戻し理由: 単価の根拠が無い
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで承認状態は入力・差し戻し理由 空・版 1 のまま

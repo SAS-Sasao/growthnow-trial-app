@@ -30,16 +30,20 @@ items:
   expected: SEND_FAILED。売上仕訳 120 件は送信エラー、情報システム部と開発側の保守の窓口へメール 1 件
 - id: UT-660
   target:
-    module: MD-25
-    function: OutboxWorker.send
+    module: MD-17
+    function: SendSalesJournal.resend
   fn:
   - FN-029
   technique: 状態遷移
-  from: EN-041#送信エラー->送信済み
+  aspect: 二重登録
+  from: EN-041#送信エラー->未送信
+  decided_by:
+  - DC-072
+  - DC-085
   input:
-    売上仕訳: 120 件（送信エラー）
-    操作: 情報システム部が送信待ちに戻して送り直す
-  expected: 同じ名前 SJ_20271031.csv で置き直す。売上仕訳 120 件は送信済み
+    売上仕訳: 120 件（送信エラー・送信ファイル名 SJ_20271031.csv・どれも版 2）
+    操作: 情報システム部 sys01 が SC-30 で 120 件を選んで送り直す（API-099）
+  expected: 200 を返し、売上仕訳 120 件の送信状態が未送信・版 3 になり、送信待ちの行（同じ名前 SJ_20271031.csv）を 1 行作り直す。操作記録 1 件。連携のワーカーの次の回で同じ名前で置き直し、120 件は送信済みになる（置き場のファイルは 1 本）
 - id: UT-661
   target:
     module: MD-25
@@ -109,3 +113,150 @@ items:
   input:
     前提: SJ_20271031.csv を置けた直後、送信状態の更新の前にワーカーが止まる
   expected: 次の回で同じ名前 SJ_20271031.csv で置き直し、売上仕訳 120 件を送信済みにする。置き場のファイルは 1 本
+# ---- 2026-12-21 改訂（DC-072・DC-082・DC-085。送信エラーの送り直しと送信中止。U1・TC2 の抜け）
+#   利用者 sys01（情報システム部 SH-06）。送信エラーの売上仕訳 SJ-0000000121・SJ-0000000122（送信ファイル名 SJ_20271130.csv・版 2）
+- id: UT-931
+  target:
+    module: MD-17
+    function: SendSalesJournal.resend
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-099#NOT_SEND_ERROR
+  decided_by:
+  - DC-072
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121（送信エラー・版 2）と SJ-0000000001（送信済み・版 2）
+  expected: 422 NOT_SEND_ERROR（メッセージ「送信エラーのものだけ送り直し・送信中止にできます」）を返し、選んだ行を全部戻す。SJ-0000000121 は送信エラー・版 2、SJ-0000000001 は送信済み・版 2 のまま、送信待ちの行は増えない
+- id: UT-932
+  target:
+    module: MD-17
+    function: SendSalesJournal.resend
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-099#VERSION_CONFLICT
+  decided_by:
+  - DC-072
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121（画面の版 2）と SJ-0000000122（画面の版 2・今の版 3）
+  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、ロールバックで SJ-0000000121 も送信エラー・版 2 のまま。送信待ちの行は増えない
+- id: UT-933
+  target:
+    module: MD-17
+    function: SendSalesJournal.resend
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-099#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-072
+  - DC-082
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121 と SJ-0000000122（どちらも送信エラー・版 2）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、ロールバックで 2 件とも送信エラー・版 2、送信待ちの行は 0 行増。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
+- id: UT-934
+  target:
+    module: MD-17
+    function: SendSalesJournal.stop_sending
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-100#NOT_SEND_ERROR
+  decided_by:
+  - DC-072
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121（送信エラー・版 2）と SJ-0000000123（未送信・版 1）
+    送信中止理由: 経理が会計システムに手で入れる
+  expected: 422 NOT_SEND_ERROR を返し、選んだ行を全部戻す。SJ-0000000121 は送信エラー・送信中止理由 空、SJ-0000000123 は未送信のまま
+- id: UT-935
+  target:
+    module: MD-17
+    function: SendSalesJournal.stop_sending
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-100#VERSION_CONFLICT
+  decided_by:
+  - DC-072
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121（画面の版 2・今の版 3）
+    送信中止理由: 経理が会計システムに手で入れる
+  expected: 409 VERSION_CONFLICT を返し、SJ-0000000121 は送信エラー・送信中止理由 空・版 3 のまま
+- id: UT-936
+  target:
+    module: MD-17
+    function: SendSalesJournal.stop_sending
+  fn:
+  - FN-029
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-100#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-072
+  - DC-082
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121 と SJ-0000000122（どちらも送信エラー・版 2）
+    送信中止理由: 経理が会計システムに手で入れる
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで 2 件とも送信エラー・送信中止理由 空・版 2 のまま
+- id: UT-937
+  target:
+    module: MD-05
+    function: SalesJournal.stop_sending
+  fn:
+  - FN-029
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-041#送信エラー->送信中止
+  decided_by:
+  - DC-072
+  input:
+    売上仕訳: SJ-0000000121（送信エラー・版 2）
+    送信中止理由: 経理が会計システムに手で入れる
+    操作した人: sys01
+  expected: 送信状態が送信中止になり、送信中止理由「経理が会計システムに手で入れる」が入る。版 3。送信待ちの行は作らない（会計システムへは送らない）
+- id: UT-938
+  target:
+    module: MD-05
+    function: SalesJournal.resend
+  fn:
+  - FN-029
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: NOT_SEND_ERROR
+  from: EN-041#送信中止->禁止
+  decided_by:
+  - DC-072
+  input:
+    売上仕訳: SJ-0000000121（送信中止）
+    操作: 送り直す
+  expected: NOT_SEND_ERROR を投げ、送信状態は送信中止のまま（送信中止は終わりの状態）。送信待ちの行は作らない
+- id: UT-939
+  target:
+    module: MD-17
+    function: SendSalesJournal.stop_sending
+  fn:
+  - FN-029
+  technique: 境界値
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-072
+  input:
+    利用者: sys01
+    選んだ売上仕訳: SJ-0000000121（送信エラー・版 2）
+    送信中止理由: 201 字（と 200 字・空の 3 とおり）
+  expected: 201 字と空は 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります」）を返し、SJ-0000000121 は送信エラーのまま。200 字なら 200 で送信中止になる。選んだ売上仕訳が 0 行のときも 400 VALIDATION_ERROR

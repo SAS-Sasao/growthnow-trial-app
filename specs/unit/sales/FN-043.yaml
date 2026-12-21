@@ -86,3 +86,21 @@ items:
   input:
     業務の更新: 医療機関 H000000001 の変更（読んだ版 3・今の版 4）
   expected: VERSION_CONFLICT で業務の更新が戻り、操作記録も 0 行
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け）
+- id: UT-964
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-094#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: 情報システム部の利用者 U0005
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    前提: 条件に合う記録 120 行
+    起こすこと: この照会の操作記録（参照）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作を記録できないため、処理を止めました」）を返し、120 行の結果を返さない。操作記録は増えない

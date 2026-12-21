@@ -104,3 +104,49 @@ items:
   error: FORBIDDEN
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments}
   expected: 403 FORBIDDEN を返し、出荷指示を返さない
+# ---- 2026-12-21 改訂（DC-073。ジョブ記録 EN-051 の状態の遷移。U1 の抜け）
+- id: UT-889
+  target: {module: MD-29, function: JobRunner.run}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-051#実行中->正常終了
+  decided_by: [DC-073]
+  input: {ジョブ: 出荷指示作成（BT-02）, 起動: '2027-04-05T11:00:00+09:00 の定時の回', 対象: 受注 202704050001 と 202704050002 の確定の明細 3 行}
+  expected: 起動のときにジョブ記録 1 行（ジョブ ID BT-02・起動区分 定時・実行状態 実行中・開始日時 2027-04-05T11:00:00+09:00）を作り、手順を終えたら実行状態 正常終了・終了日時あり・処理件数 2（出荷指示 2 件）にする
+- id: UT-890
+  target: {module: MD-29, function: JobRunner.run}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 途中で止まったときの戻し
+  from: EN-051#実行中->異常終了
+  decided_by: [DC-073]
+  input: {ジョブ: 出荷指示作成（BT-02）, 起動: '2027-04-05T12:00:00+09:00 の定時の回', 起こすこと: 出荷指示明細を作るところで DB の接続が切れる}
+  expected: その回の出荷指示の作成はロールバックし（出荷指示 0 件・明細は確定のまま）、ジョブ記録は実行状態 異常終了・終了日時あり・結果内容に DB の接続の誤りの原因を残す。監視（AR-15）が情報システム部へ知らせる
+- id: UT-891
+  target: {module: MD-29, function: JobRunner.run}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-051#実行中->禁止
+  decided_by: [DC-073]
+  input: {ジョブ記録: BT-02 の 2027-04-05T13:00:00+09:00 の回（ジョブが落ちて実行状態 実行中のまま）, 操作: 次の回（14:00）の起動}
+  expected: 前の回の行は実行中のまま直さない（手で正常終了・異常終了にする道は無い）。14:00 の回は新しいジョブ記録 1 行（実行中）を作って動く。ジョブ記録は 2 行
+- id: UT-892
+  target: {module: MD-29, function: JobRunner.run}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-051#正常終了->禁止
+  decided_by: [DC-073]
+  input: {ジョブ記録: BT-02 の 11:00 の回（実行状態 正常終了・処理件数 2）, 操作: 同じ 11:00 の回を情報システム部が手で流し直す}
+  expected: 11:00 の行は正常終了・処理件数 2 のまま。流し直しは新しいジョブ記録 1 行（起動区分 手動・起動者あり）を作る
+- id: UT-893
+  target: {module: MD-29, function: JobRunner.run}
+  fn: [FN-012]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  from: EN-051#異常終了->禁止
+  decided_by: [DC-073]
+  input: {ジョブ記録: BT-02 の 12:00 の回（実行状態 異常終了）, 操作: 原因を直して流し直す}
+  expected: 12:00 の行は異常終了・結果内容のまま（正常終了に書き換えない）。流し直しは新しいジョブ記録 1 行を作り、終われば正常終了にする

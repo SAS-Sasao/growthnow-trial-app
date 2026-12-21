@@ -7,19 +7,22 @@ table: shipping_instructions
 kind: トランザクション
 tenant: false
 description: "確定した受注から作り、倉庫管理システムへ送る指示（1 日 1,100 件）。1 つの受注・1 つの物流センターごとに 1 件。商品・納品先・緊急受注は受注と受注明細から引く"
+decided_by: [DC-072, DC-074]
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 出荷指示番号, column: instruction_no, type: string(12), pk: true}
+  - {name: 出荷指示番号, column: instruction_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: シーケンス, format: "S + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 S00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい"}}
   - {name: 受注, column: order_no, type: string(12), required: true, fk: EN-024.order_no}
   - {name: 物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code, description: 納品先の出荷物流センター。在庫が無いときは営業事務がもう一方へ振り替える}
   - {name: 短期限品出荷可否, column: short_expiry_allowed, type: boolean, required: true, snapshot: 出荷指示を作った時点の医療機関の了承を残す（倉庫管理システムへ送った条件と同じ値を後で確かめられるように）}
-  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済み,送信エラー)", required: true}
+  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済み,送信エラー,送信中止)", required: true, decided_by: [DC-072]}
   - {name: 送信回数, column: send_attempts, type: integer, required: true}
   - {name: 送信日時, column: sent_at, type: timestamp}
   - {name: 送信ファイル名, column: sent_file_name, type: string(200)}
+  - {name: 送信中止理由, column: send_stop_reason, type: string(200), decided_by: [DC-072], description: 情報システム部が送信中止にしたとき入れる（必須）}
 states:
   field: 送信状態
   transitions:
     - {from: 未送信, to: 送信済み, by: システム, when: 倉庫管理システムの置き場に置けた}
     - {from: 未送信, to: 送信エラー, by: システム, when: 5 分おきに 3 回送り直しても置けない}
-    - {from: 送信エラー, to: 送信済み, by: システム, when: 情報システム部が直して送り直した}
+    - {from: 送信エラー, to: 未送信, by: SH-06, decided_by: [DC-072], when: 情報システム部が原因を直し、画面から送り直した（送信待ちの行を作り直す。次の回で送信済みか送信エラーになる）}
+    - {from: 送信エラー, to: 送信中止, by: SH-06, decided_by: [DC-072], when: 情報システム部が送らないと決め、送信中止理由を入れて止めた（終わり）。出荷の指示は営業事務が物流センターへ電話で伝える}
