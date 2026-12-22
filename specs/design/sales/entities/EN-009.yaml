@@ -1,0 +1,19 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-009
+name: 納品先
+concept: CE-003
+table: delivery_destinations
+kind: マスタ
+tenant: false
+description: "医療機関の中の届け先（部署・病棟）。1 つの医療機関に最大 40、全体で 3,800。出荷する物流センターは納品先ごとに固定する"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 納品先コード, column: destination_code, type: string(14), pk: true}
+  - {name: 医療機関, column: institution_code, type: string(10), required: true, fk: EN-008.institution_code}
+  - {name: 納品先名, column: destination_name, type: string(100), required: true}
+  - {name: 郵便番号, column: postal_code, type: string(8)}
+  - {name: 住所, column: address, type: string(200), required: true}
+  - {name: 電話番号, column: phone_no, type: string(20)}
+  - {name: 出荷物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code}
+  - {name: 利用状態, column: destination_status, type: "enum(利用中,停止)", required: true}

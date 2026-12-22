@@ -1,0 +1,428 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-042。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
+items:
+- id: UT-762
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: 状態遷移
+  from: EN-004#利用中->停止
+  input:
+    利用者: U0001（利用状態 利用中・版 4・セッション 2 つ）
+    停止日: '2027-10-31'
+  expected: 利用状態は停止・停止日 2027-10-31・版 5。その人のセッション 2 つを消す
+- id: UT-763
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: 状態遷移
+  from: EN-004#停止->利用中
+  input:
+    利用者: U0001（利用状態 停止・停止日 2027-10-31・版 5）
+  expected: 利用状態は利用中・版 6
+- id: UT-764
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 状態遷移
+  from: EN-004#停止->禁止
+  error: UNAUTHENTICATED
+  input:
+    利用者: U0001（利用状態 停止）
+    操作: 停止の前に作ったセッションの cookie で API-080 を呼ぶ
+  expected: 401 UNAUTHENTICATED（ログインし直してください）。利用状態は停止のまま
+- id: UT-765
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: 状態遷移
+  from: EN-004#利用中->禁止
+  input:
+    利用者: U0002（利用状態 利用中・停止日 空）
+    操作: 再開（API-092）
+  expected: 利用状態は利用中のまま、停止日は空のまま（返すコードは設計の直しの案を待つ）
+- id: UT-766
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-078#LOGIN_FAILED
+  error: LOGIN_FAILED
+  input:
+    認証の結果: 署名の合わないトークン
+  expected: LOGIN_FAILED（ログインできませんでした）。セッションを作らない、最終ログイン日時は変えない
+- id: UT-767
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-078#ACCOUNT_SUSPENDED
+  error: ACCOUNT_SUSPENDED
+  input:
+    認証の結果: 有効なトークン（社員 E000000010）
+    利用者: U0010（利用状態 停止）
+  expected: ACCOUNT_SUSPENDED（この利用者は止まっています）。セッションを作らない
+- id: UT-768
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-082#LOGIN_FAILED
+  error: LOGIN_FAILED
+  input:
+    認証の結果: 有効期限の切れたトークン（医療機関担当者 MC0000000001）
+  expected: LOGIN_FAILED。セッションを作らない
+- id: UT-769
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-082#ACCOUNT_SUSPENDED
+  error: ACCOUNT_SUSPENDED
+  input:
+    認証の結果: 有効なトークン（医療機関担当者 MC0000000002）
+    利用者: U0102（利用状態 停止）
+  expected: ACCOUNT_SUSPENDED。セッションを作らない
+- id: UT-770
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 二重登録
+  from: API-088#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    ログイン ID: user01@example.invalid（もうある）
+  expected: 409 DUPLICATE_KEY。利用者は増えない
+- id: UT-771
+  target:
+    module: MD-09
+    function: User.assign_roles
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-088#ROLE_NOT_ALLOWED
+  error: ROLE_NOT_ALLOWED
+  input:
+    利用者区分: 医療機関担当者
+    役割: 経理
+  expected: 422 ROLE_NOT_ALLOWED（この利用者には付けられない役割です）。利用者 0 件・利用者役割 0 件
+- id: UT-772
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-088#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    利用者区分: 社員
+    社員番号: E999999999（無い）
+  expected: 422 MASTER_NOT_FOUND。利用者 0 件
+- id: UT-773
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-089#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    利用者: U0001
+    ログイン ID: user02@example.invalid（U0002 が使っている）
+  expected: 409 DUPLICATE_KEY。U0001 のログイン ID は変えない
+- id: UT-774
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-089#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    利用者: U0001（今の版 6）
+    画面で読んだ版: 5
+  expected: 409 VERSION_CONFLICT。版 6 のまま
+- id: UT-775
+  target:
+    module: MD-09
+    function: User.assign_roles
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-090#ROLE_NOT_ALLOWED
+  error: ROLE_NOT_ALLOWED
+  input:
+    利用者: U0101（利用者区分 医療機関担当者・役割 注文の担当者）
+    足す役割: 営業事務
+  expected: 422 ROLE_NOT_ALLOWED。利用者役割は注文の担当者 1 件のまま
+- id: UT-776
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.assign_roles
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-090#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    利用者: U0001（今の版 7）
+    画面で読んだ版: 6
+    役割: 営業事務・経理
+  expected: 409 VERSION_CONFLICT。利用者役割は変えない
+- id: UT-777
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-091#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    利用者: U0001（今の版 8）
+    画面で読んだ版: 7
+  expected: 409 VERSION_CONFLICT。利用状態は利用中のまま
+- id: UT-778
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-092#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    利用者: U0010（利用状態 停止・今の版 3）
+    画面で読んだ版: 2
+  expected: 409 VERSION_CONFLICT。利用状態は停止のまま
+- id: UT-779
+  target:
+    module: MD-26
+    function: SessionCookie.validate
+  fn:
+  - FN-042
+  technique: 境界値
+  input:
+    最後の操作: '10:00:00'
+    次の操作: '10:29:59'
+  expected: セッションは有効。最後の操作を 10:29:59 にする
+- id: UT-780
+  target:
+    module: MD-26
+    function: SessionCookie.validate
+  fn:
+  - FN-042
+  technique: 境界値
+  error: UNAUTHENTICATED
+  input:
+    最後の操作: '10:00:00'
+    次の操作: '10:30:00'
+  expected: 401 UNAUTHENTICATED（ログインし直してください）。セッションを消す
+- id: UT-781
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 経理（SH-04）
+    呼ぶ API: API-090 役割割り当て
+    利用者 ID: U0001
+  expected: 403 FORBIDDEN（この操作はできません）。利用者役割は変えない
+- id: UT-782
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    利用者区分: 社員
+    社員番号: E000000020
+    ログイン ID: 空
+  expected: 400 VALIDATION_ERROR。利用者 0 件
+- id: UT-783
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  from: API-088#OPERATION_LOG_FAILED
+  input:
+    利用者区分: 社員
+    社員番号: E000000021
+    役割: 営業事務・経理
+    前提: 操作記録を書けない
+  expected: OPERATION_LOG_FAILED でロールバックする。利用者 0 件・利用者役割 0 件
+- id: UT-784
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: 同値分割
+  input:
+    認証の結果: 有効なトークン（医療機関担当者 MC0000000003・多要素認証 済み）
+    利用者: U0103（利用中・医療機関 H000000001）
+  expected: セッションを作り、見られる範囲は H000000001 だけ。最終ログイン日時を入れ、操作記録（ログイン）1 行
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け。操作記録を書けないときはその操作ごと戻す）
+- id: UT-956
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-078#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    認証の結果: 社内の認証の仕組みの有効なトークン（利用者 U0001・利用中・最終ログイン日時 2027-10-01T09:00:00+09:00）
+    起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ログインさせない。セッション 0 件、最終ログイン日時は 2027-10-01T09:00:00+09:00 のまま
+- id: UT-957
+  target:
+    module: MD-21
+    function: Login.logout
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-079#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（社内・セッション 1 件）
+    起こすこと: 操作記録（ログアウト）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでセッションは 1 件のまま（ログインしたまま）。操作記録は増えない
+- id: UT-958
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-082#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    認証の結果: 医療機関担当者の認証の仕組みの有効なトークン（利用者 U0103・医療機関 H000000001・利用中）
+    起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ログインさせない。セッション 0 件、U0103 の最終ログイン日時は変わらない
+- id: UT-959
+  target:
+    module: MD-21
+    function: Login.logout
+  fn:
+  - FN-042
+  - FN-043
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-083#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0103（医療機関担当者・セッション 1 件）
+    起こすこと: 操作記録（ログアウト）の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでセッションは 1 件のまま。操作記録は増えない
+- id: UT-960
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-089#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（ログイン ID user01@example.invalid・版 4）
+    変えるログイン ID: user01b@example.invalid
+    画面で読んだ版: 4
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでログイン ID は user01@example.invalid・版 4 のまま
+- id: UT-961
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.assign_roles
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-090#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（役割 営業事務・版 4）
+    付ける役割: 営業事務・経理
+    画面で読んだ版: 4
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで利用者役割は営業事務の 1 行・版 4 のまま
+- id: UT-962
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-091#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0001（利用状態 利用中・版 8・セッション 2 件）
+    画面で読んだ版: 8
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0001 は利用中・版 8、セッションは 2 件のまま
+- id: UT-963
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-092#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    利用者: U0010（利用状態 停止・版 3）
+    画面で読んだ版: 3
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0010 は停止・版 3 のまま

@@ -1,0 +1,62 @@
+# 画面の詳細（ux-designer A・2026-12-21 の初回の設計）。画面詳細設計書 DOC-D23 の元
+# 根拠: FN-036・FN-037・BP-07-S05（営業が決め、営業事務が入力し、営業所長が画面で承認する。承認の前の単価は受注に当てない）・
+#       FN-036 の例外（期間が重なる登録は新しい登録で古い方の期間を閉じる）・API-057〜061・契約単価の状態の遷移（入力 → 承認・差し戻し）
+# 探す手がかり: 営業所長は「承認待ちの契約単価」を医療機関・入力者・適用開始日で、営業事務は医療機関 × 商品と適用日で探す（4 月 1 日の一斉の改定）
+id: SC-08
+purpose: >-
+  契約単価を医療機関 × 商品 × 期間で入力し、営業所長が承認・差し戻す。マスタ一覧から医療機関 × 商品を選んで開くか、新しい組を入れる。
+  営業所長には承認待ちの一覧を出し、選んで承認・差し戻す
+roles: [SH-02, SH-01]
+inquiry: [INQ-177, INQ-121]
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 承認待ちの条件（営業所長）, items: [医療機関, 商品, 適用開始日, 承認状態, 入力者]}
+  - {name: 承認待ちの一覧（営業所長）, items: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 標準単価, 承認状態, 入力者]}
+  - {name: 契約単価, items: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 承認状態, 差し戻し理由]}
+  - {name: 同じ組の履歴, items: [適用開始日, 適用終了日, 契約単価, 承認状態, 承認者, 承認日時]}
+  - {name: 操作, items: [契約単価を登録, 契約単価を変更, 承認して当てる, 差し戻す, 一覧へ戻る]}
+search:
+- {name: 医療機関, kind: 選択, maps_to: 契約単価.医療機関}
+- {name: 商品, kind: 選択, maps_to: 契約単価.商品}
+- {name: 適用開始日, kind: 範囲, maps_to: 契約単価.適用開始日, type: date}
+- {name: 承認状態, kind: 複数選択, maps_to: 契約単価.承認状態, default: 入力}
+- {name: 入力者, kind: 選択, maps_to: 契約単価.入力者}
+list:
+  columns: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 承認状態, 入力者]
+  sort: [{by: 適用開始日, order: 昇順}, {by: 医療機関, order: 昇順}, {by: 商品, order: 昇順}]
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す}
+fields:
+- {name: 医療機関, area: 契約単価, io: 入力, maps_to: 契約単価.医療機関, type: string(10), required: true, check: 医療機関マスタにあること（名前で引ける）。登録のときだけ入れる}
+- {name: 医療機関名, area: 契約単価, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 商品, area: 契約単価, io: 入力, maps_to: 契約単価.商品, type: string(20), required: true, check: 商品マスタにあること（名前で引ける）。登録のときだけ入れる}
+- {name: 商品名, area: 契約単価, io: 表示, maps_to: 商品.商品名, type: string(200)}
+- {name: 適用開始日, area: 契約単価, io: 入力, maps_to: 契約単価.適用開始日, type: date, required: true, check: 登録のときだけ入れる}
+- {name: 適用終了日, area: 契約単価, io: 入力, maps_to: 契約単価.適用終了日, type: date, required: true, default: "9999-12-31", check: 適用開始日以後}
+- {name: 契約単価, area: 契約単価, io: 入力, maps_to: 契約単価.契約単価, type: "decimal(12,2)", required: true, min: 0, check: 販売単位あたり・税抜・小数 2 桁}
+- {name: 標準単価, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 標準単価.標準単価, type: "decimal(12,2)", check: 比べるために出す}
+- {name: 承認状態, area: 契約単価, io: 表示, maps_to: 契約単価.承認状態, type: "enum(入力,承認,差し戻し)"}
+- {name: 入力者, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 契約単価.入力者, type: string(10)}
+- {name: 承認者, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認者, type: string(10)}
+- {name: 承認日時, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認日時, type: timestamp}
+- {name: 差し戻し理由, area: 契約単価, io: 入力, maps_to: 契約単価.差し戻し理由, type: string(200), check: 差し戻すときは必須。営業事務には表示だけ}
+events:
+- {trigger: 画面を開いた・探すのボタン, action: 条件に合う契約単価と同じ組の履歴を出す（営業所長には自分の営業所の承認待ち）, api: API-057, fn: [FN-036], message: MSG-07}
+- {trigger: 契約単価を登録のボタン（営業事務）, action: 契約単価を承認状態 入力で登録する（承認の前は受注に当てない）, api: API-058, fn: [FN-036], message: MSG-01}
+- {trigger: 契約単価を変更のボタン（営業事務。入力・差し戻しのものだけ）, action: 契約単価を直す。差し戻しは入力に戻る, api: API-059, fn: [FN-036], message: MSG-02}
+- {trigger: 承認して当てるのボタン（営業所長）, action: 契約単価を承認し、同じ組で期間が重なる古い行の適用終了日を閉じる, api: API-060, fn: [FN-036, FN-007], message: MSG-03}
+- {trigger: 差し戻すのボタン（営業所長）, action: 差し戻し理由を入れさせて差し戻す, api: API-061, fn: [FN-036], message: MSG-04}
+- {trigger: 承認した契約単価を直そうとした, action: 直さない（新しい適用開始日で登録させる）, api: API-059, message: MSG-05}
+- {trigger: 版が合わない・もう承認待ちでない, action: 保存せず、最新の内容を読み直させる, api: [API-059, API-060, API-061], message: MSG-06}
+- {trigger: 登録で同じ組・同じ適用開始日がある, action: 登録しない, api: API-058, message: MSG-08}
+- {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-21, message: MSG-09}
+messages:
+- {id: MSG-01, kind: 完了, text: 契約単価を登録しました。営業所長の承認の後に受注に当たります, when: 登録できた}
+- {id: MSG-02, kind: 完了, text: 契約単価を直しました, when: 変更できた}
+- {id: MSG-03, kind: 完了, text: 承認しました。適用開始日から受注に当たります, when: 承認できた}
+- {id: MSG-04, kind: 完了, text: 差し戻しました, when: 差し戻せた}
+- {id: MSG-05, kind: エラー, text: 承認した契約単価は直せません。新しい適用開始日で登録してください, when: PRICE_NOT_EDITABLE}
+- {id: MSG-06, kind: エラー, text: ほかの人が先にこの契約単価を変えました。最新の内容を読み直してください, when: VERSION_CONFLICT・NOT_PENDING_APPROVAL}
+- {id: MSG-07, kind: 案内, text: 条件に合う契約単価はありません, when: 0 件}
+- {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります, when: DUPLICATE_KEY}
+- {id: MSG-09, kind: 確認, text: 保存していない入力があります。捨てて戻りますか, when: 入力が残っている}

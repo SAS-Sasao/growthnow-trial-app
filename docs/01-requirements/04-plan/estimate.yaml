@@ -162,7 +162,7 @@ items:
   - {id: ES-04, wbs: "2.1", effort_days: 10, basis: "会議体 7 つの立ち上げと問合せ一覧の初回の送付（2 週間）", assumptions: [], decision: [DC-014]}
   - {id: ES-05, wbs: "2.2.1", effort_days: 48, basis: "受注の機能 8 件と画面 7 つ（画面一覧）。与信の限度・保留と承認・緊急の受注・受注の変更と取り消しを含む", fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011], assumptions: [], decision: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028], question: [Q-01, Q-02, Q-03, Q-13, Q-15, Q-16]}
   - {id: ES-06, wbs: "2.2.2", effort_days: 20, basis: "出荷の FN 4 件。倉庫管理のシステムとの境目と 90 日の条件を含む", fn: [FN-012, FN-014, FN-016, FN-017], assumptions: ["外部IF の FN-013・015 は 2.2.7 で数える"], decision: [DC-031, DC-033, DC-034], question: [Q-04, Q-07, Q-16]}
-  - {id: ES-07, wbs: "2.2.3", effort_days: 28, basis: "在庫と預託在庫の機能 4 件と画面 3 つ（画面一覧）。預託在庫の補充・消費の報告（カメラの読み取り）・棚卸の差の登録を含む", fn: [FN-018, FN-020, FN-022, FN-023, FN-024], assumptions: ["外部IF の FN-019 は 2.2.7 で数える"], decision: [DC-032, DC-037, DC-038, DC-039], question: [Q-04, Q-06, Q-11, Q-14]}
+  - {id: ES-07, wbs: "2.2.3", effort_days: 28, basis: "在庫と預託在庫の機能 4 件と画面 3 つ（画面一覧）。預託在庫の補充・消費の報告（カメラの読み取り）・棚卸の差の登録を含む", fn: [FN-018, FN-020, FN-022, FN-023], assumptions: ["外部IF の FN-019 は 2.2.7 で数える"], decision: [DC-032, DC-037, DC-038, DC-039], question: [Q-04, Q-06, Q-11, Q-14]}
   - {id: ES-08, wbs: "2.2.4", effort_days: 24, basis: "請求の FN 3 件に、入金の消し込み（銀行の入金の明細の取り込み）・返品のマイナスの請求・請求書の再発行を足した分", fn: [FN-025, FN-026, FN-028, FN-045, FN-046], assumptions: ["帳票の FN-027 は 2.3、外部IF の FN-029 は 2.2.7 で数える"], decision: [DC-023, DC-036, DC-040, DC-041, DC-042, DC-043], question: [Q-03]}
   - {id: ES-09, wbs: "2.2.5", effort_days: 8, basis: "回収の FN 1 件。15 年分の出荷の記録と回収の対象のロット番号の知らせを含む", fn: [FN-030], assumptions: ["帳票の FN-031 は 2.3 で数える"], decision: [DC-009, DC-035], question: [Q-05, Q-07]}
   - {id: ES-10, wbs: "2.2.6", effort_days: 24, basis: "マスタの FN 6 件に、納品先・請求先（法人で一括の請求）・医療機関の担当の営業所を足した分", fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047], assumptions: [], decision: [DC-028, DC-029, DC-046, DC-047], question: [Q-06, Q-07], inquiry: [INQ-041]}
@@ -178,7 +178,7 @@ items:
   # ---- 3 設計（2027-06〜08。アーキテクト 1・SE が 06〜07 は 7、08 は 5 = 22 人月 = 440 人日） ----
   - {id: ES-19, wbs: "3.1", effort_days: 70, basis: "受注の機能 8 件・画面 7 つ（画面一覧）と状態の遷移（受注の明細ごと）", fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011], assumptions: [], decision: [DC-030]}
   - {id: ES-20, wbs: "3.2", effort_days: 30, basis: "出荷の機能 3 件・データ 1 件", fn: [FN-012, FN-014, FN-016, FN-017], assumptions: []}
-  - {id: ES-21, wbs: "3.3", effort_days: 50, basis: "在庫と預託在庫の機能 4 件・画面 3 つ（画面一覧）。タブレットのカメラで GS1 のバーコードを読む", fn: [FN-018, FN-020, FN-022, FN-023, FN-024], assumptions: ["タブレット 120 台は発注元が用意する（DC-019）"], decision: [DC-038, DC-019], inquiry: [INQ-019, INQ-039, INQ-042]}
+  - {id: ES-21, wbs: "3.3", effort_days: 50, basis: "在庫と預託在庫の機能 4 件・画面 3 つ（画面一覧）。タブレットのカメラで GS1 のバーコードを読む", fn: [FN-018, FN-020, FN-022, FN-023], assumptions: ["タブレット 120 台は発注元が用意する（DC-019）"], decision: [DC-038, DC-019], inquiry: [INQ-019, INQ-039, INQ-042]}
   - {id: ES-22, wbs: "3.4", effort_days: 50, basis: "請求の機能 3 件に、入金の消し込み・請求先・適格請求書・消費税の計算を足した分", fn: [FN-025, FN-026, FN-028, FN-045, FN-046], assumptions: [], decision: [DC-023, DC-029, DC-043]}
   - {id: ES-23, wbs: "3.5", effort_days: 20, basis: "回収の機能 1 件。15 年分の出荷の記録を 10 分以内で出す構成と性能の試しを含む", fn: [FN-030], assumptions: [], decision: [DC-009, DC-035]}
   - {id: ES-24, wbs: "3.6", effort_days: 40, basis: "マスタの機能 3 件・データ 3 件に、納品先と請求先を足した分", fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047], assumptions: [], decision: [DC-029, DC-046]}

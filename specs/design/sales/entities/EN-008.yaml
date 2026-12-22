@@ -1,0 +1,30 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-008
+name: 医療機関
+concept: CE-003
+table: medical_institutions
+kind: マスタ
+tenant: false
+description: "注文を出し商品を受け取る病院・診療所・調剤薬局（約 1,200）。販売の許可は販売許可、与信の限度は与信限度、90 日未満の了承は短期限品了承に分けて持つ"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 医療機関コード, column: institution_code, type: string(10), pk: true}
+  - {name: 医療機関名, column: institution_name, type: string(100), required: true}
+  - {name: 医療機関名カナ, column: institution_name_kana, type: string(100)}
+  - {name: 医療機関種別, column: institution_type, type: "enum(病院,診療所,調剤薬局)", required: true}
+  - {name: 請求先, column: billing_code, type: string(10), required: true, fk: EN-011.billing_code}
+  - {name: 担当営業所, column: office_code, type: string(4), required: true, fk: EN-002.office_code}
+  - {name: 担当営業, column: sales_rep_no, type: string(10), fk: EN-001.employee_no}
+  - {name: 締め日区分, column: closing_day_type, type: "enum(月末,20日,25日)", required: true, description: 既定は月末}
+  - {name: 請求書郵送要否, column: invoice_mail_required, type: boolean, required: true}
+  - {name: ロット番号記載要否, column: lot_on_invoice, type: boolean, required: true, description: 請求明細にロット番号を載せるか}
+  - {name: 預託在庫有無, column: consignment_enabled, type: boolean, required: true, description: 預託在庫を置くのは病院だけ}
+  - {name: Web 注文可否, column: web_order_enabled, type: boolean, required: true}
+  - {name: EDI 接続有無, column: edi_enabled, type: boolean, required: true}
+  - {name: EDI 取引先コード, column: edi_partner_code, type: string(20), description: EDI の注文のデータの中の医療機関のコード。桁は業界の標準の形式で決める}
+  - {name: 郵便番号, column: postal_code, type: string(8)}
+  - {name: 住所, column: address, type: string(200)}
+  - {name: 電話番号, column: phone_no, type: string(20)}
+  - {name: 取引状態, column: trade_status, type: "enum(取引中,取引停止)", required: true, description: 取引停止の医療機関からの受注は登録を拒否する}
+  - {name: 取引停止日, column: trade_stopped_on, type: date}

@@ -1,0 +1,65 @@
+# 単体テスト仕様 FN-018 物流センター在庫取込（test-designer 1。2026-12-21）
+# 架空のデータ: 在庫受信（IF-03）のファイル ST_0001_20270405_1100.csv（物流センター 0001・在庫基準日時 2027-04-05T11:00:00+09:00・3 行）
+#   PRD-0000000000000002 × LOT-A001 を 40・PRD-0000000000000002 × LOT-A002 を 15・PRD-0000000000000001（ロット番号を管理しない）を 300
+#   今のセンター在庫: 0001 × LOT-A001 が 50（在庫基準日時 2027-04-05T10:45:00+09:00）・0001 × LOT-A009 が 7
+items:
+- id: UT-228
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: 同値分割
+  aspect: 正常
+  input: {ファイル: ST_0001_20270405_1100.csv（3 行）}
+  expected: 物流センター 0001 のセンター在庫が 3 行（LOT-A001 が 40・LOT-A002 が 15・PRD-0000000000000001 のロットなしの行が 300）になる。来なくなった LOT-A009 の行は消える。在庫基準日時 2027-04-05T11:00:00+09:00・受信日時が入り、受け取りの記録は件数 3・状態 済み
+- id: UT-229
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: エラー
+  aspect: 二重登録
+  error: FILE_ALREADY_IMPORTED
+  input: {ファイル: ST_0001_20270405_1100.csv（受け取りの記録に同じ名前と SHA-256 がある）}
+  expected: 飛ばす。センター在庫は 3 行のまま・受け取りの記録は 1 件のまま
+- id: UT-230
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: エラー
+  aspect: 入力の誤り
+  error: MASTER_NOT_FOUND
+  input: {ファイル: ST_0001_20270405_1115.csv（3 行のうち 1 行の商品 PRD-0000000000009999 がマスタに無い）}
+  expected: その 1 行を飛ばし、受け取りの記録に理由「マスタに無いコードです」を残す。ほかの 2 行は入れ替える。情報システム部へ 1 通知らせる
+- id: UT-231
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: 境界値
+  aspect: 排他の衝突
+  input: {ファイル: ST_0001_20270405_1040.csv（在庫基準日時 2027-04-05T10:40:00+09:00。今の行の 10:45 より古い・LOT-A001 を 60）}
+  expected: 古いファイルは入れない。LOT-A001 は 50 のまま（後から着いた古いファイルで新しい在庫を上書きしない）
+- id: UT-232
+  target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
+  fn: [FN-018]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: RECEIVE_FAILED
+  input: {口: SFTP の接続が 4 回とも切れる, 間隔: 5 分}
+  expected: 5 分おきに 3 回まで受け取り直して止める。情報システム部と開発側の保守の窓口へ「在庫のファイルを受け取れませんでした」を 1 通知らせる。センター在庫は前のまま、在庫照会の最後に受け取った時刻は 2027-04-05T10:45 台のまま
+- id: UT-233
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  input: {ファイル: ST_0001_20270405_1100.csv, 起こすこと: 3 行目の入れ替えで DB のエラー}
+  expected: ファイル 1 本の分をロールバックし、センター在庫は LOT-A001 が 50・LOT-A009 が 7 のまま。受け取りの記録は 0 件増（次の回に取り込み直す）
+- id: UT-234
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: エラー
+  aspect: 排他の衝突
+  input: {ジョブのロック: 11:00 の回が持ったまま, 起動: 11:15 の回}
+  expected: 11:15 の回は何もせず終わる。センター在庫と受け取りの記録は変わらない
+- id: UT-235
+  target: {module: MD-28, function: InternalRouter.get_center_stocks}
+  fn: [FN-018]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/center-stocks}
+  expected: 403 FORBIDDEN を返し、センター在庫を返さない

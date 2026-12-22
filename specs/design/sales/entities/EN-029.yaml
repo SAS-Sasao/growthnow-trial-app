@@ -1,0 +1,19 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-029
+name: 出荷実績明細
+concept: CE-015
+table: shipment_lines
+kind: トランザクション
+tenant: false
+description: 出荷の明細ごとのロット・シリアル番号。シリアル番号を管理する商品は 1 台 1 行。物流が倉庫管理システムの実績と照らして直すことがある
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 出荷実績番号, column: shipment_no, type: string(14), pk: true, fk: EN-028.shipment_no}
+  - {name: 明細番号, column: line_no, type: integer, pk: true}
+  - {name: 出荷実績明細 ID, column: shipment_line_id, type: bigint, required: true, unique: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス。移した明細は投入のときに振り、投入の後にシーケンスを進める）}
+  - {name: 受注明細, column: order_line_id, type: bigint, required: true, fk: EN-025.order_line_id}
+  - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id, description: ロット番号を管理しない商品はロットなしの行}
+  - {name: シリアル番号, column: serial_no, type: string(40)}
+  - {name: 出荷数量, column: quantity, type: integer, required: true, description: 販売単位}
+  - {name: 請求状態, column: billing_status, type: "enum(未請求,請求済み,請求対象外)", required: true, description: 預託補充の受注の出荷（預託在庫を置く・補充する出荷）は締めで請求しないので請求対象外で作る。預託在庫は消費報告で請求する}

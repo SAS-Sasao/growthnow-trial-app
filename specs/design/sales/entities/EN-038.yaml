@@ -1,0 +1,34 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-038
+name: 請求
+concept: CE-017
+table: invoices
+kind: トランザクション
+tenant: false
+description: 締めで作る請求先ごとの請求（請求書 1 枚）。出し直しは新しい請求として作り、元は取り消しで残す。移行した売掛の残りは請求区分「移行残高」の請求として持ち、入金の消込の相手にする
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: 採番の表, table: EN-050, format: "IV + 10 桁の数字（採番 EN-050 の番号種類 invoices.invoice_no の次の値を前ゼロで埋める。例 IV0000000001）。年を含まず、年で 1 に戻さない。欠番を許さない（請求を作るトランザクションの中で採番の行を FOR UPDATE で取って 1 足す。DP-04）。取り消した請求書の番号は残し、出し直しは新しい番号を採る。移した過去の請求書番号と移行残高の請求の番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す"}}
+  - {name: 締め, column: closing_no, type: string(12), fk: EN-037.closing_no, decided_by: [DC-086], description: "締めで作った請求はその締め。出し直しの請求は元の請求（出し直し元請求）の締めを写す（DC-086。出し直しは次の締めを待たずその場で発行し、請求書一括発行 BT-07 は読まない）。移行残高の請求は空"}
+  - {name: 請求先, column: billing_code, type: string(10), required: true, fk: EN-011.billing_code}
+  - {name: 請求区分, column: invoice_type, type: "enum(通常,出し直し,移行残高)", required: true}
+  - {name: 請求日, column: invoice_date, type: date, required: true}
+  - {name: 宛名, column: addressee, type: string(100), required: true, snapshot: 請求書に載せた請求先の名前を残す（後で請求先を直しても発行した請求書は変えない）}
+  - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true}
+  - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true, description: 導出の列（請求税額の合計）。請求書の頭に載せる値として残す。請求税額と同じトランザクションで作り、請求は発行の後は直さない（直すときは出し直し）}
+  - {name: 請求金額, column: total_amount, type: "decimal(12,0)", required: true}
+  - {name: 入金済金額, column: paid_amount, type: "decimal(12,0)", required: true, description: 導出の列（有効な消込の合計）。請求金額との差が売掛の残りで、受注のたびの与信の残りの計算に使うので毎回集計しないために持つ。消込を作る・取り消すのと同じトランザクションで計算し直し、入金状態も同じときに直す}
+  - {name: 入金状態, column: payment_status, type: "enum(未入金,一部入金,入金済み)", required: true}
+  - {name: 状態, column: status, type: "enum(締めた,発行した,取り消し)", required: true}
+  - {name: 発行日時, column: issued_at, type: timestamp}
+  - {name: 請求書ファイル, column: pdf_path, type: string(400)}
+  - {name: 取消日, column: cancelled_on, type: date}
+  - {name: 取消理由, column: cancel_reason, type: string(200)}
+  - {name: 出し直し元請求, column: original_invoice_no, type: string(12), fk: EN-038.invoice_no}
+states:
+  field: 状態
+  transitions:
+    - {from: 締めた, to: 発行した, by: システム, decided_by: [DC-086], when: 請求書の PDF を出し、発行の知らせをメールで送った（締めの請求は請求書一括発行 BT-07、出し直しの請求は出し直しで作った送信待ちから連携のワーカーがすぐ発行する）}
+    - {from: 締めた, to: 取り消し, by: SH-04, when: 発行の前に請求の誤りが見つかった}
+    - {from: 発行した, to: 取り消し, by: SH-04, when: 発行の後に請求の誤りが見つかった（取り消しの売上仕訳を送り、請求書を出し直す）}

@@ -1,0 +1,30 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-042
+name: 入金
+concept: CE-022
+table: receipts
+kind: トランザクション
+tenant: false
+description: 銀行の入金明細のファイル（CSV。1 日平均 60 件）から取り込んだ入金。ファイルの項目は設計で銀行の形式に合わせて決める
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 入金番号, column: receipt_no, type: string(12), pk: true, decided_by: [DC-088], numbering: {way: シーケンス, format: "RC + 10 桁の数字（シーケンスの値を前ゼロで埋める。例 RC0000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい（銀行の番号は銀行取引番号に持つ）"}}
+  - {name: 入金日, column: receipt_date, type: date, required: true}
+  - {name: 入金額, column: amount, type: "decimal(12,0)", required: true}
+  - {name: 振込依頼人名, column: payer_name, type: string(100), required: true}
+  - {name: 摘要, column: memo, type: string(200), description: 請求書番号を書いてもらう欄}
+  - {name: 請求先, column: billing_code, type: string(10), fk: EN-011.billing_code, description: 振込名義カナか請求書番号で特定できたとき}
+  - {name: 銀行取引番号, column: bank_ref, type: string(40), required: true, unique: true, description: 二重の取り込みを弾く。値の形は銀行の形式で決める}
+  - {name: 取込ファイル名, column: file_name, type: string(200), required: true}
+  - {name: 消込済金額, column: allocated_amount, type: "decimal(12,0)", required: true, description: 導出の列（有効な消込の金額の合計）。消込の一覧と経理の画面で毎回集計しないために持つ。消込を作る・取り消すのと同じトランザクションで計算し直し、消込状態も同じときに直す}
+  - {name: 消込状態, column: allocation_status, type: "enum(未消込,一部消込,消込済み)", required: true}
+states:
+  field: 消込状態
+  transitions:
+    - {from: 未消込, to: 消込済み, by: システム, when: 請求書番号と金額が合った}
+    - {from: 未消込, to: 一部消込, by: SH-04, when: 経理が請求書に一部を割り当てた}
+    - {from: 一部消込, to: 消込済み, by: SH-04, when: 残りを割り当てた}
+    - {from: 消込済み, to: 未消込, by: SH-04, when: 誤った消込を全部取り消した}
+    - {from: 消込済み, to: 一部消込, by: SH-04, when: 誤った消込の一部を取り消した}
+    - {from: 一部消込, to: 未消込, by: SH-04, when: 一部消込の消込を全部取り消した}

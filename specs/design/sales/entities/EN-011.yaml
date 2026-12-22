@@ -1,0 +1,20 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-011
+name: 請求先
+concept: CE-004
+table: billing_parties
+kind: マスタ
+tenant: false
+description: "請求書を宛てる相手（約 1,150。法人で一括の請求の 12 法人を含む）。医療機関と別に持つ"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 請求先コード, column: billing_code, type: string(10), pk: true}
+  - {name: 請求先名, column: billing_name, type: string(100), required: true}
+  - {name: 請求区分, column: billing_type, type: "enum(医療機関ごと,法人一括)", required: true}
+  - {name: 宛名部署, column: attention, type: string(60)}
+  - {name: 郵便番号, column: postal_code, type: string(8), required: true}
+  - {name: 住所, column: address, type: string(200), required: true}
+  - {name: 電話番号, column: phone_no, type: string(20)}
+  - {name: 請求書通知メールアドレス, column: invoice_email, type: string(254)}
+  - {name: 振込名義カナ, column: payer_name_kana, type: string(100), description: 入金の明細の振込依頼人の名前と突き合わせる}

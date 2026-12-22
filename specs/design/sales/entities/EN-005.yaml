@@ -1,20 +1,15 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-005
-name: 契約単価
-table: contract_prices
+name: 役割
+concept: CE-024
+table: roles
+kind: コード
 tenant: false
-description: ''
+description: できる操作と見られるデータのまとまり。役割の一覧は開発側が 2027-04-16 までに案を出し、発注元が 2027-04-30 までに確かめる
+history: {way: 履歴テーブル}
 attributes:
-- name: 医療機関
-  column: customer_code
-  type: string(10)
-  pk: true
-  fk: EN-003.customer_code
-- name: 商品
-  column: item_code
-  type: string(13)
-  pk: true
-  fk: EN-004.item_code
-- name: 単価
-  column: unit_price
-  type: decimal(10,0)
-  required: true
+  - {name: 役割コード, column: role_code, type: string(20), pk: true}
+  - {name: 役割名, column: role_name, type: string(60), required: true}
+  - {name: 利用者区分, column: user_type, type: "enum(社員,医療機関担当者)", required: true}
+  - {name: 説明, column: role_description, type: string(400)}

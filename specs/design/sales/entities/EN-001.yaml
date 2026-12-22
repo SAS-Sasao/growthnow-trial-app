@@ -1,38 +1,18 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-001
-name: 受注
-table: orders
+name: 社員
+concept: CE-001
+table: employees
+kind: マスタ
 tenant: false
-description: 1 回の注文。明細を束ねる（架空の定義）
+description: システムを使う卸の側の人（営業事務・営業・営業所長・経理・物流・品質保証と薬事・情報システム部など）。ログインの口は利用者に分ける
+history: {way: 履歴テーブル}
 attributes:
-- name: 受注番号
-  column: order_no
-  type: string(20)
-  pk: true
-- name: 医療機関
-  column: customer_code
-  type: string(10)
-  required: true
-  fk: EN-003.customer_code
-- name: 金額
-  column: amount
-  type: decimal(12,0)
-  required: true
-- name: 状態
-  column: status
-  type: enum(登録,確定,保留)
-  required: true
-- name: 登録日時
-  column: created_at
-  type: timestamp
-  required: true
-states:
-  field: 状態
-  transitions:
-  - from: 登録
-    to: 確定
-  - from: 登録
-    to: 保留
-  - from: 保留
-    to: 確定
-    by: SH-19
-    when: 経理の課長が承認した
+  - {name: 社員番号, column: employee_no, type: string(10), pk: true}
+  - {name: 氏名, column: employee_name, type: string(60), required: true}
+  - {name: 所属営業所, column: office_code, type: string(4), required: true, fk: EN-002.office_code}
+  - {name: 役職, column: job_title, type: string(40)}
+  - {name: メールアドレス, column: email, type: string(254)}
+  - {name: 在籍状態, column: employment_status, type: "enum(在籍,退職)", required: true}
+  - {name: 退職日, column: retired_on, type: date}

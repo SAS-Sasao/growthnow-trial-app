@@ -1,0 +1,69 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-039。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
+items:
+- id: UT-747
+  target:
+    module: MD-14
+    function: ListShipments.execute
+  fn:
+  - FN-039
+  technique: エラー
+  from: API-021#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  input:
+    出荷日の範囲: 2027-10-01〜2027-10-31
+    物流センター: C01
+    前提: 条件に合う行 3,001
+  expected: RESULT_LIMIT_OVER（条件を絞ってください）。一覧も CSV も出さない
+- id: UT-748
+  target:
+    module: MD-14
+    function: ListShipments.execute
+  fn:
+  - FN-039
+  technique: 境界値
+  input:
+    出荷日の範囲: 2027-10-01〜2027-10-31
+    物流センター: C01
+    前提: 条件に合う行 3,000
+  expected: 3,000 行を返す
+- id: UT-749
+  target:
+    module: MD-27
+    function: ListExporter.export_shipments
+  fn:
+  - FN-039
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-021#REPORT_OUTPUT_FAILED
+  error: REPORT_OUTPUT_FAILED
+  input:
+    出荷日の範囲: 2027-10-01〜2027-10-31
+    形: CSV
+    前提: CSV の置き場に書けない
+  expected: REPORT_OUTPUT_FAILED。CSV 0 本、情報システム部へ知らせ 1 件
+- id: UT-750
+  target:
+    module: MD-14
+    function: ListShipments.execute
+  fn:
+  - FN-039
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    出荷日の範囲: 2027-10-31〜2027-10-01（逆）
+  expected: 400 VALIDATION_ERROR。一覧を出さない
+- id: UT-751
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-039
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 経理（SH-04）
+    呼ぶ API: API-021 出荷検索
+  expected: 403 FORBIDDEN。一覧を出さない

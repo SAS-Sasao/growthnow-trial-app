@@ -30,7 +30,7 @@ items:
   volume: 1 日平均 2,500 明細（全ての受け方の合計）。うち電話 625・FAX 750・メール 250 明細。山は 9〜11 時に 1 日の 40%、14〜15 時に 20%。月末は 3,750 明細
   roles: [営業事務]
   exceptions: [販売の許可が無いか期限切れの医療機関からの高度管理医療機器の明細は、登録を拒否する。高度管理医療機器でない明細は登録できる, 与信の限度を超えた受注は保留にし、経理の課長が承認したら確定する, 受注の時点で物流センターの在庫が足りないときは、受注残として受ける。引き当ては倉庫管理のシステムに任せる, 医療機関のマスタ・商品のマスタに無いものを含む受注は保留にし、営業事務が直して登録する, 登録した受注の変更・取り消しは、出荷の指示を送る前までできる。確定した受注の数量・商品を変えたら販売の許可と与信の確認をやり直し、通らなければ保留に戻す]
-  inquiry: [INQ-028, INQ-081, INQ-008, INQ-003, INQ-005, INQ-035, INQ-037, INQ-043, INQ-071, INQ-072, INQ-083, INQ-084, INQ-086, INQ-092]
+  inquiry: [INQ-028, INQ-081, INQ-008, INQ-003, INQ-005, INQ-035, INQ-037, INQ-043, INQ-071, INQ-072, INQ-083, INQ-084, INQ-086, INQ-092, INQ-153, INQ-154, INQ-192]
   question: [Q-01, Q-02, Q-15]
   source: [RFP-013, RFP-029, RFP-021]
   decided_by: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-033, DC-054, DC-056]
@@ -63,7 +63,7 @@ items:
   volume: Web の受注は 1 日 375 明細。Web で注文を出す医療機関は 600 機関・担当者は 1,500 名、同時に使うのは最大 100 名
   roles: [医療機関の担当者]
   exceptions: [販売の許可が無いか期限切れの医療機関からの高度管理医療機器の明細は、登録を拒否する。高度管理医療機器でない明細は登録できる, 受注の時点で物流センターの在庫が足りないときは、受注残として受ける, 医療機関の担当者は、確定の前だけ Web から変更・取り消しができる。確定の後は営業事務に連絡する]
-  inquiry: [INQ-022, INQ-025, INQ-043, INQ-008, INQ-081, INQ-003, INQ-042, INQ-072, INQ-073, INQ-083, INQ-084, INQ-086, INQ-092]
+  inquiry: [INQ-022, INQ-025, INQ-043, INQ-008, INQ-081, INQ-003, INQ-042, INQ-072, INQ-073, INQ-083, INQ-084, INQ-086, INQ-092, INQ-154]
   question: [Q-11]
   source: [RFP-030, RFP-073]
   decided_by: [DC-017, DC-019, DC-022, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-048, DC-052, DC-054, DC-056]
@@ -97,7 +97,7 @@ items:
   volume: EDI でつなぐのは 18 病院。EDI の受注は 1 日 500 明細
   roles: [医療機関の EDI の持ち主, 情報システム部]
   exceptions: [受け取りに失敗したら、システムが 5 分おきに 3 回まで自動で受け取り直す。続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる（利用時間の外は翌朝 7 時）]
-  inquiry: [INQ-001, INQ-043, INQ-056, INQ-101]
+  inquiry: [INQ-001, INQ-043, INQ-056, INQ-101, INQ-162, INQ-167, INQ-188]
   question: [Q-10, Q-09]
   source: [RFP-031, RFP-032]
   decided_by: [DC-001, DC-003, DC-004, DC-018, DC-020, DC-051, DC-054]
@@ -113,7 +113,7 @@ items:
   volume: EDI の受注は 1 日 500 明細（18 病院）
   roles: [営業事務]
   exceptions: [形式に合わない注文のデータは取り込まず、取り込めなかった注文のデータとして残し、営業事務が画面で直して登録する, 医療機関のマスタ・商品のマスタに無いものを含む注文のデータは保留にし、営業事務が直して登録する]
-  inquiry: [INQ-001, INQ-052, INQ-043, INQ-071]
+  inquiry: [INQ-001, INQ-052, INQ-043, INQ-071, INQ-132, INQ-154, INQ-162, INQ-182, INQ-188]
   question: [Q-10, Q-15]
   source: [RFP-031, RFP-032]
   decided_by: [DC-003, DC-020, DC-021, DC-024, DC-025, DC-033, DC-054, DC-056]
@@ -129,7 +129,7 @@ items:
   volume: 受注 1 日平均 2,500 明細（月末は約 1.5 倍）。医療機関 約 1,200・商品 約 45,000 品目
   roles: [営業事務, 医療機関の担当者]
   exceptions: [契約の単価も標準の単価も無い商品の受注は保留にし、営業事務が本社の商品部へ標準の単価の登録を頼む。登録の後に確かめ直して確定する, 契約の単価の期間が重なる登録は、新しい登録で古い方の期間を閉じる]
-  inquiry: [INQ-002, INQ-035, INQ-046, INQ-092, INQ-113]
+  inquiry: [INQ-002, INQ-035, INQ-046, INQ-092, INQ-113, INQ-131, INQ-150]
   source: [RFP-033, RFP-034, RFP-056]
   decided_by: [DC-028, DC-029]
 - id: FN-008
@@ -160,7 +160,7 @@ items:
   volume: 与信の確認はすべての受注（1 日 900 件）で行い、保留は 1 日 15 件
   roles: [与信の限度を超えた受注を承認する役割, 経理]
   exceptions: [承認されないまま 2 営業日たった保留の受注は、受注を登録した営業事務と担当の営業に一覧で知らせる]
-  inquiry: [INQ-005, INQ-006, INQ-036, INQ-091]
+  inquiry: [INQ-005, INQ-006, INQ-036, INQ-091, INQ-126, INQ-138, INQ-143, INQ-144, INQ-148, INQ-149, INQ-153, INQ-165, INQ-187]
   question: [Q-02, Q-03, Q-13]
   source: [RFP-036]
   decided_by: [DC-023, DC-054, DC-056]
@@ -192,7 +192,7 @@ items:
   volume: 緊急の受注は 1 日 60 件（土曜は 15 件）
   roles: [営業事務, 医療機関の担当者]
   exceptions: [15 時を過ぎて受けた緊急の受注は、翌営業日に出荷する。15 時は Web・EDI は受け取った時刻、電話・FAX・メールは登録した時刻で判定する]
-  inquiry: [INQ-008, INQ-009, INQ-044]
+  inquiry: [INQ-008, INQ-009, INQ-044, INQ-145, INQ-149, INQ-162, INQ-171]
   question: [Q-15, Q-16]
   source: [RFP-041, RFP-059]
   decided_by: [DC-024, DC-025, DC-033, DC-054, DC-056]
@@ -208,7 +208,7 @@ items:
   volume: 出荷の指示は 1 日 1,100 件（第 1 物流センター 650 件・第 2 物流センター 450 件）
   roles: [システム（担当の役割は無い）, 物流]
   exceptions: [倉庫管理のシステムへ送れなかったら、5 分おきに 3 回まで自動で送り直し、続けて失敗したら情報システム部と開発側の保守の窓口へ知らせる]
-  inquiry: [INQ-007, INQ-044, INQ-049, INQ-074, INQ-056, INQ-081, INQ-084, INQ-086, INQ-089, INQ-092]
+  inquiry: [INQ-007, INQ-044, INQ-049, INQ-074, INQ-056, INQ-081, INQ-084, INQ-086, INQ-089, INQ-092, INQ-153]
   question: [Q-04, Q-14]
   source: [RFP-022, RFP-037, RFP-038]
   decided_by: [DC-024, DC-027, DC-029, DC-030, DC-031, DC-035, DC-037, DC-051, DC-054, DC-056]
@@ -224,7 +224,7 @@ items:
   volume: 出荷の指示は 1 日 1,100 件
   roles: [倉庫管理のシステムの持ち主]
   exceptions: [送れなかったら 5 分おきに 3 回まで自動で送り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる]
-  inquiry: [INQ-007, INQ-040, INQ-044, INQ-056, INQ-084, INQ-089, INQ-092, INQ-101]
+  inquiry: [INQ-007, INQ-040, INQ-044, INQ-056, INQ-084, INQ-089, INQ-092, INQ-101, INQ-133, INQ-161, INQ-167, INQ-171, INQ-191]
   question: [Q-04]
   source: [RFP-037, RFP-038, RFP-028]
   decided_by: [DC-018, DC-024, DC-029, DC-031, DC-035, DC-051, DC-054, DC-056]
@@ -240,7 +240,7 @@ items:
   volume: 出荷の指示は 1 日 1,100 件。出荷の明細は 1 日 2,500 明細（月末は 3,750 明細）
   roles: [システム（担当の役割は無い）, 物流]
   exceptions: [出荷の実績の数量が出荷の指示より少ないときは一部出荷にし、残りは受注に残して後で出荷する。出荷した分はその締めで請求する, ロット番号・使用期限の管理が要る商品で、それらが欠けた出荷の実績は取り込まずに止め、物流部と情報システム部へ知らせて倉庫管理のシステムから送り直してもらう, 'ロット番号・シリアル番号・使用期限の管理の要否は商品ごとにマスタに持つ。管理しない商品（消耗品の約 9,000 品目）は、それらが無い出荷の実績として記録する']
-  inquiry: [INQ-029, INQ-004, INQ-040, INQ-044, INQ-075, INQ-081, INQ-085, INQ-113]
+  inquiry: [INQ-029, INQ-004, INQ-040, INQ-044, INQ-075, INQ-081, INQ-085, INQ-113, INQ-151, INQ-173, INQ-174, INQ-183, INQ-186]
   question: [Q-04, Q-07]
   source: [RFP-039, RFP-063]
   decided_by: [DC-016, DC-027, DC-030, DC-031, DC-034, DC-054]
@@ -256,7 +256,7 @@ items:
   volume: 出荷の指示は 1 日 1,100 件。出荷の明細は 1 日 2,500 明細（月末は 3,750 明細）
   roles: [倉庫管理のシステムの持ち主]
   exceptions: [受け取れなかったら 5 分おきに 3 回まで自動で受け取り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる]
-  inquiry: [INQ-040, INQ-044, INQ-056, INQ-029, INQ-085, INQ-101]
+  inquiry: [INQ-040, INQ-044, INQ-056, INQ-029, INQ-085, INQ-101, INQ-161, INQ-167]
   question: [Q-04]
   source: [RFP-039, RFP-028]
   decided_by: [DC-018, DC-031, DC-034, DC-051, DC-054]
@@ -272,7 +272,7 @@ items:
   volume: 90 日未満の了承は月 40 件
   roles: [営業事務（了承の登録）]
   exceptions: [了承の無い医療機関に出せる使用期限の在庫が無いときは、その明細を欠品として受注に残し、営業事務が医療機関へ連絡する]
-  inquiry: [INQ-010, INQ-004, INQ-090, INQ-091, INQ-113]
+  inquiry: [INQ-010, INQ-004, INQ-090, INQ-091, INQ-113, INQ-173]
   question: [Q-04, Q-07, Q-15]
   source: [RFP-040]
   decided_by: [DC-016, DC-024, DC-025, DC-031, DC-033, DC-054, DC-056]
@@ -287,7 +287,7 @@ items:
   rules: [15 年残す。RFP §4 の要求。発注元の業務の決まりとして扱うかは, 6〜15 年前の出荷の実績は保管用のデータとして別に残し、回収の対象の一覧の検索の対象に含める, ロット番号・シリアル番号・使用期限を管理しない商品の行は、それらを持たない（管理の要否は商品ごとにマスタで持つ）]
   volume: 出荷の指示は 1 日 1,100 件。出荷の明細は 1 日 2,500 明細（月末は 3,750 明細）
   roles: ['作る: システム（出荷の実績の記録と移行）', '変える: 物流（物流センターの事務の担当。倉庫管理のシステムの実績と照らして直す）', '見る: 回収と販売の許可の確認の責任者・営業・物流', '見る: 営業事務・経理（請求書と出荷の一覧で使う）']
-  inquiry: [INQ-004, INQ-024, INQ-025, INQ-029, INQ-044, INQ-085]
+  inquiry: [INQ-004, INQ-024, INQ-025, INQ-029, INQ-044, INQ-085, INQ-128]
   question: [Q-05]
   source: [RFP-039, RFP-063]
   decided_by: [DC-008, DC-009, DC-016, DC-034, DC-052, DC-054]
@@ -319,7 +319,7 @@ items:
   volume: 物流センターのロットは約 120,000。15 分ごとに受け取る
   roles: [倉庫管理のシステムの持ち主]
   exceptions: [受け取れなかったら 5 分おきに 3 回まで自動で受け取り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる]
-  inquiry: [INQ-011, INQ-012, INQ-040, INQ-056, INQ-085, INQ-094, INQ-101]
+  inquiry: [INQ-011, INQ-012, INQ-040, INQ-056, INQ-085, INQ-094, INQ-101, INQ-161, INQ-167]
   question: [Q-04]
   source: [RFP-042, RFP-028]
   decided_by: [DC-018, DC-031, DC-032, DC-034, DC-051, DC-054]
@@ -368,7 +368,7 @@ items:
   volume: 預託在庫を置く病院は 85 か所。預託在庫のロットは約 26,000
   roles: [預託在庫を病院へ置く・補充する役割, 営業]
   exceptions: [消費の報告の数量が預託在庫の残りを超えるときは、入力の時点で止める, 棚卸で差が出たときは、営業事務が確かめてから消費の報告として登録して請求する]
-  inquiry: [INQ-013, INQ-039, INQ-049, INQ-076, INQ-083, INQ-087, INQ-088, INQ-090]
+  inquiry: [INQ-013, INQ-039, INQ-049, INQ-076, INQ-083, INQ-087, INQ-088, INQ-090, INQ-149, INQ-153, INQ-175, INQ-176]
   question: [Q-14]
   source: [RFP-043, RFP-023]
   decided_by: [DC-027, DC-033, DC-036, DC-037, DC-038, DC-039]
@@ -384,7 +384,7 @@ items:
   volume: 預託在庫を置く病院は 85 か所、入力する担当者は 340 名（1 病院あたり平均 4 名）
   roles: [病院の預託在庫の消費を入力する担当者, 営業事務（入力の翌営業日までに確かめる）]
   exceptions: [預託在庫に無い商品・ロット番号は、入力の時点で止める, 入力した消費の報告の訂正・取り消しは、締めの前まで営業事務が行う]
-  inquiry: [INQ-013, INQ-019, INQ-039, INQ-025, INQ-014, INQ-042, INQ-076, INQ-035, INQ-081, INQ-083, INQ-085]
+  inquiry: [INQ-013, INQ-019, INQ-039, INQ-025, INQ-014, INQ-042, INQ-076, INQ-035, INQ-081, INQ-083, INQ-085, INQ-141, INQ-149, INQ-150, INQ-168]
   question: [Q-09, Q-11]
   source: [RFP-044, RFP-045, RFP-016]
   decided_by: [DC-001, DC-003, DC-004, DC-017, DC-019, DC-027, DC-028, DC-030, DC-034, DC-037, DC-038, DC-039, DC-052, DC-055]
@@ -418,7 +418,7 @@ items:
   volume: 医療機関 約 1,200。締め日ごとに月末 960・20 日 180・25 日 60 機関
   roles: [経理]
   exceptions: [締めた後に見つかった請求の誤りは、請求書を取り消して出し直し、取り消しの売上の仕訳を送る]
-  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087]
+  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150, INQ-185, INQ-193]
   question: [Q-03]
   source: [RFP-047, RFP-048, RFP-024]
   decided_by: [DC-006, DC-023, DC-027, DC-029, DC-030, DC-036, DC-040, DC-041, DC-042, DC-043]
@@ -434,7 +434,7 @@ items:
   volume: 医療機関 約 1,200。郵送は 240 機関、請求の明細にロット番号を載せるのは 150 機関
   roles: [経理, 請求書の郵送の封入・発送をする役割, 医療機関の請求書の受け手]
   exceptions: [発行した請求書を出し直すときは、新しい請求書として出し、元の請求書は取り消しで残す]
-  inquiry: [INQ-016, INQ-047, INQ-078, INQ-081, INQ-082, INQ-084]
+  inquiry: [INQ-016, INQ-047, INQ-078, INQ-081, INQ-082, INQ-084, INQ-152, INQ-170, INQ-181]
   source: [RFP-047, RFP-049, RFP-050]
   decided_by: [DC-029, DC-030, DC-040, DC-041, DC-042, DC-043]
 - id: FN-027
@@ -449,7 +449,7 @@ items:
   volume: 医療機関 約 1,200。請求書は締めのたびに出す（月 3 回の締め日）
   roles: [経理, 医療機関の請求書の受け手]
   exceptions: [出す対象が無いときは、対象が無いことを画面に出す。出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う]
-  inquiry: [INQ-020, INQ-016, INQ-082, INQ-114]
+  inquiry: [INQ-020, INQ-016, INQ-082, INQ-114, INQ-152, INQ-180, INQ-181]
   question: [Q-08]
   source: [RFP-057, RFP-049, RFP-050]
   decided_by: [DC-003, DC-041, DC-043, DC-045]
@@ -465,7 +465,7 @@ items:
   volume: 締めのたびに作る（締め日は月 3 回）
   roles: [経理]
   exceptions: [送った売上の仕訳の誤りは、取り消しの売上の仕訳を送って直す]
-  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056]
+  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163, INQ-185, INQ-193]
   source: [RFP-051, RFP-027]
   decided_by: [DC-036, DC-042, DC-043, DC-044, DC-051]
 - id: FN-029
@@ -480,7 +480,7 @@ items:
   volume: 締めのたびに送る（締め日は月 3 回）
   roles: [経理, 会計のシステムの持ち主]
   exceptions: [置けなかったら 5 分おきに 3 回まで自動で送り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる]
-  inquiry: [INQ-017, INQ-056, INQ-082, INQ-101]
+  inquiry: [INQ-017, INQ-056, INQ-082, INQ-101, INQ-163, INQ-167, INQ-191]
   source: [RFP-051, RFP-027]
   decided_by: [DC-018, DC-043, DC-044, DC-051]
 - id: FN-030
@@ -495,7 +495,7 @@ items:
   volume: 回収は年 4 回（過去 3 年の平均）
   roles: [回収と販売の許可の確認の責任者, 営業]
   exceptions: [指定した商品・ロット番号の出荷の実績が無いときは、無いと出す]
-  inquiry: [INQ-018, INQ-029, INQ-048, INQ-030, INQ-024, INQ-085, INQ-087, INQ-088, INQ-089, INQ-113]
+  inquiry: [INQ-018, INQ-029, INQ-048, INQ-030, INQ-024, INQ-085, INQ-087, INQ-088, INQ-089, INQ-113, INQ-128, INQ-129]
   question: [Q-05, Q-14]
   source: [RFP-052, RFP-053]
   decided_by: [DC-008, DC-009, DC-034, DC-035, DC-036, DC-037, DC-039]
@@ -511,7 +511,7 @@ items:
   volume: 回収は年 4 回（過去 3 年の平均）
   roles: [回収と販売の許可の確認の責任者, 営業]
   exceptions: [載せる対象が無いときは、対象が無いことを画面に出す。出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う]
-  inquiry: [INQ-020, INQ-048, INQ-114]
+  inquiry: [INQ-020, INQ-048, INQ-114, INQ-179, INQ-180]
   question: [Q-08]
   source: [RFP-057, RFP-052]
   decided_by: [DC-003, DC-035, DC-045]
@@ -527,7 +527,7 @@ items:
   volume: 医療機関 約 1,200。販売の許可の更新は 6 年ごとで、月 20 機関
   roles: [営業事務（90 日未満の了承の登録）, 経理（与信の限度・締め日の設定）, 品質保証・薬事の部署（販売の許可の登録）]
   exceptions: [有効期限が切れた販売の許可は、高度管理医療機器の受注の販売の許可の確認 で確かめていないものとして扱う]
-  inquiry: [INQ-034, INQ-015, INQ-005, INQ-003, INQ-010, INQ-074, INQ-084, INQ-091, INQ-095, INQ-096, INQ-112]
+  inquiry: [INQ-034, INQ-015, INQ-005, INQ-003, INQ-010, INQ-074, INQ-084, INQ-091, INQ-095, INQ-096, INQ-112, INQ-148]
   question: [Q-02, Q-07]
   source: [RFP-054, RFP-025, RFP-048, RFP-049, RFP-050]
   decided_by: [DC-006, DC-016, DC-022, DC-023, DC-029, DC-031, DC-033, DC-040, DC-047, DC-054, DC-056]
@@ -557,7 +557,7 @@ items:
   volume: 商品 約 45,000 品目（うち手術用の器材が約 8,000）。登録・変更は月 1,500 件
   roles: [本社の商品部]
   exceptions: [GS1 のバーコードの番号が無い商品は、高度管理医療機器なら登録を止める（番号が付くまで出荷しない）。それ以外は番号なしで登録してよい]
-  inquiry: [INQ-031, INQ-041, INQ-002, INQ-019, INQ-083, INQ-085, INQ-091, INQ-113]
+  inquiry: [INQ-031, INQ-041, INQ-002, INQ-019, INQ-083, INQ-085, INQ-091, INQ-113, INQ-125]
   question: [Q-06]
   source: [RFP-055, RFP-025]
   decided_by: [DC-027, DC-028, DC-034, DC-038, DC-046, DC-054]
@@ -588,7 +588,7 @@ items:
   volume: 契約の単価は約 180,000 組。改定は年 1 回（4 月 1 日）の一斉の改定と、新しい商品の採用のたびの登録（月 300 組）
   roles: [営業事務（入力）・営業所長（承認）]
   exceptions: [同じ医療機関 × 商品で期間が重なる登録は、新しい登録で古い方の期間を閉じる]
-  inquiry: [INQ-035, INQ-046]
+  inquiry: [INQ-035, INQ-046, INQ-131, INQ-172]
   source: [RFP-056, RFP-017]
   decided_by: [DC-028]
 - id: FN-037
@@ -617,7 +617,7 @@ items:
   volume: 受注は 1 日平均 2,500 明細（月末は 3,750 明細）
   roles: [営業, 営業事務]
   exceptions: [条件に合う受注が無いときは、無いことを画面に出す。出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う]
-  inquiry: [INQ-020, INQ-081, INQ-114]
+  inquiry: [INQ-020, INQ-081, INQ-114, INQ-179, INQ-180]
   question: [Q-08]
   source: [RFP-057]
   decided_by: [DC-003, DC-030, DC-045]
@@ -633,7 +633,7 @@ items:
   volume: 毎日出し、1 回に最大 3,000 行
   roles: [物流, 営業事務]
   exceptions: [条件に合う出荷が無いときは、無いことを画面に出す。出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う]
-  inquiry: [INQ-020, INQ-038, INQ-114]
+  inquiry: [INQ-020, INQ-038, INQ-114, INQ-180]
   question: [Q-08]
   source: [RFP-057]
   decided_by: [DC-003, DC-031, DC-045]
@@ -649,7 +649,7 @@ items:
   volume: 締め日ごとに出し、1 回に最大 5,000 行
   roles: [営業事務, 経理, 営業]
   exceptions: [条件に合う消費の報告が無いときは、無いことを画面に出す。出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う]
-  inquiry: [INQ-020, INQ-114]
+  inquiry: [INQ-020, INQ-114, INQ-180]
   question: [Q-08]
   source: [RFP-057]
   decided_by: [DC-003, DC-045]
@@ -680,7 +680,7 @@ items:
   volume: 社内の利用者 153 名（RFP §1.1）。医療機関の担当者は 1,500 名（5 年で 3,000 名）
   roles: [情報システム部]
   exceptions: [パスワードを忘れたときは本人が画面から設定し直す（医療機関の担当者はメール、社内の利用者は社内の認証の仕組み）, 退職したときは、人事の連絡を受けて情報システム部がその日のうちに止める, 役割を付けるのは情報システム部]
-  inquiry: [INQ-025, INQ-022, INQ-064, INQ-095, INQ-112, INQ-114, INQ-115]
+  inquiry: [INQ-025, INQ-022, INQ-064, INQ-095, INQ-112, INQ-114, INQ-115, INQ-127, INQ-166, INQ-169]
   source: [RFP-064]
   decided_by: [DC-047, DC-048, DC-052]
 - id: FN-043
@@ -695,7 +695,7 @@ items:
   volume: 社内 153 名と医療機関の担当者 1,500 名の操作
   roles: [情報システム部]
   exceptions: [操作の記録を書けなかったときは、その操作を止める]
-  inquiry: [INQ-025, INQ-024, INQ-114]
+  inquiry: [INQ-025, INQ-024, INQ-114, INQ-179]
   source: [RFP-064]
   decided_by: [DC-009, DC-052]
 - id: FN-044
@@ -710,7 +710,7 @@ items:
   volume: マスタは医療機関 1,200（納品先 3,800）・商品 45,000・契約の単価 180,000 組・社内の利用者 153 名。取引は受注の明細 約 360 万件・出荷の明細 約 360 万件・請求書 約 72,000 件、預託在庫の残り 約 26,000 ロット
   roles: [いまのパッケージの保守の担当, 情報システム部]
   exceptions: [移したデータは件数と金額の合計で突き合わせ、情報システム部と経理が承認する。切り替えに失敗したら、2028-01-25 までの判定でいまのパッケージへ戻す。取り込めなかったデータは、開発側の移行の担当が一覧を出し、いまのパッケージの保守の会社と発注元の業務の担当が元のデータを直して取り込み直す]
-  inquiry: [INQ-026, INQ-024, INQ-027, INQ-051, INQ-114]
+  inquiry: [INQ-026, INQ-024, INQ-027, INQ-051, INQ-114, INQ-123, INQ-124, INQ-125, INQ-126, INQ-127]
   question: [Q-05, Q-09]
   source: [RFP-065, RFP-070, RFP-071]
   decided_by: [DC-001, DC-003, DC-004, DC-005, DC-006, DC-008, DC-009]
@@ -726,7 +726,7 @@ items:
   volume: 1 日平均 60 件
   roles: [経理]
   exceptions: [取り込みに失敗したら経理へ知らせ、経理が銀行から明細を取り直して取り込み直す]
-  inquiry: [INQ-006, INQ-114]
+  inquiry: [INQ-006, INQ-114, INQ-147, INQ-164]
   question: [Q-03]
   decided_by: [DC-023]
   source: []
@@ -743,7 +743,7 @@ items:
   volume: 1 日平均 60 件の入金のうち、合わないものは 1 日平均 8 件
   roles: [経理]
   exceptions: [1 つの入金が複数の請求書にまたがるときと金額が足りないときは、経理が画面で請求書に割り当てる。足りない分は売掛に残し、経理が医療機関へ連絡する]
-  inquiry: [INQ-006, INQ-114]
+  inquiry: [INQ-006, INQ-114, INQ-164]
   question: [Q-03]
   decided_by: [DC-023]
   source: []
@@ -759,7 +759,7 @@ items:
   rules: [請求先は医療機関と別のマスタに持つ, 1 つの請求先に複数の医療機関を結び付けられる（法人で一括の請求）]
   volume: 法人で一括の請求は 12 法人。請求先は約 1,150（法人で一括の請求の 12 法人を含む）
   roles: ['作る・変える: 経理', '見る: 経理']
-  inquiry: [INQ-084, INQ-112, INQ-114]
+  inquiry: [INQ-084, INQ-112, INQ-114, INQ-130, INQ-148, INQ-181]
   decided_by: [DC-029]
   source: []
   note: 回答で範囲に入った（RFP に無い）
@@ -831,11 +831,11 @@ screens:
 - id: SC-06
   name: 医療機関マスタ登録
   label: 医療機関マスタ
-  users: [SH-02, SH-04]
+  users: [SH-02, SH-04, SH-05]
   purpose: 医療機関に販売の許可の種類と有効期限・90 日未満の了承・与信の限度・請求先を登録・変更する
   type: 登録・更新
   device: [PC]
-  functions: [FN-032, FN-047]
+  functions: [FN-032, FN-047, FN-016]
   bp: [BP-07]
   status: 想定
   source: [RFP-054]
@@ -895,7 +895,7 @@ screens:
   decided_by: [DC-045]
 - id: SC-11
   name: ログイン
-  users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20]
+  users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20, SH-04, SH-06, SH-10, SH-21, SH-22]
   purpose: 使う人を確かめ、役割で見られる・できる範囲を絞る
   type: ログイン・認証
   to: [SC-14, SC-15]
@@ -943,7 +943,7 @@ screens:
   functions: [FN-042]
   bp: [BP-09]
   status: 想定
-  to: [SC-16, SC-01, SC-03, SC-05, SC-09, SC-10, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24]
+  to: [SC-16, SC-01, SC-03, SC-05, SC-09, SC-10, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-12, SC-25, SC-26, SC-27, SC-28]
 - id: SC-15
   name: メニュー（医療機関向け）
   label: 医療機関メニュー
@@ -974,7 +974,7 @@ screens:
   functions: [FN-010]
   bp: [BP-01]
   status: 想定
-  to: [SC-01, SC-09]
+  to: [SC-01, SC-09, SC-25]
 - id: SC-18
   name: 注文履歴（医療機関）
   label: 注文履歴
@@ -997,7 +997,7 @@ screens:
   status: 想定
 - id: SC-20
   name: 請求書検索・一覧
-  users: [SH-04]
+  users: [SH-04, SH-22]
   purpose: 請求書を請求先・締めの日・入金の状態で探し、入金の消し込みへ進む
   type: 検索と一覧
   device: [PC]
@@ -1011,10 +1011,10 @@ screens:
   purpose: 医療機関・商品・契約の単価のマスタを探して選び、登録・変更へ進む
   type: マスタの保守
   device: [PC]
-  functions: [FN-032, FN-034, FN-036]
+  functions: [FN-032, FN-034, FN-036, FN-047]
   bp: [BP-07]
   status: 想定
-  to: [SC-06, SC-07, SC-08]
+  to: [SC-06, SC-07, SC-08, SC-29]
 - id: SC-22
   name: 利用者・権限管理
   users: [SH-06]
@@ -1044,3 +1044,71 @@ screens:
   bp: [BP-01]
   status: 想定
   to: [SC-01]
+# 2026-12-21 設計チームの段 3 で足した画面（API はあるのに画面が無かったもの。根拠は問合せの回答・決定・業務フロー）。
+# 設計の画面一覧（docs/02-design/02-screens/screens.yaml）の SC-25〜29 と同じ ID。実行の記録 20261221-0554-design と PR に書く
+- id: SC-25
+  name: 返品登録
+  users: [SH-02]
+  purpose: 医療機関から戻った商品を、元の受注の明細に結び付けてロット番号ごとに記録し、物流センターの在庫を直す。次の締めでマイナスの請求の明細にする
+  type: 登録・更新
+  device: [PC]
+  functions: [FN-022, FN-025]
+  bp: [BP-01]
+  status: 想定
+  to: [SC-17]
+  source: [RFP-043, RFP-052]
+  inquiry: [INQ-087, INQ-112]
+  decided_by: [DC-036, DC-059]
+- id: SC-26
+  name: 引き上げ登録
+  users: [TBD]
+  purpose: 病院に置いた預託在庫を持ち帰った分を、ロット番号ごとに記録して預託在庫を直す
+  type: 登録・更新
+  device: [PC]
+  functions: [FN-022]
+  bp: [BP-04]
+  status: 想定
+  source: [RFP-043, RFP-052]
+  inquiry: [INQ-087]
+  decided_by: [DC-036]
+  note: 登録する役割は回答に無い（問合せの候補 INQ-175）。設計は API-034 の仮置きに合わせて営業事務と預託の営業にしている
+- id: SC-27
+  name: 棚卸差登録
+  users: [SH-02]
+  purpose: 営業が月 1 回の棚卸で数えた預託在庫の差を、営業事務が確かめてから消費報告として登録し、請求の対象にする
+  type: 登録・更新
+  device: [PC]
+  functions: [FN-022, FN-023, FN-007]
+  bp: [BP-04]
+  status: 想定
+  to: [SC-28]
+  source: [RFP-016, RFP-043]
+  inquiry: [INQ-088]
+  decided_by: [DC-039]
+  note: 数えた数がシステムの残りより多いときの扱いは問合せの候補 INQ-176
+- id: SC-28
+  name: 消費報告確認
+  users: [SH-02]
+  purpose: 病院が入力した消費報告を営業事務が翌営業日までに確かめて請求の対象にする。締めの前なら訂正・取り消しをする
+  type: 承認
+  device: [PC]
+  functions: [FN-023, FN-022]
+  bp: [BP-04]
+  status: 想定
+  to: [SC-27]
+  source: [RFP-044, RFP-045]
+  inquiry: [INQ-013]
+  decided_by: [DC-038]
+- id: SC-29
+  name: 請求先マスタ登録
+  label: 請求先マスタ
+  users: [SH-04]
+  purpose: 請求先（法人で一括の請求をする 12 法人を含む）を登録・変更する
+  type: 登録・更新
+  device: [PC]
+  functions: [FN-047]
+  bp: [BP-07]
+  status: 想定
+  source: []
+  inquiry: [INQ-084, INQ-112]
+  decided_by: [DC-029, DC-059]

@@ -1,0 +1,43 @@
+# 画面の詳細（ux-designer A・2026-12-21 に足した画面）。画面詳細設計書 DOC-D23 の元
+# 根拠: INQ-087・DC-036（返品は元の受注に結び付けて登録し、ロット番号ごとに記録して在庫を直し、次の締めでマイナスの請求の明細にする。月 200 明細。一部の数量だけの返品もある）・
+#       INQ-112（返品の登録は営業事務）・BP-01 の状態の遷移（出荷した・請求した → 返品した by SH-02）・BR-016（回収で引き上げた商品も返品として記録する）・TM-040・
+#       返品の状態の遷移（登録 → 取り消し by SH-02 は締めの前）・API-033/004/062
+# 開き方: 受注照会（SC-17）で出荷した・請求した明細を選んで開く（元の受注と明細が入った状態）。電話で「先週届いた○○のロット」と言われたときは受注検索から探す
+id: SC-25
+decided_by: [DC-071, DC-091]
+purpose: 医療機関から戻った商品を、元の受注の明細に結び付けてロット番号ごとに記録し、戻し先の物流センターの在庫を直す。次の締めでマイナスの請求の明細になる
+roles: [SH-02]
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 元の受注, items: [受注番号, 明細番号, 医療機関名, 商品, 商品名, 数量, 出荷済数量, 返品数量（これまで）, 状態]}
+  - {name: 出荷したロット, items: [ロット番号, 使用期限, 出荷数量, 出荷日]}
+  - {name: 返品, items: [ロット番号, 返品日, 返品数量, 戻し先物流センター, 返品理由]}
+  - {name: 操作, items: [返品を登録, 受注照会へ戻る]}
+fields:
+- {name: 受注番号, area: 元の受注, io: 表示, maps_to: 受注.受注番号, type: string(12), required: true}
+- {name: 明細番号, area: 元の受注, io: 表示, maps_to: 受注明細.明細番号, type: integer, required: true}
+- {name: 医療機関名, area: 元の受注, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 商品, area: 元の受注, io: 表示, maps_to: 受注明細.商品, type: string(20)}
+- {name: 商品名, area: 元の受注, io: 表示, maps_to: 商品.商品名, type: string(200)}
+- {name: 出荷済数量, area: 元の受注, io: 表示, maps_to: 受注明細.出荷済数量, type: integer}
+- {name: 返品数量（これまで）, area: 元の受注, io: 表示, maps_to: 受注明細.返品数量, type: integer}
+- {name: 状態, area: 元の受注, io: 表示, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)", check: 返品できるのは出荷した・請求した・返品した明細だけ。一部出荷の明細は受けない（INQ-194・DC-091）}
+- {name: 出荷数量, area: 出荷したロット, io: 表示, maps_to: 出荷実績明細.出荷数量, type: integer}
+- {name: 出荷日, area: 出荷したロット, io: 表示, maps_to: 出荷実績.出荷日, type: date}
+- {name: ロット番号, area: 返品, io: 入力, maps_to: ロット.ロット番号, type: string(40), required: true, check: この明細で出荷したロットから選ぶ。ロット番号を管理しない商品は「ロットなし」}
+- {name: 返品日, area: 返品, io: 入力, maps_to: 返品.返品日, type: date, required: true, default: 今日, check: 出荷日以後・今日以前}
+- {name: 返品数量, area: 返品, io: 入力, maps_to: 返品.返品数量, type: integer, required: true, min: 1, check: 販売単位。そのロットの出荷数量からこれまでの返品数量を引いた数まで}
+- {name: 戻し先物流センター, area: 返品, io: 入力, maps_to: 返品.戻し先物流センター, type: string(4), required: true, check: 物流センターの表から選ぶ（初めは元の出荷の物流センター）}
+- {name: 返品理由, area: 返品, io: 入力, maps_to: 返品.返品理由, type: string(200), check: 回収で引き上げた商品は「回収」と書く}
+events:
+- {trigger: 画面を開いた（受注照会で明細を選んだ）, action: 元の受注の明細と出荷したロットを出す, api: API-004, fn: [FN-022]}
+- {trigger: 返品を登録のボタン（Ctrl+Enter）, action: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫を直す。明細の状態を返品したにし、次の締めでマイナスの請求の明細にする, api: API-033, fn: [FN-022, FN-025], next: SC-17, message: MSG-01}
+- {trigger: 返品数量が出荷した数を超えた, action: 登録しない, api: API-033, message: MSG-02}
+- {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-033, message: MSG-03}
+- {trigger: 受注照会へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-17, message: MSG-04}
+messages:
+- {id: MSG-01, kind: 完了, text: 返品を登録しました（返品番号 ＜返品番号＞）。次の締めでマイナスの請求の明細になります, when: 登録できた}
+- {id: MSG-02, kind: エラー, text: 返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています, when: RETURN_QTY_OVER}
+- {id: MSG-03, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT}
+- {id: MSG-04, kind: 確認, text: 入力した内容を捨てて戻りますか, when: 入力が残っている}

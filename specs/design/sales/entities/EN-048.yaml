@@ -1,0 +1,16 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-048
+name: セッション
+concept: CE-024
+table: sessions
+kind: トランザクション
+tenant: false
+description: ログインしている利用者のセッション（ADR-005）。セッションの ID はそのまま持たずハッシュで持つ。期限を過ぎた行は消す
+history: {way: 持たない, reason: ログインの間だけの行で、ログインとログアウトは操作記録に残す}
+attributes:
+  - {name: セッション ID ハッシュ, column: session_hash, type: string(64), pk: true, description: セッションの ID の SHA-256。ID そのものは持たない}
+  - {name: 利用者, column: user_id, type: string(36), required: true, fk: EN-004.user_id}
+  - {name: 開始時刻, column: started_at, type: timestamp, required: true, description: セッションを作った時刻}
+  - {name: 最終操作時刻, column: last_accessed_at, type: timestamp, required: true}
+  - {name: 期限, column: expires_at, type: timestamp, required: true}

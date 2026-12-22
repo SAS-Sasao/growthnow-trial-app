@@ -1,0 +1,18 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-012
+name: 販売許可
+concept: CE-005
+table: sales_licenses
+kind: マスタ
+tenant: false
+description: 医療機関が持つ販売の許可の種類と有効期限（更新は 6 年ごと）。更新しても前の許可を版の行で残す。登録するのは品質保証・薬事の部署
+history: {way: 版の行, columns: [valid_from, valid_to]}
+attributes:
+  - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
+  - {name: 許可種別, column: license_type_code, type: string(4), pk: true, fk: EN-013.license_type_code}
+  - {name: 有効開始日, column: valid_from, type: date, pk: true}
+  - {name: 有効期限, column: valid_to, type: date, required: true}
+  - {name: 許可番号, column: license_no, type: string(40), required: true}
+  - {name: 確認日, column: verified_on, type: date, required: true}
+  - {name: 確認者, column: verified_by, type: string(36), required: true, fk: EN-004.user_id, decided_by: [DC-080], description: 販売許可を確かめた品質保証・薬事の担当の利用者（社員は利用者の社員番号から引く）}

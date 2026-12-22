@@ -1,0 +1,18 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-043
+name: 消込
+concept: CE-023
+table: receipt_allocations
+kind: トランザクション
+tenant: false
+description: 入金と請求の突き合わせ。1 つの入金で複数の請求を消すことがある。足りない分は売掛に残る
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 消込番号, column: allocation_no, type: bigint, pk: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス。欠番が出てよい）}
+  - {name: 入金, column: receipt_no, type: string(12), required: true, fk: EN-042.receipt_no}
+  - {name: 請求, column: invoice_no, type: string(12), required: true, fk: EN-038.invoice_no}
+  - {name: 消込額, column: amount, type: "decimal(12,0)", required: true}
+  - {name: 消込日, column: allocated_on, type: date, required: true}
+  - {name: 消込方法, column: method, type: "enum(自動,手動)", required: true}
+  - {name: 状態, column: status, type: "enum(有効,取り消し)", required: true}

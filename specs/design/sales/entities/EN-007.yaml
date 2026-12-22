@@ -1,18 +1,22 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-007
-name: 出荷実績
-table: shipments
+name: 操作記録
+concept: CE-025
+table: operation_logs
+kind: トランザクション
 tenant: false
-description: ''
+description: 誰がいつ何をしたかの記録。登録・変更・取り消し・出力と、個人情報を含む画面の参照を残す。見るのは情報システム部と内部監査の担当
+history: {way: 持たない, reason: 足すだけで直さない・消さない記録（直せると操作の記録の役に立たない）。5 年残す}
 attributes:
-- name: 受注番号
-  column: order_no
-  type: string(20)
-  pk: true
-  fk: EN-006.order_no
-- name: 出荷日
-  column: ship_date
-  type: date
-  required: true
-- name: ロット番号
-  column: lot_no
-  type: string(20)
+  - {name: 操作記録番号, column: log_no, type: bigint, pk: true, decided_by: [DC-074], numbering: {way: シーケンス}, description: DB のシーケンスの値（既定の値が nextval）。業務の更新のトランザクションの中で足す。戻せば欠番が出てよい}
+  - {name: 利用者 ID, column: user_id, type: string(36), required: true, fk: EN-004.user_id}
+  - {name: 操作日時, column: operated_at, type: timestamp, required: true}
+  - {name: 操作種別, column: operation_type, type: "enum(登録,変更,取り消し,出力,参照,ログイン,ログアウト)", required: true}
+  - {name: 機能 ID, column: function_id, type: string(16), required: true, description: 操作した機能・画面の ID（FN・SC）}
+  - {name: 対象データ, column: target_table, type: string(64), description: 操作したテーブルの名前}
+  - {name: 対象キー, column: target_key, type: string(100), description: 操作した行の主キーの値}
+  - {name: 対象医療機関, column: institution_code, type: string(10), fk: EN-008.institution_code, description: 操作したデータの医療機関（個人情報を見た相手を医療機関ごとに追うため）。医療機関に結び付かない操作は空}
+  - {name: 結果, column: result, type: "enum(成功,拒否)", required: true, description: 拒否は権限が無くて止めた操作・失敗したログイン}
+  - {name: 操作内容, column: operation_detail, type: text}
+  - {name: 接続元, column: client_address, type: string(45)}

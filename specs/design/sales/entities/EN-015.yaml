@@ -1,0 +1,15 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-015
+name: 医療機器分類
+concept: CE-007
+table: device_classes
+kind: コード
+tenant: false
+description: 医療機器の分類。商品と販売許可種別が指す
+history: {way: 持たない, reason: 法令の区分（一般・管理・高度管理・医療機器でない の 4 区分）で、画面から直さない。値を変えるときはリリースの手順で入れ替える}
+attributes:
+  - {name: 分類コード, column: class_code, type: string(2), pk: true}
+  - {name: 分類名, column: class_name, type: string(40), required: true}
+  - {name: 管理段階, column: class_rank, type: integer, required: true, description: 医療機器でない 0・一般 1・管理 2・高度管理 3。販売許可種別の上限と比べる}
+  - {name: 販売許可確認要否, column: license_check_required, type: boolean, required: true, description: 高度管理医療機器だけ true}
