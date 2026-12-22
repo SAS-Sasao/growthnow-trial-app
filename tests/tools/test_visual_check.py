@@ -226,7 +226,7 @@ def test_spec_check_成果物_ID_の形と重複_前の_ID_と選択肢(tmp_path
     root = make(tmp_path)
     rep = spec_check.run(root, None, False)
     got = {(i["code"], i["level"]) for i in rep.items}
-    assert ("M4", "warn") in got                                       # 前の ID（INQ）を指している
+    assert ("M4", "info") in got                                       # 前の ID（INQ）を指している
     assert ("L1", "warn") in got                                       # 「送り済み」は一覧に無い
     assert not any(i["code"] in ("N1", "N2") for i in rep.items)
     cat = (root / "docs/documents.yaml").read_text(encoding="utf-8")
@@ -395,7 +395,7 @@ def test_左寄せの文字は右の空いたセルへはみ出して入れば�
 
 
 def test_字の色が背景と同じセルは隠れても_E1_にしない_背景と違えば致命(tmp_path):
-    """WBS の L1〜L4 の名前は、かたまりの 2 行目から字を背景の色にして見せない（2026-12-20 オーナー指摘 108）。見せない字は読めなくならない。"""
+    """WBS の L1〜L5 の名前は、かたまりの 2 行目から字を背景の色にして見せない（2026-12-20 オーナー指摘 108）。見せない字は読めなくならない。"""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
     wb = Workbook()

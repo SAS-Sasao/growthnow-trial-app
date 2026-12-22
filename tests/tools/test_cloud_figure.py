@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 import cloud_figure as CF
+from conftest import graded
 import diagrams as dg
 import infra_docs as I
 import render_slides as rs
@@ -149,7 +150,7 @@ def test_I4_構成が無い_提供元が無い_は警告で要件の承認では
     assert CF.check(None) == []                                                 # 方針そのものが無いのは I1
     out = CF.check({"selection": []})
     assert [(lv, c) for lv, c, _ in out] == [("warn", "I4")]
-    assert [(lv, c) for lv, c, _ in CF.check({"selection": []}, release="req")] == [("error", "I4")]
+    assert [(lv, c) for lv, c, _ in graded(CF.check({"selection": []}, release="req"), "req")] == [("error", "I4")]
     pol = copy.deepcopy(POLICY)
     del pol["cloud"]["provider"]
     pol["flows"] = []
@@ -379,5 +380,5 @@ def test_スライドの検査は構成図の線どうしが重なって走る�
     got = rs.line_overlaps(slide(True, 1))
     assert got and got[0]["kind"] == "線どうしが重なって走る"
     assert rs.line_overlaps(slide(True, 5)) == []            # 間 5pt は別の線
-    assert rs.line_overlaps(slide(False, 1)) == []           # 業務フローの枚は見ない（同じ手順から出る線は合わせて描く決め）
+    assert rs.line_overlaps(slide(False, 1)) == []           # 構成図でも業務フローでもない枚は見ない（業務フローの決めは test_line_overlaps.py）
     assert rs.line_overlaps(slide(False, 1), everywhere=True)

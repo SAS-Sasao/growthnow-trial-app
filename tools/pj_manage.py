@@ -159,7 +159,7 @@ def mgmt_default(skey: str, plan: dict) -> dict:
     if skey == "findings":
         return {
             "policy": f"客先レビューの指摘は、成果物ごとの{name}で 1 行 1 指摘で管理する。客先が指摘を書き、開発側が回答して直し、客先が確かめて閉じる",
-            "wbs": "WBS の L5「客先レビュー」は客先が指摘を起こす期間（台帳のレビュー日・起票日）、「客先指摘の修正」は台帳の指摘を直して"
+            "wbs": "WBS の L6「客先レビュー」は客先が指摘を起こす期間（台帳のレビュー日・起票日）、「客先指摘の修正」は台帳の指摘を直して"
                    "対応内容を書く期間で、その成果物の台帳の残りが 0 件になり完了日を入れたら完了",
             "review": f"{reg}で、成果物ごとの台帳の残り（完了・対応しない以外）の件数と、台帳のヘッダのレビュー工数・対応工数を見る",
             # 台帳は共有の場（SharePoint 等）で発注元と回す（オーナーの決め 2026-12-20 夜）。共有の場は文書管理のレビューの依頼の場所と同じと見なす
@@ -299,7 +299,7 @@ def roles(doc_conf: dict | None) -> dict:
 
 
 def review_steps(plan: dict) -> list[str]:
-    """WBS の L5 のうちレビューの作業（plan.yaml の wbs.steps。無ければ見積の既定の段）。文書管理の流れとつなぐ。"""
+    """WBS の L6 のうちレビューの作業（plan.yaml の wbs.steps。無ければ見積の既定の段）。文書管理の流れとつなぐ。"""
     wbs = plan.get("wbs") if isinstance(plan, dict) else None
     steps = wbs.get("steps") if isinstance(wbs, dict) else None
     names = [(_s(x.get("step") or x.get("name")) if isinstance(x, dict) else _s(x)) for x in steps or []]
@@ -702,13 +702,12 @@ def item_filled(plan: dict, it: dict) -> bool:
 
 def check(plan: dict, release: str | None = None, checklist: dict | None = None) -> list[tuple[str, str, str]]:
     """[(level, code, msg)]。O1 PJ の目標と達成基準 / O2 PJ の運営（記載事項の一覧の空き）。
-    O1: 目標が無い・行に目標・達成の基準・測り方が無いはエラー（いつも）。測る時が無い・観点の欠け・TBD は警告（--release req ではエラー）。
-    O2: 運営の節が無い・記載事項の項目が空は警告（--release req ではエラー）。知らない節の名前はエラー。"""
+    O1: 目標が無い・行に目標・達成の基準・測り方が無いはエラー（いつも）。測る時が無い・観点の欠け・TBD は警告。
+    O2: 運営の節が無い・記載事項の項目が空は警告。知らない節の名前はエラー。"""
     out: list[tuple[str, str, str]] = []
     if not isinstance(plan, dict):
         return out
-    strict = release == "req"
-    soft = "error" if strict else "warn"
+    soft = "warn"   # 重さは優先度の表（check_levels）
     policy, rows = goals_of(plan)
     if not rows:
         out.append(("error", "O1", "PJ の目標と達成基準（project_goals）が無い。納期・範囲・品質・費用の観点ごとに、目標・達成の基準・測り方・測る時を書く"))
@@ -791,9 +790,10 @@ def main(argv=None) -> int:
     p = root / PLAN
     plan = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
     if a.check:
-        res = check(plan or {}, a.release, load_checklist(root))
+        import check_levels
+        res = check_levels.grade_results(check(plan or {}, a.release, load_checklist(root)), a.release, root)
         for lv, code, msg in res:
-            print(f"{'エラー' if lv == 'error' else '警告'} {code} {msg}")
+            print(f"{ {'error': 'エラー', 'warn': '警告', 'info': '情報'}[lv]} {code} {msg}")
         return 1 if any(lv == "error" for lv, _, _ in res) else 0
     print("### PJ の目標と達成基準\n")
     print(_md(goal_parts(plan or {})))

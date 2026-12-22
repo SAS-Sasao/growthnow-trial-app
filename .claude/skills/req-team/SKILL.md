@@ -65,7 +65,7 @@ model: opus
 2. system-architect に `architecture.yaml` の `subsystems` を書かせる（形は schemas.md「サブシステム」）
 3. `uv run python tools/subsystems.py suggest` で割り当ての案を出し、PM と直す → `apply` で原本に書く
 4. 段 3 以降はサブシステムごとに fr-analyst を立てて並べてよい（担当はそのサブシステムの行だけを書く。共通の行は system-architect が持つ）
-5. `spec_check` の H1・H2・H3 を 0 にしてから `render.py`。全体の版とサブシステム別の版の両方を `visual-check` で見る。PR の本文にサブシステムごとの件数（`subsystems.py status`）を置く
+5. `spec_check` の H1・H2・H3 を 0 にしてから `render.py --office-fit off`。全体の版とサブシステム別の版の両方を `visual-check` で見る。PR の本文にサブシステムごとの件数（`subsystems.py status`）を置く
 
 ## 4. レビュー
 
@@ -73,7 +73,7 @@ model: opus
 
 ## 5. 終わり方（必ず PR まで出す）
 
-1. `uv run python tools/spec_check.py` と `uv run python tools/render.py`（人が読む形は `deliverables/` に出る。**Git で管理する**。様式との食い違いの警告（X1）が出たら PR に書く）
+1. `uv run python tools/spec_check.py` と `uv run python tools/render.py --office-fit off`（人が読む形は `deliverables/` に出る。**Git で管理する**。様式との食い違いの警告（X1）が出たら PR に書く）
    - 続けて Skill `visual-check`（`uv run python tools/visual_check.py`）。致命の PNG と各文書の 1 ページ目を見て、崩れは原本・`layout:`・`docs/lists.yaml` で直して作り直す（1 回まで）。残りは PR に書く
 2. ブランチ `req/{YYYY-MM-DD}-{要旨}` でなければ切る。`git add docs/01-requirements docs/00-project deliverables` → `git commit`（日本語の Conventional Commits）→ `git push origin <ブランチ>`
 3. `gh pr create --draft`。本文: 入口ときっかけ・書いた/直したファイルと件数・spec-check の結果・レビューの点・問合せと未決（ID と問い）・起こした決定・**確かめていないこと**・PM に決めてもらうこと
@@ -85,7 +85,7 @@ model: opus
 
 1. `uv run python tools/spec_check.py --ready design` で、要件定義が一通りできているか（目録の要件定義の文書の原本がそろっている・中身が空でない・spec-check のエラーが 0 件。答えの出ていない問合せの一覧）を PM に見せる。足りないものは PR に書く
 2. PM が `deliverables/` の文書（HTML・Word・Excel・PowerPoint。公的な様式・発注元の様式のものを含む）と問合せ一覧の Excel を見る。送るのは PM（AI はメールを送らない）
-3. **要件の承認のタグは任意**: 客先の承認の記録を残したいときだけ、PM が Actions の `req-release` を起動する（`gh workflow run req-release -f version=N`）。**タグは手で打たない**。そのときは `spec_check.py --release req` が通らないと（設計できない粒度の問合せが未回答のまま。仮置きを除く など）タグは打たれない
+3. **要件の承認のタグは任意**: 客先の承認の記録を残したいときだけ、PM が Actions の `req-release` を起動する（`gh workflow run req-release -f version=N`）。**タグは手で打たない**。打つ前に `spec_check.py --release req --record-gate req/vN` でゲートの記録（`docs/00-project/gate-log.yaml`）を足して main にマージする。中の警告を直さずに通すなら `docs/00-project/check-waivers.yaml` に残す理由を書く（重さは `templates/standards/check-levels.yaml`）。そのときは `spec_check.py --release req` が通らないと（設計できない粒度の問合せが未回答のまま。仮置きを除く など）タグは打たれない
 
 ## しないこと
 
