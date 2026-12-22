@@ -12,6 +12,8 @@
 # データ → データスチュワード
 /specs/design/*/entities/          @SAS-Sasao
 /db/                               @SAS-Sasao
+# 案件リードの権限の案件の値 → PM
+/docs/00-project/lead-policy.yaml  @SAS-Sasao
 # ハーネス（hooks・権限・検査）
 /.claude/                          @SAS-Sasao
 /tools/                            @SAS-Sasao
