@@ -1,0 +1,16 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-003
+name: 物流センター
+concept: CE-002
+table: distribution_centers
+kind: マスタ
+tenant: false
+description: 商品を保管し出荷する拠点（第 1・第 2 の 2 か所）。在庫はセンターごとに持つ
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 物流センターコード, column: center_code, type: string(4), pk: true}
+  - {name: 物流センター名, column: center_name, type: string(60), required: true}
+  - {name: 倉庫拠点コード, column: wms_site_code, type: string(20), description: 倉庫管理システムの側の拠点のコード。値と桁は倉庫管理システムの連携の口の仕様書（2027-04-30 受け取り）で決める}
+  - {name: 土曜稼働, column: saturday_open, type: boolean, required: true}
+  - {name: 稼働状態, column: center_status, type: "enum(稼働,停止)", required: true}

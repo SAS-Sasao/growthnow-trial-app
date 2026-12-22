@@ -1,0 +1,33 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-041
+name: 売上仕訳
+concept: CE-021
+table: sales_journals
+kind: トランザクション
+tenant: false
+description: 請求から作り、会計システムへ CSV（12 項目・Shift_JIS）で送る仕訳。請求 × 税区分 × 仕訳区分 × 計上日（売上の日）ごとに 1 行（取り消しの仕訳は取り消した日を計上日にするので、同じ請求の売上と取り消しが別の行になる）。この 4 つの組は一意（gen_ddl は 1 列の一意しか書けないので、複合の一意の制約は詳細設計の索引の設計で足す）。誤りは取り消しの仕訳を足して直す。CSV の項目の定義は経理が 2027-06-30 までに出す
+decided_by: [DC-069, DC-072, DC-090]
+inquiry: [INQ-155, INQ-185, INQ-193]
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 仕訳番号, column: journal_no, type: string(14), pk: true, decided_by: [DC-088], numbering: {way: シーケンス, format: "SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい。会計システムの伝票番号（IF-07）に入るので、会計の側が欠番を許さないなら採番の表に替える（INQ-193）"}}
+  - {name: 請求, column: invoice_no, type: string(12), required: true, fk: EN-038.invoice_no}
+  - {name: 仕訳区分, column: journal_type, type: "enum(売上,取り消し)", required: true}
+  - {name: 計上日, column: posting_date, type: date, required: true, decided_by: [DC-069], description: "売上の日（請求明細の売上日。出荷は出荷実績の日、預託在庫は使用日、返品は返品日）。1 通の請求を計上日ごとに分けて行にし、計上日ごとの消費税額の分け方は INQ-155 の回答待ち（推す案は税抜金額の割合で分け、端数は最後の計上日で合わせる）。取り消しの仕訳は取り消した日。出し直しの請求の売上仕訳は推す案で元の売上の日（DC-069。INQ-185 の回答待ち）。まとめる単位の 1 つ"}
+  - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code}
+  - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true, description: 取り消しはマイナス}
+  - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true}
+  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済み,送信エラー,送信中止)", required: true, decided_by: [DC-072]}
+  - {name: 送信日時, column: sent_at, type: timestamp}
+  - {name: 送信ファイル名, column: sent_file_name, type: string(200)}
+  - {name: 送信中止理由, column: send_stop_reason, type: string(200), decided_by: [DC-072], description: 情報システム部が送信中止にしたとき入れる（必須）}
+  - {name: 送信中止日時, column: send_stopped_at, type: timestamp, decided_by: [DC-072, DC-085], description: 送信中止にした日時}
+  - {name: 送信中止者, column: send_stopped_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-072, DC-080, DC-085], description: 送信エラー一覧（SC-30）で送信中止にした情報システム部の利用者}
+states:
+  field: 送信状態
+  transitions:
+    - {from: 未送信, to: 送信済み, by: システム, when: 会計システムの置き場に置けた}
+    - {from: 未送信, to: 送信エラー, by: システム, when: 5 分おきに 3 回送り直しても置けない}
+    - {from: 送信エラー, to: 未送信, by: SH-06, decided_by: [DC-072, DC-085, DC-087], when: 情報システム部が原因を直し、送信エラー一覧（SC-30）から送り直した（送信待ちの行を作り直さず待ちに戻し、送った回数を 0 にする。同じ CSV に載った売上仕訳はまとめて送り直す。次の回で送信済みか送信エラーになる）}
+    - {from: 送信エラー, to: 送信中止, by: SH-06, decided_by: [DC-072, DC-085, DC-090], when: 情報システム部が送らないと決め、送信エラー一覧（SC-30）で送信中止理由を入れて止めた（同じ CSV に載った送信エラーの売上仕訳の全部と送信待ちの行を同じトランザクションで送信中止にする。送信中止日時・送信中止者を残す。終わり）。この売上仕訳は経理が会計システムに手で入れる}

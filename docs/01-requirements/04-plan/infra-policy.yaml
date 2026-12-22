@@ -1,0 +1,136 @@
+# インフラ方針（infra-planner。要件定義 段 4）。インフラ方針書（DOC-I01）の原本
+# 2026-12-20: 試しのために作った架空の値（医療材料の販売管理の試しの案件 growthnow-trial-app に合わせた。実在の発注元・開発会社の取り決めではない）
+# 根拠: 非機能要件（NF）と、システム要件のアーキテクチャの案（AR）。環境の ID（ENV-NN）は設計（infra-design.yaml）と
+#   インフラのリポジトリの infra.yaml でも同じものを使う
+meta: {title: インフラ方針, renders_to: [{doc: DOC-I01, part: "1"}]}
+
+principles:
+  - {id: IP-01, name: 国内の 2 つの地域, text: "本番は AWS の東京の地域に置き、災害のときの待機の環境を大阪の地域に置く。データは国内の地域から出さない", nf: [NF-37, NF-43, NF-06], source: [AR-20]}
+  - {id: IP-02, name: 同じコードから順に上げる, text: "環境は同じコード（IaC）から作り、開発 → 検証 → 受入 → 本番の順に、前の環境で確かめたものだけを上げる", nf: [NF-30], source: [AR-23]}
+  - {id: IP-03, name: PoC は本番と分ける, text: "要件定義の間に画面の見え方を確かめる PoC は、Vercel と Neon の無料の枠で作り、本番のデータは入れない。PoC の環境は設計の承認の後に消す", nf: [NF-33]}
+  - {id: IP-04, name: マネージドのサービスを使う, text: "マネージドのサービスを使い、OS の修正や冗長の構成を自分で持たない。費用は止まってよい時間と戻せる時点の目標を満たす最小の大きさから始める", nf: [NF-02, NF-36], source: [AR-06, AR-07]}
+
+environments:
+  - {id: ENV-01, name: PoC, role: "要件定義の間に、画面の見え方と業務の流れを発注元と確かめる", place: "Vercel ＋ Neon（東京）", built_when: "要件定義の間（2027-02〜05）", data: "架空のデータだけ", deploy_mode: poc, approval: "承認なし（開発側の判断で反映）", status: 決定, nf: [NF-33]}
+  - {id: ENV-02, name: 開発, role: "実装チームが作ったものを AWS の上で動かし、単体と結合の一部を確かめる", place: "AWS 東京（開発のアカウント）", built_when: "設計の承認の後（2027-09）", data: "架空のデータだけ", deploy_mode: aws, approval: "開発側のインフラの担当が plan を見て承認", status: 決定}
+  - {id: ENV-03, name: 検証, role: "結合と総合のテスト。性能のテストもここで行う", place: "AWS 東京（検証のアカウント）", built_when: "2027-10", data: "架空のデータと、個人情報を伏せた移行のデータ", promote_from: ENV-02, approval: "開発側の PM の承認", status: 決定, nf: [NF-10]}
+  - {id: ENV-04, name: 受入, role: "発注元の受入テストと、移行の予行（2 回）。本番と同じ構成と大きさにする", place: "AWS 東京（受入のアカウント）", built_when: "2027-11", data: "移行の予行のデータ（本番と同じ扱い）", promote_from: ENV-03, approval: "発注元の情報システム部の承認", status: 決定, nf: [NF-30]}
+  - {id: ENV-05, name: 本番, role: "業務で使う", place: "AWS 東京（本番のアカウント）", built_when: "2027-12（稼働は 2028-01-11）", data: "本番のデータ", promote_from: ENV-04, approval: "発注元の情報システム部の承認と、開発側のインフラの担当の plan のレビュー", status: 決定, nf: [NF-02, NF-04]}
+  - {id: ENV-06, name: DR の待機, role: "東京の地域ごと止まったときに、大阪で再開する。ふだんは DB とバックアップの写しだけを持つ", place: "AWS 大阪（本番のアカウント）", built_when: "2027-12", data: "本番のデータの写し", copies_from: ENV-05, approval: "切り替えは発注元の情報システム部の判断", status: 決定, nf: [NF-06, NF-43]}
+
+selection:
+  - {id: IP-11, name: クラウド, policy: "AWS を使う。国内に東京と大阪の 2 つの地域があり、災害のときに国内の別の地域で再開できる", reason: "国内に 2 つ以上の地域を持つ提供元の候補のうち、開発側の構築と保守の実績が多い（架空の判断）", nf: [NF-37, NF-43, NF-06], source: [AR-20], status: 決定}
+  - {id: IP-12, name: アプリの実行基盤, policy: "ECS on Fargate。画面と API のコンテナを 2 つのゾーンに置き、定時のジョブは別のタスクで動かす", reason: "OS の修正を基盤の側に任せられ、台数を設定で増やせる", nf: [NF-02, NF-36, NF-11], source: [AR-06], status: 決定}
+  - {id: IP-13, name: DB, policy: "Aurora PostgreSQL。書き込みと読み取りの 2 台を別のゾーンに置く", reason: "PostgreSQL 互換で、ある時点への復元と別の地域への写しがマネージドで使える", nf: [NF-05, NF-06], source: [AR-07, AR-17], status: 決定}
+  - {id: IP-14, name: ファイルの置き場, policy: "S3 に請求書の PDF と連携のファイルを置き、保存期間を過ぎたものを消す設定を持つ", reason: "DB を大きくしない。保存期間ごとの消し方を設定で持てる", nf: [NF-22, NF-17], source: [AR-19], status: 決定}
+  - {id: IP-15, name: PoC の環境, policy: "Vercel（画面と API）と Neon（PostgreSQL）を無料の枠で使う", reason: "要件定義の間に AWS の環境を待たずに、画面の見え方を発注元に見せられる。本番の構成とは別物と割り切る", status: 決定}
+
+# クラウドの構成図（本番 ENV-05）。2026-12-21 設計の段 1 で足した（設計の途中の要件の直し）。値の詳しい版はインフラ設計（area・flow・component）
+# 根拠の AR は要件定義の方式の案（03-system/architecture.yaml）の ID。設計で足した方式（連携のワーカー AR-26・メールの送信 AR-27・
+#   ファイルの受け渡しの口 AR-28）は要件の方式の案に無いので、要件の側の近い AR（AR-14・AR-09・AR-10）を引き、does に設計の AR を書く
+cloud:
+  provider: AWS
+  env: ENV-05
+  account: "本番のアカウント（番号は設計で決める）"
+  region: 東京（ap-northeast-1）
+  zones: [ゾーン A（1a）, ゾーン C（1c）]
+components:
+  - {id: CP-01, name: 社内の利用者, area: user, does: "本社・営業所・物流センターの PC のブラウザ"}
+  - {id: CP-02, name: 医療機関の担当者, area: user, does: "スマートフォン・PC・タブレットのブラウザ"}
+  - {id: CP-03, name: WAF, tech: AWS WAF, area: edge, does: "攻撃を止め、社内向けの入り口を拠点の固定の IP アドレスで絞る", selection: [IP-44], source: [AR-21]}
+  - {id: CP-04, name: ロードバランサー, tech: ALB, area: public, zones: all, does: "社内向けと医療機関向けの 2 つの入り口。2 つのゾーンのコンテナへ振り分ける", selection: [IP-12, IP-44], source: [AR-02, AR-21]}
+  - {id: CP-05, name: NAT ゲートウェイ, tech: NAT ゲートウェイ, area: public, zones: all, does: "アプリから外への通信の出口（送り元の IP アドレスを固定する）", selection: [IP-44], source: [AR-21]}
+  - {id: CP-06, name: 画面と API, tech: ECS on Fargate, area: app, zones: all, does: "社内向けと医療機関向けの画面と API", selection: [IP-12], source: [AR-06]}
+  - {id: CP-07, name: 定時のジョブ, tech: ECS on Fargate, area: app, does: "取り込み・締め・請求書の PDF・控えのファイルを時刻で動かす", selection: [IP-12], source: [AR-06, AR-08]}
+  - {id: CP-08, name: 連携のワーカー, tech: ECS on Fargate, area: app, does: "送信待ちを 1 分ごとに読み、ファイルとメールを送る（1 タスク常駐。設計の AR-26）", selection: [IP-12], source: [AR-06, AR-14]}
+  - {id: CP-09, name: 業務の DB, tech: Aurora PostgreSQL, area: data, zones: all, does: "受注から入金までのデータ。2 つのゾーンで自動の切り替え", selection: [IP-13], source: [AR-07, AR-17]}
+  - {id: CP-10, name: ファイルの置き場, tech: Amazon S3, area: regional, does: "請求書の PDF・連携のファイル・控えのファイル", selection: [IP-14], source: [AR-19]}
+  - {id: CP-11, name: ファイルの受け渡しの口, tech: AWS Transfer Family, area: regional, does: "倉庫管理・EDI・会計とファイルを受け渡す SFTP の口（案。設計の AR-28）", source: [AR-09, AR-10]}
+  - {id: CP-12, name: 認証, tech: Amazon Cognito, area: regional, does: "医療機関の担当者の個人のアカウントと多要素認証。社内の利用者は社内の認証の仕組みへ渡す", selection: [IP-41], source: [AR-12, AR-13]}
+  - {id: CP-13, name: メールの送信, tech: Amazon SES, area: regional, does: "請求書の発行・連携の失敗・パスワードの再設定のメール（設計の AR-27）", source: [AR-14]}
+  - {id: CP-14, name: 監視とログ, tech: Amazon CloudWatch, area: regional, does: "死活・応答の時間・失敗を見て知らせ、ログを 1 年残す", selection: [IP-51, IP-45], source: [AR-15]}
+  - {id: CP-15, name: 倉庫管理のシステム, area: external, does: "出荷指示を受け、出荷実績と在庫を返す"}
+  - {id: CP-16, name: EDI でつなぐ病院（18）, area: external, does: "EDI の注文を送り、結果を受け取る"}
+  - {id: CP-17, name: 会計のシステム, area: external, does: "売上仕訳の CSV を取り込む"}
+  - {id: CP-18, name: 社内の認証の仕組み, area: external, does: "社内の利用者のシングルサインオン"}
+  - {id: CP-19, name: 大阪の待機の環境, area: external, does: "DB とファイルの写し（DR。ENV-06）", source: [AR-17, AR-20]}
+flows:
+  - {id: FL-01, from: CP-01, to: CP-03, what: HTTPS（社内向けの画面）}
+  - {id: FL-02, from: CP-02, to: CP-03, what: HTTPS（医療機関向けの画面）}
+  - {id: FL-03, from: CP-03, to: CP-04, what: HTTPS}
+  - {id: FL-04, from: CP-04, to: CP-06, what: HTTP（VPC の中）}
+  - {id: FL-05, from: CP-06, to: CP-09, what: PostgreSQL（TLS）}
+  - {id: FL-06, from: CP-07, to: CP-09, what: PostgreSQL（TLS）}
+  - {id: FL-07, from: CP-08, to: CP-09, what: 送信待ちを読む}
+  - {id: FL-08, from: CP-06, to: CP-10, what: 請求書の PDF}
+  - {id: FL-09, from: CP-07, to: CP-10, what: 取り込むファイル・作ったファイル}
+  - {id: FL-10, from: CP-08, to: CP-10, what: 送るファイルを置く}
+  - {id: FL-11, from: CP-11, to: CP-10, what: 受け渡しのファイル（中身は S3）}
+  - {id: FL-12, from: CP-15, to: CP-11, what: SFTP（出荷指示を取る・実績を置く）}
+  - {id: FL-13, from: CP-16, to: CP-11, what: SFTP（EDI を置く・結果を取る）}
+  - {id: FL-14, from: CP-17, to: CP-11, what: SFTP（売上仕訳の CSV を取る）}
+  - {id: FL-15, from: CP-06, to: CP-12, what: ログイン}
+  - {id: FL-16, from: CP-12, to: CP-18, what: シングルサインオン（OpenID Connect の案）}
+  - {id: FL-17, from: CP-08, to: CP-13, what: メール}
+  - {id: FL-18, from: CP-06, to: CP-14, what: ログとメトリクス}
+  - {id: FL-19, from: CP-09, to: CP-19, what: DB の写し}
+  - {id: FL-20, from: CP-10, to: CP-19, what: ファイルの写し}
+  - {id: FL-21, from: CP-06, to: CP-05, what: 外への HTTPS（認証・メール・AWS の口）}
+
+availability:
+  - {id: IP-21, name: アプリの冗長, policy: "本番と受入は 2 つのゾーンに 2 台ずつ、計 4 台置き、1 台が止まっても続ける。開発と検証は 1 台", reason: "止まってよい時間（月 1 時間以内）を、1 か所の障害で超えないため", nf: [NF-02, NF-04], source: [AR-06], status: 決定}
+  - {id: IP-22, name: DB の冗長, policy: "本番と受入は 2 つのゾーンに置き、片方が止まったら自動で切り替える", reason: "切り替えは 1〜2 分で済み、再開までの時間（1 時間以内）に収まる", nf: [NF-04, NF-05], source: [AR-07], status: 決定}
+  - {id: IP-23, name: 計画の停止, policy: "修正の適用は利用時間の外（日曜 0〜6 時）に行う", nf: [NF-03, NF-36], status: 決定}
+
+backup:
+  - {id: IP-31, name: DB のバックアップ, policy: "自動のバックアップを 1 日 1 回取り 7 世代残す。月末の締めの後に手動のスナップショットを取り 13 か月残す。ある時点への復元を有効にする", nf: [NF-05, NF-07], source: [AR-17], status: 決定}
+  - {id: IP-32, name: 災害の対策, policy: "DB を大阪の地域へ写し（Aurora のグローバルデータベース）、東京の地域ごと止まったら大阪でアプリを IaC から作り直して再開する", reason: "3 営業日以内の再開と 1 時間前までの戻しを、常に動く待機の環境より安く満たす", nf: [NF-06, NF-43], source: [AR-17, AR-23], status: 決定}
+  - {id: IP-33, name: ファイルのバックアップ, policy: "S3 は版の管理を有効にし、大阪の地域へ写す", nf: [NF-06, NF-22], source: [AR-19], status: 決定}
+
+security:
+  - {id: IP-41, name: 認証, policy: "社内の利用者は社内の認証の仕組みとシングルサインオン、医療機関の担当者は Cognito で個人ごとのアカウントと多要素認証。AWS の管理画面は IAM Identity Center で多要素認証", nf: [NF-34], source: [AR-12, AR-13], status: 決定}
+  - {id: IP-42, name: 権限, policy: "人と仕組みに最小の権限だけを与える。本番の変更はデプロイのロール（GitHub の OIDC）だけが行い、人は読むだけ", nf: [NF-31], status: 決定}
+  - {id: IP-43, name: 暗号, policy: "通信は TLS 1.2 以上、DB・S3・バックアップは KMS の鍵で暗号化する", nf: [NF-35], source: [AR-22], status: 決定}
+  - {id: IP-44, name: ネットワークの分離, policy: "アプリと DB は外から入れないサブネットに置き、入り口はロードバランサーと WAF だけ。社内向けの画面は拠点の固定の IP アドレスで絞る。環境ごとにアカウントを分ける", nf: [NF-38, NF-35], source: [AR-21], status: 決定}
+  - {id: IP-45, name: ログ, policy: "AWS の操作の記録（CloudTrail）とアプリのログを 1 か所に集め、1 年残す。アプリの操作の記録は DB に 5 年残す", nf: [NF-23, NF-32], source: [AR-15, AR-16], status: 決定}
+
+operations:
+  - {id: IP-51, name: 監視, policy: "死活・応答の時間・ジョブと連携の失敗を CloudWatch で見て、開発側の保守へメールとチャットで知らせる", nf: [NF-20, NF-10, NF-09], source: [AR-15], status: 決定}
+  - {id: IP-52, name: 障害のときの対応, policy: "利用時間の中は開発側の保守が対応する。利用時間の外の障害は記録して翌朝 7 時から対応する", nf: [NF-20, NF-25], status: 決定}
+  - {id: IP-53, name: 修正の適用, policy: "セキュリティの修正は月 1 回、緊急のものは 7 日以内に当てる。コンテナの元のイメージを作り直して開発から順に上げる", nf: [NF-36], status: 決定}
+
+cost:
+  - {id: IP-61, name: 費用の抑え方, policy: "開発と検証は夜間と休日にアプリを止める。DR の待機の環境はアプリを動かさず DB の写しだけにする", reason: "待機の環境を常に動かすと月額が約 2 倍になる（架空の概算）", status: 決定}
+  - {id: IP-62, name: 見積もり方, policy: "AWS の料金の計算ツールで環境ごとの月額を出し、インフラ設計書のコストの見積に書く。為替は 1 ドル 150 円の仮", reason: "契約と費用は発注元が持つため、設計の承認で月額を示す", status: 仮}
+
+iac:
+  - {id: IP-71, name: IaC で作る範囲, policy: "ネットワーク・アプリの実行基盤・DB・ファイルの置き場・監視・権限をすべて Terraform で作る。管理画面での手の変更はしない", nf: [NF-30, NF-06], source: [AR-23], status: 決定}
+  - {id: IP-72, name: 変更の手続き, policy: "変更は PR で出し、plan の結果をインフラのレビューの担当が読んで承認する。本番と受入への反映は、GitHub の environment の人の承認を通す", nf: [NF-36], status: 決定}
+  - {id: IP-73, name: 二重に設計しない, policy: "インフラの値はこのリポジトリのインフラ設計書に書き、インフラのリポジトリはそれを写して IaC にする。違う値を見つけたら設計書を直す", reason: "値の出どころを 1 つにし、設計書と IaC の食い違いを防ぐ", status: 決定}
+
+nonfunctional:
+  - {nf: NF-02, meets: "アプリと DB を 2 つのゾーンに置き、1 か所の障害で止まらない", in_policy: [IP-21, IP-22]}
+  - {nf: NF-04, meets: "DB の自動の切り替えと、アプリの台数の自動の回復で 1 時間以内に再開する", in_policy: [IP-22]}
+  - {nf: NF-05, meets: "ある時点への復元で障害の直前まで戻す", in_policy: [IP-31]}
+  - {nf: NF-06, meets: "大阪の地域へ DB とファイルを写し、IaC からアプリを作り直す", in_policy: [IP-32, IP-33]}
+  - {nf: NF-07, meets: "1 日 1 回 7 世代と、月末の 13 か月", in_policy: [IP-31]}
+  - {nf: NF-20, meets: "CloudWatch で見て開発側の保守へ知らせる", in_policy: [IP-51, IP-52]}
+  - {nf: NF-23, meets: "ログを 1 か所に集め 1 年残す", in_policy: [IP-45]}
+  - {nf: NF-31, meets: "最小の権限。本番の変更はデプロイのロールだけ", in_policy: [IP-42]}
+  - {nf: NF-34, meets: "社内はシングルサインオン、医療機関は個人ごとのアカウントと多要素認証", in_policy: [IP-41]}
+  - {nf: NF-35, meets: "TLS と KMS の鍵での暗号化", in_policy: [IP-43]}
+  - {nf: NF-36, meets: "修正は月 1 回と緊急 7 日以内。診断は発注元が手配する", in_policy: [IP-53, IP-72]}
+  - {nf: NF-01, meets: "インフラでは受けない（利用時間は運用の決まり。監視の時間帯は IP-52）"}
+  - {nf: NF-03, meets: "計画の停止を日曜 0〜6 時に置く", in_policy: [IP-23]}
+  - {nf: NF-08, meets: "インフラでは受けない（止まったときの業務の代わりの手段。業務要件で扱う）"}
+  - {nf: NF-09, meets: "連携の失敗を監視して知らせる（送り直しはアプリ）", in_policy: [IP-51]}
+  - {nf: NF-21, meets: "インフラでは受けない（保存期間は DB の表の持ち方。設計の DB の節で扱う）"}
+  - {nf: NF-22, meets: "S3 の保存期間ごとの消し方の設定で受ける", in_policy: [IP-14]}
+  - {nf: NF-24, meets: "インフラでは受けない（保守の契約）"}
+  - {nf: NF-25, meets: "障害の対応は開発側の保守（IP-52）", in_policy: [IP-52]}
+  - {nf: NF-32, meets: "アプリの操作の記録を DB に 5 年残す", in_policy: [IP-45]}
+  - {nf: NF-33, meets: "PoC に本番のデータを入れない。個人情報は暗号化した DB に置く", in_policy: [IP-03, IP-43]}
+
+open_questions:
+  - {question: "発注元の社内の認証の仕組みが、AWS から届く場所にあるか（社内にしか無いなら、つなぐ経路が要る）", proposal: "インターネット越しの OpenID Connect でつなぐ", blocks: "社内の利用者のシングルサインオンの設計", note: "INQ-064 は多要素認証とつなぐかの回答で、この問いと合わないので外した（2026-12-21）。問合せの候補 INQ-166 で聞く"}
+  - {question: "AWS のアカウントを発注元が用意するか、開発側が用意して稼働の後に移すか", proposal: "発注元が組織のアカウントの下に環境ごとのアカウントを作る", blocks: "開発の環境を作る日（2027-09）", note: "INQ-079 はクラウドの提供元の決まりの回答で、この問いと合わないので外した（2026-12-21）。問合せの候補 INQ-156 で聞く"}

@@ -1,0 +1,62 @@
+# 画面の詳細（ux-designer A・2026-12-21 の初回の設計）。画面詳細設計書 DOC-D23 の元
+# 根拠: FN-003・FN-007〜011・BP-01-S04・API-010/012/013/014/015/016・方式の権限（医療機関担当者は自分の医療機関だけ）
+id: SC-02
+purpose: >-
+  医療機関の担当者が Web から注文を出す（PC とスマートフォン）。医療機関はログインした人の所属で決まり、選ばない。商品を探すと自分の医療機関に当たる単価が出る。
+  注文履歴から開いたときは、確定の前（登録・保留）の注文を直す・取り消す
+roles: [SH-08]
+inquiry: [INQ-178, INQ-121]
+decided_by: [DC-079, DC-091]
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, 医療機関名, ログインした人]}
+  - {name: 商品を探す, items: [商品のキーワード, GS1 バーコード番号]}
+  - {name: 注文の明細, items: [商品, 商品名, 規格, 数量, 販売単位, 単価, 金額]}
+  - {name: 届け先と日付, items: [納品先, 希望納品日, 緊急受注, 備考]}
+  - {name: 合計, items: [税抜合計金額]}
+  - {name: 操作, items: [注文を出す, 注文を変更, 注文を取り消す, 戻る]}
+fields:
+- {name: 医療機関名, area: 見出し, io: 表示, maps_to: 医療機関.医療機関名, type: string(100), check: ログインした人の所属の医療機関}
+- {name: 商品のキーワード, area: 商品を探す, io: 入力, type: string(100), check: 商品名・規格・メーカー名の一部。販売終了の商品は出ない（API-015）}
+- {name: GS1 バーコード番号, area: 商品を探す, io: 入力, maps_to: 商品.GS1 バーコード番号, type: string(14), check: 数字 14 桁まで}
+- {name: 商品, area: 注文の明細, io: 入力, maps_to: 受注明細.商品, type: string(20), required: true, check: 探した結果から選ぶ。明細は 1〜99 行（API-010。INQ-178 の推す案。DC-079）。99 行のときは足さない（MSG-10）。0 行では注文を出すのボタンを押せない}
+- {name: 商品名, area: 注文の明細, io: 表示, maps_to: 商品.商品名, type: string(200)}
+- {name: 規格, area: 注文の明細, io: 表示, maps_to: 商品.規格, type: string(200)}
+- {name: 数量, area: 注文の明細, io: 入力, maps_to: 受注明細.数量, type: integer, required: true, default: "1", min: 1, max: 9999, check: 販売単位で入れる。上限 9,999 は INQ-178 の推す案（回答で見直す。DC-079）。範囲の外はその場で印を付ける（MSG-11）}
+- {name: 販売単位, area: 注文の明細, io: 表示, maps_to: 商品.販売単位, type: string(10)}
+- {name: 単価, area: 注文の明細, io: 表示, maps_to: 受注明細.単価, type: "decimal(12,2)", check: 自分の医療機関に当たる契約単価か標準単価}
+- {name: 金額, area: 注文の明細, io: 表示, maps_to: 受注明細.金額, type: "decimal(12,0)"}
+- {name: 納品先, area: 届け先と日付, io: 入力, maps_to: 受注.納品先, type: string(14), required: true, check: 自分の医療機関の利用中の納品先から選ぶ（API-016。最大 40）}
+- {name: 希望納品日, area: 届け先と日付, io: 入力, maps_to: 受注.希望納品日, type: date, check: 入れるなら今日以降}
+- {name: 緊急受注, area: 届け先と日付, io: 入力, maps_to: 受注.緊急受注, type: boolean, required: false, default: "false", check: 付けなければ通常（DC-079）。15 時までに出した緊急の注文は当日に出荷する（画面に締めの時刻を出す）}
+- {name: 備考, area: 届け先と日付, io: 入力, maps_to: 受注.備考, type: string(400)}
+- {name: 税抜合計金額, area: 合計, io: 表示, maps_to: 受注.税抜合計金額, type: "decimal(12,0)"}
+- {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注.受注番号, type: string(12), check: 注文履歴から開いたときだけ出す}
+events:
+- {trigger: 画面を開いた, action: 自分の医療機関の納品先を出す, api: API-016}
+- {trigger: 商品を探すのボタン, action: 商品と当たる単価を探して出す, api: API-015, fn: [FN-007]}
+- {trigger: 注文を出すのボタン・確かめを通った, action: 注文を受注として登録し、システムが確定する, api: API-010, fn: [FN-003, FN-010, FN-011], next: SC-18, message: MSG-01}
+- {trigger: 注文を出すのボタン・保留になった, action: 注文を受け付け、卸の確認を待つ, api: API-010, fn: [FN-009], next: SC-18, message: MSG-02}
+- {trigger: 注文を出すのボタン・販売許可で受けない明細がある, action: その明細を作らずに返し、ほかの明細を受け付ける, api: API-010, fn: [FN-008], next: SC-18, message: MSG-03}
+- {trigger: 注文を出すのボタン・取引停止, action: 受け付けない, api: API-010, message: MSG-04}
+- {trigger: 注文を変更のボタン（注文履歴から開いたとき）, action: 確定の前の注文を直す, api: [API-012, API-013], next: SC-18, message: MSG-05}
+- {trigger: 注文を取り消すのボタン（注文履歴から開いたとき）, action: 確定の前の注文を取り消す, api: API-014, next: SC-18, message: MSG-06}
+- {trigger: 変更・取消で確定の後だった, action: 保存しない, api: [API-013, API-014], message: MSG-07}
+- {trigger: 変更・取消で版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-013, API-014], message: MSG-08}
+- {trigger: 変更・取消で混み合って医療機関の行を取れない, action: 保存せず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: [API-013, API-014], fn: [FN-003], message: MSG-12}
+- {trigger: 戻るのボタン, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-15, message: MSG-09}
+- {trigger: 明細が 99 行のときに商品を足そうとした, action: 足さない。超える分は注文を分けて出すよう出す（INQ-178 の推す案）, message: MSG-10}
+- {trigger: 数量の欄を離れた・1〜9,999 の外, action: その欄に印を付け、注文を出すのボタンを押せなくする, message: MSG-11}
+messages:
+- {id: MSG-01, kind: 完了, text: ご注文を受け付けました（受注番号 ＜受注番号＞）, when: 確定した}
+- {id: MSG-02, kind: 注意, text: ご注文を受け付けました。卸の確認の後に確定します, when: 保留になった（与信超過・単価なし など。理由は医療機関に出さない）}
+- {id: MSG-03, kind: 注意, text: 販売許可を確かめられないため、明細 ＜明細番号＞ の高度管理医療機器はお受けできません。担当の営業へご連絡ください, when: LICENSE_INVALID}
+- {id: MSG-04, kind: エラー, text: ご注文をお受けできません。担当の営業へご連絡ください, when: INSTITUTION_SUSPENDED}
+- {id: MSG-05, kind: 完了, text: ご注文を変更しました, when: 変更できた}
+- {id: MSG-06, kind: 完了, text: ご注文を取り消しました, when: 取り消せた}
+- {id: MSG-07, kind: エラー, text: 確定した後のため、変更・取り消しはできません。担当の営業事務へご連絡ください, when: ORDER_NOT_CHANGEABLE}
+- {id: MSG-08, kind: エラー, text: ほかの方が先にこのご注文を変えました。最新の内容を読み直してください, when: VERSION_CONFLICT}
+- {id: MSG-09, kind: 確認, text: 入力した内容を捨てて戻りますか, when: 入力が残っている}
+- {id: MSG-10, kind: 注意, text: 1 回のご注文は 99 品目までです。超える分は注文を分けてお出しください, when: 99 行のときに足そうとした（INQ-178 の推す案）}
+- {id: MSG-12, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（503。DC-091 の共通の文）}
+- {id: MSG-11, kind: エラー, text: 数量は 1〜9,999 でお入れください, when: 数量が範囲の外（VALIDATION_ERROR。上限は INQ-178 の推す案）}

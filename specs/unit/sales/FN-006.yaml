@@ -1,0 +1,234 @@
+# 単体テスト仕様 FN-006 EDI 注文取込（test-designer 1。2026-12-21）
+# 架空のデータ: 注文 E00000000001（受信医療機関コード E000000001 → 医療機関 1000000001 架空総合病院・相手伝票番号 A-0001）
+#   受信納品先コード D-001 → 1000000001-001。受信商品コード 4900000000011 → PRD-0000000000000001 架空ガーゼ。利用者 jimu01（営業事務）
+items:
+- id: UT-059
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-022#受付->取込済み
+  input: {注文: E00000000001（取込状態 受付・明細 1 行 4900000000011 を数量 10）, 受信日時: 2027-04-05T09:00:00+09:00}
+  expected: 注文の取込状態が取込済みになる。受注 1 件（受け方 EDI・注文 E00000000001）と受注明細 1 行（PRD-0000000000000001・数量 10・状態 確定）ができる
+- id: UT-060
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: MASTER_NOT_FOUND
+  from: EN-022#受付->取込エラー
+  input: {注文: E00000000002（取込状態 受付）, 受信納品先コード: D-999（マスタで引けない）}
+  expected: 注文の取込状態が取込エラーになり、取込エラー理由に「マスタに無いコードです（納品先 D-999）」が入る。受注は作らない。ほかの注文は続けて取り込む
+- id: UT-061
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006, FN-001]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-022#取込エラー->修正済み
+  decided_by: [DC-083]
+  input: {注文: E00000000002（取込エラー・版 1。前の受付結果返信では確認中）, 直した納品先: 1000000001-001, 利用者: jimu01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000061}
+  expected: 200 を返し、注文の取込状態が修正済み・版 2 になる。受注 1 件と受注明細 1 行（状態 確定）ができ、同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（E00000000002 は 受付・受注番号つき）
+- id: UT-062
+  target: {module: MD-13, function: ImportEdiOrders.cancel}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-022#取込エラー->取り消し
+  decided_by: [DC-083]
+  input: {注文: E00000000002（取込エラー・版 1。前の受付結果返信では確認中）, 利用者: jimu01}
+  expected: 200 を返し、注文の取込状態が取り消し・版 2 になる。受注は作らない。同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（E00000000002 は 不可）
+- id: UT-063
+  target: {module: MD-01, function: OrderRequest.mark_corrected}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: REQUEST_NOT_CORRECTABLE
+  from: EN-022#受付->禁止
+  input: {注文の取込状態: 受付, 操作: 修正済みにする}
+  expected: REQUEST_NOT_CORRECTABLE を投げ、取込状態は受付のまま
+- id: UT-064
+  target: {module: MD-01, function: OrderRequest.mark_corrected}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: REQUEST_NOT_CORRECTABLE
+  from: EN-022#取込済み->禁止
+  input: {注文の取込状態: 取込済み, 操作: 修正済みにする}
+  expected: REQUEST_NOT_CORRECTABLE を投げ、取込状態は取込済みのまま
+- id: UT-065
+  target: {module: MD-01, function: OrderRequest.mark_imported}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 二重登録
+  from: EN-022#取込エラー->禁止
+  input: {注文の取込状態: 取込エラー, 操作: 取込済みにする（ジョブの流し直し）}
+  expected: 不正な状態の遷移の例外を投げ、取込状態は取込エラーのまま。ジョブは取込状態が受付の注文だけを取るので受注は作らない
+- id: UT-066
+  target: {module: MD-01, function: OrderRequest.cancel}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: REQUEST_NOT_CORRECTABLE
+  from: EN-022#修正済み->禁止
+  input: {注文の取込状態: 修正済み, 操作: 取り消し}
+  expected: REQUEST_NOT_CORRECTABLE を投げ、取込状態は修正済みのまま
+- id: UT-067
+  target: {module: MD-01, function: OrderRequest.mark_corrected}
+  fn: [FN-006]
+  technique: 状態遷移
+  aspect: 入力の誤り
+  error: REQUEST_NOT_CORRECTABLE
+  from: EN-022#取り消し->禁止
+  input: {注文の取込状態: 取り消し, 操作: 修正済みにする}
+  expected: REQUEST_NOT_CORRECTABLE を投げ、取込状態は取り消しのまま
+- id: UT-068
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-019#REQUEST_NOT_CORRECTABLE
+  input: {注文: E00000000001（取込済み・版 2）, 直した納品先: 1000000001-001, 版: 2}
+  expected: 422 REQUEST_NOT_CORRECTABLE（メッセージ「この注文は直せません」）を返し、取込状態は取込済み・受注は 1 件のまま
+- id: UT-069
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-019#MASTER_NOT_FOUND
+  input: {注文: E00000000002（取込エラー・版 1）, 直した商品: PRD-0000000000009999, 版: 1}
+  expected: 422 MASTER_NOT_FOUND を返し、取込状態は取込エラー・版 1 のまま。受注は作らない
+- id: UT-070
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006, FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-019#LICENSE_INVALID
+  input: {注文: E00000000003（取込エラー・版 1。明細は PRD-0000000000000002 の 1 行だけ）, 医療機関 1000000001 の販売許可: 0 件, 版: 1}
+  expected: 422 LICENSE_INVALID を返し、取込状態は取込エラー・版 1 のまま。受注は作らない
+- id: UT-071
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-019#VERSION_CONFLICT
+  input: {注文: E00000000002（取込エラー・今の版 2）, 画面の版: 1, 直した納品先: 1000000001-001}
+  expected: 409 VERSION_CONFLICT を返し、取込状態は取込エラー・版 2 のまま。受注は作らない
+- id: UT-072
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006, FN-009]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-019#LOCK_TIMEOUT
+  input: {注文: E00000000002（取込エラー・版 1）, 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ}
+  expected: 503 LOCK_TIMEOUT を返し、ロールバックで取込状態は取込エラー・版 1 のまま、受注 0 件
+- id: UT-073
+  target: {module: MD-13, function: ImportEdiOrders.cancel}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-020#REQUEST_NOT_CORRECTABLE
+  input: {注文: E00000000001（取込済み・版 2）, 版: 2}
+  expected: 422 REQUEST_NOT_CORRECTABLE を返し、取込状態は取込済みのまま
+- id: UT-074
+  target: {module: MD-13, function: ImportEdiOrders.cancel}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-020#VERSION_CONFLICT
+  input: {注文: E00000000002（取込エラー・今の版 2）, 画面の版: 1}
+  expected: 409 VERSION_CONFLICT を返し、取込状態は取込エラー・版 2 のまま
+- id: UT-075
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-091]
+  input: {注文: E00000000004（受付。明細 1 の数量「ABC」）・E00000000006（受付。必須の納品先コードが空）・E00000000005（受付。形式に合う）}
+  expected: E00000000004 と E00000000006 は 1 件ずつ取込エラー（取込エラー理由「注文の形式に合いません」）になり受注を作らず、受付結果返信には 2 件とも 確認中 で載る。E00000000005 は取込済みになり受注 1 件ができ、受付 で載る（ファイル全部は止めない）
+- id: UT-076
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006, FN-008]
+  technique: エラー
+  aspect: 入力の誤り
+  error: LICENSE_INVALID
+  input: {注文: E00000000006（受付。明細は PRD-0000000000000002 の 1 行だけ）, 医療機関 1000000001 の販売許可: 0 件}
+  expected: 取込状態が取込エラーになり、取込エラー理由に「販売許可を確かめられないため、高度管理医療機器は受けられません」が入る。受注は作らない
+- id: UT-077
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: LOCK_TIMEOUT
+  input: {注文: E00000000007 と E00000000008（どちらも受付・同じ医療機関 1000000001）, 起こすこと: E00000000007 の与信の確かめで医療機関の行を 5 秒待って取れない}
+  decided_by: [DC-075, DC-083]
+  expected: E00000000007 はセーブポイントまで戻して受付のまま（受注 0 件・取込エラーにしない）。E00000000008 はその後に取り込み、取込済み・受注 1 件になる。次の回に E00000000007 を新しいファイルの注文より先に取り直し、取込済み・受注 1 件になる（返信の時期は UT-333）
+- id: UT-333
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: LOCK_TIMEOUT
+  pending: INQ-182
+  decided_by: [DC-075, DC-083]
+  input: {注文: E00000000007 と E00000000008（どちらも受付・同じ医療機関 1000000001）, 起こすこと: E00000000007 の与信の確かめで医療機関の行を 5 秒待って取れない}
+  expected: （INQ-182 の回答待ち。推す案の値）今回の受付結果返信の送信待ちには E00000000008（受付）だけを載せ、E00000000007 は載せない。次の回（15 分後）に取り直した E00000000007 をその回の返信に載せる
+- id: UT-078
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {注文: E00000000001（取込済み）, 起こすこと: 同じ時間帯にジョブを 2 回流す}
+  expected: 2 回目は取込状態が受付の注文が 0 件なので何も作らない。E00000000001 の受注は 1 件のまま
+- id: UT-079
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: 同値分割
+  aspect: 二重登録
+  input: {注文: E00000000002（取込エラー・版 1）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000079, 送る回数: 2（中身は同じ）}
+  expected: 2 回とも 200 で同じ受注番号を返し、受注は 1 件・注文は修正済み・版 2 のまま
+- id: UT-080
+  target: {module: MD-28, function: InternalRouter.post_order_request_correct}
+  fn: [FN-006]
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/internal/order-requests/E00000000002/correct}
+  expected: 403 FORBIDDEN を返し、注文は取込エラー・版 1 のまま
+# ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
+- id: UT-876
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 二重登録
+  from: API-019#IDEMPOTENCY_KEY_MISMATCH
+  decided_by: [DC-084]
+  input: {注文: E00000000002（1 回目で修正済み・版 2）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000876, 1 回目: 直した納品先 1000000001-001, 2 回目: 同じ受付の番号で直した納品先 1000000001-002}
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、注文は修正済み・版 2、受注は 1 件で納品先 1000000001-001 のまま
+- id: UT-877
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 二重登録
+  from: API-019#DUPLICATE_REQUEST
+  decided_by: [DC-084]
+  input: {注文: E00000000002（取込エラー・版 1）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000877, 受付記録: 同じ受付の番号・jimu01・API-019 の行が受付状態 処理中（受付日時は 15 秒前）, 2 回目の中身: 1 回目と同じ}
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。2 回目で受注・受付結果返信の送信待ちは増えない
+- id: UT-878
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-019#OPERATION_LOG_FAILED
+  decided_by: [DC-082, DC-084]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した納品先: 1000000001-001, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000878, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで注文は取込エラー・版 1、受注 0 件、受付結果返信の送信待ち 0 行。受付記録の処理中の行は消え 0 件になる
+- id: UT-879
+  target: {module: MD-13, function: ImportEdiOrders.cancel}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-020#OPERATION_LOG_FAILED
+  decided_by: [DC-082]
+  input: {注文: E00000000002（取込エラー・版 1）, 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで注文は取込エラー・版 1 のまま、受付結果返信の送信待ち 0 行

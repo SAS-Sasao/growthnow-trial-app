@@ -1,0 +1,321 @@
+# 要望一覧（req-elicitor）
+# 入力は RFP だけ（samples/rfp/medical-sales-rfp.md）。requester は RFP に書かれた役割。
+# RFP に頼む役割が書かれていないものは「情報システム部（発注元）」にした（発注元は TM-029。RFP を出した部署）
+# inquiry には、inquiries.yaml でその RQ を blocks に持つ INQ をすべて書いた
+# question には、scope.yaml の未決（Q-01〜Q-16）でその RQ を blocks に持つ Q をすべて書いた
+# 2026-12-19: 問合せの回答と決定（decisions.yaml）で TBD を埋め、扱いが未決だった RQ-010・RQ-040 を「要件にした」にした。変えた行に decided_by を付けた
+meta: {title: 要望, renders_to: [{doc: DOC-R01, part: "4"}, {doc: DOC-X03, part: "3"}]}
+items:
+  - id: RQ-001
+    text: "想定の規模（取引先の医療機関 約 1,200・商品 約 45,000 品目・拠点 本社 1／営業所 6／物流センター 2・利用者 営業 80／営業事務 25／物流 40／経理 8 名・受注 1 日平均 2,500 明細、月末は約 1.5 倍）で使えるようにしたい"
+    source: [RFP-006, RFP-007, RFP-008, RFP-009, RFP-010]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-022]
+  - id: RQ-002
+    text: "改修を重ねたいまのパッケージをやめ、フルスクラッチで作り直したい（パッケージの改修は求めない）"
+    source: [RFP-011, RFP-067]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-033]
+  - id: RQ-003
+    text: "2028 年 1 月に稼働し、いまのパッケージの保守の期限（2028 年 3 月）までに切り替えを終えたい"
+    source: [RFP-012, RFP-070, RFP-071]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-027]
+    question: [Q-09]
+  - id: RQ-004
+    text: "受注・出荷の指示と出荷の実績・在庫・請求と売上・マスタの業務を、一つのシステムでつなぎたい"
+    source: [RFP-018, RFP-021, RFP-022, RFP-023, RFP-024, RFP-025]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-006]
+    question: [Q-03, Q-06]
+  - id: RQ-005
+    text: "営業事務が、電話・FAX で受けた注文を画面から受注として登録したい（手入力の誤りによる誤出荷 月 30 件ほどを減らしたい。減らす目標は月 5 件以下）"
+    source: [RFP-013, RFP-014, RFP-029]
+    requester: 営業事務
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-028, INQ-032, INQ-037]
+    question: [Q-01, Q-15]
+    decided_by: [DC-055]
+  - id: RQ-006
+    text: "医療機関の担当者が、医療機関向けの注文の画面から Web で注文したい。スマートフォンでも使いたい"
+    source: [RFP-030, RFP-073]
+    requester: 医療機関の担当者
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-022]
+    question: [Q-11]
+  - id: RQ-007
+    text: "医療機関の EDI から注文のデータを受け取りたい（形式は業界の標準の形式 1 種。18 病院とつなぐ）"
+    source: [RFP-031, RFP-032]
+    requester: 医療機関の担当者
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-001]
+    question: [Q-09, Q-10, Q-15]
+    decided_by: [DC-020]
+  - id: RQ-008
+    text: "受注の時点で契約の単価を自動で当て、契約の単価が無い商品には標準の単価を当てたい（請求の単価の誤りをなくしたい）"
+    source: [RFP-017, RFP-033, RFP-034]
+    requester: 営業事務
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-002]
+  - id: RQ-009
+    text: "販売の許可を確かめていない医療機関（許可の有効期限が切れたものを含む）からは、高度管理医療機器の受注を受けないようにしたい（発注元の業務の決まり）"
+    source: [RFP-035]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-003, INQ-004, INQ-034]
+    question: [Q-07]
+  - id: RQ-010
+    text: "与信の限度を超える受注を扱いたい（超えた受注は保留にし、経理の課長が承認したら確定する）"
+    source: [RFP-036]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-005, INQ-006, INQ-036]
+    question: [Q-02, Q-03, Q-13, Q-15]
+    decided_by: [DC-023]
+  - id: RQ-011
+    text: "受注を確定したら、物流センターの倉庫管理のシステムへ出荷の指示を 1 時間ごとに送りたい（倉庫管理のシステムは既存のものを使い続ける）"
+    source: [RFP-022, RFP-028, RFP-037, RFP-038]
+    requester: 物流
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-007, INQ-038, INQ-040]
+    question: [Q-04]
+  - id: RQ-012
+    text: "倉庫管理のシステムから出荷の実績を受け取り、出荷の明細ごとにロット番号・シリアル番号・使用期限を記録したい"
+    source: [RFP-015, RFP-039]
+    requester: 物流
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-029, INQ-038, INQ-040]
+    question: [Q-04, Q-15]
+  - id: RQ-013
+    text: "使用期限まで 90 日を切った商品は、医療機関の了承がない限り出荷しないようにしたい"
+    source: [RFP-040]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-010, INQ-004]
+    question: [Q-04, Q-07, Q-15]
+  - id: RQ-014
+    text: "緊急の注文（手術で使う器材など）は、当日の 15 時までに受けたものを当日に出荷したい"
+    source: [RFP-041]
+    requester: 物流
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-007, INQ-008, INQ-009]
+    question: [Q-15]
+  - id: RQ-015
+    text: "物流センターの在庫を、ロット番号・使用期限ごとに持ちたい"
+    source: [RFP-023, RFP-042]
+    requester: 物流
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-011, INQ-041]
+    question: [Q-04, Q-06]
+  - id: RQ-016
+    text: "病院の預託在庫を、病院ごと・ロットごとに持ちたい"
+    source: [RFP-023, RFP-043]
+    requester: 営業
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-013, INQ-039]
+    question: [Q-14]
+  - id: RQ-017
+    text: "病院の担当者がタブレットで預託在庫の消費の報告を入力し、入力したら請求の対象にしたい（紙の報告をやめ、消費から請求までの日数を短くしたい。目標は 2 営業日以内。いまは 18 日）"
+    source: [RFP-016, RFP-020, RFP-044, RFP-045]
+    requester: 医療機関の担当者・経理
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-013, INQ-014, INQ-019, INQ-039, INQ-042]
+    question: [Q-09, Q-11]
+    decided_by: [DC-039]
+  - id: RQ-018
+    text: "在庫（物流センター・預託在庫）を、すぐに画面で見たい（物流センターの在庫は変化から 1 時間以内、預託在庫は入力から 1 分以内に出す）"
+    source: [RFP-046]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-012, INQ-011]
+    question: [Q-04]
+    decided_by: [DC-032]
+  - id: RQ-019
+    text: "締めて、医療機関ごとに請求書を発行したい（締め日は医療機関ごとに、月末・20 日・25 日から選ぶ）"
+    source: [RFP-024, RFP-047, RFP-048]
+    requester: 経理
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-015]
+    question: [Q-03]
+    decided_by: [DC-040]
+  - id: RQ-020
+    text: "請求書を PDF で出し、医療機関から求められたら郵送もしたい"
+    source: [RFP-049]
+    requester: 経理
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-016]
+  - id: RQ-021
+    text: "求める医療機関には、請求の明細にロット番号を載せたい"
+    source: [RFP-050]
+    requester: 経理
+    handling: 要件にした
+    reason: ""
+  - id: RQ-022
+    text: "売上の仕訳を会計のシステムへ CSV で送りたい（会計の業務そのものは対象外）"
+    source: [RFP-027, RFP-051]
+    requester: 経理
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-017]
+  - id: RQ-023
+    text: "回収のとき、商品とロット番号を指定して、出荷した医療機関・数量・出荷日と預託在庫の残りの一覧を 10 分以内に出したい（いまは数日かかる）"
+    source: [RFP-015, RFP-019, RFP-052, RFP-053]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-018, INQ-029, INQ-030, INQ-034]
+    question: [Q-05, Q-14]
+  - id: RQ-024
+    text: "医療機関のマスタに、販売の許可の種類と有効期限を持ちたい"
+    source: [RFP-025, RFP-054]
+    requester: 営業事務
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-003]
+  - id: RQ-025
+    text: "商品のマスタに、医療機器の分類（一般・管理・高度管理）と GS1 のバーコードの番号を持ちたい"
+    source: [RFP-025, RFP-055]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-019, INQ-031, INQ-041]
+    question: [Q-06]
+  - id: RQ-026
+    text: "契約の単価を、営業の Excel ではなくシステムで、医療機関 × 商品 × 期間で持ちたい"
+    source: [RFP-017, RFP-025, RFP-056]
+    requester: 営業
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-035]
+  - id: RQ-027
+    text: "帳票（受注の一覧・出荷の一覧・請求書・預託在庫の消費の一覧・回収の対象の一覧）を出したい（項目は設計の段で 2027-06-30 までに決める）"
+    source: [RFP-057, RFP-058]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-020]
+    question: [Q-08]
+    decided_by: [DC-045]
+  - id: RQ-028
+    text: "平日 7 時〜22 時、土曜 8 時〜17 時に使いたい（土曜は緊急の注文のため）"
+    source: [RFP-059]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-009]
+  - id: RQ-029
+    text: "利用時間の中で止まるのは月に 1 時間以内にしたい"
+    source: [RFP-060]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-023]
+    question: [Q-12]
+  - id: RQ-030
+    text: "画面の操作を快適に使いたい（9 割の操作を 2 秒以内）"
+    source: [RFP-061]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-021]
+    decided_by: [DC-048]
+  - id: RQ-031
+    text: "最大 150 名が同時に使えるようにしたい"
+    source: [RFP-062]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-022, INQ-038]
+  - id: RQ-032
+    text: "出荷の記録（ロット・使用期限を含む）を 15 年残したい"
+    source: [RFP-063]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-004, INQ-024]
+    question: [Q-05, Q-07]
+  - id: RQ-033
+    text: "医療機関の担当者の個人情報を扱うので、アクセスを役割で絞り、操作の記録を残したい"
+    source: [RFP-064]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-025]
+  - id: RQ-034
+    text: "いまのパッケージから、マスタと過去 5 年の取引を移したい"
+    source: [RFP-065]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-024, INQ-026]
+    question: [Q-05]
+  - id: RQ-035
+    text: "本社・営業所・物流センター・医療機関（Web とタブレット）から使いたい"
+    source: [RFP-066]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-037, INQ-042]
+    question: [Q-11]
+  - id: RQ-036
+    text: "クラウドで動かしたい（どのクラウドかは提案に任せる）"
+    source: [RFP-068, RFP-069]
+    requester: 情報システム部（発注元）
+    handling: 要件にした
+    reason: ""
+  - id: RQ-037
+    text: "仕入と買掛"
+    source: [RFP-026]
+    requester: 情報システム部（発注元）
+    handling: 対象外
+    reason: "RFP §2.2 で別の案件で扱うとされている。商品のマスタと物流センターの在庫はこの案件が持ち、仕入と買掛の案件（稼働 2028-10）へは参照の口を出す"
+    inquiry: [INQ-041]
+    question: [Q-06]
+    decided_by: [DC-046]
+  - id: RQ-038
+    text: "会計の業務（会計のシステムへの仕訳の連携だけは RQ-022 で扱う）"
+    source: [RFP-027]
+    requester: 情報システム部（発注元）
+    handling: 対象外
+    reason: "RFP §2.2 で対象外。会計のシステムへは仕訳を連携するだけとされている"
+  - id: RQ-039
+    text: "物流センターの庫内の作業（既存の倉庫管理のシステムを使い続ける。つなぐところは RQ-011・RQ-012 で扱う）"
+    source: [RFP-028]
+    requester: 情報システム部（発注元）
+    handling: 対象外
+    reason: "RFP §2.2 で対象外。倉庫管理のシステムは既存のものを使い続けるとされている。在庫の正・出荷するロットの選択・ロット番号の読み取りは倉庫管理のシステムの側に置く"
+    question: [Q-04]
+    decided_by: [DC-031]
+  - id: RQ-040
+    text: "メールで受けた注文も、営業事務が受注として登録したい（画面から登録する。メールの自動の取り込みはしない）"
+    source: [RFP-013]
+    requester: 営業事務
+    handling: 要件にした
+    reason: ""
+    inquiry: [INQ-028]
+    question: [Q-01]
+    decided_by: [DC-021]

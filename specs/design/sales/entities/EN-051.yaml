@@ -1,0 +1,36 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+# 2026-12-21 改訂（DC-073）: 方式の ADR-004「ジョブの起動と結果を DB のジョブの記録に残す」と、機能・バッチの手順の「ジョブの記録に残す」をエンティティにした（検査 D18）
+id: EN-051
+name: ジョブ記録
+aliases: [ジョブの記録]
+concept: CE-025
+table: job_runs
+kind: トランザクション
+tenant: false
+decided_by: [DC-073]
+inquiry: [INQ-184]
+description: >-
+  定時のジョブ（バッチ一覧の BT）と移行ツール（MIG）の 1 回の起動ごとの記録（ADR-004）。起動・終わり・結果と、処理した件数を残し、監視（AR-15）が異常終了を知らせる。
+  表ごと・月ごとの件数（保存期間超過データ削除の表ごとに消した件数、保管出荷実績移動の月ごとの件数など）は結果内容に書く。
+  始めのアドバイザリロック（DP-05）が取れずに何もせず終わった回も見送りとして残す。残す期間は決めていない（INQ-184）
+history: {way: 持たない, reason: 足すだけの記録。実行状態は 1 回の起動の中で実行中から終わりへ 1 度だけ直し、前の値は要らない}
+attributes:
+  - {name: ジョブ記録番号, column: job_run_id, type: bigint, pk: true, numbering: {way: シーケンス}, description: 起動ごとの通し番号}
+  - {name: ジョブ ID, column: job_id, type: string(16), required: true, description: 起動したバッチの ID（BT-NN）か移行ツールの ID（MIG-NN）}
+  - {name: 起動区分, column: trigger_type, type: "enum(定時,手動)", required: true, description: 定時は EventBridge Scheduler、手動は移行の担当・情報システム部が起動した回}
+  - {name: 起動者, column: started_by, type: string(36), fk: EN-004.user_id, description: 手動で起動した利用者。定時の回は空}
+  - {name: 開始日時, column: started_at, type: timestamp, required: true}
+  - {name: 終了日時, column: finished_at, type: timestamp}
+  - {name: 実行状態, column: run_status, type: "enum(実行中,正常終了,異常終了,見送り)", required: true, description: 見送りは前の回がまだ動いていてロックが取れなかった回}
+  - {name: 処理件数, column: processed_count, type: integer, description: 作った・移した・消した件数の合計}
+  - {name: 結果内容, column: result_detail, type: text, description: 表ごと・月ごとの件数と、異常終了の原因}
+states:
+  field: 実行状態
+  transitions:
+    - {from: （始まり）, to: 実行中, by: システム, when: ジョブの始めにアドバイザリロック（DP-05）を取れた}
+    - {from: （始まり）, to: 見送り, by: システム, decided_by: [DC-073], when: 前の回がまだ実行中でロックが取れず、起動を見送った（行を見送りで作って何もせず終わる。終わりの状態）}
+    - {from: 実行中, to: 正常終了, by: システム, when: 手順を終えた}
+    - {from: 実行中, to: 異常終了, by: システム, when: エラーで止まった（監視が情報システム部へ知らせる。流し直しはバッチの rerun に従う）}
+  no_manual_end:
+    - {state: 実行中, reason: ジョブが落ちて実行中のまま残った行は、次の回の起動か流し直しで新しい行を作る。前の行は監視が知らせ、直さずに残す}

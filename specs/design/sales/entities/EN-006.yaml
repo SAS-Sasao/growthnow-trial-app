@@ -1,0 +1,14 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-006
+name: 利用者役割
+concept: CE-024
+table: user_roles
+kind: マスタ
+tenant: false
+description: 利用者に付けた役割。付けるのは情報システム部
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 利用者 ID, column: user_id, type: string(36), pk: true, fk: EN-004.user_id}
+  - {name: 役割コード, column: role_code, type: string(20), pk: true, fk: EN-005.role_code}
+  - {name: 付与日, column: granted_on, type: date, required: true}

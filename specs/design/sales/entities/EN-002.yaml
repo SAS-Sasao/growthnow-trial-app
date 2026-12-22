@@ -1,0 +1,15 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-002
+name: 営業所
+concept: CE-001
+table: sales_offices
+kind: マスタ
+tenant: false
+description: 本社と営業所 6 か所。営業所長は所属の医療機関をすべて見られる（見られる範囲の絞り込みに使う）
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 営業所コード, column: office_code, type: string(4), pk: true}
+  - {name: 営業所名, column: office_name, type: string(60), required: true}
+  - {name: 拠点区分, column: office_type, type: "enum(本社,営業所)", required: true}
+  - {name: 電話番号, column: phone_no, type: string(20)}

@@ -1,0 +1,24 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-030
+name: 保管出荷実績
+concept: CE-015
+table: archived_shipments
+kind: トランザクション
+tenant: false
+description: 6〜15 年前の出荷実績（保管用。約 720 万件）。回収の対象の検索の対象に含める。稼働の後に 6 年を超えた出荷実績をここへ移すかは問合せの候補（INQ-128）
+history: {way: 持たない, reason: 6〜15 年前の出荷実績を移行で入れた保管用のデータで、入れた後は直さない（回収の対象の検索で読むだけ）}
+standalone: 6〜15 年前の医療機関・商品はいまのマスタに無いことがある（販売をやめた商品は移さない）ので、外部キーを付けず、出荷した時点のコードと名前をそのまま持つ
+attributes:
+  - {name: 保管出荷実績番号, column: archive_no, type: bigint, pk: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス。欠番が出てよい）}
+  - {name: 出荷日, column: ship_date, type: date, required: true}
+  - {name: 医療機関コード, column: institution_code, type: string(10), required: true}
+  - {name: 医療機関名, column: institution_name, type: string(100), required: true, snapshot: 出荷した時点の名前を残す（医療機関がいまのマスタに無いことがある）}
+  - {name: 納品先名, column: destination_name, type: string(100), snapshot: 出荷した時点の名前を残す}
+  - {name: 商品コード, column: product_code, type: string(20), required: true}
+  - {name: 商品名, column: product_name, type: string(200), required: true, snapshot: 出荷した時点の名前を残す（商品がいまのマスタに無いことがある）}
+  - {name: ロット番号, column: lot_no, type: string(40)}
+  - {name: シリアル番号, column: serial_no, type: string(40)}
+  - {name: 使用期限, column: expiry_date, type: date}
+  - {name: 出荷数量, column: quantity, type: integer, required: true}
+  - {name: 元受注番号, column: source_order_no, type: string(20), description: いまのパッケージの受注番号（そのままの値）}

@@ -1,0 +1,450 @@
+# RFP 項目一覧（req-elicitor）
+# 入力: samples/rfp/medical-sales-rfp.md（架空の RFP。取得 2026-12-19）
+# - text は RFP の文を言い換えずに写す。Markdown の強調（**）だけ外した。表は 1 行 1 項目で「項目: 内容」の形に写した
+# - 冒頭の注記（架空である旨）は RFP の本文ではないので項目にしていない
+# - 顧客名は CLAUDE.md の決まりで伏せた（RFP-001）
+# - route.to の INQ-NNN は問合せの候補。inquiries.yaml はリードが作る
+meta: {title: RFP の項目, renders_to: [{doc: DOC-X03, part: "1"}]}
+items:
+  # ---- ヘッダの表（3）
+  - id: RFP-001
+    text: "発行: [顧客名は伏せる] 情報システム部"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "ヘッダの表 発行"}
+    kind: 前提
+    route: {out_of_scope: "提案の手続きの情報（要件定義の対象外）。発行元の部署は stakeholder-analyst の入力"}
+  - id: RFP-002
+    text: "発行日: 2027 年 1 月 10 日"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "ヘッダの表 発行日"}
+    kind: 前提
+    route: {out_of_scope: "提案の手続きの情報（要件定義の対象外）"}
+  - id: RFP-003
+    text: "提案の締め切り: 2027 年 2 月 14 日"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "ヘッダの表 提案の締め切り"}
+    kind: 制約
+    route: {out_of_scope: "提案の手続きの期限（要件定義の対象外。pm-planner の入力）"}
+
+  # ---- §1.1 当社について（文 2・表 5）
+  - id: RFP-004
+    text: "当社は医療機器と医療用の消耗品を扱う卸である。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 第 1 文"}
+    kind: 前提
+    route: {out_of_scope: "背景の説明で要望ではない（前提として intake の IN-001 に記録し、用語集の候補に反映）"}
+  - id: RFP-005
+    text: "販売先は病院・診療所・調剤薬局で、取引はすべて企業間（BtoB）。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 第 2 文"}
+    kind: 前提
+    route: {out_of_scope: "背景の説明で要望ではない（前提として intake の IN-001 に記録し、用語集の候補 TM-020 に反映）"}
+  - id: RFP-006
+    text: "取引先の医療機関: 約 1,200"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 表 取引先の医療機関"}
+    kind: 前提
+    route: {to: [RQ-001]}
+  - id: RFP-007
+    text: "扱う商品: 約 45,000 品目（うち手術用の器材が約 8,000）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 表 扱う商品"}
+    kind: 前提
+    route: {to: [RQ-001]}
+  - id: RFP-008
+    text: "拠点: 本社 1・営業所 6・物流センター 2"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 表 拠点"}
+    kind: 前提
+    route: {to: [RQ-001]}
+  - id: RFP-009
+    text: "利用者: 営業 80 名・営業事務 25 名・物流 40 名・経理 8 名"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 表 利用者"}
+    kind: 前提
+    route: {to: [RQ-001, INQ-022]}
+  - id: RFP-010
+    text: "受注: 1 日あたり平均 2,500 明細（月末は約 1.5 倍）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 表 受注"}
+    kind: 前提
+    route: {to: [RQ-001]}
+
+  # ---- §1.2 いまの困りごと（7）
+  - id: RFP-011
+    text: "15 年前に入れたパッケージを改修し続けた結果、改修の費用と期間が膨らんでいる。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (1) 第 1 文"}
+    kind: 前提
+    route: {to: [RQ-002]}
+  - id: RFP-012
+    text: "保守の期限は 2028 年 3 月に切れる"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (1) 第 2 文"}
+    kind: 制約
+    route: {to: [RQ-003]}
+  - id: RFP-013
+    text: "受注は電話・FAX・メールで受け、営業事務が手で入力している。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (2) 第 1 文"}
+    kind: 前提
+    route: {to: [RQ-005, RQ-040, INQ-028]}
+  - id: RFP-014
+    text: "入力の誤りによる誤出荷が月に 30 件ほどある"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (2) 第 2 文"}
+    kind: 前提
+    route: {to: [RQ-005, INQ-032]}
+  - id: RFP-015
+    text: "ロット番号と使用期限を出荷の時点で記録していないため、回収（リコール）のときに、どの医療機関へ出したかを追うのに数日かかる"
+    label: "出荷先を追うのに数日かかる"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (3)"}
+    kind: 前提
+    route: {to: [RQ-012, RQ-023]}
+  - id: RFP-016
+    text: "病院に置いている預託在庫（使った分だけ請求する在庫）の消費の報告が紙で届き、請求が遅れる"
+    label: "消費の報告が紙で請求が遅れる"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (4)"}
+    kind: 前提
+    route: {to: [RQ-017]}
+  - id: RFP-017
+    text: "医療機関ごとに単価の契約が違い、契約の単価を営業が Excel で持っているため、請求の単価の誤りが起きる"
+    label: "契約の単価が Excel で誤る"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.2 (5)"}
+    kind: 前提
+    route: {to: [RQ-008, RQ-026]}
+
+  # ---- §1.3 目的（3）
+  - id: RFP-018
+    text: "受注から請求までの業務を、新しいシステムで一つにつなぐ"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 1 項"}
+    kind: 要求
+    route: {to: [RQ-004]}
+  - id: RFP-019
+    text: "回収のときに、出荷先を迅速に特定できるようにする"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 2 項"}
+    kind: 要求
+    route: {to: [RQ-023, INQ-018]}
+  - id: RFP-020
+    text: "預託在庫の消費から請求までの日数を短くする"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.3 第 3 項"}
+    kind: 要求
+    route: {to: [RQ-017, INQ-014]}
+
+  # ---- §2.1 対象とする業務（5）
+  - id: RFP-021
+    text: "受注（医療機関からの注文の受け付け・登録）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.1 (1)"}
+    kind: 要求
+    route: {to: [RQ-004]}
+  - id: RFP-022
+    text: "出荷の指示と出荷の実績（物流センターへの指示）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.1 (2)"}
+    kind: 要求
+    route: {to: [RQ-004, RQ-011]}
+  - id: RFP-023
+    text: "在庫（物流センターと、病院の預託在庫）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.1 (3)"}
+    kind: 要求
+    route: {to: [RQ-004]}
+  - id: RFP-024
+    text: "請求と売上（月の締め・請求書の発行）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.1 (4)"}
+    kind: 要求
+    route: {to: [RQ-004, RQ-019, INQ-006]}
+  - id: RFP-025
+    text: "マスタ（医療機関・商品・契約の単価）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.1 (5)"}
+    kind: 要求
+    route: {to: [RQ-004]}
+
+  # ---- §2.2 対象外とする業務（3）
+  - id: RFP-026
+    text: "仕入と買掛（別の案件で扱う）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.2 第 1 項"}
+    kind: 制約
+    route: {to: [RQ-037]}
+  - id: RFP-027
+    text: "会計（会計のシステムへは仕訳を連携するだけ）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.2 第 2 項"}
+    kind: 制約
+    route: {to: [RQ-038, RQ-022]}
+  - id: RFP-028
+    text: "物流センターの庫内の作業（倉庫管理のシステムは既存のものを使い続ける）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§2.2 第 3 項"}
+    kind: 制約
+    route: {to: [RQ-039, RQ-011, INQ-011]}
+
+  # ---- §3.1 受注（8）
+  - id: RFP-029
+    text: "営業事務が、電話・FAX で受けた注文を画面から登録できること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (1)"}
+    kind: 要求
+    route: {to: [RQ-005, INQ-028]}
+  - id: RFP-030
+    text: "医療機関が Web から注文できること（医療機関向けの注文の画面）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (2)"}
+    kind: 要求
+    route: {to: [RQ-006]}
+  - id: RFP-031
+    text: "医療機関の EDI から注文のデータを受け取れること。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (3) 第 1 文"}
+    kind: 要求
+    route: {to: [RQ-007, INQ-001]}
+  - id: RFP-032
+    text: "形式は必要に応じて取り決める"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (3) 第 2 文"}
+    kind: 要求
+    route: {to: [RQ-007, INQ-001]}
+  - id: RFP-033
+    text: "受注の時点で、契約の単価を自動で当てること。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (4) 第 1 文"}
+    kind: 要求
+    route: {to: [RQ-008]}
+  - id: RFP-034
+    text: "契約の単価が無い商品は標準の単価を当てること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (4) 第 2 文"}
+    kind: 要求
+    route: {to: [RQ-008, INQ-002]}
+  - id: RFP-035
+    text: "高度管理医療機器を、販売の許可を確かめていない医療機関に受注しないこと（当社の業務の決まり。許可の有効期限も確かめる）"
+    label: "許可の無い医療機関に受注しない"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (5)"}
+    kind: 要求
+    route: {to: [RQ-009, INQ-003, INQ-004]}
+  - id: RFP-036
+    text: "与信の限度を超える受注は、適切に扱うこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (6)"}
+    kind: 要求
+    route: {to: [RQ-010, INQ-005, INQ-006]}
+
+  # ---- §3.2 出荷（5）
+  - id: RFP-037
+    text: "受注を確定したら、物流センターの倉庫管理のシステムへ出荷の指示を送ること。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (1) 第 1 文"}
+    kind: 要求
+    route: {to: [RQ-011, INQ-007]}
+  - id: RFP-038
+    text: "送る頻度は 1 時間ごと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (1) 第 2 文"}
+    kind: 要求
+    route: {to: [RQ-011, INQ-007]}
+  - id: RFP-039
+    text: "出荷の実績を倉庫管理のシステムから受け取り、ロット番号・シリアル番号・使用期限を出荷の明細ごとに記録すること"
+    label: "出荷の明細にロット番号を記録"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (2)"}
+    kind: 要求
+    route: {to: [RQ-012, INQ-029]}
+  - id: RFP-040
+    text: "使用期限まで 90 日を切った商品は、医療機関の了承がない限り出荷しないこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (3)"}
+    kind: 要求
+    route: {to: [RQ-013, INQ-010, INQ-004]}
+  - id: RFP-041
+    text: "緊急の注文（手術で使う器材など）は、当日の 15 時までに受けたものを当日に出荷すること"
+    label: "緊急の注文を当日に出荷"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.2 (4)"}
+    kind: 要求
+    route: {to: [RQ-014, INQ-007, INQ-008, INQ-009]}
+
+  # ---- §3.3 在庫（5）
+  - id: RFP-042
+    text: "物流センターの在庫を、ロット番号・使用期限ごとに持つこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.3 (1)"}
+    kind: 要求
+    route: {to: [RQ-015, INQ-011]}
+  - id: RFP-043
+    text: "病院の預託在庫を、病院ごと・ロットごとに持つこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.3 (2)"}
+    kind: 要求
+    route: {to: [RQ-016, INQ-013]}
+  - id: RFP-044
+    text: "預託在庫の消費の報告を、病院の担当者がタブレットで入力できること。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.3 (3) 第 1 文"}
+    kind: 要求
+    route: {to: [RQ-017, INQ-019]}
+  - id: RFP-045
+    text: "入力したら請求の対象にすること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.3 (3) 第 2 文"}
+    kind: 要求
+    route: {to: [RQ-017, INQ-013]}
+  - id: RFP-046
+    text: "在庫はリアルタイムで見られること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.3 (4)"}
+    kind: 要求
+    route: {to: [RQ-018, INQ-012]}
+
+  # ---- §3.4 請求（5）
+  - id: RFP-047
+    text: "月末で締め、医療機関ごとに請求書を発行すること。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 (1) 第 1 文"}
+    kind: 要求
+    route: {to: [RQ-019, INQ-015]}
+  - id: RFP-048
+    text: "締め日は医療機関ごとに違う場合がある"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 (1) 第 2 文"}
+    kind: 要求
+    route: {to: [RQ-019, INQ-015]}
+  - id: RFP-049
+    text: "請求書は PDF で出し、医療機関の求めに応じて郵送もできること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 (2)"}
+    kind: 要求
+    route: {to: [RQ-020, INQ-016]}
+  - id: RFP-050
+    text: "請求の明細に、ロット番号を載せること（求める医療機関だけ）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 (3)"}
+    kind: 要求
+    route: {to: [RQ-021]}
+  - id: RFP-051
+    text: "売上の仕訳を会計のシステムへ CSV で送ること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.4 (4)"}
+    kind: 要求
+    route: {to: [RQ-022, INQ-017]}
+
+  # ---- §3.5 回収（リコール）（2）
+  - id: RFP-052
+    text: "商品とロット番号を指定すると、出荷した医療機関・数量・出荷日、預託在庫の残りの一覧を出せること"
+    label: "回収の出荷先の一覧を出す"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.5 (1)"}
+    kind: 要求
+    route: {to: [RQ-023, INQ-029, INQ-030]}
+  - id: RFP-053
+    text: "一覧は 10 分以内に出せること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.5 (2)"}
+    kind: 要求
+    route: {to: [RQ-023, INQ-018]}
+
+  # ---- §3.6 マスタ（3）
+  - id: RFP-054
+    text: "医療機関のマスタに、販売の許可の種類と有効期限を持つこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.6 (1)"}
+    kind: 要求
+    route: {to: [RQ-024, INQ-003]}
+  - id: RFP-055
+    text: "商品のマスタに、医療機器の分類（一般・管理・高度管理）と、GS1 のバーコードの番号を持つこと"
+    label: "商品に分類と GS1 の番号を持つ"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.6 (2)"}
+    kind: 要求
+    route: {to: [RQ-025, INQ-019, INQ-031]}
+  - id: RFP-056
+    text: "契約の単価を、医療機関 × 商品 × 期間で持つこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.6 (3)"}
+    kind: 要求
+    route: {to: [RQ-026]}
+
+  # ---- §3.7 帳票（2）
+  - id: RFP-057
+    text: "受注の一覧、出荷の一覧、請求書、預託在庫の消費の一覧、回収の対象の一覧。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.7 第 1 文"}
+    kind: 要求
+    route: {to: [RQ-027]}
+  - id: RFP-058
+    text: "項目は別途提示する"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.7 第 2 文"}
+    kind: 前提
+    route: {to: [RQ-027, INQ-020]}
+
+  # ---- §4 非機能（表 8 行）
+  - id: RFP-059
+    text: "利用時間: 平日 7 時〜22 時。土曜は 8 時〜17 時（緊急の注文のため）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 利用時間"}
+    kind: 要求
+    route: {to: [RQ-028, INQ-009]}
+  - id: RFP-060
+    text: "止まってよい時間: 利用時間の中では、月に 1 時間以内"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 止まってよい時間"}
+    kind: 要求
+    route: {to: [RQ-029, INQ-023]}
+  - id: RFP-061
+    text: "応答: 画面の操作は快適に使えること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 応答"}
+    kind: 要求
+    route: {to: [RQ-030, INQ-021]}
+  - id: RFP-062
+    text: "同時に使う人数: 最大 150 名"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 同時に使う人数"}
+    kind: 要求
+    route: {to: [RQ-031, INQ-022]}
+  - id: RFP-063
+    text: "データの保存: 出荷の記録（ロット・使用期限を含む）は 15 年残すこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 データの保存"}
+    kind: 要求
+    route: {to: [RQ-032, INQ-004, INQ-024]}
+  - id: RFP-064
+    text: "セキュリティ: 医療機関の担当者の個人情報を扱う。アクセスは役割で絞ること。操作の記録を残すこと"
+    label: "個人情報を役割で絞り記録する"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 セキュリティ"}
+    kind: 要求
+    route: {to: [RQ-033, INQ-025]}
+  - id: RFP-065
+    text: "移行: いまのパッケージから、マスタと過去 5 年の取引を移すこと"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 移行"}
+    kind: 要求
+    route: {to: [RQ-034, INQ-024, INQ-026]}
+  - id: RFP-066
+    text: "利用の場所: 本社・営業所・物流センター・医療機関（Web とタブレット）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§4 表 利用の場所"}
+    kind: 要求
+    route: {to: [RQ-035]}
+
+  # ---- §5 前提と制約（7）
+  - id: RFP-067
+    text: "フルスクラッチで作ること（パッケージの改修は求めない）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (1)"}
+    kind: 制約
+    route: {to: [RQ-002]}
+  - id: RFP-068
+    text: "クラウドで動かすこと。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (2) 第 1 文"}
+    kind: 制約
+    route: {to: [RQ-036]}
+  - id: RFP-069
+    text: "どのクラウドかは提案に任せる"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (2) 第 2 文"}
+    kind: 前提
+    route: {to: [RQ-036]}
+  - id: RFP-070
+    text: "稼働は 2028 年 1 月。"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (3) 第 1 文"}
+    kind: 制約
+    route: {to: [RQ-003, INQ-027]}
+  - id: RFP-071
+    text: "保守の期限（2028 年 3 月）までに切り替えを終えること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (3) 第 2 文"}
+    kind: 制約
+    route: {to: [RQ-003, INQ-027]}
+  - id: RFP-072
+    text: "予算の上限は提示しない"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (4)"}
+    kind: 前提
+    route: {out_of_scope: "見積もりの前提で要件ではない（estimator の入力）"}
+  - id: RFP-073
+    text: "医療機関の注文の画面は、スマートフォンでも使えること"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (5)"}
+    kind: 制約
+    route: {to: [RQ-006]}
+
+  # ---- §6 提出してほしいもの（3）
+  - id: RFP-074
+    text: "提案書（システムの構成・進め方・体制・日程）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§6 (1)"}
+    kind: 提出物
+    route: {out_of_scope: "提案の提出物で要件定義の対象外（提案の対象）"}
+  - id: RFP-075
+    text: "見積もり（開発と、5 年の保守）"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§6 (2)"}
+    kind: 提出物
+    route: {out_of_scope: "提案の提出物で要件定義の対象外（提案の対象。保守 5 年は estimator の前提）"}
+  - id: RFP-076
+    text: "似た案件の実績"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§6 (3)"}
+    kind: 提出物
+    route: {out_of_scope: "提案の提出物で要件定義の対象外（提案の対象）"}
+
+  # ---- §7 評価の基準（表 4 行）
+  - id: RFP-077
+    text: "業務の理解（とくにロットの追跡と預託在庫）: 30"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§7 表 業務の理解"}
+    kind: 評価の基準
+    route: {out_of_scope: "提案の評価の基準で要件定義の対象外（提案の対象。ロットの追跡と預託在庫を重く見ることは RQ-012・RQ-016・RQ-023 で扱う）"}
+  - id: RFP-078
+    text: "システムの構成と非機能: 25"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§7 表 システムの構成と非機能"}
+    kind: 評価の基準
+    route: {out_of_scope: "提案の評価の基準で要件定義の対象外（提案の対象）"}
+  - id: RFP-079
+    text: "進め方と体制: 20"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§7 表 進め方と体制"}
+    kind: 評価の基準
+    route: {out_of_scope: "提案の評価の基準で要件定義の対象外（提案の対象）"}
+  - id: RFP-080
+    text: "費用: 25"
+    source: {file: samples/rfp/medical-sales-rfp.md, loc: "§7 表 費用"}
+    kind: 評価の基準
+    route: {out_of_scope: "提案の評価の基準で要件定義の対象外（提案の対象）"}

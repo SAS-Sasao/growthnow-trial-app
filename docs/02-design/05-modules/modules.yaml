@@ -1,0 +1,444 @@
+# モジュール構成（module-designer）
+# 入力: 方式 architecture.yaml（コンテナ・横断的な決め事・DP-01〜10）・技術スタック tech-stack.yaml（Python 3.13・FastAPI・SQLAlchemy 2.0）・
+#       エンティティ specs/design/sales/entities/EN-001〜043・CRUD crud.yaml・機能要件 functional-requirements.yaml（有効な 43 機能）・用語集 shared/glossary.yaml
+# - 2026-12-21 初回の設計。要件定義の段の仮の値（MD-01〜03）を作り直した
+# - 層は 3 つ。domain（業務の中心）→ 何にも依存しない。application（処理の流れ）→ domain と共通の application（MD-12）にだけ依存する。adapter（外とのつなぎ）→ application と domain に依存する
+# - domain どうしも依存しない。ほかの業務の集約は ID（医療機関の ID・商品の ID など）で指し、クラスを import しない。
+#   業務をまたぐ確かめ（単価・販売許可・与信）は application が必要なマスタを読み、値にして domain のサービスへ渡す
+# - トランザクションの境界は application のユースケース 1 つ（API の 1 回の呼び出し DP-01・定時のジョブの処理の単位 DP-02）。
+#   ユースケースは UnitOfWork（MD-12 のポート）を開いて閉じ、操作記録（MD-22）と送信待ち（MD-12 の OutboxPort）への追加を同じトランザクションに入れる
+# - domain は保存の仕方を知らない。リポジトリはポート（抽象）を application に置き、実装を adapter（MD-24）に置く。
+#   版の比べ方（楽観ロック DP-03）・行を先に取る処理（悲観ロック DP-04・DP-05）・アドバイザリロック（DP-05）・受付の記録（DP-09）・受け取りの記録（DP-10）は MD-24 が持つ
+# - 外部 IF の送受信（ファイル・メール）は MD-25 が持ち、トランザクションの外でコミットの後に送信待ちから送る（DP-01・DP-06）。送り直しも MD-25
+# - fn は受け持つ機能。functions.yaml の各機能の module には application のモジュール（下の対応）を書く。domain・adapter の fn はその機能の段を受け持つことを示す
+meta:
+  title: モジュール構成
+  renders_to:
+  - doc: DOC-D02
+    part: '1'
+items:
+# ---------------------------------------------------------------- domain（業務の中心）
+- id: MD-01
+  name: order
+  label: 受注
+  layer: domain
+  depends_on: []
+  fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
+  note: 注文（EN-022・023）と受注（EN-024・025）の状態と決まり。状態は明細ごとに持つ（TM-001）。単価・販売許可・与信の確かめは、application が読んだマスタの値を受け取って判定だけする
+  classes:
+  - {name: OrderRequest, kind: 集約, term: TM-028, note: 注文（EN-022）と注文明細（EN-023）。Web・EDI から来たものを受注にする前の形}
+  - {name: Order, kind: 集約, term: TM-001, note: 受注（EN-024）。明細（OrderLine）を持ち、明細の状態の遷移を自分で守る}
+  - {name: OrderLine, kind: エンティティ, note: 受注明細（EN-025）}
+  - {name: OrderLineStatus, kind: 値オブジェクト, note: 登録・保留・確定・出荷の指示を送った・一部出荷・出荷した・請求した・返品した・取り消し}
+  - {name: Quantity, kind: 値オブジェクト, term: TM-036, note: 販売単位の数量。入数（TM-038）で最小単位（TM-037）へ換算する}
+  - {name: DesiredDeliveryDate, kind: 値オブジェクト, term: TM-031}
+  - {name: HoldReason, kind: 値オブジェクト, term: TM-049, note: 保留の理由（与信の超過・マスタに無い・確かめのやり直し）}
+  - {name: PriceApplication, kind: ドメインサービス, term: TM-051, note: 契約単価（TM-009）→ 標準単価（TM-010）の順に当てる（FN-007）}
+  - {name: SalesLicenseCheck, kind: ドメインサービス, term: TM-017, note: 高度管理医療機器（TM-016）の明細に販売許可の有効を確かめる（FN-008）}
+  - {name: CreditCheck, kind: ドメインサービス, term: TM-019, note: 与信限度の残りと受注の金額を比べ、超えたら保留（FN-009）}
+  - {name: UrgentOrderPolicy, kind: ドメインサービス, term: TM-003, note: 受けた時刻と 15 時の締めで出荷日を決める（FN-011）}
+  - {name: EdiImportError, kind: 値オブジェクト, term: TM-056, note: 取り込めなかった注文の理由（FN-006）}
+- id: MD-02
+  name: shipping
+  label: 出荷
+  layer: domain
+  depends_on: []
+  fn: [FN-012, FN-013, FN-014, FN-015, FN-016, FN-017, FN-039]
+  note: 出荷指示（EN-026・027）・出荷実績（EN-028・029）・保管出荷実績（EN-030）・返品（EN-031）・短期限品了承（EN-016）
+  classes:
+  - {name: ShippingInstruction, kind: 集約, term: TM-004, note: 出荷指示と出荷指示明細。確定した受注明細から作る}
+  - {name: Shipment, kind: 集約, term: TM-005, note: 出荷実績と出荷実績明細。受注明細とつなぐ（FN-017）}
+  - {name: LotNumber, kind: 値オブジェクト, term: TM-012}
+  - {name: SerialNumber, kind: 値オブジェクト, term: TM-013}
+  - {name: ExpiryDate, kind: 値オブジェクト, term: TM-014}
+  - {name: ShortExpiryConsent, kind: 集約, term: TM-050, note: 短期限品了承（EN-016）。了承の無い医療機関の出荷指示に 90 日未満を出さない条件を付ける（FN-016）}
+  - {name: Return, kind: 集約, term: TM-040}
+  - {name: ShippingInstructionPlanner, kind: ドメインサービス, note: 確定した明細を物流センター・納品先ごとにまとめ、緊急受注を先に送る印を付ける（FN-012）}
+- id: MD-03
+  name: inventory
+  label: 在庫
+  layer: domain
+  depends_on: []
+  fn: [FN-018, FN-019, FN-020]
+  note: センター在庫（EN-032）。正は倉庫管理システム（TM-006）で、受け取った写しを持つ。引当（TM-035）は倉庫管理システムが行い、ここでは行わない
+  classes:
+  - {name: CenterStock, kind: 集約, note: 物流センター（TM-026）× 商品 × ロット番号 × 使用期限の在庫の数}
+  - {name: StockSnapshot, kind: 値オブジェクト, note: 受け取った在庫のファイル 1 本の中身。洗い替えの単位}
+  - {name: StockQuery, kind: 値オブジェクト, term: TM-045, note: 在庫照会の条件（商品・ロット番号・使用期限）}
+- id: MD-04
+  name: consignment
+  label: 預託在庫
+  layer: domain
+  depends_on: []
+  fn: [FN-022, FN-023, FN-040]
+  note: 預託在庫（EN-033）・消費報告（EN-035・036）・引き上げ（EN-034）
+  classes:
+  - {name: ConsignmentStock, kind: 集約, term: TM-007, note: 病院 × ロット番号の残り。残りを負にしない}
+  - {name: ConsumptionReport, kind: 集約, term: TM-008, note: 消費報告と消費報告明細。登録・訂正・取消の状態を持つ}
+  - {name: Withdrawal, kind: 集約, term: TM-041}
+  - {name: Gs1Code, kind: 値オブジェクト, term: TM-025, note: タブレットで読んだ GS1 バーコード番号から商品・ロット番号・使用期限を取り出す}
+  - {name: ConsumptionPolicy, kind: ドメインサービス, note: 消費の数を預託在庫の残りから減らし、使った日の単価を当てる対象にする}
+- id: MD-05
+  name: billing
+  label: 請求
+  layer: domain
+  depends_on: []
+  fn: [FN-025, FN-026, FN-027, FN-028, FN-029]
+  note: 締め（EN-037）・請求（EN-038〜040）・売上仕訳（EN-041）
+  classes:
+  - {name: Closing, kind: 集約, term: TM-018, note: 締め日 × 医療機関の締めの状態（締めた印。DP-08 の再開の単位）}
+  - {name: Invoice, kind: 集約, term: TM-022, note: 請求・請求明細・請求税額。請求の残り（入金で減る）を持つ}
+  - {name: InvoiceNumber, kind: 値オブジェクト, note: 欠番を許さない請求書番号}
+  - {name: BillingTarget, kind: 値オブジェクト, term: TM-046, note: 出荷した受注明細と消費報告明細の区切り}
+  - {name: TaxCalculation, kind: ドメインサービス, note: 税区分（EN-017）ごとに請求税額を出す}
+  - {name: SalesJournal, kind: 集約, term: TM-023, note: 締め 1 回の分の売上仕訳}
+- id: MD-06
+  name: receipt
+  label: 入金
+  layer: domain
+  depends_on: []
+  fn: [FN-045, FN-046]
+  note: 入金（EN-042）・消込（EN-043）
+  classes:
+  - {name: Receipt, kind: 集約, term: TM-048, note: 入金明細 1 行。消し込んだ金額と残り}
+  - {name: ReceiptAllocation, kind: エンティティ, term: TM-047, note: 入金と請求の結び付け}
+  - {name: AutoMatchPolicy, kind: ドメインサービス, note: 請求書番号と金額が合う入金を自動で消し込む（FN-045）。合わないものは経理の手（FN-046）}
+- id: MD-07
+  name: master
+  label: マスタ
+  layer: domain
+  depends_on: []
+  fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047]
+  note: 医療機関（EN-008〜014）・商品（EN-015・017〜021）・組織（EN-001〜003）のマスタの決まり（有効期間の重なり・必須）
+  classes:
+  - {name: MedicalInstitution, kind: 集約, term: TM-020, note: 医療機関。納品先（TM-032・最大 40）・医療機関担当者（TM-021）・販売許可（TM-017）・与信限度（TM-019）を持つ}
+  - {name: BillingParty, kind: 集約, term: TM-033}
+  - {name: Product, kind: 集約, note: 商品。医療機器分類（TM-015）・販売単位（TM-036）・入数（TM-038）・税区分を持つ}
+  - {name: StandardPrice, kind: 集約, term: TM-010}
+  - {name: ContractPrice, kind: 集約, term: TM-009, note: 医療機関 × 商品 × 期間。期間の重なりを許さない}
+  - {name: Lot, kind: エンティティ, term: TM-012, note: ロット（EN-021）}
+  - {name: ValidityPeriod, kind: 値オブジェクト, note: 有効期間（始め・終わり）}
+  - {name: Organization, kind: 集約, note: 社員・営業所・物流センター（TM-026）}
+- id: MD-08
+  name: trace
+  label: 追跡と回収
+  layer: domain
+  depends_on: []
+  fn: [FN-030, FN-031, FN-041]
+  note: 受注明細から請求明細までのつながりと、回収の対象の絞り込み。持つ表は無く、ほかの業務の表を読む
+  classes:
+  - {name: RecallCriteria, kind: 値オブジェクト, term: TM-011, note: 商品とロット番号の条件}
+  - {name: RecallTarget, kind: 値オブジェクト, note: 出荷した医療機関・数量・出荷日と預託在庫の残り 1 行}
+  - {name: TradeTrace, kind: 値オブジェクト, note: 受注明細 → 出荷指示 → 出荷実績 → 消費報告 → 請求明細 → 売上仕訳のつながり（FN-041）}
+- id: MD-09
+  name: access
+  label: 利用者と権限
+  layer: domain
+  depends_on: []
+  fn: [FN-042]
+  note: 利用者（EN-004）・役割（EN-005）・利用者役割（EN-006）
+  classes:
+  - {name: User, kind: 集約, note: 社内の利用者と医療機関担当者（TM-021）。停止の状態を持つ}
+  - {name: Role, kind: 集約}
+  - {name: Permission, kind: 値オブジェクト, note: 役割ごとに使える API}
+  - {name: DataScope, kind: 値オブジェクト, note: 見られる医療機関の範囲（自分の医療機関・担当・営業所・全部）}
+- id: MD-10
+  name: audit
+  label: 操作記録
+  layer: domain
+  depends_on: []
+  fn: [FN-043]
+  note: 操作記録（EN-007）
+  classes:
+  - {name: OperationLog, kind: 集約, term: TM-053, note: 登録・変更・取消・出力・個人情報の参照の 1 件}
+  - {name: OperationKind, kind: 値オブジェクト}
+- id: MD-11
+  name: migration
+  label: 移行
+  layer: domain
+  depends_on: []
+  fn: [FN-044]
+  note: 移行の変換のルール（MR）とコードの読み替え（MC）を当てる。ルールの中身は移行設計（migration-design.yaml）
+  classes:
+  - {name: MigrationRun, kind: 集約, note: 移すまとまりごとの取り込みの 1 回。件数と取り込めなかった行}
+  - {name: CodeMapping, kind: 値オブジェクト, note: いまのコード → 新しいコードの読み替え}
+  - {name: RecordConverter, kind: ドメインサービス, note: いまの行をエンティティの値に変える}
+# ---------------------------------------------------------------- application（処理の流れ。トランザクションの境界）
+- id: MD-12
+  name: app_common
+  label: 処理の流れの共通
+  layer: application
+  depends_on: []
+  protection: [DP-01, DP-02, DP-05, DP-06, DP-09]
+  note: ユースケースが使うポート（抽象）。トランザクションを開いて閉じるのはユースケースで、UnitOfWork はその器。実装は adapter（MD-24・MD-25）
+  classes:
+  - {name: UnitOfWork, kind: ポート, note: 1 つのユースケースで 1 つ開き、成功でコミット・例外でロールバック（DP-01）。定時のジョブは処理の単位ごとに開き直す（DP-02）}
+  - {name: OutboxPort, kind: ポート, note: 送信待ちの行を業務の更新と同じトランザクションで足す（DP-06）}
+  - {name: IdempotencyPort, kind: ポート, note: 受付の番号（Idempotency-Key）で 2 回目を止め、1 回目の結果を返す（DP-09）}
+  - {name: JobLockPort, kind: ポート, note: 定時のジョブの二重の起動を止める（DP-05）}
+  - {name: Clock, kind: ポート, note: 今の時刻と JST の業務日付}
+  - {name: ConcurrencyConflict, kind: 例外, note: 楽観ロックの衝突。API で 409（E-COM-409）}
+  - {name: LockTimeout, kind: 例外, note: 行を 5 秒で取れない。API で 503（E-COM-503）}
+- id: MD-13
+  name: order_app
+  label: 受注の処理
+  layer: application
+  depends_on: [MD-01, MD-12, MD-22]
+  fn: [FN-001, FN-003, FN-005, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
+  protection: [DP-01, DP-02, DP-03, DP-04, DP-09, DP-10]
+  note: >-
+    受注登録・Web 注文は API の 1 回で 1 トランザクション（DP-01）。確定で与信を確かめるときは医療機関の与信の行を先に取る（DP-04。取る処理は MD-24）。
+    受注の変更・取消・保留受注の承認は読んだ版で更新する（DP-03）。EDI は 1 本のファイルの注文 1 件ずつコミット（DP-02）。確定の後の出荷指示の作成（MD-14）は送信待ちを通して後で行う
+  classes:
+  - {name: RegisterOrder, kind: ユースケース, term: TM-044, note: FN-001。マスタを読み、PriceApplication・SalesLicenseCheck を通して受注を作る}
+  - {name: ChangeOrCancelOrder, kind: ユースケース, note: FN-001。出荷指示を送る前まで。確かめをやり直し、通らなければ保留に戻す}
+  - {name: PlaceWebOrder, kind: ユースケース, note: FN-003。注文を作り受注にする}
+  - {name: ReceiveEdiOrderFile, kind: ユースケース, term: TM-024, note: FN-005。受け取りの記録を付けて取り込みへ渡す}
+  - {name: ImportEdiOrders, kind: ユースケース, note: FN-006。取り込めない注文は保留にして取込エラーに残す}
+  - {name: ApplyPrice, kind: ユースケース, term: TM-051, note: FN-007。受注の日に合う契約単価・標準単価を読んで当てる}
+  - {name: CheckSalesLicense, kind: ユースケース, note: FN-008}
+  - {name: ApproveHeldOrder, kind: ユースケース, term: TM-049, note: FN-009。経理の課長が保留受注を承認・差し戻す}
+  - {name: ConfirmOrder, kind: ユースケース, term: TM-002, note: FN-010。与信の行を取って残りを確かめ、確定にする}
+  - {name: JudgeUrgentOrder, kind: ユースケース, term: TM-003, note: FN-011}
+  - {name: ListOrders, kind: ユースケース, note: FN-038。受注一覧（帳票は MD-27）}
+  - {name: OrderRepository, kind: ポート, note: 受注の読み書き。save は読んだ版を渡す}
+  - {name: OrderRequestRepository, kind: ポート}
+  - {name: CreditLimitRepository, kind: ポート, note: lock_for_update で医療機関の与信の行を取る}
+- id: MD-14
+  name: shipping_app
+  label: 出荷の処理
+  layer: application
+  depends_on: [MD-02, MD-12, MD-22]
+  fn: [FN-012, FN-013, FN-014, FN-015, FN-016, FN-017, FN-039]
+  protection: [DP-02, DP-03, DP-05, DP-06, DP-08, DP-10]
+  note: >-
+    出荷指示の作成は定時のジョブ（毎時）と緊急受注（送信待ちを 1 分ごと）で動き、ジョブの二重の起動を止める（DP-05）。出荷指示のファイルの送りはコミットの後（DP-06・MD-25）。
+    出荷実績の取り込みはファイル 1 本で 1 トランザクション（DP-02）。受注明細の状態の更新（出荷した）もここで行う
+  classes:
+  - {name: CreateShippingInstructions, kind: ユースケース, term: TM-004, note: FN-012}
+  - {name: SendShippingInstructions, kind: ユースケース, note: FN-013。出荷指示を送信待ちに積む}
+  - {name: ImportShipments, kind: ユースケース, term: TM-005, note: FN-014・FN-015・FN-017。ロット番号・シリアル番号・使用期限を記録し、預託の補充なら預託在庫を増やす（MD-16 のユースケースを呼ぶ）}
+  - {name: RecordShortExpiryConsent, kind: ユースケース, term: TM-050, note: FN-016}
+  - {name: ListShipments, kind: ユースケース, note: FN-039}
+  - {name: ShippingInstructionRepository, kind: ポート}
+  - {name: ShipmentRepository, kind: ポート}
+- id: MD-15
+  name: inventory_app
+  label: 在庫の処理
+  layer: application
+  depends_on: [MD-03, MD-04, MD-12, MD-22]
+  fn: [FN-018, FN-019, FN-020]
+  protection: [DP-02, DP-08, DP-10]
+  note: 在庫のファイル 1 本で 1 トランザクション（DP-02）。在庫照会は預託在庫（MD-04）も読む
+  classes:
+  - {name: ImportCenterStock, kind: ユースケース, note: FN-018・FN-019}
+  - {name: QueryStock, kind: ユースケース, term: TM-045, note: FN-020}
+  - {name: CenterStockRepository, kind: ポート}
+- id: MD-16
+  name: consignment_app
+  label: 預託在庫の処理
+  layer: application
+  depends_on: [MD-04, MD-12, MD-22]
+  fn: [FN-022, FN-023, FN-040]
+  protection: [DP-01, DP-03, DP-04, DP-05, DP-09]
+  note: >-
+    消費報告の登録は API の 1 回で 1 トランザクション（DP-01）。預託在庫の行を主キーの昇順で先に取って残りを減らす（DP-04）。
+    営業事務の訂正・取消は読んだ版で更新し（DP-03）、締めの途中なら締めのコミットまで待つ（DP-05）
+  classes:
+  - {name: ManageConsignmentStock, kind: ユースケース, note: FN-022。出荷実績で増やす・引き上げで減らす}
+  - {name: RegisterConsumptionReport, kind: ユースケース, term: TM-008, note: FN-023}
+  - {name: CorrectConsumptionReport, kind: ユースケース, note: FN-023。営業事務の訂正と取消}
+  - {name: ListConsumptionReports, kind: ユースケース, note: FN-040}
+  - {name: ConsignmentStockRepository, kind: ポート, note: lock_for_update は主キーの昇順で取る}
+  - {name: ConsumptionReportRepository, kind: ポート}
+- id: MD-17
+  name: billing_app
+  label: 請求の処理
+  layer: application
+  depends_on: [MD-05, MD-12, MD-22]
+  fn: [FN-025, FN-026, FN-027, FN-028, FN-029]
+  protection: [DP-02, DP-04, DP-05, DP-06, DP-08]
+  note: >-
+    締めは医療機関 1 件で 1 トランザクション（DP-02）。始めにジョブのロック（DP-05）、医療機関の行を取ってから集計する。請求書番号は採番の行を取って足す（DP-04）。
+    PDF は請求書ごとに作成済みの印を付け、売上仕訳の CSV は締め 1 回の分を作り直して送信待ちに積む（DP-08）
+  classes:
+  - {name: CloseBilling, kind: ユースケース, term: TM-018, note: FN-025}
+  - {name: IssueInvoices, kind: ユースケース, term: TM-022, note: FN-026・FN-027。PDF の作成は MD-27、知らせのメールは送信待ち}
+  - {name: CreateSalesJournal, kind: ユースケース, term: TM-023, note: FN-028}
+  - {name: SendSalesJournal, kind: ユースケース, term: TM-052, note: FN-029。CSV を送信待ちに積む}
+  - {name: ClosingRepository, kind: ポート}
+  - {name: InvoiceRepository, kind: ポート}
+  - {name: InvoiceNumberIssuer, kind: ポート, note: 欠番を許さない採番}
+  - {name: InvoiceRenderer, kind: ポート, note: 請求書の PDF と郵送の印刷用のファイル}
+- id: MD-18
+  name: receipt_app
+  label: 入金の処理
+  layer: application
+  depends_on: [MD-06, MD-12, MD-22]
+  fn: [FN-045, FN-046]
+  protection: [DP-01, DP-04, DP-09, DP-10]
+  note: 入金明細のファイルの取り込みと消込は API の 1 回で 1 トランザクション（DP-01）。請求の行を主キーの昇順で取って残りを減らす（DP-04）
+  classes:
+  - {name: ImportReceiptStatements, kind: ユースケース, term: TM-048, note: FN-045。自動の消込まで}
+  - {name: AllocateReceipt, kind: ユースケース, term: TM-047, note: FN-046}
+  - {name: ReceiptRepository, kind: ポート}
+- id: MD-19
+  name: master_app
+  label: マスタの処理
+  layer: application
+  depends_on: [MD-07, MD-12, MD-22]
+  fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047]
+  protection: [DP-01, DP-03]
+  note: マスタの保守は API の 1 回で 1 トランザクション（DP-01）、読んだ版で更新する（DP-03）
+  classes:
+  - {name: MaintainMedicalInstitution, kind: ユースケース, term: TM-020, note: FN-032・FN-033}
+  - {name: MaintainProduct, kind: ユースケース, note: FN-034・FN-035}
+  - {name: MaintainContractPrice, kind: ユースケース, term: TM-009, note: FN-036・FN-037}
+  - {name: MaintainBillingParty, kind: ユースケース, term: TM-033, note: FN-047}
+  - {name: MasterReader, kind: ポート, note: ほかの業務の処理がマスタを読む口（単価・販売許可・入数）}
+  - {name: MedicalInstitutionRepository, kind: ポート}
+  - {name: ProductRepository, kind: ポート}
+  - {name: ContractPriceRepository, kind: ポート}
+- id: MD-20
+  name: trace_app
+  label: 追跡と回収の処理
+  layer: application
+  depends_on: [MD-08, MD-12, MD-22]
+  fn: [FN-030, FN-031, FN-041]
+  note: 読むだけ。回収対象一覧の控えを置き、出力を操作記録に残す
+  classes:
+  - {name: SearchRecallTargets, kind: ユースケース, term: TM-011, note: FN-030・FN-031}
+  - {name: TraceTrade, kind: ユースケース, note: FN-041}
+  - {name: TraceQuery, kind: ポート}
+- id: MD-21
+  name: access_app
+  label: 利用者と権限の処理
+  layer: application
+  depends_on: [MD-09, MD-12, MD-22]
+  fn: [FN-042]
+  protection: [DP-01, DP-03]
+  note: ログインとセッション、役割の確かめと見られるデータの絞り込み。利用者と権限の管理は読んだ版で更新する（DP-03）
+  classes:
+  - {name: Login, kind: ユースケース, note: 認証の仕組み（MD-26）の結果からセッションを作る}
+  - {name: Logout, kind: ユースケース}
+  - {name: AuthorizeRequest, kind: ユースケース, note: 役割で API を許すかと DataScope を決める}
+  - {name: ManageUsersAndRoles, kind: ユースケース, note: SC-22。停止でその人のセッションをすべて消す}
+  - {name: UserRepository, kind: ポート}
+  - {name: SessionStore, kind: ポート}
+  - {name: IdentityProvider, kind: ポート}
+- id: MD-22
+  name: audit_app
+  label: 操作記録の処理
+  layer: application
+  depends_on: [MD-10, MD-12]
+  fn: [FN-043]
+  note: ほかの処理が同じトランザクションの中で呼ぶ。書けなければその操作を止める
+  classes:
+  - {name: RecordOperation, kind: ユースケース, term: TM-053, note: ほかのユースケースから呼ぶ}
+  - {name: SearchOperationLogs, kind: ユースケース, note: SC-23}
+  - {name: OperationLogRepository, kind: ポート}
+- id: MD-23
+  name: migration_app
+  label: 移行の処理
+  layer: application
+  depends_on: [MD-11, MD-12]
+  fn: [FN-044]
+  protection: [DP-08]
+  note: 移すまとまりごとに、置き場の表を空にして入れ直す（DP-08）。件数と取り込めなかった行を出す
+  classes:
+  - {name: ImportMigrationData, kind: ユースケース, note: FN-044}
+  - {name: ReconcileMigration, kind: ユースケース, note: 件数と金額の照合}
+  - {name: LegacyExtractReader, kind: ポート}
+# ---------------------------------------------------------------- adapter（外とのつなぎ）
+- id: MD-24
+  name: persistence
+  label: DB のリポジトリと排他
+  layer: adapter
+  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-23, MD-01, MD-02, MD-03, MD-04, MD-05, MD-06, MD-07, MD-08, MD-09, MD-10, MD-11]
+  protection: [DP-01, DP-02, DP-03, DP-04, DP-05, DP-08, DP-09, DP-10]
+  note: >-
+    SQLAlchemy 2.0 で application のポートを実装する。版の比べ方（楽観ロック）は共通カラム version を更新の条件に入れ、0 件なら ConcurrencyConflict。
+    行を先に取る処理（悲観ロック）は SELECT … FOR UPDATE を主キーの昇順で取り、lock_timeout 5 秒で LockTimeout。
+    業務の表のリポジトリ（受注・出荷・在庫・預託在庫・請求・入金・マスタ・利用者・操作記録・移行）はここに置く
+  classes:
+  - {name: SqlAlchemyUnitOfWork, kind: アダプタ, note: UnitOfWork の実装。セッションを 1 つ持ち、READ COMMITTED}
+  - {name: OptimisticVersionGuard, kind: アダプタ, note: "DP-03。UPDATE … WHERE id = :id AND version = :読んだ版 で 1 を足す。ヘッダと明細はヘッダの版で守る"}
+  - {name: RowLocker, kind: アダプタ, note: DP-04・DP-05。主キーの昇順で FOR UPDATE。与信の行・預託在庫の行・請求の行・締めの医療機関の行}
+  - {name: AdvisoryJobLock, kind: アダプタ, note: DP-05。pg_try_advisory_lock。JobLockPort の実装}
+  - {name: InvoiceNumberTable, kind: アダプタ, note: DP-04。採番の表の行を取って足す。InvoiceNumberIssuer の実装}
+  - {name: OutboxTable, kind: アダプタ, note: DP-06。送信待ちの表（待ち・送り中・済み・失敗）。OutboxPort の実装}
+  - {name: IdempotencyTable, kind: アダプタ, note: DP-09。受付の記録の表（24 時間）。IdempotencyPort の実装}
+  - {name: ReceivedFileTable, kind: アダプタ, note: DP-10。受け取りの記録（連携・ファイルの名前・SHA-256 で一意）と処理の状態（DP-08）}
+  - {name: SqlOrderRepository, kind: リポジトリ, term: TM-001, note: 版で更新（DP-03）}
+  - {name: SqlCreditLimitRepository, kind: リポジトリ, term: TM-019, note: 確定で行を取る（DP-04）}
+  - {name: SqlShippingRepository, kind: リポジトリ, note: 出荷指示・出荷実績・短期限品了承（版で更新 DP-03）}
+  - {name: SqlStockRepository, kind: リポジトリ, note: センター在庫の洗い替え}
+  - {name: SqlConsignmentRepository, kind: リポジトリ, term: TM-007, note: 預託在庫の行を取る（DP-04）。消費報告の訂正は版（DP-03）}
+  - {name: SqlBillingRepository, kind: リポジトリ, note: 締め・請求・売上仕訳。締めの医療機関の行を取る（DP-05）}
+  - {name: SqlReceiptRepository, kind: リポジトリ, note: 入金・消込。請求の残りの行を取る（DP-04）}
+  - {name: SqlMasterRepository, kind: リポジトリ, note: マスタ。版で更新（DP-03）}
+  - {name: SqlTraceQuery, kind: リポジトリ, note: 受注明細から売上仕訳までをつないで読む}
+  - {name: SqlUserRepository, kind: リポジトリ, note: 利用者・役割。版で更新（DP-03）。セッションの表も持つ}
+  - {name: SqlOperationLogRepository, kind: リポジトリ, term: TM-053}
+  - {name: SqlMigrationStaging, kind: リポジトリ, note: 置き場の表を空にして入れ直す}
+- id: MD-25
+  name: integration
+  label: 外部 IF のファイルの送受信
+  layer: adapter
+  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-17, MD-18, MD-23]
+  fn: [FN-005, FN-013, FN-015, FN-019, FN-029, FN-045, FN-044]
+  protection: [DP-06, DP-07, DP-10]
+  note: >-
+    連携のワーカーが送信待ちを 1 分ごとに読み、ファイルを置く・メールを送る。失敗は 5 分おきに 3 回まで同じファイルの名前で送り直し、続けば失敗にして知らせる（DP-06）。
+    受け取りは中身のハッシュで二重を止めてから application へ渡す（DP-10）。文字コードの変換（会計は Shift_JIS）もここ
+  classes:
+  - {name: OutboxWorker, kind: アダプタ, note: 送信待ちの行の状態を進める。送り直しの回数と間隔を持つ}
+  - {name: WmsFileGateway, kind: ゲートウェイ, term: TM-006, note: 出荷指示の送り（IF-01）・出荷実績と在庫の受け取り（IF-02 ほか）}
+  - {name: EdiFileGateway, kind: ゲートウェイ, term: TM-024, note: 注文の受け取りと結果の返し}
+  - {name: AccountingCsvGateway, kind: ゲートウェイ, term: TM-052, note: 売上仕訳の CSV（Shift_JIS・置き換えの表）}
+  - {name: BankStatementReader, kind: ゲートウェイ, term: TM-048, note: 経理が上げた入金明細の CSV を読む}
+  - {name: LegacyExtractFileReader, kind: ゲートウェイ, note: 移行の取り出しのファイルを読む（LegacyExtractReader の実装）}
+  - {name: SftpClient, kind: アダプタ}
+  - {name: SesMailSender, kind: アダプタ, note: 請求書の発行・連携の失敗の知らせ}
+- id: MD-26
+  name: auth
+  label: 認証
+  layer: adapter
+  depends_on: [MD-12, MD-21]
+  fn: [FN-042]
+  note: Cognito（社内の利用者の集まり・医療機関担当者の集まり）と OIDC でつなぎ、トークンはサーバの側に置く（BFF）。セッションの Cookie は社内向けと医療機関向けで分ける
+  classes:
+  - {name: CognitoIdentityProvider, kind: アダプタ, note: IdentityProvider の実装}
+  - {name: SessionCookie, kind: アダプタ, note: HttpOnly・Secure・SameSite=Lax。30 分で切る}
+- id: MD-27
+  name: reports
+  label: 帳票とファイルの置き場
+  layer: adapter
+  depends_on: [MD-12, MD-13, MD-14, MD-16, MD-17, MD-20]
+  fn: [FN-027, FN-031, FN-038, FN-039, FN-040]
+  note: 請求書の PDF は WeasyPrint で HTML のひな形から作る（ロット番号を載せる医療機関で分岐）。一覧の出力と置き場（S3）
+  classes:
+  - {name: WeasyPrintInvoiceRenderer, kind: アダプタ, term: TM-022, note: InvoiceRenderer の実装。郵送の印刷用のまとめた PDF も}
+  - {name: ListExporter, kind: アダプタ, note: 受注一覧・出荷一覧・預託在庫消費一覧・回収対象一覧の出力}
+  - {name: S3FileStore, kind: アダプタ, note: 請求書の PDF（10 年）・連携のファイル（1 年）・回収対象一覧の控え}
+- id: MD-28
+  name: web_api
+  label: API の入口
+  layer: adapter
+  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-26]
+  note: FastAPI のルータ（/api/internal と /api/portal）。Pydantic で形を確かめ、権限を確かめてからユースケースを 1 つ呼ぶ。トランザクションは開かない（ユースケースが開く）
+  classes:
+  - {name: InternalRouter, kind: アダプタ, note: 社内向けの API}
+  - {name: PortalRouter, kind: アダプタ, note: 医療機関向けの API}
+  - {name: IdempotencyKeyHeader, kind: アダプタ, note: Idempotency-Key の見出しを受けてユースケースへ渡す（DP-09）}
+  - {name: ProblemDetailsHandler, kind: アダプタ, note: 業務のエラーと ConcurrencyConflict（409）・LockTimeout（503）を RFC 9457 の形にする}
+- id: MD-29
+  name: jobs
+  label: 定時のジョブの入口
+  layer: adapter
+  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-17, MD-23, MD-25]
+  fn: [FN-006, FN-012, FN-014, FN-018, FN-025, FN-026, FN-028, FN-044]
+  protection: [DP-02, DP-05, DP-08]
+  note: EventBridge Scheduler が起こす ECS のタスクの入口。始めにジョブのロック（DP-05）を取り、処理の単位ごとにユースケースを呼ぶ（DP-02）。再開は印の無いものから（DP-08）
+  classes:
+  - {name: JobRunner, kind: アダプタ, note: ジョブの名前でユースケースを選んで動かす}

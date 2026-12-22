@@ -1,0 +1,264 @@
+# 単体テスト仕様（test-designer の 2 人目。設計チームの段 4。2026-12-21 初回の設計）
+# 機能 FN-034。出どころ（from）は決定表・状態の遷移・API のエラーのコード・画面の項目の範囲。from の無いケースは機能のエラー・観点の種類（aspect）を確かめる分
+# 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
+items:
+- id: UT-702
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn: &id001
+  - FN-034
+  - FN-035
+  technique: エラー
+  aspect: 二重登録
+  from: API-054#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    商品コード: P0000000000000000001（もうある）
+  expected: 409 DUPLICATE_KEY。商品は 1 件のまま
+- id: UT-703
+  target:
+    module: MD-07
+    function: Product.validate_gtin
+  fn: *id001
+  technique: エラー
+  from: API-054#GTIN_REQUIRED
+  error: GTIN_REQUIRED
+  input:
+    商品コード: P0000000000000000100
+    医療機器分類: 04（高度管理医療機器）
+    GS1 バーコード番号: 空
+  expected: 422 GTIN_REQUIRED（高度管理医療機器は GS1 バーコード番号が要ります）。商品 0 件
+- id: UT-704
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn: *id001
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-054#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    商品コード: P0000000000000000101
+    税区分: T999（無い）
+  expected: 422 MASTER_NOT_FOUND。商品 0 件
+- id: UT-705
+  target:
+    module: MD-07
+    function: Product.validate_gtin
+  fn: *id001
+  technique: エラー
+  from: API-055#GTIN_REQUIRED
+  error: GTIN_REQUIRED
+  input:
+    商品: P0000000000000000001（医療機器分類 03・GS1 バーコード番号 空・版 2）
+    医療機器分類: 04 に変える
+  expected: 422 GTIN_REQUIRED。医療機器分類は 03・版 2 のまま
+- id: UT-706
+  target:
+    module: MD-19
+    function: MaintainProduct.change
+  fn: *id001
+  technique: エラー
+  from: API-055#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    商品: P0000000000000000001（版 2）
+    医療機器分類: 99（無い）
+  expected: 422 MASTER_NOT_FOUND。商品は版 2 のまま
+- id: UT-707
+  target:
+    module: MD-19
+    function: MaintainProduct.change
+  fn: *id001
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-055#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    商品: P0000000000000000001（今の版 3）
+    画面で読んだ版: 2
+    入数: 20
+  expected: 409 VERSION_CONFLICT。入数は 10・版 3 のまま
+- id: UT-708
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn: *id001
+  technique: エラー
+  from: API-056#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    商品: P0000000000000000001
+    適用開始日: 2027-04-01（同じ日の標準単価がもうある）
+    標準単価: 1200.0
+  expected: 409 DUPLICATE_KEY。標準単価は 1 件のまま
+- id: UT-709
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn: *id001
+  technique: エラー
+  from: API-056#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    商品: P0000000000000000001（今の版 4）
+    画面で読んだ版: 3
+    適用開始日: '2027-10-01'
+    標準単価: 1250.0
+  expected: 409 VERSION_CONFLICT。標準単価は増えない
+- id: UT-710
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn: *id001
+  technique: 境界値
+  from: SC-07#入数
+  error: VALIDATION_ERROR
+  input:
+    商品コード: P0000000000000000102
+    入数: 0
+  expected: 400 VALIDATION_ERROR。商品 0 件
+- id: UT-711
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn: *id001
+  technique: 境界値
+  from: SC-07#入数
+  input:
+    商品コード: P0000000000000000102
+    入数: 1
+    販売単位: 箱
+    最小単位: 本
+  expected: 商品 1 件（入数 1）を登録する
+- id: UT-712
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn: *id001
+  technique: 境界値
+  from: SC-07#標準単価
+  error: VALIDATION_ERROR
+  input:
+    商品: P0000000000000000001
+    適用開始日: '2027-10-01'
+    標準単価: -0.01
+  expected: 400 VALIDATION_ERROR。標準単価は増えない
+- id: UT-713
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn: *id001
+  technique: 境界値
+  from: SC-07#標準単価
+  input:
+    商品: P0000000000000000001
+    適用開始日: '2027-10-01'
+    標準単価: 0.0
+  expected: 標準単価 1 件（0.00・適用開始日 2027-10-01）を登録する
+- id: UT-714
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn: *id001
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    商品: P0000000000000000001
+    適用開始日: '2027-10-01'
+    標準単価: 123.456
+  expected: 400 VALIDATION_ERROR（小数 3 桁）。標準単価は増えない
+- id: UT-715
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn: *id001
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  input:
+    商品コード: P0000000000000000103
+    ロット番号の管理: 要らない
+    標準単価: 800.00（適用開始日 2027-10-01）
+    前提: 標準単価の行の作成で DB の誤りが起きる
+  expected: ロールバックする。商品 0 件・標準単価 0 件・ロットなしのロット 0 件
+- id: UT-716
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn: *id001
+  technique: 同値分割
+  input:
+    商品コード: P0000000000000000104
+    ロット番号の管理: 要らない
+    標準単価: 800.00（適用開始日 2027-10-01）
+  expected: 商品 1 件・標準単価 1 件・ロットなしのロット 1 件を作る。操作記録 1 行
+- id: UT-717
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-034
+  technique: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 営業事務（SH-02）
+    呼ぶ API: API-054 商品登録
+    商品コード: P0000000000000000105
+  expected: 403 FORBIDDEN。商品 0 件
+# ---- 2026-12-21 改訂（DC-082。U1 の抜け）
+- id: UT-950
+  target:
+    module: MD-19
+    function: MaintainProduct.register
+  fn:
+  - FN-034
+  - FN-035
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-054#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    商品コード: P0000000000000000106
+    医療機器分類: 03（一般医療機器）
+    標準単価: 1,500（適用開始日 2027-10-01）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで商品 0 件・標準単価 0 行・ロットなしの行 0 行
+- id: UT-951
+  target:
+    module: MD-19
+    function: MaintainProduct.change
+  fn:
+  - FN-034
+  - FN-035
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-055#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    商品: P0000000000000000001（入数 10・版 2）
+    変える入数: 20
+    画面で読んだ版: 2
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで商品は入数 10・版 2 のまま
+- id: UT-952
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  - FN-007
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-056#OPERATION_LOG_FAILED
+  decided_by:
+  - DC-082
+  input:
+    商品: P0000000000000000001（標準単価 1 行。適用開始日 2026-04-01・版 2）
+    足す標準単価: 1,600（適用開始日 2027-10-01）
+    画面で読んだ版: 2
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで標準単価は 1 行のまま・古い行の適用終了日も変えない・商品は版 2 のまま

@@ -1,0 +1,55 @@
+# 画面の詳細（ux-designer A・2026-12-21 の初回の設計）。画面詳細設計書 DOC-D23 の元
+# 根拠: FN-009・FN-010・BP-01-S12（経理の課長が与信の限度を超えた受注を承認する。2 営業日たった保留は知らせる）・BP-01 の状態の遷移（保留 → 確定 by SH-19）・
+#       API-002/004/007/008・INQ-165（止めた後の扱いは問合せの候補。推す案は明細を取り消しにして営業事務へ知らせる）
+# 探す手がかり: 経理の課長はメニューの「承認待ち ＜件数＞」から開き、古い順に片付ける。医療機関・受注日・登録した営業事務で絞る
+id: SC-09
+purpose: 与信の限度を超えて保留になった受注を、経理の課長が与信の限度・残りと並べて見て、承認して確定するか止める
+roles: [SH-19]
+inquiry: [INQ-177, INQ-165]
+decided_by: [DC-091]
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, ログインした人, 承認待ちの件数]}
+  - {name: 条件, items: [受注日, 医療機関, 保留理由, 受付者]}
+  - {name: 保留の受注の一覧, items: [受注番号, 受注日, 医療機関, 医療機関名, 税抜合計金額, 与信限度額, 与信の残り, 超える額, 保留理由, 受付者, 保留からの営業日]}
+  - {name: 選んだ受注, items: [受注の明細, 承認のコメント, 取消理由]}
+  - {name: 操作, items: [承認して確定, 承認しないで止める, 受注照会を開く]}
+search:
+- {name: 受注日, kind: 範囲, maps_to: 受注.受注日, type: date}
+- {name: 医療機関, kind: 選択, maps_to: 受注.医療機関}
+- {name: 保留理由, kind: 複数選択, maps_to: 受注明細.保留理由, default: 与信超過}
+- {name: 受付者, kind: 選択, maps_to: 受注.受付者}
+list:
+  columns: [受注番号, 受注日, 医療機関, 医療機関名, 税抜合計金額, 与信限度額, 与信の残り, 超える額, 保留理由, 受付者, 保留からの営業日]
+  sort: [{by: 受注日, order: 昇順}, {by: 受注番号, order: 昇順}]
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す}
+  next: SC-17
+fields:
+- {name: 受注番号, area: 保留の受注の一覧, io: 表示, maps_to: 受注.受注番号, type: string(12)}
+- {name: 受注日, area: 保留の受注の一覧, io: 表示, maps_to: 受注.受注日, type: date}
+- {name: 医療機関名, area: 保留の受注の一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 税抜合計金額, area: 保留の受注の一覧, io: 表示, maps_to: 受注.税抜合計金額, type: "decimal(12,0)"}
+- {name: 与信限度額, area: 保留の受注の一覧, io: 表示, maps_to: 与信限度.与信限度額, type: "decimal(12,0)"}
+- {name: 与信の残り, area: 保留の受注の一覧, io: 表示, type: "decimal(12,0)", check: 与信限度額から売掛の残り・未請求の出荷・確定した受注の未出荷の分を引いた額（FN-009。API-008 が添える）}
+- {name: 超える額, area: 保留の受注の一覧, io: 表示, type: "decimal(12,0)", check: 税抜合計金額 − 与信の残り}
+- {name: 保留理由, area: 保留の受注の一覧, io: 表示, maps_to: 受注明細.保留理由, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)", check: 承認できるのは与信超過だけ。ほかは表示だけ}
+- {name: 受付者, area: 保留の受注の一覧, io: 表示, maps_to: 受注.受付者, type: string(36)}
+- {name: 保留からの営業日, area: 保留の受注の一覧, io: 表示, type: integer, check: 2 営業日以上は琥珀の印（営業事務と担当の営業へ知らせが出ている）}
+- {name: 承認のコメント, area: 選んだ受注, io: 入力, type: string(200)}
+- {name: 取消理由, area: 選んだ受注, io: 入力, maps_to: 受注明細.取消理由, type: string(200), check: 承認しないで止めるときは必須}
+events:
+- {trigger: 画面を開いた・探すのボタン, action: 保留の受注を古い順に出す, api: API-008, fn: [FN-009], message: MSG-05}
+- {trigger: 一覧の行を選んだ, action: 受注の明細を下に出す, api: API-004}
+- {trigger: 承認して確定のボタン, action: 与信の超過を承認し、システムが受注を確定する, api: API-002, fn: [FN-009, FN-010], message: MSG-01}
+- {trigger: 承認しないで止めるのボタン, action: 取消理由を入れさせて止める（止めた後の扱いは INQ-165 の回答で確定。推す案は明細を取り消しにし、登録した営業事務と担当の営業へ知らせる）, api: API-007, fn: [FN-009], message: MSG-02}
+- {trigger: 与信超過でない保留を承認しようとした, action: 承認しない, api: API-002, message: MSG-03}
+- {trigger: 版が合わない・もう保留でない, action: 保存せず、一覧を読み直す, api: [API-002, API-007], message: MSG-04}
+- {trigger: 承認・止めるで混み合って医療機関の行を取れない, action: 保存せず（保留のまま）、もう一度押させる, api: [API-002, API-007], message: MSG-06}
+- {trigger: 受注照会を開くのボタン, action: 選んだ受注の受注照会へ移る, next: SC-17}
+messages:
+- {id: MSG-01, kind: 完了, text: 承認しました。受注 ＜受注番号＞ を確定しました, when: 承認できた}
+- {id: MSG-02, kind: 完了, text: 受注 ＜受注番号＞ を承認しないで止めました, when: 止められた}
+- {id: MSG-03, kind: エラー, text: 与信超過でない保留は承認できません（営業事務が直します）, when: HOLD_NOT_APPROVABLE（この文を正とし、機能・API の message と結合テスト IT-02 P5 をこれに揃える。DC-091）}
+- {id: MSG-06, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT（医療機関の行を 5 秒取れない。受注は保留のまま。DC-077・DC-091）}
+- {id: MSG-04, kind: エラー, text: ほかの人が先にこの受注を変えました。一覧を読み直しました, when: VERSION_CONFLICT・NOT_ON_HOLD}
+- {id: MSG-05, kind: 案内, text: 承認待ちの受注はありません, when: 0 件}

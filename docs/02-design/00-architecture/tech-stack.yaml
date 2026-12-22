@@ -1,0 +1,294 @@
+# 技術スタック（system-architect・設計チームの段 1）。方式設計書（DOC-D01）の 4 章の原本
+# 入力: 要件の tech-stack.yaml（TS-01〜13 の案）・設計の architecture.yaml（AR・ADR・DP）・04-plan/infra-policy.yaml（IP-NN）・docs/00-project/decisions.yaml
+# - 2026-12-21 初回の設計。要件定義の段で入れた仮の値（Python 3.99 ほか）を、要件の案から作り直した。TS の ID は要件の案を引き継ぎ、設計で足したものは TS-14 から
+# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。開発側の社内の未決（IaC の道具）も 案 のまま
+# - version は主な版（メジャー・マイナー）をここで固定する。パッチの版までの固定は lock ファイル（uv.lock・package-lock.json）で、env-engineer が環境を作るときに固める。
+#   lock で固めた版がここの主な版と違ったら、この行を直して決定の記録に残す（latest は使わない）
+# - env-engineer はこのファイルだけを読んで環境（Dockerfile・compose.yaml・.devcontainer）を用意する。status: 案 の行は環境に持ち込まない
+meta:
+  title: 技術スタック（確定）
+  renders_to:
+  - doc: DOC-D01
+    part: '4'
+
+items:
+- id: TS-01
+  layer: 言語
+  choice: Python 3.13（API・定時のジョブ・連携のワーカー）と TypeScript 5（画面）
+  status: 確定
+  version: Python 3.13・TypeScript 5
+  default: false
+  candidates: [Python 3.13, Python 3.14, TypeScript 5]
+  reason: 言語の案（DC-057）を設計で確定した。API と画面を分け、社内向け・医療機関向け・タブレットの画面と EDI の取り込みが同じ API の業務の決まりを通る（AR-05）。Python 3.13 は WeasyPrint（TS-08）・SQLAlchemy 2.0・psycopg 3 が対応を済ませた版で、保守の期間（2033-03 まで。NF-24）の中で 3.13 のサポートの終わり（2029-10）より前に次の版へ上げる
+  rejected:
+  - 'Python 3.14: 設計の時点で使うライブラリ（WeasyPrint・psycopg）の対応の実績が 3.13 より少ない。保守の中で上げる版の候補にする'
+  - 'サーバの側で画面を作る作り（API を出さない）: 受注の登録の決まりを 2 か所に書くことになる（AR-05）'
+  nf: [NF-10, NF-11, NF-24]
+  br: []
+  source: [AR-05]
+  decided_by: [DC-057, DC-060]
+  note: 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38）。この案件の問合せにはしない
+- id: TS-02
+  layer: RDB
+  choice: PostgreSQL 17（本番・受入・検証・開発は Amazon Aurora PostgreSQL 17、PoC は Neon の PostgreSQL 17、手元は Docker の postgres:17）
+  status: 確定
+  version: '17'
+  default: true
+  candidates: [PostgreSQL 16, PostgreSQL 17, PostgreSQL 18]
+  reason: >-
+    既定（PostgreSQL）。受注から請求までのつながりを 1 つの DB のトランザクションで守り（NF-13・AR-07・DP-01）、ロット番号と使用期限での回収対象検索を索引で引く（NF-14）。
+    2 つのゾーンの冗長と、ある時点への復元と大阪への写し（グローバルデータベース）をマネージドで使う（IP-13・IP-22・IP-31・IP-32）。
+    版は 16・17・18 を比べた。PostgreSQL のコミュニティのサポートは出てから 5 年で、16 は 2028-11、17 は 2029-11、18 は 2030-11 に終わる（コミュニティの決まりからの見込み。Aurora の側のサポートの終わりの日付は未確認）。
+    稼働（2028-01）から保守の終わり（2033-03。NF-24）までをどれか 1 つで通すことはできず、保守の中でメジャーの版を 1 回上げる。
+    16 は稼働から 10 か月で終わり、稼働直後の落ち着かない時期に上げることになる。18 はサポートが最も長いが、Aurora・Neon で設計の時点に使えるかを確かめられていない（未確認）。
+    17 は Aurora・Neon・Docker の公式のイメージのすべてで使え、稼働から約 2 年は上げずに済む。
+    保守の中での上げ方: 2029 年の前半に次のメジャーの版（その時点で Aurora のサポートが最も長い版）へ上げる。受入の環境（ENV-04）で Aurora のブルー/グリーンのデプロイを使って予行し、本番は計画の停止（日曜 0〜6 時。NF-03・IP-23）の中で切り替える
+  rejected:
+  - 'ドキュメント型の DB（NoSQL）: 受注〜請求のつながりと締めの集計をアプリで組むことになる（AR-07）'
+  - 'PostgreSQL 16: コミュニティのサポートが 2028-11 に終わる見込みで、稼働から 10 か月で上げることになる'
+  - 'PostgreSQL 18: サポートは最も長いが、Aurora と Neon で使えるかが未確認。保守の中で上げる版の候補にする'
+  nf: [NF-05, NF-06, NF-13, NF-14, NF-24, NF-03]
+  br: []
+  source: [AR-07, AR-17, IP-13, IP-15, IP-23]
+  decided_by: [DC-049, DC-067]
+  note: マイナーの版は Aurora の自動の更新（計画の停止の時間帯。IP-23）に任せる。インフラ設計（SV-03）はこの行の版を引く。サポートの終わりの日付（コミュニティ・Aurora とも）はネットで確かめていない（未確認）
+- id: TS-03
+  layer: 開発の環境
+  choice: Ubuntu 24.04 LTS と Docker（Docker Compose v2）。アプリのコンテナのイメージも ubuntu:24.04 を元にし、uv で Python 3.13 を入れる
+  status: 確定
+  version: Ubuntu 24.04 LTS・Docker Compose v2
+  default: true
+  candidates: [Ubuntu 24.04 LTS + Docker]
+  reason: >-
+    既定。開発の環境と本番のコンテナのイメージの OS をそろえ、WeasyPrint の使う OS のライブラリ（Pango）と日本語のフォントを同じ手順で入れる（TS-08）。24.04 LTS の標準のサポートは 2029-04 まで（未確認。Ubuntu の LTS は 5 年の決まりからの見込み）。
+    保守の期間（2033-03 まで。NF-24）の中での上げ方: コンテナのイメージの元は月 1 回の修正の適用（NF-36・IP-53）で作り直し、2028 年の後半に次の LTS（26.04）へ元のイメージを替える。替えたイメージは開発から順に上げる（IP-02）
+  rejected:
+  - 'python:3.13-slim（Debian）のイメージ: 既定（Ubuntu）から外れる理由が無い'
+  nf: [NF-36, NF-24]
+  br: []
+  decided_by: [DC-060, DC-068]
+- id: TS-04
+  layer: 画面
+  choice: React 19・TypeScript 5・Vite 7・React Router 7。社内向けと医療機関向けの 2 つのビルドにする（ADR-003）。画面の幅に合わせて組み替える作り（レスポンシブ）で、PC・スマートフォン・タブレットを 1 つの作りで受ける。ビルドは Node.js 24 LTS
+  status: 確定
+  version: React 19・Vite 7・React Router 7・Node.js 24 LTS
+  default: false
+  candidates: [React 19 + Vite, Next.js]
+  reason: 端末を限らず、ブラウザで使う（DC-019・AR-01）。医療機関の注文の画面はスマートフォンと PC の両方で使う（AR-03）。画面は API を呼ぶだけで、サーバの側の描画は要らないため、静的なファイルに出せる Vite を選び、API のコンテナが返す（AR-02・AR-03）。確かめる OS とブラウザは提供元のサポートがある最新の版と 1 つ前の版（DC-053）
+  rejected:
+  - 'スマートフォン・タブレットのアプリ: 端末を限らない決まりに合わず、配布と版の管理の手間が増える（AR-01）'
+  - 'Next.js: サーバの側の描画を使わないため、Node.js のサーバを本番に 1 つ増やす理由が無い'
+  nf: [NF-12, NF-39, NF-40, NF-41, NF-10]
+  br: []
+  source: [AR-01, AR-02, AR-03, AR-04]
+  decided_by: [DC-019, DC-053, DC-060, DC-066]
+  note: Node.js 24 のサポートの終わり（2028-04）は稼働の直後に来るため、稼働の前（総合テストまで）に次の LTS へ上げるかを 2027-10 に決める（ビルドだけに使い、本番では動かない）
+- id: TS-05
+  layer: 実行の基盤
+  choice: Amazon ECS on Fargate（Linux・x86_64）。画面と API のサービス（本番 4 タスク＝2 つのゾーンに 2 タスクずつ・最大 6）、連携のワーカーのサービス（1 タスク）、定時のジョブのタスクを同じコンテナのイメージで動かす
+  status: 確定
+  version: Fargate のプラットフォームの版 LATEST は使わず、IaC で 1.4.0 を指定
+  default: false
+  candidates: [ECS on Fargate]
+  reason: 止まってよい時間が月 1 時間以内（NF-02）・障害のときは 1 時間以内に再開（NF-04）で、OS の修正を基盤の側に任せ、台数を設定で増やせる（AR-06・IP-12・IP-21）。x86_64 は開発の環境（TS-03）と同じで、イメージを 1 種類で済ませる
+  rejected:
+  - '仮想マシンを自分で管理: OS の修正と冗長の構成を自分で持つ手間が増える（AR-06）'
+  - 'サーバーレスの関数だけで作る: 締めと請求書の PDF の作成（NF-17）が実行時間の上限にかかる恐れがある（AR-06）'
+  - 'ARM64（Graviton）: 費用は下がるが、開発の環境と別のイメージを作る手間が増える。費用の差は estimator の見積で見直す'
+  nf: [NF-02, NF-04, NF-11, NF-36]
+  br: []
+  source: [AR-06, IP-12, IP-21]
+  decided_by: [DC-049, DC-062, DC-068]
+- id: TS-06
+  layer: バッチ
+  choice: Amazon EventBridge Scheduler から ECS のタスクとして定時のジョブを起動する。外への送りは送信待ちの表を、常に動く連携のワーカー（ECS のサービス 1 タスク）が 1 分ごとに読んで送る
+  status: 確定
+  version: EventBridge Scheduler（マネージドで版を持たない）
+  default: false
+  candidates: [EventBridge Scheduler + ECS のタスク, AWS Step Functions, アプリの中のスケジューラ]
+  reason: 出荷指示は 1 時間ごと・緊急は確定から 5 分以内（NF-16）、締めは利用時間の外の枠に入れる（NF-17）。スケジュールを AWS の側に持つとアプリを 2 つ以上置いても 2 度動かない（AR-08・ADR-004）。緊急の送りはタスクの起動を待たずに 5 分に収めるため、常に動くワーカーで送る（AR-26・ADR-002）
+  rejected:
+  - 'アプリの中で時刻を見て動かす: アプリを 2 つ以上置く（AR-06）と同じジョブが 2 度動く（AR-08）'
+  - 'AWS Step Functions: ジョブの段が少なく、再開は DB の印で行える（DP-08）'
+  - 'Amazon SQS で送る: DB の更新と 1 つのトランザクションにできない（AR-26）'
+  nf: [NF-16, NF-17, NF-09]
+  br: []
+  source: [AR-08, AR-26, IP-12]
+  decided_by: [DC-020, DC-050, DC-062]
+- id: TS-07
+  layer: 認証
+  choice: Amazon Cognito。社内の利用者の集まり（社内の認証の仕組みへ渡すだけ。つなぎ方は TS-15）と医療機関担当者の集まり（個人ごとのアカウントと多要素認証）の 2 つ。API が OAuth 2.0 の認可コード（PKCE つき）でトークンを受け取り、サーバの側のセッションに替える
+  status: 確定
+  version: Cognito のユーザープール（マネージドで版を持たない。機能の段は多要素認証の方式が決まってから選ぶ）
+  default: false
+  candidates: [Amazon Cognito]
+  reason: 社内の利用者は社内の認証の仕組みとつなぎ、医療機関担当者は個人ごとのアカウントで多要素認証を使う（DC-052・AR-12・AR-13・IP-41）。社内の側のつなぎ方が OpenID Connect でも SAML でも Cognito が受けられるので、つなぎ方が決まる前に製品を確定できる（ADR-005）
+  rejected:
+  - 'アプリの DB にパスワードを持つ自前の認証: 多要素認証・パスワードの保管・ロックの作りを自分で持つことになる（AR-12）'
+  - 'Auth0: 機能は足りるが、費用の契約が AWS と別になり、発注元の契約が 1 つ増える'
+  nf: [NF-31, NF-34]
+  br: []
+  source: [AR-12, AR-13, IP-41]
+  decided_by: [DC-052, DC-063]
+  inquiry: [INQ-115, INQ-116, INQ-117, INQ-118, INQ-119, INQ-169]
+  note: 多要素認証の方式（認証のアプリ・SMS・メール）は INQ-169。メールで送る方式を選ぶと Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは INQ-115〜119
+- id: TS-08
+  layer: 帳票
+  choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans JP（SIL Open Font License）をイメージに入れる
+  status: 案
+  version: 未記入（版は実装の前に固める）
+  default: false
+  candidates: [WeasyPrint, ReportLab]
+  reason: 締めの処理で医療機関ごとの請求書の PDF を作る（NF-17・DC-041）。帳票詳細設計のレイアウトを HTML でそのまま写せ、ロット番号を載せる医療機関（150 機関）と載せない医療機関をひな形の分岐で出し分けられる（ADR-007）
+  rejected:
+  - 'ReportLab: 座標で描くため、明細の行数で改ページが変わる請求書の作りが重くなる'
+  nf: [NF-17]
+  br: []
+  source: [AR-08, AR-19]
+  decided_by: [DC-041, DC-064]
+  note: 製品（WeasyPrint）は DC-064 で決めたが、版をネットで確かめていないので status は案のまま。版は実装の前（環境づくり 2027-09。ENV-02）に env-engineer と固めてこの行に書き、確定にする
+- id: TS-09
+  layer: ファイルの置き場
+  choice: Amazon S3（請求書の PDF と連携のファイルと回収対象一覧の控え。保存期間を過ぎたものを消す設定・版の管理・大阪の地域への写し・SSE-KMS）
+  status: 確定
+  version: マネージドで版を持たない
+  default: false
+  candidates: [Amazon S3]
+  reason: DB を大きくせず、保存期間ごとの消し方を設定で持つ（AR-19・IP-14・IP-33）。請求書は 10 年残す（DC-009）。要件の案から、回収対象一覧の控え（NF-08）を置くことと KMS の鍵での暗号化（NF-35・IP-43）を足した
+  rejected: []
+  nf: [NF-06, NF-08, NF-17, NF-22, NF-35]
+  br: []
+  source: [AR-19, IP-14, IP-33, IP-43]
+  decided_by: [DC-009, DC-041, DC-068]
+- id: TS-10
+  layer: 監視
+  choice: Amazon CloudWatch（死活・応答の時間・ジョブと連携の失敗）。アプリのログ（JSON の 1 行 1 件）と AWS CloudTrail を CloudWatch Logs に集めて 1 年残す
+  status: 確定
+  version: マネージドで版を持たない
+  default: false
+  candidates: [Amazon CloudWatch]
+  reason: 監視と障害の対応は開発側の保守が利用時間の中に行う（DC-013）。連携の失敗は 3 回の自動の送り直しの後に知らせる（DC-051・AR-15・IP-45・IP-51）
+  rejected: []
+  nf: [NF-09, NF-10, NF-20, NF-23]
+  br: []
+  source: [AR-15, IP-45, IP-51]
+  decided_by: [DC-013, DC-051]
+- id: TS-11
+  layer: クラウド
+  choice: AWS（本番は東京の地域 ap-northeast-1、災害のときの待機は大阪の地域 ap-northeast-3）
+  status: 確定
+  version: —
+  default: true
+  candidates: [AWS, Microsoft Azure, Google Cloud]
+  reason: 既定（本番の置き場所は AWS）。国内に 2 つの地域を持ち、データを国内に置く（DC-012・AR-20・IP-11）
+  rejected:
+  - 'Microsoft Azure・Google Cloud: どちらも国内に 2 つの地域を持ち NF-06・NF-43 は満たすが、既定（AWS）から外す理由が無く、開発側の構築と保守の実績が AWS より少ない（IP-11）'
+  nf: [NF-06, NF-37, NF-43]
+  br: []
+  source: [AR-20, IP-11]
+  decided_by: [DC-012]
+- id: TS-12
+  layer: PoC の置き場所
+  choice: Vercel（画面と API）と Neon（PostgreSQL 17）の無料の枠。本番のデータは入れない（IP-15 のとおり）
+  status: 確定
+  version: Neon の PostgreSQL 17（TS-02 とそろえる）
+  default: true
+  candidates: [Vercel + Neon]
+  reason: 既定。要件定義の間に AWS の環境を待たずに画面の見え方を発注元に見せる。本番の構成とは別物と割り切る（IP-03・IP-15）
+  rejected: []
+  nf: [NF-33]
+  br: []
+  source: [IP-15]
+  decided_by: [DC-067]
+- id: TS-13
+  layer: IaC
+  choice: Terraform（仮置き）
+  status: 案
+  default: true
+  candidates: [Terraform]
+  reason: クラウドの構成はコードで持つ（AR-23・IP-71）。何で書くかは開発側の社内の未決（cc-sier の N41）で、既定の Terraform を仮置きにした。この案件の問合せにはしない。IaC はインフラのリポジトリが持つ
+  rejected: []
+  nf: [NF-06, NF-30]
+  br: []
+  source: [AR-23]
+  decided_by: [DC-012]
+  note: 開発側の社内で決まるまで確定にしない（版も書かない）
+- id: TS-14
+  layer: API
+  choice: FastAPI と Uvicorn（ASGI）・Pydantic 2（入力の検査）・SQLAlchemy 2.0（Core と ORM）・psycopg 3（PostgreSQL のドライバ）。DB の表の作成と変更の文は tools/gen_ddl.py が作り、アプリの側で移行の道具（Alembic）を持たない
+  status: 案
+  version: Pydantic 2・SQLAlchemy 2.0・psycopg 3。FastAPI と Uvicorn は未記入（版は実装の前に固める）
+  note: 製品は DC-060 で決めたが、FastAPI と Uvicorn の版をネットで確かめていないので status は案のまま。版は実装の前（環境づくり 2027-09。ENV-02）に env-engineer と固めてこの行に書き、確定にする
+  default: false
+  candidates: [FastAPI + SQLAlchemy 2.0, Django]
+  reason: API の定義は OpenAPI 3.1（specs/design/sales/openapi.yaml）で、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API。crosscutting）。悲観ロック（FOR UPDATE を付けた SELECT）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
+  rejected:
+  - 'Django: 管理の画面と ORM を持つが、画面は React で作り（TS-04）、表の定義は gen_ddl が作るため、持つ機能の多くを使わない'
+  nf: [NF-10, NF-11]
+  br: []
+  source: [AR-05]
+  decided_by: [DC-057, DC-060]
+- id: TS-15
+  layer: 認証（社内の利用者のつなぎ方）
+  choice: 未確定。推す案は OpenID Connect（Cognito の社内の利用者の集まりから社内の認証の仕組みへ、インターネット越しに渡す）
+  status: 案
+  default: false
+  candidates: [OpenID Connect, SAML 2.0]
+  reason: 社内の認証の仕組みとつなぐことは決まった（DC-052）が、製品・つなぎ方・クラウドから届く場所にあるかが分からない（インフラ方針の open_questions）。Cognito はどちらのつなぎ方も受けるので、決まるまでアプリの作りは変わらない（ADR-005）
+  rejected: []
+  nf: [NF-34]
+  br: []
+  source: [AR-12]
+  inquiry: [INQ-166]
+- id: TS-16
+  layer: GS1 バーコードの読み取り
+  choice: 未確定。推す案は zxing-wasm（zxing-cpp の WebAssembly 版。オープンソース）をブラウザで使い、GS1 の項目（商品のコード・ロット番号・使用期限・シリアル番号）は自前で分けて読む
+  status: 案
+  default: false
+  candidates: [zxing-wasm, ブラウザの BarcodeDetector, 有償の読み取りの SDK]
+  reason: 読み取りはタブレットのカメラから（DC-038）で、タブレットの OS は限らない（DC-019・DC-053）。iOS の Safari でも Android の Chrome でも同じ部品で動き、GS1 の 2 次元のコード（GS1 DataMatrix）と GS1-128 を読める。読み取りの率は実物のラベルと発注元のタブレットで確かめてから確定する。足りないときに有償の SDK を使うかは費用が関わるため客先に聞く（INQ-168）
+  rejected:
+  - 'ブラウザの BarcodeDetector だけ: iOS の Safari で使えない（AR-04）'
+  nf: [NF-40, NF-19]
+  br: []
+  source: [AR-04]
+  inquiry: [INQ-168]
+- id: TS-17
+  layer: メールの送信
+  choice: Amazon SES（東京の地域）。業務のメールは連携のワーカーが送信待ちから送り、医療機関担当者のパスワードの再設定は Cognito から SES を使う
+  status: 確定
+  version: マネージドで版を持たない
+  default: false
+  candidates: [Amazon SES]
+  reason: 請求書の発行の知らせ（DC-041）・連携の失敗の知らせ（DC-051・NF-09）・パスワードの再設定（INQ-114）をクラウドの中から送る（AR-27）。送信元のドメインは客先が決める（INQ-170）
+  rejected:
+  - '社内のメールのサーバ: クラウドから社内への経路が要る（AR-27）'
+  nf: [NF-09, NF-20, NF-34]
+  br: []
+  source: [AR-27]
+  decided_by: [DC-065]
+  inquiry: [INQ-170]
+- id: TS-18
+  layer: ファイルの受け渡しの口
+  choice: 未確定。推す案は AWS Transfer Family（SFTP。中身は S3）を新しいシステムの側に置き、倉庫管理システム・EDI の病院・会計システムの側から置く・取る
+  status: 案
+  default: false
+  candidates: [AWS Transfer Family（SFTP）, 相手の側の SFTP の口へ置く・取る, Site-to-Site VPN と社内のファイルの共有]
+  reason: ファイルでつなぐことは決まった（NF-42）が、口をどちらの側に置くか、社内のファイルの共有の場所へクラウドから届くかが決まっていない（AR-28）
+  rejected: []
+  nf: [NF-42, NF-35]
+  br: []
+  source: [AR-28]
+  inquiry: [INQ-167]
+- id: TS-19
+  layer: テスト
+  choice: pytest・pytest-bdd（Gherkin のシナリオ）・Playwright（画面の E2E とエビデンス）。版はこのリポジトリの pyproject.toml の固定と同じ
+  status: 確定
+  version: pytest 9.2.0・pytest-bdd 9.0.1・Playwright 1.66.1
+  default: false
+  candidates: [pytest + pytest-bdd + Playwright]
+  reason: 仕様書（specs/features の Gherkin・specs/unit）から実装チームがテストを作り、E2E のエビデンスで受入を見る流れ（CLAUDE.md の人の関門）に合わせる。対応する OS とブラウザの組（DC-053）を Playwright で回す
+  rejected: []
+  nf: [NF-39, NF-40, NF-41]
+  br: []
+  decided_by: [DC-060]

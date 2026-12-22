@@ -1,0 +1,325 @@
+# データモデル（概念）（data-architect。要件定義の段 3。形は .claude/skills/req-docs/references/schemas.md「データモデル（概念）」）
+# 入力: business-requirements.yaml（BR-001〜025・BP-01〜09）・functional-requirements.yaml（FN-001〜047）・glossary.yaml
+# - 試しの案件（医療機器の販売）のための架空の案。汎用版の検証用に作り、2026-12-21 の 0.4.0 の同期で試しの案件に入れた
+# - 属性は書かない（主な識別子だけ）。属性・主キー・表の作りは基本設計のエンティティ定義で決める
+# - 医療機関が出すものは「注文」、卸が登録したものは「受注」（機能要件の言葉の使い分けに合わせた）
+# - 範囲の外（仕入と買掛・会計の帳簿・物流センターの庫内の作業）のデータは置いていない。売上の仕訳は会計のシステムへ送る分だけ持つ
+# - 2026-12-21（設計チームの段 2。data-architect）: 論理データモデルを書いて分かった食い違いと抜けを直した（設計の課題。決定の記録は無い）。
+#   CE-006 与信限度・CE-020 締めを医療機関ごとに（用語集・機能要件に合わせた）/ CE-011 注文を EDI の注文に絞った / CE-008 商品の識別子を商品コードに /
+#   CE-024 利用者・CE-025 操作記録・CE-026 医療機関担当者・CE-027 短期限品了承・CE-028 返品 を足した
+meta: {title: データモデル（概念）, renders_to: [{doc: DOC-R04, part: "1"}, {doc: DOC-R04, part: "2"}, {doc: DOC-R04, part: "3"}, {doc: DOC-R04, part: "4"}, {doc: DOC-R04, part: "5"}]}
+areas:
+  - {id: DA-01, name: 自社組織, kind: マスタ, summary: 卸の側の人と拠点。受注を受ける担当と、出荷する物流センター。システムの利用者と操作記録}
+  - {id: DA-02, name: 取引先, kind: マスタ, summary: 医療機関と請求先、販売の許可と与信の限度。医療機関担当者と短期限品の了承}
+  - {id: DA-03, name: 品目, kind: マスタ, summary: 商品と医療機器の分類、契約の単価、ロット}
+  - {id: DA-04, name: 受注, kind: トランザクション, summary: 医療機関の EDI の注文と、受注とその明細}
+  - {id: DA-05, name: 出荷と在庫, kind: トランザクション, summary: 出荷の指示と実績、物流センターの在庫と病院の預託在庫、消費の報告、返品}
+  - {id: DA-06, name: 請求と入金, kind: トランザクション, summary: 締め・請求・売上の仕訳・入金と消し込み}
+items:
+  # 自社組織
+  - id: CE-001
+    name: 社員
+    type: リソース
+    area: DA-01
+    key: 社員の番号
+    summary: 受注を登録する営業事務、出荷の了承を取る営業、入金を消し込む経理など、システムを使う卸の側の人
+    br: [BR-023]
+    fn: [FN-042]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-01, ops: R}, {process: BP-08, ops: C}]
+    relations: []
+  - id: CE-002
+    name: 物流センター
+    type: リソース
+    area: DA-01
+    key: センターの番号
+    summary: 商品を保管し出荷する拠点。在庫はセンターごとに持つ
+    br: [BR-007, BR-011]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-02, ops: R}, {process: BP-03, ops: R}]
+    relations: []
+  # 取引先
+  - id: CE-003
+    name: 医療機関
+    type: リソース
+    area: DA-02
+    key: 医療機関のコード
+    summary: 注文を出し、商品を受け取る病院・診療所
+    br: [BR-017]
+    fn: [FN-032, FN-033]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-01, ops: R}, {process: BP-02, ops: R}, {process: BP-04, ops: R}, {process: BP-06, ops: R}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-004, card: 多対1, what: 請求書を送る先}
+  - id: CE-004
+    name: 請求先
+    type: リソース
+    area: DA-02
+    key: 請求先のコード
+    summary: 請求書を受け取る先。複数の医療機関をまとめて 1 つの請求先にすることがある
+    br: [BR-014]
+    fn: [FN-047]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-05, ops: R}, {process: BP-08, ops: C}]
+    relations: []
+  - id: CE-005
+    name: 販売の許可
+    type: ルール
+    area: DA-02
+    summary: 医療機関が持つ販売の許可の種類と有効期限。高度管理医療機器を受けてよいかの判断に使う
+    br: [BR-005, BR-017]
+    fn: [FN-008]
+    uses: [{process: BP-07, ops: CRUD}, {process: BP-01, ops: R}]
+    relations:
+      - {to: CE-003, card: 多対1, what: 許可を持つ医療機関}
+      - {to: CE-007, card: 多対1, what: 許可で扱える医療機器の分類}
+  - id: CE-006
+    name: 与信限度
+    type: ルール
+    area: DA-02
+    summary: 医療機関ごとに経理が設定する与信の限度の金額。受注の時点で与信の残り（限度から売掛の残り・未請求の出荷・確定した受注の未出荷の分を引く）と比べる
+    br: [BR-006]
+    fn: [FN-009, FN-032]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-01, ops: R}]
+    relations:
+      - {to: CE-003, card: 1対1, what: 限度を決める医療機関}
+  # 品目
+  - id: CE-007
+    name: 医療機器の分類
+    type: リファレンス
+    area: DA-03
+    summary: 一般・管理・高度管理などの医療機器の分類。販売の許可と商品の両方が指す
+    br: [BR-018, BR-005]
+    uses: [{process: BP-07, ops: R}, {process: BP-01, ops: R}]
+    relations: []
+  - id: CE-008
+    name: 商品
+    type: リソース
+    area: DA-03
+    key: 商品コード
+    summary: 卸が売る医療機器と消耗品。医療機器の分類と GS1 のバーコードの番号を持つ（GS1 の番号の無い商品があるので、識別子は発注元の商品コード）
+    br: [BR-018]
+    fn: [FN-034, FN-035]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-01, ops: R}, {process: BP-02, ops: R}, {process: BP-03, ops: R}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-007, card: 多対1, what: 商品の医療機器の分類}
+  - id: CE-009
+    name: 契約単価
+    type: ルール
+    area: DA-03
+    summary: 医療機関と商品の組ごとの売値と、使える期間
+    br: [BR-019, BR-004]
+    fn: [FN-036, FN-037, FN-007]
+    uses: [{process: BP-07, ops: CRUD}, {process: BP-01, ops: R}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-003, card: 多対1, what: 単価を決めた医療機関}
+      - {to: CE-008, card: 多対1, what: 単価を決めた商品}
+  - id: CE-010
+    name: ロット
+    type: リソース
+    area: DA-03
+    key: ロット番号
+    summary: 同じ時に作られた商品のまとまり。使用期限を持つ。シリアル番号の商品はロットの下に 1 台ずつ
+    br: [BR-008, BR-011]
+    fn: [FN-017]
+    uses: [{process: BP-03, ops: CR}, {process: BP-02, ops: R}, {process: BP-04, ops: R}, {process: BP-06, ops: R}]
+    relations:
+      - {to: CE-008, card: 多対1, what: ロットの商品}
+  # 受注
+  - id: CE-011
+    name: 注文
+    type: イベント
+    area: DA-04
+    summary: 医療機関の EDI から受け取った注文のデータ。取り込めると受注になり、取り込めなかったものは取込エラーとして残す。Web の注文は画面で確かめて直に受注として登録するので、注文としては持たない
+    br: [BR-003]
+    fn: [FN-005, FN-006]
+    uses: [{process: BP-01, ops: CR}]
+    relations:
+      - {to: CE-003, card: 多対1, what: 注文を出した医療機関}
+  - id: CE-012
+    name: 受注
+    type: イベント
+    area: DA-04
+    key: 受注番号
+    summary: 卸が受けた注文の記録。電話・FAX は営業事務が、Web・EDI は注文から登録する
+    br: [BR-001, BR-002, BR-003, BR-007]
+    fn: [FN-001, FN-010, FN-011]
+    uses: [{process: BP-01, ops: CRU}, {process: BP-02, ops: R}, {process: BP-09, ops: R}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-003, card: 多対1, what: 注文した医療機関}
+      - {to: CE-011, card: 1対1, what: 元になった注文（EDI のとき）}
+      - {to: CE-001, card: 多対1, what: 登録した営業事務}
+  - id: CE-013
+    name: 受注明細
+    type: イベント
+    area: DA-04
+    summary: 受注の商品ごとの行。数量と当てた単価を持つ。状態は明細ごとに持つ
+    br: [BR-001, BR-004]
+    fn: [FN-001, FN-007]
+    uses: [{process: BP-01, ops: CRU}, {process: BP-02, ops: RU}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-012, card: 多対1, what: 明細が属する受注}
+      - {to: CE-008, card: 多対1, what: 注文された商品}
+      - {to: CE-009, card: 多対1, what: 当てた契約の単価}
+  # 出荷と在庫
+  - id: CE-014
+    name: 出荷指示
+    type: イベント
+    area: DA-05
+    summary: 確定した受注を倉庫管理のシステムへ送る指示
+    br: [BR-007, BR-010]
+    fn: [FN-012, FN-013]
+    uses: [{process: BP-02, ops: CRU}]
+    relations:
+      - {to: CE-013, card: 多対1, what: 出荷する受注の明細}
+      - {to: CE-002, card: 多対1, what: 出荷する物流センター}
+  - id: CE-015
+    name: 出荷実績
+    type: イベント
+    area: DA-05
+    summary: 出荷した商品の明細ごとのロット番号・シリアル番号・使用期限の記録
+    br: [BR-008, BR-016, BR-024]
+    fn: [FN-014, FN-015, FN-016, FN-017]
+    uses: [{process: BP-02, ops: CR}, {process: BP-05, ops: R}, {process: BP-06, ops: R}, {process: BP-09, ops: R}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-014, card: 多対1, what: 元の出荷の指示}
+      - {to: CE-010, card: 多対1, what: 出荷したロット}
+      - {to: CE-017, card: 多対1, what: 請求に入れた請求}
+  - id: CE-016
+    name: センターの在庫
+    type: リソース
+    area: DA-05
+    summary: 物流センターのロットごとの在庫の数。倉庫管理のシステムから取り込む
+    br: [BR-011]
+    fn: [FN-018, FN-019, FN-020]
+    uses: [{process: BP-03, ops: CRU}, {process: BP-01, ops: R}]
+    relations:
+      - {to: CE-002, card: 多対1, what: 在庫を置く物流センター}
+      - {to: CE-010, card: 多対1, what: 在庫のロット}
+  - id: CE-018
+    name: 預託在庫
+    type: リソース
+    area: DA-05
+    summary: 病院に預けた在庫。病院ごと・ロットごとに持つ。預託在庫の引き上げ（月 50 明細）もロット番号ごとに記録して預託在庫を直す
+    br: [BR-012]
+    fn: [FN-022]
+    uses: [{process: BP-04, ops: CRU}, {process: BP-06, ops: R}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-003, card: 多対1, what: 預けた病院}
+      - {to: CE-010, card: 多対1, what: 預けたロット}
+  - id: CE-019
+    name: 消費の報告
+    type: イベント
+    area: DA-05
+    summary: 病院が預託在庫を使ったことの報告。タブレットで受け、請求の対象にする
+    br: [BR-013]
+    fn: [FN-023]
+    uses: [{process: BP-04, ops: CR}, {process: BP-05, ops: R}]
+    relations:
+      - {to: CE-018, card: 多対1, what: 使った預託在庫}
+      - {to: CE-017, card: 多対1, what: 請求に入れた請求}
+  # 請求と入金
+  - id: CE-020
+    name: 締め
+    type: イベント
+    area: DA-06
+    summary: 締め日に行う締めの処理の記録。締め日は医療機関ごとに持ち（月末・20 日・25 日）、その締め日の医療機関の請求の対象を区切る。法人で一括の請求で締め日の違う医療機関が同じ請求先に属するときの請求書の分け方は問合せの候補 INQ-130
+    br: [BR-014]
+    fn: [FN-025]
+    uses: [{process: BP-05, ops: CR}]
+    relations:
+      - {to: CE-003, card: 多対多, what: 締めた医療機関（締め日が同じ医療機関）}
+  - id: CE-017
+    name: 請求
+    type: イベント
+    area: DA-06
+    key: 請求書の番号
+    summary: 締めで作る請求先ごとの請求。請求書になる
+    br: [BR-014]
+    fn: [FN-026, FN-027]
+    uses: [{process: BP-05, ops: CRU}, {process: BP-09, ops: R}]
+    relations:
+      - {to: CE-020, card: 多対1, what: 請求を作った締め}
+      - {to: CE-004, card: 多対1, what: 請求する請求先}
+  - id: CE-021
+    name: 売上の仕訳
+    type: イベント
+    area: DA-06
+    summary: 請求から作り、会計のシステムへ CSV で送る仕訳
+    br: [BR-015]
+    fn: [FN-028, FN-029]
+    uses: [{process: BP-05, ops: CR}]
+    relations:
+      - {to: CE-017, card: 多対1, what: 仕訳の元の請求}
+  - id: CE-022
+    name: 入金
+    type: イベント
+    area: DA-06
+    summary: 銀行の入金の明細から取り込んだ入金
+    br: [BR-025]
+    fn: [FN-045]
+    uses: [{process: BP-05, ops: CR}]
+    relations:
+      - {to: CE-004, card: 多対1, what: 払った請求先}
+  - id: CE-023
+    name: 消し込み
+    type: イベント
+    area: DA-06
+    summary: 入金と請求の突き合わせ。1 つの入金で複数の請求を消すことがある
+    br: [BR-025]
+    fn: [FN-046]
+    uses: [{process: BP-05, ops: CRU}]
+    relations:
+      - {to: CE-022, card: 多対1, what: 消し込んだ入金}
+      - {to: CE-017, card: 多対1, what: 消し込んだ請求}
+  # 2026-12-21 の設計で足したもの（自社組織・取引先・出荷と在庫）
+  - id: CE-024
+    name: 利用者
+    type: リソース
+    area: DA-01
+    key: 利用者 ID
+    summary: システムにログインする人。卸の社員と医療機関の担当者の両方。役割（個人情報を見られる範囲を含む）を持ち、役割で使える画面と見られるデータを決める
+    br: [BR-023, BR-002, BR-013]
+    fn: [FN-042]
+    uses: [{process: BP-09, ops: CRU}, {process: BP-08, ops: C}]
+    relations:
+      - {to: CE-001, card: 1対1, what: 利用者である社員（卸の側のとき）}
+      - {to: CE-026, card: 1対1, what: 利用者である医療機関担当者（医療機関の側のとき）}
+  - id: CE-025
+    name: 操作記録
+    type: イベント
+    area: DA-01
+    summary: 利用者がした操作（ログイン・個人情報の参照・登録と変更）の記録。後から誰が何をしたかを確かめる
+    br: [BR-023]
+    fn: [FN-043]
+    uses: [{process: BP-09, ops: CR}]
+    relations:
+      - {to: CE-024, card: 多対1, what: 操作した利用者}
+  - id: CE-026
+    name: 医療機関担当者
+    type: リソース
+    area: DA-02
+    summary: Web の注文・消費の報告をする医療機関の側の人。自分の医療機関の分だけを扱える
+    br: [BR-002, BR-013, BR-023]
+    fn: [FN-042]
+    uses: [{process: BP-09, ops: CRU}, {process: BP-01, ops: R}, {process: BP-04, ops: R}, {process: BP-05, ops: R}]
+    relations:
+      - {to: CE-003, card: 多対1, what: 属する医療機関}
+  - id: CE-027
+    name: 短期限品了承
+    type: ルール
+    area: DA-02
+    summary: 使用期限まで 90 日を切った商品を出荷してよいと医療機関から得た了承。医療機関ごとに持ち、出荷の時点で確かめる
+    br: [BR-009]
+    fn: [FN-016, FN-032]
+    uses: [{process: BP-07, ops: CRU}, {process: BP-02, ops: R}]
+    relations:
+      - {to: CE-003, card: 1対1, what: 了承した医療機関}
+  - id: CE-028
+    name: 返品
+    type: イベント
+    area: DA-05
+    summary: 医療機関から戻った商品のロット番号ごとの記録（月 200 明細。回収で戻ったものを含む）。元の受注に結び付けて在庫を直し、次の締めでマイナスの請求の明細にする
+    br: [BR-012, BR-014]
+    fn: [FN-022, FN-025]
+    uses: [{process: BP-04, ops: CRU}, {process: BP-01, ops: R}, {process: BP-05, ops: R}]
+    relations:
+      - {to: CE-013, card: 多対1, what: 元の受注明細}
+      - {to: CE-010, card: 多対1, what: 戻ったロット}
+      - {to: CE-017, card: 多対1, what: マイナスの明細を入れた請求}

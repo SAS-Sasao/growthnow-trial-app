@@ -1,0 +1,26 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-004
+name: 利用者
+concept: CE-024
+table: users
+kind: マスタ
+tenant: false
+description: ログインする人の口（社員と医療機関担当者）。共通カラムの作成者・更新者はこの利用者 ID を入れる。認証の仕組み（社内の認証・多要素認証）は方式設計で決める
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 利用者 ID, column: user_id, type: string(36), pk: true}
+  - {name: 利用者区分, column: user_type, type: "enum(社員,医療機関担当者)", required: true}
+  - {name: 社員番号, column: employee_no, type: string(10), fk: EN-001.employee_no, description: 利用者区分が社員のとき必須}
+  - {name: 医療機関担当者番号, column: contact_no, type: string(12), fk: EN-010.contact_no, description: 利用者区分が医療機関担当者のとき必須}
+  - {name: ログイン ID, column: login_id, type: string(254), required: true, unique: true}
+  - {name: 認証連携 ID, column: idp_subject, type: string(255), description: 認証の仕組みの側の利用者の識別子（社内の認証の仕組み・医療機関担当者の認証の基盤。方式設計で決める）}
+  - {name: 多要素認証要否, column: mfa_required, type: boolean, required: true}
+  - {name: 利用状態, column: user_status, type: "enum(利用中,停止)", required: true}
+  - {name: 停止日, column: suspended_on, type: date}
+  - {name: 最終ログイン日時, column: last_login_at, type: timestamp}
+states:
+  field: 利用状態
+  transitions:
+    - {from: 利用中, to: 停止, by: SH-06, when: 退職・異動の連絡を受けてその日のうちに止める}
+    - {from: 停止, to: 利用中, by: SH-06, when: 止めた利用者を戻す}

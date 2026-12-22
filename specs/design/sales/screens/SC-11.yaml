@@ -1,0 +1,28 @@
+# 画面の詳細（ux-designer A・2026-12-21 の初回の設計）。画面詳細設計書 DOC-D23 の元
+# 根拠: FN-042・FN-043（ログインを操作記録に残す）・方式の認証（社内は社内の認証の仕組みへ渡すシングルサインオン、医療機関担当者は個人のアカウントと多要素認証。
+#       ID とパスワードは Amazon Cognito の画面で受け、この画面は入口と結果の案内だけ）・API-077/078/081/082・INQ-166・INQ-169
+# 社内向けと医療機関向けはホスト名が違う（同じ作りの画面を 2 つのビルドに置く）。パスワードの再設定（INQ-115）・変更（INQ-116）は回答を待つ（下書き）
+id: SC-11
+purpose: 使う人を確かめる入口。社内の利用者は社内の認証の仕組みへ、医療機関の担当者は多要素認証のログインへ送り、戻ってきたら役割に合うメニューへ進める
+roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
+layout:
+  areas:
+  - {name: 見出し, items: [システムの名前, 社内向けか医療機関向けか]}
+  - {name: 入口, items: [ログインする, 利用の時間の案内]}
+  - {name: 結果, items: [ログインできなかった理由]}
+fields:
+- {name: ログイン ID, area: 入口, io: 入力, maps_to: 利用者.ログイン ID, type: string(254), required: true, check: 入力は認証の仕組みの画面（Cognito。社内は社内の認証の仕組み）で受ける。この画面には持たない}
+- {name: 利用状態, area: 結果, io: 表示, maps_to: 利用者.利用状態, type: "enum(利用中,停止)", check: 停止の利用者は入れない}
+- {name: 最終ログイン日時, area: 結果, io: 表示, maps_to: 利用者.最終ログイン日時, type: timestamp, check: メニューの見出しに出す}
+events:
+- {trigger: ログインするのボタン（社内向け）, action: 社内の認証の仕組みのログインへ送る, api: API-077, fn: [FN-042]}
+- {trigger: ログインするのボタン（医療機関向け）, action: 多要素認証のログインへ送る, api: API-081, fn: [FN-042]}
+- {trigger: 認証から戻った・社内の利用者, action: セッションを作り、ログインを操作記録に残して社内のメニューへ進める, api: API-078, fn: [FN-042, FN-043], next: SC-14}
+- {trigger: 認証から戻った・医療機関の担当者, action: セッションを作り、ログインを操作記録に残して医療機関のメニューへ進める, api: API-082, fn: [FN-042, FN-043], next: SC-15}
+- {trigger: 認証に失敗した, action: 入口に戻して理由を出す, api: [API-078, API-082], message: MSG-01}
+- {trigger: 停止した利用者だった, action: 入れない, api: [API-078, API-082], message: MSG-02}
+- {trigger: 操作が無いまま 30 分たってログアウトした, action: 入口に戻して案内を出す, message: MSG-03}
+messages:
+- {id: MSG-01, kind: エラー, text: ログインできませんでした。もう一度お試しください, when: LOGIN_FAILED}
+- {id: MSG-02, kind: エラー, text: この利用者は止まっています。社内の方は情報システム部へ、医療機関の方は担当の営業へご連絡ください, when: ACCOUNT_SUSPENDED}
+- {id: MSG-03, kind: 案内, text: 操作が無いまま 30 分たったため、ログアウトしました, when: 時間切れのログアウト}

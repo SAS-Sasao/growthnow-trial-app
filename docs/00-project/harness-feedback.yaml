@@ -1,0 +1,121 @@
+# 汎用版（growthnow-harness）への要望。案件の中では直せない指摘（生成器・様式・担当の定義・Skill）をここに書く。
+# 書くのは /doc-talk（壁打ち）と各チームのリード。汎用版の担当が bin/collect_feedback.py で集めて汎用版を直し、/sync-projects で戻す。
+# 形:
+#   - id: HF-001
+#     date: "YYYY-MM-DD"
+#     said: "指摘の原文（人の言葉のまま）"
+#     target: 図の種類・様式・Skill・担当の名前など（例 diagrams.swimlane / templates/slides / agents/biz-analyst）
+#     want: 期待する形
+#     evidence: [deliverables/... の画像や文書のパス、PR の URL]
+#     workaround: 案件の中での回避策（無ければ空）
+#     priority: 高 | 中 | 低
+#     status: 未対応 | 汎用版で対応中 | 反映済み（汎用版の版）
+items:
+  - id: HF-001
+    date: "2026-12-21"
+    said: "設計チームの改訂（20261221-1004-design）で、TC5 が語の重なりだけで別の規則のテストを同じ規則の仲間とみなす。決定表に規則を足すと逆に増えた"
+    target: tools/test_trace.py TC5
+    want: テストの from（API#コード・RL#規則）が違う規則を指すときは比べない。エラーの when と決定表の規則の文の語の重なりだけで仲間にしない
+    evidence: ["specs/unit/sales/FN-010.yaml UT-146（from: API-002#HOLD_NOT_APPROVABLE）と FN-009 UT-139（RL-06 R7）"]
+    workaround: 警告のまま残し、PR に誤検知と書いた
+    priority: 中
+    status: 未対応
+  - id: HF-002
+    date: "2026-12-21"
+    said: "B1 が specs/design の entities・rules・openapi の inquiry を読まず、問合せの blocks に書いた設計の部品を『指していない』と出す（62 件のほとんど）"
+    target: tools/spec_check.py B1（inquiry_links）
+    want: specs/design/**/entities・rules・screens の inquiry と、openapi の操作の説明・x-inquiry を読む
+    evidence: ["spec_check --release spec の B1 警告 62 件"]
+    workaround: 警告のまま
+    priority: 中
+    status: 未対応
+  - id: HF-003
+    date: "2026-12-21"
+    said: "tools/inquiries.py link が blocks の並びに足すとき、字下げを 2 つ深くして『- EN-025\n      - FN-001』の形にし、YAML の値が壊れる（5 回起きた）"
+    target: tools/inquiries.py link
+    want: 既にある並びの字下げに合わせて足す
+    evidence: ["docs/01-requirements/shared/inquiries.yaml INQ-121・162・173・182・186・188・194・195"]
+    workaround: 手で字下げを直し、YAML を読み直して確かめた
+    priority: 高
+    status: 未対応
+  - id: HF-004
+    date: "2026-12-21"
+    said: "inquiries.py link が、SC-30（要件の想定の画面に無い設計の画面）について毎回『INQ-190 の blocks に SC-30 を足す』と出すが、すでに入っている。B1 も同じ 1 件を出し続ける"
+    target: tools/inquiries.py link・spec_check.py B1
+    want: 設計で足した画面（要件の screens に無い SC）も blocks の照合に入れる
+    evidence: ["INQ-190 blocks: [SC-30]"]
+    workaround: 警告のまま
+    priority: 低
+    status: 未対応
+  - id: HF-005
+    date: "2026-12-21"
+    said: "D11 が複合の主キー（受付記録: 受付番号＋利用者＋API）の表を主キーの欠けと出す"
+    target: tools/data_std.py D11
+    want: "pk: true が複数の属性にあるときは複合の主キーとして扱う"
+    evidence: ["specs/design/sales/entities/EN-049.yaml"]
+    workaround: エンティティの冒頭に誤検知の理由を書いた
+    priority: 低
+    status: 未対応
+  - id: HF-006
+    date: "2026-12-21"
+    said: "gen_ddl が複数列の一意の制約を書けない。ロットの商品＋ロット番号、EDI の注文の医療機関＋相手伝票番号、締めの締め日＋区分、売上仕訳の 4 列が DDL に出ない"
+    target: tools/gen_ddl.py・エンティティのスキーマ
+    want: "エンティティに unique: [[列, 列]] を書けるようにし、DDL に UNIQUE (a, b) を出す"
+    evidence: ["specs/design/sales/entities/EN-021・022・037・041.yaml"]
+    workaround: 説明に『詳細設計の索引の設計で足す』と書いた
+    priority: 中
+    status: 未対応
+  - id: HF-007
+    date: "2026-12-21"
+    said: "Z5 で、移行計画の側に行が無い移す単位（MS-10）を、問合せ待ち（INQ-127）の理由つきで残す書き方が無い"
+    target: tools/spec_check.py Z5・移行の設計のスキーマ
+    want: "plan の欄に pending: INQ-NNN か理由を書けば警告に下げる"
+    evidence: ["docs/02-design/08-migration/ MS-10"]
+    workaround: エラーのまま PR に書いた
+    priority: 低
+    status: 未対応
+  - id: HF-008
+    date: "2026-12-21"
+    said: "DOC-R02 のスライド 21（利用者×端末の表 16 行）が 16.1pt 下へはみ出す。1 行は回答待ち（INQ-175）で原本を減らせない。スライド 41 は生成器が作る脚注がはみ出す"
+    target: templates/slides の表（行が多いときに次のスライドへ分ける）と脚注
+    want: 表の行が入りきらないときは自動で続きのスライドに分ける。脚注は高さを測って縮めるか分ける
+    evidence: ["deliverables/20-requirements/DOC-R02_システム要件定義書.pptx スライド 21・41"]
+    workaround: 無し（崩れ 2 件のまま）
+    priority: 中
+    status: 未対応
+  - id: HF-009
+    date: "2026-12-21"
+    said: "設計チームの SKILL は一時のファイルを .claude/state/tmp/ に置けと言うが、権限の確かめで書けない"
+    target: .claude/settings.json の許可・SKILL design-team『しないこと』
+    want: .claude/state/tmp/ への書き込みを許可に入れる
+    evidence: ["docs/00-project/runs/20261221-1004-design.yaml notes"]
+    workaround: Git に入らない out/tmp-rev1/ に置き、終わりに消した
+    priority: 低
+    status: 未対応
+  - id: HF-010
+    date: "2026-12-21"
+    said: "Gherkin に回答待ちの印の決まりが無い。@pending-INQ-NNN のタグを付けたが、test_trace の --pending も TC4 も読まない"
+    target: tools/test_trace.py --pending・spec-gen の SKILL
+    want: feature のタグ @pending-INQ-NNN を pending として数え、一覧に出す
+    evidence: ["specs/features/sales/edi.feature・shipment.feature・billing.feature・nonfunctional.feature"]
+    workaround: タグだけ付けた（人が読む印）
+    priority: 中
+    status: 未対応
+  - id: HF-011
+    date: "2026-12-21"
+    said: "D18 は numbering の無い列を拾うが、段の kind が『外部 IF』で entity を持たない更新（送信待ちの行を作る）は CRUD との突き合わせにも design_trace --impl にも掛からない。レビューで 5 機能見つかった"
+    target: tools/spec_check.py D18・design_trace.py --impl
+    want: 段の what・detail に出る表の名前（送信待ち・連携記録など）も CRUD と突き合わせる
+    evidence: ["functions.yaml FN-008・009・016・030・032（DC-091 で直した）"]
+    workaround: 段に entity と op を付けた
+    priority: 中
+    status: 未対応
+  - id: HF-012
+    date: "2026-12-21"
+    said: "design_trace --conflicts は並べるだけで食い違いの印を付けないので、800 行を目で読むことになる。レビューで見つかった EDI の誤りの扱いの矛盾（ファイル全部不可と 1 件ずつ取込エラー）は表に並んでいたが印が無かった"
+    target: tools/design_trace.py --conflicts
+    want: 同じ入力の誤り（必須・桁・数量など）に、機能・バッチ・IF が違う単位（ファイル・1 件）で違うコードを返すものに印を付ける
+    evidence: ["DC-091 (1)"]
+    workaround: レビューで拾った
+    priority: 低
+    status: 未対応

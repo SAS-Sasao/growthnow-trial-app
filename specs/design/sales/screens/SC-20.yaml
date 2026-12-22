@@ -1,0 +1,95 @@
+# 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
+id: SC-20
+purpose: 経理が請求書を請求先・医療機関・締め日・入金の状態で探し、中身（明細・税率ごとの税額・消込）を見る。誤りがあれば取り消して出し直し、郵送の分の印刷用のファイルを出し、入金の消し込みへ進む
+basis:
+  - 経理は医療機関から電話で「今月の請求の金額が違う」と聞かれる。手がかりは医療機関・請求先の名前と締め日で、請求書番号は相手の手元の請求書にしか無い（FN-025・FN-026）
+  - 入金の無い請求書を探して入金の消し込みへ進む（入金状態。FN-046・BP-05-S10）
+  - 郵送を求める 240 機関の分は、締めごとに印刷用のファイルを出して封入・発送する（FN-026・SH-22・API-069）
+  - 締めた後に見つかった請求の誤りは、請求書を取り消して出し直す（FN-025 の exceptions・API-066・API-067）
+layout:
+  areas:
+    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
+    - {name: 検索条件, items: [締め日, 請求日, 請求先名, 医療機関, 請求書番号, 入金状態, 状態, 郵送の要る請求先だけ, 探すのボタン]}
+    - {name: 一覧, items: [請求書番号, 締め日, 請求先名, 請求区分, 請求日, 税抜金額, 消費税額, 請求金額, 入金済金額, 入金状態, 状態, 発行日時]}
+    - {name: 請求書の中身, items: [宛名, 出し直し元請求, 取消日, 取消理由, 明細区分, 医療機関, 売上日, 商品, ロット番号, 数量, 単価, 金額, 税区分, 税率, 税率ごとの税抜金額, 税率ごとの消費税額, 消込の入金, 消込額, 消込日]}
+    - {name: ボタン, items: [請求書の PDF を見る, 請求書を取り消す, 請求書を出し直す, 郵送用の請求書ファイルを出す, 入金消込へ進む]}
+search:
+  - {name: 締め日, kind: 範囲, maps_to: 締め.締め日, type: date, default: 前の月の 1 日〜今日}
+  - {name: 請求日, kind: 範囲, maps_to: 請求.請求日, type: date}
+  - {name: 請求先名, kind: 部分一致, maps_to: 請求先.請求先名, type: string(100), note: 請求先名と振込名義カナのどちらにも当てる（API-063 の keyword）}
+  - {name: 医療機関, kind: 選択, maps_to: 請求明細.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ。法人一括の請求先でも、その医療機関の明細を含む請求書が出る}
+  - {name: 請求書番号, kind: 一致, maps_to: 請求.請求書番号, type: string(12)}
+  - {name: 入金状態, kind: 複数選択, maps_to: 請求.入金状態, type: "enum(未入金,一部入金,入金済み)", default: 指定なし}
+  - {name: 状態, kind: 複数選択, maps_to: 請求.状態, type: "enum(締めた,発行した,取り消し)", default: 締めた・発行した}
+  - {name: 郵送の要る請求先だけ, kind: 選択, maps_to: 医療機関.請求書郵送要否, type: boolean, default: 指定なし}
+list:
+  columns: [請求書番号, 締め日, 請求先名, 請求区分, 請求日, 税抜金額, 消費税額, 請求金額, 入金済金額, 入金状態, 状態, 発行日時]
+  sort: [{by: 締め日, order: 降順}, {by: 請求先, order: 昇順}, {by: 請求書番号, order: 昇順}]
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す（MSG-02）}
+  next: SC-12
+  note: 一覧の行を選ぶと、同じ画面の請求書の中身の区画に明細・税率ごとの税額・消込を出す（API-064）。入金消込へ進むのは選んだ請求書の請求先で入金を探す
+fields:
+  - {name: 締め日（から）, io: 入力, area: 検索条件, maps_to: 締め.締め日, type: date, check: 締め日（まで）以前であること}
+  - {name: 締め日（まで）, io: 入力, area: 検索条件, maps_to: 締め.締め日, type: date, check: 締め日（から）以後であること}
+  - {name: 請求書番号, io: 表示, area: 一覧, maps_to: 請求.請求書番号, type: string(12)}
+  - {name: 締め日, io: 表示, area: 一覧, maps_to: 締め.締め日, type: date}
+  - {name: 請求先名, io: 表示, area: 一覧, maps_to: 請求先.請求先名, type: string(100)}
+  - {name: 請求区分, io: 表示, area: 一覧, maps_to: 請求.請求区分, type: "enum(通常,出し直し,移行残高)"}
+  - {name: 請求日, io: 表示, area: 一覧, maps_to: 請求.請求日, type: date}
+  - {name: 税抜金額, io: 表示, area: 一覧, maps_to: 請求.税抜金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 消費税額, io: 表示, area: 一覧, maps_to: 請求.消費税額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 請求金額, io: 表示, area: 一覧, maps_to: 請求.請求金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 入金済金額, io: 表示, area: 一覧, maps_to: 請求.入金済金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 入金状態, io: 表示, area: 一覧, maps_to: 請求.入金状態, type: "enum(未入金,一部入金,入金済み)"}
+  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求.状態, type: "enum(締めた,発行した,取り消し)"}
+  - {name: 発行日時, io: 表示, area: 一覧, maps_to: 請求.発行日時, type: timestamp}
+  - {name: 宛名, io: 表示, area: 請求書の中身, maps_to: 請求.宛名, type: string(100)}
+  - {name: 出し直し元請求, io: 表示, area: 請求書の中身, maps_to: 請求.出し直し元請求, type: string(12)}
+  - {name: 取消日, io: 表示, area: 請求書の中身, maps_to: 請求.取消日, type: date}
+  - {name: 明細区分, io: 表示, area: 請求書の中身, maps_to: 請求明細.明細区分, type: "enum(出荷,消費,返品)"}
+  - {name: 医療機関, io: 表示, area: 請求書の中身, maps_to: 請求明細.医療機関, type: string(10), format: 医療機関名で出す}
+  - {name: 売上日, io: 表示, area: 請求書の中身, maps_to: 請求明細.売上日, type: date}
+  - {name: 商品, io: 表示, area: 請求書の中身, maps_to: 請求明細.商品, type: string(20), format: コードと商品名を並べて出す}
+  - {name: ロット番号, io: 表示, area: 請求書の中身, maps_to: 請求明細.ロット番号, type: string(40)}
+  - {name: 数量, io: 表示, area: 請求書の中身, maps_to: 請求明細.数量, type: "decimal(12,3)", format: 返品はマイナス}
+  - {name: 単価, io: 表示, area: 請求書の中身, maps_to: 請求明細.単価, type: "decimal(12,2)"}
+  - {name: 金額, io: 表示, area: 請求書の中身, maps_to: 請求明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 税区分, io: 表示, area: 請求書の中身, maps_to: 請求明細.税区分, type: string(4), format: 税区分名で出す}
+  - {name: 税率, io: 表示, area: 請求書の中身, maps_to: 請求税額.税率, type: "decimal(4,1)"}
+  - {name: 税率ごとの税抜金額, io: 表示, area: 請求書の中身, maps_to: 請求税額.税抜金額, type: "decimal(12,0)"}
+  - {name: 税率ごとの消費税額, io: 表示, area: 請求書の中身, maps_to: 請求税額.消費税額, type: "decimal(12,0)"}
+  - {name: 消込の入金, io: 表示, area: 請求書の中身, maps_to: 消込.入金, type: string(12)}
+  - {name: 消込額, io: 表示, area: 請求書の中身, maps_to: 消込.消込額, type: "decimal(12,0)"}
+  - {name: 消込日, io: 表示, area: 請求書の中身, maps_to: 消込.消込日, type: date}
+  - {name: 取消理由, io: 入力, area: 請求書の中身, maps_to: 請求.取消理由, type: string(200), required: true, check: 請求書を取り消すときだけ入れる}
+  - {name: 締め, io: 入力, area: ボタン, maps_to: 締め.締め番号, type: string(12), required: true, check: 郵送用の請求書ファイルを出すときに選ぶ。処理状態が完了の締めだけ（API-068）}
+events:
+  - {trigger: 画面を開く, action: 既定の条件で請求書を探す, api: API-063}
+  - {trigger: 探すのボタン, action: 条件で請求書を探す, api: API-063, message: MSG-01}
+  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-063, message: MSG-02}
+  - {trigger: 一覧の行を選ぶ, action: 請求書の中身（明細・税率ごとの税額・消込）を出す。版を覚える, api: API-064}
+  - {trigger: 請求書の PDF を見るのボタン（発行した請求書）, action: 請求書（RP-02）の PDF の期限つきの URL を取り、別のタブで開く。出力として操作記録に残る, api: API-065, fn: FN-027}
+  - {trigger: 請求書の PDF を見るのボタン（発行していない）, action: 開かない, api: API-065, message: MSG-08}
+  - {trigger: 請求書を取り消すのボタン（SH-04）, action: 取消理由を入れて確かめの窓を出し、請求書を取り消す。取り消しの売上仕訳ができる, api: API-066, fn: FN-025, message: MSG-03}
+  - {trigger: 請求書を取り消すのボタン（消込がある）, action: 取り消さず、先に消込を取り消すよう出す, api: API-066, message: MSG-04}
+  - {trigger: 請求書を出し直すのボタン（SH-04。取り消した請求書のときだけ出す）, action: 直した後の出荷実績・消費報告から新しい請求書を作って発行する, api: API-067, fn: FN-026, message: MSG-05}
+  - {trigger: 請求書を出し直すのボタン（ほかの人が先に取り消しを戻した・取り消していない）, action: 出し直さない, api: API-067, message: MSG-11}
+  - {trigger: 郵送用の請求書ファイルを出すのボタン, action: 締めを選び、郵送を求める医療機関の請求書をまとめた印刷用の PDF を出す, api: API-069, fn: FN-026, message: MSG-06}
+  - {trigger: 締めの選択肢を開く, action: 締めの一覧を取る, api: API-068}
+  - {trigger: 郵送用の請求書ファイルを出すのボタン（締めが終わっていない）, action: 出さない, api: API-069, message: MSG-07}
+  - {trigger: 取り消す・出し直すのボタン（ほかの人が先に更新した）, action: 直さず、読み直すよう出す, api: API-066, message: MSG-09}
+  - {trigger: PDF・印刷用のファイルを出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-069, message: MSG-10}
+  - {trigger: 入金消込へ進むのボタン, action: 選んだ請求書の請求先で入金消込を開く, next: SC-12}
+  - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
+messages:
+  - {id: MSG-01, kind: 情報, text: 条件に合う請求書はありません, when: 探した結果が 0 件}
+  - {id: MSG-02, kind: 注意, text: 条件に合う請求書が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-03, kind: 完了, text: 請求書を取り消しました。出し直すときは「請求書を出し直す」を押してください, when: 取り消せた}
+  - {id: MSG-04, kind: エラー, text: 消込を先に取り消してください, when: 消込がある（INVOICE_HAS_ALLOCATION）}
+  - {id: MSG-05, kind: 完了, text: "請求書を出し直しました（新しい請求書番号 {請求書番号}）", when: 出し直せた}
+  - {id: MSG-06, kind: 完了, text: "郵送用の請求書ファイルを出しました（{件数} 通）", when: 出せた}
+  - {id: MSG-07, kind: エラー, text: 締めがまだ終わっていません, when: 締めの処理状態が完了でない（CLOSING_NOT_FINISHED）}
+  - {id: MSG-08, kind: エラー, text: 発行していない請求書です, when: 締めただけ・取り消した（INVOICE_NOT_ISSUED）}
+  - {id: MSG-09, kind: エラー, text: ほかの人が先に更新しました。読み直してください, when: 版が違う（VERSION_CONFLICT）}
+  - {id: MSG-10, kind: エラー, text: 出せませんでした。急ぐときは控えのファイルを使ってください, when: 作れなかった（REPORT_OUTPUT_FAILED）}
+  - {id: MSG-11, kind: エラー, text: 先に請求書を取り消してください, when: 取り消していない請求書から出し直そうとした（INVOICE_NOT_CANCELLED）}

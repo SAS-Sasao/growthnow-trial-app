@@ -1,0 +1,61 @@
+run_id: 20261221-1004-design
+started: "2026-12-21T10:04:00+09:00"
+ended: "2026-12-21T14:45:00+09:00"
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [.claude/state/review1-input.md, docs/01-requirements/]
+  limit_minutes: null   # 「時間がかかってよい」（オーナーの指示）
+trigger: 改訂（設計チームの初回 PR #6・879dfa8 への独立レビュー R1-01〜R4-05〈全体 0.65・重い 10・軽い 15〉と、汎用版 0.4.3〈45dd14b で同期〉の新しい検査 D18・D22・D23・D24・TC4〜TC6・D19〜D21 の追加分を直す。PR #6 を更新し、マージしない）
+read_versions: {req: "45dd14bba54b849c8a692c88f37d3f2a00c86f30", req_tag: null, spec: null}
+ready:
+  result: そろっている
+  lacking: []
+  proceed: null
+  notes:
+    - "spec_check --ready design: 設計に入れる（エラー 0・警告 442・答えの出ていない問合せ 67 件）"
+previous_run: 20261221-0554-design
+before_counts:
+  spec_check_release_spec: "エラー 108 / 警告 396（D18 エラー 21・警告 6、D22 エラー 3、D23 エラー 4・警告 6、D24 警告 7、TC4 警告 30、TC5 警告 2、TC6 警告 8、D20 警告 9、D21 警告 8。ほかに R6 エラー 61・G3 エラー 16・M2・TC1・Z5 エラー各 1）"
+  test_trace_pending: "回答待ちのテスト 0 件（pending の印が無い）"
+stages:
+  - name: 1 回目の直し（独立レビュー R1-01〜R4-05 と 0.4.3 の新しい検査）
+    who: [data-architect, function-designer, batch-designer, interface-designer, system-architect, ux-designer, ut-designer, it-designer, spec-writer]
+    result: "DC-069〜085 を起こして各担当が直した。spec_check --release spec はエラー 108 → 87。D18・D20〜D24・TC6・M2・Y4・U1・TC2 を 0 に。WIP コミット b942e2b"
+  - name: 採り直し 1 回目（独立レビューと同じ 4 観点）
+    result: "要件→設計 0.70→0.82・実装 0.60→0.74・テスト 0.66→0.77・データ 0.64→0.77（全部 0.85 未満）"
+  - name: 2 回目の直し
+    result: "DC-086〜090。出し直しの請求の発行・送り直しの単位・受付記録は作成の API だけ・送信中止はファイル単位・打ち切りの混じった選び方は全部戻す。番号の採り方 15 列・CRUD・状態"
+  - name: 採り直し 2 回目
+    result: "要件→設計 0.84・実装 0.81・テスト 0.83・データ 0.86（合格）"
+  - name: 3 回目の直し
+    result: "DC-091。EDI の誤りの単位・FN-012 の更新の条件・送信待ちの行を作る機能・ALB と statement_timeout・共通コードの文・一部出荷の返品（INQ-194）"
+  - name: 採り直し 3 回目（データは 2 回目の点のまま）
+    result: "要件→設計 0.87（合格）・実装 0.83・テスト 0.84"
+  - name: 4 回目の直し（採り直していない）
+    result: "DC-092。FN-012 は受注の行を FOR UPDATE で取って版を足す・transaction_timeout 55 秒と済みにする条件・画面の文は MSG を正として結合テスト約 60 か所を揃えた・IT-05 の結果の語を pending INQ-162 に分けた"
+  - name: 終わりの検査・描き出し・WBS
+    result: "spec_check エラー 0 / 警告 394、--release spec エラー 80 / 警告 390、gen_ddl --check 合う、design_trace --gaps --impl 0 行、test_trace --check エラー 0 / 警告 33、render --office-fit off で 49 文書（崩れは DOC-R02 の 2 件だけ。DOC-D01 は 0）、visual_check（DOC-D01）致命 0・警告 35、wbs_plan from-design --write で 42 行を足した（人の行の日付は動かしていない）"
+decisions: [DC-069, DC-070, DC-071, DC-072, DC-073, DC-074, DC-075, DC-076, DC-077, DC-078, DC-079, DC-080, DC-081, DC-082, DC-083, DC-084, DC-085, DC-086, DC-087, DC-088, DC-089, DC-090, DC-091, DC-092]
+notes:
+  - "一時のファイルは .claude/state/tmp に書けない（権限の確かめで止まる）ため、Git に入らない out/tmp-rev1/ に置いた。終わりに消した（HF-009）"
+after_counts:
+  spec_check_release_spec: "エラー 80 / 警告 390（R6 エラー 75・G3 エラー 3・TC1 エラー 1・Z5 エラー 1。D18・D20・D21・D22・D23・D24・TC6・M2・Y4 は 0。TC4 警告 31・TC5 警告 1・B1 警告 62・D2 警告 8・D1 警告 4・D11 警告 2）"
+  spec_check: "エラー 0 / 警告 394"
+  test_trace_pending: "回答待ちのテスト 57 件（問合せ 31 件）"
+scores:
+  before: {要件から設計: 0.70, 実装: 0.60, テスト: 0.66, データ: 0.64, 全体: 0.65}
+  after: {要件から設計: 0.87, 実装: 0.83, テスト: 0.84, データ: 0.86}
+  note: "実装とテストは 4 回目の直し（DC-092）の前の点。4 回目は採り直していない。データは 3 回目の直しの前の点"
+requirement_changes:
+  - "estimate.yaml: ES-07・ES-21 から削除した FN-024 を外した（Y4。R4-03）"
+  - "risks.yaml: IS-06（BR-009 の総合テストの観点と 89/90 日の合否の基準を test-plan に足す依頼。持ち主 SH-17・期日 2027-07-02）"
+  - "inquiries.yaml: INQ-182〜195 を足した。INQ-162 の推す案に DC-083 の文、INQ-183 の推す案を B に、INQ-188 に前の注文が取り消し・取り直し待ちのときの問いを足した。blocks の字下げの壊れを直した"
+  - "functional-requirements.yaml・nonfunctional-requirements.yaml・architecture.yaml（要件）: inquiries.py link が足した inquiry の参照だけ"
+  - "plan.yaml: wbs_plan from-design --write が設計の原本から作った行を 42 行足し、仮の日付の行を動かした（人の行は動かしていない）"
+inquiries_added: [INQ-182, INQ-183, INQ-184, INQ-185, INQ-186, INQ-187, INQ-188, INQ-189, INQ-190, INQ-191, INQ-192, INQ-193, INQ-194, INQ-195]
+result: "PR #6 を更新した（マージしない）"
+

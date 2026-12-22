@@ -1,0 +1,71 @@
+# 改版の記録。全部の成果物（HTML・PowerPoint・Excel・公的な様式）の「改版履歴」の「変更の概要」と「承認者」をここから作る。
+# 版と日付は承認のタグ（req/vN・spec/vN）から作る（tools/revisions.py）。タグを打つ前は「v(N+1)案」の行になる。
+# 書く担当: 承認を取る人（PM）。タグを打つ前に、その版で何を変えたかと、誰が承認するかを書く。
+# - version: この改版が付く承認のタグ（これから打つタグでもよい）
+# - date: 省くとタグの日付（承認の前は原本の日付）
+# - docs: 省くと、同じ頭（req・spec）の全部の文書
+# - approved_by: 人の ID（呼び名で出す）か役割の名前
+# 試しの案件: 各文書の初版の行（2026-12-20 に足した。試しのために作った架空の値）。まだ承認のタグを打っていないので「v1案」として出る
+# 日付は試しの文書を初めて作った日。作成者は summary の先頭に書く（改版履歴の列は 版・日付・変更の概要・承認者）
+revisions:
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-R01]
+    summary: "初版の作成（作成: 開発側の要件定義チーム）。業務フロー 9 つと業務要件 25 件、関係者と会議体、用語、未決と問合せ、決定の記録"
+    approved_by: SH-07
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-R02]
+    summary: "初版の作成（作成: 開発側の要件定義チーム）。機能要件 43 件（種類「画面」の 4 件は画面一覧へ移した）、想定の画面 24、非機能要件 44 件、アーキテクチャの案"
+    approved_by: SH-07
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-R00-DS, DOC-R11-IPA]
+    summary: "初版の作成（作成: 開発側の要件定義チーム）。業務要件定義書とシステム要件定義書の原本から作った"
+    approved_by: SH-07
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-X03]
+    summary: "初版の作成（作成: 開発側の要件定義チーム）。RFP の項目 80 件の行き先と入力の整理"
+    approved_by: SH-06
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-X02]
+    summary: "初版の作成（作成: 開発側の要件定義チーム）。案件で使う言葉の定義"
+    approved_by: SH-06
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-P11]
+    summary: "初版の作成（作成: 開発側の PM）。問合せ 114 件（回答の期限・状態・回答）"
+    approved_by: SH-06
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-P01, DOC-P01-DS]
+    summary: "初版の作成（作成: 開発側の PM）。大日程、体制と会議体、見積もり、課題とリスク。2026-12-20 に PJ の目標と PJ の運営（品質管理〜文書管理）を足した"
+    approved_by: SH-07
+  - version: req/v1
+    date: 2026-12-20
+    docs: [DOC-P02, DOC-P02-DS]
+    summary: "初版の作成（作成: 開発側の PM）。フェーズごとの成果物 69 行と、成果物ごとのレビューの段（作成〜客先指摘の修正）"
+    approved_by: SH-06
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-P14]
+    summary: "初版の作成（作成: 開発側の PM）。決定 59 件"
+    approved_by: SH-06
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-P12-DS, DOC-P13-DS]
+    summary: "初版の作成（作成: 開発側の PM）。課題とリスクの原本から公的な様式に写した"
+    approved_by: SH-06
+  - version: req/v1
+    date: 2026-12-19
+    docs: [DOC-X01]
+    summary: "初版の作成（作成: 開発側の PM）。成果物の一覧と関連の図"
+    approved_by: SH-16
+# 例:
+#  - version: req/v1
+#    date: 2026-12-19
+#    docs: [DOC-R01, DOC-R02]
+#    summary: 要件定義の初版。業務フロー 9 つと機能要件 47 件
+#    approved_by: SH-01

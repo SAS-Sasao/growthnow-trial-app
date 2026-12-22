@@ -2,32 +2,96 @@
 
 例は架空の販売管理（受注・与信）のもの。形を示すだけで、この案件の要件ではない。
 
-置き場所は `docs/01-requirements/`。1 ファイル 1 文書。どのファイルも `items:` の下に 1 行 1 件で並べ、各行に `id` を持たせる。
-ID は他の文書から外部キーとして引かれるので、**一度付けた ID は変えない・使い回さない**（消すときは `status: 削除` にする）。
+置き場所は `docs/01-requirements/` の下の工程ごとのディレクトリ（下の表。`docs/documents.yaml` の `layout` が原本）。1 ファイル 1 文書。
+どのファイルも先頭に `meta`（どの文書の元か）を置き、`items:` の下に 1 行 1 件で並べ、各行に `id` を持たせる。
+ID は他の文書から外部キーとして引かれるので、**一度付けた ID は変えない・使い回さない**（消すときは `status: 削除` にする）。生きている行が削除にした行を指したまま（例: アーキテクチャの `fn`・見積の `fn`）だと spec_check が Y4 で警告する（履歴の項目 `replaced_by`・`affects`・`decided_by`・`blocks` などと決定の記録は見ない）。
 `tools/spec_check.py` がこの形を前提に検査する。
 
-| ファイル | 文書 | ID | 書く担当 |
-|---|---|---|---|
-| `rfp-items.yaml` | RFP 項目一覧 | `RFP-NNN` | req-elicitor |
-| `intake.yaml` | 入力の整理表 | `IN-NNN` | req-elicitor |
-| `requests.yaml` | 要望一覧 | `RQ-NNN` | req-elicitor |
-| `glossary.yaml` | 用語集 | `TM-NNN` | 人が確定（候補は req-elicitor） |
-| `stakeholders.yaml` | ステークホルダー一覧・会議体 | `SH-NN` | stakeholder-analyst |
-| `scope.yaml` | スコープ定義・未決の一覧 | `Q-NN` | scope-analyst |
-| `inquiries.yaml` | 問合せ一覧 | `INQ-NNN` | リード（候補は全員） |
-| `business-requirements.yaml` | 業務要件・業務フロー | `BR-NNN`・`BP-NN` | biz-analyst |
-| `functional-requirements.yaml` | 機能要件 | `FN-NNN` | fr-analyst |
-| `nonfunctional-requirements.yaml` | 非機能要件 | `NF-NN` | nfr-analyst |
-| `architecture.yaml` | システム構成の全体イメージ・利用技術 | `AR-NN` | system-architect |
-| `plan.yaml` | PJ 計画書・WBS | WBS 番号 | pm-planner・scope-analyst |
-| `risks.yaml` | 課題・リスク管理表 | `IS-NN`・`RK-NN` | risk-manager |
-| `estimate.yaml` | 見積もり | `ES-NN` | estimator |
+| 置き場所 | ファイル | 文書 | ID | 書く担当 | 元になる文書（meta.renders_to の既定） |
+|---|---|---|---|---|---|
+| `00-input/` | `rfp-items.yaml` | RFP 項目一覧 | `RFP-NNN` | req-elicitor | DOC-X03 1 |
+| `00-input/` | `intake.yaml` | 入力の整理表 | `IN-NNN` | req-elicitor | DOC-X03 2 |
+| `01-requests/` | `requests.yaml` | 要望一覧 | `RQ-NNN` | req-elicitor | DOC-X03 3・DOC-R01 4 |
+| `01-requests/` | `scope.yaml` | スコープ定義・未決の一覧 | `Q-NN` | scope-analyst | DOC-R01 1・DOC-R02 1 |
+| `02-business/` | `stakeholders.yaml` | ステークホルダー一覧・会議体 | `SH-NN` | stakeholder-analyst | DOC-R01 2（要約）・DOC-R12・DOC-R13（Excel） |
+| `02-business/` | `business-requirements.yaml` | 業務要件・業務フロー | `BR-NNN`・`BP-NN` | biz-analyst | DOC-R01 3 |
+| `03-system/` | `functional-requirements.yaml` | 機能要件・想定の画面 | `FN-NNN`・`SC-NN` | fr-analyst | DOC-R02 2・3 |
+| `03-system/` | `nonfunctional-requirements.yaml` | 非機能要件 | `NF-NN` | nfr-analyst | DOC-R02 3 |
+| `03-system/` | `architecture.yaml` | アーキテクチャ全体図・構成の案・サブシステムの定義（任意） | `AR-NN`・`SS-NN` | system-architect | DOC-R02 4（サブシステムは DOC-R02 0） |
+| `03-system/` | `tech-stack.yaml` | 技術スタックの**案** | `TS-NN` | system-architect | DOC-R02 5 |
+| `03-system/` | `data-model.yaml` | データモデル（概念）（主題領域・エンティティ・関連・業務 × エンティティ） | `DA-NN`・`CE-NNN` | data-architect | DOC-R04 1〜5 |
+| `04-plan/` | `plan.yaml` | PJ 計画書・WBS（大日程は `schedule`、詳細は `wbs`） | WBS 番号 | pm-planner（scope-analyst は読むだけ） | DOC-P01 1・DOC-P02 1（`wbs`） |
+| `04-plan/` | `risks.yaml` | 課題・リスク管理表 | `IS-NN`・`RK-NN` | risk-manager | DOC-P01 2 |
+| `04-plan/` | `estimate.yaml` | 見積もり | `ES-NN` | estimator | DOC-P01 3 |
+| `04-plan/` | `test-plan.yaml` | 全体テスト計画・総合テスト計画（要件ごとの観点） | 段の名前・観点は要件の ID でつなぐ | test-planner | DOC-T01 1〜5・DOC-T02 1 |
+| `04-plan/` | `migration-plan.yaml` | 移行計画 | 時刻・データの名前 | migration-planner | DOC-P03 1〜5 |
+| `shared/` | `inquiries.yaml` | 問合せ一覧 | `INQ-NNN` | リード（候補は全員） | DOC-P11 1・DOC-R01 6・DOC-R02 7 |
+| `shared/` | `glossary.yaml` | 用語集 | `TM-NNN` | 人が確定（候補は req-elicitor） | DOC-X02 1・DOC-R01 5・DOC-R02 6 |
+| `docs/00-project/` | `decisions.yaml` | 決定の記録 | `DC-NNN` | リード（人が決めたことを写す） | DOC-P14 1・DOC-R01 7 |
+
+公的な様式（`templates/public/`）や発注元の様式（`docs/templates/`）に流し込む文書（`form` のある文書。要件定義書の標準テンプレート・PJ 計画書・WBS・課題管理簿・リスク管理簿・非機能要求グレード）は、`meta.renders_to` ではなく目録の `expects` で原本を選ぶ。原本の側で何かを書き足す必要は無い（非機能要件の `grade` だけは任意で書く）。
+
+## meta（どの文書の元か）
+
+```yaml
+meta:
+  title: 非機能要件
+  renders_to:                         # docs/documents.yaml の文書 ID と章。複数の文書にまたがってよい
+    - {doc: DOC-R02, part: "3"}
+  used_by: [system-architect, 設計チーム]   # 次に読む担当
+items:
+  - ...
+```
+
+- `meta` が無い・`renders_to` が空・目録に無い文書や章を指す → spec-check の M1・M2（警告。`--release req` のときはエラー）
+- 置き場所が目録と違う → M3（警告）
+- `tools/render.py` が `renders_to` に従って文書の章に流し込む。人が読む形を直したいときは原本の YAML を直す
 
 ## 共通
 
 - `source`: 出典。`{file: samples/rfp/medical-sales-rfp.md, loc: "§3.2"}` のように、元の場所を指す。会議・チャットなら `{system: Teams, ref: "...", at: "2026-12-19"}`
 - 人は**記号か役割**で書く（`SH-02`・「営業」）。名前・メールアドレスは書かない
 - 決まっていない値は空にせず `TBD` と書き、`inquiry: INQ-NNN` か `question: Q-NN` を添える
+- 人が決めて変えた行には `decided_by: [DC-NNN]` を付け、決定の記録（`docs/00-project/decisions.yaml`）を指す
+- **ID を指す項目は常にリストで書く**（`inquiry: [INQ-003]`・`question: [Q-02]`・`blocks: [FN-001]`。1 つでもリスト）。`tools/inquiries.py link` と検査が同じ形で読むため
+- **RFP・議事録の言葉を写すときは「」で囲む**（例: `change: RFP の「迅速に出荷する」を、15 時までの受注は当日出荷にする`）。「」の中は曖昧な言葉の検査（A2）と用語の検査（T1）の対象外になる。写しを地の文に混ぜない
+- 一時のファイル（検査の結果の控え・逆引きのスクリプトなど）は `.claude/state/tmp/` に置く（Git に入らない）。`/tmp` や `out/` に置かない
+
+### 問合せの候補（担当が書く。`shared/candidates/`）
+
+担当は `shared/inquiries.yaml` を書かない。候補を自分のファイルに書き、番号（`INQ-NNN`）はリードが振る。
+
+```yaml
+# docs/01-requirements/shared/candidates/fr-analyst.yaml（担当ごとに 1 本。形は inquiries.yaml の items と同じ）
+items:
+  - id: C-FR-01                      # C-{担当の略}-NN。略は担当の定義に書いてある
+    source: [RFP-007]
+    kind: 粒度の不足
+    question: 与信の限度を超えた受注は、保留にしますか、登録を拒否しますか？
+    proposal: 保留にし、与信の担当が承認したら確定する
+    blocks: [FN-002]
+    stage: 要件                      # 要件（設計の入口の確かめで一覧に出す。任意の要件のタグは止める）/ 設計（設計のタグを止める）/ 見積もり
+```
+
+- 担当は自分の文書から候補を `inquiry: [C-FR-01]` と指してよい
+- リードは段の終わりに `uv run python tools/inquiries.py merge`（番号を振って問合せ一覧に足し、`C-` の参照を `INQ-` に置き換え、候補のファイルを消す）→ `uv run python tools/inquiries.py link`（問合せ・未決の `blocks` と、行の `inquiry`・`question` を両方向にそろえる）の順に回す
+- 検査の B1 は、両方向がそろっていない対応を警告する
+
+## intake.yaml（入力の整理表）
+
+RFP 以外の入力（議事録・チケット・チャット・既存の資料）を、1 件 1 行に分けて種類を付ける。要望になったものは requests.yaml へ、決まったことは決定の記録へ、聞くことは問合せの候補へ回す。
+
+```yaml
+meta: {title: 入力の整理表, renders_to: [{doc: DOC-X03, part: "2"}]}
+items:
+  - id: IN-001
+    source: {system: 議事録, ref: "docs/00-project/minutes/2026-12-19.md", at: "2026-12-19"}
+    kind: 要望                       # 要望 / 課題 / 決定 / 質問 / 前提
+    text: 「締めは月末だけでなく 20 日もある」   # 元の言葉は「」で写す
+    who: SH-04                       # 誰の発言か（役割）
+    to: [RQ-012]                     # 行き先（要望・決定・問合せの候補・未決）。行き先が無ければ reason
+    reason: ""
+```
 
 ## rfp-items.yaml
 
@@ -37,6 +101,8 @@ items:
     text: 受注を画面から登録できること          # RFP の文をそのまま写す（言い換えない）
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§3.1 (1)"}
     kind: 要求          # 要求 / 制約 / 前提 / 提出物 / 評価の基準
+    who: [営業事務]     # 任意。文に書かれた担当（RFP の言葉のまま）。業務フローの actor の元になる
+    means: 画面         # 任意。文に書かれた手段（電話・FAX・画面・自動・紙 等）
     route:              # 行き先。どれか 1 つ以上
       to: [RQ-001]      # 要望 RQ・問合せ INQ のどちらか
       # out_of_scope: "理由"   # 対象外にするなら to の代わりに理由を書く
@@ -60,9 +126,9 @@ items:
 items:
   - id: TM-001
     term: 受注                       # 仕様で使う言い方（1 つ）
-    definition: 得意先から商品の注文を受けた記録。登録した時点で発生し、出荷の指示を作った時点で終わる
+    definition: 得意先から商品の注文を受けた記録。登録した時点で発生し、出荷指示を作った時点で終わる
     context: BP-01                  # どの業務での意味か
-    customer_terms: [オーダー]       # 顧客の別の言い方（見つけたら term に寄せる）
+    customer_terms: [オーダー]       # 発注元の別の言い方（見つけたら term に寄せる）
     avoid: [注文]                    # 仕様に書かない言い方
     maps_to: {entity: 受注}          # 設計のエンティティ名（設計が始まったら入れる）
     examples: {yes: "電話で受けた注文を登録したもの", no: "見積もり"}
@@ -76,17 +142,27 @@ items:
 items:
   - id: SH-01
     role: 営業                       # 役割で書く
+    abbr: 営業                       # 任意。8 字までの略した呼び名（WBS の Excel のチーム・担当者の狭い列だけに使う。無ければ label → role）
     dept: 営業部
     count: 30                        # 人数（分かれば）
     decides: []                      # 何を決めるか
-    interests: [受注の入力の手間]
+    interests: [受注入力の手間]
     meetings: [週次定例]
+meetings:                            # 会議体
+  - name: 週次定例
+    purpose: 進み具合・問合せの確認
+    frequency: 週 1 回
+    attendees: [SH-01, SH-16]
+    materials: 問合せ一覧・WBS        # 任意。資料（会議体一覧の Excel に出る）
+    minutes: SharePoint の議事録のフォルダ   # 任意。議事録の置き場所（同上）
 ```
+
+- 業務要件定義書（DOC-R01）の 2 章には、体制図・関係図と要約の表（関係者は役割と決めること、会議体は名前・目的・頻度）だけを出す。部署・場所・人数・関心事・影響度・出る会議体・会議体の外の連絡・未決などの詳細はステークホルダー一覧（DOC-R12。Excel）、会議体の出る人・時期・ここで決めること・資料・議事録の置き場所は会議体一覧（DOC-R13。Excel）に出る（`tools/people_sheet.py`。オーナー指摘 101。2026-12-20）。原本はこのファイルのまま（Excel は生成物）。会議体の時期・ここで決めることは `plan.yaml` の `meetings` から名前で合わせる
 
 ## scope.yaml
 
 ```yaml
-in_scope: [受注の登録, 与信の確認]
+in_scope: [受注登録, 与信確認]
 out_of_scope:
   - {item: 請求, reason: RFP §2 で別の案件とされている}
 assumptions: []
@@ -105,14 +181,14 @@ items:                               # 未決（プレースホルダ）
 items:
   - id: INQ-001
     source: [RFP-007]
-    kind: 粒度の不足                 # 不明確 / 粒度の不足 / 矛盾 / 抜け
+    kind: 粒度の不足                 # 不明確 / 粒度の不足 / 矛盾 / 抜け / 提案（共通の機能・画面の点検の抜けを案つきで聞く。tools/common_check.py）
     question: 与信の限度を超えた受注は、保留にしますか、登録を拒否しますか？
     proposal: 保留にし、与信の担当が承認したら確定する
     blocks: [FN-002]                 # 答えが無いと止まる要件の ID
-    stage: 設計                      # 要件 / 設計 / 見積もり
+    stage: 設計                      # 要件（設計チームの入口の確かめ spec_check --ready design で一覧に出す。任意の要件のタグ req/vN は止める）/ 設計（設計のタグ spec/vN を止める）/ 見積もり
     due: TBD
     status: 下書き                   # 下書き / 送付済み / 回答済み / 反映済み / 仮置き
-    answer: {source: "", text: ""}
+    answer: {source: "", text: "", answered_on: "", by: ""}   # by: 回答者（SH の ID か言葉）。問合せ一覧の Excel の回答日・回答者の列。客先が Excel に書いて返したものは /doc-import（tools/intake.py）が戻す
     reflected_to: []                 # 反映した要件の ID
 ```
 
@@ -123,20 +199,20 @@ processes:                           # 業務フロー
   - id: BP-01
     name: 受注
     as_is: [電話・FAX で受ける, 紙の受注票に書く, 事務が基幹に手で入れる]
-    to_be: [営業が画面で登録する, システムが与信を確かめる, 出荷の指示を作る]
+    to_be: [営業が画面で登録する, システムが与信を確かめる, 出荷指示を作る]
 items:
   - id: BR-001
-    title: 受注の入力の二度手間をなくす
-    purpose: 受注から出荷の指示までの時間を短くする
+    title: 受注入力の二度手間をなくす
+    purpose: 受注から出荷指示までの時間を短くする
     target_roles: [SH-01, SH-02]     # 誰の業務か（ステークホルダー一覧の ID）
     process: BP-01
-    problem: 紙と基幹への二重の入力で、1 件あたり 10 分かかる
-    change: 営業が 1 回登録すれば出荷の指示まで進む
+    problem: 紙と基幹への二重の入力で、1 件あたり 10 分かかる   # 文書では「課題」と出る（2026-12-20。項目名は problem のまま）
+    change: 営業が 1 回登録すれば出荷指示まで進む
     volume: {count: "1 日 300 件", peak: "月末は 2 倍", when: "平日 8〜20 時", where: 本社と営業所}
-    kpi: [{name: 受注から出荷の指示までの時間, target: "TBD", inquiry: INQ-003}]
+    kpi: [{name: 受注から出荷指示までの時間, target: "TBD", inquiry: INQ-003}]
     rules: [与信の残りを超える受注は保留にする]
     system_scope:
-      - {step: 受注の登録, by: システム}
+      - {step: 受注登録, by: システム}
       - {step: 与信の超過の承認, by: 人}
     continuity: システムが止まったときは紙の受注票で受け、復旧後に登録する
     requests: [RQ-001, RQ-002]       # つながる要望（要件にした RQ は必ずどこかの BR に入れる）
@@ -145,13 +221,59 @@ items:
 
 全体に効く非機能の根拠には `BR-000`（全体）を使ってよい。`BR-000` は書かなくても在るものとして扱う。
 
+### 状態の遷移（業務の対象が状態を持つとき）
+
+業務の対象（受注・出荷・請求など）の状態と遷移は、**業務要件の業務フローの側**（`processes` の各 BP）に `states` と `transitions` で書く。機能要件（FN）からは `process: BP-NN` で指すだけにし、同じ遷移を 2 か所に書かない。設計ではエンティティの `states` に引き継ぐ。
+
+```yaml
+processes:
+  - id: BP-05
+    name: 請求
+    subject: 請求書                  # 状態を持つ単位（請求書ごとか明細ごとかをここで決める）
+    states: [作成, 確定, 送付済み, 入金済み, 取消]
+    transitions:
+      - {from: 作成, to: 確定, by: 営業事務, when: 締めの処理, rule: "金額が 0 でない"}
+      - {from: 確定, to: 取消, by: 経理, when: 誤りが見つかった, rule: "入金前に限る", decided_by: []}
+    inquiry: []                      # 遷移が決まっていなければ問合せを指す
+```
+
+**判断（条件の分岐）を図に出す書き方（2026-12-19 追記）**。状態の遷移の図（`states`）は、`states:` を辞書（`order` と `transitions`）で書いた業務に描く。`transitions` の行に次を書ける。
+
+| 項目 | 意味 | 図での出方 |
+|---|---|---|
+| `trigger` | きっかけ（出来事。「出荷の実績を受け取った」） | 矢印の札の 2 行目 |
+| `by` | 誰が（SH の ID・「システム」・TBD） | 札の 3 行目。名前が主で ID は従（「営業事務（SH-02）」） |
+| `when` | 条件（「通る」「限度を超える」「出荷指示と同じ数量」） | 札の 1 行目（太字）。判断の出口では出口の言葉 |
+| `decision` | 判断の問い（「販売の許可と与信は通るか」） | 同じ `from`・同じ `decision` の行を 1 つのひし形にまとめ、各行の `when` を出口に付ける。同じ行き先の出口は条件を「／」でつなぐ |
+
+```yaml
+    states:
+      of: 受注
+      order: [登録, 保留, 確定]
+      transitions:
+        - {from: （始まり）, to: 登録, trigger: 受注を登録する, by: SH-02}
+        - {from: 登録, to: 確定, trigger: 登録の時に確かめる, decision: 販売の許可と与信は通るか, when: 通る, by: システム}
+        - {from: 登録, to: 保留, trigger: 登録の時に確かめる, decision: 販売の許可と与信は通るか, when: 限度を超える, by: システム}
+        - {from: 保留, to: 確定, trigger: 超過を承認した, by: SH-19}
+```
+
+- 条件は `trigger` に混ぜず `when` に書く。上の例の `when: 締めの処理` は古い書き方で、きっかけ（`trigger`）にあたる
+- `decision` は原本で問いの形が決まっているときだけ書く（推さない）。無ければ図は矢印のまま、札に `when` を出す
+- 同じ `from` から行き先が分かれ、`when` が無く `trigger` に条件らしい言葉（「〜とき」「超えた」「無い」）がある業務は、図の注記に「条件の分岐は原本に when が無い」と出る
+- 戻る遷移（`order` で前の状態へ。「請求した → 出荷した」）は破線。開始は黒丸、終わりの状態（出ていく遷移が無い）の後に二重丸の終了を描く
+- spec_check（P2・警告）: `decision` があるのに `when` が無い行、同じ判断の出口（行き先）が 1 つしか無い判断
+- `fn`（任意。2026-12-20 追記）: この遷移を起こす機能（FN の ID の並び）。システム要件定義書の Excel の「状態」のシートの「関わる機能」に出る。
+  無ければ、その業務の機能（種類 機能）のうち、名前が遷移先か判断の言葉を分け合うものを推して「推定」と出す（推せなければ空）
+- 文書: 図は業務要件定義書（スライド・HTML）。遷移ごとの表（業務・対象・遷移元・遷移先・きっかけ・判断・条件・誰が・関わる機能）は
+  システム要件定義書の Excel の「状態」のシート（業務と対象のプルダウン・絞り込みつき）
+
 ## functional-requirements.yaml（機能要件）
 
 ```yaml
 items:
   - id: FN-001
-    name: 受注の登録
-    kind: 機能                       # 機能 / 画面 / 帳票 / データ / 外部IF
+    name: 受注登録
+    kind: 機能                       # 機能 / 帳票 / データ / 外部IF（画面は下の screens に書く。2026-12-20 で種類「画面」は廃止）
     br: [BR-001]                     # 根拠の業務要件（1 つ以上。多対多）
     description: 営業が得意先・商品・数量・納期を入れて受注を登録する
     # 設計に要る項目（空なら問合せの候補になる）
@@ -161,7 +283,128 @@ items:
     volume: "1 日 300 件"
     roles: [営業]
     exceptions: [得意先が取引停止なら登録できない]
+
+screens:                             # 想定の画面一覧（要件定義の段。2026-12-19 追記）
+  - id: SC-01
+    name: 受注登録
+    label: 受注登録                   # 任意。20 字以内（図の箱に出す）
+    users: [SH-02]                   # 使う人（SH の ID。社外の人も）
+    purpose: 電話・FAX で受けた注文を受注として入れる   # 文に ID（FN・SH・INQ）を書かない。つながりは下の項目で持つ
+    type: 登録・更新                  # メニュー / 検索と一覧 / 照会 / 登録・更新 / 承認 / 帳票の出力 / ダッシュボード / マスタの保守 /
+                                     # 利用者と権限 / 通知 / 設定 / ログイン・認証 / 取り込み（docs/lists.yaml の screen_type。旧「一覧」は検索と一覧）
+    device: [PC]                     # PC / スマートフォン / タブレット（複数可）
+    functions: [FN-001, FN-007]      # この画面で使う機能（kind 機能の FN）
+    to: [SC-02]                      # 遷移先の画面（任意。2026-12-20）。書けば画面の遷移図に実線で出る。[] は「遷移なし」
+    fn: FN-002                       # 旧: kind 画面の FN（移し終えたら外す。下の「種類『画面』の廃止」）
+    bp: [BP-01]                      # 使われる業務
+    status: 想定                     # 要件定義の段は「想定」。設計で確定する
+    source: [RFP-013]
+    inquiry: []                      # 画面の有無・分け方が決まらないときの問合せ・未決（question も可）
+
+screens_excluded:                    # 共通の画面の点検表（templates/checklists/common-screens.yaml）で「要らない」とした項目と理由
+  - {id: CS-08, reason: 操作の記録は情報システム部が DB から直に見るので画面にしない}
 ```
+
+### 想定の画面一覧（`screens`。2026-12-19 追記）
+
+システム要件に「何がどう作られるか」を見せるため、要件定義の段で画面の一覧と、各画面に載る機能を書く（オーナー指摘 2026-12-19）。
+
+- 書くのは fr-analyst。人が画面で操作する機能（業務フローの `means: screen` の `fn`、`roles` が人の FN）は必ずどれかの画面に載せる
+- 文（`purpose`）に ID を書かない。人は `users`、機能は `functions`、問合せは `inquiry` で持ち、文書では呼び名・名前で出る（人を ID で見せない。オーナー 2026-12-19）
+- 画面の数は推して増やさない。RFP と業務フローから言えるもの（業務の画面）を先に書き、**その後で共通の画面の点検表で足す**（下）。
+  分け方が決まらないものは 1 つの画面にまとめて `inquiry`・`question` を添える
+- 画面の項目・入力チェックは書かない（設計）。遷移は大まかに `to` で書いてよい（細かな遷移は設計）。設計の ux-designer は `docs/02-design/02-screens/screens.yaml` で **SC の ID を引き継いで** 確定する（分ける・まとめるときは `from: [SC-01]` で元を書く）
+- 文書: DOC-R02 の「画面（想定）」の章に、画面数の内訳（使う人ごと・端末ごと）と表、図 `screen_map`（使う人 → 画面 → 機能）が出る。設計の画面一覧（DOC-D13）は設計の screens.yaml から作る（要件の想定の画面の種類を引き継ぐ）
+- 検査（spec_check の V）: V1 画面の `functions`・`fn`・`users`・`bp`・`to` が原本に無い（エラー） / V2 人が画面で使う FN がどの画面にも無い・screens が無い（警告。`--release req` では screens が無いとエラー） /
+  V3 種類「画面」の機能要件が残っている・共通の画面が無い・`screens_excluded` に理由が無い（警告）
+
+### 種類「画面」の廃止（2026-12-20）
+
+画面は `screens`（画面一覧）に一本化した。機能要件の `kind` に「画面」は書かない。残っている行は spec_check V3 が警告し、移し方を出す。
+
+- 画面一覧に同じ画面があれば、その FN に `status: 削除` と `replaced_by: SC-NN` を書く（ID は使い回さないので行は消さない）。画面の `fn` を外し、
+  業務フローの手順の `fn` からもその FN を外して、載る機能（画面の `functions`）を指す。説明・入力・出力・例外で画面一覧に無いものは、載る機能の行か画面の `purpose` に移す
+- 画面一覧に無ければ、画面を足してから同じようにする
+- 文書: 機能要件の内訳は「機能要件 N 件: 機能・外部IF・データ・帳票。画面は想定 M（画面一覧）」。`status: 削除` の行は数えない・表に出さない
+
+### 共通の画面の点検表（2026-12-20）
+
+業務の機能から画面を起こした後、`templates/checklists/common-screens.yaml` の点検表で共通の画面を足す。
+
+| ID | 共通の画面 | 見る条件 |
+|---|---|---|
+| CS-01 | メニュー（ホーム） | いつも |
+| CS-02 | 検索と一覧 | 登録・更新か承認の画面がある業務ごと |
+| CS-03 | 詳細照会 | 検索と一覧のある業務ごと（同じ業務の登録・更新の画面で兼ねてよい） |
+| CS-04 | マスタ一覧・保守 | マスタの機能があるとき |
+| CS-05 | 利用者・権限管理 | ログインの画面があるとき |
+| CS-06 | 通知 | 機能・画面に「知らせ・通知・アラート」があるとき |
+| CS-07 | ログイン | いつも |
+| CS-08 | 操作記録照会 | 機能・非機能に「操作の記録・監査」があるとき |
+| CS-09 | 取込結果確認 | 機能に「取り込めなかった・取り込みの結果」があるとき |
+| CS-10 | パスワード再設定 | 機能・画面に「パスワードを忘れ・再設定・設定し直す」があるとき（2026-12-20 夕） |
+
+- 無い画面は spec_check V3 が警告する。要らないなら `screens_excluded` に ID と理由を書く（理由が無いと V3）
+- 画面の遷移: `to` を書いた画面は実線、書いていない画面は種類から推す（破線・「推定」）。推し方は 検索と一覧 → 同じ業務で使う人が重なる照会（無ければ登録・更新・承認）、
+  照会 → 登録・更新・承認、ログイン → メニュー、メニュー → 他の画面から入らない画面。図は DOC-R02 の「画面（想定）」の章（HTML は SVG、スライドは図形。メニューが 2 つ以上なら枚・段を分ける）
+
+### アプリとして要る機能の点検と「提案」の問合せ（2026-12-20 夕。オーナー指摘「パスワードを忘れた人どうするのか記載がない」）
+
+業務の機能から機能要件を起こすと、業務には出てこないがアプリとして要る機能が抜ける。機能要件と画面一覧を起こした後に、
+`templates/checklists/common-functions.yaml`（CF-NN）で抜けを見る。画面の抜けは上の共通の画面の点検表（CS-NN）で見る。
+
+| まとまり | 項目（ID） | 見る条件 | どこに書くか |
+|---|---|---|---|
+| 認証とアカウント | パスワードの再設定（CF-01）・変更（CF-02）・仮のパスワードの変更の強制（CF-03）・ログアウト（CF-06） | ログインの画面がある | 機能要件・画面 |
+| 認証とアカウント | 連続して失敗したときのロックと解除（CF-04）・操作が無いときのセッションの終わり（CF-05） | ログインの画面がある | 機能要件か非機能要件（回数・時間は非機能） |
+| 認証とアカウント | 多要素認証の要否（CF-07）・パスワードの決まり（CF-08） | ログインの画面がある | 非機能要件（インフラ方針も見る） |
+| 利用者と権限 | 利用者の停止（CF-09）・操作の記録を残すこと（CF-10） | ログインか利用者と権限の画面・承認がある | 機能要件（操作の記録は非機能でも可） |
+| 通知 | 知らせる手段と宛先（CF-11） | 承認の画面・「期限・知らせ」がある | 機能要件 |
+| データの取り込みと出力 | 一覧の出力（CF-12）・取り込めなかったデータの扱い（CF-13） | 検索と一覧の画面・取り込みがある | 機能要件 |
+| 帳票 | 帳票の出し直しと形（CF-14） | 帳票の機能要件・画面がある | 機能要件（答えは設計の段でよい） |
+| エラー | エラーのときの画面（CF-15）・同時に更新したときの扱い（CF-16） | 画面が 3 枚以上・登録・更新の画面がある | 機能要件（答えは設計の段でよい） |
+| ヘルプ | ヘルプと問合せの窓口（CF-17） | 画面が 3 枚以上 | 機能要件・画面 |
+| データの保存 | データを残す期間と消し方（CF-18） | 画面が 3 枚以上 | 非機能要件 |
+
+「ある」とみなすのは、点検表の `match`（言葉）が書く場所の行の文に出てくるとき、か、行に `common: [CF-NN]` を書いたとき。
+
+```yaml
+# functional-requirements.yaml（機能要件）
+items:
+  - id: FN-048
+    name: パスワードの変更
+    common: [CF-02]                  # 点検表の言葉と書き方が違うときに、どの項目を満たすかを書く（任意）
+    inquiry: [INQ-116]
+functions_excluded:                  # 要らないとした項目。理由と、決めた問合せ（任意）を書く。次から点検も提案もしない
+  - {id: CF-17, reason: 手引きは発注元が社内の掲示板で配り、問合せはいまのヘルプデスクを使う, inquiry: [INQ-122]}
+```
+
+手順（fr-analyst が段 3 で、ux-designer が設計で回す）:
+
+1. `uv run python tools/common_check.py list` — 抜け（画面 CS と機能 CF）・当てはまった理由・提案の状態（未提案・候補・問合せの番号と状態）を出す
+2. `uv run python tools/common_check.py propose` — 未提案の抜けを `shared/candidates/common-check.yaml` に `C-CC-NN` で書く（下の形）。発注元に聞くまでもなく足すもの・要らないものは、先に原本に書いてから回す
+3. リードが段の終わりに `tools/inquiries.py merge` で `INQ-NNN` を振る（候補のファイルは消える）
+4. 回答の後: 採用なら機能要件・画面一覧（非機能の項目は非機能要件）に足し、行の `inquiry` に問合せを書く。不採用なら `functions_excluded`（画面は `screens_excluded`）に理由と `inquiry` を書く
+5. 同じ項目は二重に提案しない（問合せ一覧と候補の `from_check` に項目があれば飛ばす）。点検表に無い案件特有の抜けは、担当がふだんどおり問合せの候補に書く
+
+```yaml
+# shared/candidates/common-check.yaml（propose が書く。形は inquiries.yaml の items と同じ）
+items:
+  - id: C-CC-02
+    kind: 提案                       # 問合せの種類（docs/lists.yaml の inquiry_kind）
+    question: 本人がパスワードを変える手段がありません。ログインした後に本人が変える画面を用意する案でよいですか？（代案: 変更は管理者に頼む）
+    proposal: ログインした後のメニューから、今のパスワードと新しいパスワードを入れて変える画面を用意する
+    alternatives: [変更は管理者に頼む（本人は変えられない）]
+    reason: ログイン・認証の画面がある（ログイン）。漏れたと思ったときや、定めの期間ごとに、本人がパスワードを変えられない
+    blocks: [SC-11]                  # 当てはまった行（根拠）
+    stage: 要件
+    due: TBD
+    from_check: [CF-02]              # 点検表の項目。二重に提案しないために見る
+```
+
+- 検査: V3（共通の画面）・V4（アプリとして要る機能）が抜けを警告し、出した提案の状態（未提案・回答待ち・回答があるのに反映していない）を添える。`functions_excluded` に理由が無い・点検表に無い ID も V4
+- 文書: 問合せ一覧（DOC-P11）に種類「提案」で並ぶ。Excel は「代案」「当てはまった理由」の列が出る（提案がある一覧だけ）
+- 値（ロックの回数・セッションの時間・パスワードの長さ）は非機能要件で決める。考え方の裏付けは点検表の頭（NIST SP 800-63B-4）
 
 ## nonfunctional-requirements.yaml（非機能要件）
 
@@ -169,28 +412,1010 @@ items:
 items:
   - id: NF-01
     category: 性能・拡張性           # 可用性 / 性能・拡張性 / 運用・保守性 / 移行性 / セキュリティ / システム環境・エコロジー
-    requirement: 受注の登録の応答
+    requirement: 受注登録の応答
     target: "2 秒以内"
     measure: 登録のボタンから結果の表示まで。同時 30 人のとき
     br: [BR-001]                     # 全体に効くものは BR-000 か RFP-NNN
+    grade: {id: B.2.1.1, level: 3}   # 任意。IPA 非機能要求グレード 2018 の活用シートの項番と選ぶレベル（DOC-R11-IPA に入る）
 ```
 
-## architecture.yaml・plan.yaml・risks.yaml・estimate.yaml
+## architecture.yaml（アーキテクチャ全体図と構成の案）
+
+`diagram` に層・部品・流れを書くと、`tools/render.py` が全体図（SVG）を描く。`items` は構成の判断（選んだもの・理由・捨てた案）。
+
+```yaml
+meta:
+  title: アーキテクチャ全体図
+  renders_to: [{doc: DOC-R02, part: "4"}]
+diagram:
+  layers:                             # 上から下へ並ぶ
+    - {id: L1, name: 利用者, components: [{id: web, name: 社内の画面}, {id: portal, name: 医療機関の画面}]}
+    - {id: L2, name: アプリ, components: [{id: api, name: 業務の API, tech: TS-02}]}
+    - {id: L3, name: データ, components: [{id: db, name: 業務の DB, tech: TS-03}]}
+  flows:
+    - {from: web, to: api, label: HTTPS}
+    - {from: api, to: db}
+items:
+  - {id: AR-01, layer: アプリ, choice: "案: 1 つの Web のアプリ", reason: "", rejected: [], nf: [NF-01], source: [RFP-067]}
+```
+
+### サブシステム（`subsystems`。大規模で分けるとき。2026-12-20 追記）
+
+システム要件定義書をサブシステムごとに分けて作るときだけ書く。**書かなければ今までどおり 1 冊**で作る。手順は `.claude/skills/req-team/references/subsystems.md`（`/req-team --mode 分割`）。
+
+```yaml
+subsystems:                           # 定義は architecture.yaml に置く（system-architect が持つ）
+  - id: SS-01                         # SS-NN（2 桁）。一度付けたら変えない。版の ID は DOC-R02-SS01 になる
+    name: 受注と出荷                   # 版の題「システム要件定義書（受注と出荷）」とファイル名になる
+    label: 受注と出荷                  # 図の箱の短い名前（20 字以内。無ければ name）
+    scope: 医療機関の注文の受け付けから出荷の実績まで
+    owner: 開発側の受注と出荷のチーム   # 役割か記号（SH-NN）。名前は書かない
+    processes: [BP-01, BP-02]          # 受け持つ業務。割り当ての案（subsystems.py suggest）の元になる
+    links: [{to: SS-02, what: 出荷の実績（請求の元になる売上）}]   # 渡すもの。図の矢印と表になる
+  - {id: SS-02, name: 請求と入金, scope: 締めと請求書の発行・入金の消し込み, owner: 開発側の請求と入金のチーム, processes: [BP-05]}
+subsystems_common:                    # 共通の部分（任意）
+  owner: 開発側の要件定義チーム（アーキテクト）
+  scope: ログインとメニュー・非機能要件・アーキテクチャ・技術スタック・用語
+```
+
+システム要件の行には、属する先を `subsystem` で書く。
+
+| 書き方 | 意味 | 載る版 |
+|---|---|---|
+| `subsystem: SS-01` | 1 つのサブシステムに属する | その版 |
+| `subsystem: [SS-01, SS-03]` | 複数に属する（どちらの業務にも要る） | 属する全部の版。全体の版に「複数に属する行」の表が出る |
+| `subsystem: 共通` | 全サブシステムに共通（ログイン・メニュー・全体をつなぐ機能） | 全体の版 |
+| 書かない | 機能要件（`items`）・想定の画面（`screens`）は**割り当て漏れ**（H1）。非機能要件・アーキテクチャ・技術スタックは共通 | 全体の版 |
+
+- 割り当てが要るのは機能要件と想定の画面。非機能要件・`architecture.yaml` の `items`・技術スタックは書かなければ共通（サブシステムに固有の非機能要件だけ `subsystem` を書く）
+- 問合せ・用語・範囲は割り当てを書かない。サブシステム別の版の問合せは、その版の行が指す・その版の行を止めているものに自動で絞る
+- `共通` と `SS-NN` を同時に書かない（H2）
+- 検査（spec-check の H。ふだんは警告、`--release req` ではエラー。ID の形と重複は常にエラー）:
+  - H1: 割り当ての無い機能要件・画面
+  - H2: 定義に無いサブシステムを指す・定義が無いのに `subsystem` がある・共通と両方を指す
+  - H3: 定義の形（ID の形・重複・名前・範囲・持ち主・知らない業務・つながりの先。label が 20 字を超えると警告）
+- 人が読む面では、`subsystem` はサブシステムの名前で出る（ID や項目名は出ない）
+
+## tech-stack.yaml（技術スタックの案）
+
+要件定義では**案**、設計で**確定**する（設計の `docs/02-design/00-architecture/tech-stack.yaml`。同じ `TS` の ID を引き継ぐ）。
+
+**既定**（理由が無い限り変えない。変えるときは `reason` に書き、決定の記録に残す）: 開発の環境は Ubuntu（Linux）と Docker、RDB は PostgreSQL。それ以外は要件に合わせて選び、理由を `BR`・`NF` の ID につなぐ。
+
+```yaml
+meta:
+  title: 技術スタックの案
+  renders_to: [{doc: DOC-R02, part: "5"}]
+items:
+  - id: TS-01
+    layer: 開発の環境                  # 開発の環境 / 言語 / 画面 / API / RDB / バッチ / 認証 / 帳票 / 監視 / 実行の基盤 など
+    choice: Ubuntu + Docker（Docker Compose）
+    status: 案                         # 案 / 確定（確定は設計チーム）
+    default: true                      # 既定のまま
+    candidates: [Ubuntu + Docker]
+    reason: 既定
+    rejected: []
+    nf: []
+    br: []
+  - id: TS-03
+    layer: RDB
+    choice: PostgreSQL 17
+    status: 案
+    default: true
+    reason: 既定。受注から請求までを 1 つのトランザクションで守る（NF-13）
+    rejected: ["MySQL: 既定から外す理由が無い"]
+    nf: [NF-13]
+    inquiry: [INQ-070]                 # 提供元・地域が未決なら問合せにつなぐ
+```
+
+## plan.yaml・risks.yaml・estimate.yaml
+
+選択肢（`status`・`kind`・`impact`・`likelihood` 等）の値の一覧は `docs/lists.yaml` にある。Excel ではプルダウンになり、spec_check の L1 が一覧に無い値を警告する（フェーズゲートの版では エラー）。値を増やすときは lists.yaml に足す。
+
+```yaml
+# plan.yaml
+meta: {title: PJ 計画, renders_to: [{doc: DOC-P01, part: "1"}, {doc: DOC-P01, part: "4"}]}
+project_goals: {policy: "", items: []}   # 開発側の PJ の目標と達成基準（下の「PJ の目標と運営」の節。PJ 計画書の最初の頁）
+purpose: ""                          # 発注元の業務の目的（RFP の写し）。project_goals とは別
+management: {}                       # PJ の運営（品質管理〜文書管理の 8 節。PJ 計画書の第 4 部）
+team: [{role: PM, who: SH-03}]
+schedule: [{wbs: "1.1", task: 要件定義, start: TBD, end: TBD, after: [], deliverable: "", owner: PM, status: 未着手}]   # status は任意（一覧 wbs_status）。after は先に終わる行の WBS 番号（前の書き方の depends_on も読む。「作業の前後関係」の節）
+wbs: {items: []}                     # 詳細な WBS（L2〜L5 と予実。WBS の Excel DOC-P02）。下の「詳細な WBS」の節
+milestones: [{name: 要件の承認, date: TBD, gate: req/v1}]
+master_schedule:                     # 大日程（フェーズ単位。月ごとの列に矢羽根で描く。PJ 計画書 DOC-P01 の 1 部の先頭）
+  from: "2027-03"                    # 表の最初の月（YYYY-MM）。無ければフェーズの最初の月
+  to: "2028-03"                      # 表の最後の月
+  phases:                            # 上から順（左から右へ流れる）
+    - {id: PH-1, name: 要件定義, start: "2027-03", end: "2027-05", wbs: ["2"], gate: req/v1, status: 仮}
+    - {id: PH-2, name: 設計, start: "2027-06", end: TBD, wbs: ["3"], gate: spec/v1, status: 仮, inquiry: INQ-027}   # 決まっていない月は TBD（破線の矢羽根と「未決」の札）
+  # milestones は上の milestones をそのまま使う（date の月の列に◆）
+meetings: [{name: 定例, cadence: 週 1, members: [SH-01, SH-03], purpose: 進み具合と問合せの回答}]
+communication: {inquiries: 問合せ一覧（Excel）を週 1 で送る, minutes: "docs/00-project/minutes/"}
+quality: {reviews: 要件定義書は req-reviewer の 4 観点 + 人の読み合わせ}
+change_control: ""
+assumptions: []
+# risks.yaml（source は全行に付ける。何から見つけたか）
+meta: {title: 課題・リスク, renders_to: [{doc: DOC-P01, part: "2"}]}
+items:
+  - {id: RK-01, kind: リスク, text: "", source: [INQ-005], impact: 中, likelihood: 中, response: "", due: TBD, owner: PM}
+  - {id: IS-01, kind: 課題, text: "", source: [Q-03], response: "", due: TBD, owner: PM, status: 対応中}   # status は任意（一覧 risk_status）
+# estimate.yaml
+meta: {title: 見積もり, renders_to: [{doc: DOC-P01, part: "3"}]}
+items:
+  - {id: ES-01, wbs: "2.1", effort_days: TBD, basis: "", assumptions: []}
+```
+
+### 見積の算出（`scope_basis`・`rates`・`work_days`・`calculated`。2026-12-20 追記）
+
+規模 × 規模の単位あたりの日数 × 単金 で費用を出すための節。`tools/estimate.py` が書き、計算する（手で足し算しない）。人と対話して直すのは Skill `/estimate`（モード: 単金の設定・作業日数の設定・算出）。WBS ごとの工数（`items` の ES）は estimator の積み上げで、算出は別の見方として並べる（算出が ES を書き換えることはない）。
+
+```yaml
+# estimate.yaml（meta の直後に置く。estimate.py init が足す）
+scope_basis:                          # 見積の前提: 何画面・何機能分の見積か
+  sizes:
+    - {unit: 画面, count: 13, from: 画面一覧}                       # count は estimate.py sizes --update が画面一覧・機能要件から数える
+    - {unit: 機能, count: 26, from: 機能要件（種類が機能）}           # 帳票・外部IF・データも機能要件の kind で数える
+    - {unit: 移行データ, count: 9, from: 原本から数えられない, reason: "移すデータ 9 種"}   # 数えられない単位は sizes set で決め、理由を書く
+    # 数えた数と違う数で見積もるときは、count を残して override と reason を足す（例: {unit: 画面, count: 13, from: 画面一覧, override: 15, reason: "…"}）
+  change_note: "要件の承認の後に増える画面・機能は、会議体で認識を合わせたうえで変更管理台帳で管理する。前提の数を超える分は、追加の費用になる場合がある"
+rates:                                # 単金（円・税抜）
+  unit: 人月                          # 人月（既定）/ 人日。人月なら days_per_month で割って 1 人日あたりにする
+  days_per_month: 20
+  roles:
+    - {role: SE, rate: 1300000, basis: DC-011}   # 根拠は決定の記録（DC）。既定値（templates/estimate/defaults.yaml）は架空の目安
+work_days:                            # 作業日数の標準（人日）
+  basis: "架空の目安（過去の案件の実績ではない）"   # 出どころ
+  steps: [作成, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]   # WBS の L5 と同じ名前・同じ並び
+  types:
+    - key: 設計-画面                  # 作業の種類（一意）
+      name: 画面の設計                # 人が読む面に出す名前
+      phase: 設計                     # WBS の L1 の名前（前方一致で突き合わせる）
+      size: 画面                      # 規模の単位（scope_basis の unit）。式 = 規模に依らない
+      per_unit: {作成: 3.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 0.5, 客先指摘の修正: 0.5}   # 1 単位あたり（L5 ごと）。数 1 つでもよい
+      role: SE                        # 単金を当てる役割。複数なら roles: {プログラマ: 0.8, SE: 0.2}
+      wbs: ["3.1"]                    # 任意。対応する WBS の番号
+    - {key: プロジェクト管理, phase: プロジェクト管理, ratio: 0.12, roles: {PM: 0.6, PMO: 0.4}}   # 他の作業の日数の合計に掛ける（of: [フェーズ] で絞れる）
+calculated:                           # estimate.py calc --write が書く。手で直さない。次の diff の「前回」
+  calculated_on: "2026-12-20"
+  days: 1410.1
+  amount: 87647420
+  by_phase: [{phase: 設計, days: 303.0, amount: 20145000}]
+  by_type: [{key: 設計-画面, days: 65.0, amount: 4225000}]
+  sizes: [{unit: 画面, count: 13}]
+# 以下は人が書く節（社内用の見積内訳 DOC-P90 にだけ出る。2026-12-20 追記）
+method:
+  common_assumptions: ["…"]           # 客先向けの前提（PJ 計画書に出る）。単金・1 人日の単価・役割ごとの人月は書かない（spec_check K5）
+  internal_notes: ["役割ごとの単価: …"] # 社内だけの前提（単金・役割の組み合わせ・人数 × 期間の積み上げなど）
+gap_reasons:                          # 計画値（items × 1 人日の単価）と算出の差の理由。phase は工程の名前か WBS の番号、全体は 全体
+  - {phase: 運用保守, reason: "計画値は 3 か月 × 4 名。算出の既定は 60 人日"}
+  - {phase: 全体, reason: "…"}
+reserves:                             # 予備費・リスクの積み。客先向けの金額に入れず、社内の見込みとして持つ
+  - {name: 予備費, kind: 予備費, ratio: 0.05, basis: 自社の目安}                         # ratio は開発の金額（計画値）に掛ける
+  - {name: 仮置きの要件の手戻り, kind: リスク, amount: 3000000, basis: "…", risks: [RK-01]}   # 金額で置いてもよい
+```
+
+- 人が読む面は 2 つに分ける（オーナー指摘 2026-12-20「単金は開発側の内部の管理。PJ 計画には載せない」・決定 96）
+  - **客先向け（PJ 計画書の見積の章: HTML・スライド・公的な様式の Word）**: 見積の前提（規模の文と表・承認の後に増えた分の扱い）、開発の金額（工程ごとの金額と合計・税だけ）、そのほかの前提と含めないもの、費用と総額。**人日・単金・1 人日の単価・作業日数・役割ごとの工数は出さない**（人日と金額が並ぶと単金が割り出せる）。費用の行のうち単位が人月・人日のもの（保守など）は単価と数量を消し、金額だけを出す
+  - **社内用の見積内訳（DOC-P90。PowerPoint。目録の audience: 社内）**: 規模 × 作業日数 → 工数、役割ごとの単金、工程・役割ごとの工数と金額、予備費・リスクの積み、計画値と算出の差と理由、前提と根拠（引用・自社の判断・架空の目安）、計画値の内訳（ES）。ファイル名が _ で始まり、Pages と成果物一覧に出ない（社内向けの _trace.html にだけ載る）
+- 原本は見積の原本 1 つのまま。何をどこに出すかは生成器が決める（`tools/estimate.py` の `customer_parts`・`internal_model`）。項目名は出さない
+- spec_check: K2 作業の種類が使う役割に単金が無い（エラー）/ K3 作業の種類に作業日数が無い・規模の単位の数が前提に無い（エラー）、前提の単位を使う種類が無い・フェーズが WBS の L1 に無い・WBS の L1 に当たる種類が無い・WBS の L5 の名前（plan.yaml の `wbs.steps` と `wbs.items` の `steps`。「客先レビュー（2 回目）」のように頭が同じ名前は同じ作業）が `steps` に無い（警告）/ K4 前提の数（count）が画面一覧・機能要件の件数と食い違う（警告。`--release req` ではエラー）・上書きに理由が無い・前提の文が無い・数が決まっていない（警告）。`rates`・`work_days`・`scope_basis` のどれも無い原本は見ない / K5 客先向けの文書に単金が出ている（エラー）: 見積の原本の客先に出る文（`method.common_assumptions` など。社内だけの節と `method.day_rate`・`internal_notes` は除く）と、`deliverables/` の生成物（名前が _ で始まる社内向けのファイル・フォルダは除く）から、単金の言い方（単金・1 人日あたり・役割ごとの単価など）と単金の数（役割ごとの単金とその日割り・1 人日の単価・人の作業の費用の単価）を探す。客先にも出している費用の数と同じ数は見分けられないので数えない
+
+## infra-policy.yaml（インフラ方針。`04-plan/`。2026-12-20 追記）
+
+インフラ方針書（DOC-I01。HTML と PowerPoint）の原本。書くのは要件定義の段 4 の infra-planner。環境・クラウドとサービスの選定・可用性・バックアップと DR・セキュリティ・運用と監視・コスト・IaC と変更管理の**方針**を、非機能要件（NF）を根拠に決める。値と構成の詳細は設計のインフラ設計（`docs/02-design/07-infra/infra-design.yaml`）に書く。記載事項は `templates/checklists/infra-policy.yaml`（スライドの網羅と spec_check の I1 が見る）。
+
+```yaml
+meta: {title: インフラ方針, renders_to: [{doc: DOC-I01, part: "1"}]}
+principles:                          # 方針の全体（文で読む。スライドは文の枚）
+  - {id: IP-01, name: 国内に置く, text: "本番は AWS の東京の地域に置き、…", nf: [NF-37, NF-43], source: [AR-20]}
+environments:                        # 環境の方針（図「環境の全体像」の元）。ID は設計・インフラのリポジトリの infra.yaml でも同じ
+  - id: ENV-01                       # ENV-NN
+    name: PoC                        # 必須。人が読む面は名前（ID は従）
+    role: "要件定義の間に、画面の見え方を発注元と確かめる"   # 必須
+    place: "Vercel ＋ Neon（東京）"   # 必須。既定の案は 本番 = AWS・PoC = Vercel + Neon（案件で変えてよい。変えたら理由を書く）
+    built_when: "要件定義の間"        # 作る時期
+    data: "架空のデータだけ"          # 入れるデータ
+    deploy_mode: poc                 # 実装チームのデプロイのモードの出す先（local・poc・aws）。poc・aws の出す先は 1 つずつ
+    promote_from: ENV-02             # 前の環境（ここで確かめてから上げる。図の実線の矢印）
+    copies_from: ENV-05              # 写す元（待機の環境。図の破線の矢印）
+    approval: "承認なし"              # 反映の承認
+    status: 決定
+    nf: [NF-33]
+selection: [{id: IP-11, name: クラウド, policy: "AWS を使う", reason: "", nf: [NF-37], source: [AR-20], status: 決定}]   # クラウドとサービスの選定
+cloud:                               # クラウドの構成図（第 2 部の図 cloud_overview）の枠。2026-12-21 追記
+  provider: AWS                      # 提供元。AWS ならアイコンと AWS の枠の印を使う。ほかの提供元はアイコン無しの箱で描く
+  env: ENV-05                        # どの環境の図か（設計の詳しい版は、この環境の行だけを重ねる）
+  account: 本番のアカウント
+  region: 東京（ap-northeast-1）
+  zones: [ゾーン A（1a）, ゾーン C（1c）]   # 2 つ以上なら、ゾーンの帯を描く
+components:                          # 構成の要素（図の箱）。ID は CP-NN
+  - {id: CP-04, name: ロードバランサー, tech: ALB, area: public, zones: all, does: "2 つのゾーンのコンテナへ振り分ける", selection: [IP-12], source: [AR-21]}
+    # area（置き場所の区画）: user（利用者）・edge（入口。地域の外）・public（公開のサブネット）・app（アプリのサブネット）・
+    #   data（DB のサブネット）・regional（地域のサービス。VPC の外）・external（外部のシステム）。知らない値は I4 のエラー
+    # tech は templates/icons/icons.yaml の名前か別名で書くとアイコンが付く。does は何をしているか（箱に出る短い文）
+    # zones: all はすべてのゾーンに置く（2 つ目からのゾーンに写しの箱）。source は根拠の方式（AR）。技術の食い違いは I5
+flows: [{id: FL-03, from: CP-03, to: CP-04, what: HTTPS}]   # 通信の流れ（図の矢印）。from・to は components の ID
+availability: []                     # 可用性と冗長（行の形は selection と同じ: name・policy は必須、根拠は nf か reason）
+backup: []                           # バックアップと DR（災害の対策の行は name に「災害」を含める。記載事項 IP.4.2）
+security: []                         # セキュリティ。name に 認証・権限・暗号・ネットワーク・ログ の行を必ず置く（I1）
+operations: []                       # 運用と監視
+cost: []                             # コストの方針（金額は設計のコストの見積）
+iac: []                              # IaC と変更管理（IaC で作る範囲・plan のレビューと承認・二重に設計しない）
+nonfunctional:                       # 非機能要件とのつながり。インフラで受けない要件は meets に理由
+  - {nf: NF-02, meets: "アプリと DB を 2 つのゾーンに置く", in_policy: [IP-21]}
+open_questions: [{question: "", proposal: "", blocks: "", inquiry: [INQ-064]}]   # 未決
+```
+
+- クラウドの構成図の検査（spec_check。2026-12-21）: I4 は構成の要素が無い・提供元が無い・通信の流れが無い（警告。`--release req` ではエラー）と、ID の重なり・名前が無い・知らない区画・無い要素を指す流れ（いつもエラー）。I5（警告）は、要素の根拠の AR が方式設計に無い、AR が要素の技術と同じ種類（icons.yaml の category）の技術を挙げているのにどれとも違う、方式設計か技術スタックが挙げるクラウドが提供元と違う
+
+- 検査（spec_check の I1）: 原本が無い（PJ 計画がある案件で警告）・記載事項の空き・セキュリティの観点の欠け・環境の欄（ID・名前・役割・置き場所）の欠けは警告で、フェーズゲートの要件の承認（`--release req`）ではエラー。方針の行に名前か方針が無い・知らないデプロイのモード・一覧に無い環境を指す・poc か aws の出す先が 2 つ以上はいつもエラー。可用性・セキュリティ・運用・保守性の NF がどこにも出てこないと警告
+- 人が読む面に YAML の項目名を出さない（見出しは「環境の方針」「IaC と変更管理」など。デプロイのモードは「AWS へのデプロイ」などの言葉で出る）
+
+## data-model.yaml（データモデル（概念）。`03-system/`。2026-12-20 追記）
+
+業務が扱うデータのまとまり（エンティティ）と関連を、**属性に入る前に**俯瞰で決める（オーナー指示 2026-12-20「ER や DDL に入る前の、機能全体を俯瞰で見るためのモデル図」）。
+文書はデータモデル（概念）DOC-R04（HTML と Excel。`tools/data_model.py`）。基本設計のエンティティ一覧（DOC-D17。論理）の出発点で、
+設計のエンティティ定義は `concept: CE-NNN` でどの概念のエンティティから来たかを書く（`.claude/skills/design-docs/references/schemas.md`）。
+書くのは data-architect（要件定義の段 3。機能要件が書けてから）。
+
+```yaml
+meta: {title: データモデル（概念）, renders_to: [{doc: DOC-R04, part: "1"}, {doc: DOC-R04, part: "2"}, {doc: DOC-R04, part: "3"}, {doc: DOC-R04, part: "4"}, {doc: DOC-R04, part: "5"}]}
+areas:                               # 主題領域（データの大きなまとまり）。全体の図の箱になる
+  - {id: DA-01, name: 取引先, kind: マスタ, summary: 得意先と請求先、与信の限度}   # kind: マスタ・トランザクション
+  - {id: DA-02, name: 受注, kind: トランザクション}
+items:                               # エンティティ（1 行 1 件。属性は書かない）
+  - id: CE-001
+    name: 得意先                      # 用語集の term と合わせる
+    label: 得意先                     # 図の短い名前（任意）
+    type: リソース                    # リソース・イベント・リファレンス・ルール（下の表）
+    area: DA-01
+    key: 得意先のコード               # 主な識別子（任意）
+    summary: 注文を出す会社
+    br: [BR-001]                     # 根拠の業務要件・機能要件（どの要件から起こしたか）
+    fn: [FN-010]
+    uses:                            # 業務 × エンティティ（業務の粒度の CRUD）。C を持つ業務が「作る業務」
+      - {process: BP-07, ops: CRU}
+      - {process: BP-01, ops: R}
+    relations: []
+  - id: CE-002
+    name: 受注
+    type: イベント
+    area: DA-02
+    br: [BR-002]
+    uses: [{process: BP-01, ops: CRU}]
+    relations:                       # 関連。card は「このエンティティ 対 相手」（1対1・1対多・多対1・多対多）
+      - {to: CE-001, card: 多対1, what: 注文した得意先}
+```
+
+| 種類 | 意味 | 出典 |
+|---|---|---|
+| リソース | 事業で使う人・物・場所・組織。出来事が起きるときに使われる側 | T 字形 ER 手法の解説（@IT「ゼロからのデータモデリング入門」第 8 回。リソース系・イベント系の 2 分） |
+| イベント | 業務の出来事（受注・出荷・請求）。いつ起きたかを持ち、リソースを指す | 同上 |
+| リファレンス | 他のデータを区分けする区分・コード | 参照データの定義（Wikipedia「Reference data」。DAMA-DMBOK 第 2 版を出典に挙げる。原典は未確認） |
+| ルール | 業務の決まりを値で持つもの（単価・与信の限度） | 汎用版が足した分け方（出典は無い） |
+
+- 主題領域の区分は、マスタ（人・物・組織・区分・決まり）かトランザクション（出来事の記録）か。全体の図で塗りを変える
+- 関連は片方のエンティティにだけ書く（両方に書くと 2 本になる）。相手が他の主題領域でもよい（主題領域ごとの図では枠の外に破線で出る）
+- 1 つの主題領域のエンティティは 20 件までを目安にする（図の幅に 4 列で並べる）。多いときは主題領域を分ける
+- 消すときは `status: 削除`（ID は使い回さない）
+- spec_check: DM1 形（ID の形・重複・名前・知らない主題領域・業務はエラー。種類・区分・多重度が決まった語でないのは警告で、`--release req` ではエラー。`--release req` で原本が無いとエラー）/
+  DM2 どの業務も使わず根拠の要件も無いエンティティ（警告。`--release req` ではエラー）・使う業務や作る業務の無いエンティティ・どのエンティティも使わない業務（警告）/
+  DM3 関連が 1 本も無いエンティティ（警告）。関連の相手・根拠の要件・業務が無い ID を指すと Y3（エラー）
+
+## decisions.yaml（決定の記録。`docs/00-project/`）
+
+要件定義と設計の両方で使う。決めたことは消さない。置き換えるときは新しい決定を起こし、`supersedes` で前の決定を指す。
+
+```yaml
+meta:
+  title: 決定の記録
+  renders_to: [{doc: DOC-P14, part: "1"}, {doc: DOC-R01, part: "7"}]
+items:
+  - id: DC-001
+    decision: 与信の限度を超えた受注は保留にし、与信の担当が承認したら確定する
+    decided_on: 2026-12-19
+    decided_by: PM（発注元の営業部長の回答を受けて）   # 役割で書く。名前は書かない
+    basis: [INQ-001]                  # 根拠: 問合せ・RFP・議事録の場所
+    affects: [BR-003, FN-002]         # 影響を受ける ID（tools/impact.py の起点になる）
+    supersedes: []
+    area: 業務                        # 任意。分野（一覧 decision_area）。無ければ affects の ID の種類から推す（要約の表に「推定」と出す）
+```
+
+- 全件は決定の記録（DOC-P14）の HTML と Excel（分野のプルダウン・フィルタ・見出しの固定）。PJ 計画書には要約だけ（件数・分野ごとの件数・影響する ID の多い 5 件。置き換えられた決定は除く）を出す（2026-12-20 オーナー指摘）
+- 問合せが「回答済み」になったら決定を 1 件起こし、問合せの `reflected_to` に `DC-NNN` を書く（無いと C1 の警告）
+- `decision`・`decided_on`・`decided_by` が無い → C2（エラー）。`affects` が無い → C2（警告）。`affects`・`basis` の ID が無い → Y3
+
+## revisions.yaml（改版の記録。`docs/00-project/`。2026-12-20 追記）
+
+全部の成果物の改版履歴（PowerPoint は目次の前の 1 枚・HTML は末尾・Excel はシート「改版履歴」・公的な様式は様式の改訂の欄）の元。どの文書の章にも入らない（`meta` は要らない）。
+
+```yaml
+revisions:
+  - version: req/v1          # この改版が付く承認のタグ（これから打つタグでもよい）
+    date: 2026-12-19         # 省くとタグの日付
+    docs: [DOC-R01, DOC-R02] # 省くと同じ頭（req・spec）の全部の文書
+    summary: 要件定義の初版。業務フロー 9 つと機能要件 47 件
+    approved_by: SH-01       # 人の ID（呼び名で出る）か役割の名前
+```
+
+- 版の列は `v1`・`v2`（タグの番号）。タグを打つ前は `v(N+1)案` の行が足され、日付は作った日、変更の概要は次の版の `summary`（無ければ「作成中」）
+- タグの行の変更の概要には、前のタグからその文書の原本が変わったコミットの数を「〔原本の変更 N 件〕」と添える（git log）
+- `render.py --check` は版・日付・「案」・原本の変更の数を比べない（タグを打っても作り直しを求めない）
+- YAML として読めない・`revisions` が並びでない・`version` の無い行があると、黙って空にせず render がエラーを出し（改版履歴は空で続ける）、spec_check が E4（エラー）にする
+
+## 目録の文書の項目（`docs/documents.yaml`。2026-12-20 追記）
+
+| 項目 | 中身 | どこに出るか |
+|---|---|---|
+| `purpose` | なぜこの文書があるか（1〜2 文） | 「この文書について」の目的 |
+| `summary` | 何が書いてあるか（章の名前を並べる） | 同じく概要 |
+| `readers` | `[{who: 役割, why: 何のために読むか}]` | 同じく読む人 |
+| `phase` | 関連の図の横軸のフェーズ（無ければ ID の工程の文字から `legend.phases`） | 成果物の関連の図 |
+| `feeds` | この文書の内容を引き継ぐ次の文書 `[{to: DOC-R02, what: 何を引き継ぐか}]` | 関連の図の矢印・「この文書の位置づけ」 |
+| `map: false` | 関連の図に出さない | — |
+| parts の `lead` | 章の冒頭の 1〜3 文（何を言うか・どう読むか） | HTML の各章の先頭 |
+
+無いと spec_check が警告する（E1 目的・読む人 / E2 章の冒頭の文 / E3 `feeds` の行き先が目録に無い）。
+
+案件の入力の文書（RFP など）は `project.yaml` の `inputs` に書く: `{id: RFP, label: RFP, name: 提案依頼書の題, file: 原本の source.file と同じパス, feeds: [{to: DOC-X03, what: …}]}`。根拠は `label` と節（「RFP §1.3」）で出し、`label` が何を指すかは各文書の「この文書について」に出る。
+
+## 図のための項目（任意。`tools/diagrams.py` が使う）
+
+図は表の内容を見やすくする層で、図だけにある情報は作らない。ステークホルダーの関係図は体制図と同じ配置（左に発注元、右に開発側の 2 つの側。上から決める人・窓口と PM・担当。社外の関係者〔発注元の取引先・関係する外部〕は 2 つの側の外の帯〔下〕に置く。並べ方は `tools/org_layout.py`）で、組織の上下は配置で示す。会議は線にせず出る人の箱に会議の番号の札、線はやり取りだけ（同じ組は 1 本にまとめて札にやり取りの番号、ある側の全員へは側の枠へ 1 本）（2026-12-20 オーナー指摘 100）。下の項目は**無くても図は描ける**（推して足さず、無いことを図の注記に出す）。足すと図が詳しくなる。
+
+```yaml
+# stakeholders.yaml
+items:
+  - id: SH-07
+    side: 発注元                     # 発注元 / 開発側 / 発注元の取引先 / 関係する外部。無ければ部署と役割から推す
+    level: 決める人                  # 決める人 / 窓口と PM / 担当（体制図・関係図の段。上から）。無ければ役割から推す（経営・決裁・役員・ステアリング → 決める人、PM・窓口 → 窓口と PM、それ以外 → 担当。前の名前の 決裁・窓口・PM・実務 も受ける）
+    influence: 高                    # 高 / 中 / 低。影響力 × 関心の地図（influence）に要る。無い SH は地図に置かない
+    interest: 中                     # 高 / 中 / 低
+    reports_to: SH-06                # 体制図の上下の線。無ければ線を引かない
+meetings:
+  - id: MT-01                        # 任意（ID の種類 MT の追加は検査側の対応が要る）
+    name: ステアリング会議
+communication:
+  - id: CM-01                        # 任意（ID の種類 CM）
+    what: 問合せ一覧の送付と回答
+
+# business-requirements.yaml の processes（業務フロー）
+processes:
+  - id: BP-01
+    flow:                            # 手順の並び。無ければ BR の system_scope を BR の順に並べる
+      - step: 注文を受ける            # 図の箱と詳細の表の「作業」。番号は並びの順（表の No と同じ）
+        by: SH-02                    # SH の ID / システム / TBD / 人（範囲の外）
+        kind: 作業                   # 作業 / 判断 / 帳票 / 連携。判断はひし形で描く
+        system: [倉庫管理のシステム]  # やり取りする外部のシステム（外部のレーンに描く）
+        input: [注文書（FAX）]
+        output: [受注票]              # 帳票は FN の ID か名前
+        fn: [FN-001]                 # この手順を受け持つ機能
+        rule: [BR-001]               # 業務ルール（BR の ID か文）
+        branch: [与信を超えたら承認へ] # 例外・分岐
+        inquiry: [INQ-028]
+        ref: BR-001                  # この手順の元の行
+```
+
+- `flow` があると、詳細の表（`flow_table`）の入力・出力・機能・業務ルール・例外・問合せは**手順ごと**の値になる。無いときは BR（とその BR を指す FN）の単位でまとめ、同じ BR の手順を表の中でまとめる（手順ごとに推して割り振らない）
+- 技術のアイコン: `architecture.yaml` の `choice`・`name` と `tech-stack.yaml` の `choice`・`name` に書いた技術の名前を `templates/icons/icons.yaml` の名前・別名と照らして描く。対応の無い名前は図の注記に出る（足すときは `templates/icons/NOTICE.md` の条件を確かめる）
+
+### 図の中の短い名前（`label`。2026-12-19 追記）
+
+図の中の文字は「…」で切らない。箱は全文が折り返して入る高さまで伸びる。長い文の行には、図に出す**短い名前** `label` を足せる（任意）。
+
+- `label` は 20 字まで。全文は元の項目（`step`・`role`・`text` 等）にそのまま残す。図は `label` があればそれを、無ければ全文を出す。図の `<title>`（マウスを載せると出る）には常に全文
+- 箱になる行ならどれにも付けられる: 業務フローの手順（`flow` の各手順）・BR・AR・SH・会議（`meetings`）・やり取り（`communication`）・RK・WBS（`schedule`）・成果物（`deliverables`）・RFP 項目・スコープの項目（`in_scope`・`out_of_scope`・Q）
+- `label` が無く、全文が箱の幅で 4 行を超えると、図の下に「短い名前（label）が無い長い文: ID …」と出る（図は全文のまま描く）
+- spec_check で見る条件（検査は別の担当）: `label` が 20 字を超える → 警告。`label` が無く、次の項目が 40 字を超える → 情報（図の注記と同じことを表で知らせる）: 手順の `step`、AR の `name`・`choice`、SH の `role`、会議の `name`、やり取りの `what`、RK の `text`、WBS の `task`、RFP の `text`、スコープの `item`・`question`
+
+```yaml
+- id: SH-19
+  role: 与信の限度を超えた受注を承認する役割
+  label: 与信の承認者
+```
+
+### 業務フローの `flow`（開始・終了・分岐・誰が何で。2026-12-19 追記。上の `flow` の書き方を広げたもの）
+
+業務フローの図（スイムレーン）は、開始と終了の端子、判断のひし形、分岐の条件、差し戻し、レーン（どこの誰）、手段（何で）を `flow` から描く。`flow` が無い業務は、BR の `system_scope` を並べ、「開始（きっかけ不明）」「終了（結果不明）」を付けて描く（分岐は推さない。図の下に「biz-analyst が flow を書くと出る」と出る）。
+
+```yaml
+processes:
+  - id: BP-01
+    trigger: 医療機関が注文する（電話・FAX・Web・EDI）     # 開始の端子に出る
+    outcomes:                                              # 終了（複数可: 正常の終了・取り消し・差し戻しで終わる等）
+      - {id: OC-1, result: 受注が確定する}
+      - {id: OC-2, result: 受注を断る}
+    flow:
+      - id: BP-01-S01                # 手順の ID（BP-NN-SNN）。図の箱・表の行のアンカー（#id-BP-01-S01）になる
+        kind: start                  # start / task / decision / system / document / external / end
+        actor: SH-08                 # 誰が: SH の ID（人）・AR の ID（新しいシステム。外部 IF の AR は外部のシステム）・外部のシステムの名前
+      - id: BP-01-S04
+        kind: task
+        actor: SH-02
+        means: screen                # 何で: manual / screen / auto / external / paper / phone / fax / email
+        fn: FN-001                   # screen・auto のときは必須（画面・処理の機能）
+        step: 注文を受注として画面から登録する
+        next: S08                    # 次の手順（無ければ並びの次）。outcomes の ID も書ける
+      - id: BP-01-S11
+        kind: decision               # ひし形。step は問い（「〜か」）
+        actor: AR-05
+        step: 与信の限度を超えるか
+        branch:                      # 出ていく矢印ごとに条件（when）と行き先（to）
+          - {when: 超えない, to: S15}
+          - {when: 超える, to: S12}
+      - id: BP-01-S12
+        kind: decision
+        actor: SH-19
+        step: 超えた受注を承認するか
+        branch: [{when: 承認する, to: S15}, {when: 差し戻す, to: S04}, {when: 承認しない, to: OC-2}]   # 前の手順へ戻す（差し戻し）も書ける
+      - {id: BP-01-S14, kind: end, outcome: OC-2}   # 終了の端子（outcome の result を出す）。actor が無ければ前の手順のレーンに置く
+```
+
+- レーンは `actor` から作り、上から 社外の人 → 社内の人 → 新しいシステム → 外部のシステム → 未定 の順に並べる（社外と社内の境は太線）。レーンの見出しは組織（SH の `org`・`dept`）と役割の 2 行と、種類の印
+- 人が画面を操作する手順は人のレーンに置き、`means: screen` と `fn` を書く（箱の下に「画面 FN-001」と出る）。システムのレーンには自動の処理（`means: auto`）だけを置く
+- `actor` の無い手順は「未定」のレーンに置き、図の下に数を出す
+- **`actor` は RFP に書いてあればそこから取る**（オーナー指示 2026-12-19）。RFP 項目一覧（`rfp-items.yaml`）の項目に、書かれた担当 `who`・手段 `means` を写しておき、手順には出典 `source: [RFP-NNN]` を付ける。RFP にも議事録・回答にも無い担当は推さず `TBD`（問合せの候補）。外部のシステムは ID が無ければ RFP の名前のまま書いてよい（オーナー了承 2026-12-19）
+- 前の書き方（`by`・`kind: 作業/判断/帳票/連携`・文の `branch`）も読める（`by` は `actor` の代わり。文の `branch` は表の「例外・分岐・次」に出るが、図の矢印にはならない）
+- spec_check で見る条件（検査は別の担当）: `decision` の `branch` が 2 本未満 → エラー。`start` から辿れない手順がある → エラー。`end`（outcomes）へ辿り着けない手順がある → エラー。`next`・`branch.to` の行き先が無い → エラー。`means` が screen・auto なのに `fn` が無い → エラー。`actor` が SH・AR に無い（外部のシステムの名前でもない）→ 警告。`flow` があるのに `trigger`・`outcomes` が無い → 警告
+
+### AR の形（`kind`。2026-12-19 追記）
+
+アーキテクチャ全体図・外部 IF の関係図・業務フローは、要素の種類ごとに形を描き分ける。形の語彙は `templates/icons/shapes.yaml` の 1 か所にあり、スライドの生成もこの名前を使う。
 
 ```yaml
 # architecture.yaml
 items:
-  - {id: AR-01, layer: アプリ, choice: Python + FastAPI, reason: 試しのリポジトリの言語に合わせる, nf: [NF-01]}
-# plan.yaml
-purpose: ""
-team: [{role: PM, who: SH-03}]
-schedule: [{wbs: "1.1", task: 要件定義, start: TBD, end: TBD}]
-change_control: ""
-# risks.yaml
-items:
-  - {id: RK-01, kind: リスク, text: "", impact: 中, likelihood: 中, response: "", due: TBD, owner: PM}
-  - {id: IS-01, kind: 課題, text: "", response: "", due: TBD, owner: PM}
-# estimate.yaml
-items:
-  - {id: ES-01, wbs: "2.1", effort_days: TBD, basis: "", assumptions: []}
+  - id: AR-07
+    kind: db        # user / user_ext / screen / app / api / batch / db / storage / queue / document / external / auth / monitor / network
 ```
+
+- `kind` が無いときは、層（`layer`）と文から推して描き、図の下に「形（kind）は推定」と ID を出す
+- 形: 画面は窓の枠、API は端子の印、バッチは二重の枠と歯車、DB は円筒、保管はフォルダ、キューは横の円筒、文書は波の下端（複数は重ね）、外部のシステムは両端の二重の縦線、認証・監視・ネットワークは鍵・目盛り・網の印
+
+### 費用（`costs`。クラウド利用料など。2026-12-19 追記）
+
+`estimate.yaml` は開発の工数（`items` の ES）に加えて、費用の行（`costs` の CT）を持てる。見積の図は (a) 開発の工数、(b) 費用（初期と月額を分け、環境ごとに分類の積み上げ）、(c) 年数での総額（初期 + 開発 + 月額 × 12 × 年）を描く。`costs` が無いと図の下に「クラウド利用料などの費用が原本に無い（estimator が costs を書くと出る）」と出る。
+
+```yaml
+# estimate.yaml
+method:
+  day_rate: 60000                     # 任意。1 人日の単価（円・税抜）。あれば総額に開発の金額を入れる。無ければ総額に入れない。
+                                      # PJ 計画書の見積の枚の単価もこれ（無ければ単金 rates が 1 つの単価にそろうときだけ人月 ÷ days_per_month。決まらなければ「単価が未定」）
+cost_basis:
+  currency: 円（税抜）
+  fx: {usd_jpy: 155.0, as_of: 2026-12-19, source: "（為替の出どころ）"}   # ドル建ての料金を円にした率と日付
+  years: 5                            # 総額の年数（既定 5）
+  assumptions: ["本番は 24 時間 365 日動かす", "検証は平日の日中だけ動かす"]
+costs:
+  - id: CT-01
+    category: クラウド利用料           # クラウド利用料 / SaaS/ライセンス / 保守運用 / 回線/通信 / その他
+    item: AWS ECS（Fargate）           # 例: AWS の ECS・RDS・S3・データ転送、Vercel、Neon、監視のサービス
+    env: 本番                          # 本番 / 検証 / 開発 / PoC
+    kind: 月額                         # 初期（一度だけ）/ 月額 / 年額（図では 12 で割って月額にそろえる）
+    unit_price: 9000                   # 円・税抜
+    quantity: 2
+    unit: タスク                       # 月・GB・ユーザー・台 等
+    amount: 18000                      # 円・税抜。unit_price × quantity
+    basis: "AWS Pricing Calculator の共有 URL（2026-12-19 取得）。前提: 0.5 vCPU・1 GB を 2 つ、24 時間"   # 試算の根拠
+    status: 仮                         # 仮 / 確定
+    ar: [AR-05]                        # 関係する AR
+    inquiry: []                        # 決まっていないなら INQ
+```
+
+- 金額は円・税抜で書く。ドル建ての料金は `cost_basis.fx` の率で円にし、率と日付を書く。仮の値は `status: 仮`（図では橙の破線で囲む）
+- 金額の無い行（`amount: TBD`）は足さずに、図の下に ID を出す
+- spec_check で見る条件（検査は別の担当）: 月額・年額の行に `basis` が無い → 警告。`amount` ≠ `unit_price` × `quantity` → エラー。`status: 仮` の行が残ったまま承認のタグを打つ → 警告（フェーズゲートの版ではエラー）。ドル建ての `basis` があるのに `cost_basis.fx` が無い → 警告
+
+### 業務の区分（`phases` / `phase`）と業務どうしのつながり（`order` / `next_process`）
+
+業務フローの図の上に「何の業務をしているか」（見積・受注・与信・出荷 …）を横軸の帯で出すための項目。図（diagrams.py）・パワポ（render_slides.py）で同じ名前を使う。
+
+```yaml
+processes:
+  - id: BP-01
+    name: 受注
+    order: 1                      # 任意。業務の全体の流れで左から並べる順。無ければ processes の並び順
+    next_process: [BP-02]         # 任意。この業務の次の業務。無ければ全体の流れでは並び順で置き「つながりは原本に無い」と注記
+    phases:                       # 任意。並び順 = 左から右
+      - {id: PH-01, name: 受注}
+      - {id: PH-02, name: 与信}
+      - {id: PH-03, name: 出荷}
+    flow:
+      - {id: BP-01-S01, phase: PH-01, kind: start, actor: SH-08}
+      - {id: BP-01-S02, kind: task, actor: SH-02, step: …}        # phase が無い手順は直前の手順の区分を受け継ぐ
+      - {id: BP-01-S03, phase: 与信, kind: system, actor: AR-05, step: …}   # ID のかわりに名前でもよい
+```
+
+| 項目 | 型 | 決まり |
+|---|---|---|
+| `phases[].id` | `PH-NN` | 業務の中で一意 |
+| `phases[].name` | 文字列 | 帯に出す名前（短く。20 字まで） |
+| `flow[].phase` | `PH-NN` か `phases[].name` | 無ければ直前の手順の区分。最初の手順に無ければ先頭の区分 |
+| `order` | 数 | 業務の全体の流れの並び順。無い業務は order のある業務の後ろに processes の順で並ぶ |
+| `next_process` | `BP-NN` の配列 | processes にある ID だけ。全体の流れで実線の矢印になる |
+
+描き方:
+- 業務フローの図では、同じ区分の手順を左右に続けて置く（区分の順に並べ替え、区分の中は書いた順）。区分の境に縦の点線。帯の色は区分ごとに交互に薄く。
+- `phases` が無い業務は、帯に業務の名前（`BP-NN 名前`）を 1 つだけ出し、図の下に「業務の区分（phases）は原本に無い」と注記する。
+- 手順の表にも「業務の区分」の列を足す（値は図の帯と同じ）。
+- 業務の全体の流れは図の種類 `process_map`（または swimlane の `of: all`）。業務を左から並べ、行は各業務の手順の担当、セルは「N 手順」で `#id-BP-NN` へリンクする。置き場所の目安は DOC-R01 の 3 章の冒頭。
+
+spec_check に足す条件（案）:
+- `flow[].phase` が `phases` の `id` にも `name` にも無い → error
+- `phases[].id` が業務の中で重なる → error
+- `next_process` が processes に無い ID を指す → error
+- `phases` があるのに最初の手順に `phase` が無い → warn（先頭の区分として扱う）
+
+### 大日程（`master_schedule`。2026-12-19 追記）
+
+PJ 計画書の 1 部の先頭に置く、フェーズ単位の日程。列は 1 か月ごと、行はフェーズで、期間を**矢羽根**（右向きの五角形）で描く。HTML の図（図の種類 `master_schedule`）・PowerPoint の型（`master_schedule`）・Word と Excel の表（月の列に網と矢羽根の印）の 3 つで同じものを出す。
+
+- `start`・`end` は月（YYYY-MM）。日まで決まっていても月で書く（大日程は月の粒度）。決まっていなければ `TBD` と、止めている問合せ・未決
+- `master_schedule` が無いときは、WBS（`schedule`）の一番上の階層（`wbs` が `"1"` `"2"` のような 1 段の行）をフェーズとみなし、その下の行の `start`・`end` の最小と最大の月で描く（図の下に「大日程は WBS から作った」と出す）
+- 設計と実装を重ねるときは、部分の凍結（feature ごとの `spec/vN`。HARNESS の人のフェーズゲート 2）を WBS とマイルストーンに置く。
+- フェーズゲート（`gate`）は矢羽根の右端に札で出す（例 `req/v1 要件の承認`）。`milestones` は月の列に◆と名前
+- 今月の列には縦の線（作った日の月）
+- spec_check で見る条件: `start` が `end` より後 → エラー。フェーズの `wbs` が `schedule` に無い → エラー。`from`〜`to` の外にはみ出すフェーズ → 警告。`TBD` のフェーズに問合せ・未決が無い → 警告
+
+## 人が手で直した文書の取り込み（`/doc-import`。2026-12-20 追記）
+
+人が PowerPoint・Excel・HTML・Word で直した文書を `deliverables/_incoming/` に置くと、`tools/doc_import.py` が直しを原本の YAML の項目に戻す（作り直すと関連する文書の全部に出る）。原本の形はこの章のとおりのままでよい。取り込みが効くかは、原本の書き方で次のように変わる。
+
+- **値の文字がそのまま文書に出る項目**（`name`・`label`・`description`・`question`・`trigger`・`result` など、文字の値と、その並び）は取り込める。人の ID（`SH-NN`）を呼び名で見せた所・文の中の ID を名前で見せた所は、呼び名・名前の元の項目（stakeholders の `role`、各行の `label`・`name`）に戻す。ID のままの原本の値は書き換えない
+- **`id` は文書の上で書き換えても取り込まない**（つなぎが切れる）。ID を変えるときは原本で直し、参照している行も直す
+- 同じ行で **`name` と `label` が同じ文字**だと、見出しの無い所（スライドの図形）の直しはどちらの項目か決まらず「候補が複数」になる（表の列の見出しがあれば見出しで決まる）。`label` は図に出す短い名前なので、`name` と同じなら書かなくてよい
+- 取り込めない差（一覧に出る）: 行・図形・枚を足した・消した、生成器が数えた数（「機能 12 件」・手順の数）、複数の項目にまたがる直し、図（SVG）の中の文字、生成器が組み立てた文（「〜を通す」の言い回し）。原本の YAML を直すか `/doc-talk` で直す
+- 書き戻しは値の文字の範囲だけを置き換える（コメント・並び・`{…}` の書き方・引用符・`|` の複数行は残る）。誰が直したかは原本に書かず、`deliverables/_incoming/done/{日時}/plan.md`（文書のプロパティの最終更新者か `--by`）と PR の本文に残す
+
+### 議事録と問合せの回答の取込（`/doc-import` の `minutes/`・`inquiries/`。2026-12-20 追記）
+
+要件定義の PR がマージされた後に届いた議事録・問合せの回答は、`deliverables/_incoming/minutes/`（.md・.txt・.docx・.pdf）と `deliverables/_incoming/inquiries/`（客先が回答を書いて返した問合せ一覧の Excel）に置き、`tools/intake.py` で取り込む。原本に書くのは次だけで、**要件の項目は書き換えない**（回答・発言とのつながりを示せる項目を「影響の候補」として案に出し、直すのは人・/doc-talk・担当のチーム）。
+
+| 入るもの | 原本 | 書き方 |
+|---|---|---|
+| 問合せの回答 | `shared/inquiries.yaml` | 回答した行の `answer`（`source`・`text`・`answered_on`・`by`）と `status: 回答済み`。行は INQ 番号で対応づける（議事録は INQ 番号か「問いの名前」） |
+| 新しい問い | `shared/candidates/intake.yaml`（`C-TK-NN`）→ merge で INQ | 回答の中の問い（「？」）・客先が Excel に足した行・議事録の要望。`source` に入力の整理の行 |
+| 決まったこと | `00-project/decisions.yaml` | `decided_on` は開催日、`decided_by` は会議体の名前（会議体の一覧の `meetings` の名前に当てる）、`basis` に入力の整理の行と問合せ、`affects` は文が ID で名指しした項目だけ |
+| 宿題・課題 | `04-plan/risks.yaml`（`kind: 課題`、課題管理簿に出る） | `owner`（「担当: 」）・`due`（「期限: 」）・`status: 未着手`・`source` に入力の整理の行 |
+| 発言の記録 | `00-input/intake.yaml` | `kind`（回答・要望・決定・課題）・発言の文・`source: [{file: done/ の議事録, loc: "N 行目"}]`・`to`（行き先の INQ・DC・IS） |
+
+### 詳細な WBS（`wbs`。2026-12-20 追記）
+
+WBS の Excel（DOC-P02。自前の様式。`tools/wbs_sheet.py`）の原本。PJ 計画書（DOC-P01）は大日程（`schedule` の上の段と `master_schedule`）までを出し、`wbs` は出さない（目録の `skip_keys`）。`wbs.items` が無ければ DOC-P02 は作らない（成果物一覧では未着手）。
+
+`schedule` との分担（二重に持たない）:
+
+- `schedule` は大日程。**一番上の段**（`wbs: "1"` `"2"` …）が WBS の **L1 フェーズ**になり、Excel のシートはこの段ごとに分かれる
+- 細かい作業（L2〜L5）は `wbs.items` にだけ書く。同じフェーズの作業を `schedule` の下の段（`"2.1"` など）にも書くと spec_check が W2 で警告する（PJ 計画書の WBS は大日程だけにする。2026-12-20 オーナー指摘）
+- 公的な様式の WBS（DOC-P02-DS）は今までどおり `schedule` から作る
+- `estimate.yaml` の `wbs` は `schedule` の番号を指す（変えない）
+
+```yaml
+# plan.yaml
+wbs:
+  steps: [作成, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正]   # 任意。L5 の既定の並び（省略時もこの 5 つ）
+  split: {作成: 5, 内部レビュー: 1, 内部指摘の修正: 1, 客先レビュー: 2, 客先指摘の修正: 1}   # 任意。L5 に割り振る期間の比
+  reviewer: SH-17                    # 任意。内部レビューの担当の既定（行の reviewer が勝つ）
+  approver: SH-06                    # 任意。客先レビューの担当の既定（行の approver が勝つ）
+  delay_days: 暦日                   # 任意。遅延の数え方（暦日・営業日。既定は暦日）。Excel の「休日」のシートでも切り替えられる
+  holidays: [{date: 2027-04-29, name: 昭和の日}]   # 任意。営業日で数えるときに除く休日と、線表の網（土日は常に除く）
+  from: 2027-03-01                   # 任意。集計の累計の最初の日（無ければ日付の最小の月の初め）。フェーズのシートの線表はそのフェーズの日付だけ
+  to: 2028-04-30                     # 任意。集計の累計の最後の日（無ければ日付の最大の月の終わり）
+  items:                             # 1 行 = 1 つの成果物（L4）
+    - phase: "2"                     # L1: schedule の一番上の段の番号（か名前）
+      area: 共通                     # 領域: アプリ・インフラ・共通（一覧 wbs_area）
+      scope: 共通                    # L2 作業範囲: 機能の単位（受注・出荷…）。要件定義では「共通」が多い
+      task: システム要件定義書の作成 # L3 タスク
+      deliverable: DOC-R02           # L4 成果物: 名前か成果物 ID（ID なら目録の名前で出す）
+      note: ""                       # 任意。行のメモ（Excel の L4 のセルのコメントに出る。wbs_plan は観点の問いの文をここに書く）
+      by: SH-17                      # チーム（作成と指摘の修正）。SH の ID か名前（Excel の「チーム」の列。ID は短い呼び名 label で出す）
+      person: 佐藤                   # 任意。担当者（個人名）。作成と指摘の修正の作業に入る（作業の辞書の person が勝つ。レビューの作業は書いたときだけ）
+      reviewer: SH-19                # 任意（無ければ wbs.reviewer）
+      start: 2027-04-05              # 予定（L5 を自動で割り振る範囲）
+      end: 2027-05-21
+      key: req:DOC-R02               # 任意。行の ID（after で指すため。wbs_plan が作った行は「impl:FN-001」の形で持つ）
+      after: [req:DOC-R01, "2.1"]    # 任意。先に終わっていないと始められない行（wbs.items の key か schedule の WBS 番号）
+      not_after: []                  # 任意。原本から導いた先行のうち、並行で始めてよいものを外す（key か WBS 番号）
+      # steps を書かなければ、wbs.steps の 5 つを start〜end に split の比で前から割り振る
+    - {phase: "2", area: 共通, scope: 共通, task: 会議体の運営, deliverable: 議事録, by: SH-16, start: 2027-03-08, end: 2027-05-28,
+       steps: [], actual_start: 2027-03-08}   # steps: [] は L5 に分けない（Excel では L5 が「一括」の 1 行。この行で予実を持つ）
+    - phase: "2"
+      area: アプリ
+      scope: 受注
+      task: 受注の業務要件の作成
+      deliverable: 業務要件定義書（受注の章）
+      by: SH-17
+      start: 2027-03-15
+      end: 2027-05-21
+      steps:                         # 書けばこの並び。文字だけの行は既定の担当と割り振り。辞書で日付・実績・担当を上書き
+        - {step: 作成, actual_start: 2027-03-15, actual_end: 2027-04-23}
+        - 内部レビュー
+        - 内部指摘の修正
+        - 客先レビュー
+        - 客先指摘の修正
+        - 客先レビュー（2 回目）       # 2 回目のレビューは行を足す（名前の頭が同じなら同じ比・同じ担当の役）
+        - 客先指摘の修正（2 回目）
+```
+
+- 担当の役: 名前に「レビュー」を含む作業は `reviewer`、「客先」と「レビュー」を含む作業は `approver`、それ以外は `by`。作業の辞書に `by` を書けばそれが勝つ
+- Excel の担当は「チーム」（`by`・`reviewer`・`approver`）と「担当者」（`person`。個人名）の 2 列（2026-12-20 オーナー指摘）。集計はチーム別と担当者別に数える
+- チームと担当者は別紙「チームと担当者」（隠さない。人が見て直す）の一覧で持ち、フェーズのシートの 2 列はその一覧から選ぶ入力規則（一覧に無い値は入れられない。2026-12-20 オーナー指摘 109）。一覧は原本から作る: チーム = WBS のチームの列に出る値と、PJ の体制（`team` の `who`）の関係者（SH の ID。短い呼び名と元の呼び名）、担当者 = WBS の担当者の列の値と体制の `who` の個人（所属のチームを並べる）。原本の値は必ず一覧に入るので、一覧に無い値の検査は無い。一覧は値の数で伸び縮みする名前つき範囲（`L_wbs_team`・`L_wbs_person`）で、一覧のすぐ下に間を空けずに足せば選べる値に出る。決まった一覧（状況・領域・遅延の数え方。`docs/lists.yaml`）は隠したシート「リスト」のまま
+- チームが無く担当者（`person`）だけの作業は、PJ の体制（`plan.yaml` の `team: [{role, who}]`）で担当者を `who` に持つ最初の行の `role` をチームにする。それでも決まらなければ空にし、spec_check が W2 で警告する
+- Excel のフェーズのシートは L1 の列から始まる。WBS 番号（目次と同じ形: L1 = 大日程の番号「2」、L2「2-1」、L3「2-1-1」…）は表に置かず、別紙「WBS 番号の一覧」に 1 行 1 件（WBS 番号・段・L1〜L5 の名前・領域・チーム・担当者・シート・元の順）で出す（2026-12-20 オーナー指摘 106）。フェーズのシートの行とは「シート」と「元の順」でつながる
+- 行と列のグループ（＋／−）は付けない（106）。段と元の順は遅延の右の隠した列に持つ（段の絞り込みと集計に使う。並べ替えの後は「元の順」で戻す。使うときは列を再表示する）
+- Excel の文の列は折り返さず 1 行。L1〜L4 と領域は、その段の行と下の全部の行に値を入れる（空欄にしない。絞り込み・並べ替えで値が残る。2026-12-20 オーナー指摘 108）。同じ値が続くかたまりの最初の行だけ黒字で、狭い幅の列から右の空いた列へはみ出して見せ（線表を広く見せる）、2 行目からは字を行の背景の色にして見せない。見せ方は条件付き書式（上の行と同じ値で上の行が見えていれば背景の色・それ以外は黒）で持ち、並べ替えや絞り込みの後も、かたまりの最初の見える行が黒になる。領域の列も同じ狭い幅で、領域は L1 の行の下と領域が変わる所に挟んだ「領域の行」（下の作業のまとめの数式を持ち、WBS 番号は持たない）から始まる（L2 の行から始めると右の L2 の名前に隠れるため）。L5 の作業の名前が既定の 5 つより長ければ「（2 回目）」を「 2」に縮め、元の名前はセルのコメントに入れる。見出しの上の行に色の凡例（本体と同じ塗りの見本のセル）を置く
+- L1〜L4 と領域の名前が右の空いた列に入りきらないシートは、L5 作業の列を入る幅まで広げる（略さない。spec_check の W4）
+- 遅延（日）が 1 以上は赤字（L1〜L4 のまとめの行と、集計の遅れの表も）
+- 日付は短い形で見せる（セルの値は日付のまま）: シートの作業の日付が 1 つの年に収まれば `m/d` で見出しに年（「予定の開始（2027）」の形）、年をまたげば `yy/m/d`
+- チーム・担当者は短い呼び名（SH の ID なら `abbr` → `label` → `role`）で出し、元の呼び名と違えばセルのコメントに元の呼び名を入れる
+- 状況（`status`。一覧 `wbs_status`: 未着手・作業中・レビュー中・完了・保留）: 書かなければ実績から決める（実績の終了 → 完了・実績の開始 → 作業中・どちらも無い → 未着手）。Excel では状況は手で選ぶ（実績の終了を入れても自動では完了にしない。食い違いは色で知らせる）
+- 実績: `actual_start`・`actual_end`（日付）。作業の辞書か、`steps: []` の行に書く
+- Excel の L1〜L4 の行（予定・実績の開始・終了、状況、遅延）は L5 の行のまとめの数式。原本には書かない。遅延はまとめの予定の終了と実績の終了（終わっていなければ L5 の最後の実績と今日の遅い方）の差で、L5 の遅延の最大ではない
+- フェーズのシートの線表は、そのフェーズの作業の日付（予定・実績）と大日程の期間だけを出す（最後の日付の 2 週間後まで）
+
+spec_check（W）:
+- W1（エラー）: `phase`・`task` が無い・`phase` が `schedule` の一番上の段に無い・予定か実績の開始が終了より後・`steps` が並びでない
+- W2（警告）: 領域・作業範囲・成果物・担当・予定の日付が無い・状況が一覧に無い・完了なのに実績の終了が無い・実績の終了があるのに完了でない・
+  フェーズの期間の外にはみ出す・同じフェーズの作業が `schedule` の下の段と `wbs` の両方にある・フェーズ（`schedule` の一番上の段）の名前が汎用版で言い換えた古い名前（「稼働後の支え」→「運用保守」。2026-12-20 オーナー指摘 107）。古い名前のままでも作れる
+- W3（警告）: Excel のチーム・担当者の列に出す呼び名が全角 8 字分を超える（列が広がり線表が右へ押される）。SH の ID なら `stakeholders.yaml` の行に `abbr`（8 字までの略した呼び名。WBS の Excel の狭い列だけに使い、図の `label` は変えない）を書く
+- W4（警告）: L1〜L4 の名前が右の空いた列（自分の列から担当者の列まで。状況から右はまとめの数式で埋まる）に入りきらず、Excel が L5 作業の列を広げた（略さないための安全網。線表が右へ押される）。原本に短い名前を書く（総合テストの行は観点と要件の `label`。`wbs_plan` で行を作り直す）
+- W5（作業の前後関係。下の節）: 先に終わるはずの行の予定の終了が後の行の予定の開始より後・前後関係の輪・`after` の ID が無い・同じ `key` の行が 2 つ・L5 の作業の並びや日付が逆（エラー）/ 後の行が同じ領域の先の行より上にある（警告）
+- W6（警告）: 同じフェーズ・同じ作業範囲（業務。同じ名前か片方が頭に当たる。「共通」は比べない）に、人が書いた行（`from` が無い）と `wbs_plan` が設計の原本から作った行（`key` が `impl:` など）の両方がある。同じ作業を二重に数えている疑い。人の行を消すか、`after` で役割を分ける
+- 見本: `templates/sheets/sample-wbs.yaml`（`uv run python tools/wbs_sheet.py --sample out.xlsx` で Excel を作れる）
+
+#### 作業の前後関係（`after`。2026-12-20 オーナー指摘 110）
+
+「作業 A が終わらないと作業 B に入れないのに、順番が B からになっていないか（受注登録は商品マスタが無いとできない）」「全てのフェーズ・フェーズをまたいでも同じ（システム要件定義が完了していないのに外部 IF 一覧は作れない）」を確かめて直す。目的は出来上がった WBS（原本と Excel）に前後関係の矛盾が無いこと。`tools/wbs_deps.py`。
+
+- 先行の集め方:
+  1. **人が書く**: 行の `after: [ID…]`。`wbs.items` の行の ID は `key`（人の行は任意の名前を書く）、`schedule` の行の ID は WBS 番号。`wbs.items` の行から `schedule` の番号を指してもよい。`schedule` の行は前の書き方の `depends_on` も読む。導いた先行が実務に合わない（並行で始めてよい）ときは行に `not_after: [ID…]` を書いて外す
+  2. **文書のつながり**（全部のフェーズ）: 文書の目録（`documents.yaml`）の `feeds`（ある文書を元にする次の文書。成果物の関連の図の線）で、元の文書の行が最後の作業（客先の承認と指摘の修正）まで終わってから、次の文書の行に入る（オーナー確認 2026-12-20）
+     - 行 → 文書: 行の成果物（`deliverable`）が文書の ID か、文書の名前か、「文書の名前（…）」（章や対象を括弧で足した形。「システム要件定義書（外部 IF の章）」「画面詳細設計書（ログイン）」）
+     - 元の文書の行が前のフェーズのとき（同じフェーズなら `wbs_plan` の工程の順で前: 基本設計 → 詳細設計 → 実装 → 結合テスト → 総合テスト）だけ導く。同じフェーズの同じ工程の文書どうしは章ごとに並行で進めるのが普通なので導かない（要るなら `after`）
+     - 両方の行に作業範囲（`scope`）があって違う業務なら導かない（受注の要件 → 出荷の設計 は先行にしない。「共通」はどれにも当たる）
+  3. **フェーズゲート**: 大日程のフェーズ（一番上の段）の `after` に承認の行（`gate` を持つ行）があれば、そのフェーズの全部の行はゲートの行の後
+  4. **データ**（実装のフェーズの行だけ）: 機能 F が使う（読む・変える・消す）データ E を作る機能が G だけなら、F の実装の行は G の実装の行の後。作り手と使い手は設計の CRUD（`crud.yaml`。C が作る、R・U・D が使う）と、機能要件のデータの行（`kind: データ` の `inputs` = 作る機能の名前、`outputs` = 使う機能の名前）から引く。両方の名前は「（…）」と末尾の「のマスタ」「マスタ」「のデータ」「データ」を除いて突き合わせる。作り手は設計の CRUD にあればそれだけ、無ければ機能要件から。**作り手が 2 つ以上なら導かない**（どれの後かを決められない。要るなら `after` で書く）
+     - 機能 → 行: `wbs_plan` が作った行（`key` が `impl:FN-…`）。それが無い機能だけ、実装のフェーズの人の行のうち作業範囲（`scope`）が機能の業務と同じもの（同じ名前が無ければ片方がもう片方の頭に当たるもの。「マスタ」と「マスタの管理」）
+     - F と G の両方を受け持つ行と、`wbs_plan` が作った同じ L3（同じ画面などの単位。一緒に作る）の行どうしは、前後を導かない
+  5. **テストの段**（単体 → 結合 → 総合）: `wbs_plan` が作った結合テストの行（`key` が `it:`）は、同じ作業範囲（業務）の実装の行（`impl:`。単体テストの実施まで含む）の後。総合テストの行（`st:`）は、同じ業務の結合テストの行の後（同じ業務の結合テストが無ければ全部の結合テストの後）
+  6. **行の中の作業（L5）の順**: 作成 → 内部レビュー → 内部指摘の修正 → 客先レビュー → 客先指摘の修正（`wbs.steps` と、`wbs_plan` の工程ごとの並び。「（2 回目）」は 2 周目）
+- 確かめ（spec_check の W5）: 先行の予定の終了 > 後続の予定の開始 はエラー（同じ日に終わって始まるのはよい）。L5 の並びが逆・作業ごとに日付を書いた行で前の作業の予定の終了 > 次の作業の予定の開始 もエラー。後続が Excel の並びで先行より上は警告（`wbs.items` は Excel と同じ組み分けで同じ領域の中だけ。領域は並行に進む組なので比べない。`schedule` は書いた順）。輪・無い ID・同じ `key` はエラー。どれも、どの行とどの行か（Excel の WBS 番号と名前）と、なぜ先行か（人が書いた先行・文書のつながり・ゲート・データ）を出す
+- 直し: `uv run python tools/wbs_plan.py deps` で破れと直す案を見せ、`--write` で `plan.yaml` に書く（人が書いた日付は知らせるだけ。`--move-human` を足すと動かす）。`from-design`・`from-requirements` の `--write` の後にも自動で回し、作った行を最初から矛盾なく置く
+  - 直すのは `wbs.items` だけ。`schedule` の破れは見せるだけ（人が直す）
+  - 並び: 同じ親（フェーズ → 領域 → 作業範囲 → タスク）の中で、先行を含む組を、それを要る組の最初の行の直前へ動かす（動くのは前へ出す組の行だけ。浅いコメントと空行は動かさない）
+  - 日付（前へは動かさない。土日と `wbs.holidays` を除いた営業日で数える）:
+    - `wbs_plan` が仮に置いた行（`from: 設計`・`要件の想定`。実績なし。多くはフェーズ全体の期間）は、破れのあるつながりの中では期間を保たず、フェーズの窓の中で前後関係の順に割り付け直す。開始は先行の予定の終了の次の営業日（先行が無ければ今の開始）、長さは「置く日からフェーズの終わりまでの営業日 × 行の重み ÷ そこから後ろへ続く鎖の重みの合計」（今の終わりより後へは伸ばさない。1 日より短くしない）。重みは見積の作業日数の標準（`estimate.yaml` の `work_days.types`。工程〔設計・実装・テスト・移行〕と規模の単位〔画面・機能・帳票・外部 IF〕の 1 単位あたりの日数の合計）。見積が無いか当たらなければ 1（等分）
+    - 人が書いた行は、先行の予定の終了の次の営業日へ後ろにずらす案を「知らせる」だけで書かない。`--move-human` のときだけ書く（期間〔営業日の数〕は保つ）
+    - **それでもフェーズの終わりを越える行があれば、その行と後ろへ続く行は書かず、「計画がフェーズに入りきらない」とエラーで知らせる**（終了コード 1。フェーズの期間・作業の量・前後関係を人が見直す）。前の行と関わらない行は書く
+    - 作業ごとに日付を書いた行は、行ごとは動かさず、日付を書いた作業を前の作業の後ろへずらす（期間は保つ）
+    - 実績のある行・作業は動かさず、知らせる
+- Excel には何も足さない（直した後の WBS に矛盾が無いことが目的。2026-12-20 オーナー指摘）
+
+#### 設計以降の段の意味と、設計の原本から作る行（2026-12-20 オーナー指摘）
+
+「設計以降は基本設計の成果物が変わったので記載粒度が変わる。実装の WBS は L3 が画面（もしくはモジュール）、L4 が機能名」と
+「基本設計は 1 業務レベルでまとめて。詳細設計書は記載の粒度でいい」を受けて、基本設計は業務ごと、
+詳細設計以降の工程は同じ単位（画面・帳票・バッチ・外部 IF・モジュール）でつながるようにする。L1 は今までどおりフェーズ（`schedule` の一番上の段）。
+
+| 工程 | L2 作業範囲 | L3 タスク | L4 成果物 | L5 作業の既定 |
+|---|---|---|---|---|
+| 基本設計 | 業務（業務ごとの基本設計書と同じ分け方。要件の業務、マスタは画面ごとの○○マスタ、ログイン・メニューと横断のものは共通） | 「{業務}の基本設計」。共通は「方式」「一覧」「結合テスト仕様書」 | 業務ごとの基本設計書（1 業務 1 行）。方式は方式設計書、一覧は一覧の文書、結合テスト仕様書はシナリオごと | 作成・内部レビュー・内部指摘の修正・客先レビュー・客先指摘の修正 |
+| 詳細設計 | 同上 | 実装と同じ単位（画面。画面の無い処理は帳票 → バッチ → 外部 IF → モジュールの順に先に当たる単位）。共通は「データ」「モジュール設計書」 | その単位の詳細設計書（画面詳細設計書・機能詳細設計書（機能ごと）・帳票詳細設計書・バッチ詳細設計書・IF 詳細設計書）と単体テスト仕様書（機能ごと）。データは主題領域ごとに L3（「データ（受注）」）で、物理 ER 図（主題領域ごと）とテーブル定義書（テーブルごと）、終わりに DDL の 1 行。モジュール設計書はモジュールごと | 作成・内部レビュー・内部指摘の修正 |
+| 実装 | 同上 | 画面（画面の無い処理は帳票・バッチ・外部 IF・モジュール） | 機能名。画面は「画面の表示と入力」、帳票は「帳票の出力」の行も持つ | 実装・単体テスト作成・単体テスト実施・コードレビュー・指摘の修正 |
+| 結合テスト | 業務（シナリオの機能の業務） | 結合テストのシナリオ（業務の流れ） | パターン | テストの準備・テスト実施・不具合の修正・再テスト・結果のレビュー |
+| 総合テスト | 業務（業務要件の業務）・非機能 | 要件（短い名前 `label` が先） | 観点（全体テスト計画の `system_test.viewpoints`。短い名前 `label` が先で、問いの文は行の `note`） | テストの準備・テスト実施・不具合の修正・再テスト・内部レビュー・客先レビュー |
+
+- 機能はどれか 1 つの単位にだけ入る（詳細設計の機能詳細設計書と単体テスト仕様書・実装の機能が同じ L3 の下に並ぶ）。基本設計の行は業務ごとに 1 行
+- 行は `tools/wbs_plan.py` が作る（WBS の Excel の `tools/wbs_sheet.py` は変えない。既定と違う L5 の並びは行の `steps` に書き、比は `wbs.split` に無い名前だけ足す）
+  - `from-requirements`: 要件の承認の後。想定の画面（`functional-requirements.yaml` の `screens`）と機能要件（種類が機能・帳票・外部IF・データ）から**仮の行**（L3 の終わりに「（仮）」）。規模は見積の `sizes` と同じ数え方
+  - `from-design`: 設計の原本（`docs/02-design/`・`specs/design/`）から。設計チームの終わり方で行う
+  - どちらも差を見せるだけで、`--write` で書く。**既存の行は消さない**。無い `key` の行を足し、仮の行（`from: 要件の想定`・実績なし・1 行の書き方）は設計の行で置き換える。人の行と違う・原本に無くなった・同じフェーズに人の行がある は表示だけ
+  - 日付はフェーズの期間を仮に入れる（1 つのフェーズに工程が 2 つあれば前から等分）。担当と日付は PM が割り振る
+
+```yaml
+# plan.yaml
+wbs:
+  phase_kinds: {"3": [基本設計, 詳細設計], "4": 実装, "5": [結合テスト, 総合テスト]}   # 任意。フェーズが設計以降のどの工程か。無ければ名前から推す（「設計」は基本と詳細、「テスト」は結合と総合。単体・受入・運用テストは含めない）
+  kind_steps:                        # 任意。工程ごとの L5 の既定（上の表の既定を変えるとき）
+    実装: {steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正], split: {実装: 4, 単体テスト作成: 2}}
+  items:
+    - {key: "impl:FN-001", from: 設計, phase: "4", area: アプリ, scope: 受注, task: 受注登録（画面）, deliverable: 受注登録,
+       by: SH-18, start: 2027-07-05, end: 2027-10-29,
+       steps: [実装, 単体テスト作成, 単体テスト実施, コードレビュー, 指摘の修正]}
+```
+
+- `key`: 突き合わせの鍵（工程の略 `bd`・`dd`・`impl`・`it`・`st` + 原本の ID。基本設計の業務は業務の ID（`bd:BP-01`。マスタは画面の ID、共通は `bd:共通`）、機能詳細設計書は `dd:FD:FN-001`、単体テスト仕様書は `dd:FN-001`）。道具が付ける。人が書く行には要らない。総合テストは観点が指す要件の ID を「+」でつなぐ（例 `st:NF-10+NF-11`。同じ要件の 2 つ目の観点からは `#2` …）
+- `from`: `設計` か `要件の想定`（道具が作った行の元）。人が直した行も `from` を残してよい（実績が入れば置き換えない）
+- 担当: `by` はチーム（PJ の体制 `team` の行の `who`。工程の言葉（設計・実装・テスト）と「チーム」を含む役割の行から引く）、`person` は担当者（個人名。その体制の行に `person` があれば）。引けなければ空
+
+### PJ の目標と運営（`project_goals`・`management`。2026-12-20 追記）
+
+`plan.yaml` の 2 つの節。PJ 計画書（DOC-P01）の HTML と PowerPoint に出す（`tools/pj_manage.py`）。人が読む面に項目名は出さない。各節は「何を決めるか・どう読むか」の文＋方針の文＋表で組む。
+
+- **`project_goals`**: 開発側（受託側）の PJ の目標と達成基準。PJ 計画書の最初の頁（第 1 部の先頭・スライドの最初の章の 1 枚目）。発注元の業務の目的（`purpose`。RFP の写し）とは分けて持つ（業務の目的は発注元が稼働の後に測る。ここは開発側が契約の期間のうちに果たすこと）
+- **`management`**: PJ の運営。PJ 計画書の第 4 部「PJ の運営」とスライドの章「PJ の運営」。品質管理 → 障害管理 → エスカレーション → 運用保守 → 変更管理 → コミュニケーション → 構成管理 → 文書管理 の順で出す。課題管理（`issues`）とリスク管理（`risks`）は第 2 部「課題とリスク」とスライドの課題とリスクの枚に出す（オーナー指摘 98。2026-12-20）。個々の課題・リスクの一覧は PJ 計画書に載せず、課題管理簿・リスク管理簿（Excel。DOC-P12-DS・DOC-P13-DS。原本は `risks.yaml`）で管理する
+- 記載事項の一覧: `templates/checklists/pj-management.yaml`（PJ 運営の記載事項。M.1〜M.11。M.10・M.11 は課題管理・リスク管理）。スライドの網羅の検査（`PM:`）と spec_check の O2 が使う
+
+```yaml
+# plan.yaml
+project_goals:
+  policy: 発注元が業務の目的を果たせるように、契約で約束した納期・範囲・品質・費用を守ることを目標にする   # なぜこの目標か（文）
+  items:                             # 観点ごとに 1 行。納期・範囲・品質・費用は必須の観点（案件で「体制」「安全」などを足してよい）
+    - aspect: 納期                   # 観点
+      goal: 2028-01-11 に全機能・全拠点で稼働する       # 目標
+      criteria: 稼働の日が動かない。フェーズゲートを予定の日に通す  # 達成の基準（何を満たせば達成か）
+      measure: マイルストーンの予定と実績の差           # 測り方
+      when: 各フェーズゲートの日と稼働の日             # 測る時
+      basis: [DC-001]                # 任意。根拠（決定・問合せ・RFP の ID）
+management:
+  quality:                           # 品質管理
+    policy: ""
+    goals: [{item: 文書の指摘の残り, target: 0 件, measure: レビューの記録, judge: 0 件で完了, when: 文書ごと}]
+    reviews: [{target: 要件定義書, how: 内部レビュー → 客先レビュー, who: [SH-17], when: 文書ごと, record: レビューの記録}]
+    standards: [{target: 文書, standard: 自前の様式, where: templates/}]
+  incident:                          # 障害管理
+    policy: ""
+    tool: 障害管理表（SharePoint）   # 起票の場所
+    flow: [{step: 起票, who: 見つけた人, what: 障害管理表に起こす, within: 見つけてすぐ}]
+    severity: [{level: 重大, definition: 業務が止まる, report: 30 分以内, to: [SH-06], target: 当日中に回避}]
+  escalation:                        # エスカレーション（図。体制図の並び = 左に発注元・右に開発側、上ほど決める人 に上げる道を重ねる）
+    policy: ""
+    levels:                          # 下の段から順（図の矢印と表の「段」の番号 ①②…）。人は SH の ID で書くと側と段が関係者の一覧の役割から決まる（文字なら「開発側」を含むかで側）
+      - {from: 開発側の担当, to: [SH-03], when: 作業が 1 日以上遅れる見込み, within: 気づいてから 2 時間}
+      - {from: [SH-03], to: [SH-06], when: フェーズゲートの日に影響する, within: 1 営業日}
+  operations:                        # 運用保守
+    policy: ""
+    team: [{role: 保守の担当, who: [SH-03], duty: 障害の対応, period: 稼働から 5 年}]
+    contact: [{name: 問い合わせの窓口, who: [SH-06], hours: 平日 9〜18 時, means: メール}]
+    in_scope: [障害の対応]           # 保守の範囲
+    out_of_scope: [機能の追加]       # 対象外
+    handover: [{what: 運用の手順書, from: 設計のチーム, to: 保守の担当, when: 稼働の 1 か月前}]
+  issue_change:                      # 変更管理（上の change_control の文もこの節に出す。課題の管理は下の issues）
+    policy: ""
+    flow: [{step: 依頼, who: 依頼する人, what: 変更管理台帳に起こす, within: ""}]
+    ledger: {name: 変更管理台帳, where: SharePoint, owner: [SH-03], columns: [番号, 内容, 影響, 判断], approve: ステアリング会議}   # 文字だけでもよい
+  communication:                     # コミュニケーション（会議体の外の連絡と報告。決める場は meetings）
+    policy: ""
+    channels: [{what: 週次の進み具合, means: メール, to: [SH-06], when: 毎週金曜}]
+  configuration:                     # 構成管理
+    policy: ""
+    versioning: フェーズゲートの版は req/vN のタグ   # 版の付け方（文）
+    items: [{target: 原本の YAML, where: リポジトリ, how: PR で変える, who: [SH-03]}]
+  documents:                         # 文書管理（図。レビューの流れ）
+    policy: ""
+    place: {name: SharePoint, where: PJ のサイトの「レビュー」ライブラリ, how: 文書ごとのフォルダに置く, notify: Teams で知らせる}   # 文字だけでもよい
+    folders:                         # 任意。既定は下の 3 つ（キーは固定、名前を変えられる。並びで書いてもよい）
+      requesting: 01.レビュー依頼中
+      addressed: 02.レビュー指摘対応済み
+      done: 03.レビュー完了
+    roles: {author: 作成者, reviewer: レビューア}   # 任意。流れの「誰が」の既定
+    versioning: ""                   # 任意。完了の後の改版の文（既定: 版数を上げて改版履歴に書き、依頼中に置いて再びレビュー）
+    flow: [{who: 作成者, what: 文書を置き依頼する, folder: requesting}]   # 任意。書かなければ既定の 5 段（依頼 → 指摘 → 直して移す → 確かめて完了 → 改版）
+  issues:                            # 任意。課題管理（第 2 部。図: 起票から完了までの流れ）。書かない項目は既定（tools/pj_manage.py の mgmt_default）
+    policy: ""                       # 既定: 課題管理簿（Excel）で 1 件ずつ管理する、の文
+    ledger: {name: 課題管理簿（Excel）, doc: DOC-P12-DS, where: "", owner: 開発側の PM, customer: "", states: "", columns: []}   # 書いた項目だけ既定を上書き
+    flow: [{step: 起票, who: 見つけた人, what: 課題管理簿に起こす, place: 台帳, within: 見つけた日のうち}]   # place は連携の場（会議体・エスカレーション）
+    done: [{state: 完了, condition: 対応策を実施し、起票した人が確かめた, who: 起票した人}]   # 何をもって完了とするか
+    review: ""                       # 見直しの頻度（文）
+  risks:                             # 任意。リスク管理（第 2 部。図: 識別 → 評価 → 対応の方針 → 監視）。形は issues と同じ＋次の 2 つ
+    assess: ""                       # 評価の仕方（影響度 × 発生確率）
+    responses: [{name: 回避, meaning: 要因を取り除く}]   # 対応の方針（既定: 回避・低減・移転・受容）
+  findings:                          # 任意。客先レビューの指摘（第 4 部。図: 起票 → 回答・修正 → 客先の確認 → 完了）。形は issues と同じ＋wbs
+    wbs: ""                          # WBS とのつながり（既定: L5「客先レビュー」「客先指摘の修正」と、台帳の残り 0 件で完了）
+```
+
+- 課題管理・リスク管理の既定の会議体の名前は `meetings` の名前（「定例」「ステアリング」を含むもの）、台帳の置き場所は文書管理の `place` から取る。台帳の状態は `docs/lists.yaml` の対応状況（未着手・対応中・完了・取り下げ）
+- 客先レビューの指摘の節（`findings`）の台帳は成果物ごとのレビュー指摘表（DOC-P15。`tools/review_sheet.py`）。台帳は共有の場（SharePoint 等。文書管理の `place` の名前を出す）で発注元と回し、リポジトリには雛形を置く。状態は台帳の対応ステータス（未着手・対応中・回答済・確認待ち・完了・対応しない）で、成果物の客先レビューは台帳の残り（完了・対応しない以外）が 0 件で完了（オーナー指摘 111）
+- PJ 計画書（客先向け）の課題・リスクの章には、社内の管理の道具（GitHub の Issues・Projects など）を書かない。発注元とのやり取り（起票の受け付け・状況の共有・完了の確認）は Excel の台帳で行う
+
+- 人の列（`who`・`from`・`to`）は SH の ID でも文字でもよい（ID は呼び名で出す）
+- 文書管理の節には、WBS の L5 のうちレビューの作業（`wbs.steps` の「〜レビュー」）がこの流れに当たる旨を出す
+- 品質管理の節（何か書いてあるとき）には「客先の指摘の扱いは節「客先レビューの指摘」による」とだけ注記する。台帳・流れ・完了の条件は節「客先レビューの指摘」が書く（下の「客先のレビュー指摘表」）
+- コミュニケーションの節には、決める場は会議体（`meetings`）だと出す。変更管理の節には `change_control` の文を出す
+- spec_check（O）:
+  - O1（エラー）: `project_goals` が無い・行に目標・達成の基準・測り方が無い。（警告。`--release req` ではエラー）: 測る時が無い・必須の観点（納期・範囲・品質・費用）の欠け・TBD。なぜこの目標かの文が無い（警告）
+  - O2（警告。`--release req` ではエラー）: `management` が無い・PJ 運営の記載事項の空き。（エラー）: 知らない節の名前・エスカレーションの段の誰から・誰へが無い・文書管理の流れの置く先が `requesting`・`addressed`・`done` でない
+- 見本: 試しの案件に入れる案は持たない（汎用版の `templates/` には置かない）。`tests/tools/test_pj_manage.py` の `MANAGEMENT` が最小の例
+
+#### 客先のレビュー指摘表（DOC-P15。2026-12-20 オーナー指摘 111）
+
+客先レビューの指摘は、成果物ごとのレビュー指摘表（Excel の台帳）で管理する。**台帳は共有の場（SharePoint 等）で客先と回す**（オーナー 2026-12-20 夜）。リポジトリには空の雛形だけを置き、共有の場から落とした台帳をこのハーネスで「確認」「取込」する。原本の YAML は持たない（行は人が書く）。
+
+- 対象: 要件定義・基本設計で作る成果物（目録の `stage` が要件定義か、`phase` が基本設計か、`stage` が設計で `phase` が詳細設計でないもの）。横断（問合せ一覧・用語集・決定の記録）・社内向け・廃止・様式違い（`-DS`・`-IPA`）・WBS は作らない。文書に `review: true / false` を書けば個別に決められる。個別の設計書（`each`）は文書の種類ごとに 1 つ
+- 置き場所（`deliverables/10-pm/_review/`。`_` で始まるので作り直しで消えず、`--check` で比べず、Pages に出ない。`README.md` が説明する）:
+  - `雛形/DOC-P15_レビュー指摘表_{成果物 ID}_{成果物のファイル名}.xlsx`: 空の雛形。`render.py` が、ファイルを作れた成果物のうち雛形が無いものにだけ作る（上書きしない）。これを共有の場に置いて客先と回す
+  - `取り込んだ台帳/`: 取り込んだ、成果物ごとに最新の台帳（`import --apply` が同じ成果物の前の台帳と入れ替える。人は直さない）
+  - `DOC-P15_レビュー指摘の集計.xlsx`: 全シート集計（値。人は書かない生成物）。`tools/review_summary.py` が `取り込んだ台帳/` の全部から作る。`import --apply` のたびと、`render.py`（取り込んだ台帳があり、集計が台帳と合っていないとき）が作り直す
+- 共有の場の置き場所は新しい項目を持たず、`plan.yaml` の `management.documents.place`（レビューの依頼の場所）を使う。PJ 計画書の節「客先レビューの指摘」が台帳の置き場所として引く
+- 形（2026-12-21 オーナー指摘「ヘッダ項目として対応工数、レビュー指摘対応者（5 行くらい）、指摘対応者、レビュー日、完了日、起票日と工数を管理して、表は指摘箇所や指摘内容、レビュー者、指摘対応者に絞りたい」「レビュー者（発注元）と指摘対応者（開発側）で表のヘッダの色を分けてほしい」）:
+
+| 置き場所 | 欄 | 書く側 |
+|---|---|---|
+| ヘッダ（表の上） | レビュー者（5 行）・起票日・レビュー日・完了日・レビュー工数（時間） | 発注元 |
+| ヘッダ（表の上） | 指摘対応者（5 行）・対応工数（時間） | 開発側 |
+| 表（1 行 1 指摘） | No・指摘箇所・指摘内容・レビュー者 | 発注元 |
+| 表（1 行 1 指摘） | 対応内容・指摘対応者・対応ステータス | 開発側 |
+
+- 色: 発注元が書く欄の見出しは濃い藍（`indigo`）に白の字、開発側が書く欄は薄い藍（`indigo_light`）に墨の字（`templates/style.yaml` の色。濃さが違うので白黒の印刷でも分かる）。表とヘッダの上に「発注元（レビュー者）が書く」「開発側（指摘対応者）が書く」の帯も置く
+- 工数はヘッダで人が入れる（行ごとの工数は持たない）。行ごとの日付・回答者・指摘ステータス・重要度・横展開は持たない
+- **前の形の台帳**（2026-12-20 の 19 列: No・成果物の版・レビュー確認日・起票日・指摘者（客先）・指摘ステータス・重要度・該当指摘箇所・指摘内容・指摘内容に関する回答・回答者・回答日・レビュー対応者・対応ステータス・レビュー工数・指摘修正工数・横展開の有無・横展開先・完了確認日）も見出しの名前で読む。該当指摘箇所 → 指摘箇所・指摘者（客先）→ レビュー者・指摘内容に関する回答 → 対応内容・レビュー対応者 → 指摘対応者として読み、工数は行の合計、WBS の案は行の日付から出す。確認で「前の形の台帳」と知らせる（RV2 の警告）
+- 選ぶ値: 対応ステータス（未着手・対応中・回答済・確認待ち・完了・対応しない）は `docs/lists.yaml` の `review_status`（`review_kind`・`review_spread` は前の形の台帳の確認だけ）。レビュー者・指摘対応者（ヘッダと表）は台帳の「関係者」のシートの一覧（`stakeholders.yaml` の短い呼び名 `abbr` → `label` → `role` と、PJ の体制 `team` の `who` の個人。WBS のチームと担当者と同じ呼び名）から選ぶ。人は一覧の下に足せる
+- 閉じ方: 対応ステータスを完了か対応しない（直さないと客先が合意したもの）にする。全部を閉じたら客先がヘッダの完了日を入れる。閉じた行は灰色、全部閉じたのに完了日が無い・No が重なるセルは印の色
+- 集計: 台帳ごとの「集計」のシート（数式）に、対応ステータスごとの件数・残り・指摘対応者（ヘッダの人）ごとの件数と残り・ヘッダの日付と工数
+- **全シート集計**（2026-12-21 オーナー指摘「全シート集計用の py プログラムと全シート集計用のエクセルもほしい」。`tools/review_summary.py`）: 取り込んだ全部の台帳（新しい形も前の形も `review_sheet.py` の読み方で読む）を 1 つの Excel に集める。台帳の中身の指紋を Excel に持ち、`uv run python tools/review_summary.py --check` で台帳より古いか（作り直しが要れば終了コード 1）を見る。作り直しは `uv run python tools/review_summary.py`
+
+| シート | 中身 |
+|---|---|
+| 成果物ごと | 1 成果物 1 行（成果物・成果物 ID・ヘッダの起票日・レビュー日・完了日・レビュー者・指摘対応者・レビュー工数・対応工数・指摘の件数・対応ステータスごとの件数・残り）と合計の行（件数と工数）。台帳をまだ取り込んでいない成果物は 0 件の行。前の形の台帳は人を行の値から、工数を行の合計から取る |
+| 人ごと | レビュー者（発注元）ごとの指摘の件数と成果物の数、指摘対応者（開発側）ごとの担当の件数と残り。表の行の人で数え、ヘッダにだけ書いた人は 0 件、人の無い行は（未記入） |
+| 全指摘 | 全部の台帳の指摘の行（指摘内容のある行）を 1 つの表に。成果物・成果物 ID の列を足し、見出しで絞り込める。閉じた指摘は灰色の字 |
+| 出典と生成 | 読んだ台帳の名前と指紋 |
+- **残り**（完了・対応しない以外の指摘の数）が 0 件で、その成果物の客先レビューは完了とする。品質の目標「文書の指摘の残り 0 件」（`management.quality.goals` の例）の測り方。テストの品質の目標（障害の割合・密度・合格率。全体テスト計画書）とは別の数え方
+- WBS とのつながり: L5「客先レビュー」は客先が指摘を起こす期間（レビュー日・起票日）、「客先指摘の修正」は台帳の指摘を直して対応内容を書く期間で、その成果物の台帳の残りが 0 件になり完了日を入れたら完了
+
+**確認と取込**（`tools/review_sheet.py`。共有の場から落とした台帳を `deliverables/_incoming/review/` に置く。手順は doc-import の Skill の `references/review-sheet.md`）:
+
+- 台帳の成果物は、ファイル名の成果物 ID（`レビュー指摘表_DOC-…` か、名前の中の `DOC-…`）か、指摘のシートの「対象の成果物」の（DOC-…）で決める。列は見出しの文字で読む（並べ替え・列の追加があっても読める）
+- `check`: 置いた台帳を検査し、台帳・Excel の行・欄を示して一覧にする（`out/intake/review/check.md`）。エラーの台帳は取り込まない
+
+| 記号 | 重さ | 見ること |
+|---|---|---|
+| RV1 | エラー | 読めない・どの成果物の台帳か分からない・同じ成果物の台帳が 2 つ。（警告）レビュー指摘表を作らない成果物 |
+| RV2 | 警告（集計に要る列が無いときはエラー） | 雛形と列がずれている（無い列・客先が足した列。足した列は読まない）・前の形の台帳（読めるが、次の版のレビューから新しい雛形で回す） |
+| RV3 | 警告 | 必須の欄の空き（No・指摘箇所・指摘内容・レビュー者・対応ステータス） |
+| RV4 | 警告 | 全部の指摘を閉じたのにヘッダの完了日が無い・完了日があるのに閉じていない指摘が残る（前の形の台帳は、完了・対応しないにしたのに完了確認日が無い） |
+| RV5 | 警告 | 対応内容が無いまま N 日（`--days`。既定 5 日。ヘッダの起票日〔無ければレビュー日〕から。前の形の台帳は修正依頼・質問だけで行の起票日から）・回答済などなのに対応内容が無い |
+| RV6 | 警告 | 前の形の台帳だけ: 横展開が「有」なのに横展開先が無い |
+| RV7 | 警告 | レビュー者・指摘対応者（ヘッダと表）が関係者に無い |
+| RV8 | 警告 | 指摘箇所が、その成果物の HTML に無い章（先頭の「3-1」や「3 章」）・ID を指す（HTML の無い成果物は見ない） |
+| RV9 | 警告 | No の重なり |
+| RV10 | 警告 | 日付でない値・時間でない値（ヘッダの工数）・一覧に無い値 |
+
+- `import`: 取込の案を `out/intake/review/plan.md`・`plan.json`・`pr.md`（PR の本文の節: 件数・残り・確認の指摘）に出す。原本は変えない
+  - 集計（取り込める台帳ごとの件数・残り・ヘッダの日付と工数）
+  - WBS の案: **その台帳の成果物に当たる WBS の行**（`deliverable` が成果物 ID・目録の名前・「名前（…）」）の「客先レビュー」「客先指摘の修正」の L5 だけ。客先レビュー = ヘッダのレビュー日と起票日の早い方から（残りが 0 件なら遅い方で完了、残りがあればレビュー中）、客先指摘の修正 = 起票日（無ければレビュー日）から（残りが 0 件で完了日があれば完了日で完了）。前の形の台帳は行のレビュー確認日・回答日・完了確認日から。指摘の無い台帳は案を出さない。人が書いた実績・状況は上書きしない（状況が案と違う作業はどの欄も書かない）。**当たる行が 2 本以上（章・機能ごとの行）のときは、どの行に当たるかを台帳から決められないので書かない**（案だけ出す）
+  - 対応が要る指摘（閉じていない指摘。前の形の台帳では修正依頼だけ: 成果物・No・指摘箇所・指摘内容・レビュー者・指摘対応者・対応ステータス）。原本の項目の候補は、該当箇所から根拠を示せるものだけ: 該当箇所の ID がその項目の `id`（その成果物の元の原本を先に）・章の番号が目録でその原本から作る章（文書に無い章は使わない）。根拠の無いものは「—」。原本の直しは人か `/doc-talk`
+- `import --apply`: 台帳を `取り込んだ台帳/` に置く・全シート集計を作り直す・WBS の「書く」の欄だけを `plan.yaml` に書く（狙った行の他が変わっていないことを読み直して確かめる。確かめられなければ書かない）・WBS を書いたら文書を作り直す・置いた台帳と案を `deliverables/_incoming/done/{日時}/review/` に移す。雛形は変えない
+- 共有の場（SharePoint 等）から直接取る道は作っていない（手で落としたファイルを置く前提）
+- `uv run python tools/review_sheet.py new OUT.xlsx` で空の台帳を 1 つ作れる
+
+## 全体テスト計画と移行計画（`test-plan.yaml`・`migration-plan.yaml`。2026-12-20 追記）
+
+要件定義チームが書く 2 つの原本（置き場所は `04-plan/`）。テストは V 字で上流から作る: 要件定義で全体テスト計画と総合テスト計画（要件ごとの観点）、基本設計で結合テスト仕様書、詳細設計で単体テスト仕様書（設計チーム）。人が読む形は `tools/plan_docs.py` が組む（各節は「何を決めるか・どう読むか」の文＋方針の文＋表。人が読む面に項目名は出さない）。
+
+| 文書 | ID | 形式 | 原本 | 図 |
+|---|---|---|---|---|
+| 全体テスト計画書 | DOC-T01 | HTML・PowerPoint（`templates/slides/t01.yaml`） | `test-plan.yaml` の全部 | V 字（`v_model`） |
+| 総合テストの観点表 | DOC-T02 | Excel（`tools/test_sheet.py`）・HTML | `test-plan.yaml` の `system_test.viewpoints` と、業務要件・非機能要件 | 無し（要件 × 観点の表） |
+| 移行計画書 | DOC-P03 | HTML・PowerPoint（`templates/slides/p03.yaml`） | `migration-plan.yaml` の全部 | 移行の全体像（`migration`）・切り替えのタイムライン（`cutover`） |
+
+- 承認は要件の承認（`req/vN`）で行う（目録の `stage: 要件定義`）。関連の図の列は、確かめる工程の「テスト」「移行」に置く
+- 総合テスト計画は 2 つに分けて置く: **方針と要件ごとの観点の数**は全体テスト計画書の最後の章、**観点の全件**は総合テストの観点表（1 行 = 1 つの観点。要件の名前を主に、ID は右の列）
+- 記載事項の一覧: `templates/checklists/test-plan.yaml`（`TP:`）・`templates/checklists/migration-plan.yaml`（`MG:`。非機能要求グレード 2018 の移行性 D.* と突き合わせた）。スライドの網羅と spec_check の Z1・Z3 が使う
+
+```yaml
+# test-plan.yaml
+meta: {title: 全体テスト計画, renders_to: [{doc: DOC-T01, part: "1"}, …, {doc: DOC-T01, part: "5"}, {doc: DOC-T02, part: "1"}]}
+policy:
+  text: 下の段で見つけられる不具合は下の段で見つける            # テストの全体方針（文）
+  principles: [要件の ID で観点をつなぐ]                          # 守ること
+levels:                              # テストの段。単体・結合・総合・受入は必須（Z1）。要るときに運用テスト・移行リハーサルを足す
+  - name: 単体テスト
+    purpose: 部品が詳細設計のとおりに動くか                     # 目的
+    scope: 全部品                                                 # 範囲
+    pairs_with: 詳細設計             # V 字で対になる工程（要件定義・基本設計・詳細設計）
+    owner: 開発側の実装チーム        # 担当（SH の ID でもよい）
+    approver: 開発側のテストの責任者 # 任意。結果を承認する人
+    entry: 部品を作り終えた          # 入る条件
+    exit: 単体テストの合格率 100%    # 出る条件（確かめられる形で）
+    gate: ""                         # 出る条件を確かめるフェーズゲート（受入テストは必須）
+    period: 2027-06〜08              # 期間（大日程のフェーズ）
+    wbs: "4"                         # WBS の作業の番号
+    v: true                          # 任意。false で V 字に入れない（移行リハーサルなど）
+environments: [{name: 試しの環境, used_by: 結合テスト・総合テスト, setup: 本番と同じ構成を小さく, owner: 開発側の基盤の担当}]
+test_data: [{what: 取引, used_by: 総合テスト, how: 本番の写しを伏せて使う, privacy: 担当者の名前と連絡先を伏せる}]
+automation:
+  policy: 単体と API は変更ごとに回す
+  layers: [{layer: 単体, level: 単体テスト, tools: pytest, scope: 全部品, run: 変更ごと}]   # BDD のループの単体・API・E2E の層
+defects:
+  policy: ""
+  tool: 課題の台帳                   # 起票の場所
+  flow: [{step: 起票, who: 見つけた人, what: 台帳に起こす, within: すぐ}]
+  severity: [{level: 重大, definition: 業務が止まる, fix_by: 当日, gate_rule: 残っていればフェーズゲートを通さない}]
+quality:                             # 品質の目標（障害の割合・テストの合格率・非機能の品質の 3 つ ＋ そのほかの指標）
+  policy: 仮の値は結合テストの途中で実績と比べて見直す
+  targets: [{level: 単体テスト, metric: 命令の網羅率, target: 80% 以上, basis: "", status: 仮}]   # そのほかの指標。数値は basis（出典）か status: 仮（Z1）
+  defect_rate:                       # 障害の割合と密度。結合テストと総合テストの行は必須（Z4）
+    - {level: 結合テスト, rate: 5% 以内, density: 1 機能あたり 1.0 件以内, when_over: 原因を調べて設計の見直しかテストの追加を決める,
+       basis: "IPA/SEC「ソフトウェア開発データが語るメッセージ 2015」のテスト検出能率の中央値 約 0.048 件／テストケース", status: 仮}
+  counting: []                       # 任意。数え方を変えるとき [{metric, numerator, denominator, unit}]。無ければ既定
+                                     # （割合 = 障害の件数 ÷ 実行したテストケースの数、密度 = 障害の件数 ÷ 機能の数）
+  pass_rate:                         # テストの合格率（フェーズゲートの判定）
+    levels: [結合テスト, 総合テスト] # 任意。既定は結合テスト・総合テスト
+    target: 100%                     # 目標
+    floor: 95%                       # 最低ライン。下回れば不合格。上回っても業務に影響のある不合格が 1 件でもあれば不合格
+    no_impact: [低]                  # 業務に影響の無い不合格と見なす重要度（defects.severity の level。その gate_rule は「通す」側であること）
+    count: ""                        # 任意。合格率の数え方（既定: 合格したテストケース ÷ 計画したテストケース。未実行・保留は合格に数えない）
+  nonfunctional:                     # 非機能の品質。目標は非機能要件の target を引く（target を書けばそちらを出す）
+    - {metric: 画面の応答の時間, req: [NF-10]}             # 総合テストの観点表の行（req が同じ観点）につなぐ
+    - {metric: 稼働率, req: [NF-02], note: 稼働率に直すと約 99.7%}
+    - {metric: バッチの処理の時間, note: 夜間の処理が無い}   # req が無い = 「要件に無い」と出る。注に理由が無ければ Z4 の警告
+    # 画面の応答の時間・バッチの処理の時間・稼働率・計画停止・再開までの時間（RTO）・データを戻せる時点（RPO）の 6 つは、
+    # 行が無いと「要件に無い」の行を足して出す（Z4 の警告）
+deliverables: [{level: 結合テスト, doc: 結合テスト仕様書, made_in: 基本設計, author: 開発側の設計チーム, approver: ""}]
+system_test:                         # 総合テスト計画
+  policy: システムでやる要件ごとに観点を置く
+  approach: [業務の通しで確かめる]   # 進め方
+  viewpoints:                        # 観点（1 行 = 1 つの観点。総合テストの観点表の行）
+    - {req: [BR-001], label: 受注登録, viewpoint: 受注を登録できるか, method: 注文を入れる, criteria: 受注の一覧に出る, level: 総合テスト, data: ""}
+      # label は任意。20 字までの短い名前（WBS の総合テストの L4 に出す。問いの文 viewpoint は WBS の行の note へ）
+      # aspect は任意。観点の種類（正常・入力の誤り・境界値・排他の衝突・途中で止まったときの戻し・二重登録・権限）。
+      #   criteria は数・画面の表示・データの状態で書く（「正しく動くこと」の形は設計の TC3 で警告。2026-12-21 オーナー指摘「テストも同様だよ！」）
+      #   業務ルールのある業務要件は、観点の req に業務要件か、それを指す機能要件の ID を書く（設計の TC1。形は design-docs の schemas.md「テストの点検」）
+  not_tested: [{req: NF-44, reason: 目標が未決。決まったら観点を置く}]   # 総合テストで確かめない要件と理由
+```
+
+```yaml
+# migration-plan.yaml
+meta: {title: 移行計画, renders_to: [{doc: DOC-P03, part: "1"}, …, {doc: DOC-P03, part: "5"}]}
+policy:
+  from: いまの販売管理のパッケージ   # 図の左の枠
+  to: 新しい販売管理システム         # 図の右の枠
+  approach: 一括                     # 一括 か 段階（Z3）
+  parallel_run: なし                 # 並行稼働の有無と期間
+  period: 2027-12-25〜2028-01-10     # 移行の期間
+  downtime: 2028-01-08 17 時〜01-11 8 時   # 止めてよい時間
+  steps: ""                          # 段階のとき、段階の分け方
+  text: 年始の休みに一度に切り替える # 方針の文
+  reasons: [二重入力を避ける]        # この方式にする理由
+targets: [{kind: データ, what: マスタと取引, how: 取り出して変換し取り込む, note: ""}]   # kind はデータ・業務・システム・利用者
+data_policy: 件数と金額で突き合わせる
+data:                                # 移すデータ（図の左右の箱）。id は設計の移行設計書（DOC-D04）のまとまりが指す（無いと Z5）
+  - {id: MP-01, name: 商品マスタ, source: いまのパッケージ, count: "45,000", when: 先に移す, owner: [SH-15],
+     transform: 分類の欄を足す, cleansing: 販売をやめた商品は移さない, verify: 件数の突き合わせ}   # クレンジングしないときは「しない」と理由
+rehearsals: [{name: 1 回目, date: 2027-11-13〜14, scope: 全データ, purpose: 手順が通るか, criteria: 件数の差の理由が分かる}]
+cutover:
+  policy: 判断の時刻を 3 つ置く
+  steps:                             # 時刻の順（Z3: 前後が逆ならエラー）。図は 1 段に 5 つ
+    - {at: "2028-01-08 17:00", what: 受注を止める, who: [SH-06]}
+    - {at: "2028-01-08 21:00", what: 取り出しの判断, who: [SH-16], judge: true, criteria: 取り出しが終わった}   # judge は図のひし形
+fallback: {policy: "", deadline: "2028-01-10 15:00", conditions: [差が解けない], steps: [{step: "1", who: 開発側, what: いまのパッケージを戻す, within: 4 時間}]}
+team:
+  roles: [{role: 移行の責任者, who: [SH-06], duty: 続けるか戻すかを判断する}]
+  contacts: [{what: 判断の結果, to: 全利用者, means: メール, when: 判断の後 30 分以内}]
+risks: [{risk: 取り出しが遅れる, impact: 稼働が遅れる, response: リハーサルで時間を測る, owner: [SH-16]}]
+after: [{what: 1 週間の受注と請求, how: 件数を比べる, who: 経理, when: 稼働の 1 週間後}]
+```
+
+- 人の列（`owner`・`approver`・`who`・`author`・`to`）は SH の ID でも文字でもよい（ID は呼び名で出す）
+- spec_check（Z。PJ 計画 `plan.yaml` がある案件だけ見る）:
+  - Z1（警告。`--release req` ではエラー）: 全体テスト計画が無い・記載事項の空き・単体・結合・総合・受入の段の欠け。（エラー）: 知らない項目・段の名前の無い行。（警告）: 品質の目標に根拠も「仮」も無い
+  - Z2（エラー）: 観点が要件の原本に無い ID を指す・確かめない要件が原本に無い。（警告。`--release req` ではエラー）: 観点の無いシステムの要件（システムでやる業務要件と非機能要件の全件を数える）・観点の要件・観点・合否の基準の欠け・確かめない理由が無い
+  - Z3（警告。`--release req` ではエラー）: 移行計画が無い・記載事項の空き・判断の段が無い・判断の基準の欠け。（エラー）: 知らない項目・切り替えの時刻の前後が逆。（警告）: 方式が一括でも段階でもない
+  - Z4 品質の目標の中身（3 つの節が空かどうかは Z1 の記載事項 7.2〜7.4 が見る。案件の記載事項の写しが古くその項目が無いときは Z4 が言う）。（警告。`--release req` ではエラー）: 障害の割合に結合テスト・総合テストの行が無い・上限に % が無い・合格率の目標か最低ラインに % が無い・業務に影響の無い不合格と見なす重要度が無い。（エラー）: 最低ラインが目標より高い・その重要度が重要度の表に無いか「フェーズゲートを通さない」になっている・非機能の指標が要件の原本に無い ID を指す。（警告）: 密度・根拠の欠け・重要度の表で通す重要度が業務に影響の無い不合格に入っていない・標準の 6 指標の欠け・要件に無い指標に理由が無い・非機能要件でない ID・総合テストの観点の無い指標
+- 総合テストの観点表の No（Excel と HTML）は観点の並びの番号で、非機能の品質の表が「No.18」の形で指す
+- 全体テスト計画書の品質の目標の節は 4 つ（品質の目標の要約とそのほかの指標・障害の割合と密度・テストの合格率とフェーズゲートの判定・非機能の品質）。PJ 計画書の PJ の目標の表の下には、この要約と全体テスト計画書への参照の 1 文が自動で付く（`plan_docs.quality_note`）
+- 移行計画から下（基本設計の移行設計書 DOC-D04・データ移行の対応表 DOC-D10、詳細設計の移行ツール詳細設計書 DOC-D27）は設計チームが書く。形は design-docs の `schemas.md`「移行の設計」、検査は Z5（設計の原本がある案件だけ。`--release spec` ではエラー）
+- 手で見るとき: `uv run python tools/plan_docs.py --check [test|migration|migdesign]`（検査）・`uv run python tools/plan_docs.py test`（節を Markdown で出す）
+- 見本: 最小の例は `tests/tools/test_plan_docs.py` の `TEST`・`MIG`
+
+
+## 名前の決まり（業務用語の複合名詞。オーナー指摘 102、2026-12-20 追記）
+
+業務（BP）・業務の区分（`phases`）・機能（FN。種類が帳票・外部IF・データのものも）・画面（`screens` の `name` と `label`）と、
+設計の機能・画面・帳票・バッチ・外部 IF の名前、用語集の用語（`term`）は、**業務で使う用語の複合名詞**で付ける。言葉が曖昧にならないため。
+
+| 書かない | 書く |
+|---|---|
+| 受注の受け付け・受注の確かめ・出荷の指示 | 受注受付・受注確認・出荷指示 |
+| 在庫の引き当て・請求の締め・入金の消し込み | 在庫引当・請求締め・入金消込 |
+| 契約の単価・与信の限度・医療機関のマスタ | 契約単価・与信限度・医療機関マスタ |
+| 注文を受ける・受注を登録する（文） | 受注受付・受注登録 |
+| 営業事務による受注の登録 | 受注登録（営業事務） |
+
+- 送り仮名は業務で定着した形に落とす（受け付け → 受付・引き当て → 引当・取り込み → 取込・消し込み → 消込・取り消し → 取消）
+- 誰の・どの単位かの補いは、名前の後ろの括弧書きにする（「預託在庫管理（病院ごと）」）
+- 名前に使う用語は用語集にあること。新しい複合名詞を作ったら用語集に足す（`status: 候補`。確定は人）。用語集の `avoid` に元の言い方（「出荷の指示」）を書くと、文の中の言い方も T1 で寄せられる
+- **説明の文は今の平易な書き方のまま**（`description`・`purpose`・`summary`・`process`・業務フローの `step`・`trigger` など）。複合名詞にするのは名前だけ。ボタンの文言（「受注を登録」）は動作を書く（名前の決まりの外）
+- 名前を変えても ID は変えない
+- spec_check の **T4（警告）** が、「〜の〜」の言い換え（「A の B」で B が動作の名詞か、A も B も 1 語の名詞）と、文の形（「を」を含む・「する」で終わる）の名前を見つけて案を出す（`tools/naming.py`。`uv run python tools/naming.py 受注の受け付け` で案を確かめられる）。案は機械の推しなので、業務の言葉として通るかを見て決める。「止まった受注の承認」のような句は機械では見ないので、人が「保留受注承認」のような用語にする

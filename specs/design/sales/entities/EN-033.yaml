@@ -1,0 +1,16 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-033
+name: 預託在庫
+concept: CE-018
+table: consignment_stocks
+kind: トランザクション
+tenant: false
+description: "病院に預けた在庫（85 病院・約 26,000 ロット）。病院ごと・ロットごとに最小単位で持つ。預託補充の出荷実績で増え、消費報告・引き上げで減る"
+history: {way: 履歴テーブル}
+attributes:
+  - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
+  - {name: ロット, column: lot_id, type: bigint, pk: true, fk: EN-021.lot_id}
+  - {name: 預託数量, column: quantity, type: integer, required: true, description: 最小単位}
+  - {name: 最終補充日, column: last_replenished_on, type: date}
+  - {name: 最終棚卸日, column: last_counted_on, type: date}
