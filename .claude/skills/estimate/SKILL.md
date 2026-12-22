@@ -15,11 +15,15 @@ disable-model-invocation: true
 
 **単金は開発側の内部の管理**（オーナー指摘 2026-12-20・決定 96）。PJ 計画書（DOC-P01。客先向け）には開発の金額のサマリ（工程ごとの金額と合計）と前提だけが出て、人日・単金・作業日数は出ない。単金・作業日数・工程と役割ごとの内訳・予備費とリスクの積み・計画値と算出の差の理由・前提と根拠は、社内用の見積内訳（DOC-P90。PowerPoint。ファイル名が _ で始まり、Pages と成果物一覧に出ない）に出る。単金や役割ごとの人月を前提の文に書くときは `method.internal_notes` に書く（`common_assumptions` に書くと spec_check K5 のエラー）。
 
+## 始める前に（必ず）
+
+`.claude/rules/git-start.md` の手順で main の最新を取り込む。`git fetch origin` → 作業中の変更が無ければ main は `git pull --ff-only`。作業のブランチは最新の `origin/main` から切り、作業中のブランチで続けるなら `origin/main` を取り込んでから始める。
+
 ## 0. 始める
 
 1. モードを決める: 引数が無ければ AskUserQuestion で聞く（header「見積」）。選択肢: **算出（推奨）**（規模を数え直して費用を出し、前回との差を見る）/ 単金の設定（役割ごとの単価）/ 作業日数の設定（作業の種類ごとの、規模の単位あたりの日数）
 2. ブランチ: 今のブランチがフェーズゲートの前のドラフトの PR のブランチならそのまま使う。main なら `est/{YYYY-MM-DD}-{要旨}` を切る
-3. 実行の記録 `docs/00-project/runs/YYYYMMDD-HHMM-estimate.yaml` を書く（形は `.claude/skills/pj/references/qa.md` §5。`team: estimate`、`answers.mode` にモード）
+3. 実行の記録 `docs/00-project/runs/YYYYMMDD-HHMM-estimate.yaml` を書く（形は `.claude/skills/lead/references/qa.md` §5。`team: estimate`、`answers.mode` にモード）
 4. 節が無ければ足す: `uv run python tools/estimate.py init`。単金と作業日数の既定値（`templates/estimate/defaults.yaml`）は**架空の目安**であることを人に必ず言う。そのまま金額として出さない
 
 ## 1. 単金の設定
@@ -39,6 +43,7 @@ disable-model-invocation: true
 ## 3. 算出
 
 1. 見積の前提（何画面・何機能分の見積か）を数え直す: `uv run python tools/estimate.py sizes --update`。画面一覧と機能要件から数えられない単位（移行データ等）は人に聞いて `sizes set {単位} {数} --reason "…"`。数えた数と違う数で見積もるときも `sizes set` で上書きし、理由を必ず書く
+   - 人ごとの工数と金額（`calc` の後に出る。指摘 141）: 担当者ごとにするには `plan.yaml` の `wbs` の行に `effort`（人日）と担当者を書き、役割が SE でない人は `estimate.yaml` の `members` に書く。書き方は `schemas.md`「人ごとの工数と金額」
    - 規模を WBS の行で見る（任意）: `uv run python tools/wbs_plan.py from-requirements` で、同じ数え方の画面・機能から設計以降の仮の行の案（実装は L4 = 画面・L5 = 機能名）を出す。書くのは要件の承認の後（`/pj`）
 2. 前提の文（`scope_basis.change_note`）を確かめる: 承認の後に増える画面・機能は会議体で認識を合わせたうえで変更管理台帳で管理し、追加の費用になる場合がある旨。言い回しを案件に合わせるときは会議体の名前（例: ステアリング会議）を入れてよい
 3. 算出: `uv run python tools/estimate.py calc` で内訳の表（作業の種類・フェーズ・役割・L6 ごと）を見せる。「算出できなかったもの」があれば先に直す

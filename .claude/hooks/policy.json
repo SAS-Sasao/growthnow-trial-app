@@ -34,6 +34,16 @@
     ".claude/state/*",
     "docs/00-project/runs/*"
   ],
+  "lead": [
+    "docs/00-project/runs/*",
+    "docs/00-project/lead/*",
+    "docs/00-project/decisions.yaml",
+    "docs/00-project/harness-feedback.yaml",
+    "docs/01-requirements/shared/inquiries.yaml",
+    ".claude/state/lead/*",
+    ".claude/state/tmp/*",
+    ".claude/state/tests-locked"
+  ],
   "agents": {
     "req-elicitor": [
       "docs/01-requirements/*",
@@ -85,6 +95,14 @@
       "docs/01-requirements/*",
       "docs/00-project/*"
     ],
+    "migration-mapper": [
+      "docs/01-requirements/00-input/legacy-assets.yaml",
+      "docs/01-requirements/03-system/traceability.yaml",
+      "docs/01-requirements/03-system/fit-gap.yaml",
+      "docs/02-design/08-migration/incompatibilities.yaml",
+      "docs/02-design/08-migration/conversion.yaml",
+      "docs/01-requirements/shared/candidates/*"
+    ],
     "system-architect": [
       "docs/01-requirements/*",
       "docs/02-design/*",
@@ -113,6 +131,14 @@
       "docs/02-design/*",
       "specs/design/*",
       "docs/00-project/*",
+      "docs/01-requirements/shared/candidates/*"
+    ],
+    "legacy-analyst": [
+      "docs/01-requirements/00-input/legacy-assets.yaml",
+      "docs/01-requirements/00-input/legacy-spec.yaml",
+      "docs/01-requirements/04-plan/compare-policy.yaml",
+      "docs/00-project/legacy-changes.yaml",
+      "docs/00-project/migration-results.yaml",
       "docs/01-requirements/shared/candidates/*"
     ],
     "module-designer": [

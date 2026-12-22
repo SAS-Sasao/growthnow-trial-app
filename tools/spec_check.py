@@ -11,14 +11,14 @@
 見るもの（cc-sier インプリメント設計「エージェントチームとハーネス」の節）:
   R  要件のつながり（§4.5 RFP の行き先・§4.8 業務要件 ⇔ システム要件）
   A  問合せの候補（§4.6 設計に要る項目の欠け・曖昧な言葉）
-  T  用語（§4.7）。T4 名前の決まり（業務・業務の区分・機能・画面・帳票・バッチ・外部 IF の名前が業務用語の複合名詞でない。
+  T  用語（§4.7）。T4 名前の決まり（業務・業務の区分・機能・画面・帳票・バッチ・外部 IF の名前が業務用語の複合名詞でない。T4.状態 状態の値・T4.文 文の中の呼び名が和語。
      「受注の受け付け」の形・文の形。tools/naming.py。警告）
   D  設計書のつながり（§5.4）。詳細設計書の中身（オーナー 2026-12-20）: D4 画面詳細設計書（項目・動き・メッセージ）/
      D5 IF 詳細設計書（項目の対応・エラー・再送）/ D6 結合テスト（シナリオ・パターン・期待値・IF の網羅）/
      D7 機能詳細設計書・バッチ詳細設計書（入力・処理・出力・失敗の扱い）/
      D8 業務ごとの基本設計書の分け方（業務に入らず共通に落ちる機能・画面）/
      データ設計の標準（templates/standards/data.yaml。tools/data_std.py。オーナー指摘 2026-12-21）: D9 共通カラム / D10 履歴の持ち方 /
-     D11 エンティティの名前（「の」はエラー・明細の名前）/ D12 網羅（概念のエンティティ・業務の状態 → 状態の列）/
+     D11 エンティティの名前（「の」はエラー・ヘッダと明細の名前）/ D12 網羅（概念のエンティティ・業務の状態 → 状態の列）/
      D13 正規化（繰り返しの列・マスタの属性の写し）/ D14 ER（主キー・外部キーの先・孤立）/ D15 規模の目安 / D25 時期で変わる値（税率・単価など）を持つマスタの適用期間。
      形の誤りはエラー、ほかは警告 /
      D16〜D18（オーナー指摘 2026-12-21。tools/func_design.py）: D16 異常とデータの保護（方式設計書のトランザクションの境界・
@@ -35,6 +35,7 @@
      設計の文とデータ（汎用版 0.4.3。tools/data_std.py の check_refs）: D18 機能の段・バッチの手順・方式の異常とデータの保護に出る
      「〜の表」（警告）「〜の記録」（警告）がエンティティに無い・段の entity が無い・「シーケンス」「採番」と書いた番号に
      番号の採り方が無い・CRUD の注記で表を先送りしている / D23 状態の遷移の行き止まり・システムが送り直しを続けて人が止められない（終わりでない状態から人が動かす遷移が無い）・決定表の then の状態と理由が遷移と合わない（警告）/ D24 操作した人の列が利用者でなく社員などを指し、理由が無い（警告）
+  LG 現行の引き継ぎ（tools/legacy.py。/mig-team）: LG1 現行資産の行に業務の名前も unknown も無い / LG2 原本にソースの本文の行が写っている / LG3 現行仕様書の根拠の誤り / LG4 復元の対象の資産に根拠の行も復元しない理由も無い / LG5 原本にパスワード・接続文字列・鍵らしい文字列
   G  Gherkin（構文・タグ・要件ごとのシナリオ）
   U  単体テスト仕様の網羅（§5.7）と、テストとの対応
   TC テストの側の点検（tools/test_trace.py。オーナー指摘 2026-12-21「テストも同様だよ！」。設計の原本 functions.yaml がある案件だけ）:
@@ -44,7 +45,7 @@
      機能のエラーのコード・データの保護〔DP〕と方式の横断の排他と異常時の戻し。決めそのものの無さは D16・D21 が言う）/
      TC3 実行できる書き方か（前提のデータ・入力の値・「正しく動くこと」の形の期待と合否の基準・データを書く機能の DB の状態の期待・
      外部 IF の外への送りの期待・単体テストの呼ぶ所）。どれも警告。知らない観点の種類はエラー（TC2）
-     TC4 回答待ちのテスト（期待値が回答待ちなのに pending が無い・pending の問合せが無いか回答済み・回答待ちの一覧）/
+     TC4 回答待ちのテスト（期待値が回答待ちなのに pending が無い・pending の問合せが無いか回答済・回答待ちの一覧）/
      TC5 同じ決定表の規則を引く単体テストどうしの期待する状態の食い違い / TC6 結合テストの期待するエラーが通る機能・API・バッチの
      errors に無い・バッチだけにある（TC4〜TC6 の重さは中か低。汎用版 0.4.3）
   M  原本の YAML の置き場所と meta（どの文書の元か。docs/documents.yaml）
@@ -69,6 +70,7 @@
      W3 Excel のチーム・担当者に出す呼び名が 8 字を超える（stakeholders.yaml の abbr に略した呼び名を書く）/
      W4 L1〜L5 の名前が長く、Excel の L6 の列を広げた（原本に短い名前 label を書く）/
      W7 成果物の行の文書 ID・章の範囲が目録に無い / W8 作らない（廃止の）文書の行 / W9 作成が終わったのに生成したファイルが無い /
+     W10 章で分けた行が 3 行より多い / W11 業務・サブシステムで分かれる文書の行とファイルが 1 対 1 でない /
      W5 作業の前後関係（tools/wbs_deps.py。オーナー指摘 110）: 先に終わるはずの行の予定の終了が後の行の予定の開始より後・輪・
      after の ID が無い・同じ key の行が 2 つ・L6 の作業の並びや日付が逆（エラー）/ 同じ領域で後の行が先の行より上（警告）。
      先行は人が書いた after と、文書の目録の feeds・フェーズゲート・設計の CRUD と機能要件のデータ・テストの段から導いた先行（全部のフェーズ）/
@@ -132,10 +134,12 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import pathlib
 import re
 import sys
+import zipfile
 
 import yaml
 
@@ -145,6 +149,7 @@ import req_model  # noqa: E402  （機能要件 → 業務・画面の遷移・�
 import subsystems  # noqa: E402  （サブシステムごとに分けて作るときの割り当て。文書と同じ判定）
 import revisions  # noqa: E402  （改版の記録。文書と同じ読み方）
 import naming  # noqa: E402  （名前の決まり。オーナー指摘 102）
+import legacy  # noqa: E402  （現行の引き継ぎの原本の検査。LG1〜LG5）
 import data_std  # noqa: E402  （データ設計の標準。D9〜D15・D25。オーナー指摘 2026-12-21）
 import check_levels  # noqa: E402  （警告の優先度・残す理由・ゲートの記録と格上げ。オーナー承認 2026-12-22）
 
@@ -176,7 +181,7 @@ CANDIDATES = "docs/01-requirements/shared/candidates/"
 QUOTE_RE = re.compile(r"「[^「」]*」")
 # 設計の側で、要件の ID を引き継いで広げるファイル（新しい ID だけを定義として数える）
 EXTENDS = {"functions.yaml", "tech-stack.yaml", "architecture.yaml"}
-DONE_INQ = {"回答済み", "反映済み", "仮置き"}
+DONE_INQ = {"回答済", "反映済", "仮置き"}   # 比べる前に naming.sumi で前の「済み」をそろえる
 
 
 class Report:
@@ -538,6 +543,7 @@ def check_terms(repo: Repo, rep: Report, release: str | None):
     # T3 用語の「対応するもの」とエンティティ名
     if repo.entities:
         names = {e.get("name") for e in repo.entities.values()}
+        names |= {n[:-3] for n in names if isinstance(n, str) and n.endswith("ヘッダ")}   # 用語は業務の呼び名（受注ヘッダ → 受注）
         for t in g:
             ent = (t.get("maps_to") or {}).get("entity")
             if ent and ent not in names:
@@ -557,7 +563,7 @@ def check_data_model(repo: Repo, rep: Report, release: str | None):
 
 def check_release_req(repo: Repo, rep: Report):
     for it in items_of(repo.r("inquiries.yaml")):
-        if it.get("stage") == "要件" and it.get("status") not in DONE_INQ:
+        if it.get("stage") == "要件" and naming.sumi(it.get("status")) not in DONE_INQ:
             rep.err("R6", repo.rp("inquiries.yaml"), f"{it.get('id')}（止まるもの: 要件）が未回答（{it.get('status')}）。回答か仮置きにするまで要件のタグを打たない")
     for need in ("requests.yaml", "business-requirements.yaml", "functional-requirements.yaml", "nonfunctional-requirements.yaml", "stakeholders.yaml"):
         if need not in repo.req:
@@ -566,7 +572,7 @@ def check_release_req(repo: Repo, rep: Report):
 
 def check_release_spec_inquiries(repo: Repo, rep: Report):
     for it in items_of(repo.r("inquiries.yaml")):
-        if it.get("stage") == "設計" and it.get("status") not in DONE_INQ:
+        if it.get("stage") == "設計" and naming.sumi(it.get("status")) not in DONE_INQ:
             rep.err("R6", repo.rp("inquiries.yaml"), f"{it.get('id')}（止まるもの: 設計）が未回答（{it.get('status')}）。回答か仮置きにするまで設計のタグを打たない")
 
 
@@ -977,9 +983,9 @@ def check_meta(repo: Repo, rep: Report):
 
 
 def check_decisions(repo: Repo, rep: Report):
-    """C1 回答済みの問合せに決定が無い / C2 決定の記録の必須項目。参照の実在は Y3 が見る。"""
+    """C1 回答済の問合せに決定が無い / C2 決定の記録の必須項目。参照の実在は Y3 が見る。"""
     for it in items_of(repo.r("inquiries.yaml")):
-        if it.get("status") in ("回答済み", "反映済み"):
+        if naming.sumi(it.get("status")) in ("回答済", "反映済"):
             dcs = [i for v in as_list(it.get("reflected_to")) for i in ID_RE.findall(str(v)) if i.startswith("DC-")]
             if not dcs:
                 rep.warn("C1", repo.rp("inquiries.yaml"), f"{it.get('id')} は{it.get('status')}だが、reflected_to に決定の記録（DC）が無い")
@@ -1575,7 +1581,8 @@ def check_wbs(repo: "Repo", rep: Report):
     W2 抜けと食い違い（担当・成果物・予定の日付が無い・状況と実績が合わない・schedule と二重・フェーズの期間の外・フェーズの古い名前）/
     W3 Excel のチーム・担当者の呼び名が 8 字を超える（stakeholders.yaml の abbr に短い呼び名を書く）/
     W4 L1〜L5 の名前が長く、Excel の L6 の列を広げた（原本に短い名前 label を書く）/
-    W7 成果物の行の文書 ID・章の範囲が目録に無い / W8 作らない（廃止の）文書の行 / W9 作成が終わったのに生成したファイルが無い。
+    W7 成果物の行の文書 ID・章の範囲が目録に無い / W8 作らない文書（廃止・テーラリング）の行と内部管理の文書の客先の作業 /
+    W9 作成が終わったのに生成したファイルが無い / W10 章で分けた行が 3 行より多い / W11 分かれる文書の行とファイルが 1 対 1 でない。
     作業（L6）を既定で展開した後の作業ごとに見る（tools/wbs_sheet.py の check。Excel と同じ展開）。"""
     import wbs_sheet
     doc = repo.r("plan.yaml")
@@ -1615,7 +1622,7 @@ def check_wbs(repo: "Repo", rep: Report):
                                   "短い名前を原本に書く（総合テストの行は観点・要件の label。wbs_plan で行を作り直す）")
     finally:
         render_forms.PEOPLE, render_forms.NAMES = keep, keep_names
-    # W7〜W9 成果物の行の文書（目録と、生成したファイル。指摘 138 f）
+    # W7〜W11 成果物の行の文書（目録と、生成したファイル。指摘 138 f）
     for level, code, msg in wbs_sheet.check_docs(doc, repo.catalog or None, repo.root):
         rep.warn(code, where, msg)
     # W5 作業の前後関係（人が書いた after と、原本から導いた先行）・W6 人の行と作った行の重なり（tools/wbs_deps.py。オーナー指摘 110）
@@ -1714,7 +1721,7 @@ def _proposed_checks(repo: "Repo") -> dict:
 def _proposal_note(prop) -> str:
     if not prop:
         return "発注元に確かめるなら `uv run python tools/common_check.py propose` で問合せの候補（種類「提案」）にする"
-    done = [i for i, st in prop if st in ("回答済み", "反映済み", "仮置き")]
+    done = [i for i, st in prop if naming.sumi(st) in ("回答済", "反映済", "仮置き")]
     ids = "・".join(f"{i}（{st}）" for i, st in prop)
     if done:
         return f"提案 {ids} に回答がある。採用なら原本に足し、不採用なら除外に理由と問合せの ID を書く"
@@ -1748,6 +1755,15 @@ def field_of(row: dict, path: str):
     return cur
 
 
+def check_old_states(repo: Repo, rep: Report):
+    """L1.旧 案件の台帳・一覧の状態の値と、レビューのフォルダが前の書き方（「〜済み」）。読むのはどちらでもできる（低）。"""
+    for rel, n in naming.migrate_sumi(repo.root, write=False):
+        rep.warn("L1.旧", rel, f"状態の値が前の書き方（「〜済み」が {n} 件）。`uv run python tools/naming.py migrate-sumi` で「〜済」に書き換える")
+    for rel, both in naming.old_folders(repo.root):
+        how = "新しい名前のフォルダもあるので、中身を移す" if both else "改名するか、plan.yaml の management.documents.folders に今の名前を書く"
+        rep.warn("L1.旧", rel, f"レビューのフォルダが前の既定の名前（今の既定は「{naming.OLD_FOLDER[:-1]}」）。{how}")
+
+
 def check_lists(repo: Repo, rep: Report):
     """L1 原本の YAML の値が、docs/lists.yaml の一覧に無い。"""
     p = repo.root / "docs/lists.yaml"
@@ -1761,7 +1777,7 @@ def check_lists(repo: Repo, rep: Report):
     lists = {}
     for name, v in (conf.get("lists") or {}).items():
         vals = v.get("values") if isinstance(v, dict) else v
-        lists[str(name)] = {str(x) for x in vals or []}
+        lists[str(name)] = {naming.sumi(x) for x in vals or []}   # 案件の一覧が前の「済み」でも通る
     files: dict[str, list[pathlib.Path]] = {}
     for base in (REQ_DIR, DESIGN_DIR, "docs/00-project"):
         for f in (repo.root / base).rglob("*.yaml") if (repo.root / base).exists() else []:
@@ -1785,7 +1801,7 @@ def check_lists(repo: Repo, rep: Report):
                 v = field_of(row, str(c.get("field")))
                 if v in (None, "") or isinstance(v, (list, dict)):
                     continue
-                if str(v) not in lists[c["list"]]:
+                if naming.sumi(v) not in lists[c["list"]]:
                     bad.setdefault(str(v), []).append(str(row.get("id") or row.get("wbs") or row.get("task") or "?"))
             for v, ids in bad.items():
                 rep.warn(
@@ -1823,6 +1839,7 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     naming.check(repo, rep)
     check_meta(repo, rep)
     check_decisions(repo, rep)
+    check_project(repo, rep)
     check_backrefs(repo, rep)
     check_forms(repo, rep)
     check_doc_ids(repo, rep)
@@ -1843,6 +1860,7 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_subsystems(repo, rep)
     check_data_model(repo, rep, release)
     check_lists(repo, rep)
+    check_old_states(repo, rep)
     if release == "req":
         check_release_req(repo, rep)
     if release == "spec":
@@ -1853,6 +1871,7 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_integration_tests(repo, rep)
     check_function_details(repo, rep)
     check_business_groups(repo, rep)
+    legacy.check(repo, rep)
     data_std.check(repo, rep, release)
     data_std.check_refs(repo, rep, release)
     check_func_design(repo, rep, release)
@@ -1863,6 +1882,8 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_test_trace(repo, rep, release)
     if build:
         check_unit_tests(repo, rep)
+    check_tailoring(repo, rep)
+    check_internal_exposure(repo, rep)
     rep.items = check_levels.grade(rep.items, release, root, gate_name)   # 警告の重さはここで決める
     return rep
 
@@ -1905,6 +1926,164 @@ def main() -> int:
     if a.record_gate and not rep.errors:
         print(check_levels.record_gate(pathlib.Path(a.root), a.release, a.record_gate, rep.items), file=sys.stderr)
     return 1 if rep.errors else 0
+
+
+# 「データ移行は無し」と決めた文。否定が「データ移行」か「移行するデータ」に直に付く形だけを読む
+# （「データ移行に問題はない」「データ移行の漏れが無いよう」は読まない）
+_NONE = (r"(?:無し|なし|無い|ない|無(?=[。、，,）)\s]|$)|ありません|不要|対象外|しない|しません|せず|行わない|行わず|行いません"
+         r"|実施しない|実施せず|実施しません|発生しない|発生せず|発生しません)"
+         # 条件の文（「移行しないと業務が止まる」「移行がないと困る」「無い場合は」）は読まない。「ないと決めた」の引用は読む
+         r"(?!場合|なら|ときは|と(?!決|す|し|整理|判断|合意|確定|確認|いう|考え))")
+NO_DATA_MIGRATION = re.compile(
+    rf"データ(?:の)?移行(?:の対象|対象|の作業|作業)?(?:は|も|を|が|[:：])?[、 　]*{_NONE}"      # データ移行は無し・データ移行の対象は無い
+    rf"|(?:移行する|移行対象の|移行の対象となる|移行)データ(?:は|も|が)?[、 　]*{_NONE}"      # 移行するデータは無い
+    rf"|データ(?:は|も|を)[、 　]*(?:移行(?:しない|しません|せず)|移さ(?:ない|ず)|移しません)")   # データは移行しない
+
+
+def check_project(repo: "Repo", rep: Report):
+    """Q1 project_type が standard・migration でない / Q2 scopes（まとまりごとの種別）の形と project_type との食い違い /
+    Q3 data_migration が有・無でない、無なのに決定の記録（DC）にデータ移行の理由が無い（tools/case_type.py。PJ 管理）。"""
+    import case_type as CT
+    pr = repo.project
+    if not isinstance(pr, dict):
+        return
+    where = "project.yaml"
+    raw = pr.get("project_type")
+    ptype = CT.project_type(pr)
+    if "project_type" in pr and not _s(raw):
+        rep.warn("Q1.未定", where, "project_type が未定のまま（standard か migration を人が決めて書く）")
+    elif "project_type" in pr and ptype not in CT.TYPES and not str(raw or "").startswith("{{"):
+        rep.warn("Q1", where, f"project_type が「{raw}」（standard か migration。混在は migration にして scopes を書く）")
+    sc = pr.get("scopes")
+    if sc not in (None, "", []) and not isinstance(sc, list):
+        rep.warn("Q2", where, "scopes が並びでない（[{area, type, method, data_migration, basis}] の形にする）")
+    types = set()
+    for i, x in enumerate(sc if isinstance(sc, list) else [], 1):
+        if not isinstance(x, dict):
+            rep.warn("Q2", where, f"scopes の {i} 件目が項目の形でない")
+            continue
+        head = f"scopes の {i} 件目（{_s(x.get('area')) or '名前なし'}）"
+        if not _s(x.get("area")):
+            rep.warn("Q2", where, f"{head}に area（まとまりの名前）が無い")
+        t = _s(x.get("type"))
+        types.add(t)
+        if t not in CT.SCOPE_TYPES:
+            rep.warn("Q2", where, f"{head}の type が「{t}」（{'・'.join(CT.SCOPE_TYPES)}）")
+        if _s(x.get("method")) and _s(x.get("method")) not in CT.METHODS:
+            rep.warn("Q2", where, f"{head}の method が「{_s(x.get('method'))}」（{'・'.join(CT.METHODS)}）")
+        if x.get("data_migration") is not None and _s(x.get("data_migration")) not in CT.DATA_MIGRATION:
+            rep.warn("Q2", where, f"{head}の data_migration が「{_s(x.get('data_migration'))}」（{'・'.join(CT.DATA_MIGRATION)}）")
+        basis = [_s(b) for b in as_list(x.get("basis")) if _s(b)]
+        if not basis:
+            rep.warn("Q2.根拠", where, f"{head}に basis（根拠の RFP の ID）が無い")
+        elif "rfp-items.yaml" in repo.req:
+            gone = [b for b in basis if not repo.exists(b)]
+            if gone:
+                rep.warn("Q2", where, f"{head}の basis {'・'.join(gone)} が RFP の項目に無い")
+    if ptype == "standard" and "マイグレ" in types:
+        rep.warn("Q2", where, "project_type は standard なのに、scopes にマイグレのまとまりがある（migration にする）")
+    if ptype == "migration" and types and "マイグレ" not in types:
+        rep.warn("Q2", where, "project_type は migration なのに、scopes にマイグレのまとまりが無い（standard にする）")
+    dm = pr.get("data_migration")
+    if dm is not None and _s(dm) not in CT.DATA_MIGRATION:
+        rep.warn("Q3", where, f"data_migration が「{dm}」（{'・'.join(CT.DATA_MIGRATION)}。書かなければ有）")
+        return
+    if CT.data_migration(pr) != "無":
+        return
+    if any(_s(x.get("data_migration")) == "有" for x in CT.scopes(pr)):
+        rep.warn("Q3", where, "data_migration は無なのに、scopes にデータ移行が有のまとまりがある")
+    plan = repo.r("migration-plan.yaml")
+    rows = plan.get("data") if isinstance(plan, dict) else None
+    groups = [_s(x.get("id") or x.get("name")) or "名前なし" for x in rows if isinstance(x, dict)] if isinstance(rows, list) else []
+    if groups:
+        rep.warn("Q3", repo.rp("migration-plan.yaml"), f"data_migration は無なのに、移行計画にデータのまとまりがある（{'・'.join(groups[:5])}"
+                 f"{f' ほか {len(groups) - 5} 件' if len(groups) > 5 else ''}）。data_migration を有にするか、行を消す")
+    gone = {str(i) for d in items_of(repo.decisions) for i in as_list(d.get("supersedes"))}
+    if not any(NO_DATA_MIGRATION.search(str(d.get(k) or "")) for d in items_of(repo.decisions) if str(d.get("id")) not in gone
+               for k in ("decision", "reason")):
+        rep.warn("Q3.理由", where, "data_migration を無にした理由が決定の記録（DC）に無い（「データ移行は無し。…のため」の決定を足す）")
+
+
+def check_tailoring(repo: "Repo", rep: Report):
+    """Q4 テーラリング（docs/00-project/tailoring.yaml）の形と理由（tools/tailor.py の check）。
+    Pages に出さない客先向けの文書（名前が _ で始まる）は、check_rate_exposure が飛ばすので、ここで単金（K5）を見る。"""
+    import estimate
+    import tailor
+    for level, code, msg in tailor.check(repo.root, repo.catalog or {}):
+        (rep.err if level == "error" else rep.warn)(code, tailor.FILE, msg)
+    drop_excluded(repo, rep)
+    out = repo.root / "deliverables"
+    hidden = [str(d.get("id")) for d in (repo.catalog or {}).get("documents") or []
+              if isinstance(d, dict) and not tailor.published(d) and not tailor.internal(d)]
+    if not (hidden and out.is_dir()):
+        return
+    doc = repo.r("estimate.yaml")
+    est = doc if isinstance(doc, dict) else {}
+    values = estimate.rate_values(est) - {round(v) for c in estimate.mask_costs(est.get("costs") or []) if isinstance(c, dict)
+                                          for v in c.values() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    for p in sorted(x for did in hidden for x in out.rglob(f"_{did}_*") if x.suffix in (".html", ".pptx", ".docx", ".xlsx")):
+        hits = estimate.rate_hits(_out_text(p), values)
+        if hits:
+            rep.err("K5", f"deliverables/{p.relative_to(out).as_posix()}",
+                    f"客先向けの文書に単金が出ている（{'・'.join(list(dict.fromkeys(hits))[:4])}）。原本の文を直して作り直す")
+
+
+# 文書を作らないと決めたときに外す、その文書の原本の欠けと中身の空きの番号
+MADE_BY = {"DOC-T01": ("Z1", "Z4"), "DOC-T02": ("Z2",), "DOC-P03": ("Z3",), "DOC-D04": ("Z5",), "DOC-I01": ("I1",), "DOC-I02": ("I2",)}
+
+
+def drop_excluded(repo: "Repo", rep: Report):
+    """テーラリングで作らない（作成しない・ほかで代える）文書の警告を外す（在る原本の誤り＝エラーは残す）。"""
+    import tailor
+    gone = {str(d.get("id")) for d in (repo.catalog or {}).get("documents") or [] if isinstance(d, dict) and tailor.excluded(d)}
+    codes = {c for did, cs in MADE_BY.items() if did in gone for c in cs}
+    if codes:
+        rep.items = [i for i in rep.items if not (i["level"] == "warn" and i["code"].split(".")[0] in codes)]
+
+
+def _plain(s: str) -> str:
+    """文の突き合わせ用: 文字参照を戻し、空白と改行（文節の改行を含む）を除く。"""
+    return re.sub(r"[\s\u200b]+", "", html.unescape(s))
+
+
+def _probe(question) -> str:
+    """問いの文から、生成物を探す手がかり（ID で区切った一番長い部分の先頭 16 字。ID は呼び名に言い換えて出るため）。短ければ空。"""
+    parts = [_plain(x) for x in re.split(r"[（(]?[A-Z]{1,4}-\d{2,4}[）)]?", str(question or ""))]
+    best = max(parts, key=len, default="")
+    return best[:16] if len(best) >= 8 else ""
+
+
+def check_internal_exposure(repo: "Repo", rep: Report):
+    """Q5 内部で答える問合せ（answer_by: 内部）が客先向けの成果物に出ている。deliverables/ の生成物のうち、名前が _ で始まる
+    社内用のファイルとフォルダを除いたもの（Pages に出るもの）に、内部の問いの文・内部の問合せの ID・「内部回答」のシートがあればエラー。
+    問いの文は先頭 16 字で見る（言い換えた文は拾えない。backlog 158）。"""
+    import inquiries as INQ
+    out = repo.root / "deliverables"
+    rows = [r for r in items_of(repo.r("inquiries.yaml")) if r.get("answer_by") == "内部"]
+    if not (rows and out.is_dir()):
+        return
+    probes = {str(r.get("id")): _probe(r.get("question")) for r in rows}
+    numbers = INQ.numbers_of(rows)
+    for p in sorted(out.rglob("*")):
+        rel = p.relative_to(out)
+        if p.suffix not in (".html", ".pptx", ".docx", ".xlsx") or any(x.startswith(("_", "~$")) for x in rel.parts):
+            continue
+        raw = _out_text(p)
+        text = _plain(raw)
+        if p.suffix == ".html":   # ID は属性（リンクの説明）にも入る
+            raw = p.read_text(encoding="utf-8", errors="ignore")
+        hits = [i for i, q in probes.items() if q and q in text]
+        hits += [i for i in INQ.mentions(raw, numbers) if i not in hits]
+        if p.suffix == ".xlsx":
+            try:
+                with zipfile.ZipFile(p) as z:
+                    if 'name="内部回答"' in z.read("xl/workbook.xml").decode("utf-8", "ignore"):
+                        hits = hits or ["「内部回答」のシート"]
+            except (zipfile.BadZipFile, OSError, KeyError):
+                pass
+        if hits:
+            rep.err("Q5", f"deliverables/{rel.as_posix()}",
+                    f"内部で答える問合せが客先向けの成果物に出ている（{'・'.join(hits[:4])}）。render.py で作り直し、手で直した成果物は直す")
 
 
 if __name__ == "__main__":

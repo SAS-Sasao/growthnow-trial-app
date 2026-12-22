@@ -14,7 +14,7 @@
 
 案に出すもの（オーナー 2026-12-20「取込際に成果物を横断して確認してほしいものの、何でもかんでも更新すればいいわけではない。
 あくまでも影響がある個所を更新」）:
-- 問合せの回答: 回答・回答日・回答者を問合せ一覧（shared/inquiries.yaml）に戻し、状態を回答済みにする（行は INQ 番号で対応づける）
+- 問合せの回答: 回答・回答日・回答者を問合せ一覧（shared/inquiries.yaml）に戻し、状態を回答済にする（行は INQ 番号で対応づける）
 - 回答で見直しが要りそうな原本の項目（影響の候補）: 根拠を示せるものだけ。問合せの止まるもの（blocks）・行の inquiry/question などで
   問合せを指す行・回答の文が ID で名指しした行。各行に「なぜ影響があるか」を書く。**原本の項目は書き換えない**（直すのは人・/doc-talk・担当のチーム）
 - 確かめた（変えない）: 影響の候補を参照しているだけの行（間接）・名前が文に出るだけの行。書き換えない
@@ -76,7 +76,10 @@ KIND_JA = {"answer": "回答", "requirement": "要望", "decision": "決定", "h
 # 問合せ一覧の Excel の列（render.py の inquiries_xlsx と同じ見出し）
 XLSX_COLS = {"ID": "id", "種類": "kind", "問い": "question", "推す案": "proposal", "代案": "alternatives",
              "当てはまった理由": "reason", "出典": "source", "止まるもの": "blocks", "段": "stage", "回答期限": "due",
-             "状態": "status", "回答": "answer", "回答日": "answered_on", "回答者": "by", "反映先": "reflected_to"}
+             "状態": "status", "回答": "answer", "回答日": "answered_on", "回答者": "by", "反映先": "reflected_to",
+             "回答の要る時期": "needed_by", "回答する側": "answer_by"}
+TRIAGE_COLS = {"needed_by": "回答の要る時期", "answer_by": "回答する側"}   # 原本と違っていても取り込まず、知らせる
+SKIP_SHEETS = {"改版履歴", "出典と生成", "リスト"}
 from doc_import import README  # noqa: E402  置き場所の説明は 1 つ（手で直した文書と共通）
 
 
@@ -261,31 +264,40 @@ def docs_of_files(root: pathlib.Path) -> dict[str, list[str]]:
 
 
 # ---------------------------------------------------------------- 問合せ一覧の Excel
-def read_inquiry_book(path: pathlib.Path) -> tuple[list[dict], list[str], list[str]]:
-    """(行, 知っている列の見出し, 客先が足した列の見出し)。行は {"row": 行番号, "cells": {キー: 値}, "extra": {見出し: 値}}。"""
+def read_inquiry_book(path: pathlib.Path) -> tuple[list[dict], list[str], list[str], list[str], list[str]]:
+    """(行, 知っている列の見出し, 客先が足した列の見出し, 読んだシート, 読めなかったシート)。
+    ID と回答の見出しを持つシートは全部読む（顧客回答・内部回答など。backlog 137）。
+    行は {"sheet": シート名, "row": 行番号, "cells": {キー: 値}, "extra": {見出し: 値}}。"""
     from openpyxl import load_workbook
     wb = load_workbook(str(path), data_only=True)
+    rows, known, extra, read, skipped = [], [], [], [], []
     for ws in wb.worksheets:
+        heads, head_row = {}, 0
         for hr in range(1, min(ws.max_row, 10) + 1):
-            heads = {c.column: str(c.value).strip() for c in ws[hr] if c.value not in (None, "")}
-            if "ID" in heads.values() and "回答" in heads.values():
-                known = [h for h in heads.values() if h in XLSX_COLS]
-                extra = [h for h in heads.values() if h not in XLSX_COLS]
-                rows = []
-                for r in range(hr + 1, ws.max_row + 1):
-                    cells, ex = {}, {}
-                    for col, h in heads.items():
-                        v = ws.cell(row=r, column=col).value
-                        if v in (None, ""):
-                            continue
-                        if h in XLSX_COLS:
-                            cells[XLSX_COLS[h]] = v
-                        else:
-                            ex[h] = v
-                    if cells or ex:
-                        rows.append({"row": r, "cells": cells, "extra": ex})
-                return rows, known, extra
-    return [], [], []
+            found = {c.column: str(c.value).strip() for c in ws[hr] if c.value not in (None, "")}
+            if "ID" in found.values() and "回答" in found.values():
+                heads, head_row = found, hr
+                break
+        if not heads:
+            if ws.title not in SKIP_SHEETS and ws.sheet_state == "visible":
+                skipped.append(ws.title)
+            continue
+        read.append(ws.title)
+        known += [h for h in heads.values() if h in XLSX_COLS and h not in known]
+        extra += [h for h in heads.values() if h not in XLSX_COLS and h not in extra]
+        for r in range(head_row + 1, ws.max_row + 1):
+            cells, ex = {}, {}
+            for col, h in heads.items():
+                v = ws.cell(row=r, column=col).value
+                if v in (None, ""):
+                    continue
+                if h in XLSX_COLS:
+                    cells[XLSX_COLS[h]] = v
+                else:
+                    ex[h] = v
+            if cells or ex:
+                rows.append({"sheet": ws.title, "row": r, "cells": cells, "extra": ex})
+    return rows, known, extra, read, skipped
 
 
 # ---------------------------------------------------------------- 議事録
@@ -476,16 +488,18 @@ def build_plan(root: pathlib.Path, files: list[pathlib.Path], today: str) -> dic
         rel = str(f.relative_to(root)) if f.is_relative_to(root) else str(f)
         kind = f.parent.name
         if kind == "inquiries":
-            rows, known, extra = read_inquiry_book(f)
-            plan["files"].append({"file": rel, "kind": "inquiries", "rows": len(rows), "extra_columns": extra})
+            rows, known, extra, sheets, skipped = read_inquiry_book(f)
+            plan["files"].append({"file": rel, "kind": "inquiries", "rows": len(rows), "extra_columns": extra, "sheets": sheets})
             if not rows:
                 plan["notices"].append(f"{f.name}: 問合せ一覧の見出し（ID・回答）が見つからない。読まなかった")
                 continue
+            for t in skipped:
+                plan["notices"].append(f"{f.name}: シート「{t}」は見出し（ID・回答）が無く、読まなかった")
             for h in extra:
                 plan["notices"].append(f"{f.name}: 客先が列「{h}」を足している（取り込まない。中身は下の表）")
             seen = set()
             for r in rows:
-                c, where = r["cells"], f"{f.name} の {r['row']} 行目"
+                c, where = r["cells"], f"{f.name}" + (f" の「{r['sheet']}」" if len(sheets) > 1 else "") + f" の {r['row']} 行目"
                 for h, v in r["extra"].items():
                     plan["notices"].append(f"{where}（{c.get('id') or 'ID なし'}）の「{h}」: {v}")
                 rid = str(c.get("id") or "").strip()
@@ -502,6 +516,11 @@ def build_plan(root: pathlib.Path, files: list[pathlib.Path], today: str) -> dic
                     plan["notices"].append(f"{where}: ID「{rid}」は問合せの番号ではない。読まなかった")
                     continue
                 seen.add(rid)
+                cur = inq_rows.get(rid) or {}
+                for key, head in TRIAGE_COLS.items():
+                    v = str(c.get(key) or "").strip()
+                    if cur and v and v != str(cur.get(key) or ""):
+                        plan["notices"].append(f"{where}（{rid}）: 「{head}」が原本と違う（Excel は {v}・原本は {cur.get(key) or '空'}。取り込まない。直すなら原本の {key}）")
                 text = str(c.get("answer") or "").strip()
                 if not text:
                     continue
@@ -512,8 +531,11 @@ def build_plan(root: pathlib.Path, files: list[pathlib.Path], today: str) -> dic
                 by = pp.match(by_text) if by_text else None
                 src = f"問合せ一覧の Excel への回答（{f.name}。{today} に取り込んだ）"
                 answer(rid, text, on or today, by, by_text, src, where, rel)
-            missing = sorted(set(inq_rows) - seen)
-            if missing and len(missing) < len(inq_rows):
+            # 客先向けの一覧は内部の行を持たず、社内用（「内部回答」のシートだけ）は内部の行だけを持つ。持たない側は「Excel に無い行」に数えない
+            both = "内部回答" in sheets and len(sheets) > 1
+            expected = {i for i, x in inq_rows.items() if both or INQ.is_internal(x) == (sheets == ["内部回答"])}
+            missing = sorted(expected - seen)
+            if missing and len(missing) < len(expected):
                 plan["notices"].append(f"{f.name}: 問合せ一覧にあるのに Excel に無い行が {len(missing)} 件（{missing[0]} ほか）。客先が消したか、古い一覧")
         else:
             lines = minutes_lines(f)
@@ -683,12 +705,12 @@ def plan_md(plan: dict) -> str:
 
 
 def left_over(plan: dict) -> str:
-    """取り込みの後に spec_check が出す、人が埋める残り（C1 回答済みの問合せに反映先が無い・C2 決定の影響先が空）。"""
+    """取り込みの後に spec_check が出す、人が埋める残り（C1 回答済の問合せに反映先が無い・C2 決定の影響先が空）。"""
     c1 = [a["inq"] for a in plan["answers"] if a["status"] == "ok" and a.get("inq") and not a.get("reflected_to")]
     c2 = [x["key"] for x in plan["decisions"] if x["status"] == "ok" and not x["row"].get("affects")]
     out = ""
     if c1:
-        out += f"・反映先（reflected_to）がまだ無い回答済みの問合せ {'・'.join(c1)}（spec_check C1。反映した原本の ID を書く）"
+        out += f"・反映先（reflected_to）がまだ無い回答済の問合せ {'・'.join(c1)}（spec_check C1。反映した原本の ID を書く）"
     if c2:
         out += f"・影響先（affects）が空の決定 {'・'.join(c2)}（spec_check C2。決定が変える原本の ID を書く）"
     return out
@@ -745,7 +767,7 @@ def _q(v) -> str:
         return json.dumps(v, ensure_ascii=False)
     if v is None:
         return "null"
-    return yaml.safe_dump(v, allow_unicode=True, default_flow_style=True, width=1 << 30).strip()
+    return yaml.safe_dump(v, allow_unicode=True, default_flow_style=True, width=1 << 30).strip().removesuffix("...").strip()   # 数は文書の終わりの印が付く
 
 
 def emit(key, v, ind: str) -> list[str]:
@@ -862,8 +884,8 @@ def apply_plan(root: pathlib.Path, plan: dict, stamp: str) -> dict:
             if a.get("by") or a.get("by_text"):
                 val["by"] = a.get("by") or a.get("by_text")
             fields = {"answer": val}
-            if rows[a["inq"]].get("status") != "回答済み":
-                fields["status"] = "回答済み"
+            if rows[a["inq"]].get("status") != "回答済":
+                fields["status"] = "回答済"
             for k, v in fields.items():
                 rows[a["inq"]][k] = v
             new = set_fields(new, "items", a["inq"], fields)
@@ -906,7 +928,9 @@ def hashes(d: pathlib.Path) -> dict[str, str]:
     if d.is_dir():
         for p in sorted(d.rglob("*")):
             rel = str(p.relative_to(d))
-            if p.is_file() and not rel.startswith("_") and "/_" not in rel:
+            folders, name = pathlib.PurePosixPath(rel).parts[:-1], p.name
+            # _ のフォルダ（_incoming など）と _trace.html は生成物でない。_DOC-… は Pages に出さない文書なので比べる
+            if p.is_file() and not any(x.startswith("_") for x in folders) and (not name.startswith("_") or name.startswith("_DOC-")):
                 out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     return out
 
@@ -919,7 +943,7 @@ def compare(before: dict, after: dict, sources: dict[str, list[str]], written: s
     changed = sorted(f for f in set(before) | set(after) if before.get(f) != after.get(f))
     docs_changed, reasoned, unreasoned, rest = set(), [], [], []
     for f in changed:
-        m = DOC_OF.match(pathlib.PurePosixPath(f).name)
+        m = DOC_OF.match(pathlib.PurePosixPath(f).name.removeprefix("_"))
         used = set(sources.get(m.group(1)) or []) & written if m else set()
         if used:
             docs_changed.add(m.group(1))

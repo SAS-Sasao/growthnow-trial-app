@@ -369,7 +369,7 @@ def test_決定と問合せの根拠は一覧の名前と_No_で出し_ID_を並
 
 # ---------------------------------------------------------------- 見出し・冒頭の文で低くなった本文に、大日程・位置づけ・見積の前提を収める
 SLACK = rs.Inches(0.1)   # 下の帯との間に残す余裕（LibreOffice の測り。PowerPoint の字の幅の差を見込む）
-LONG_LEAD = "この節の冒頭の文。" * 12   # 2〜3 行になる冒頭の文
+LONG_LEAD = "この節の冒頭の文は" * 11 + "長い。"   # 2〜3 行になる冒頭の文（1 文。「。」ごとに改行する。131）
 
 
 def _band_slack(slide):
@@ -548,10 +548,12 @@ def test_題の未決の数が_0_のときは言い回しを変える():
 
 def test_PJ_の目標は文と表を_1_枚に収める_前の枚を文だけにしない(deck, tmp_path):
     (tmp_path / "docs").mkdir()
-    rows = [{"aspect": a, "goal": "目標の文。" * 6, "criteria": "達成の基準の文。" * 9, "measure": "測り方の文。" * 6, "when": "受入の承認の時",
-             "basis": "決定の記録 No.1"} for a in ("納期", "範囲", "品質", "費用")]
+    # 升は長い 1 文（「。」ごとに改行するので、短い文を並べると行が増えて 1 枚の狙いと別の話になる。131）
+    one = lambda x, n: (x * n)[:-1] + "。"  # noqa: E731
+    rows = [{"aspect": a, "goal": one("目標の文の", 6), "criteria": one("達成の基準の文の", 9), "measure": one("測り方の文の", 6),
+             "when": "受入の承認の時", "basis": "決定の記録 No.1"} for a in ("納期", "範囲", "品質", "費用")]
     import yaml as _y
-    (tmp_path / "docs/plan.yaml").write_text(_y.safe_dump({"project_goals": {"policy": "なぜこの目標かの文。" * 12, "items": rows}},
+    (tmp_path / "docs/plan.yaml").write_text(_y.safe_dump({"project_goals": {"policy": one("なぜこの目標かの文の", 12), "items": rows}},
                                                            allow_unicode=True), encoding="utf-8")
     deck.front = False
     n0 = len(deck.slides)
@@ -647,11 +649,12 @@ def test_フェーズが_9_列でも位置づけの図は全部の列を出し_�
 
 
 def _stairs():
-    """3 つの列に 4 つずつ、前の列の最後の箱から次の列の最初の箱へ流れる目録（10pt では 1 枚の高さに入らず、字を下げれば入る）。"""
+    """3 つの列に 4・4・3 つ、前の列の最後の箱から次の列の最初の箱へ流れる目録（10pt では 1 枚の高さに入らず、字を下げれば入る。
+    冒頭の文は文ごとに改行するので、下限の字でも 3 行の文が上に入る大きさにする。131）。"""
     legend = {"phases": [{"name": n, "letters": [c]} for n, c in (("要件定義", "R"), ("基本設計", "D"), ("テスト", "T"))]}
     docs = []
     for c in "RDT":
-        docs += [{"id": f"DOC-{c}{k:02d}", "name": f"{c} の成果物 {k}", "feeds": []} for k in range(1, 5)]
+        docs += [{"id": f"DOC-{c}{k:02d}", "name": f"{c} の成果物 {k}", "feeds": []} for k in range(1, 4 if c == "T" else 5)]
     ids = [d["id"] for d in docs]
     for a, b in itertools.pairwise(ids):
         next(d for d in docs if d["id"] == a)["feeds"] = [{"to": b, "what": "内容"}]
@@ -672,7 +675,7 @@ def test_位置づけの図が_1_枚に入らなければ図の字を下げて_1
     m = doc_map.compact(doc_map.model(cat))
     sc, _ = rs.doc_map_scale(m, (rs.W - 2 * rs.MARGIN) / rs.Pt(1), rs.doc_map_room(rs.DOC_MAP_LEAD_LINES))
     assert sc < 1 and doc_map.FONT * sc >= rs.DOC_MAP_MIN_PT   # 10pt では入らない目録
-    for did in ("DOC-R02", "DOC-T04"):
+    for did in ("DOC-R02", "DOC-T03"):
         rs.front_pages(deck, tmp_path, cat, did, [])
     slides = [x["slide"] for x in deck.slides if x["title"].startswith("この文書の位置づけ")]
     assert [x["title"] for x in deck.slides if x["title"].startswith("この文書の位置づけ")] == ["この文書の位置づけ"] * 2
@@ -771,3 +774,14 @@ def test_同梱の目録は後ろ向きのつながりが無く_全体テスト�
     assert ("DOC-D04", "DOC-T03") in {(e["from"], e["to"]) for e in m["edges"]}
     t = "".join(doc_map.position_text(m, "DOC-T01", what=False))
     assert "移行計画書を受けて作る" in t and "移行設計書" not in t
+
+
+def test_入力の文書があるマイグレの案件でも位置づけの図は_1_枚に入る():
+    """案件の位置づけの図には、入力（RFP）の箱も足される。全部の文書を作る案件（マイグレ）で、下の帯に重ならないこと。"""
+    root = pathlib.Path(render.__file__).resolve().parents[1]
+    cat, _ = render_forms.load_catalog(root)
+    rfp = {"id": "RFP", "label": "RFP", "name": "提案依頼書", "file": "samples/rfp/a.md",
+           "feeds": [{"to": "DOC-X03", "what": "RFP の項目を写して行き先を決める"}, {"to": "DOC-P01", "what": "業務の目的・日程の期限・提案の範囲を受ける"}]}
+    cm = doc_map.compact(doc_map.model(cat, [rfp]))
+    sc, lay = rs.doc_map_scale(cm, (rs.W - 2 * rs.MARGIN) / rs.Pt(1), rs.doc_map_room(rs.DOC_MAP_LEAD_LINES))
+    assert lay["h"] * sc <= rs.doc_map_room(rs.DOC_MAP_LEAD_LINES) + 0.01
