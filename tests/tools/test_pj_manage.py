@@ -8,6 +8,7 @@ import yaml
 
 import diagrams as dg
 import pj_manage as pm
+from conftest import graded
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -78,7 +79,7 @@ def test_PJ_の目標が無いとエラー_行の欠けもエラー_観点の欠
     g = copy.deepcopy(GOALS)
     g["items"] = g["items"][:3]   # 費用が無い
     assert any(lv == "warn" and "費用" in m for lv, c, m in pm.check(_plan(project_goals=g), None, _cl()))
-    assert any(lv == "error" and "費用" in m for lv, c, m in pm.check(_plan(project_goals=g), "req", _cl()))
+    assert any(lv == "error" and "費用" in m for lv, c, m in graded(pm.check(_plan(project_goals=g), "req", _cl()), "req"))
     # 行の並びだけでもよい（文が無いのは警告）
     res = pm.check(_plan(project_goals=GOALS["items"]), None, _cl())
     assert _codes(res, "error") == [] and any("なぜこの目標か" in m for _, _, m in res)
@@ -89,7 +90,7 @@ def test_運営の記載事項の空きは警告でフェーズゲートでは�
     m["escalation"]["levels"][0].pop("within")
     res = pm.check(_plan(management=m), None, _cl())
     assert any(lv == "warn" and c == "O2" and "上げるまでの時間" in msg for lv, c, msg in res)
-    assert any(lv == "error" and c == "O2" for lv, c, _ in pm.check(_plan(management=m), "req", _cl()))
+    assert any(lv == "error" and c == "O2" for lv, c, _ in graded(pm.check(_plan(management=m), "req", _cl()), "req"))
     m = copy.deepcopy(MANAGEMENT)
     m["quality_x"] = {}
     assert any(lv == "error" and "quality_x" in msg for lv, c, msg in pm.check(_plan(management=m), None, _cl()))
@@ -286,14 +287,12 @@ def test_品質管理の節は客先の指摘の扱いを節_客先レビュー�
     assert not [x for x in empty if x[0] == "note"] and empty[-1][0] == "empty"
 
 
-def test_PJ_計画書のスライドは運営の文の生成器が変われば作り直す(monkeypatch):
+def test_PJ_計画書のスライドは運営の文の生成器が指紋に入る():
     pytest.importorskip("pptx")
+    import gen_fingerprint as fp
     import render_slides as rs
-    mp = rs.SLIDES_DIR / "p01.yaml"
-    before = rs.generator_digest(mp)
-    real = Path.read_bytes
-    monkeypatch.setattr(Path, "read_bytes", lambda self: real(self) + (b"#changed" if self.name == "pj_manage.py" else b""))
-    assert rs.generator_digest(mp) != before
+    used = fp.reachable(Path(rs.__file__).resolve().parent, "render_slides")
+    assert "def section_parts(" in used["pj_manage"]   # 変えると古くなるかは test_gen_fingerprint.py
 
 
 def test_客先レビューの指摘は成果物ごとのレビュー指摘表で管理し_計画書は管理の仕方だけ():
