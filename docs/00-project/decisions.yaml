@@ -712,6 +712,23 @@ items:
     basis: [DC-091, DP-03, DP-04, DP-09, DC-088]
     affects: [FN-012, BT-02, DP-03, DP-04, DP-09, SV-03, EN-049, integration-tests]
     supersedes: []
+  # 2026-12-24: 実装の前の環境づくりで、案のままだった技術スタックの 2 行をオーナーが決めた
+  - id: DC-093
+    area: 方式
+    decision: "API の枠組みは FastAPI を使う（技術スタック TS-14 を確定にする）。版は FastAPI 0.168.4・Uvicorn 0.58.0・Pydantic 2.14.4・SQLAlchemy 2.0.59・psycopg 3.3.11 とし、uv.lock で固める。ライブラリは Docker のイメージの build と案件のフォルダの仮想環境にだけ入れ、開発の PC の全体には入れない。SQLAlchemy は 2.1.10 が出ているが、DC-060 と方式設計の 2.0 系にそろえて 2.0.59 にする"
+    decided_on: "2026-12-24"
+    decided_by: "オーナー（オーナー決定 2026-12-24）"
+    basis: [DC-057, DC-060]
+    affects: [TS-14, AR-05]
+    supersedes: []
+  - id: DC-094
+    area: 方式
+    decision: "請求書の PDF（郵送の印刷用のまとめた PDF を含む）は、定時のジョブが HTML と CSS のひな形から WeasyPrint で作る（技術スタック TS-08 を確定にする。版は WeasyPrint 70.0）。日本語のフォントは Noto Sans CJK JP（fonts-noto-cjk）をコンテナのイメージに入れる。OS の部品（Pango・HarfBuzz）とフォントはアプリのコンテナのイメージ（Ubuntu 24.04）の apt で入れ、開発の PC の全体には入れない（DC-064 を置き換える。変わるのはフォントの指定だけで、Noto Sans JP を Noto Sans CJK JP にする。帳票の作り方は DC-064 のまま）"
+    decided_on: "2026-12-24"
+    decided_by: "オーナー（オーナー決定 2026-12-24）"
+    basis: [DC-064, DC-041, NF-17, AR-19]
+    affects: [TS-08, ADR-007]
+    supersedes: [DC-064]
   - id: DC-095
     area: 方式
     decision: "手元（localhost）で動かすために、認証・ファイルの置き場・メール・ファイルの受け渡しに手元の代わりの部品を置き、起動のときの設定で本番の実装と切り替える（オーナー決定 2026-12-24）。(1) 認証（本番は Cognito）: 手元の利用者の一覧にある固定の利用者でログインし、多要素認証は固定の確認コードで代える。(2) ファイルの置き場（本番は S3）: ローカルのフォルダ。(3) メール（本番は SES）: 送らずにファイルへ書き出す。(4) ファイルの受け渡し（本番の案は SFTP）: ローカルのフォルダ。置き場の設定の名前は、手元の利用者の一覧（固定の確認コードを含む）が LOCAL_USERS_FILE、ファイルの置き場が LOCAL_FILE_DIR、メールの書き出し先が LOCAL_MAIL_DIR、受け渡しのフォルダが LOCAL_EXCHANGE_DIR。手元の代わりは APP_ENV=local のときだけ選べ、本番の設定では選べない（local でない環境で指定されたら起動を止める）"

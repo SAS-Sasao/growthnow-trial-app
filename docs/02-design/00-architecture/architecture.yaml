@@ -889,10 +889,10 @@ items:
   title: 請求書の PDF は HTML のひな形から WeasyPrint で作る
   context: 締めで医療機関ごとの請求書（ロット番号を載せる 150 機関あり）と郵送の印刷用のまとめた PDF を作る（DC-041）。帳票の項目は設計で確定する（DC-003）
   options: [HTML のひな形と WeasyPrint, ReportLab で座標を指定して描く, 有償の帳票の製品]
-  decision: HTML と CSS のひな形から WeasyPrint で PDF を作る。日本語のフォントは Noto Sans JP をコンテナのイメージに入れる
+  decision: HTML と CSS のひな形から WeasyPrint で PDF を作る。日本語のフォントは Noto Sans CJK JP（fonts-noto-cjk）をコンテナのイメージに入れる
   consequences: 帳票のひな形は HTML なので、帳票詳細設計（RP-NN）のレイアウトをそのまま写せる。1 通 約 1 秒の見込みを検証の環境で確かめる（sizing の締め）
   nf: [NF-17]
-  decided_by: [DC-064]
+  decided_by: [DC-064, DC-094]
 - id: ADR-008
   title: 外とのつなぎは本番の実装と手元の代わりを設定で切り替える
   context: クラウドの認証・ファイルの置き場・メール・ファイルの受け渡しの口が無い手元（localhost）でも、画面と業務の流れを動かして受入の確認をしたい
@@ -906,4 +906,3 @@ items:
   nf: [NF-34, NF-35]
   decided_by: [DC-095, DC-101]
   inquiry: [INQ-196]
-

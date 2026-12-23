@@ -3,7 +3,16 @@ name = "growthnow-trial-app"
 version = "0.1.0"
 description = "GrowthNow の AI チームを試す架空の案件（医療機器の卸の販売管理。BtoB・フルスクラッチ）"
 requires-python = ">=3.12"
-dependencies = []
+# アプリの依存（版は docs/02-design/00-architecture/tech-stack.yaml の TS-14・TS-08。固定は uv.lock）。
+# 手元の PC の全体には入れない。Docker のイメージの build と、このフォルダの .venv（uv sync）にだけ入る
+dependencies = [
+  "fastapi==0.168.4",
+  "uvicorn==0.58.0",
+  "pydantic==2.14.4",
+  "sqlalchemy==2.0.59",
+  "psycopg[binary]==3.3.11",
+  "weasyprint==70.0",
+]
 
 [dependency-groups]
 dev = [

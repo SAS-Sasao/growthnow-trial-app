@@ -1,0 +1,36 @@
+# devcontainer で足すサービス（開発の道具入りのコンテナ）。../compose.yaml に重ねて使う
+services:
+  dev:
+    build:
+      context: .
+      target: dev
+    image: ${COMPOSE_PROJECT_NAME}-dev:dev
+    mem_limit: ${DEV_MEM_LIMIT:-2g}
+    cpus: ${DEV_CPUS:-2}
+    command: ["sleep", "infinity"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-growthnow}
+      API_PROXY_TARGET: http://api:8000
+      APP_ENV: ${APP_ENV:-local}
+      AUTH_MODE: ${AUTH_MODE:-stub}
+      FILE_STORE_MODE: ${FILE_STORE_MODE:-stub}
+      MAIL_MODE: ${MAIL_MODE:-stub}
+      EXTERNAL_IF_MODE: ${EXTERNAL_IF_MODE:-stub}
+      LOCAL_FILE_DIR: ${LOCAL_FILE_DIR:-/data/files}
+      LOCAL_EXCHANGE_DIR: ${LOCAL_EXCHANGE_DIR:-/data/exchange}
+      LOCAL_MAIL_DIR: ${LOCAL_MAIL_DIR:-/data/mail}
+      LOCAL_USERS_FILE: ${LOCAL_USERS_FILE:-/data/users/local-users.csv}
+      TZ: Asia/Tokyo
+    volumes:
+      - .:/workspace
+      - ./local-data/files:${LOCAL_FILE_DIR:-/data/files}
+      - ./local-data/exchange:${LOCAL_EXCHANGE_DIR:-/data/exchange}
+      - ./local-data/mail:${LOCAL_MAIL_DIR:-/data/mail}
+      - ./local-data/users:/data/users
+    depends_on:
+      db:
+        condition: service_healthy

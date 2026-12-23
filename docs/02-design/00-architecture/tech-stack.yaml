@@ -1,6 +1,7 @@
 # 技術スタック（system-architect・設計チームの段 1）。方式設計書（DOC-D01）の 4 章の原本
 # 入力: 要件の tech-stack.yaml（TS-01〜13 の案）・設計の architecture.yaml（AR・ADR・DP）・04-plan/infra-policy.yaml（IP-NN）・docs/00-project/decisions.yaml
 # - 2026-12-21 初回の設計。要件定義の段で入れた仮の値（Python 3.99 ほか）を、要件の案から作り直した。TS の ID は要件の案を引き継ぎ、設計で足したものは TS-14 から
+# - 2026-12-24 TS-08（帳票）と TS-14（API）を確定にして版を固めた（オーナー決定。DC-093・DC-094）
 # - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。開発側の社内の未決（IaC の道具）も 案 のまま
 # - version は主な版（メジャー・マイナー）をここで固定する。パッチの版までの固定は lock ファイル（uv.lock・package-lock.json）で、env-engineer が環境を作るときに固める。
 #   lock で固めた版がここの主な版と違ったら、この行を直して決定の記録に残す（latest は使わない）
@@ -134,9 +135,9 @@ items:
   note: 多要素認証の方式（認証のアプリ・SMS・メール）は INQ-169。メールで送る方式を選ぶと Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは INQ-115〜119
 - id: TS-08
   layer: 帳票
-  choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans JP（SIL Open Font License）をイメージに入れる
-  status: 案
-  version: 未記入（版は実装の前に固める）
+  choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans CJK JP（SIL Open Font License。fonts-noto-cjk）をイメージに入れる
+  status: 確定
+  version: WeasyPrint 70.0・Pango 1.52.1・HarfBuzz 8.3.0・fonts-noto-cjk 20230817（Ubuntu 24.04 の apt）
   default: false
   candidates: [WeasyPrint, ReportLab]
   reason: 締めの処理で医療機関ごとの請求書の PDF を作る（NF-17・DC-041）。帳票詳細設計のレイアウトを HTML でそのまま写せ、ロット番号を載せる医療機関（150 機関）と載せない医療機関をひな形の分岐で出し分けられる（ADR-007）
@@ -145,8 +146,10 @@ items:
   nf: [NF-17]
   br: []
   source: [AR-08, AR-19]
-  decided_by: [DC-041, DC-064]
-  note: 製品（WeasyPrint）は DC-064 で決めたが、版をネットで確かめていないので status は案のまま。版は実装の前（環境づくり 2027-09。ENV-02）に env-engineer と固めてこの行に書き、確定にする
+  decided_by: [DC-041, DC-064, DC-094]
+  note: >-
+    WeasyPrint の版は PyPI で確かめて uv.lock で固める。Pango・HarfBuzz・フォントは Ubuntu 24.04 の apt で入れ、版は固定せず、
+    イメージを作った時点の版を書いた（月 1 回の作り直しで修正の版が上がる。TS-03）
 - id: TS-09
   layer: ファイルの置き場
   choice: Amazon S3（請求書の PDF と連携のファイルと回収対象一覧の控え。保存期間を過ぎたものを消す設定・版の管理・大阪の地域への写し・SSE-KMS）
@@ -216,9 +219,9 @@ items:
 - id: TS-14
   layer: API
   choice: FastAPI と Uvicorn（ASGI）・Pydantic 2（入力の検査）・SQLAlchemy 2.0（Core と ORM）・psycopg 3（PostgreSQL のドライバ）。DB の表の作成と変更の文は tools/gen_ddl.py が作り、アプリの側で移行の道具（Alembic）を持たない
-  status: 案
-  version: Pydantic 2・SQLAlchemy 2.0・psycopg 3。FastAPI と Uvicorn は未記入（版は実装の前に固める）
-  note: 製品は DC-060 で決めたが、FastAPI と Uvicorn の版をネットで確かめていないので status は案のまま。版は実装の前（環境づくり 2027-09。ENV-02）に env-engineer と固めてこの行に書き、確定にする
+  status: 確定
+  version: FastAPI 0.168.4・Uvicorn 0.58.0・Pydantic 2.14.4・SQLAlchemy 2.0.59・psycopg 3.3.11
+  note: 版は PyPI で確かめた Python 3.13 に対応する安定版で、uv.lock で固める。SQLAlchemy は 2.1 系が出ているが、方式（DC-060）の 2.0 系にそろえた
   default: false
   candidates: [FastAPI + SQLAlchemy 2.0, Django]
   reason: API の定義は OpenAPI 3.1（specs/design/sales/openapi.yaml）で、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API。crosscutting）。悲観ロック（FOR UPDATE を付けた SELECT）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
@@ -227,7 +230,7 @@ items:
   nf: [NF-10, NF-11]
   br: []
   source: [AR-05]
-  decided_by: [DC-057, DC-060]
+  decided_by: [DC-057, DC-060, DC-093]
 - id: TS-15
   layer: 認証（社内の利用者のつなぎ方）
   choice: 未確定。推す案は OpenID Connect（Cognito の社内の利用者の集まりから社内の認証の仕組みへ、インターネット越しに渡す）

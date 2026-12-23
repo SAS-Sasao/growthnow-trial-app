@@ -1,0 +1,11 @@
+{
+  "name": "growthnow-trial",
+  "dockerComposeFile": ["../compose.yaml", "compose.yaml"],
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "runServices": ["db", "api", "web-internal", "web-portal", "dev"],
+  "initializeCommand": "bash docker/check-ports.sh",
+  "forwardPorts": [],
+  "remoteUser": "ubuntu",
+  "shutdownAction": "stopCompose"
+}
