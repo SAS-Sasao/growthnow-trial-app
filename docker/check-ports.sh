@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 使うポートが空いているかを WSL（Linux）と Windows の両方で確かめる。
-# 使われていたら、何が使っているかを出して 1 で終わる（このプロジェクトのコンテナが使っている分は数えない）
+# 使われていたら、何が使っているかを出して 1 で終わる（このフォルダから起動したコンテナが使っている分は数えない）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,7 +16,7 @@ PORTS=("$(port DB_PORT 15432)" "$(port API_PORT 18000)" "$(port WEB_INTERNAL_POR
 
 own=""
 if command -v docker >/dev/null 2>&1; then
-  for id in $(docker ps -q --filter label=com.docker.compose.project=growthnow-trial 2>/dev/null); do
+  for id in $(docker ps -q --filter label=com.docker.compose.project.working_dir="$PWD" 2>/dev/null); do
     own="$own $(docker port "$id" | sed 's/.*://' | tr '\n' ' ')"
   done
 fi

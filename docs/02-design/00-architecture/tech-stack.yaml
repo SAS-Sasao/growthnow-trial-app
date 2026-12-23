@@ -135,7 +135,7 @@ items:
   note: 多要素認証の方式（認証のアプリ・SMS・メール）は INQ-169。メールで送る方式を選ぶと Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは INQ-115〜119
 - id: TS-08
   layer: 帳票
-  choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans CJK JP（SIL Open Font License。Ubuntu の fonts-noto-cjk）をイメージに入れる
+  choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans CJK JP（SIL Open Font License。fonts-noto-cjk）をイメージに入れる
   status: 確定
   version: WeasyPrint 70.0・Pango 1.52.1・HarfBuzz 8.3.0・fonts-noto-cjk 20230817（Ubuntu 24.04 の apt）
   default: false

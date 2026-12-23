@@ -4,7 +4,7 @@ services:
     build:
       context: .
       target: dev
-    image: growthnow-trial-dev:dev
+    image: ${COMPOSE_PROJECT_NAME}-dev:dev
     mem_limit: ${DEV_MEM_LIMIT:-2g}
     cpus: ${DEV_CPUS:-2}
     command: ["sleep", "infinity"]

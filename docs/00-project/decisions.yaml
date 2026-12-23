@@ -723,9 +723,9 @@ items:
     supersedes: []
   - id: DC-094
     area: 方式
-    decision: "帳票は WeasyPrint を使う（技術スタック TS-08 を確定にする）。版は WeasyPrint 70.0。OS の部品（Pango・HarfBuzz）と日本語のフォント（fonts-noto-cjk の Noto Sans CJK JP。DC-064 の Noto Sans JP と同じ字形の系列）は、API のコンテナのイメージ（Ubuntu 24.04）の apt で入れ、開発の PC の全体には入れない"
+    decision: "請求書の PDF（郵送の印刷用のまとめた PDF を含む）は、定時のジョブが HTML と CSS のひな形から WeasyPrint で作る（技術スタック TS-08 を確定にする。版は WeasyPrint 70.0）。日本語のフォントは Noto Sans CJK JP（fonts-noto-cjk）をコンテナのイメージに入れる。OS の部品（Pango・HarfBuzz）とフォントはアプリのコンテナのイメージ（Ubuntu 24.04）の apt で入れ、開発の PC の全体には入れない（DC-064 を置き換える。変わるのはフォントの指定だけで、Noto Sans JP を Noto Sans CJK JP にする。帳票の作り方は DC-064 のまま）"
     decided_on: "2026-12-24"
     decided_by: "オーナー（オーナー決定 2026-12-24）"
-    basis: [DC-064, NF-17]
+    basis: [DC-064, DC-041, NF-17, AR-19]
     affects: [TS-08, ADR-007]
-    supersedes: []
+    supersedes: [DC-064]

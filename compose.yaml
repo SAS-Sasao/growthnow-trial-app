@@ -1,12 +1,13 @@
 # 手元の開発環境（localhost 限定）。クラウドへは何も出さない。使い方は docker/README.md
 # 技術スタックは docs/02-design/00-architecture/tech-stack.yaml の status: 確定 の行だけを使う
-name: growthnow-trial
+# プロジェクト名は固定しない（フォルダ名。.env の COMPOSE_PROJECT_NAME で変えられる）。
+# コンテナ・DB のボリューム・イメージは clone ごとに分かれる
 
 x-web: &web
   build:
     context: src/web
     dockerfile: ../../docker/web/Dockerfile
-  image: growthnow-trial-web:dev
+  image: ${COMPOSE_PROJECT_NAME}-web:dev
   environment:
     API_PROXY_TARGET: http://api:8000
   depends_on:
@@ -27,7 +28,7 @@ x-local-env: &local-env
 
 services:
   db:
-    image: postgres:17
+    image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
     mem_limit: ${DB_MEM_LIMIT:-512m}
     cpus: ${DB_CPUS:-1}
     environment:
@@ -53,7 +54,7 @@ services:
     build:
       context: .
       target: app
-    image: growthnow-trial-api:dev
+    image: ${COMPOSE_PROJECT_NAME}-api:dev
     mem_limit: ${API_MEM_LIMIT:-512m}
     cpus: ${API_CPUS:-1}
     environment:

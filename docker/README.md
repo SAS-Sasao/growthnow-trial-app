@@ -35,6 +35,10 @@ curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 ポートは `.env` で変える。使われているときは `bash docker/check-ports.sh` が何が使っているかを出して止まる。
 `docker compose up` を直接打つとこの確認はしない。
 
+コンテナ・DB のボリューム・イメージは compose のプロジェクト名ごとに分かれる。プロジェクト名は指定が無ければフォルダ名なので、
+別の clone や worktree はそれぞれの DB を持つ。フォルダ名が同じ clone が 2 つあるときは、片方の `.env` に `COMPOSE_PROJECT_NAME` を書く。
+2 つを同時に起動するときはポートも変える。
+
 ## 止める
 
 ```bash
@@ -43,11 +47,10 @@ docker compose down         # DB のデータは残る
 
 ## DB を作り直す
 
-`db/schema.sql` は空の DB を作るときにだけ流れる。変わったら DB のデータ（名前つきのボリューム `growthnow-trial_db-data`）を消して作り直す。**手元のデータは消える**。
+`db/schema.sql` は空の DB を作るときにだけ流れる。変わったら DB のデータ（名前つきのボリューム `<プロジェクト名>_db-data`）を消して作り直す。**手元のデータは消える**。
 
 ```bash
-docker compose down
-docker volume rm growthnow-trial_db-data
+docker compose down -v      # このプロジェクトの DB のボリュームだけを消す
 bash docker/up.sh
 ```
 
@@ -69,13 +72,13 @@ docker compose exec db psql -U app -d growthnow
 `package-lock.json` を作り直すとき（手元に Node.js が無くてよい）:
 
 ```bash
-docker run --rm -u "$(id -u):$(id -g)" -e npm_config_cache=/tmp/npm -v "$PWD/src/web":/app -w /app node:24-bookworm-slim npm install --package-lock-only
+docker run --rm -u "$(id -u):$(id -g)" --tmpfs /npm-cache:mode=1777 -e npm_config_cache=/npm-cache -v "$PWD/src/web":/app -w /app node:24-bookworm-slim npm install --package-lock-only
 ```
 
 型の検査と 2 つのビルド:
 
 ```bash
-docker compose run --rm --no-deps web-internal sh -c 'npm run typecheck && npx vite build --mode internal --outDir /tmp/internal'
+docker compose run --rm --no-deps web-internal sh -c 'npm run typecheck && npx vite build --mode internal --outDir dist/internal'
 ```
 
 ## devcontainer

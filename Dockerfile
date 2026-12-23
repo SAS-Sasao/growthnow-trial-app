@@ -1,9 +1,10 @@
 # アプリ（画面と API・定時のジョブ・連携のワーカー）の手元の開発用イメージ。
 # TS-03: ubuntu:24.04 を元にし、uv で Python 3.13 を入れる
-FROM ghcr.io/astral-sh/uv:0.11.21 AS uv
-FROM node:24-bookworm-slim AS node
+# 元のイメージは digest で固定する（版の再現のため。上げるときはここと docker/web/Dockerfile・compose.yaml を書き換える）
+FROM ghcr.io/astral-sh/uv:0.11.21@sha256:ff07b86af50d4d9391d9daf4ff89ce427bc544f9aae87057e69a1cc0aa369946 AS uv
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node
 
-FROM ubuntu:24.04 AS base
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS base
 ENV DEBIAN_FRONTEND=noninteractive \
     UV_PYTHON_INSTALL_DIR=/opt/python \
     UV_PYTHON=3.13 \
