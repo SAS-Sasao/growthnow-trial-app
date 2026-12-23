@@ -1,6 +1,6 @@
 run_id: 20261223-2306-design
 started: "2026-12-23T23:06:00+09:00"
-ended: null
+ended: "2026-12-24T00:32:00+09:00"
 team: design
 answers:
   mode: 改訂
@@ -19,8 +19,25 @@ ready:
     - "spec_check --ready design: エラー 0・警告 102・答えの出ていない問合せ 81 件。足りないのは移行手順書の原本 1 件"
     - "名前の直しはこの原本に依らないので進めた。オーナーの「足りないまま進めて」は確認していない（PR の本文に未確認として書く）"
 previous_run: 20261221-1004-design
-stages: []
+stages:
+  - name: 1 入口
+    result: "入口の確かめは「足りない」1 件（移行手順書の原本）。要件の側へ回し、名前の直しは進めた"
+  - name: 3 名前の直し（状態の値）
+    result: "〜確定・出荷指示済・検索中・検索済・請求対象。要件の BP の状態・決定表・画面・API の列挙・DDL の CHECK・単体テスト・feature まで直した。コミット d3bfa01"
+  - name: 3 名前の直し（表の物理名と論理名）
+    result: "49 表の物理名を命名の決まり（汎用版 0.7.6 の naming.table）に合わせ、明細を持つ 6 表の論理名を「〜ヘッダ」にした（D11）。コミット f28156b"
+  - name: 段 1・3 の終わりの確かめ
+    result: "汎用版 0.7.6 の道具で T4 状態 0・D23 0・物理名の当たり 0。案件の道具（0.7.0）は D23 が 1 件（RL-06 R12。部分一致の誤検知で、汎用版 0.7.6 で直っている）"
 changed_ids: []
 decisions: []
-result: 実行中
+before_counts:
+  spec_check: "エラー 0 / 警告 102 / 情報 358"
+  spec_check_release_spec: "エラー 178"
+after_counts:
+  spec_check: "エラー 0 / 警告 89 / 情報 358"
+  spec_check_release_spec: "エラー 165"
+notes:
+  - "段 2・4 以降（直す前後の画像・文の和語・データの残り・テストの残り・レビュー）はこの回の担当の範囲の外"
+  - "deliverables/ は作り直していない（汎用版の同期の後に作り直す）"
+result: "段 1・3 を PR に出した（ドラフト。マージしない）"
 pr: null
