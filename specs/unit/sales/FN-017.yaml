@@ -38,14 +38,14 @@ items:
   fn: [FN-017]
   technique: 状態遷移
   aspect: 正常
-  input: {出荷実績明細: SD-2001（請求状態 未請求）, 操作: 締めで請求済みにする}
-  expected: 請求状態が請求済みになる。請求書を取り消すと未請求に戻る
+  input: {出荷実績明細: SD-2001（請求状態 未請求）, 操作: 締めで請求済にする}
+  expected: 請求状態が請求済になる。請求書を取り消すと未請求に戻る
 - id: UT-226
   target: {module: MD-02, function: Shipment.mark_billed}
   fn: [FN-017]
   technique: エラー
   aspect: 入力の誤り
-  input: {出荷実績明細: SD-2001（請求状態 未請求）, 渡す請求状態: 保留（未請求・請求済みのどちらでもない）}
+  input: {出荷実績明細: SD-2001（請求状態 未請求）, 渡す請求状態: 保留（未請求・請求済のどちらでもない）}
   expected: 値の誤りの例外を投げ、請求状態は未請求のまま
 - id: UT-227
   target: {module: MD-28, function: InternalRouter.get_shipments}

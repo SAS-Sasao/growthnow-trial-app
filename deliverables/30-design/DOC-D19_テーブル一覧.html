@@ -209,7 +209,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="356.8">attempt_count: integer</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="371.0">idempotency_key: string(100)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="385.3">source_key: string(100)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="399.5">status: enum(待ち,送り中,済み,失</tspan><tspan x="296.0" y="413.8">敗,送信中止)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="399.5">status: enum(待ち,送信中,済,失敗</tspan><tspan x="296.0" y="413.8">,送信中止)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="428.0">next_attempt_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="442.3">last_error: string(400)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="456.5">sent_at: timestamp</tspan></text>
@@ -224,7 +224,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="371.0">file_name: string(200)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="385.3">content_hash: string(64)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="399.5">record_count: integer</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="413.8">process_status: enum(受け取った</tspan><tspan x="540.0" y="428.0">,処理中,済み,エラー)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="413.8">process_status: enum(受け取った</tspan><tspan x="540.0" y="428.0">,処理中,済,エラー)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="442.3">result_detail: string(400)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="456.5">processed_at: timestamp</tspan></text>
 </a>
@@ -246,7 +246,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1773.5">PK・FK user_id: string(36)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1787.8">PK api_id: string(16)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1802.0">request_hash: string(64)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1816.3">record_status: enum(処理中,済み)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1816.3">record_status: enum(処理中,済)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1830.5">response_status: integer</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1844.8">response_body: text</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1859.0">received_at: timestamp</tspan></text>
@@ -841,12 +841,12 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="288.5">received_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="302.8">file_name: string(200)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="317.0">FK interface_log_id: bigint</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="331.3">reply_status: enum(未返信,確認</tspan><tspan x="52.0" y="345.5">中返信済み,返信済み)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="331.3">reply_status: enum(未返信,確認</tspan><tspan x="52.0" y="345.5">中返信済,返信済)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="359.8">replied_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="374.0">partner_slip_no: string(30)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="388.3">received_institution_code:</tspan><tspan x="52.0" y="402.5">string(20)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="416.8">FK institution_code: string(10)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="431.0">import_status: enum(受付,取込済</tspan><tspan x="52.0" y="445.3">み,取込エラー,修正済み,取り消し)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="431.0">import_status: enum(受付,取込済</tspan><tspan x="52.0" y="445.3">,取込エラー,修正済,取り消し)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="459.5">error_reason: string(400)</tspan></text>
 </a>
 <a href="#id-EN-023">
@@ -1042,7 +1042,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="605.1">FK order_no: string(12)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="619.3">FK center_code: string(4)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="633.6">short_expiry_allowed: boolean</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="647.8">send_status: enum(未送信,送信済</tspan><tspan x="52.0" y="662.1">み,送信エラー,送信中止)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="647.8">send_status: enum(未送信,送信済</tspan><tspan x="52.0" y="662.1">,送信エラー,送信中止)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="676.3">send_attempts: integer</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="690.6">sent_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="704.8">sent_file_name: string(200)</tspan></text>
@@ -1058,7 +1058,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1141.9">PK line_no: integer</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1156.1">FK order_line_id: bigint</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1170.4">quantity: integer</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1184.6">allocation_result: enum(未連絡</tspan><tspan x="296.0" y="1198.9">,引当済み,欠品)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1184.6">allocation_result: enum(未連絡</tspan><tspan x="296.0" y="1198.9">,引当済,欠品)</tspan></text>
 </a>
 <a href="#id-EN-028">
 <rect x="44.0" y="1063.8" width="180.0" height="288.1" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>
@@ -1083,7 +1083,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="1510.5">FK lot_id: bigint</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="1524.8">serial_no: string(40)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="1539.0">quantity: integer</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="1553.3">billing_status: enum(未請求,請</tspan><tspan x="52.0" y="1567.5">求済み,請求対象外)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="1553.3">billing_status: enum(未請求,請</tspan><tspan x="52.0" y="1567.5">求済,請求対象外)</tspan></text>
 </a>
 <a href="#id-EN-030">
 <rect x="532.0" y="216.3" width="180.0" height="216.9" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>
@@ -1289,7 +1289,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="635.9">tax_amount: decimal(12,0)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="650.2">total_amount: decimal(12,0)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="664.4">paid_amount: decimal(12,0)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="678.7">payment_status: enum(未入金,一</tspan><tspan x="52.0" y="692.9">部入金,入金済み)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="678.7">payment_status: enum(未入金,一</tspan><tspan x="52.0" y="692.9">部入金,入金済)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="707.2">status: enum(締めた,発行した,取</tspan><tspan x="52.0" y="721.4">り消し)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="735.7">issued_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="749.9">pdf_path: string(400)</tspan></text>
@@ -1337,7 +1337,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1060.3">FK tax_code: string(4)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1074.6">subtotal: decimal(12,0)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1088.8">tax_amount: decimal(12,0)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1103.1">send_status: enum(未送信,送信済</tspan><tspan x="296.0" y="1117.3">み,送信エラー,送信中止)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1103.1">send_status: enum(未送信,送信済</tspan><tspan x="296.0" y="1117.3">,送信エラー,送信中止)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1131.6">sent_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1145.8">sent_file_name: string(200)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1160.1">send_stop_reason: string(200)</tspan></text>
@@ -1357,7 +1357,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="607.4">bank_ref: string(40)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="621.7">file_name: string(200)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="635.9">allocated_amount: decimal(12,</tspan><tspan x="296.0" y="650.2">0)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="664.4">allocation_status: enum(未消込</tspan><tspan x="296.0" y="678.7">,一部消込,消込済み)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="664.4">allocation_status: enum(未消込</tspan><tspan x="296.0" y="678.7">,一部消込,消込済)</tspan></text>
 </a>
 <a href="#id-EN-043">
 <rect x="44.0" y="939.5" width="180.0" height="259.6" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>

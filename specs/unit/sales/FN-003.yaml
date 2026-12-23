@@ -180,7 +180,7 @@ items:
   aspect: 二重登録
   from: API-010#IDEMPOTENCY_KEY_MISMATCH
   decided_by: [DC-084]
-  input: {利用者: hosp01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000868, 1 回目: 1000000001-001 に PRD-0000000000000001 を数量 3（201 で済み）, 2 回目: 同じ受付の番号で数量 4}
+  input: {利用者: hosp01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000868, 1 回目: 1000000001-001 に PRD-0000000000000001 を数量 3（201 で済）, 2 回目: 同じ受付の番号で数量 4}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、受注は 1 件で数量 3 のまま
 - id: UT-869
   target: {module: MD-13, function: PlaceWebOrder.execute}

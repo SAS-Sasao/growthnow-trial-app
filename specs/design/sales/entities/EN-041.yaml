@@ -18,7 +18,7 @@ attributes:
   - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code}
   - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true, description: 取り消しはマイナス}
   - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true}
-  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済み,送信エラー,送信中止)", required: true, decided_by: [DC-072]}
+  - {name: 送信状態, column: send_status, type: "enum(未送信,送信済,送信エラー,送信中止)", required: true, decided_by: [DC-072]}
   - {name: 送信日時, column: sent_at, type: timestamp}
   - {name: 送信ファイル名, column: sent_file_name, type: string(200)}
   - {name: 送信中止理由, column: send_stop_reason, type: string(200), decided_by: [DC-072], description: 情報システム部が送信中止にしたとき入れる（必須）}
@@ -27,7 +27,7 @@ attributes:
 states:
   field: 送信状態
   transitions:
-    - {from: 未送信, to: 送信済み, by: システム, when: 会計システムの置き場に置けた}
+    - {from: 未送信, to: 送信済, by: システム, when: 会計システムの置き場に置けた}
     - {from: 未送信, to: 送信エラー, by: システム, when: 5 分おきに 3 回送り直しても置けない}
-    - {from: 送信エラー, to: 未送信, by: SH-06, decided_by: [DC-072, DC-085, DC-087], when: 情報システム部が原因を直し、送信エラー一覧（SC-30）から送り直した（送信待ちの行を作り直さず待ちに戻し、送った回数を 0 にする。同じ CSV に載った売上仕訳はまとめて送り直す。次の回で送信済みか送信エラーになる）}
+    - {from: 送信エラー, to: 未送信, by: SH-06, decided_by: [DC-072, DC-085, DC-087], when: 情報システム部が原因を直し、送信エラー一覧（SC-30）から送り直した（送信待ちの行を作り直さず待ちに戻し、送った回数を 0 にする。同じ CSV に載った売上仕訳はまとめて送り直す。次の回で送信済か送信エラーになる）}
     - {from: 送信エラー, to: 送信中止, by: SH-06, decided_by: [DC-072, DC-085, DC-090], when: 情報システム部が送らないと決め、送信エラー一覧（SC-30）で送信中止理由を入れて止めた（同じ CSV に載った送信エラーの売上仕訳の全部と送信待ちの行を同じトランザクションで送信中止にする。送信中止日時・送信中止者を残す。終わり）。この売上仕訳は経理が会計システムに手で入れる}

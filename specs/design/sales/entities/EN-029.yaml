@@ -16,4 +16,4 @@ attributes:
   - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id, description: ロット番号を管理しない商品はロットなしの行}
   - {name: シリアル番号, column: serial_no, type: string(40)}
   - {name: 出荷数量, column: quantity, type: integer, required: true, description: 販売単位}
-  - {name: 請求状態, column: billing_status, type: "enum(未請求,請求済み,請求対象外)", required: true, description: 預託補充の受注の出荷（預託在庫を置く・補充する出荷）は締めで請求しないので請求対象外で作る。預託在庫は消費報告で請求する}
+  - {name: 請求状態, column: billing_status, type: "enum(未請求,請求済,請求対象外)", required: true, description: 預託補充の受注の出荷（預託在庫を置く・補充する出荷）は締めで請求しないので請求対象外で作る。預託在庫は消費報告で請求する}
