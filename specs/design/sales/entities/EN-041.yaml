@@ -7,7 +7,7 @@ table: sales_journal
 kind: トランザクション
 tenant: false
 description: 請求から作り、会計システムへ CSV（12 項目・Shift_JIS）で送る仕訳。請求 × 税区分 × 仕訳区分 × 計上日（売上の日）ごとに 1 行（取り消しの仕訳は取り消した日を計上日にするので、同じ請求の売上と取り消しが別の行になる）。この 4 つの組は一意（gen_ddl は 1 列の一意しか書けないので、複合の一意の制約は詳細設計の索引の設計で足す）。誤りは取り消しの仕訳を足して直す。CSV の項目の定義は経理が 2027-06-30 までに出す
-decided_by: [DC-069, DC-072, DC-090]
+decided_by: [DC-069, DC-072, DC-090, DC-097]
 inquiry: [INQ-155, INQ-185, INQ-193]
 history: {way: 履歴テーブル}
 attributes:

@@ -4,6 +4,7 @@ id: EN-012
 name: 販売許可
 concept: CE-005
 table: sales_license
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: 医療機関が持つ販売の許可の種類と有効期限（更新は 6 年ごと）。更新しても前の許可を版の行で残す。登録するのは品質保証・薬事の部署

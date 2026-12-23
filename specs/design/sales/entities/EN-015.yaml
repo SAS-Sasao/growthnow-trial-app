@@ -4,6 +4,7 @@ id: EN-015
 name: 医療機器分類
 concept: CE-007
 table: device_category
+decided_by: [DC-097]
 kind: コード
 tenant: false
 description: 医療機器の分類。商品と販売許可種別が指す

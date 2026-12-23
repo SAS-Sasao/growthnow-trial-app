@@ -4,6 +4,7 @@ id: EN-020
 name: 契約単価
 concept: CE-009
 table: contract_price
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: "医療機関 × 商品 × 期間の単価（約 180,000 組）。営業が決め、営業事務が入力し、営業所長が承認する。承認の前の単価は受注に当てない。期間が重なる登録は、新しい登録で古い版の適用終了日を閉じる"

@@ -4,6 +4,7 @@ id: EN-011
 name: 請求先
 concept: CE-004
 table: billing_party
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: "請求書を宛てる相手（約 1,150。法人で一括の請求の 12 法人を含む）。医療機関と別に持つ"

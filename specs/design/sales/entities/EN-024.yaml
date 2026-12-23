@@ -4,6 +4,7 @@ id: EN-024
 name: 受注ヘッダ
 concept: CE-012
 table: order_header
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 卸が受けた注文の記録（電話・FAX・メールは営業事務が、Web は医療機関担当者が、EDI は注文から登録する）。状態は受注明細ごとに持つ

@@ -4,6 +4,7 @@ id: EN-007
 name: 操作記録
 concept: CE-025
 table: operation_log
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 誰がいつ何をしたかの記録。登録・変更・取り消し・出力と、個人情報を含む画面の参照を残す。見るのは情報システム部と内部監査の担当

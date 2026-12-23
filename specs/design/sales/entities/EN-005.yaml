@@ -4,6 +4,7 @@ id: EN-005
 name: 役割
 concept: CE-024
 table: role
+decided_by: [DC-097]
 kind: コード
 tenant: false
 description: できる操作と見られるデータのまとまり。役割の一覧は開発側が 2027-04-16 までに案を出し、発注元が 2027-04-30 までに確かめる

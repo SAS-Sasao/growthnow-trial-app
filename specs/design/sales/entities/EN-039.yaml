@@ -4,6 +4,7 @@ id: EN-039
 name: 請求明細
 concept: CE-017
 table: invoice_detail
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 請求の行。元は出荷実績明細・消費報告明細・返品のどれか 1 つ（明細区分で分ける）。請求書に載せた値をその時点の値で持つ

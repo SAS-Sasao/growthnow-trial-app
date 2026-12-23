@@ -4,6 +4,7 @@ id: EN-002
 name: 営業所
 concept: CE-001
 table: sales_office
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: 本社と営業所 6 か所。営業所長は所属の医療機関をすべて見られる（見られる範囲の絞り込みに使う）

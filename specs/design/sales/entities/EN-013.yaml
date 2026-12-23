@@ -4,6 +4,7 @@ id: EN-013
 name: 販売許可種別
 concept: CE-005
 table: license_kind
+decided_by: [DC-097]
 kind: コード
 tenant: false
 description: 販売の許可の種類と、その許可で扱える医療機器分類の上限

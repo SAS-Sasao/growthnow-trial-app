@@ -4,6 +4,7 @@ id: EN-029
 name: 出荷実績明細
 concept: CE-015
 table: shipment_detail
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 出荷の明細ごとのロット・シリアル番号。シリアル番号を管理する商品は 1 台 1 行。物流が倉庫管理システムの実績と照らして直すことがある

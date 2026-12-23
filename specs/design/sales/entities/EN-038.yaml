@@ -4,6 +4,7 @@ id: EN-038
 name: 請求ヘッダ
 concept: CE-017
 table: invoice_header
+decided_by: [DC-096, DC-097]
 kind: トランザクション
 tenant: false
 description: 締めで作る請求先ごとの請求（請求書 1 枚）。出し直しは新しい請求として作り、元は取り消しで残す。移行した売掛の残りは請求区分「移行残高」の請求として持ち、入金の消込の相手にする

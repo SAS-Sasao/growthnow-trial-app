@@ -4,6 +4,7 @@ id: EN-036
 name: 消費報告明細
 concept: CE-019
 table: consumption_report_detail
+decided_by: [DC-096, DC-097]
 kind: トランザクション
 tenant: false
 description: 消費報告の行（病院 × 商品 × ロット）。状態は明細ごとに持つ。使った日の単価を当てる

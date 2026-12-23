@@ -4,6 +4,7 @@ id: EN-031
 name: 返品
 concept: CE-028
 table: return
+decided_by: [DC-096, DC-097]
 kind: トランザクション
 tenant: false
 description: 医療機関から商品が戻ったことの記録（月 200 明細）。ロットごとに記録し、元の受注明細に結び付けて、次の締めでマイナスの請求明細にする

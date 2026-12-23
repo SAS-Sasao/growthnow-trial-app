@@ -4,6 +4,7 @@ id: EN-040
 name: 請求税額
 concept: CE-017
 table: invoice_tax
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 請求書ごと・税率ごとの消費税の額（端数は切り捨て）。適格請求書に載せる

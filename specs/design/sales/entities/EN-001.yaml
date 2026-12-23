@@ -4,6 +4,7 @@ id: EN-001
 name: 社員
 concept: CE-001
 table: employee
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: システムを使う卸の側の人（営業事務・営業・営業所長・経理・物流・品質保証と薬事・情報システム部など）。ログインの口は利用者に分ける

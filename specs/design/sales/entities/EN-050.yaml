@@ -8,7 +8,7 @@ concept: CE-017
 table: number_sequence
 kind: コード
 tenant: false
-decided_by: [DC-074]
+decided_by: [DC-074, DC-097]
 description: >-
   欠番を許さない番号の次の値を番号の種類ごとに 1 行で持つ表。いまは請求書番号（請求ヘッダ EN-038 の invoice_no。番号種類 invoice_header.invoice_no）の 1 行だけ。
   締め（FN-025・BT-06）が請求を作るのと同じトランザクションで、行を SELECT … FOR UPDATE で取り（DP-04。待つのは 5 秒まで）、次の値を使って 1 足す。
