@@ -84,6 +84,14 @@ VS Code の「Reopen in Container」で、上のサービスと開発の道具�
 `dev` には uv・Python 3.13・Node.js 24・git と、見かけの検査の道具（LibreOffice・日本語のフォント・Playwright の Chromium）がある。
 仮想環境は `/opt/venv`（手元の `.venv` とは別）。`dev` の中から API は `http://api:8000`。
 
+## 帳票（日本語の PDF）の確かめ
+
+WeasyPrint で日本語の PDF が作れることのテスト。OS の部品とフォントが要るので `dev` コンテナの中で回す（PC の上と CI では飛ばされる）。
+
+```bash
+docker compose -f compose.yaml -f .devcontainer/compose.yaml run --rm --no-deps dev /opt/venv/bin/python -m pytest -q -p no:cacheprovider tests/env
+```
+
 ## 認証・ファイル・メール・受け渡し（手元の代わりの部品）
 
 起動の前に `.env` の `APP_ENV=local` と 4 つの `*_MODE=stub` を確かめる（`.env.example` のままでよい）。代わりは `APP_ENV=local` のときだけ選べ、アプリは指定が無いと本番の実装を選ぶ（DC-095・ADR-008・MD-30）。
