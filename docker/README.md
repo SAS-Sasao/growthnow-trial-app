@@ -78,7 +78,7 @@ docker run --rm -u "$(id -u):$(id -g)" --tmpfs /npm-cache:mode=1777 -e npm_confi
 型の検査と 2 つのビルド:
 
 ```bash
-docker compose run --rm --no-deps web-internal sh -c 'npm run typecheck && npx vite build --mode internal --outDir dist/internal'
+docker compose run --rm --no-deps web-internal npm run build    # 出力はコンテナの中だけ（終わると消える）
 ```
 
 ## devcontainer
