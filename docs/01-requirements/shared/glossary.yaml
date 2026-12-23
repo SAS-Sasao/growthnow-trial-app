@@ -473,7 +473,7 @@ items:
     note: "指摘 102・107 の改名で足した名前（業務の区分の名前）。試しのために作った架空の定義"
   - id: TM-047
     term: 入金消込
-    definition: "入金明細を請求に突き合わせて、入金済みにすること"
+    definition: "入金明細を請求に突き合わせて、入金済にすること"
     context: 回収の業務
     customer_terms: []
     avoid: []

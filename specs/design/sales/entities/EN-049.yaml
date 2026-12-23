@@ -17,8 +17,8 @@ decided_by: [DC-073, DC-084, DC-088, DC-092]
 description: >-
   画面の登録の 1 回の送信の受付の番号（Idempotency-Key）と、その結果の記録（DP-09）。使うのは新しく作る登録の API だけ（受注登録・Web 注文・取込エラー注文の修正登録・
   承認・却下・消費報告の登録・返品・引き上げ・棚卸の差・請求書の出し直し・出荷停止・入金明細取込・入金消込。DC-088）で、変更・取消・打ち切り・確認・訂正は版（DP-03）で守り、ここを使わない。
-  (1) 業務の前に短いトランザクションで処理中の行を足してコミットする。行がもうあれば、済みでハッシュが同じなら保存した応答を返し、処理中なら 409 DUPLICATE_REQUEST、
-  ハッシュが違えば 422 IDEMPOTENCY_KEY_MISMATCH（DC-084）。(2) 業務のトランザクションの中でその行を済みにし、応答のコードと本文を書く。済みにする更新の条件に自分が作った行の受付日時を入れ、更新が 0 件（取り直しで行が作り直された）なら業務ごと全部を戻す（DC-092 (2)）。
+  (1) 業務の前に短いトランザクションで処理中の行を足してコミットする。行がもうあれば、済でハッシュが同じなら保存した応答を返し、処理中なら 409 DUPLICATE_REQUEST、
+  ハッシュが違えば 422 IDEMPOTENCY_KEY_MISMATCH（DC-084）。(2) 業務のトランザクションの中でその行を済にし、応答のコードと本文を書く。済みにする更新の条件に自分が作った行の受付日時を入れ、更新が 0 件（取り直しで行が作り直された）なら業務ごと全部を戻す（DC-092 (2)）。
   (3) 業務が戻ったら処理中の行を消す（同じ受付の番号で送り直せる）。消せずに処理中のまま 60 秒を過ぎた行は、次の同じ受付の番号の要求が消して取り直す。
   受付の番号・利用者・API の組を主キーにして一意にする（別の利用者・別の API がたまたま同じ番号を送っても混ざらない）。期限（受け付けてから 24 時間）を過ぎた行は
   保存期間超過データ削除（BT-14 の手順 1。毎日 3 時）が消す
@@ -28,15 +28,15 @@ attributes:
   - {name: 利用者, column: user_id, type: string(36), pk: true, fk: EN-004.user_id, description: 送った利用者（ログインしている利用者）}
   - {name: API ID, column: api_id, type: string(16), pk: true, description: 呼ばれた API の ID（API 定義の x-id。API-001 など）}
   - {name: 要求ハッシュ, column: request_hash, type: string(64), required: true, decided_by: [DC-088], description: "メソッド ＋ パス ＋ 本文 から作る SHA-256（パスを入れるので、本文が版だけの承認で受注が違っても同じハッシュにならない。DC-088）。同じ受付の番号で中身の違う要求を見分ける"}
-  - {name: 受付状態, column: record_status, type: "enum(処理中,済み)", required: true}
+  - {name: 受付状態, column: record_status, type: "enum(処理中,済)", required: true}
   - {name: 応答コード, column: response_status, type: integer, description: 1 回目に返した HTTP の状態のコード。済みのとき入れる}
   - {name: 応答本文, column: response_body, type: text, description: 1 回目に返した応答の本文（JSON）。2 回目はこれをそのまま返す}
-  - {name: 受付日時, column: received_at, type: timestamp, required: true, decided_by: [DC-092], description: 処理中の行を足した時刻。処理中のまま 60 秒を過ぎたかの判定と、済みにする更新の条件（自分が作った行か）に使う}
+  - {name: 受付日時, column: received_at, type: timestamp, required: true, decided_by: [DC-092], description: 処理中の行を足した時刻。処理中のまま 60 秒を過ぎたかの判定と、済にする更新の条件（自分が作った行か）に使う}
   - {name: 期限, column: expires_at, type: timestamp, required: true, description: 受付日時 + 24 時間。過ぎた行は BT-14 が消す}
 states:
   field: 受付状態
   initial: 処理中
   transitions:
-    - {from: 処理中, to: 済み, by: システム, decided_by: [DC-092], when: 業務の更新を終えて応答を返した（応答のコードと本文を残す。業務と同じトランザクション。自分が作った行の受付日時を条件に更新し、0 件なら全部を戻す）}
+    - {from: 処理中, to: 済, by: システム, decided_by: [DC-092], when: 業務の更新を終えて応答を返した（応答のコードと本文を残す。業務と同じトランザクション。自分が作った行の受付日時を条件に更新し、0 件なら全部を戻す）}
     - {from: 処理中, to: （終わり）, by: システム, decided_by: [DC-084, DC-088], when: "消す（取り直し）。業務が戻った・業務のエラーで返したときに行を消す。消せずに処理中のまま 60 秒を過ぎた行は、同じ受付の番号の次の要求が消して処理中で作り直す"}
-    - {from: 済み, to: （終わり）, by: システム, decided_by: [DC-084], when: 消す。期限の 24 時間を過ぎた行を BT-14 が消す}
+    - {from: 済, to: （終わり）, by: システム, decided_by: [DC-084], when: 消す。期限の 24 時間を過ぎた行を BT-14 が消す}

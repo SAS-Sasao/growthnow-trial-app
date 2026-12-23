@@ -291,7 +291,7 @@ items:
 - {fn: FN-005, entity: 連携記録, ops: CRU}
 - {fn: FN-006, entity: 連携記録, ops: RU}
 - {fn: FN-006, entity: 送信待ち, ops: C, decided_by: [DC-083]}   # 取込エラーの注文の修正登録・取消の後の受付結果返信（IF-06）
-- {fn: FN-026, entity: 送信待ち, ops: CRU, decided_by: [DC-086, DC-089]}   # 請求書一括発行の送り出しの行を作り、出し直しの請求書発行の行（FN-025 が作る）を読んで済みにする
+- {fn: FN-026, entity: 送信待ち, ops: CRU, decided_by: [DC-086, DC-089]}   # 請求書一括発行の送り出しの行を作り、出し直しの請求書発行の行（FN-025 が作る）を読んで済にする
 - {fn: FN-014, entity: 連携記録, ops: CRU}
 - {fn: FN-018, entity: 連携記録, ops: CRU}
 - {fn: FN-045, entity: 連携記録, ops: CRU}

@@ -1407,7 +1407,7 @@ CREATE TABLE interface_logs (
   CONSTRAINT interface_logs_channel_ck CHECK (channel IN ('EDI注文', '出荷指示', '出荷実績', '在庫', '入金明細', '売上仕訳', 'EDI結果', '出荷停止', '請求書発行')),
   CONSTRAINT interface_logs_direction_ck CHECK (direction IN ('送り', '受け取り')),
   CONSTRAINT interface_logs_content_hash_uq UNIQUE (content_hash),
-  CONSTRAINT interface_logs_process_status_ck CHECK (process_status IN ('受け取った', '処理中', '済み', 'エラー'))
+  CONSTRAINT interface_logs_process_status_ck CHECK (process_status IN ('受け取った', '処理中', '済', 'エラー'))
 );
 COMMENT ON TABLE interface_logs IS '連携記録';
 COMMENT ON COLUMN interface_logs.interface_log_id IS '連携記録番号。シーケンス interface_logs_interface_log_id_seq から取る';
@@ -1451,9 +1451,9 @@ CREATE TABLE order_requests (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT order_requests_pk PRIMARY KEY (request_no),
   CONSTRAINT order_requests_interface_log_id_fk FOREIGN KEY (interface_log_id) REFERENCES interface_logs (interface_log_id),
-  CONSTRAINT order_requests_reply_status_ck CHECK (reply_status IN ('未返信', '確認中返信済み', '返信済み')),
+  CONSTRAINT order_requests_reply_status_ck CHECK (reply_status IN ('未返信', '確認中返信済', '返信済')),
   CONSTRAINT order_requests_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institutions (institution_code),
-  CONSTRAINT order_requests_import_status_ck CHECK (import_status IN ('受付', '取込済み', '取込エラー', '修正済み', '取り消し'))
+  CONSTRAINT order_requests_import_status_ck CHECK (import_status IN ('受付', '取込済', '取込エラー', '修正済', '取り消し'))
 );
 COMMENT ON TABLE order_requests IS '注文';
 COMMENT ON COLUMN order_requests.request_no IS '注文番号。シーケンス order_requests_request_no_seq から取る（E + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 E00000000001。列は 20 桁で、12 桁を使う）。年を含まず、年で 1 に戻さない。欠番が出てよい（病院の相手伝票番号とは別の、こちらが振る番号））';
@@ -1499,8 +1499,8 @@ CREATE TABLE order_requests_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT order_requests_history_pk PRIMARY KEY (history_no),
   CONSTRAINT order_requests_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT order_requests_history_reply_status_ck CHECK (reply_status IN ('未返信', '確認中返信済み', '返信済み')),
-  CONSTRAINT order_requests_history_import_status_ck CHECK (import_status IN ('受付', '取込済み', '取込エラー', '修正済み', '取り消し'))
+  CONSTRAINT order_requests_history_reply_status_ck CHECK (reply_status IN ('未返信', '確認中返信済', '返信済')),
+  CONSTRAINT order_requests_history_import_status_ck CHECK (import_status IN ('受付', '取込済', '取込エラー', '修正済', '取り消し'))
 );
 COMMENT ON TABLE order_requests_history IS '注文履歴';
 COMMENT ON COLUMN order_requests_history.history_no IS '履歴番号';
@@ -1905,7 +1905,7 @@ CREATE TABLE shipping_instructions (
   CONSTRAINT shipping_instructions_pk PRIMARY KEY (instruction_no),
   CONSTRAINT shipping_instructions_order_no_fk FOREIGN KEY (order_no) REFERENCES orders (order_no),
   CONSTRAINT shipping_instructions_center_code_fk FOREIGN KEY (center_code) REFERENCES distribution_centers (center_code),
-  CONSTRAINT shipping_instructions_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止')),
+  CONSTRAINT shipping_instructions_send_status_ck CHECK (send_status IN ('未送信', '送信済', '送信エラー', '送信中止')),
   CONSTRAINT shipping_instructions_send_stopped_by_fk FOREIGN KEY (send_stopped_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE shipping_instructions IS '出荷指示';
@@ -1952,7 +1952,7 @@ CREATE TABLE shipping_instructions_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT shipping_instructions_history_pk PRIMARY KEY (history_no),
   CONSTRAINT shipping_instructions_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT shipping_instructions_history_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止'))
+  CONSTRAINT shipping_instructions_history_send_status_ck CHECK (send_status IN ('未送信', '送信済', '送信エラー', '送信中止'))
 );
 COMMENT ON TABLE shipping_instructions_history IS '出荷指示履歴';
 COMMENT ON COLUMN shipping_instructions_history.history_no IS '履歴番号';
@@ -1994,7 +1994,7 @@ CREATE TABLE shipping_instruction_lines (
   CONSTRAINT shipping_instruction_lines_pk PRIMARY KEY (instruction_no, line_no),
   CONSTRAINT shipping_instruction_lines_instruction_no_fk FOREIGN KEY (instruction_no) REFERENCES shipping_instructions (instruction_no),
   CONSTRAINT shipping_instruction_lines_order_line_id_fk FOREIGN KEY (order_line_id) REFERENCES order_lines (order_line_id),
-  CONSTRAINT shipping_instruction_lines_allocation_result_ck CHECK (allocation_result IN ('未連絡', '引当済み', '欠品'))
+  CONSTRAINT shipping_instruction_lines_allocation_result_ck CHECK (allocation_result IN ('未連絡', '引当済', '欠品'))
 );
 COMMENT ON TABLE shipping_instruction_lines IS '出荷指示明細';
 COMMENT ON COLUMN shipping_instruction_lines.instruction_no IS '出荷指示番号';
@@ -2028,7 +2028,7 @@ CREATE TABLE shipping_instruction_lines_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT shipping_instruction_lines_history_pk PRIMARY KEY (history_no),
   CONSTRAINT shipping_instruction_lines_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT shipping_instruction_lines_history_allocation_result_ck CHECK (allocation_result IN ('未連絡', '引当済み', '欠品'))
+  CONSTRAINT shipping_instruction_lines_history_allocation_result_ck CHECK (allocation_result IN ('未連絡', '引当済', '欠品'))
 );
 COMMENT ON TABLE shipping_instruction_lines_history IS '出荷指示明細履歴';
 COMMENT ON COLUMN shipping_instruction_lines_history.history_no IS '履歴番号';
@@ -2149,7 +2149,7 @@ CREATE TABLE shipment_lines (
   CONSTRAINT shipment_lines_shipment_line_id_uq UNIQUE (shipment_line_id),
   CONSTRAINT shipment_lines_order_line_id_fk FOREIGN KEY (order_line_id) REFERENCES order_lines (order_line_id),
   CONSTRAINT shipment_lines_lot_id_fk FOREIGN KEY (lot_id) REFERENCES lots (lot_id),
-  CONSTRAINT shipment_lines_billing_status_ck CHECK (billing_status IN ('未請求', '請求済み', '請求対象外'))
+  CONSTRAINT shipment_lines_billing_status_ck CHECK (billing_status IN ('未請求', '請求済', '請求対象外'))
 );
 COMMENT ON TABLE shipment_lines IS '出荷実績明細';
 COMMENT ON COLUMN shipment_lines.shipment_no IS '出荷実績番号';
@@ -2189,7 +2189,7 @@ CREATE TABLE shipment_lines_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT shipment_lines_history_pk PRIMARY KEY (history_no),
   CONSTRAINT shipment_lines_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT shipment_lines_history_billing_status_ck CHECK (billing_status IN ('未請求', '請求済み', '請求対象外'))
+  CONSTRAINT shipment_lines_history_billing_status_ck CHECK (billing_status IN ('未請求', '請求済', '請求対象外'))
 );
 COMMENT ON TABLE shipment_lines_history IS '出荷実績明細履歴';
 COMMENT ON COLUMN shipment_lines_history.history_no IS '履歴番号';
@@ -2779,7 +2779,7 @@ CREATE TABLE invoices (
   CONSTRAINT invoices_closing_no_fk FOREIGN KEY (closing_no) REFERENCES closings (closing_no),
   CONSTRAINT invoices_billing_code_fk FOREIGN KEY (billing_code) REFERENCES billing_parties (billing_code),
   CONSTRAINT invoices_invoice_type_ck CHECK (invoice_type IN ('通常', '出し直し', '移行残高')),
-  CONSTRAINT invoices_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済み')),
+  CONSTRAINT invoices_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済')),
   CONSTRAINT invoices_status_ck CHECK (status IN ('締めた', '発行した', '取り消し')),
   CONSTRAINT invoices_original_invoice_no_fk FOREIGN KEY (original_invoice_no) REFERENCES invoices (invoice_no)
 );
@@ -2840,7 +2840,7 @@ CREATE TABLE invoices_history (
   CONSTRAINT invoices_history_pk PRIMARY KEY (history_no),
   CONSTRAINT invoices_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT invoices_history_invoice_type_ck CHECK (invoice_type IN ('通常', '出し直し', '移行残高')),
-  CONSTRAINT invoices_history_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済み')),
+  CONSTRAINT invoices_history_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済')),
   CONSTRAINT invoices_history_status_ck CHECK (status IN ('締めた', '発行した', '取り消し'))
 );
 COMMENT ON TABLE invoices_history IS '請求履歴';
@@ -2988,7 +2988,7 @@ CREATE TABLE sales_journals (
   CONSTRAINT sales_journals_invoice_no_fk FOREIGN KEY (invoice_no) REFERENCES invoices (invoice_no),
   CONSTRAINT sales_journals_journal_type_ck CHECK (journal_type IN ('売上', '取り消し')),
   CONSTRAINT sales_journals_tax_code_fk FOREIGN KEY (tax_code) REFERENCES tax_categories (tax_code),
-  CONSTRAINT sales_journals_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止')),
+  CONSTRAINT sales_journals_send_status_ck CHECK (send_status IN ('未送信', '送信済', '送信エラー', '送信中止')),
   CONSTRAINT sales_journals_send_stopped_by_fk FOREIGN KEY (send_stopped_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE sales_journals IS '売上仕訳';
@@ -3040,7 +3040,7 @@ CREATE TABLE sales_journals_history (
   CONSTRAINT sales_journals_history_pk PRIMARY KEY (history_no),
   CONSTRAINT sales_journals_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT sales_journals_history_journal_type_ck CHECK (journal_type IN ('売上', '取り消し')),
-  CONSTRAINT sales_journals_history_send_status_ck CHECK (send_status IN ('未送信', '送信済み', '送信エラー', '送信中止'))
+  CONSTRAINT sales_journals_history_send_status_ck CHECK (send_status IN ('未送信', '送信済', '送信エラー', '送信中止'))
 );
 COMMENT ON TABLE sales_journals_history IS '売上仕訳履歴';
 COMMENT ON COLUMN sales_journals_history.history_no IS '履歴番号';
@@ -3091,7 +3091,7 @@ CREATE TABLE receipts (
   CONSTRAINT receipts_pk PRIMARY KEY (receipt_no),
   CONSTRAINT receipts_billing_code_fk FOREIGN KEY (billing_code) REFERENCES billing_parties (billing_code),
   CONSTRAINT receipts_bank_ref_uq UNIQUE (bank_ref),
-  CONSTRAINT receipts_allocation_status_ck CHECK (allocation_status IN ('未消込', '一部消込', '消込済み'))
+  CONSTRAINT receipts_allocation_status_ck CHECK (allocation_status IN ('未消込', '一部消込', '消込済'))
 );
 COMMENT ON TABLE receipts IS '入金';
 COMMENT ON COLUMN receipts.receipt_no IS '入金番号。シーケンス receipts_receipt_no_seq から取る（RC + 10 桁の数字（シーケンスの値を前ゼロで埋める。例 RC0000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい（銀行の番号は銀行取引番号に持つ））';
@@ -3135,7 +3135,7 @@ CREATE TABLE receipts_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT receipts_history_pk PRIMARY KEY (history_no),
   CONSTRAINT receipts_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT receipts_history_allocation_status_ck CHECK (allocation_status IN ('未消込', '一部消込', '消込済み'))
+  CONSTRAINT receipts_history_allocation_status_ck CHECK (allocation_status IN ('未消込', '一部消込', '消込済'))
 );
 COMMENT ON TABLE receipts_history IS '入金履歴';
 COMMENT ON COLUMN receipts_history.history_no IS '履歴番号';
@@ -3382,7 +3382,7 @@ CREATE TABLE outbound_queue (
   CONSTRAINT outbound_queue_pk PRIMARY KEY (queue_id),
   CONSTRAINT outbound_queue_channel_ck CHECK (channel IN ('出荷指示', '売上仕訳', 'EDI結果', 'メール', '出荷停止', '請求書発行')),
   CONSTRAINT outbound_queue_idempotency_key_uq UNIQUE (idempotency_key),
-  CONSTRAINT outbound_queue_status_ck CHECK (status IN ('待ち', '送り中', '済み', '失敗', '送信中止'))
+  CONSTRAINT outbound_queue_status_ck CHECK (status IN ('待ち', '送信中', '済', '失敗', '送信中止'))
 );
 COMMENT ON TABLE outbound_queue IS '送信待ち';
 COMMENT ON COLUMN outbound_queue.queue_id IS '送信待ち番号。シーケンス outbound_queue_queue_id_seq から取る';
@@ -3453,7 +3453,7 @@ CREATE TABLE idempotency_records (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT idempotency_records_pk PRIMARY KEY (idempotency_key, user_id, api_id),
   CONSTRAINT idempotency_records_user_id_fk FOREIGN KEY (user_id) REFERENCES users (user_id),
-  CONSTRAINT idempotency_records_record_status_ck CHECK (record_status IN ('処理中', '済み'))
+  CONSTRAINT idempotency_records_record_status_ck CHECK (record_status IN ('処理中', '済'))
 );
 COMMENT ON TABLE idempotency_records IS '受付記録';
 COMMENT ON COLUMN idempotency_records.idempotency_key IS '受付番号';

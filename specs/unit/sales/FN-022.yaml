@@ -306,7 +306,7 @@ items:
   aspect: 二重登録
   from: API-032#IDEMPOTENCY_KEY_MISMATCH
   decided_by: [DC-084]
-  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000912, 1 回目: LOT-A001 の差の数量 2（201 で済み）, 2 回目: 同じ受付の番号で差の数量 3}
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000912, 1 回目: LOT-A001 の差の数量 2（201 で済）, 2 回目: 同じ受付の番号で差の数量 3}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、棚卸差の消費報告は 1 件・差の数量 2・預託在庫 23 のまま
 - id: UT-913
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
@@ -351,7 +351,7 @@ items:
   aspect: 二重登録
   from: API-034#IDEMPOTENCY_KEY_MISMATCH
   decided_by: [DC-084]
-  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000917, 1 回目: LOT-A001 を引き上げ数量 5（201 で済み）, 2 回目: 同じ受付の番号で引き上げ数量 6}
+  input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000917, 1 回目: LOT-A001 を引き上げ数量 5（201 で済）, 2 回目: 同じ受付の番号で引き上げ数量 6}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH を返し、引き上げは 1 件・引き上げ数量 5・預託在庫 20 のまま
 - id: UT-918
   target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}

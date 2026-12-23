@@ -20,7 +20,7 @@ search:
   - {name: 受信日時, kind: 範囲, maps_to: 注文.受信日時, type: timestamp, default: 今日の 7 日前の 0 時〜今}
   - {name: 医療機関, kind: 選択, maps_to: 注文.医療機関, type: string(10), note: EDI 接続有無が有る医療機関から選ぶ（API-038）。医療機関を引けなかった注文は「医療機関なし」で探す}
   - {name: 相手伝票番号, kind: 一致, maps_to: 注文.相手伝票番号, type: string(30)}
-  - {name: 取込状態, kind: 複数選択, maps_to: 注文.取込状態, type: "enum(受付,取込済み,取込エラー,修正済み,取り消し)", default: 取込エラー}
+  - {name: 取込状態, kind: 複数選択, maps_to: 注文.取込状態, type: "enum(受付,取込済,取込エラー,修正済,取り消し)", default: 取込エラー}
 list:
   columns: [注文番号, 受信日時, 受信ファイル名, 相手伝票番号, 受信医療機関コード, 医療機関, 取込状態, 取込エラー理由]
   sort: [{by: 受信日時, order: 昇順}, {by: 注文番号, order: 昇順}]
@@ -36,7 +36,7 @@ fields:
   - {name: 相手伝票番号, io: 表示, area: 一覧, maps_to: 注文.相手伝票番号, type: string(30)}
   - {name: 受信医療機関コード, io: 表示, area: 一覧, maps_to: 注文.受信医療機関コード, type: string(20)}
   - {name: 医療機関, io: 表示, area: 一覧, maps_to: 注文.医療機関, type: string(10), format: 医療機関名で出す。引けなかったときは「医療機関なし」}
-  - {name: 取込状態, io: 表示, area: 一覧, maps_to: 注文.取込状態, type: "enum(受付,取込済み,取込エラー,修正済み,取り消し)"}
+  - {name: 取込状態, io: 表示, area: 一覧, maps_to: 注文.取込状態, type: "enum(受付,取込済,取込エラー,修正済,取り消し)"}
   - {name: 取込エラー理由, io: 表示, area: 一覧, maps_to: 注文.取込エラー理由, type: string(400)}
   - {name: 明細番号, io: 表示, area: 注文の明細, maps_to: 注文明細.明細番号, type: integer}
   - {name: 受信商品コード, io: 表示, area: 注文の明細, maps_to: 注文明細.受信商品コード, type: string(20)}
@@ -52,7 +52,7 @@ events:
   - {trigger: 探すのボタン, action: 条件で注文を探す, api: API-017, message: MSG-01}
   - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-017, message: MSG-02}
   - {trigger: 一覧の行を選ぶ, action: 注文の明細と明細ごとの理由を出す。版を覚える。取込エラーの注文には病院へ「確認中」と返してあることを出す, api: API-018, message: MSG-06}
-  - {trigger: 受注登録で直すのボタン（取込状態が取込エラーのときだけ出す）, action: 注文の値を入れた受注登録の画面を開く。直して登録すると注文が修正済みになり、次の受付結果返信で病院へ「受付」を返す（API-019。DC-083）, next: SC-01}
+  - {trigger: 受注登録で直すのボタン（取込状態が取込エラーのときだけ出す）, action: 注文の値を入れた受注登録の画面を開く。直して登録すると注文が修正済になり、次の受付結果返信で病院へ「受付」を返す（API-019。DC-083）, next: SC-01}
   - {trigger: 注文を取り消すのボタン（取込状態が取込エラーのときだけ出す）, action: 取り消しの理由を入れて確かめの窓（MSG-07）を出し、注文を取り消しにする。次の受付結果返信で病院へ「不可」を返す（DC-083）, api: API-020, fn: FN-006, message: MSG-03}
   - {trigger: 注文を取り消すのボタン（もう直した・取り消した）, action: 取り消さない, api: API-020, message: MSG-04}
   - {trigger: 注文を取り消すのボタン（ほかの人が先に更新した）, action: 取り消さず、読み直すよう出す, api: API-020, message: MSG-05}

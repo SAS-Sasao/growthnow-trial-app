@@ -113,7 +113,7 @@ items:
   - {id: MAP-099, set: MS-05, old_table: TBD, old_field: TBD, old_name: 出荷のロット番号と使用期限, entity: EN-029, attr: lot_id, rule: "商品とロット番号でロットを引き、無ければ作る。ロット番号が空ならロットなしの行（いまの出荷の記録にロット番号があるかは TBD）", rules: [MR-04, MR-10]}
   - {id: MAP-100, set: MS-05, old_table: TBD, old_field: TBD, old_name: シリアル番号, entity: EN-029, attr: serial_no, rule: "そのまま（無ければ空）"}
   - {id: MAP-101, set: MS-05, old_table: TBD, old_field: TBD, old_name: 出荷の数量, entity: EN-029, attr: quantity, rule: そのまま（販売の単位）}
-  - {id: MAP-102, set: MS-05, old_table: "（なし）", old_field: "（なし）", old_name: 請求状態, entity: EN-029, attr: billing_status, rule: 預託補充の受注の出荷は請求対象外。ほかは移した請求明細に載っていれば請求済み、無ければ未請求, default: 請求済み}
+  - {id: MAP-102, set: MS-05, old_table: "（なし）", old_field: "（なし）", old_name: 請求状態, entity: EN-029, attr: billing_status, rule: 預託補充の受注の出荷は請求対象外。ほかは移した請求明細に載っていれば請求済、無ければ未請求, default: 請求済}
   - {id: MAP-103, set: MS-05, old_table: TBD, old_field: TBD, old_name: ロット番号, entity: EN-021, attr: lot_no, rule: そのまま, rules: [MR-10]}
   - {id: MAP-104, set: MS-05, old_table: TBD, old_field: TBD, old_name: 使用期限, entity: EN-021, attr: expiry_date, rule: "そのまま（同じロットで使用期限が違う行は一覧に出す）"}
   - {id: MAP-105, set: MS-05, old_table: "（なし）", old_field: "（なし）", old_name: ロットの区分, entity: EN-021, attr: lot_type, rule: ロット番号があればロット, rules: [MR-04], default: ロット}
@@ -127,7 +127,7 @@ items:
   - {id: MAP-112, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の消費税の額, entity: EN-038, attr: tax_amount, rule: そのまま, rules: [MR-08]}
   - {id: MAP-113, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の金額, entity: EN-038, attr: total_amount, rule: そのまま, rules: [MR-08]}
   - {id: MAP-114, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 入金済金額, entity: EN-038, attr: paid_amount, rule: 請求の金額と同じ（売掛の残りは移行残高の請求で持つ）, rules: [MR-11]}
-  - {id: MAP-115, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 入金状態, entity: EN-038, attr: payment_status, rule: 入金済みとして入れる, rules: [MR-11], default: 入金済み}
+  - {id: MAP-115, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 入金状態, entity: EN-038, attr: payment_status, rule: 入金済として入れる, rules: [MR-11], default: 入金済}
   - {id: MAP-116, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求書の状態の区分, entity: EN-038, attr: status, rule: 請求の状態に読み替える, codes: [MC-05], default: 発行した}
   - {id: MAP-117, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の請求書の番号, entity: EN-039, attr: invoice_no, rule: 請求の請求書番号と同じ（頭に移行の印）, rules: [MR-07]}
   - {id: MAP-118, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の行の番号, entity: EN-039, attr: line_no, rule: そのまま}

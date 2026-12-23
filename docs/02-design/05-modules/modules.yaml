@@ -366,7 +366,7 @@ items:
   - {name: RowLocker, kind: アダプタ, note: DP-04・DP-05。主キーの昇順で FOR UPDATE。与信の行・預託在庫の行・請求の行・締めの医療機関の行}
   - {name: AdvisoryJobLock, kind: アダプタ, note: DP-05。pg_try_advisory_lock。JobLockPort の実装}
   - {name: InvoiceNumberTable, kind: アダプタ, note: DP-04。採番の表の行を取って足す。InvoiceNumberIssuer の実装}
-  - {name: OutboxTable, kind: アダプタ, note: DP-06。送信待ちの表（待ち・送り中・済み・失敗）。OutboxPort の実装}
+  - {name: OutboxTable, kind: アダプタ, note: DP-06。送信待ちの表（待ち・送信中・済・失敗）。OutboxPort の実装}
   - {name: IdempotencyTable, kind: アダプタ, note: DP-09。受付の記録の表（24 時間）。IdempotencyPort の実装}
   - {name: ReceivedFileTable, kind: アダプタ, note: DP-10。受け取りの記録（連携・ファイルの名前・SHA-256 で一意）と処理の状態（DP-08）}
   - {name: SqlOrderRepository, kind: リポジトリ, term: TM-001, note: 版で更新（DP-03）}

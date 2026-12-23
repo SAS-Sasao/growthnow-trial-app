@@ -19,7 +19,7 @@ attributes:
   - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true, description: 導出の列（請求税額の合計）。請求書の頭に載せる値として残す。請求税額と同じトランザクションで作り、請求は発行の後は直さない（直すときは出し直し）}
   - {name: 請求金額, column: total_amount, type: "decimal(12,0)", required: true}
   - {name: 入金済金額, column: paid_amount, type: "decimal(12,0)", required: true, description: 導出の列（有効な消込の合計）。請求金額との差が売掛の残りで、受注のたびの与信の残りの計算に使うので毎回集計しないために持つ。消込を作る・取り消すのと同じトランザクションで計算し直し、入金状態も同じときに直す}
-  - {name: 入金状態, column: payment_status, type: "enum(未入金,一部入金,入金済み)", required: true}
+  - {name: 入金状態, column: payment_status, type: "enum(未入金,一部入金,入金済)", required: true}
   - {name: 状態, column: status, type: "enum(締めた,発行した,取り消し)", required: true}
   - {name: 発行日時, column: issued_at, type: timestamp}
   - {name: 請求書ファイル, column: pdf_path, type: string(400)}

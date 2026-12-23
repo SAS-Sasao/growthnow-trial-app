@@ -7,7 +7,7 @@ items:
   technique: 同値分割
   aspect: 正常
   input: {口のファイル: SR_0001_20270405_1115.csv（8 列・2 行）}
-  expected: ファイル 1 本を受け取り、出荷実績記録へ渡す。出荷実績 1 件・出荷実績明細 2 行ができ、受け取りの記録は件数 2・状態 済み
+  expected: ファイル 1 本を受け取り、出荷実績記録へ渡す。出荷実績 1 件・出荷実績明細 2 行ができ、受け取りの記録は件数 2・状態 済
 - id: UT-204
   target: {module: MD-25, function: WmsFileGateway.fetch_shipments}
   fn: [FN-015]
