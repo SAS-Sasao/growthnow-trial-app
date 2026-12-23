@@ -1,16 +1,16 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
-harness_version: 0.7.0
-harness_commit: 361c2a498c9c088b72127159c3bb8b57b69ff7aa
+harness_version: 0.7.9
+harness_commit: 1fa9d734584523c79efec51d8ce018f1f741d777
 payload: app
 created: '2026-12-19'
-synced: '2026-12-23'
+synced: '2026-12-24'
 files:
-  .claude/HARNESS.md: 67e11926d0cab77b5582231419235101082d4f12b6eacc63818e269302d52b81
+  .claude/HARNESS.md: 1e872af817c6b59f87772ccb9b7663224ea0fd165f8ed8cec32cd57c18442306
   .claude/agents/biz-analyst.md: 2c7867e0b7f9c915424c636d215a940194168dc78c72350ada064f42623975fd
-  .claude/agents/data-architect.md: 20b5fec1d11cf7bdca94b7179717c9a12b6344ef12c78b68af6e8ccc376cfb79
+  .claude/agents/data-architect.md: 84700ee02fd21580e1ecde166ba6f4f9638b1da8af1a20d00667d21256d52e7c
   .claude/agents/design-reviewer.md: ba05e001d73420bb83a432b4b5e3e18755600f4772bb24067309322b202763bb
   .claude/agents/doc-visualizer.md: 166371d6ac0a23948a052b8d6d516da89a5fe61c77a9ec1962bb6373dfdc51a1
-  .claude/agents/env-engineer.md: e8f71a5c4705404d526aa69638f4dfa2b24efa102662d7f62e1e7051605d401a
+  .claude/agents/env-engineer.md: 7491c9db886f6201debc60dcb886c44e199226804e33a96d03b86b58c752adbd
   .claude/agents/estimator.md: 62544f9f094183d03a0fb1e07c03e876640f0ff58e8fe1d36fc4b1c7a822d9d5
   .claude/agents/evidence-reporter.md: 346b0446d72a9504b3a0be102913edaf0e494393ac1b2b7d95d6b4f2dc19b20b
   .claude/agents/fr-analyst.md: 46a86fad67cef7008280945e3495f265b8d162882776f1f293f6e43c5794955d
@@ -42,9 +42,9 @@ files:
   .claude/agents/test-writer.md: b4235a911e836888e2ece7301478827048199b97995526562a281c94da3584b3
   .claude/agents/ux-designer.md: de9302cbb317b71df74569bcf102d957168373f0e9c8495124e9e374733abb60
   .claude/hooks/_common.py: c89851e604b40bd0dab26955d56eb038595c961a5acab40e67c48067f0eed7bb
-  .claude/hooks/_lead_bash.py: 0203a50fb297fae62b7bb439ab573709a8751dbb8a8a1d1d0cf7794ed36b8604
+  .claude/hooks/_lead_bash.py: c8eb2b2b6354341c8fc3dc9e8cb2d247704fe93fa8f9c7534e5cf8332215e5bc
   .claude/hooks/check_fresh.py: 97d0026283ccf81b842c582f896ac8ba74cef8eba2720c935c21e3624fef9c4b
-  .claude/hooks/guard_bash.py: d90c639dd63784f536607289bba4e8dea7d3cb1a2e0fa5800320ab2b85f1bcf1
+  .claude/hooks/guard_bash.py: 2f3659f7c144b9ce1e41d2bff9f7e21ab16ab909982a78ec0b30297dc744345d
   .claude/hooks/guard_mcp.py: d0912b31daa9e77e66336ffaffdcb557c5244c3eff8d4dd991d94c9d0ed6a462
   .claude/hooks/guard_write.py: 0e4c966ab4b9815174407de5c2160e13918f0af3f61b2e5f3ee4bf07360cd6c5
   .claude/hooks/mask_mcp.py: 38c0e3964949d07ae2fe36a0e92304c9d0ebfa7b7d4bfed11bf063492e05cf2e
@@ -58,24 +58,24 @@ files:
   .claude/hooks/stop_check.py: 8edca467c2b11c4a8c5bd85c823e34ccd1d3cf72e2c6ed60c6b3c2b16338ce6c
   .claude/hooks/task_completed.py: c3dc88752803eb35d2226faa90cb4cf8bc8acdfe1dbf4c8e18ad2f74632efb02
   .claude/rules/coding.md: 03be1661945b93fb8daf16cdaeef83c791155ec20bd08a335d648690a77faf56
-  .claude/rules/design.md: 6e45ddae5d067fa3190d08e54e06d00919e24069e8bdd37ca9dc7cc6fa875775
+  .claude/rules/design.md: 63c0e8701958106b7a1503a5ecf967026582aef7dbf32189082e27bca5beff37
   .claude/rules/git-start.md: 7e25523fac46c5f5e59a8fa352df0d977ad11f29afa14feafacc524f18608498
   .claude/rules/presentation.md: f3eda2cec3943f5f840f26184481827593307f0732759bad6e33cdda6f439fea
   .claude/rules/requirements.md: 27dbcc888b7cbc55c967162f502ecede2807b8852c44294dd40c0900e8e50e24
   .claude/rules/security.md: 973239818d506f88728c81d5c6b3d2b8d9b07e73445645c278cb5ba81fdfe7b5
   .claude/rules/spec-writing.md: 6dbe3096e09336eca27ece596826d671a942b9f28d46f1638ff21f4d0b8c67a4
   .claude/rules/tech-stack.md: cf032774081a43979e79659e46968ab0cd326737a07e78bd2d00a84e99a9d9ad
-  .claude/rules/testing.md: 024f111d059d2786eea9eca689d2887dd39149a8eb5471e2697c9a0a7a94e7f5
+  .claude/rules/testing.md: 88be07325ac6201f0b9b54679bf8a844d59de2ce11ca2c039027a7913f5738fa
   .claude/rules/ui.md: 9e4e5539c5f2217d13ece4fcdda9fa0412a319552efdbd91c131d6ec10e2fd76
   .claude/settings.json: 36d08882368ac0e5647d2d06393a07c0725c1ecf49ae50f26160c29078874597
   .claude/skills/build-loop/SKILL.md: 1288461868727a948e5d67c78c35d34f85449d9fb7ec249e4e2c7f00909c8fbb
   .claude/skills/design-docs/SKILL.md: 450ed7e00b130fd2ee80bc7c67c506f77cae5d34e8bf6fed7c85aac65278c805
-  .claude/skills/design-docs/references/schemas.md: a1c74383e7057cf255b5ea940343016944b290e0914daaf470bcf69ac004603f
+  .claude/skills/design-docs/references/schemas.md: bd29c6531a130c2f2483568441d2923f0b2094a84c1654c6944effda7176c220
   .claude/skills/design-team/SKILL.md: 2872ebe26261158eef5a1d5fba428550bc4537265b78eb05096bdbaf9272c9ea
-  .claude/skills/doc-import/SKILL.md: 4f9bba6668eb15fb419ee749d8fb3f6def8818fafa78f48659691c16343aab25
+  .claude/skills/doc-import/SKILL.md: 44fa8afa57e3db1e4dd496aa4cd0d0c6f7919570c427c7add52c99159c9c980e
   .claude/skills/doc-import/references/review-sheet.md: 17d082db2157e5285faf74ec47627d56b74e37bd12e7d10f8f41ee82ea387cff
-  .claude/skills/doc-render/SKILL.md: 1ecfa1ed0ab27892f3f6ca4247d18c528040bed4ebfc1c796375fa34c43f78f4
-  .claude/skills/doc-talk/SKILL.md: 1fb8a92ca34901a202dcefeb37e7a171c5c3e8a16dfbb8220aec786727772614
+  .claude/skills/doc-render/SKILL.md: 3f9eb0ab773031ae8d16ad8bd39872c91801be2e56adb2c5a9bd93a7fe001c2f
+  .claude/skills/doc-talk/SKILL.md: 6a76f2bbc4658790f1891b0a3eef2bfa7aef33c7189825174fa5c9908da118e7
   .claude/skills/env-setup/SKILL.md: 7c23eb65004a21e71508e7cd764fe14144e8518c68edb29c2bf48ec260c9362b
   .claude/skills/estimate/SKILL.md: 40c4e8548bf6b3010bbfd6279f6c41b300054924d619b3e1c64082191b144f30
   .claude/skills/lead/SKILL.md: 170caffc5692d0407487a0e37b25912055cc6fcc09be3011302acd11c99aa243
@@ -89,7 +89,7 @@ files:
   .claude/skills/pj/SKILL.md: e8af3cbfdb015fa6c697adf9cf3e198963cbdf61c4ca3579459a31a38965d1ec
   .claude/skills/poc/SKILL.md: 4264f91c14f293373d577b598786cdf8acb6b612f1145faf0bd8d053d40b0f4f
   .claude/skills/req-docs/SKILL.md: 8f1292ae6ec8d81d7433ef20868a5b8133f6b56bf26ffe8fc4b2b4517a2f3cb2
-  .claude/skills/req-docs/references/schemas.md: d1ae17107288eb953cd19f0a57342dc1abab14b598574de510d78048cb55ae5f
+  .claude/skills/req-docs/references/schemas.md: 6434bb8f8538fe0a0a4da24a699b60cdf55ea543225aec78699ea6778473e07a
   .claude/skills/req-extract/SKILL.md: 98062867f5d0eeecf64db21fdbfc699aaca12d75a45a0b1d64f263f257ac950d
   .claude/skills/req-team/SKILL.md: f4fc9e4156924ad906efc3f643e26ff6079e08d805fe423afcefa7be831ec73c
   .claude/skills/req-team/references/subsystems.md: c37c01d37316e2592b611ba410354bcffefb668ecc1bdfcbc3d8071f3e1331e0
@@ -99,19 +99,19 @@ files:
   .claude/skills/status/SKILL.md: 416cdde165d9dc729b8cce63f5c10b1d4b653e45cbb590306635a1a370f9415c
   .claude/skills/test-plan/SKILL.md: d2965890cced20b12f0a0794c6fbe2a18277c444ff91d4f474047de23c02f012
   .claude/skills/usage-report/SKILL.md: 5bfe1d3a2c75cbadc8a7704d5330e5654ee00a8807a38ac8fb1fba3e2b79e946
-  .claude/skills/visual-check/SKILL.md: ee4d5d1c25d37517a44111f9ef5cbc22a323339f531452cd4f774c1d790dd4fa
+  .claude/skills/visual-check/SKILL.md: bb8d211c343fbf73b4e0e4317794cabbf3a398a941ce60051d0342d1ebde80f0
   .github/ISSUE_TEMPLATE/build-loop.md: 9bef1e2fea90668eb867479bd3f85ca8213bd4283ace58d11ee0960e5ba91a44
   .github/ISSUE_TEMPLATE/project-intake.md: dab2853bbdfcce53b1c8ed43cebb13fdae8a3f0c73d10f54af75d5df8495bec3
   .github/workflows/build-loop.yml: b9852629e939c39204c2704cf857acb61b219fa171e6f0b9e70e4734d5c1f73f
-  .github/workflows/ci.yml: 278ddfb047a6cb2690ebf88263be9d0c63215cdd6215767a2febab96117a9d19
+  .github/workflows/ci.yml: b2066679b2ff58ead0bb7682f7bc0370610fd9dcaec32e8f76109503047636ed
   .github/workflows/deploy.yml: 2695ba456f56a1b91d9f68cdd64a575fef4e409af93f3f906d031607965df5ee
-  .github/workflows/docs-pages.yml: ae0db5f0c608ea0f93d1c01060d4c1976f4a84b74d4ea910953a8cfd63366dc4
+  .github/workflows/docs-pages.yml: 1aecc27ac241c43b12ebdfa3d5aae9b78f300a42ed7822e8899f7c2d2e587d2f
   .github/workflows/poc-deploy.yml: 3fe035201c57778b88ea1975881ed8fdb7f2969a029898cc15138002ca09fa81
-  .github/workflows/req-release.yml: 8a1ddd99662d2f51cdb69705f66d9844a94b6774775766dda9a6bdbde4a4f860
-  .github/workflows/spec-check.yml: 55ac9496418f62f3c3ba11fe592b82e4194b5f5b8fd5b6acf3aa9670c0ae5f00
-  .github/workflows/spec-release.yml: f63ae571a57a6587c84c0ef8cdcd45aa4b85b9f895e3cb7a33ddf33788e409b4
-  .github/workflows/visual-check.yml: 2344623f2d0667bbefa898d455d11e25e11bde0c7c3621c95ebfdd76beb21fa5
-  docs/documents.yaml: e4a9db0e0c7ca378cfac9c74f31df0db2d03fa69678d7c2c188d7a14c18d4099
+  .github/workflows/req-release.yml: c797f7a17e946107119d37177a933c721b6fdd1fa49f675ede422008943e7e35
+  .github/workflows/spec-check.yml: 85d2d88b6e8dbfd0dc9f6f1341bb9062e946574092fcaa7094f957b3c83e1047
+  .github/workflows/spec-release.yml: 8737fbb11fcfe9cd01a17cb073f5b61b7bdaeb488efe934be3294c8ff1f7d81d
+  .github/workflows/visual-check.yml: a7042f2eb6eb6fe7ea6703cead19de7f091d7b0a1b21ed29d779ccf30328f388
+  docs/documents.yaml: b65cfbe0e81849942aaef0334831d3d0fbe7f38977c1735fda961a890c5a7d95
   templates/blank/README.md: 5c3cab0c4f559e1d7fee7af0644e06af0e5ca480be2214b59b34bfdc669e1ce7
   templates/blank/原本/docs/00-project/decisions.yaml: 1a0c86ace477d6234e32cc10a787f0c68da69d6d86028c6e1940e3a6755182e3
   templates/blank/原本/docs/00-project/environments.yaml: 41885a1e65be821f2c42911b04c50b5b882cdad278f4ad692e87cf591e7b0506
@@ -154,7 +154,7 @@ files:
   templates/blank/原本/docs/02-design/08-migration/migration-design.yaml: c2f4625b4e04e4c3cf0135e82bc657e4641129a2d0b3cafd336c77b03c6c5360
   templates/blank/原本/docs/02-design/08-migration/migration-mapping.yaml: b2c48f966e30cc744611a263fd2c44f9891e3db0ae0775e147af8e3bd1a174fb
   templates/blank/原本/docs/02-design/08-migration/migration-tools.yaml: f92ce1cf31305806d8f8b68b58fe59787ff60238165fd6f43152b3c94a9044c4
-  templates/blank/原本/specs/design/main/entities/EN-001.yaml: d215e08e7ef763f8f97ec164809a6300647e4e003d83be0e739e502127827c85
+  templates/blank/原本/specs/design/main/entities/EN-001.yaml: 82944dc7695492c071dadba209aca07aa2189497bb213a1e0473d6883f79a69b
   templates/blank/原本/specs/design/main/openapi.yaml: ba0a1507bc6f015532c7fcd8882b5cb371dec826e58a918a3623b5d568bd9188
   templates/blank/原本/specs/design/main/rules/RL-01.yaml: 03ac7e1c265a29793e53774512d9a12c4da0552ef574d0698d930cc4b15f05f0
   templates/blank/原本/specs/design/main/screens/SC-01.yaml: bd3755fc6159bcc8a18b1b01dfb6bc6492c4859a6a7340d365031057ae28ce48
@@ -260,7 +260,7 @@ files:
   templates/public/ds120-wbs.xlsx: 073a8ea1ca6536f88350a8e6f0c593b52207c70b7ad995e59ce001599b7811e1
   templates/public/ipa-nfr-grade-2018-katsuyo-sheet.xlsx: 327c281509b95e89beccd39a592be468ddb73e4cde4f85ef6d837dfcd42e3141
   templates/sheets/sample-wbs.yaml: 7d38da8e7f6434d949f52e26d276808f25d129d6c25fcd174d9af5c653f68ad1
-  templates/slides/README.md: 81aee9d3e0803158b1902859d3ecf04d36adbe54915c611b15adc8c2cd70f9fa
+  templates/slides/README.md: 9bca50f16029efda8db2d6ca3f4f663e4421f2247ba5d9d9c2d70c2376395e0a
   templates/slides/d01.yaml: 3f05634d8fae1594a61af25e20506be869dca68b8a586a36aa93b8e1e58bb583
   templates/slides/d04.yaml: 7cc87ab3a42174e28aa222033652ecd6e28141799d03a5b86bbb44582b79c873
   templates/slides/growthnow-slides.pptx: 24f22f6244213343163dd4f62c68a119fd6a0a253f0eda00396c419c4e646d7c
@@ -276,16 +276,17 @@ files:
   templates/slides/sample-schedule.yaml: 73dfa4e14e26af7223dcd61dee5b5b1240c3ba3f8cc82bfe6d40ce628143f8f2
   templates/slides/t01.yaml: e4dcb597cd38c4db3638b85a72ccb41949b37b1f083e04dfa5f3cd531a93b2f5
   templates/standards/agent-models.yaml: 1309857693802115e08261726ddb562bbf55990e8e9e49588718ea4c8403867b
-  templates/standards/check-levels.yaml: 7d90a33eabbb976ac30a983d8598e6fdf834e91f2d513c48d5d6424f31c4dd71
-  templates/standards/data.yaml: 73c55613f70514a7902d1e56042eeb5d0fa3a1da11cc61e8eafdd4e5b4bf0e93
-  templates/standards/lead-authority.yaml: 20916e1d4c19588098e52a1a515d58b18443ed25a6eed01572cdbe86ca7ca541
+  templates/standards/check-levels.yaml: 3ece2f4766f1222619a391728324f29b556f29e5a92f241d71482d27b0650d47
+  templates/standards/data.yaml: bb14bff061d65202bf5954e17ee6f89b89e82ce66c6c5a736288461df377bcfe
+  templates/standards/lead-authority.yaml: bb43aab9f2fd6bad9f6de78faac921f76d927cf951b1fc85b652f9dcbb9872c0
   templates/standards/naming.yaml: de35f4506219a2804c87ace3c9e19a6f9bd0be7607eeda059f711315751fa27a
   templates/standards/tailoring-defaults.yaml: 566c03378aa445d46938eeba2640ae1571f29a444acfcf31515b66a61671eec0
   templates/style.yaml: c5f43ae11a9cc59483a20a17ed74d64f485caaaaa9640f4ddb1eb677397d871b
   templates/usage/agents.yaml: 4604bdcaf260739f10baa7c3d691db42bdc3ef682fda23fd69aeac232a4728e9
   templates/usage/page.html: 332575f4647ee5c3bca5783bdc3615dee766db709044a0802e2e089c218e0f49
   templates/usage/pricing.yaml: 2e97f043e549507453770468fc2d39ec22b79e4f53cfef1048e8ba43e71baf23
-  tests/conftest.py: 1e7894781b888caa7f28baf69d172bedc8f8647734ea84e929bef5a02df2601b
+  tests/conftest.py: ec1538ca9b8dc9d5494577b9fae8cc01adc2553e5ccdf591c5a360453643b756
+  tests/tools/data/deliverable_paths_expected.yaml: 58e9417793701e6e5a70836e97cca4fb4432529c904e8bd30e9f6be968e74269
   tests/tools/fixtures/legacy-mini/cbl/OLDRPT.cbl: 54706b09ec0b9e5b0babb2ecd202e54a027f917447edb6d974c564d4752d1418
   tests/tools/fixtures/legacy-mini/cbl/ORD001.cbl: 59fa0fb73204043d517573b8db022e4d8a50ecc0c581b250dc23a3e513e4ca93
   tests/tools/fixtures/legacy-mini/cbl/ORD002.cbl: 6c957bf958f894213fe730beed15c361f4b88216eaf7c3fa4e71dfaaa74ae72d
@@ -301,37 +302,41 @@ files:
   tests/tools/fixtures/usage/transcript/00000000-0000-4000-8000-000000000001/subagents/agent-r1.jsonl: b94f7e87a6c1e516be359a07aff92cae98f41e37963cdad737e2b86b444d1143
   tests/tools/fixtures/usage/transcript/00000000-0000-4000-8000-000000000001/subagents/agent-r1.meta.json: caf37834e6ae836d8b7ef763c0cf306c72fff2d6b3a8ec11586a1e6a709660b6
   tests/tools/fixtures/usage/transcript/00000000-0000-4000-8000-000000000001/subagents/model-calls/calls.jsonl: ecf0216c36e7891f32bb42a44a99aab5b90570a78dc43c15beb01d62cc247d6e
+  tests/tools/relayout_case.py: 90b5673a25916e1c899fd82754a66a7e1318be9873e1befd68fa4a5db919271b
   tests/tools/test_agent_models.py: 0e9ca0232bbd3a294ca24a2bea087e5a4d76b7807731e65d98e1c6ad98b6c9f1
   tests/tools/test_blank_templates.py: 1c07872ad01ab0b99456116000181762e6bef190dec568a6df144a82cbe557f6
   tests/tools/test_build_pages.py: 239576f6d35798280ba67c99164f432ec649b99092845f7143f1122c5ef260ff
   tests/tools/test_check_levels.py: d946d9daebca09f7746c32552cee94f50f6740fa369ec89443691bb03da1287d
+  tests/tools/test_ci_scope.py: cd33677239c1b1b3a4f77b6e94180c56786c2a4f62f890834ec09035a2db408e
   tests/tools/test_cloud_figure.py: 31e3bbde35f771777b06dc4ce75022611252ffa0a4258bfc96ae5f6ebe3320bb
   tests/tools/test_common_check.py: c7ecc09668d0ef3feadf822ccf14013be17f7c35277ce512e7d245191f5314f1
   tests/tools/test_data_model.py: a7e840c8125456bf5d24166c30430bfa39f391eefdc277dd1f4a10f22d9fedca
-  tests/tools/test_data_refs.py: 0f76b80722d2574f41decc92ba2077457391247da568777193b8aa27dba68370
-  tests/tools/test_data_std.py: 4d8b6d4c8ee2f0983aed72ce225032aaa4bd5406d57506d57e90a4f51e1350f8
+  tests/tools/test_data_refs.py: ba976b09628f25f646cd0208f594657ab4870e8392a40ae0f03d1ce9a85855d2
+  tests/tools/test_data_std.py: 748b73899c56cecf1fb76cc6e5315350f09abddc376cf90f1058678ea178929a
+  tests/tools/test_deliverable_paths.py: d6dad31cfe70b610ac162a1424987ac6b20735618d0d24aa17abf1e8315367f1
   tests/tools/test_deploy_gate.py: c4e34639b2096919bd6ae55389966caacaad7ef9784460253fb6b01d3bf30810
   tests/tools/test_design_books.py: faee65d5c85a54495afb22bd63d206ce636188f51660f9753259171886f5bf89
   tests/tools/test_design_conflicts.py: 68c881f93141346f73505cafd5fa9ccccdd7f8e6a07f9410075860c06d4c460c
-  tests/tools/test_design_trace.py: 828f3d9f56c9b38b50eccab08e5d4ad08a6776c92a6c6a66fe07268a5f801109
-  tests/tools/test_diagrams.py: cd8a488032a6c6c4bfd9af0f6300a3ffcb4c1ab0b7d246e7a572bce5f7a1d495
-  tests/tools/test_doc_import.py: f76148e5024c225c3f4267672a5abc83a419c64a0677d1f5acbc0d4de09a3289
+  tests/tools/test_design_trace.py: 4525a83b382d59eca9e69e2bb3b488218d88d2f7d75040f094ade5254e3d9ab4
+  tests/tools/test_diagrams.py: fc2382790796e01e5b69638177e87eca3326674b88faef7f2c3dcbb066a6cd6d
+  tests/tools/test_doc_import.py: 00773b5833a60328c7b16e49956bc7f6ea474c2f87258492175591734ab39aa8
   tests/tools/test_doc_style.py: 9b7523eb3557dea7d563a8807932c47ecc4e9dd93aac667161df696a3dcccc6f
-  tests/tools/test_docstruct.py: 7cadd4b4ff9a3ab59206355da5aa120cac71ed0819978beacaeb52e0ab89c6b3
+  tests/tools/test_docstruct.py: b4a8b5d87298c4ed03ac148a3efb92e4f785a559fe48d1ce86a484a75712cb0c
   tests/tools/test_estimate.py: e048767454e0b2ce207c94ed57817c018abbc05533ac667b9ee3fbd30df70865
-  tests/tools/test_flow_sheet.py: 979db923af4e2ccf49e8c0102f55e29cf06dc34068ecc4edca4154a28bf899c8
+  tests/tools/test_flow_sheet.py: 886993775fb83cd5bc4ba5e1b429cde4db6dae4c8354a51c71e2a899b36ad73b
   tests/tools/test_func_design.py: 45bc2b679cbf34d11e56d6b3d50793280d55edaed81a0b90169168c73d14f4c6
   tests/tools/test_gen_ddl.py: 59afcd1e8ffb03ef1e12cc571d4cdfd65cb5e3a5278fcd6ce97fbf92f4c1b101
   tests/tools/test_gen_fingerprint.py: beba406fecf42bd5b36676de46babf18ac763b5ba9e710e6117f3c28a0176d0c
   tests/tools/test_git_start.py: 2ee19066fbf3fc8e00f7700aae7de404fec5f92d565607ae1d745b5058b83e06
+  tests/tools/test_guard_holes.py: dc824ea00d75a7dabc4ca29df7abd8d9e663978a5379fd978392f66105625a98
   tests/tools/test_hooks.py: ca9af811a850df411a2f0767bbfd4f9d12a0d535844087d9b00aa3d67142d781
   tests/tools/test_impact.py: 78358c23201be60cf2ecbfce77457ab6ec44bc9b53b20013e9decdf1955cc10a
   tests/tools/test_infra_docs.py: 5d606929cf31fac9fc59a51981f8baa14335c92ad3c2d01a77592bdef9618645
-  tests/tools/test_inquiries.py: ced17240728dcc0056804053ebf71fa3c967bb0005dd4ed18eba0f450320bd33
-  tests/tools/test_intake.py: 52c884d313a51ad15bd686237a723250952a935d4021972006c06c466dadb4f4
+  tests/tools/test_inquiries.py: ad5cea809576edb33c4b8b946866b6086184cb5d0d9fe6bd67f43d41b2252c7a
+  tests/tools/test_intake.py: 58876a462c9b63da7e2931a0f7eb3566d655b32217aaf8670fe602d01c3b1c57
   tests/tools/test_lead_authority.py: e303e67fa7f8c146e911c39bafd59715d1ac4ce3cf931e7e0a24fd2ba2d7dec5
   tests/tools/test_lead_brief.py: 4faaa43698ed862b157429a9978002a04532c9a5771994931920af88a6fdc4b4
-  tests/tools/test_lead_hooks.py: 8a1f091f302d5588537e05915861df1f26d54fe9808b128ea162a779b7665e79
+  tests/tools/test_lead_hooks.py: 5c2af5277aca0cc04371c7d603d187815d1793bbe8027ba4147bbb7169f029ab
   tests/tools/test_lead_run.py: 331168d3d5fbe9ace1f339d3aec669de1f8e5bd6d9e316d85f26e783ff3a3fbe
   tests/tools/test_legacy.py: 17e5224958773985c9c90c34ff81155e7e7d539e03db668716b899aa08cfaf28
   tests/tools/test_legacy_scan.py: dc032e2788745e12a2af69812af55985dc8075bf8a30d12e19566e6d0f93cad9
@@ -339,53 +344,59 @@ files:
   tests/tools/test_line_overlaps.py: a44531f038a89bfa3799ff5d3e064dc4e94fdec3d7d9b3ea1b119a3af5a4ec72
   tests/tools/test_mig_design.py: a595fbf30b7d7cde2f9f6f03d32f7eb80e8e494662409687b08eb88b9352766d
   tests/tools/test_mig_entry.py: 9a9496ded5539a75f6592e6add7f1caf8df28684735d1e9212c206d0b5feab71
+  tests/tools/test_migrate.py: 8f3adff50428a22a5de325fabb89230aca23ab865be415c96de82abfbe64e722
   tests/tools/test_naming.py: ccfbcdfdfffddf7b2b7443ce9e3586dd4d3833f2431fc2be619032ca79f94ab4
   tests/tools/test_narrow_layout.py: b61e36b95eafa20a444fb9e63450560b27e099b0a52c250ca6558adf527dbbd7
+  tests/tools/test_no_legacy_paths.py: b8bda66fda5536699e0d2b02ea182124a630c32fbc6b4f13355ade844c66565b
   tests/tools/test_org_layout.py: 915f885ea63827a46cf8945d460d013d2e28d5c56454cc78f2dbefe8209a5d4c
   tests/tools/test_people.py: 23d04bc85b97494b6e230bbd5d5266a439bc4f99b3baa0c9e28ab1d63d1490b1
   tests/tools/test_people_sheet.py: 60e8e143580f51bd9bec4836a635c267f1cb5639212157d45f6c803aec962549
   tests/tools/test_phase_close.py: fae5b0870000199132fe8cdcec615054af924c7d09072511b5c51f0b52305d88
   tests/tools/test_pj_manage.py: 167ee1897b019465a2b35ac9b5413b5a08f8f573d6b50d2254bfeb4b1c5ed53b
   tests/tools/test_plan_docs.py: 046f6d6d60334d9b23a86337e12c952edc4be4b85bb89e69751a48a07297b88b
+  tests/tools/test_relayout.py: 987294e2ea44bd558b83ccec3b113a83e49118d4eecff6f56badd7228e4bd734
   tests/tools/test_render.py: 6678584c291b660cbfb9c45f61b7d6313694869c6217d668b0539a69ee343f5e
-  tests/tools/test_render_forms.py: d1617dad6d604ab694228e5a2dcf6d7fcd6f76c0a97cd9c609395dc7cb9b7fe8
+  tests/tools/test_render_forms.py: b96f547d7780db2793997a1756b06bc37cfc23ca8b3f631e81bb6354089e58cf
   tests/tools/test_render_human.py: 29bc5359e7d630ab70da6557e48516722cb7adfd1eeb818489e8a23138d7f4de
   tests/tools/test_render_prose.py: 20f4430d82ba89209755df887325e3c7caf3229dc3521e356d3140b4715eb6c7
-  tests/tools/test_render_slides.py: c6c306850b44ac79ce2387e28b324a5256bd6f5c435500e91f27b7fa3312e269
+  tests/tools/test_render_slides.py: dd62d37469cf34708b40d97de6559168fb90ce7d3690a8db648f8eb311208859
   tests/tools/test_req_model.py: 9e8aeea42ed1d10dcb5b09581d63530eaa6b781a8fd2954dfceba32e5374a11c
   tests/tools/test_req_ready.py: 0d97848d3d177c4d42affd6cc053cd92fe393d9fd7f1620722fd929b13357693
   tests/tools/test_review_sheet.py: 4470378f05bba82d6b96b3374793c0e0bf207b37499af83f33632c47c3ab6be2
   tests/tools/test_review_summary.py: 0f5cb16ba16d3be266a62d8a5f3194cfff56ac568df3832de980fee760a7d4d3
+  tests/tools/test_roundtrip.py: f212428009b9817829ccf68ed2d89dc0a075f33a0f7e9678f542480aa86bf45d
   tests/tools/test_runbook_sheet.py: 53742a0956e48cbcbf67ba4689944174102484d0f8db0ded7b545a9eb01519f2
   tests/tools/test_spec_check.py: 6a4d00afa46b4ed28ef321677e5bc717cfe632aeef1ded21de1995a80eec0ca7
   tests/tools/test_subsystems.py: d19da64371297396dd7476f96929629ca13848c2127a0e01df0eac4b45e5badd
   tests/tools/test_tailor.py: 6a774c92acac5479e9ae29d1993f78a39407cd01af9c9b67663ae1e06b1c6644
   tests/tools/test_test_trace.py: e4e100f7a107ed4c825efd1007c52e521a2b8518c1540d89ccbcdf5aded4e36f
   tests/tools/test_usage_report.py: ee224eb510361648c9c28a2de7f04d20e95f70bd7ed1ad03cf9f31ccbd5dc852
-  tests/tools/test_visual_check.py: 56b42be1efe535001cf7540404392f8a4c3cba6678520e4f7d6432b55e4bbf8e
+  tests/tools/test_visual_check.py: 65b76384125b513249e5e4f077b81cfa53a13c87d957e779c0a11817e07141b9
   tests/tools/test_wbs_catalog.py: 870afd2320037459146c31d89f82c6105b0c4c24db1b7fb03beb82dfe5315793
   tests/tools/test_wbs_deps.py: 4fa77cc3332ca73ee6e93c7fbe8a76c09e5a63991c02cdba21f305929da0ff7b
   tests/tools/test_wbs_plan.py: a63e6c3be819a81688a6f006142c2d75d94a280afeab6f3fe9c29610e38fa89f
   tests/tools/test_wbs_sheet.py: 8f46b1146213321c18c2e2eb687dc2c6058393fbab6c6906116b0afe9d0b5ba5
-  tests/tools/test_wbs_sync.py: d6cb88fd8dd4b55ed3d255c460fabcaef139537df34d92453d864acb342dc7d8
+  tests/tools/test_wbs_sync.py: 13966e2684ea667571fa0a1a89fb2448fccb6353b55ca82484726f60b0843b2e
   tools/blank_templates.py: 986ed14123e5e042c1ecd2d23224ec64cea814abc02116e0e2a24e770678cbfe
   tools/build_pages.py: 68036af3049066f7509859307d36ee19bd7d977e2b008807752f178ae9cf68db
   tools/case_type.py: 58cfb99b7df5b80f55e922ccfc226564fb74ae8b1cce0b60ee355c2c27c1e379
   tools/check_levels.py: f53a0d50a9883baab65b77db4b0426de4a31c5937fbf231bb18837fd396e6281
+  tools/ci_scope.py: 28655b80b859062f13b8d74cf29bacd8f1c76ffdf8ca7290b3c0176b3ead64f5
   tools/cloud_figure.py: fda5b9054c1558099680802c2929cfd59f25fb07c5a43c5225ba696bc66a16f3
   tools/common_check.py: ff8fc71cf3438f922b493090b09f0010d02c7beb63bc3616476fc3fac52ff9ea
   tools/convert_xls.py: 5ba04616513c0c853cf7d308fe0e40a44383e76481bd90536b96870ded8f340d
   tools/data_model.py: fb779887915c13bb9887b0bcd7ca476ecc5093b0d22c7a477b159e9026947534
-  tools/data_std.py: eb427f535d645723f7a668f58d1e2b27f68f1b91e54a5165adb3e34a83361a6e
+  tools/data_std.py: a31e22cd91b4860248a78f1deae796796723fa9844832d43bf70f7b5f8908299
+  tools/deliverable_paths.py: 79968698164d3eada408b30e71b9a937bd4aa9e75a9ca37e32caf2857864c904
   tools/deploy_gate.py: 35149a92ef306920a49636bbee3923d06b19604c38356703802ee414a97d44b5
-  tools/design_books.py: ac5d5ad990ead706d1ea86d4eb9cbefbc841a072b52811aa59776e4d76c48672
-  tools/design_conflicts.py: 655d4aaafdf4ad8fcc5ccd5604f33bce6370139aff8102bca5564a60633bb340
+  tools/design_books.py: 2d2eb85f8f1e19a8387e6ee3f24dadf41e477b3a238bb3da0d924531665c2bd1
+  tools/design_conflicts.py: 395a981571e94ad50c113a7e065df40df44d766f3902e673484754781946bf1e
   tools/design_figs.py: c236d184418a45a9677931f024185037bb40755bcdeea52c77c7b100291c6b72
-  tools/design_trace.py: d4363f155990c02caa02984272248b69c8c9bf92bc06c4b70d070d60a196d82b
+  tools/design_trace.py: 2d4907a75c7ea21a7715fcbc52d1f6413b3f27f69a23c689654ff55b3249b292
   tools/diagrams.py: f215adf35494318d714cc63acb16b3d6c1adf7cc37e6db61a24049a0ed7a6448
-  tools/doc_import.py: 8bf02bb7b42dcb7620dec31409aea0b53303d2c436cbaff682d0f47f471793ff
+  tools/doc_import.py: f84dafdf56b197c503d31bfd5771ce27936c2d7e9424ff8d53e3b7be419d62e3
   tools/doc_layout.py: 706b7b353db3a1182412f5b1660c559159470274ca0df8cba128685a99649b8c
-  tools/doc_map.py: 356a68330f186edf1ee9e4e3c20ab32ff49ce466a6f31f49be17eba5860f4189
+  tools/doc_map.py: a2801c6c91eebebb09d1487bc2a930932f92bea2d93c79a3c91f1c835a740f5e
   tools/doc_style.py: 57e9ba7fa49869e1ed905725845abfcbad94266a4c11030ff160c3d6e0a11880
   tools/estimate.py: f7769803ac5cebc702c3e3a9009959cdf8b9f76d5c25b945de2427a90a8dbc34
   tools/flow_sheet.py: 9afc8d4b00b73e9fa76ccde9d046b18b638c56b988ddc6572a3fc801dab6c2d7
@@ -394,8 +405,8 @@ files:
   tools/gen_fingerprint.py: f697245ba7bf251ef3afa1e033d15c8455052ab3ee3e5c285bc0f36920943e91
   tools/impact.py: 324a700652cd38ab971fe4bef1e70a401eb1321706963b516b4570482a494218
   tools/infra_docs.py: 411117aa09caaedca3ec36e1597daf9830dc4951f957592ad0a8d15f85f103be
-  tools/inquiries.py: d0393311b0c3e10e555b88be5968c7324f3f2e26801234444a7bbd0c8e21c3c5
-  tools/intake.py: 2f34ad9c55bc7a2232e198be9205667b1bdcb693198df4b4ba4a42487867ef59
+  tools/inquiries.py: 9d07bf3e4a5c6cc2da82e9ac8c32b764dca8b9f47f16ca6f0b4a76749f1a93a3
+  tools/intake.py: 3fbf1dc98a492a64409e554f611e78aac2de95846ff8c596551107e1eb37325c
   tools/lead_authority.py: daa7b787989c5b9fb7356a49c6accf73c0f29b4b38c545415abcf45a666a2dae
   tools/lead_brief.py: 04a234ab1bf58cc00c8a80c7ed237bdc17922cc87ad281fd55f9faaff2919d36
   tools/lead_merge.py: 7ded09258c6c7d3139daa5aef21d640fb1f36d6633bc6fdab0538c48c7143028
@@ -415,25 +426,26 @@ files:
   tools/pj_manage.py: 8d8f506069dac580fa92c668f10ed85b10d32502f2e817f924bbf294ff6d4862
   tools/plan_docs.py: 7aea03a616b4a2a17591084284f08c00bc777f483d17c6d50cab799a2ba044e9
   tools/refs.py: abf54a3cd45ffde44310b99518a41a2dfdcd0bce0864bb5b3410aba42cdd2852
-  tools/render.py: 85c395f5fbf9946110c28863a4a70b4712967bd8f90580d1a8699c9a07339a3e
+  tools/render.py: 7b778895566ef444f1c2e7b4c982d5c42301b867d8151ec6c5563eec54bab3d4
   tools/render_forms.py: eb44a14d38a29738546adc760cc775b2d5ee9c382cee5343434b59ba49aeedff
-  tools/render_slides.py: 607e53c2c4926347201436e68ba1ce25a40b35035cf88f1a4831cedbfbd9a383
+  tools/render_slides.py: b51b1cecfdf702a768f85c13d749be625f34bba5498d5f52b9d60ec9857b1e7c
   tools/req_model.py: 4df3a17f165815b180e779c1c14feefb900ae418f04b7345a8c1af289e1d889e
   tools/req_ready.py: 7b1f8eaef5402f06625a1dd0dbd09d17a225861f9caf3a27092fa33051d0a099
   tools/req_sheet.py: 024048bbd4138157549c3f28579b7d97d0876412a37a03a7e66075675804bd7a
-  tools/review_sheet.py: 27d76325d7ac4118e27a73ce30b233848938c70a9e72992143cee072ea562694
-  tools/review_summary.py: e15c5d1e1d3c8c6017152c9def348e9a0694332701e96a1d01095ae2f18ffe33
+  tools/review_sheet.py: f6906715ead36b5604931e37d258f56f6f4e68496a1bf44bc3da05dfcb33d051
+  tools/review_summary.py: 7146914cec30f18c085ae04b8a2087beb6a4486247d6bf27970f9b918cda9eb2
   tools/revisions.py: 0a32bd2700cc3dc5618b05f21ace1b8cd8d9aa95c36e98a23ff6417e72f5c9ba
   tools/runbook_sheet.py: 09c085fc8818d611af5bced6b1fce22120f420e0d65ab8f17fbabfb46c06859e
-  tools/spec_check.py: 9a491123a3444e10b54b78502f7e652cfa064806d784dc63790adb76c43eb894
-  tools/subsystems.py: 7de1bc6ff4f81432e76b1b8da87b42b159f2a3a3bbf4f500c1f535cfe8a76833
+  tools/site_links.py: d62fe4c988c599d7f699ebfca6d935b8b3a50aa1e70d0e2478d04ebc833c74ba
+  tools/spec_check.py: 54afb76d42fad6629e83b0056cba76bd7bbd5c892f2addc381490e077d208903
+  tools/subsystems.py: f31d16b33b5e546112386f4fa76fa97c7ecca5e8f761f33b8ea6f8e0e7544695
   tools/tailor.py: 6fe4a00e7c80058260dc7f48f3918babdda31cae1da8c7619bd84565e899a977
   tools/test_sheet.py: 4fb8eccfaec36c5d957b606fa9f0bb6b0359cca26ed08f5cdc323210b2083903
   tools/test_trace.py: 84dea099c351d62053741e674573eecc76a166f9fbb6b91bda78c81b10c68bb7
   tools/usage_report.py: c821aaf34141fcf012ad001a529010c6a826d7bf75a95ee37ef1a4f9363ee98c
-  tools/visual_check.py: 5d7cb9b13b4739d3c05258be14275d45acb9e68c676e1a2d74c6653ac6411666
+  tools/visual_check.py: c8375c4c12831a02f54baae1a624aa7da5947bb4fcdc0b84d2bb2b7a776dfda9
   tools/wbs_catalog.py: e6e1040ccef5079bef049e4eacec6400b204200ef62d333dfe5dd9dd25306028
   tools/wbs_deps.py: f1b4cb2b67308caf47f67ba7d29261a0ddc634482293ba08daf55f5fad00e5b4
   tools/wbs_plan.py: 3c5879c8f165ee9cedc2d9dba408dead7a5bb0bab08a4ae27bbe3db762bf5a32
-  tools/wbs_sheet.py: c578536bbddd701092aff95822c1fd0af8cf183324570534b7df2418c00a1176
-  tools/wbs_sync.py: 94c8ac509482401aff9d00f139f72aa2591128a39864c227e5fd2c9aa88fdb15
+  tools/wbs_sheet.py: 7d6387f252f9d040430d06bae8903ae734c379f99b600c57a5697af6836b8e57
+  tools/wbs_sync.py: d14d433fd144d86aa8f0f9465e8c017783782bdd62bd5b5470bcd78e49700494
