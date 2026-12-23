@@ -40,4 +40,4 @@ notes:
   - "段 2・4 以降（直す前後の画像・文の和語・データの残り・テストの残り・レビュー）はこの回の担当の範囲の外"
   - "deliverables/ は作り直していない（汎用版の同期の後に作り直す）"
 result: "段 1・3 を PR に出した（ドラフト。マージしない）"
-pr: null
+pr: "https://github.com/SAS-Sasao/growthnow-trial-app/pull/15"
