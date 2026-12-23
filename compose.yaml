@@ -1,0 +1,117 @@
+# 手元の開発環境（localhost 限定）。クラウドへは何も出さない。使い方は docker/README.md
+# 技術スタックは docs/02-design/00-architecture/tech-stack.yaml の status: 確定 の行だけを使う
+# プロジェクト名は固定しない（フォルダ名。.env の COMPOSE_PROJECT_NAME で変えられる）。
+# コンテナ・DB のボリューム・イメージは clone ごとに分かれる
+
+x-web: &web
+  build:
+    context: src/web
+    dockerfile: ../../docker/web/Dockerfile
+  image: ${COMPOSE_PROJECT_NAME}-web:dev
+  environment:
+    API_PROXY_TARGET: http://api:8000
+  depends_on:
+    api:
+      condition: service_healthy
+
+# 手元の代わりの部品の設定（DC-095・ADR-008・MD-30）。この compose は手元専用なので、指定が無ければ代わりを選ぶ
+x-local-env: &local-env
+  APP_ENV: ${APP_ENV:-local}
+  AUTH_MODE: ${AUTH_MODE:-stub}
+  FILE_STORE_MODE: ${FILE_STORE_MODE:-stub}
+  MAIL_MODE: ${MAIL_MODE:-stub}
+  EXTERNAL_IF_MODE: ${EXTERNAL_IF_MODE:-stub}
+  LOCAL_FILE_DIR: ${LOCAL_FILE_DIR:-/data/files}
+  LOCAL_EXCHANGE_DIR: ${LOCAL_EXCHANGE_DIR:-/data/exchange}
+  LOCAL_MAIL_DIR: ${LOCAL_MAIL_DIR:-/data/mail}
+  LOCAL_USERS_FILE: ${LOCAL_USERS_FILE:-/data/users/local-users.csv}
+
+services:
+  db:
+    image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    mem_limit: ${DB_MEM_LIMIT:-512m}
+    cpus: ${DB_CPUS:-1}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env が無い。cp .env.example .env して値を入れる}
+      POSTGRES_DB: ${POSTGRES_DB:-growthnow}
+      TZ: Asia/Tokyo
+      PGTZ: Asia/Tokyo
+    ports:
+      - "127.0.0.1:${DB_PORT:-15432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # 初期化は空の DB を作るときの 1 回だけ流れる。db/schema.sql は生成物（tools/gen_ddl.py）
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+    healthcheck:
+      # 初期化の間の仮のサーバは TCP を受けないので、-h を付けて初期化の完了を待つ
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      target: app
+    image: ${COMPOSE_PROJECT_NAME}-api:dev
+    mem_limit: ${API_MEM_LIMIT:-512m}
+    cpus: ${API_CPUS:-1}
+    environment:
+      <<: *local-env
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-growthnow}
+      TZ: Asia/Tokyo
+    ports:
+      - "127.0.0.1:${API_PORT:-18000}:8000"
+    volumes:
+      - ./src:/app/src:ro
+      # 手元の代わりの部品がファイルを置くフォルダ
+      - ./local-data/files:${LOCAL_FILE_DIR:-/data/files}
+      - ./local-data/exchange:${LOCAL_EXCHANGE_DIR:-/data/exchange}
+      - ./local-data/mail:${LOCAL_MAIL_DIR:-/data/mail}
+      - ./local-data/users:/data/users
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web-internal:
+    <<: *web
+    mem_limit: ${WEB_MEM_LIMIT:-512m}
+    cpus: ${WEB_CPUS:-1}
+    command: ["npm", "run", "dev:internal"]
+    ports:
+      - "127.0.0.1:${WEB_INTERNAL_PORT:-15173}:5173"
+    volumes:
+      - ./src/web/internal:/app/internal:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web-portal:
+    <<: *web
+    mem_limit: ${WEB_MEM_LIMIT:-512m}
+    cpus: ${WEB_CPUS:-1}
+    command: ["npm", "run", "dev:portal"]
+    ports:
+      - "127.0.0.1:${WEB_PORTAL_PORT:-15174}:5174"
+    volumes:
+      - ./src/web/portal:/app/portal:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5174/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-data:
