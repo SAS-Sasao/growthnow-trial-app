@@ -1,15 +1,15 @@
 # エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
 # 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-038
-name: 請求
+name: 請求ヘッダ
 concept: CE-017
-table: invoices
+table: invoice_header
 kind: トランザクション
 tenant: false
 description: 締めで作る請求先ごとの請求（請求書 1 枚）。出し直しは新しい請求として作り、元は取り消しで残す。移行した売掛の残りは請求区分「移行残高」の請求として持ち、入金の消込の相手にする
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: 採番の表, table: EN-050, format: "IV + 10 桁の数字（採番 EN-050 の番号種類 invoices.invoice_no の次の値を前ゼロで埋める。例 IV0000000001）。年を含まず、年で 1 に戻さない。欠番を許さない（請求を作るトランザクションの中で採番の行を FOR UPDATE で取って 1 足す。DP-04）。取り消した請求書の番号は残し、出し直しは新しい番号を採る。移した過去の請求書番号と移行残高の請求の番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す"}}
+  - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: 採番の表, table: EN-050, format: "IV + 10 桁の数字（採番 EN-050 の番号種類 invoice_header.invoice_no の次の値を前ゼロで埋める。例 IV0000000001）。年を含まず、年で 1 に戻さない。欠番を許さない（請求を作るトランザクションの中で採番の行を FOR UPDATE で取って 1 足す。DP-04）。取り消した請求書の番号は残し、出し直しは新しい番号を採る。移した過去の請求書番号と移行残高の請求の番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す"}}
   - {name: 締め, column: closing_no, type: string(12), fk: EN-037.closing_no, decided_by: [DC-086], description: "締めで作った請求はその締め。出し直しの請求は元の請求（出し直し元請求）の締めを写す（DC-086。出し直しは次の締めを待たずその場で発行し、請求書一括発行 BT-07 は読まない）。移行残高の請求は空"}
   - {name: 請求先, column: billing_code, type: string(10), required: true, fk: EN-011.billing_code}
   - {name: 請求区分, column: invoice_type, type: "enum(通常,出し直し,移行残高)", required: true}

@@ -217,7 +217,7 @@ items:
   - {id: MAP-199, set: MS-10, old_table: TBD, old_field: TBD, old_name: 退職日, entity: EN-001, attr: retired_on, rule: "いまの社員のデータに退職の日があればそのまま。無ければ空にし、退職の区分の社員の日は人事が稼働の前に登録する（TBD）", default: 空}
   - {id: MAP-200, set: MS-02, old_table: "（なし）", old_field: "（なし）", old_name: 販売終了日, entity: EN-018, attr: discontinued_on, rule: 販売中の商品だけ移すので空で入れる。販売をやめる予定の日は商品部が稼働の後に登録する, default: 空}
   # ---------------------------------------------------------------- 2026-12-21 改訂で足した行（採番 EN-050 の初めの値。DC-074）
-  - {id: MAP-201, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 採番の番号種類, entity: EN-050, attr: number_type, rule: 請求書番号の 1 行を入れる（番号種類は請求の表と列の名前 invoices.invoice_no）, rules: [MR-17], default: invoices.invoice_no, decided_by: [DC-074]}
+  - {id: MAP-201, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 採番の番号種類, entity: EN-050, attr: number_type, rule: 請求書番号の 1 行を入れる（番号種類は請求の表と列の名前 invoice_header.invoice_no）, rules: [MR-17], default: invoice_header.invoice_no, decided_by: [DC-074]}
   - {id: MAP-202, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 採番の次の値, entity: EN-050, attr: next_value, rule: "1 を入れる（新しい請求書番号は IV で始まり、移した過去の番号と重ならない。INQ-123 の回答でいまの番号の続きにすると決まれば、移した最後の番号 + 1）", rules: [MR-17], default: "1", decided_by: [DC-074]}
   # ---------------------------------------------------------------- 移さない項目
   - {id: MAP-188, set: MS-01, old_table: TBD, old_field: TBD, old_name: 得意先の FAX 番号, unmapped: "移さない（新しいシステムの医療機関には持たない。発注元が要ると言えば医療機関に足す。TBD）"}

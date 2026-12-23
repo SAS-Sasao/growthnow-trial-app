@@ -5,7 +5,7 @@ id: EN-051
 name: ジョブ記録
 aliases: [ジョブの記録]
 concept: CE-025
-table: job_runs
+table: job_log
 kind: トランザクション
 tenant: false
 decided_by: [DC-073]

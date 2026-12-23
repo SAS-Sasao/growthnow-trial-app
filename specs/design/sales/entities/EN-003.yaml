@@ -3,7 +3,7 @@
 id: EN-003
 name: 物流センター
 concept: CE-002
-table: distribution_centers
+table: distribution_center
 kind: マスタ
 tenant: false
 description: 商品を保管し出荷する拠点（第 1・第 2 の 2 か所）。在庫はセンターごとに持つ

@@ -15,25 +15,25 @@ layout:
   - {name: 選んだ受注, items: [受注の明細, 承認のコメント, 取消理由]}
   - {name: 操作, items: [承認して確定, 承認しないで止める, 受注照会を開く]}
 search:
-- {name: 受注日, kind: 範囲, maps_to: 受注.受注日, type: date}
-- {name: 医療機関, kind: 選択, maps_to: 受注.医療機関}
+- {name: 受注日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date}
+- {name: 医療機関, kind: 選択, maps_to: 受注ヘッダ.医療機関}
 - {name: 保留理由, kind: 複数選択, maps_to: 受注明細.保留理由, default: 与信超過}
-- {name: 受付者, kind: 選択, maps_to: 受注.受付者}
+- {name: 受付者, kind: 選択, maps_to: 受注ヘッダ.受付者}
 list:
   columns: [受注番号, 受注日, 医療機関, 医療機関名, 税抜合計金額, 与信限度額, 与信の残り, 超える額, 保留理由, 受付者, 保留からの営業日]
   sort: [{by: 受注日, order: 昇順}, {by: 受注番号, order: 昇順}]
   page: {size: 50, max: 1000, over: 条件を絞るよう出す}
   next: SC-17
 fields:
-- {name: 受注番号, area: 保留の受注の一覧, io: 表示, maps_to: 受注.受注番号, type: string(12)}
-- {name: 受注日, area: 保留の受注の一覧, io: 表示, maps_to: 受注.受注日, type: date}
+- {name: 受注番号, area: 保留の受注の一覧, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12)}
+- {name: 受注日, area: 保留の受注の一覧, io: 表示, maps_to: 受注ヘッダ.受注日, type: date}
 - {name: 医療機関名, area: 保留の受注の一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 税抜合計金額, area: 保留の受注の一覧, io: 表示, maps_to: 受注.税抜合計金額, type: "decimal(12,0)"}
+- {name: 税抜合計金額, area: 保留の受注の一覧, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)"}
 - {name: 与信限度額, area: 保留の受注の一覧, io: 表示, maps_to: 与信限度.与信限度額, type: "decimal(12,0)"}
 - {name: 与信の残り, area: 保留の受注の一覧, io: 表示, type: "decimal(12,0)", check: 与信限度額から売掛の残り・未請求の出荷・確定した受注の未出荷の分を引いた額（FN-009。API-008 が添える）}
 - {name: 超える額, area: 保留の受注の一覧, io: 表示, type: "decimal(12,0)", check: 税抜合計金額 − 与信の残り}
 - {name: 保留理由, area: 保留の受注の一覧, io: 表示, maps_to: 受注明細.保留理由, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)", check: 承認できるのは与信超過だけ。ほかは表示だけ}
-- {name: 受付者, area: 保留の受注の一覧, io: 表示, maps_to: 受注.受付者, type: string(36)}
+- {name: 受付者, area: 保留の受注の一覧, io: 表示, maps_to: 受注ヘッダ.受付者, type: string(36)}
 - {name: 保留からの営業日, area: 保留の受注の一覧, io: 表示, type: integer, check: 2 営業日以上は琥珀の印（営業事務と担当の営業へ知らせが出ている）}
 - {name: 承認のコメント, area: 選んだ受注, io: 入力, type: string(200)}
 - {name: 取消理由, area: 選んだ受注, io: 入力, maps_to: 受注明細.取消理由, type: string(200), check: 承認しないで止めるときは必須}

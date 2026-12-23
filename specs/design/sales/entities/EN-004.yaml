@@ -3,7 +3,7 @@
 id: EN-004
 name: 利用者
 concept: CE-024
-table: users
+table: app_user
 kind: マスタ
 tenant: false
 description: ログインする人の口（社員と医療機関担当者）。共通カラムの作成者・更新者はこの利用者 ID を入れる。認証の仕組み（社内の認証・多要素認証）は方式設計で決める

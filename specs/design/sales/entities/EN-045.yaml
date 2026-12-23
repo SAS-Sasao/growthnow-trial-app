@@ -3,7 +3,7 @@
 id: EN-045
 name: センター稼働日
 concept: CE-002
-table: center_operating_days
+table: center_operating_day
 kind: マスタ
 tenant: false
 description: 物流センターが営業日カレンダーの休みの日（土曜など）に稼働する日。行が無い日は営業日カレンダーに従う。出荷の指示を送る日と出荷予定日の計算に使う

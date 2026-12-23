@@ -21,7 +21,7 @@ search:
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
 - {name: ロット番号, kind: 一致, maps_to: ロット.ロット番号}
 - {name: シリアル番号, kind: 一致, maps_to: 出荷実績明細.シリアル番号}
-- {name: 出荷日, kind: 範囲, maps_to: 出荷実績.出荷日, type: date}
+- {name: 出荷日, kind: 範囲, maps_to: 出荷実績ヘッダ.出荷日, type: date}
 list:
   columns: [医療機関, 医療機関名, 納品先名, 出荷日, 商品, ロット番号, シリアル番号, 使用期限, 出荷数量, 預託在庫の残り]
   sort: [{by: 医療機関, order: 昇順}, {by: 出荷日, order: 降順}]
@@ -31,12 +31,12 @@ fields:
 - {name: 商品名, area: 回収の対象, io: 表示, maps_to: 商品.商品名, type: string(200)}
 - {name: ロット番号, area: 回収の対象, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: ロット番号管理要否が要の商品は、ロット番号かシリアル番号のどちらかが必須。管理しない商品は空にして出荷日の範囲で探す}
 - {name: シリアル番号, area: 回収の対象, io: 入力, maps_to: 出荷実績明細.シリアル番号, type: string(40)}
-- {name: 出荷日（から）, area: 回収の対象, io: 入力, maps_to: 出荷実績.出荷日, type: date, check: ロット番号を管理しない商品では必須}
-- {name: 出荷日（まで）, area: 回収の対象, io: 入力, maps_to: 出荷実績.出荷日, type: date, check: 出荷日（から）以後}
+- {name: 出荷日（から）, area: 回収の対象, io: 入力, maps_to: 出荷実績ヘッダ.出荷日, type: date, check: ロット番号を管理しない商品では必須}
+- {name: 出荷日（まで）, area: 回収の対象, io: 入力, maps_to: 出荷実績ヘッダ.出荷日, type: date, check: 出荷日（から）以後}
 - {name: 状況, area: 検索の状況, io: 表示, type: "enum(受付確定,検索中,検索済,0 件)", check: 10 分以内に出す。検索中は経過の時間を出し、画面を離れても検索の番号で戻れる}
-- {name: 医療機関, area: 出荷先の一覧, io: 表示, maps_to: 受注.医療機関, type: string(10)}
+- {name: 医療機関, area: 出荷先の一覧, io: 表示, maps_to: 受注ヘッダ.医療機関, type: string(10)}
 - {name: 医療機関名, area: 出荷先の一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 出荷日, area: 出荷先の一覧, io: 表示, maps_to: 出荷実績.出荷日, type: date}
+- {name: 出荷日, area: 出荷先の一覧, io: 表示, maps_to: 出荷実績ヘッダ.出荷日, type: date}
 - {name: 出荷数量, area: 出荷先の一覧, io: 表示, maps_to: 出荷実績明細.出荷数量, type: integer}
 - {name: 使用期限, area: 出荷先の一覧, io: 表示, maps_to: ロット.使用期限, type: date}
 - {name: 元の受注番号（保管）, area: 出荷先の一覧, io: 表示, maps_to: 保管出荷実績.元受注番号, type: string(20), check: 6〜15 年前の保管出荷実績の行だけ}

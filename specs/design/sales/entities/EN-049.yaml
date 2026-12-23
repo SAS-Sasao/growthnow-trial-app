@@ -10,7 +10,7 @@ id: EN-049
 name: 受付記録
 aliases: [受付の記録, 受付の記録の表]
 concept: CE-025
-table: idempotency_records
+table: idempotency_log
 kind: トランザクション
 tenant: false
 decided_by: [DC-073, DC-084, DC-088, DC-092]

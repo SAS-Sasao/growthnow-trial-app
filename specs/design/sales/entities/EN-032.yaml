@@ -3,7 +3,7 @@
 id: EN-032
 name: センター在庫
 concept: CE-016
-table: center_stocks
+table: center_stock
 kind: トランザクション
 tenant: false
 description: 物流センターのロットごとの在庫の数（写し）。ロット番号を管理しない商品はロットなしの行で商品ごとの数量を持つ

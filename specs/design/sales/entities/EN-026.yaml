@@ -1,9 +1,9 @@
 # エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
 # 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-026
-name: 出荷指示
+name: 出荷指示ヘッダ
 concept: CE-014
-table: shipping_instructions
+table: shipping_instruction_header
 kind: トランザクション
 tenant: false
 description: "確定した受注から作り、倉庫管理システムへ送る指示（1 日 1,100 件）。1 つの受注・1 つの物流センターごとに 1 件。商品・納品先・緊急受注は受注と受注明細から引く"

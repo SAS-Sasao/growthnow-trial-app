@@ -22,15 +22,15 @@ layout:
   - {name: 取消, items: [取消理由]}
   - {name: 操作, items: [単価と販売許可を確かめる, 受注を登録, 受注を変更, 受注を取り消す, 入力を捨てて戻る]}
 fields:
-- {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注.受注番号, type: string(12), check: 変更・取消のときだけ出す}
-- {name: 医療機関, area: 受注の見出し, io: 入力, maps_to: 受注.医療機関, type: string(10), required: true, check: 医療機関マスタにあり、取引状態が取引中であること。名前・カナの一部でも引ける（API-038）}
+- {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12), check: 変更・取消のときだけ出す}
+- {name: 医療機関, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.医療機関, type: string(10), required: true, check: 医療機関マスタにあり、取引状態が取引中であること。名前・カナの一部でも引ける（API-038）}
 - {name: 医療機関名, area: 受注の見出し, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 納品先, area: 受注の見出し, io: 入力, maps_to: 受注.納品先, type: string(14), required: true, check: 選んだ医療機関の納品先で利用状態が利用中のものから選ぶ（1 つの医療機関に最大 40）。1 つだけならそれを入れておく}
-- {name: 受け方, area: 受注の見出し, io: 入力, maps_to: 受注.受け方, type: "enum(電話,FAX,メール)", required: true, check: 社内の登録は電話・FAX・メールのどれか（Web・EDI は選べない）}
-- {name: 受注区分, area: 受注の見出し, io: 入力, maps_to: 受注.受注区分, type: "enum(通常,預託補充)", required: true, default: 通常, check: 預託補充は医療機関の預託在庫有無が有（病院）のときだけ選べる}
-- {name: 希望納品日, area: 受注の見出し, io: 入力, maps_to: 受注.希望納品日, type: date, check: 入れるなら今日以降}
-- {name: 緊急受注, area: 受注の見出し, io: 入力, maps_to: 受注.緊急受注, type: boolean, required: false, default: "false", check: 受注ごとに人が付ける印（付けなければ通常。DC-079）。15 時までに登録すれば当日出荷の対象になる}
-- {name: 備考, area: 受注の見出し, io: 入力, maps_to: 受注.備考, type: string(400)}
+- {name: 納品先, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.納品先, type: string(14), required: true, check: 選んだ医療機関の納品先で利用状態が利用中のものから選ぶ（1 つの医療機関に最大 40）。1 つだけならそれを入れておく}
+- {name: 受け方, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.受け方, type: "enum(電話,FAX,メール)", required: true, check: 社内の登録は電話・FAX・メールのどれか（Web・EDI は選べない）}
+- {name: 受注区分, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.受注区分, type: "enum(通常,預託補充)", required: true, default: 通常, check: 預託補充は医療機関の預託在庫有無が有（病院）のときだけ選べる}
+- {name: 希望納品日, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.希望納品日, type: date, check: 入れるなら今日以降}
+- {name: 緊急受注, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.緊急受注, type: boolean, required: false, default: "false", check: 受注ごとに人が付ける印（付けなければ通常。DC-079）。15 時までに登録すれば当日出荷の対象になる}
+- {name: 備考, area: 受注の見出し, io: 入力, maps_to: 受注ヘッダ.備考, type: string(400)}
 - {name: 明細番号, area: 明細, io: 表示, maps_to: 受注明細.明細番号, type: integer}
 - {name: 商品, area: 明細, io: 入力, maps_to: 受注明細.商品, type: string(20), required: true, check: 商品マスタにあること。商品名・規格・GS1 バーコード番号でも引ける（API-052）。明細は 1〜99 行（API-001。INQ-178 の推す案）。99 行のときは行を足さない（MSG-13）。0 行では登録のボタンを押せない}
 - {name: 商品名, area: 明細, io: 表示, maps_to: 商品.商品名, type: string(200)}
@@ -43,9 +43,9 @@ fields:
 - {name: 確かめの結果, area: 明細, io: 表示, type: string(100), check: 受注事前確認（API-009）の結果。販売許可で受けない明細は「受けられない」と理由を出す}
 - {name: 状態, area: 明細, io: 表示, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)"}
 - {name: 保留理由, area: 明細, io: 表示, maps_to: 受注明細.保留理由, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)"}
-- {name: 税抜合計金額, area: 合計と確かめ, io: 表示, maps_to: 受注.税抜合計金額, type: "decimal(12,0)"}
-- {name: 与信判定, area: 合計と確かめ, io: 表示, maps_to: 受注.与信判定, type: "enum(未判定,限度内,超過)"}
-- {name: 当日出荷対象, area: 合計と確かめ, io: 表示, maps_to: 受注.当日出荷対象, type: boolean}
+- {name: 税抜合計金額, area: 合計と確かめ, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)"}
+- {name: 与信判定, area: 合計と確かめ, io: 表示, maps_to: 受注ヘッダ.与信判定, type: "enum(未判定,限度内,超過)"}
+- {name: 当日出荷対象, area: 合計と確かめ, io: 表示, maps_to: 受注ヘッダ.当日出荷対象, type: boolean}
 - {name: 取り消す明細の選択, area: 明細, io: 入力, type: boolean, check: 受注照会から開いたときだけ出す。状態が登録・保留・確定の明細だけ選べる。選ばなければ受注の全部の明細を取り消す（DC-078）}
 - {name: 取消理由, area: 取消, io: 入力, maps_to: 受注明細.取消理由, type: string(200), check: 受注を取り消すときは必須（1〜200 文字）。選んだ明細の全部に同じ理由を残す}
 events:

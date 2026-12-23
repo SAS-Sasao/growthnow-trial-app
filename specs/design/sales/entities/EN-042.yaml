@@ -3,7 +3,7 @@
 id: EN-042
 name: 入金
 concept: CE-022
-table: receipts
+table: receipt
 kind: トランザクション
 tenant: false
 description: 銀行の入金明細のファイル（CSV。1 日平均 60 件）から取り込んだ入金。ファイルの項目は設計で銀行の形式に合わせて決める

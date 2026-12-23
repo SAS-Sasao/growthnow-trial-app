@@ -42,8 +42,8 @@ fields:
 - {name: 残り, area: 入金の一覧, io: 表示, type: "decimal(12,0)", check: 入金額 − 消込済金額}
 - {name: 消込状態, area: 入金の一覧, io: 表示, maps_to: 入金.消込状態, type: "enum(未消込,一部消込,消込済)"}
 - {name: 請求書番号, area: 割り当て, io: 入力, maps_to: 消込.請求, type: string(12), required: true, check: 発行した請求書で入金状態が入金済でないもの。請求先・請求日で探して選ぶ（API-063）}
-- {name: 請求金額, area: 割り当て, io: 表示, maps_to: 請求.請求金額, type: "decimal(12,0)"}
-- {name: 入金済金額, area: 割り当て, io: 表示, maps_to: 請求.入金済金額, type: "decimal(12,0)"}
+- {name: 請求金額, area: 割り当て, io: 表示, maps_to: 請求ヘッダ.請求金額, type: "decimal(12,0)"}
+- {name: 入金済金額, area: 割り当て, io: 表示, maps_to: 請求ヘッダ.入金済金額, type: "decimal(12,0)"}
 - {name: 消込額, area: 割り当て, io: 入力, maps_to: 消込.消込額, type: "decimal(12,0)", required: true, min: 1, check: 入金の残り以下、かつ請求の残り以下。割り当ての合計が入金の残りを超えない}
 - {name: 消込方法, area: これまでの消込, io: 表示, maps_to: 消込.消込方法, type: "enum(自動,手動)"}
 - {name: 消込の状態, area: これまでの消込, io: 表示, maps_to: 消込.状態, type: "enum(有効,取り消し)"}

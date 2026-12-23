@@ -20,23 +20,23 @@ layout:
     - {name: 打ち切り, items: [打ち切る数量（見込み）, 打ち切り理由の入力]}
     - {name: ボタン, items: [受注を直す, 受注を取り消す, 残りを打ち切る, 返品を登録する, 保留の承認へ進む]}
 fields:
-  - {name: 受注番号, io: 表示, area: 受注の見出し, maps_to: 受注.受注番号, type: string(12)}
-  - {name: 受注日, io: 表示, area: 受注の見出し, maps_to: 受注.受注日, type: date}
-  - {name: 受付日時, io: 表示, area: 受注の見出し, maps_to: 受注.受付日時, type: timestamp}
-  - {name: 受け方, io: 表示, area: 受注の見出し, maps_to: 受注.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
-  - {name: 受注区分, io: 表示, area: 受注の見出し, maps_to: 受注.受注区分, type: "enum(通常,預託補充)"}
-  - {name: 医療機関, io: 表示, area: 受注の見出し, maps_to: 受注.医療機関, type: string(10), format: コードと医療機関名を並べて出す}
-  - {name: 納品先, io: 表示, area: 受注の見出し, maps_to: 受注.納品先, type: string(14), format: コードと納品先名を並べて出す}
-  - {name: 希望納品日, io: 表示, area: 受注の見出し, maps_to: 受注.希望納品日, type: date}
-  - {name: 緊急受注, io: 表示, area: 受注の見出し, maps_to: 受注.緊急受注, type: boolean}
-  - {name: 当日出荷対象, io: 表示, area: 受注の見出し, maps_to: 受注.当日出荷対象, type: boolean}
-  - {name: 注文, io: 表示, area: 受注の見出し, maps_to: 受注.注文, type: string(20), check: EDI の注文から作った受注だけ出す}
-  - {name: 受付者, io: 表示, area: 受注の見出し, maps_to: 受注.受付者, type: string(36), format: 利用者の氏名で出す}
-  - {name: 税抜合計金額, io: 表示, area: 受注の見出し, maps_to: 受注.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 与信判定, io: 表示, area: 受注の見出し, maps_to: 受注.与信判定, type: "enum(未判定,限度内,超過)"}
-  - {name: 与信承認者, io: 表示, area: 受注の見出し, maps_to: 受注.与信承認者, type: string(10), format: 社員の氏名で出す}
-  - {name: 与信承認日時, io: 表示, area: 受注の見出し, maps_to: 受注.与信承認日時, type: timestamp}
-  - {name: 備考, io: 表示, area: 受注の見出し, maps_to: 受注.備考, type: string(400)}
+  - {name: 受注番号, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受注番号, type: string(12)}
+  - {name: 受注日, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受注日, type: date}
+  - {name: 受付日時, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受付日時, type: timestamp}
+  - {name: 受け方, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
+  - {name: 受注区分, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受注区分, type: "enum(通常,預託補充)"}
+  - {name: 医療機関, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.医療機関, type: string(10), format: コードと医療機関名を並べて出す}
+  - {name: 納品先, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.納品先, type: string(14), format: コードと納品先名を並べて出す}
+  - {name: 希望納品日, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.希望納品日, type: date}
+  - {name: 緊急受注, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.緊急受注, type: boolean}
+  - {name: 当日出荷対象, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.当日出荷対象, type: boolean}
+  - {name: 注文, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.注文, type: string(20), check: EDI の注文から作った受注だけ出す}
+  - {name: 受付者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受付者, type: string(36), format: 利用者の氏名で出す}
+  - {name: 税抜合計金額, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 与信判定, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信判定, type: "enum(未判定,限度内,超過)"}
+  - {name: 与信承認者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認者, type: string(10), format: 社員の氏名で出す}
+  - {name: 与信承認日時, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認日時, type: timestamp}
+  - {name: 備考, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.備考, type: string(400)}
   - {name: 明細番号, io: 表示, area: 明細, maps_to: 受注明細.明細番号, type: integer}
   - {name: 商品, io: 表示, area: 明細, maps_to: 受注明細.商品, type: string(20), format: コードと商品名を並べて出す}
   - {name: 数量, io: 表示, area: 明細, maps_to: 受注明細.数量, type: integer, format: 販売単位をつけて出す}
@@ -56,9 +56,9 @@ fields:
   - {name: 打ち切る明細の選択, io: 入力, area: 明細, type: boolean, check: SH-02 のときだけ出す。状態が出荷指示済・一部出荷の明細だけ選べる。1 つ以上選ぶ（選ばなければ残りを打ち切るのボタンを押せない。受注の全部を黙って打ち切らない）}
   - {name: 打ち切る数量（見込み）, io: 表示, area: 打ち切り, type: integer, check: 選んだ明細ごとに 数量 − 出荷済数量 を出す（確かめの窓にも並べる）。確定の値はサーバーが打ち切りのときの出荷済数量で決める}
   - {name: 打ち切り理由の入力, io: 入力, area: 打ち切り, maps_to: 受注明細.打ち切り理由, type: string(200), required: true, check: 打ち切るときは必須（1〜200 文字。空白だけは不可）。選んだ明細の全部に同じ理由を残す。例 メーカー欠品で入荷の見込みが無い・病院が要らなくなった}
-  - {name: 出荷実績番号, io: 表示, area: 出荷実績, maps_to: 出荷実績.出荷実績番号, type: string(14)}
-  - {name: 出荷日, io: 表示, area: 出荷実績, maps_to: 出荷実績.出荷日, type: date}
-  - {name: 物流センター, io: 表示, area: 出荷実績, maps_to: 出荷実績.物流センター, type: string(4), format: 物流センター名で出す}
+  - {name: 出荷実績番号, io: 表示, area: 出荷実績, maps_to: 出荷実績ヘッダ.出荷実績番号, type: string(14)}
+  - {name: 出荷日, io: 表示, area: 出荷実績, maps_to: 出荷実績ヘッダ.出荷日, type: date}
+  - {name: 物流センター, io: 表示, area: 出荷実績, maps_to: 出荷実績ヘッダ.物流センター, type: string(4), format: 物流センター名で出す}
   - {name: 受注明細, io: 表示, area: 出荷実績, maps_to: 出荷実績明細.受注明細, type: bigint, format: 受注の明細番号で出す}
   - {name: ロット番号, io: 表示, area: 出荷実績, maps_to: ロット.ロット番号, type: string(40)}
   - {name: 使用期限, io: 表示, area: 出荷実績, maps_to: ロット.使用期限, type: date}

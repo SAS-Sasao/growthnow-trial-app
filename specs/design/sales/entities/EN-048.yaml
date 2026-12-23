@@ -3,7 +3,7 @@
 id: EN-048
 name: セッション
 concept: CE-024
-table: sessions
+table: session
 kind: トランザクション
 tenant: false
 description: ログインしている利用者のセッション（ADR-005）。セッションの ID はそのまま持たずハッシュで持つ。期限を過ぎた行は消す

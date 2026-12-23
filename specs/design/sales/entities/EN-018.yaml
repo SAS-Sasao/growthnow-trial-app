@@ -3,7 +3,7 @@
 id: EN-018
 name: 商品
 concept: CE-008
-table: products
+table: product
 kind: マスタ
 tenant: false
 description: "卸が売る医療機器と消耗品（約 45,000 品目）。GS1 バーコード番号の無い商品があるので、主キーは発注元の商品コードにする"

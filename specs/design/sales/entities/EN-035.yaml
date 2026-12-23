@@ -1,9 +1,9 @@
 # エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
 # 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-035
-name: 消費報告
+name: 消費報告ヘッダ
 concept: CE-019
-table: consumption_reports
+table: consumption_report_header
 kind: トランザクション
 tenant: false
 description: 病院が預託在庫を使ったことの報告（タブレットの 1 回の入力）。棚卸の差を営業事務が消費報告として登録することもある

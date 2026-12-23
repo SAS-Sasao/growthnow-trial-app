@@ -3,7 +3,7 @@
 id: EN-006
 name: 利用者役割
 concept: CE-024
-table: user_roles
+table: user_role
 kind: マスタ
 tenant: false
 description: 利用者に付けた役割。付けるのは情報システム部

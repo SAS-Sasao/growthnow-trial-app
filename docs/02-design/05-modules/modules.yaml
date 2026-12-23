@@ -24,10 +24,10 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
-  note: 注文（EN-022・023）と受注（EN-024・025）の状態と決まり。状態は明細ごとに持つ（TM-001）。単価・販売許可・与信の確かめは、application が読んだマスタの値を受け取って判定だけする
+  note: 注文ヘッダ（EN-022・023）と受注（EN-024・025）の状態と決まり。状態は明細ごとに持つ（TM-001）。単価・販売許可・与信の確かめは、application が読んだマスタの値を受け取って判定だけする
   classes:
-  - {name: OrderRequest, kind: 集約, term: TM-028, note: 注文（EN-022）と注文明細（EN-023）。Web・EDI から来たものを受注にする前の形}
-  - {name: Order, kind: 集約, term: TM-001, note: 受注（EN-024）。明細（OrderLine）を持ち、明細の状態の遷移を自分で守る}
+  - {name: OrderRequest, kind: 集約, term: TM-028, note: 注文ヘッダ（EN-022）と注文明細（EN-023）。Web・EDI から来たものを受注にする前の形}
+  - {name: Order, kind: 集約, term: TM-001, note: 受注ヘッダ（EN-024）。明細（OrderLine）を持ち、明細の状態の遷移を自分で守る}
   - {name: OrderLine, kind: エンティティ, note: 受注明細（EN-025）}
   - {name: OrderLineStatus, kind: 値オブジェクト, note: 登録・保留・確定・出荷指示済・一部出荷・出荷確定・請求確定・返品確定・取り消し}
   - {name: Quantity, kind: 値オブジェクト, term: TM-036, note: 販売単位の数量。入数（TM-038）で最小単位（TM-037）へ換算する}
@@ -44,7 +44,7 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-012, FN-013, FN-014, FN-015, FN-016, FN-017, FN-039]
-  note: 出荷指示（EN-026・027）・出荷実績（EN-028・029）・保管出荷実績（EN-030）・返品（EN-031）・短期限品了承（EN-016）
+  note: 出荷指示ヘッダ（EN-026・027）・出荷実績ヘッダ（EN-028・029）・保管出荷実績（EN-030）・返品（EN-031）・短期限品了承（EN-016）
   classes:
   - {name: ShippingInstruction, kind: 集約, term: TM-004, note: 出荷指示と出荷指示明細。確定した受注明細から作る}
   - {name: Shipment, kind: 集約, term: TM-005, note: 出荷実績と出荷実績明細。受注明細とつなぐ（FN-017）}
@@ -71,7 +71,7 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-022, FN-023, FN-040]
-  note: 預託在庫（EN-033）・消費報告（EN-035・036）・引き上げ（EN-034）
+  note: 預託在庫（EN-033）・消費報告ヘッダ（EN-035・036）・引き上げ（EN-034）
   classes:
   - {name: ConsignmentStock, kind: 集約, term: TM-007, note: 病院 × ロット番号の残り。残りを負にしない}
   - {name: ConsumptionReport, kind: 集約, term: TM-008, note: 消費報告と消費報告明細。登録・訂正・取消の状態を持つ}
@@ -84,7 +84,7 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-025, FN-026, FN-027, FN-028, FN-029]
-  note: 締め（EN-037）・請求（EN-038〜040）・売上仕訳（EN-041）
+  note: 締め（EN-037）・請求ヘッダ（EN-038〜040）・売上仕訳（EN-041）
   classes:
   - {name: Closing, kind: 集約, term: TM-018, note: 締め日 × 医療機関の締めの状態（締めた印。DP-08 の再開の単位）}
   - {name: Invoice, kind: 集約, term: TM-022, note: 請求・請求明細・請求税額。請求の残り（入金で減る）を持つ}

@@ -5,12 +5,12 @@ name: 連携記録
 aliases: [受け取りの記録, 連携の記録]   # 2026-12-21 改訂（DC-073）: 方式（DP-02・DP-08・DP-10）と機能・バッチの文の「受け取りの記録」は、この表の向きが受け取りの行。DP-07 と送信のバッチのエラーの「相手の受け取りの記録」は相手のシステムの側の記録で、この表ではない
 decided_by: [DC-073]
 concept: CE-025
-table: interface_logs
+table: interface_log
 kind: トランザクション
 tenant: false
 description: 連携ごとに送った・受け取ったファイルと結果の記録（DP-10）。受け取りは中身のハッシュを一意で持ち、同じファイルを 2 度取り込まない。取り込みの処理の状態を持ち、止まったら済みでないファイルからやり直す（DP-08）
 history: {way: 持たない, reason: 足すだけの記録。処理の状態は取り込みの再開のためだけに直し、過去の値は要らない}
-# 2026-12-21 改訂（DC-075）: 注文（EN-022）の受信連携記録がこの表を指すようになったので standalone を外した。ほかの取り込み先（出荷実績・センター在庫・入金）からは指さない
+# 2026-12-21 改訂（DC-075）: 注文ヘッダ（EN-022）の受信連携記録がこの表を指すようになったので standalone を外した。ほかの取り込み先（出荷実績・センター在庫・入金）からは指さない
 attributes:
   - {name: 連携記録番号, column: interface_log_id, type: bigint, pk: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス。欠番が出てよい）}
   - {name: 連携, column: channel, type: "enum(EDI注文,出荷指示,出荷実績,在庫,入金明細,売上仕訳,EDI結果,出荷停止,請求書発行)", required: true, decided_by: [DC-086, DC-087, DC-089], description: 出荷停止は出荷停止ロット番号通知（IF-04）。請求書発行は出し直した請求書の発行（FN-026）}

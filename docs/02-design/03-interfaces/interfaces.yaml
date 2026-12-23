@@ -30,25 +30,25 @@ items:
   note: 相手の項目の名前・型はすべて仮（連携の口の仕様書で確定する）。1 日 1,100 件（第 1 物流センター 650・第 2 物流センター 450）。この IF はファイルを置くだけで、倉庫管理システムの応答（引当の結果）を運ばない。引当の結果（欠品）は出荷実績受信（IF-02）で受ける予定で、受け方は INQ-173 の回答待ち（新しい IF は起こさない。DC-071）。出荷指示連携（FN-013）は引当結果を入れない。送信エラーの出荷指示は情報システム部が出荷指示再送（API-097）で送信待ちに戻すか、出荷指示送信中止（API-098）で止める（DC-072）
   decided_by: [DC-071, DC-072, DC-087, DC-089]
   fields:
-  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷指示.出荷指示番号, note: 仮の名前}
+  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷指示ヘッダ.出荷指示番号, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 出荷指示明細.明細番号, note: 仮の名前}
   - {name: CENTER_CD, type: string(20), required: true, to: 物流センター.倉庫拠点コード, convert: 出荷指示の物流センターから倉庫拠点コードへ読み替える, note: 仮の名前}
-  - {name: ORDER_NO, type: string(12), required: true, to: 受注.受注番号, convert: 出荷指示の受注から引く, note: 仮の名前}
-  - {name: ORDER_TYPE, type: string(1), required: true, to: 受注.受注区分, convert: 通常 → 1・預託補充 → 2（コードの値は仮）, note: 仮の名前}
-  - {name: INSTITUTION_CD, type: string(10), required: true, to: 受注.医療機関, note: 仮の名前}
+  - {name: ORDER_NO, type: string(12), required: true, to: 受注ヘッダ.受注番号, convert: 出荷指示の受注から引く, note: 仮の名前}
+  - {name: ORDER_TYPE, type: string(1), required: true, to: 受注ヘッダ.受注区分, convert: 通常 → 1・預託補充 → 2（コードの値は仮）, note: 仮の名前}
+  - {name: INSTITUTION_CD, type: string(10), required: true, to: 受注ヘッダ.医療機関, note: 仮の名前}
   - {name: INSTITUTION_NAME, type: string(100), required: true, to: 医療機関.医療機関名, note: 仮の名前}
-  - {name: DEST_CD, type: string(14), required: true, to: 受注.納品先, note: 仮の名前}
+  - {name: DEST_CD, type: string(14), required: true, to: 受注ヘッダ.納品先, note: 仮の名前}
   - {name: DEST_NAME, type: string(100), required: true, to: 納品先.納品先名, note: 仮の名前}
   - {name: DEST_POSTAL_CD, type: string(8), required: false, to: 納品先.郵便番号, note: 仮の名前}
   - {name: DEST_ADDRESS, type: string(200), required: true, to: 納品先.住所, note: 仮の名前}
   - {name: DEST_TEL, type: string(20), required: false, to: 納品先.電話番号, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: 受注明細.商品, convert: 出荷指示明細の受注明細から引く。相手が使う商品のコード（こちらの商品コードか GS1 バーコード番号か）は INQ-161, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 出荷指示明細.指示数量, convert: 数量の単位（販売単位か最小単位か）は INQ-161。最小単位なら入数を掛ける, note: 仮の名前}
-  - {name: REQ_DELIVERY_DATE, type: date, required: false, to: 受注.希望納品日, convert: YYYYMMDD（形は仮）, note: 仮の名前}
-  - {name: URGENT_FLG, type: string(1), required: true, to: 受注.緊急受注, convert: true → 1・false → 0, note: 仮の名前}
-  - {name: SAME_DAY_FLG, type: string(1), required: true, to: 受注.当日出荷対象, convert: true → 1・false → 0, note: 仮の名前}
-  - {name: SHORT_EXPIRY_OK, type: string(1), required: true, to: 出荷指示.短期限品出荷可否, convert: 使用期限まで 90 日未満を出してよい → 1・出さない → 0, note: 仮の名前}
-  - {name: SENT_AT, type: timestamp, required: true, to: 出荷指示.送信日時, convert: JST の YYYYMMDDHHMMSS（形は仮）, note: 仮の名前}
+  - {name: REQ_DELIVERY_DATE, type: date, required: false, to: 受注ヘッダ.希望納品日, convert: YYYYMMDD（形は仮）, note: 仮の名前}
+  - {name: URGENT_FLG, type: string(1), required: true, to: 受注ヘッダ.緊急受注, convert: true → 1・false → 0, note: 仮の名前}
+  - {name: SAME_DAY_FLG, type: string(1), required: true, to: 受注ヘッダ.当日出荷対象, convert: true → 1・false → 0, note: 仮の名前}
+  - {name: SHORT_EXPIRY_OK, type: string(1), required: true, to: 出荷指示ヘッダ.短期限品出荷可否, convert: 使用期限まで 90 日未満を出してよい → 1・出さない → 0, note: 仮の名前}
+  - {name: SENT_AT, type: timestamp, required: true, to: 出荷指示ヘッダ.送信日時, convert: JST の YYYYMMDDHHMMSS（形は仮）, note: 仮の名前}
   errors:
   - {when: ファイルの受け渡しの口に置けない（つながらない・置き場が満杯）, action: 出荷指示の送信回数を 1 足し、下の再送に回す}
   - {when: 納品先の住所が無いなど、必須の項目が欠けた出荷指示, action: その出荷指示だけ送らず送信エラーにし、営業事務と情報システム部へメールで知らせる（ほかの出荷指示は送る）}
@@ -69,12 +69,12 @@ items:
   note: 相手の項目の名前・型はすべて仮。1 本のファイルを 1 つのトランザクションで取り込む（DP-02）。受信日時と受信ファイル名（出荷実績の属性）はこちらで入れる。出荷の明細は 1 日 2,500 明細（月末 3,750）。倉庫出荷指示（IF-01）は応答を運ばないので、引当の結果（欠品）はこの IF で受ける予定（受け方〈欠品の行を送ってもらうか、出荷実績の数量が指示より少ないことで見るか〉は INQ-173 の回答待ち。新しい IF は起こさない。欠品の知らせを受けたときに出荷実績の取込〈FN-014〉が出荷指示明細の引当結果を入れる。DC-071）。出荷日（SHIP_DATE）と使用期限（EXPIRY_DATE）は、短期限品出荷可否が否の出荷指示明細に使用期限 − 出荷日 が 90 日未満の商品が出ていないかの確かめに使う（DC-070・RL-05）
   decided_by: [DC-070, DC-071]
   fields:
-  - {name: SHIP_RESULT_NO, type: string(14), required: true, to: 出荷実績.出荷実績番号, convert: 相手の出荷の番号をそのまま入れる（案。番号の桁と一意かは INQ-161）, note: 仮の名前}
+  - {name: SHIP_RESULT_NO, type: string(14), required: true, to: 出荷実績ヘッダ.出荷実績番号, convert: 相手の出荷の番号をそのまま入れる（案。番号の桁と一意かは INQ-161）, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 出荷実績明細.明細番号, note: 仮の名前}
-  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷実績.出荷指示, note: 仮の名前}
+  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷実績ヘッダ.出荷指示, note: 仮の名前}
   - {name: SHIP_INST_LINE_NO, type: integer, required: true, to: 出荷実績明細.受注明細, convert: 出荷指示番号と明細番号で出荷指示明細を引き、その受注明細を入れる, note: 仮の名前}
-  - {name: CENTER_CD, type: string(20), required: true, to: 出荷実績.物流センター, convert: 倉庫拠点コードで物流センターを引く, note: 仮の名前}
-  - {name: SHIP_DATE, type: date, required: true, to: 出荷実績.出荷日, convert: YYYYMMDD（形は仮）。短期限品の確かめ（使用期限 − 出荷日 ＜ 90 日。DC-070）に使う, note: 仮の名前}
+  - {name: CENTER_CD, type: string(20), required: true, to: 出荷実績ヘッダ.物流センター, convert: 倉庫拠点コードで物流センターを引く, note: 仮の名前}
+  - {name: SHIP_DATE, type: date, required: true, to: 出荷実績ヘッダ.出荷日, convert: YYYYMMDD（形は仮）。短期限品の確かめ（使用期限 − 出荷日 ＜ 90 日。DC-070）に使う, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: ロット.商品, convert: 商品のコードの体系は INQ-161, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 出荷実績明細.出荷数量, convert: 単位は INQ-161, note: 仮の名前}
   - {name: LOT_NO, type: string(40), required: false, to: ロット.ロット番号, convert: 商品とロット番号と使用期限でロットを引き、無ければ作る。ロット番号管理要否が「要る」の商品で空ならファイルを取り込まない。管理しない商品はロット区分「ロットなし」のロットに付ける, note: 仮の名前}
@@ -149,14 +149,14 @@ items:
   note: 相手の項目の名前・型はすべて仮（形式の取り決めで確定する）。取り込んだ注文を受注にするのは EDI 注文取込（FN-006）。ファイル 1 本の受け取りの記録を先に 1 つのトランザクションで残し、注文 1 件（病院 ＋ 相手伝票番号）ずつ注文・注文明細の作成から受注の作成までを 1 つのトランザクションにしてコミットする。取り込めない注文は取込エラーとして残す（DP-02・DC-075）。受信日時・受信ファイル名はこちらで入れる。1 日 500 明細
   decided_by: [DC-075, DC-083, DC-091]
   fields:
-  - {name: SENDER_CD, type: string(20), required: true, to: 注文.受信医療機関コード, convert: 医療機関の EDI 取引先コードで医療機関を引き、ファイルを置いた SFTP の利用者（病院ごとの置き場）に結び付けた医療機関と同じときだけ注文の医療機関に入れる（なりすましを防ぐ。違えば取込エラー）, note: 仮の名前}
-  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文.相手伝票番号, note: 仮の名前}
+  - {name: SENDER_CD, type: string(20), required: true, to: 注文ヘッダ.受信医療機関コード, convert: 医療機関の EDI 取引先コードで医療機関を引き、ファイルを置いた SFTP の利用者（病院ごとの置き場）に結び付けた医療機関と同じときだけ注文の医療機関に入れる（なりすましを防ぐ。違えば取込エラー）, note: 仮の名前}
+  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文ヘッダ.相手伝票番号, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 注文明細.明細番号, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: 注文明細.受信商品コード, convert: GS1 バーコード番号（GTIN）で商品を引き、注文明細の商品に入れる（案。送られるコードは INQ-162）, note: 仮の名前}
   - {name: DEST_CD, type: string(20), required: true, to: 注文明細.受信納品先コード, convert: 病院の部署のコードからこちらの納品先へ読み替える。読み替えの表を誰が持つかは INQ-162, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 注文明細.数量, convert: 単位（販売単位か最小単位か）は INQ-162, note: 仮の名前}
   - {name: REQ_DELIVERY_DATE, type: date, required: false, to: 注文明細.希望納品日, note: 仮の名前}
-  - {name: URGENT_FLG, type: string(1), required: false, to: 受注.緊急受注, convert: EDI で緊急の印を受けるかは INQ-162。受けないなら空で、営業事務が受注に付ける, note: 仮の名前}
+  - {name: URGENT_FLG, type: string(1), required: false, to: 受注ヘッダ.緊急受注, convert: EDI で緊急の印を受けるかは INQ-162。受けないなら空で、営業事務が受注に付ける, note: 仮の名前}
   errors:
   - {when: 同じファイルがもう一度置かれた, action: 取り込まずに読み飛ばす（DP-10）}
   - {when: ファイルの構造（項目の並びと数・文字コード・レコードの区切り）が業界の標準の形式に合わない, action: ファイル全部を取り込まず、受付結果返信（IF-06）で全部の注文を不可として返し、情報システム部へ知らせる。ファイル単位で弾くのは構造だけ（DC-091）}
@@ -182,13 +182,13 @@ items:
   note: 相手の項目の名前・型はすべて仮。明細ごとに返すか注文ごとに返すかは INQ-162（推す案は明細ごと。販売許可の拒否は明細の単位のため）。結果のコードは 受付・確認中・不可 の 3 つで、『保留』の語は病院へは使わない（DC-083。INQ-162 の推す案に書き足した）。医療機関の行を取れずに次の回に回した注文（LOCK_TIMEOUT）は今回の返信に載せず次の回の返信に載せ、流し直しで読んだ前の回の注文は前の回の結果で返す（DC-075）
   decided_by: [DC-075, DC-083, DC-087, DC-091]
   fields:
-  - {name: SENDER_CD, type: string(20), required: true, to: 注文.受信医療機関コード, convert: 返す先の病院, note: 仮の名前}
-  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文.相手伝票番号, note: 仮の名前}
+  - {name: SENDER_CD, type: string(20), required: true, to: 注文ヘッダ.受信医療機関コード, convert: 返す先の病院, note: 仮の名前}
+  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文ヘッダ.相手伝票番号, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 注文明細.明細番号, note: 仮の名前}
-  - {name: RESULT_CD, type: string(2), required: true, to: 注文.取込状態, convert: "3 つに読み替える（DC-083）: 受付 ＝ 取り込んで受注にした明細（社内で保留〈与信超過・単価なし〉の受注も病院には受付と返す）・確認中 ＝ 取込エラーの注文の明細（営業事務が直して登録するまで。後で受付か不可を返す）・不可 ＝ 販売許可で拒否した明細と、取込エラーのまま取り消した注文の明細。重複の注文の返し方は INQ-188。コードの値は取り決めによる", note: 仮の名前}
-  - {name: ORDER_NO, type: string(12), required: false, to: 受注.受注番号, convert: 受注にできた明細だけ入れる, note: 仮の名前}
+  - {name: RESULT_CD, type: string(2), required: true, to: 注文ヘッダ.取込状態, convert: "3 つに読み替える（DC-083）: 受付 ＝ 取り込んで受注にした明細（社内で保留〈与信超過・単価なし〉の受注も病院には受付と返す）・確認中 ＝ 取込エラーの注文の明細（営業事務が直して登録するまで。後で受付か不可を返す）・不可 ＝ 販売許可で拒否した明細と、取込エラーのまま取り消した注文の明細。重複の注文の返し方は INQ-188。コードの値は取り決めによる", note: 仮の名前}
+  - {name: ORDER_NO, type: string(12), required: false, to: 受注ヘッダ.受注番号, convert: 受注にできた明細だけ入れる, note: 仮の名前}
   - {name: REASON, type: string(400), required: false, to: 注文明細.取込エラー理由, convert: 受付でないときの理由。長さは取り決めに合わせて切る, note: 仮の名前}
-  - {name: RECEIVED_AT, type: timestamp, required: true, to: 注文.受信日時, note: 仮の名前}
+  - {name: RECEIVED_AT, type: timestamp, required: true, to: 注文ヘッダ.受信日時, note: 仮の名前}
   errors:
   - {when: ファイルの受け渡しの口に置けない, action: 下の再送に回す}
   - {when: 再送しても 15 分以内に返せない, action: 情報システム部へ知らせ、情報システム部が病院の EDI の持ち主へ遅れを連絡する}
@@ -208,12 +208,12 @@ items:
   - {name: 計上日, type: date, required: true, to: 売上仕訳.計上日, convert: 日付の形（YYYY/MM/DD か YYYYMMDD か）は項目の定義による, note: 仮の名前（INQ-017 の回答の言葉）}
   - {name: 伝票番号, type: string(14), required: true, to: 売上仕訳.仕訳番号, note: 仮の名前（INQ-017 の「伝票の番号」）}
   - {name: 借方勘定科目, type: string(10), required: true, to: 売上仕訳.仕訳区分, convert: 売上 → 売掛金の科目・取り消し → 売上の科目（貸借を入れ替える案。INQ-163）。科目のコードは項目の定義で決め、設定に持つ, note: 仮の名前}
-  - {name: 補助科目, type: string(10), required: true, to: 請求.請求先, convert: 仕訳の請求から請求先を引く（案。INQ-017 の回答は医療機関のコード。法人一括の請求では 1 つの請求書に複数の医療機関が入るため INQ-163）, note: 仮の名前}
+  - {name: 補助科目, type: string(10), required: true, to: 請求ヘッダ.請求先, convert: 仕訳の請求から請求先を引く（案。INQ-017 の回答は医療機関のコード。法人一括の請求では 1 つの請求書に複数の医療機関が入るため INQ-163）, note: 仮の名前}
   - {name: 貸方勘定科目, type: string(10), required: true, to: 売上仕訳.仕訳区分, convert: 売上 → 売上の科目・取り消し → 売掛金の科目（INQ-163）, note: 仮の名前}
   - {name: 税区分, type: string(10), required: true, to: 税区分.会計税区分コード, convert: 売上仕訳の税区分から会計税区分コードを引く, note: 仮の名前}
   - {name: 税額, type: decimal(12,0), required: true, to: 売上仕訳.消費税額, convert: 円の整数。取り消しの仕訳の符号は INQ-163, note: 仮の名前}
   - {name: 金額, type: decimal(12,0), required: true, to: 売上仕訳.税抜金額, convert: 税抜か税込かは項目の定義による（INQ-163）, note: 仮の名前}
-  - {name: 摘要, type: string(100), required: false, to: 請求.請求書番号, convert: 「請求書番号 ＋ 請求先名」を全角 50 文字で切る（案）, note: 仮の名前}
+  - {name: 摘要, type: string(100), required: false, to: 請求ヘッダ.請求書番号, convert: 「請求書番号 ＋ 請求先名」を全角 50 文字で切る（案）, note: 仮の名前}
   errors:
   - {when: 会計システムの置き場に置けない, action: 売上仕訳の送信状態を送信エラーにし、下の再送に回す}
   - {when: Shift_JIS に無い文字がある, action: 置き換えの表で置き換えて送り、置き換えた行を連携の記録に残す（止めない）}

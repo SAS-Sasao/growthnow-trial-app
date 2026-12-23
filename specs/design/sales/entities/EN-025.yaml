@@ -3,7 +3,7 @@
 id: EN-025
 name: 受注明細
 concept: CE-013
-table: order_lines
+table: order_detail
 kind: トランザクション
 tenant: false
 description: >-

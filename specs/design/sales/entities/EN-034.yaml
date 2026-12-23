@@ -3,7 +3,7 @@
 id: EN-034
 name: 引き上げ
 concept: CE-018
-table: consignment_withdrawals
+table: consignment_withdrawal
 kind: トランザクション
 tenant: false
 description: 病院に置いた預託在庫を発注元が持ち帰った記録（月 50 明細）。ロットごとに記録して預託在庫を減らす

@@ -15,17 +15,17 @@ layout:
     - {name: 一覧, items: [受注番号, 受注日, 受け方, 医療機関名, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳, 受付者]}
     - {name: ボタン, items: [受注一覧の CSV を出す, 受注を登録する]}
 search:
-  - {name: 受注日, kind: 範囲, maps_to: 受注.受注日, type: date, default: 今日の 7 日前〜今日}
-  - {name: 受注番号, kind: 一致, maps_to: 受注.受注番号, type: string(12)}
+  - {name: 受注日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date, default: 今日の 7 日前〜今日}
+  - {name: 受注番号, kind: 一致, maps_to: 受注ヘッダ.受注番号, type: string(12)}
   - {name: 医療機関名, kind: 部分一致, maps_to: 医療機関.医療機関名, type: string(100), note: 医療機関コードを入れたときはコードの一致で探す（API-003 の institution_code）}
   - {name: 商品, kind: 一致, maps_to: 受注明細.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
   - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)", default: 取り消し・打ち切り のほか全部, note: 明細のどれか 1 つが当たる受注を出す。打ち切りは出荷指示済の明細を全部打ち切ったもの（DC-071）}
   - {name: 打ち切りあり, kind: 選択, maps_to: 受注明細.打ち切り数量, type: boolean, default: 指定なし, note: 打ち切り数量が 1 以上の明細がある受注を出す。一部出荷の残りを打ち切った明細は状態が出荷確定になるため、状態では探せない（DC-071。API-003 の条件に足すのは interface-designer の決め待ち）}
-  - {name: 受け方, kind: 複数選択, maps_to: 受注.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
-  - {name: 緊急受注, kind: 選択, maps_to: 受注.緊急受注, type: boolean, default: 指定なし}
-  - {name: 受付者, kind: 選択, maps_to: 受注.受付者, type: string(36), note: 登録した営業事務。選択肢は社員の一覧（API-062 の employees）}
+  - {name: 受け方, kind: 複数選択, maps_to: 受注ヘッダ.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
+  - {name: 緊急受注, kind: 選択, maps_to: 受注ヘッダ.緊急受注, type: boolean, default: 指定なし}
+  - {name: 受付者, kind: 選択, maps_to: 受注ヘッダ.受付者, type: string(36), note: 登録した営業事務。選択肢は社員の一覧（API-062 の employees）}
   - {name: 担当営業所, kind: 選択, maps_to: 医療機関.担当営業所, type: string(4), note: 選択肢は営業所の一覧（API-062 の sales-offices）}
-  - {name: 希望納品日, kind: 範囲, maps_to: 受注.希望納品日, type: date}
+  - {name: 希望納品日, kind: 範囲, maps_to: 受注ヘッダ.希望納品日, type: date}
 list:
   columns: [受注番号, 受注日, 受け方, 医療機関名, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳, 受付者]
   sort: [{by: 受注日, order: 降順}, {by: 受注番号, order: 降順}]
@@ -33,20 +33,20 @@ list:
   next: SC-17
   note: 列の見出しを押すと、その列で並べ替える（受注日・受注番号・医療機関名・希望納品日・税抜合計金額）
 fields:
-  - {name: 受注日（から）, io: 入力, area: 検索条件, maps_to: 受注.受注日, type: date, check: 受注日（まで）以前であること}
-  - {name: 受注日（まで）, io: 入力, area: 検索条件, maps_to: 受注.受注日, type: date, check: 受注日（から）以後であること}
-  - {name: 受注番号, io: 入力, area: 検索条件, maps_to: 受注.受注番号, type: string(12), check: 半角の英数字}
+  - {name: 受注日（から）, io: 入力, area: 検索条件, maps_to: 受注ヘッダ.受注日, type: date, check: 受注日（まで）以前であること}
+  - {name: 受注日（まで）, io: 入力, area: 検索条件, maps_to: 受注ヘッダ.受注日, type: date, check: 受注日（から）以後であること}
+  - {name: 受注番号, io: 入力, area: 検索条件, maps_to: 受注ヘッダ.受注番号, type: string(12), check: 半角の英数字}
   - {name: 医療機関名, io: 入力, area: 検索条件, maps_to: 医療機関.医療機関名, type: string(100)}
-  - {name: 受注番号, io: 表示, area: 一覧, maps_to: 受注.受注番号, type: string(12)}
-  - {name: 受注日, io: 表示, area: 一覧, maps_to: 受注.受注日, type: date}
-  - {name: 受け方, io: 表示, area: 一覧, maps_to: 受注.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
+  - {name: 受注番号, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受注番号, type: string(12)}
+  - {name: 受注日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受注日, type: date}
+  - {name: 受け方, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受け方, type: "enum(電話,FAX,メール,Web,EDI)"}
   - {name: 医療機関名, io: 表示, area: 一覧, maps_to: 医療機関.医療機関名, type: string(100)}
   - {name: 納品先名, io: 表示, area: 一覧, maps_to: 納品先.納品先名, type: string(100)}
-  - {name: 希望納品日, io: 表示, area: 一覧, maps_to: 受注.希望納品日, type: date}
-  - {name: 緊急受注, io: 表示, area: 一覧, maps_to: 受注.緊急受注, type: boolean, format: 緊急のときだけ「緊急」と出す（色だけに頼らない）}
-  - {name: 税抜合計金額, io: 表示, area: 一覧, maps_to: 受注.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 希望納品日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.希望納品日, type: date}
+  - {name: 緊急受注, io: 表示, area: 一覧, maps_to: 受注ヘッダ.緊急受注, type: boolean, format: 緊急のときだけ「緊急」と出す（色だけに頼らない）}
+  - {name: 税抜合計金額, io: 表示, area: 一覧, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
   - {name: 明細の状態の内訳, io: 表示, area: 一覧, maps_to: 受注明細.状態, type: string(200), format: 状態ごとの明細の件数（例 確定 3・保留 1・打ち切り 1）。一部出荷の残りを打ち切った明細は「出荷確定（打ち切りあり）」と添える（DC-071）}
-  - {name: 受付者, io: 表示, area: 一覧, maps_to: 受注.受付者, type: string(36), format: 利用者の氏名で出す}
+  - {name: 受付者, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受付者, type: string(36), format: 利用者の氏名で出す}
 events:
   - {trigger: 画面を開く, action: 既定の条件（受注日が今日の 7 日前〜今日・取り消しと打ち切りを除く）で受注を探す, api: API-003}
   - {trigger: 探すのボタン（Enter のキーでも）, action: 条件で受注を探す, api: API-003, message: MSG-01}

@@ -15,12 +15,12 @@ layout:
     - {name: ボタン, items: [請求書の PDF を見る, 請求書を取り消す, 請求書を出し直す, 郵送用の請求書ファイルを出す, 入金消込へ進む]}
 search:
   - {name: 締め日, kind: 範囲, maps_to: 締め.締め日, type: date, default: 前の月の 1 日〜今日}
-  - {name: 請求日, kind: 範囲, maps_to: 請求.請求日, type: date}
+  - {name: 請求日, kind: 範囲, maps_to: 請求ヘッダ.請求日, type: date}
   - {name: 請求先名, kind: 部分一致, maps_to: 請求先.請求先名, type: string(100), note: 請求先名と振込名義カナのどちらにも当てる（API-063 の keyword）}
   - {name: 医療機関, kind: 選択, maps_to: 請求明細.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ。法人一括の請求先でも、その医療機関の明細を含む請求書が出る}
-  - {name: 請求書番号, kind: 一致, maps_to: 請求.請求書番号, type: string(12)}
-  - {name: 入金状態, kind: 複数選択, maps_to: 請求.入金状態, type: "enum(未入金,一部入金,入金済)", default: 指定なし}
-  - {name: 状態, kind: 複数選択, maps_to: 請求.状態, type: "enum(締め確定,発行確定,取り消し)", default: 締め確定・発行確定}
+  - {name: 請求書番号, kind: 一致, maps_to: 請求ヘッダ.請求書番号, type: string(12)}
+  - {name: 入金状態, kind: 複数選択, maps_to: 請求ヘッダ.入金状態, type: "enum(未入金,一部入金,入金済)", default: 指定なし}
+  - {name: 状態, kind: 複数選択, maps_to: 請求ヘッダ.状態, type: "enum(締め確定,発行確定,取り消し)", default: 締め確定・発行確定}
   - {name: 郵送の要る請求先だけ, kind: 選択, maps_to: 医療機関.請求書郵送要否, type: boolean, default: 指定なし}
 list:
   columns: [請求書番号, 締め日, 請求先名, 請求区分, 請求日, 税抜金額, 消費税額, 請求金額, 入金済金額, 入金状態, 状態, 発行日時]
@@ -31,21 +31,21 @@ list:
 fields:
   - {name: 締め日（から）, io: 入力, area: 検索条件, maps_to: 締め.締め日, type: date, check: 締め日（まで）以前であること}
   - {name: 締め日（まで）, io: 入力, area: 検索条件, maps_to: 締め.締め日, type: date, check: 締め日（から）以後であること}
-  - {name: 請求書番号, io: 表示, area: 一覧, maps_to: 請求.請求書番号, type: string(12)}
+  - {name: 請求書番号, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求書番号, type: string(12)}
   - {name: 締め日, io: 表示, area: 一覧, maps_to: 締め.締め日, type: date}
   - {name: 請求先名, io: 表示, area: 一覧, maps_to: 請求先.請求先名, type: string(100)}
-  - {name: 請求区分, io: 表示, area: 一覧, maps_to: 請求.請求区分, type: "enum(通常,出し直し,移行残高)"}
-  - {name: 請求日, io: 表示, area: 一覧, maps_to: 請求.請求日, type: date}
-  - {name: 税抜金額, io: 表示, area: 一覧, maps_to: 請求.税抜金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 消費税額, io: 表示, area: 一覧, maps_to: 請求.消費税額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 請求金額, io: 表示, area: 一覧, maps_to: 請求.請求金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 入金済金額, io: 表示, area: 一覧, maps_to: 請求.入金済金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 入金状態, io: 表示, area: 一覧, maps_to: 請求.入金状態, type: "enum(未入金,一部入金,入金済)"}
-  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求.状態, type: "enum(締め確定,発行確定,取り消し)"}
-  - {name: 発行日時, io: 表示, area: 一覧, maps_to: 請求.発行日時, type: timestamp}
-  - {name: 宛名, io: 表示, area: 請求書の中身, maps_to: 請求.宛名, type: string(100)}
-  - {name: 出し直し元請求, io: 表示, area: 請求書の中身, maps_to: 請求.出し直し元請求, type: string(12)}
-  - {name: 取消日, io: 表示, area: 請求書の中身, maps_to: 請求.取消日, type: date}
+  - {name: 請求区分, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求区分, type: "enum(通常,出し直し,移行残高)"}
+  - {name: 請求日, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求日, type: date}
+  - {name: 税抜金額, io: 表示, area: 一覧, maps_to: 請求ヘッダ.税抜金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 消費税額, io: 表示, area: 一覧, maps_to: 請求ヘッダ.消費税額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 請求金額, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 入金済金額, io: 表示, area: 一覧, maps_to: 請求ヘッダ.入金済金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 入金状態, io: 表示, area: 一覧, maps_to: 請求ヘッダ.入金状態, type: "enum(未入金,一部入金,入金済)"}
+  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求ヘッダ.状態, type: "enum(締め確定,発行確定,取り消し)"}
+  - {name: 発行日時, io: 表示, area: 一覧, maps_to: 請求ヘッダ.発行日時, type: timestamp}
+  - {name: 宛名, io: 表示, area: 請求書の中身, maps_to: 請求ヘッダ.宛名, type: string(100)}
+  - {name: 出し直し元請求, io: 表示, area: 請求書の中身, maps_to: 請求ヘッダ.出し直し元請求, type: string(12)}
+  - {name: 取消日, io: 表示, area: 請求書の中身, maps_to: 請求ヘッダ.取消日, type: date}
   - {name: 明細区分, io: 表示, area: 請求書の中身, maps_to: 請求明細.明細区分, type: "enum(出荷,消費,返品)"}
   - {name: 医療機関, io: 表示, area: 請求書の中身, maps_to: 請求明細.医療機関, type: string(10), format: 医療機関名で出す}
   - {name: 売上日, io: 表示, area: 請求書の中身, maps_to: 請求明細.売上日, type: date}
@@ -61,7 +61,7 @@ fields:
   - {name: 消込の入金, io: 表示, area: 請求書の中身, maps_to: 消込.入金, type: string(12)}
   - {name: 消込額, io: 表示, area: 請求書の中身, maps_to: 消込.消込額, type: "decimal(12,0)"}
   - {name: 消込日, io: 表示, area: 請求書の中身, maps_to: 消込.消込日, type: date}
-  - {name: 取消理由, io: 入力, area: 請求書の中身, maps_to: 請求.取消理由, type: string(200), required: true, check: 請求書を取り消すときだけ入れる}
+  - {name: 取消理由, io: 入力, area: 請求書の中身, maps_to: 請求ヘッダ.取消理由, type: string(200), required: true, check: 請求書を取り消すときだけ入れる}
   - {name: 締め, io: 入力, area: ボタン, maps_to: 締め.締め番号, type: string(12), required: true, check: 郵送用の請求書ファイルを出すときに選ぶ。処理状態が完了の締めだけ（API-068）}
 events:
   - {trigger: 画面を開く, action: 既定の条件で請求書を探す, api: API-063}

@@ -26,12 +26,12 @@ fields:
 - {name: 販売単位, area: 注文の明細, io: 表示, maps_to: 商品.販売単位, type: string(10)}
 - {name: 単価, area: 注文の明細, io: 表示, maps_to: 受注明細.単価, type: "decimal(12,2)", check: 自分の医療機関に当たる契約単価か標準単価}
 - {name: 金額, area: 注文の明細, io: 表示, maps_to: 受注明細.金額, type: "decimal(12,0)"}
-- {name: 納品先, area: 届け先と日付, io: 入力, maps_to: 受注.納品先, type: string(14), required: true, check: 自分の医療機関の利用中の納品先から選ぶ（API-016。最大 40）}
-- {name: 希望納品日, area: 届け先と日付, io: 入力, maps_to: 受注.希望納品日, type: date, check: 入れるなら今日以降}
-- {name: 緊急受注, area: 届け先と日付, io: 入力, maps_to: 受注.緊急受注, type: boolean, required: false, default: "false", check: 付けなければ通常（DC-079）。15 時までに出した緊急の注文は当日に出荷する（画面に締めの時刻を出す）}
-- {name: 備考, area: 届け先と日付, io: 入力, maps_to: 受注.備考, type: string(400)}
-- {name: 税抜合計金額, area: 合計, io: 表示, maps_to: 受注.税抜合計金額, type: "decimal(12,0)"}
-- {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注.受注番号, type: string(12), check: 注文履歴から開いたときだけ出す}
+- {name: 納品先, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.納品先, type: string(14), required: true, check: 自分の医療機関の利用中の納品先から選ぶ（API-016。最大 40）}
+- {name: 希望納品日, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.希望納品日, type: date, check: 入れるなら今日以降}
+- {name: 緊急受注, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.緊急受注, type: boolean, required: false, default: "false", check: 付けなければ通常（DC-079）。15 時までに出した緊急の注文は当日に出荷する（画面に締めの時刻を出す）}
+- {name: 備考, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.備考, type: string(400)}
+- {name: 税抜合計金額, area: 合計, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)"}
+- {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12), check: 注文履歴から開いたときだけ出す}
 events:
 - {trigger: 画面を開いた, action: 自分の医療機関の納品先を出す, api: API-016}
 - {trigger: 商品を探すのボタン, action: 商品と当たる単価を探して出す, api: API-015, fn: [FN-007]}
