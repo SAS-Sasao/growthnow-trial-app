@@ -415,7 +415,7 @@ items:
   note: Cognito（社内の利用者の集まり・医療機関担当者の集まり）と OIDC でつなぎ、トークンはサーバの側に置く（BFF）。セッションの Cookie は社内向けと医療機関向けで分ける
   classes:
   - {name: CognitoIdentityProvider, kind: アダプタ, note: IdentityProvider の本番の実装}
-  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり。手元の利用者の一覧（環境の変数 LOCAL_USERS_FILE のファイル。固定の確認コードも持つ）にある固定の利用者（DB の利用者と同じログイン ID）でログインし、医療機関担当者は固定の確認コードの入力を多要素認証の代わりにする。パスワードの設定し直しは MailSender で知らせを出すだけ。ログインの画面はこのアダプタが手元だけで返し（業務の API でないので openapi.yaml に載せない）、戻り先は本番と同じログイン完了の API。AUTH_MODE=stub のときだけ使う（DC-095）"}
+  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり。手元の利用者の一覧（環境の変数 LOCAL_USERS_FILE の CSV。見出し login_id,code で 1 行 1 人。code は 6 桁の数字。形式と読めないときの扱いは DC-101）にある固定の利用者（DB の利用者と同じログイン ID）を、ログイン ID と固定のコードでログインさせる。コードはパスワードと多要素認証の代わりにする。名前と役割は DB の値を使う。パスワードの設定し直しは MailSender で知らせを出すだけ。ログインの画面はこのアダプタが手元だけで返し（業務の API でないので openapi.yaml に載せない）、戻り先は本番と同じログイン完了の API。AUTH_MODE=stub のときだけ使う（DC-095）"}
   - {name: SessionCookie, kind: アダプタ, note: HttpOnly・Secure・SameSite=Lax。30 分で切る}
 - id: MD-27
   name: reports

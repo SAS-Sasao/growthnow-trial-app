@@ -2455,3 +2455,22 @@ items:
     stage: 設計
     status: 下書き
     from_candidate: C-DL-03
+  - id: INQ-196
+    source:
+    - ENV-01
+    - DC-095
+    - DC-101
+    kind: 抜け
+    question: PoC（Vercel + Neon）の認証とメールをどうしますか（決める時期は PoC の前）？ 認証は (A) 本番と同じ認証の基盤に PoC 用の架空の利用者を作ってつなぐ / (B) PoC 用の簡易なログインを作る、のどちらですか？ メールは (A) 送らない / (B) 実際に送る、のどちらですか？
+    proposal: 認証は A、メールは A（送らずに送信待ちの行の状態で確かめる）
+    alternatives:
+    - 認証は B（作る手間は小さいが、インターネットから開ける画面に本番と違うログインを置くことになる）
+    - メールは B（送信元のドメインの設定が要る。INQ-170）
+    reason: 手元の代わりの部品は APP_ENV=local のときだけ選べる（DC-095）ので、PoC では使えない。Vercel はファイルを残せないので、手元のファイルへの書き出しも PoC には持っていけない。PoC に入る前に決めないと、ログインとメールの通る画面と業務の流れを PoC で確かめられない
+    blocks:
+    - ENV-01
+    - ADR-008
+    stage: 設計
+    status: 下書き
+    needed_by: 設計
+    answer_by: 内部
