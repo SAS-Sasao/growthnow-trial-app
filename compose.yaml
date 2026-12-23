@@ -22,6 +22,8 @@ x-local-env: &local-env
   EXTERNAL_IF_MODE: ${EXTERNAL_IF_MODE:-stub}
   LOCAL_FILE_DIR: ${LOCAL_FILE_DIR:-/data/files}
   LOCAL_EXCHANGE_DIR: ${LOCAL_EXCHANGE_DIR:-/data/exchange}
+  LOCAL_MAIL_DIR: ${LOCAL_MAIL_DIR:-/data/mail}
+  LOCAL_USERS_FILE: ${LOCAL_USERS_FILE:-/data/users/local-users}
 
 services:
   db:
@@ -69,6 +71,8 @@ services:
       # 手元の代わりの部品がファイルを置くフォルダ
       - ./local-data/files:${LOCAL_FILE_DIR:-/data/files}
       - ./local-data/exchange:${LOCAL_EXCHANGE_DIR:-/data/exchange}
+      - ./local-data/mail:${LOCAL_MAIL_DIR:-/data/mail}
+      - ./local-data/users:/data/users
     depends_on:
       db:
         condition: service_healthy

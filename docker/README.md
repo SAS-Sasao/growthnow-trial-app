@@ -98,9 +98,9 @@ docker compose -f compose.yaml -f .devcontainer/compose.yaml run --rm --no-deps 
 
 | 変数 | 手元の値 | 手元の代わり |
 |---|---|---|
-| `AUTH_MODE` | `stub` | 固定の利用者と固定の確認コード（Cognito の代わり） |
+| `AUTH_MODE` | `stub` | 固定の利用者と固定の確認コード（Cognito の代わり）。一覧のファイルは `LOCAL_USERS_FILE`（手元の `local-data/users/local-users`。まだ無く、形式は未定） |
 | `FILE_STORE_MODE` | `stub` | `LOCAL_FILE_DIR`（手元の `local-data/files/`） |
-| `MAIL_MODE` | `stub` | 送らずにファイルへ書き出す |
+| `MAIL_MODE` | `stub` | 送らずに 1 通 1 ファイルで `LOCAL_MAIL_DIR`（手元の `local-data/mail/`）へ書き出す |
 | `EXTERNAL_IF_MODE` | `stub` | `LOCAL_EXCHANGE_DIR`（手元の `local-data/exchange/`） |
 
 これらを読むコードはまだ無いので、実装チームが作る。Cognito・S3・SES・外部の相手先へはつながない。鍵やトークンは置かない。
