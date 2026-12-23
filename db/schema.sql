@@ -1407,7 +1407,7 @@ CREATE TABLE interface_logs (
   CONSTRAINT interface_logs_channel_ck CHECK (channel IN ('EDI注文', '出荷指示', '出荷実績', '在庫', '入金明細', '売上仕訳', 'EDI結果', '出荷停止', '請求書発行')),
   CONSTRAINT interface_logs_direction_ck CHECK (direction IN ('送り', '受け取り')),
   CONSTRAINT interface_logs_content_hash_uq UNIQUE (content_hash),
-  CONSTRAINT interface_logs_process_status_ck CHECK (process_status IN ('受け取った', '処理中', '済', 'エラー'))
+  CONSTRAINT interface_logs_process_status_ck CHECK (process_status IN ('受信確定', '処理中', '済', 'エラー'))
 );
 COMMENT ON TABLE interface_logs IS '連携記録';
 COMMENT ON COLUMN interface_logs.interface_log_id IS '連携記録番号。シーケンス interface_logs_interface_log_id_seq から取る';
@@ -1781,7 +1781,7 @@ CREATE TABLE order_lines (
   CONSTRAINT order_lines_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
   CONSTRAINT order_lines_request_line_id_uq UNIQUE (request_line_id),
   CONSTRAINT order_lines_request_line_id_fk FOREIGN KEY (request_line_id) REFERENCES order_request_lines (request_line_id),
-  CONSTRAINT order_lines_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷の指示を送った', '一部出荷', '出荷した', '請求した', '返品した', '取り消し', '打ち切り')),
+  CONSTRAINT order_lines_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷指示確定', '一部出荷', '出荷確定', '請求確定', '返品確定', '取り消し', '打ち切り')),
   CONSTRAINT order_lines_hold_reason_ck CHECK (hold_reason IN ('与信超過', 'マスタ未登録', '単価なし', '販売許可再確認')),
   CONSTRAINT order_lines_cutoff_by_fk FOREIGN KEY (cutoff_by) REFERENCES users (user_id)
 );
@@ -1846,7 +1846,7 @@ CREATE TABLE order_lines_history (
   CONSTRAINT order_lines_history_pk PRIMARY KEY (history_no),
   CONSTRAINT order_lines_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT order_lines_history_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
-  CONSTRAINT order_lines_history_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷の指示を送った', '一部出荷', '出荷した', '請求した', '返品した', '取り消し', '打ち切り')),
+  CONSTRAINT order_lines_history_status_ck CHECK (status IN ('登録', '保留', '確定', '出荷指示確定', '一部出荷', '出荷確定', '請求確定', '返品確定', '取り消し', '打ち切り')),
   CONSTRAINT order_lines_history_hold_reason_ck CHECK (hold_reason IN ('与信超過', 'マスタ未登録', '単価なし', '販売許可再確認'))
 );
 COMMENT ON TABLE order_lines_history IS '受注明細履歴';
@@ -2280,7 +2280,7 @@ CREATE TABLE returns (
   CONSTRAINT returns_order_line_id_fk FOREIGN KEY (order_line_id) REFERENCES order_lines (order_line_id),
   CONSTRAINT returns_lot_id_fk FOREIGN KEY (lot_id) REFERENCES lots (lot_id),
   CONSTRAINT returns_center_code_fk FOREIGN KEY (center_code) REFERENCES distribution_centers (center_code),
-  CONSTRAINT returns_status_ck CHECK (status IN ('登録', '請求した', '取り消し'))
+  CONSTRAINT returns_status_ck CHECK (status IN ('登録', '請求確定', '取り消し'))
 );
 COMMENT ON TABLE returns IS '返品';
 COMMENT ON COLUMN returns.return_no IS '返品番号。シーケンス returns_return_no_seq から取る（R + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 R00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい）';
@@ -2320,7 +2320,7 @@ CREATE TABLE returns_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT returns_history_pk PRIMARY KEY (history_no),
   CONSTRAINT returns_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT returns_history_status_ck CHECK (status IN ('登録', '請求した', '取り消し'))
+  CONSTRAINT returns_history_status_ck CHECK (status IN ('登録', '請求確定', '取り消し'))
 );
 COMMENT ON TABLE returns_history IS '返品履歴';
 COMMENT ON COLUMN returns_history.history_no IS '履歴番号';
@@ -2624,7 +2624,7 @@ CREATE TABLE consumption_report_lines (
   CONSTRAINT consumption_report_lines_lot_id_fk FOREIGN KEY (lot_id) REFERENCES lots (lot_id),
   CONSTRAINT consumption_report_lines_capture_method_ck CHECK (capture_method IN ('バーコード', '手入力')),
   CONSTRAINT consumption_report_lines_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
-  CONSTRAINT consumption_report_lines_status_ck CHECK (status IN ('入力', '確認', '請求の対象', '請求した', '取り消し')),
+  CONSTRAINT consumption_report_lines_status_ck CHECK (status IN ('入力', '確認', '請求の対象', '請求確定', '取り消し')),
   CONSTRAINT consumption_report_lines_confirmed_by_fk FOREIGN KEY (confirmed_by) REFERENCES users (user_id)
 );
 COMMENT ON TABLE consumption_report_lines IS '消費報告明細';
@@ -2679,7 +2679,7 @@ CREATE TABLE consumption_report_lines_history (
   CONSTRAINT consumption_report_lines_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT consumption_report_lines_history_capture_method_ck CHECK (capture_method IN ('バーコード', '手入力')),
   CONSTRAINT consumption_report_lines_history_price_type_ck CHECK (price_type IN ('契約単価', '標準単価')),
-  CONSTRAINT consumption_report_lines_history_status_ck CHECK (status IN ('入力', '確認', '請求の対象', '請求した', '取り消し'))
+  CONSTRAINT consumption_report_lines_history_status_ck CHECK (status IN ('入力', '確認', '請求の対象', '請求確定', '取り消し'))
 );
 COMMENT ON TABLE consumption_report_lines_history IS '消費報告明細履歴';
 COMMENT ON COLUMN consumption_report_lines_history.history_no IS '履歴番号';
@@ -2780,7 +2780,7 @@ CREATE TABLE invoices (
   CONSTRAINT invoices_billing_code_fk FOREIGN KEY (billing_code) REFERENCES billing_parties (billing_code),
   CONSTRAINT invoices_invoice_type_ck CHECK (invoice_type IN ('通常', '出し直し', '移行残高')),
   CONSTRAINT invoices_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済')),
-  CONSTRAINT invoices_status_ck CHECK (status IN ('締めた', '発行した', '取り消し')),
+  CONSTRAINT invoices_status_ck CHECK (status IN ('締め確定', '発行確定', '取り消し')),
   CONSTRAINT invoices_original_invoice_no_fk FOREIGN KEY (original_invoice_no) REFERENCES invoices (invoice_no)
 );
 COMMENT ON TABLE invoices IS '請求';
@@ -2841,7 +2841,7 @@ CREATE TABLE invoices_history (
   CONSTRAINT invoices_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT invoices_history_invoice_type_ck CHECK (invoice_type IN ('通常', '出し直し', '移行残高')),
   CONSTRAINT invoices_history_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済')),
-  CONSTRAINT invoices_history_status_ck CHECK (status IN ('締めた', '発行した', '取り消し'))
+  CONSTRAINT invoices_history_status_ck CHECK (status IN ('締め確定', '発行確定', '取り消し'))
 );
 COMMENT ON TABLE invoices_history IS '請求履歴';
 COMMENT ON COLUMN invoices_history.history_no IS '履歴番号';

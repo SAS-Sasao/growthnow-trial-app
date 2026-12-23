@@ -63,7 +63,7 @@ items:
   error: STOCK_SHORTAGE_SHORT_EXPIRY
   decided_by: [DC-071]
   input: {出荷指示: 'S00000000002（医療機関 1000000002・短期限品出荷可否 否・明細 1 は引当結果 未連絡）', 渡す知らせ: 明細 1 が欠品（使用期限まで 90 日以上の在庫 0）。ファイルでの受け方〈INQ-173〉に依らず、読み取った後の知らせの中身だけを渡す}
-  expected: 出荷指示明細の引当結果が欠品になり、受注明細は出荷の指示を送ったのまま受注残に残る。営業事務の画面に「使用期限の条件に合う在庫がありません」を出す
+  expected: 出荷指示明細の引当結果が欠品になり、受注明細は出荷指示確定のまま受注残に残る。営業事務の画面に「使用期限の条件に合う在庫がありません」を出す
 - id: UT-217
   target: {module: MD-02, function: ShortExpiryConsent.list_short_expiry_consignment}
   fn: [FN-016, FN-022]

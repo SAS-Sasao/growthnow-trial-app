@@ -20,7 +20,7 @@ attributes:
   - {name: 単価, column: unit_price, type: "decimal(12,2)", required: true, snapshot: 使った日に当てた契約単価か標準単価を残す（後で単価のマスタが変わっても請求の金額は変えない）}
   - {name: 単価種別, column: price_type, type: "enum(契約単価,標準単価)", required: true}
   - {name: 金額, column: amount, type: "decimal(12,0)", required: true, description: 最小単位の数量を入数で販売単位に換算して単価を掛け、円未満を切り捨てる}
-  - {name: 状態, column: status, type: "enum(入力,確認,請求の対象,請求した,取り消し)", required: true}
+  - {name: 状態, column: status, type: "enum(入力,確認,請求の対象,請求確定,取り消し)", required: true}
   - {name: 確認者, column: confirmed_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-080], description: 消費報告を確かめた営業事務の利用者（社員は利用者の社員番号から引く）}
   - {name: 確認日時, column: confirmed_at, type: timestamp}
 states:
@@ -32,5 +32,5 @@ states:
     - {from: 入力, to: 取り消し, by: SH-02, when: 誤った消費報告を締めの前に取り消した}
     - {from: 確認, to: 取り消し, by: SH-02, when: 誤った消費報告を締めの前に取り消した}
     - {from: 請求の対象, to: 取り消し, by: SH-02, when: 誤った消費報告を締めの前に取り消した}
-    - {from: 請求の対象, to: 請求した, by: システム, when: 締めで請求書に載せた}
-    - {from: 請求した, to: 請求の対象, by: SH-04, when: 請求書を取り消し、出し直すため請求から外した}
+    - {from: 請求の対象, to: 請求確定, by: システム, when: 締めで請求書に載せた}
+    - {from: 請求確定, to: 請求の対象, by: SH-04, when: 請求書を取り消し、出し直すため請求から外した}

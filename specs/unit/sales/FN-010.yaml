@@ -51,7 +51,7 @@ items:
   aspect: 正常
   from: RL-06#R6
   input: {明細: 2 行（マスタ・単価・販売許可は通る）, 与信: 限度内, 緊急受注: 印あり（当日出荷対象）}
-  expected: 2 行とも確定になる。同じトランザクションで出荷指示 1 件（送信状態 未送信）を作り、明細は出荷の指示を送ったになる
+  expected: 2 行とも確定になる。同じトランザクションで出荷指示 1 件（送信状態 未送信）を作り、明細は出荷指示確定になる
 - id: UT-139
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-010, FN-009]
@@ -75,7 +75,7 @@ items:
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
   from: RL-06#R9
-  input: {明細 1 の状態: 出荷の指示を送った, 操作: 数量を 10 から 12 に変える}
+  input: {明細 1 の状態: 出荷指示確定, 操作: 数量を 10 から 12 に変える}
   expected: ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10 のまま
 - id: UT-142
   target: {module: MD-01, function: OrderLine.confirm}
@@ -107,7 +107,7 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   from: EN-025#登録->禁止
-  input: {明細の状態: 登録, 操作: 出荷したにする}
+  input: {明細の状態: 登録, 操作: 出荷確定にする}
   expected: 不正な状態の遷移の例外を投げ、明細は登録のまま（登録から移れるのは確定と保留だけ）
 - id: UT-146
   target: {module: MD-13, function: ApproveHeldOrder.approve}

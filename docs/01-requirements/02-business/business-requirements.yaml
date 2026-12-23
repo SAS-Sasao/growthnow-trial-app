@@ -21,7 +21,7 @@ processes:
   states:
     of: 受注
     unit: 受注の明細ごと
-    order: [登録, 保留, 確定, 出荷の指示を送った, 一部出荷, 出荷した, 請求した, 返品した, 取り消し]
+    order: [登録, 保留, 確定, 出荷指示確定, 一部出荷, 出荷確定, 請求確定, 返品確定, 取り消し]
     transitions_note: 販売の許可が無いか期限切れの医療機関からの高度管理医療機器の明細は登録を拒否する（登録の状態に入らない）。出荷の指示を送った後は取り消せない
     decided_by: [DC-030]
     transitions:
@@ -71,18 +71,18 @@ processes:
       by: SH-02
       decided_by: [DC-026]
     - from: 確定
-      to: 出荷の指示を送った
+      to: 出荷指示確定
       trigger: 出荷の指示を送った（緊急の受注は確定から 5 分以内、ほかは毎時 0 分）
       by: システム
       decided_by: [DC-024, DC-025]
-    - from: 出荷の指示を送った
-      to: 出荷した
+    - from: 出荷指示確定
+      to: 出荷確定
       trigger: 出荷の実績を受け取った
       decision: 出荷の指示の数量どおり出たか
       when: 同じ数量
       by: システム
       decided_by: [DC-027]
-    - from: 出荷の指示を送った
+    - from: 出荷指示確定
       to: 一部出荷
       trigger: 出荷の実績を受け取った
       decision: 出荷の指示の数量どおり出たか
@@ -90,29 +90,29 @@ processes:
       by: システム
       decided_by: [DC-027]
     - from: 一部出荷
-      to: 出荷した
+      to: 出荷確定
       trigger: 残りの出荷の実績を受け取った
       by: システム
       decided_by: [DC-027]
-    - from: 出荷した
-      to: 請求した
+    - from: 出荷確定
+      to: 請求確定
       trigger: 締めで請求書に載せた（出荷の実績の日で請求の対象にする）
       by: システム
       decided_by: [DC-040, DC-042]
-    - from: 請求した
-      to: 出荷した
+    - from: 請求確定
+      to: 出荷確定
       trigger: 請求書を取り消し、出し直すため請求から外した
       by: SH-04
       decided_by: [DC-042]
       inquiry: [INQ-078]
-    - from: 出荷した
-      to: 返品した
+    - from: 出荷確定
+      to: 返品確定
       trigger: 医療機関からの返品を元の受注に結び付けて登録した
       by: SH-02
       decided_by: [DC-036]
       inquiry: [INQ-087]
-    - from: 請求した
-      to: 返品した
+    - from: 請求確定
+      to: 返品確定
       trigger: 請求の後の返品を登録した（次の締めでマイナスの請求の明細にする）
       by: SH-02
       decided_by: [DC-036]
@@ -263,12 +263,12 @@ processes:
   states:
     of: 受注
     unit: 受注の明細ごと（受注と同じ単位）
-    order: [確定, 出荷の指示を送った, 一部出荷, 出荷した, 取り消し]
+    order: [確定, 出荷指示確定, 一部出荷, 出荷確定, 取り消し]
     transitions_note: 受注の状態のうち出荷にかかわる段。出荷の指示を送った後は取り消せない
     decided_by: [DC-030]
     transitions:
     - from: 確定
-      to: 出荷の指示を送った
+      to: 出荷指示確定
       trigger: 出荷の指示を送った（緊急の受注は確定から 5 分以内、ほかは毎時 0 分）
       by: システム
       decided_by: [DC-024, DC-025]
@@ -277,14 +277,14 @@ processes:
       trigger: 出荷の指示を送る前に取り消した
       by: SH-02
       decided_by: [DC-026]
-    - from: 出荷の指示を送った
-      to: 出荷した
+    - from: 出荷指示確定
+      to: 出荷確定
       trigger: 出荷の実績を受け取った（15 分ごと）
       decision: 出荷の指示の数量どおり出たか
       when: 同じ数量
       by: システム
       decided_by: [DC-027, DC-031]
-    - from: 出荷の指示を送った
+    - from: 出荷指示確定
       to: 一部出荷
       trigger: 出荷の実績を受け取った（15 分ごと）
       decision: 出荷の指示の数量どおり出たか
@@ -292,7 +292,7 @@ processes:
       by: システム
       decided_by: [DC-027]
     - from: 一部出荷
-      to: 出荷した
+      to: 出荷確定
       trigger: 残りの出荷の実績を受け取った
       by: システム
       decided_by: [DC-027]
@@ -437,7 +437,7 @@ processes:
   states:
     of: 消費の報告
     unit: 消費の報告の明細ごと（病院 × 商品 × ロット番号）
-    order: [入力, 確認, 請求の対象, 請求した, 取り消し]
+    order: [入力, 確認, 請求の対象, 請求確定, 取り消し]
     transitions_note: 預託在庫に無いロット番号と残りを超える数量は入力の時点で止める（入力の状態に入らない）。返品と預託在庫の引き上げは消費の報告の状態でなく、預託在庫を直す動きとして扱う
     decided_by: [DC-030, DC-038]
     transitions:
@@ -477,11 +477,11 @@ processes:
       by: SH-02
       decided_by: [DC-038]
     - from: 請求の対象
-      to: 請求した
+      to: 請求確定
       trigger: 締めで請求書に載せた（使った日で請求の対象にする）
       by: システム
       decided_by: [DC-040, DC-042]
-    - from: 請求した
+    - from: 請求確定
       to: 請求の対象
       trigger: 請求書を取り消し、出し直すため請求から外した
       by: SH-04
@@ -545,27 +545,27 @@ processes:
   states:
     of: 請求
     unit: 請求書ごと
-    order: [締めた, 発行した, 取り消し]
-    transitions_note: 出し直す請求書は新しい請求書として「締めた」から始め、元の請求書は取り消しで残す。返品は次の締めでマイナスの請求の明細にし、請求の状態は動かさない
+    order: [締め確定, 発行確定, 取り消し]
+    transitions_note: 出し直す請求書は新しい請求書として「締め確定」から始め、元の請求書は取り消しで残す。返品は次の締めでマイナスの請求の明細にし、請求の状態は動かさない
     decided_by: [DC-030, DC-042]
     transitions:
     - from: （始まり）
-      to: 締めた
+      to: 締め確定
       trigger: 締め日に締めた（22 時〜翌 7 時）
       by: システム
       decided_by: [DC-040]
-    - from: 締めた
-      to: 発行した
+    - from: 締め確定
+      to: 発行確定
       trigger: 請求書の PDF を出し、発行の知らせをメールで送った
       by: システム
       decided_by: [DC-041]
-    - from: 締めた
+    - from: 締め確定
       to: 取り消し
       trigger: 発行の前に請求の誤りが見つかった
       by: SH-04
       decided_by: [DC-042]
       inquiry: [INQ-078]
-    - from: 発行した
+    - from: 発行確定
       to: 取り消し
       trigger: 発行の後に請求の誤りが見つかった（取り消しの売上の仕訳を送り、請求書を出し直す）
       by: SH-04

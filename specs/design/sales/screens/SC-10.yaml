@@ -37,10 +37,10 @@ fields:
 - {name: 使用日（から）, area: 条件, io: 入力, maps_to: 消費報告明細.使用日, type: date, check: 預託在庫消費一覧のとき必須}
 - {name: 使用日（まで）, area: 条件, io: 入力, maps_to: 消費報告明細.使用日, type: date, check: 使用日（から）以後}
 - {name: 医療機関, area: 条件, io: 入力, maps_to: 受注.医療機関, type: string(10), check: 名前で引いて選ぶ。営業は担当の医療機関だけ}
-- {name: 受注の状態, area: 条件, io: 入力, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)", check: 複数選べる（明細ごとの状態）}
+- {name: 受注の状態, area: 条件, io: 入力, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷指示確定,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)", check: 複数選べる（明細ごとの状態）}
 - {name: 物流センター, area: 条件, io: 入力, maps_to: 出荷指示.物流センター, type: string(4)}
 - {name: 病院, area: 条件, io: 入力, maps_to: 消費報告.医療機関, type: string(10), check: 預託在庫を置く病院から選ぶ}
-- {name: 消費報告の状態, area: 条件, io: 入力, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)"}
+- {name: 消費報告の状態, area: 条件, io: 入力, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求確定,取り消し)"}
 - {name: 件数, area: 見本, io: 表示, type: integer}
 events:
 - {trigger: 画面に出すのボタン（受注一覧）, action: 受注一覧を画面に出す, api: API-003, fn: [FN-038], message: MSG-01}

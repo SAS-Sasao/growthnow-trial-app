@@ -37,7 +37,7 @@ fields:
 - {name: 金額, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.金額, type: "decimal(12,0)"}
 - {name: 読取方法, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.読取方法, type: "enum(バーコード,手入力)", check: 手入力は琥珀の印（照らす対象）}
 - {name: 報告区分, area: 消費報告の一覧, io: 表示, maps_to: 消費報告.報告区分, type: "enum(タブレット,棚卸差)"}
-- {name: 状態, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)"}
+- {name: 状態, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求確定,取り消し)"}
 - {name: 商品, area: 訂正, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: その病院の預託在庫にあること}
 - {name: ロット番号, area: 訂正, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: その病院の預託在庫にあること。ロット番号を管理しない商品は空}
 - {name: シリアル番号, area: 訂正, io: 入力, maps_to: 消費報告明細.シリアル番号, type: string(40)}

@@ -16,7 +16,7 @@ search:
   - {name: 使用日, kind: 範囲, maps_to: 消費報告明細.使用日, type: date, default: 今月の 1 日〜今日}
   - {name: 病院, kind: 選択, maps_to: 消費報告.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ。営業は担当の病院だけ出る}
   - {name: 商品, kind: 一致, maps_to: ロット.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
-  - {name: 状態, kind: 複数選択, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)", default: 取り消し のほか全部}
+  - {name: 状態, kind: 複数選択, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求確定,取り消し)", default: 取り消し のほか全部}
   - {name: 報告区分, kind: 選択, maps_to: 消費報告.報告区分, type: "enum(タブレット,棚卸差)"}
   - {name: 読取方法, kind: 選択, maps_to: 消費報告明細.読取方法, type: "enum(バーコード,手入力)"}
   - {name: 報告日時, kind: 範囲, maps_to: 消費報告.報告日時, type: timestamp}
@@ -42,7 +42,7 @@ fields:
   - {name: 読取方法, io: 表示, area: 一覧, maps_to: 消費報告明細.読取方法, type: "enum(バーコード,手入力)"}
   - {name: 単価, io: 表示, area: 一覧, maps_to: 消費報告明細.単価, type: "decimal(12,2)"}
   - {name: 金額, io: 表示, area: 一覧, maps_to: 消費報告明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 状態, io: 表示, area: 一覧, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求した,取り消し)"}
+  - {name: 状態, io: 表示, area: 一覧, maps_to: 消費報告明細.状態, type: "enum(入力,確認,請求の対象,請求確定,取り消し)"}
   - {name: 確認者, io: 表示, area: 一覧, maps_to: 消費報告明細.確認者, type: string(10), format: 社員の氏名で出す}
 events:
   - {trigger: 画面を開く, action: 既定の条件で消費の報告を探す, api: API-028}

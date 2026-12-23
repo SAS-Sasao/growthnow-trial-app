@@ -29,7 +29,7 @@ items:
   - {name: OrderRequest, kind: 集約, term: TM-028, note: 注文（EN-022）と注文明細（EN-023）。Web・EDI から来たものを受注にする前の形}
   - {name: Order, kind: 集約, term: TM-001, note: 受注（EN-024）。明細（OrderLine）を持ち、明細の状態の遷移を自分で守る}
   - {name: OrderLine, kind: エンティティ, note: 受注明細（EN-025）}
-  - {name: OrderLineStatus, kind: 値オブジェクト, note: 登録・保留・確定・出荷の指示を送った・一部出荷・出荷した・請求した・返品した・取り消し}
+  - {name: OrderLineStatus, kind: 値オブジェクト, note: 登録・保留・確定・出荷指示確定・一部出荷・出荷確定・請求確定・返品確定・取り消し}
   - {name: Quantity, kind: 値オブジェクト, term: TM-036, note: 販売単位の数量。入数（TM-038）で最小単位（TM-037）へ換算する}
   - {name: DesiredDeliveryDate, kind: 値オブジェクト, term: TM-031}
   - {name: HoldReason, kind: 値オブジェクト, term: TM-049, note: 保留の理由（与信の超過・マスタに無い・確かめのやり直し）}
@@ -213,7 +213,7 @@ items:
   protection: [DP-02, DP-03, DP-05, DP-06, DP-08, DP-10]
   note: >-
     出荷指示の作成は定時のジョブ（毎時）と緊急受注（送信待ちを 1 分ごと）で動き、ジョブの二重の起動を止める（DP-05）。出荷指示のファイルの送りはコミットの後（DP-06・MD-25）。
-    出荷実績の取り込みはファイル 1 本で 1 トランザクション（DP-02）。受注明細の状態の更新（出荷した）もここで行う
+    出荷実績の取り込みはファイル 1 本で 1 トランザクション（DP-02）。受注明細の状態の更新（出荷確定）もここで行う
   classes:
   - {name: CreateShippingInstructions, kind: ユースケース, term: TM-004, note: FN-012}
   - {name: SendShippingInstructions, kind: ユースケース, note: FN-013。出荷指示を送信待ちに積む}

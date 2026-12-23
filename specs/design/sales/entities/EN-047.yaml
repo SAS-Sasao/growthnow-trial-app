@@ -18,6 +18,6 @@ attributes:
   - {name: ファイル名, column: file_name, type: string(200), required: true}
   - {name: 内容ハッシュ, column: content_hash, type: string(64), required: true, unique: true, description: SHA-256。同じファイルの 2 度目の取り込みを弾く}
   - {name: 件数, column: record_count, type: integer}
-  - {name: 処理状態, column: process_status, type: "enum(受け取った,処理中,済,エラー)", required: true}
+  - {name: 処理状態, column: process_status, type: "enum(受信確定,処理中,済,エラー)", required: true}
   - {name: 結果, column: result_detail, type: string(400)}
   - {name: 処理した時刻, column: processed_at, type: timestamp}

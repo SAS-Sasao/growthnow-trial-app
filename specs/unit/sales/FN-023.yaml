@@ -58,8 +58,8 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-029#REPORT_NOT_CHANGEABLE
-  input: {利用者: jimu01, 消費報告: C00000000002（明細 1 は状態 請求した）, 版: 3}
-  expected: 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返し、明細 1 は請求したのまま
+  input: {利用者: jimu01, 消費報告: C00000000002（明細 1 は状態 請求確定）, 版: 3}
+  expected: 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返し、明細 1 は請求確定のまま
 - id: UT-281
   target: {module: MD-16, function: CorrectConsumptionReport.confirm}
   fn: [FN-023]
@@ -74,8 +74,8 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-030#REPORT_NOT_CHANGEABLE
-  input: {利用者: jimu01, 消費報告: C00000000002（明細 1 は状態 請求した）, 明細 1 の消費数量: 2 から 3, 版: 3}
-  expected: 422 REPORT_NOT_CHANGEABLE を返し、明細 1 は消費数量 2・請求したのまま。預託在庫は変わらない
+  input: {利用者: jimu01, 消費報告: C00000000002（明細 1 は状態 請求確定）, 明細 1 の消費数量: 2 から 3, 版: 3}
+  expected: 422 REPORT_NOT_CHANGEABLE を返し、明細 1 は消費数量 2・請求確定のまま。預託在庫は変わらない
 - id: UT-283
   target: {module: MD-16, function: CorrectConsumptionReport.correct}
   fn: [FN-023, FN-022]
@@ -194,7 +194,7 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   from: EN-036#確認->禁止
-  input: {明細の状態: 確認, 操作: 請求したにする}
+  input: {明細の状態: 確認, 操作: 請求確定にする}
   expected: 不正な状態の遷移の例外を投げ、明細は確認のまま
 - id: UT-298
   target: {module: MD-04, function: ConsumptionReport.reopen}
@@ -210,9 +210,9 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   error: REPORT_NOT_CHANGEABLE
-  from: EN-036#請求した->禁止
-  input: {明細の状態: 請求した, 消費数量: 2 から 3}
-  expected: REPORT_NOT_CHANGEABLE を投げ、明細は請求した・消費数量 2 のまま
+  from: EN-036#請求確定->禁止
+  input: {明細の状態: 請求確定, 消費数量: 2 から 3}
+  expected: REPORT_NOT_CHANGEABLE を投げ、明細は請求確定・消費数量 2 のまま
 - id: UT-300
   target: {module: MD-04, function: ConsumptionReport.confirm}
   fn: [FN-023]
@@ -368,8 +368,8 @@ items:
   aspect: 排他の衝突
   error: REPORT_NOT_CHANGEABLE
   decided_by: [DC-076]
-  input: {利用者: jimu01, 消費報告: C00000000001（明細 1 は状態 請求の対象・消費数量 2・版 2）, 明細 1 の消費数量: 2 から 3, 起こすこと: 締めのジョブが医療機関 1000000001 の行を FOR UPDATE で持ち 3 秒後にコミットする。そのコミットで明細 1 は請求したになる}
-  expected: 訂正は医療機関の行を 3 秒待って取り、更新（条件 状態が請求したでない）が 0 件になって 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返す。明細 1 は請求した・消費数量 2 のまま、預託在庫は変わらない
+  input: {利用者: jimu01, 消費報告: C00000000001（明細 1 は状態 請求の対象・消費数量 2・版 2）, 明細 1 の消費数量: 2 から 3, 起こすこと: 締めのジョブが医療機関 1000000001 の行を FOR UPDATE で持ち 3 秒後にコミットする。そのコミットで明細 1 は請求確定になる}
+  expected: 訂正は医療機関の行を 3 秒待って取り、更新（条件 状態が請求確定でない）が 0 件になって 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返す。明細 1 は請求確定・消費数量 2 のまま、預託在庫は変わらない
 # ---- 2026-12-21 改訂の 2 回目（金額は INQ-150 の回答待ちなので UT-274 から分けた）
 - id: UT-999
   target: {module: MD-16, function: RegisterConsumptionReport.execute}

@@ -128,7 +128,7 @@ items:
   - {id: MAP-113, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の金額, entity: EN-038, attr: total_amount, rule: そのまま, rules: [MR-08]}
   - {id: MAP-114, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 入金済金額, entity: EN-038, attr: paid_amount, rule: 請求の金額と同じ（売掛の残りは移行残高の請求で持つ）, rules: [MR-11]}
   - {id: MAP-115, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 入金状態, entity: EN-038, attr: payment_status, rule: 入金済として入れる, rules: [MR-11], default: 入金済}
-  - {id: MAP-116, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求書の状態の区分, entity: EN-038, attr: status, rule: 請求の状態に読み替える, codes: [MC-05], default: 発行した}
+  - {id: MAP-116, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求書の状態の区分, entity: EN-038, attr: status, rule: 請求の状態に読み替える, codes: [MC-05], default: 発行確定}
   - {id: MAP-117, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の請求書の番号, entity: EN-039, attr: invoice_no, rule: 請求の請求書番号と同じ（頭に移行の印）, rules: [MR-07]}
   - {id: MAP-118, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の行の番号, entity: EN-039, attr: line_no, rule: そのまま}
   - {id: MAP-119, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の種類, entity: EN-039, attr: line_type, rule: "出荷の明細は出荷、数量がマイナスの明細は返品（見分け方は TBD）。預託在庫の消費の明細は消費報告が無いので出荷として入れる（TBD）", default: 出荷}
@@ -160,7 +160,7 @@ items:
   - {id: MAP-143, set: MS-08, old_table: "（なし）", old_field: "（なし）", old_name: 移行残高の請求区分, entity: EN-038, attr: invoice_type, rule: 移行残高にする, rules: [MR-13], default: 移行残高}
   - {id: MAP-144, set: MS-08, old_table: TBD, old_field: TBD, old_name: 売掛の残りの基準日, entity: EN-038, attr: invoice_date, rule: "2027-12 の締め日（いまのパッケージの基準日が分かればそれ）", rules: [MR-13]}
   - {id: MAP-145, set: MS-08, old_table: "（なし）", old_field: "（なし）", old_name: 移行残高の入金状態, entity: EN-038, attr: payment_status, rule: 未入金にし、入金済金額は 0 にする, rules: [MR-13], default: 未入金}
-  - {id: MAP-146, set: MS-08, old_table: "（なし）", old_field: "（なし）", old_name: 移行残高の状態, entity: EN-038, attr: status, rule: 発行した（請求書はいまのパッケージで出してある）, rules: [MR-13], default: 発行した}
+  - {id: MAP-146, set: MS-08, old_table: "（なし）", old_field: "（なし）", old_name: 移行残高の状態, entity: EN-038, attr: status, rule: 発行確定（請求書はいまのパッケージで出してある）, rules: [MR-13], default: 発行確定}
   # ---------------------------------------------------------------- MS-09 6〜15 年前の出荷実績（保管用）
   - {id: MAP-147, set: MS-09, old_table: "（なし）", old_field: "（なし）", old_name: 保管出荷実績番号, entity: EN-030, attr: archive_no, rule: 投入のときに振る, rules: [MR-14, MR-16]}
   - {id: MAP-148, set: MS-09, old_table: TBD, old_field: TBD, old_name: 保管の出荷日, entity: EN-030, attr: ship_date, rule: そのまま, rules: [MR-14]}
