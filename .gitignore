@@ -18,3 +18,7 @@ poc/node_modules/
 poc/.next/
 poc/.vercel/
 node_modules/
+# 値の例は Git に入れる（.env.* の除外から外す）
+!.env.example
+# 画面のビルドの出力
+src/web/dist/

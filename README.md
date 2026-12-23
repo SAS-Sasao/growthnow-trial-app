@@ -17,6 +17,8 @@ uv sync                         # Python 3.12 と検査・テストの道具
 uv run pytest -q                # 検査と hooks のテスト
 ```
 
+アプリを手元の Docker（localhost 限定）で動かす手順は [`docker/README.md`](docker/README.md)。
+
 Agent Teams で動かすときは、手元だけの設定 `.claude/settings.local.json`（Git に入れない）に書く:
 
 ```json

@@ -1,0 +1,6 @@
+# 既定は何も送らない。イメージに要るものだけを足す（.env や .git をビルドに持ち込まない）
+*
+!pyproject.toml
+!uv.lock
+!src/growthnow_trial
+**/__pycache__

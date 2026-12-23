@@ -1,0 +1,23 @@
+# devcontainer で足すサービス（開発の道具入りのコンテナ）。../compose.yaml に重ねて使う
+services:
+  dev:
+    build:
+      context: .
+      target: dev
+    image: growthnow-trial-dev:dev
+    command: ["sleep", "infinity"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-growthnow}
+      API_PROXY_TARGET: http://api:8000
+      AUTH_MODE: ${AUTH_MODE:-stub}
+      EXTERNAL_IF_MODE: ${EXTERNAL_IF_MODE:-stub}
+      TZ: Asia/Tokyo
+    volumes:
+      - .:/workspace
+    depends_on:
+      db:
+        condition: service_healthy
