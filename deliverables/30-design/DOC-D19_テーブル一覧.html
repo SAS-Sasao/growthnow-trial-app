@@ -224,7 +224,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="371.0">file_name: string(200)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="385.3">content_hash: string(64)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="399.5">record_count: integer</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="413.8">process_status: enum(受け取った</tspan><tspan x="540.0" y="428.0">,処理中,済,エラー)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="413.8">process_status: enum(受信確定,</tspan><tspan x="540.0" y="428.0">処理中,済,エラー)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="442.3">result_detail: string(400)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="456.5">processed_at: timestamp</tspan></text>
 </a>
@@ -776,7 +776,7 @@
 </figure>
 <figure class="fig" id="fig-er-physical-DA-04">
 <div class="fig-scroll" style="overflow-x:auto">
-<svg viewBox="0 0 968 1457" role="img" aria-label="物理 ER 図（受注・テーブル 4・関連 18）。指される側を上の段、指す側を下の段に置き、矢印は指される側へ向く。" style="width:100%;height:auto;min-width:640px;max-width:968px;display:block;margin:6px auto;font-family:'BIZ UDPGothic','BIZ UDPゴシック','BIZ UDゴシック','Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif">
+<svg viewBox="0 0 968 1443" role="img" aria-label="物理 ER 図（受注・テーブル 4・関連 18）。指される側を上の段、指す側を下の段に置き、矢印は指される側へ向く。" style="width:100%;height:auto;min-width:640px;max-width:968px;display:block;margin:6px auto;font-family:'BIZ UDPGothic','BIZ UDPゴシック','BIZ UDゴシック','Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif">
 <defs><marker id="aDOCD19er4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker><marker id="aTDOCD19er4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--text)"/></marker><marker id="aADOCD19er4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker><marker id="aIDOCD19er4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--info,#4f6fa8)"/></marker><marker id="aWDOCD19er4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--warn,#b9671a)"/></marker><filter id="shDOCD19er4" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-opacity="0.14"/></filter><pattern id="hzDOCD19er4" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg2)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--warn,#b9671a)" stroke-width="2.2" opacity=".6"/></pattern></defs>
 <text font-size="14" fill="var(--text)" font-weight="700" text-anchor="start"><tspan x="0.0" y="16.9">物理 ER 図（受注・テーブル 4・関連 18）</tspan></text>
 <path d="M83.0,239.6 L83.0,215.6 L174.5,215.6 L174.5,201.6" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
@@ -824,15 +824,15 @@
 <path d="M356.4,925.0 L356.4,908.0 L738.0,908.0 L738.0,143.3 L917.0,143.3 L917.0,73.3" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
 <text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="359.4" y="920.3">多</tspan></text>
 <text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="920.0" y="83.6">1</tspan></text>
-<path d="M93.5,1343.0 L93.5,1312.0 L402.8,1312.0 L402.8,1298.0" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="96.5" y="1338.2">多</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="405.8" y="1308.2">1</tspan></text>
-<path d="M337.5,1343.0 L337.5,1319.0 L418.5,1319.0 L418.5,1298.0" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="340.5" y="1338.2">多</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="421.5" y="1308.2">1</tspan></text>
-<path d="M581.5,1343.0 L581.5,1326.0 L434.2,1326.0 L434.2,1298.0" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="584.5" y="1338.2">多</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="437.2" y="1308.2">1</tspan></text>
+<path d="M93.5,1328.7 L93.5,1297.7 L402.8,1297.7 L402.8,1283.7" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="96.5" y="1324.0">多</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="405.8" y="1294.0">1</tspan></text>
+<path d="M337.5,1328.7 L337.5,1304.7 L418.5,1304.7 L418.5,1283.7" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="340.5" y="1324.0">多</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="421.5" y="1294.0">1</tspan></text>
+<path d="M581.5,1328.7 L581.5,1311.7 L434.2,1311.7 L434.2,1283.7" fill="none" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#aDOCD19er4)"/>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="584.5" y="1324.0">多</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="start"><tspan x="437.2" y="1294.0">1</tspan></text>
 <a href="#id-EN-022">
 <rect x="44.0" y="239.6" width="180.0" height="230.4" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>
 <text font-size="11.5" fill="var(--text)" font-weight="700" text-anchor="middle"><tspan x="134.0" y="255.2">order_requests（注文）</tspan></text>
@@ -887,7 +887,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="855.5">remarks: string(400)</tspan></text>
 </a>
 <a href="#id-EN-025">
-<rect x="288.0" y="925.0" width="180.0" height="372.9" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>
+<rect x="288.0" y="925.0" width="180.0" height="358.7" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>
 <text font-size="11.5" fill="var(--text)" font-weight="700" text-anchor="middle"><tspan x="378.0" y="940.6">order_lines（受注明細）</tspan></text>
 <line x1="288.0" y1="948.0" x2="468.0" y2="948.0" stroke="var(--accent)" stroke-width="0.8"/>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="959.7">PK・FK order_no: string(12)</tspan></text>
@@ -902,13 +902,13 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1102.2">returned_quantity: integer</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1116.4">FK request_line_id: bigint</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1130.7">confirmed_at: timestamp</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1144.9">status: enum(登録,保留,確定,出荷</tspan><tspan x="296.0" y="1159.2">の指示を送った,一部出荷,出荷した,</tspan><tspan x="296.0" y="1173.4">請求した,返品した,取り消し,打ち切</tspan><tspan x="296.0" y="1187.7">り)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1201.9">hold_reason: enum(与信超過,マス</tspan><tspan x="296.0" y="1216.2">タ未登録,単価なし,販売許可再確認)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1230.4">cancel_reason: string(200)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1244.7">cutoff_quantity: integer</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1258.9">cutoff_reason: string(200)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1273.2">cutoff_at: timestamp</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1287.4">FK cutoff_by: string(36)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1144.9">status: enum(登録,保留,確定,出荷</tspan><tspan x="296.0" y="1159.2">指示確定,一部出荷,出荷確定,請求確</tspan><tspan x="296.0" y="1173.4">定,返品確定,取り消し,打ち切り)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1187.7">hold_reason: enum(与信超過,マス</tspan><tspan x="296.0" y="1201.9">タ未登録,単価なし,販売許可再確認)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1216.2">cancel_reason: string(200)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1230.4">cutoff_quantity: integer</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1244.7">cutoff_reason: string(200)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1258.9">cutoff_at: timestamp</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="1273.2">FK cutoff_by: string(36)</tspan></text>
 </a>
 <rect x="44.0" y="160.3" width="180.0" height="41.3" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
 <text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="134.0" y="177.1">interface_logs</tspan></text>
@@ -925,19 +925,19 @@
 <rect x="44.0" y="32.0" width="180.0" height="41.3" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
 <text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="134.0" y="48.8">users</tspan></text>
 <text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="134.0" y="63.2">自社組織のテーブル</tspan></text>
-<rect x="44.0" y="925.0" width="180.0" height="372.9" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
-<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="134.0" y="1107.6">shipping_instructions</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="134.0" y="1122.1">出荷と在庫のテーブル</tspan></text>
-<rect x="44.0" y="1343.0" width="180.0" height="56.2" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
-<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="134.0" y="1360.0">shipping_instruction_li</tspan><tspan x="134.0" y="1374.3">nes</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="134.0" y="1388.8">出荷と在庫のテーブル</tspan></text>
-<rect x="288.0" y="1343.0" width="180.0" height="56.2" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
-<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="378.0" y="1367.2">shipment_lines</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="378.0" y="1381.7">出荷と在庫のテーブル</tspan></text>
-<rect x="532.0" y="1343.0" width="180.0" height="56.2" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
-<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="622.0" y="1367.2">returns</tspan></text>
-<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="622.0" y="1381.7">出荷と在庫のテーブル</tspan></text>
-<rect x="0.0" y="1419.2" width="22.0" height="13.0" rx="3" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.3"/><text x="28" y="1429.7" font-size="10.5" fill="var(--muted)">テーブル（列: 型。PK は主キー、FK は外部キー）</text><line x1="287.08000000000004" y1="1425.7" x2="309.08000000000004" y2="1425.7" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#aDOCD19er4)"/><text x="315.08000000000004" y="1429.7" font-size="10.5" fill="var(--muted)">外部キーの向き（指す側 → 指される側）。線の端は多重度（多・1・0..1）</text><rect x="0.0" y="1441.2" width="22.0" height="13.0" rx="3" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/><text x="28" y="1451.7" font-size="10.5" fill="var(--muted)">ほかの主題領域のテーブル（その領域の図にある）</text>
+<rect x="44.0" y="925.0" width="180.0" height="358.7" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="134.0" y="1100.5">shipping_instructions</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="134.0" y="1114.9">出荷と在庫のテーブル</tspan></text>
+<rect x="44.0" y="1328.7" width="180.0" height="56.2" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="134.0" y="1345.8">shipping_instruction_li</tspan><tspan x="134.0" y="1360.1">nes</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="134.0" y="1374.6">出荷と在庫のテーブル</tspan></text>
+<rect x="288.0" y="1328.7" width="180.0" height="56.2" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="378.0" y="1352.9">shipment_lines</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="378.0" y="1367.4">出荷と在庫のテーブル</tspan></text>
+<rect x="532.0" y="1328.7" width="180.0" height="56.2" rx="6" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text font-size="11" fill="var(--text)" font-weight="600" text-anchor="middle"><tspan x="622.0" y="1352.9">returns</tspan></text>
+<text font-size="9" fill="var(--muted)" font-weight="400" text-anchor="middle"><tspan x="622.0" y="1367.4">出荷と在庫のテーブル</tspan></text>
+<rect x="0.0" y="1405.0" width="22.0" height="13.0" rx="3" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.3"/><text x="28" y="1415.45" font-size="10.5" fill="var(--muted)">テーブル（列: 型。PK は主キー、FK は外部キー）</text><line x1="287.08000000000004" y1="1411.45" x2="309.08000000000004" y2="1411.45" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#aDOCD19er4)"/><text x="315.08000000000004" y="1415.45" font-size="10.5" fill="var(--muted)">外部キーの向き（指す側 → 指される側）。線の端は多重度（多・1・0..1）</text><rect x="0.0" y="1427.0" width="22.0" height="13.0" rx="3" fill="var(--bg)" stroke="var(--border2,var(--muted))" stroke-width="1.3" stroke-dasharray="5 4"/><text x="28" y="1437.45" font-size="10.5" fill="var(--muted)">ほかの主題領域のテーブル（その領域の図にある）</text>
 </svg>
 </div>
 <figcaption class="fig-purpose">この図で分かること: 主題領域ごとのテーブルと列、外部キーのつながり</figcaption>
@@ -1113,7 +1113,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="632.9">quantity: integer</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="647.1">FK center_code: string(4)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="661.4">reason: string(200)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="675.6">status: enum(登録,請求した,取り</tspan><tspan x="296.0" y="689.9">消し)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="296.0" y="675.6">status: enum(登録,請求確定,取り</tspan><tspan x="296.0" y="689.9">消し)</tspan></text>
 </a>
 <a href="#id-EN-032">
 <rect x="532.0" y="541.2" width="180.0" height="216.9" rx="6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.3"/>
@@ -1172,7 +1172,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1241.6">unit_price: decimal(12,2)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1255.9">price_type: enum(契約単価,標準</tspan><tspan x="540.0" y="1270.1">単価)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1284.4">amount: decimal(12,0)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1298.6">status: enum(入力,確認,請求の対</tspan><tspan x="540.0" y="1312.9">象,請求した,取り消し)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1298.6">status: enum(入力,確認,請求の対</tspan><tspan x="540.0" y="1312.9">象,請求確定,取り消し)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1327.1">FK confirmed_by: string(36)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="540.0" y="1341.4">confirmed_at: timestamp</tspan></text>
 </a>
@@ -1290,7 +1290,7 @@
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="650.2">total_amount: decimal(12,0)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="664.4">paid_amount: decimal(12,0)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="678.7">payment_status: enum(未入金,一</tspan><tspan x="52.0" y="692.9">部入金,入金済)</tspan></text>
-<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="707.2">status: enum(締めた,発行した,取</tspan><tspan x="52.0" y="721.4">り消し)</tspan></text>
+<text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="707.2">status: enum(締め確定,発行確定,</tspan><tspan x="52.0" y="721.4">取り消し)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="735.7">issued_at: timestamp</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="749.9">pdf_path: string(400)</tspan></text>
 <text font-size="9.5" fill="var(--text)" font-weight="400" text-anchor="start"><tspan x="52.0" y="764.2">cancelled_on: date</tspan></text>
