@@ -22,3 +22,6 @@ node_modules/
 !.env.example
 # 画面のビルドの出力
 src/web/dist/
+# 手元の代わりの部品が置くファイル（フォルダだけ Git に入れる）
+local-data/*/*
+!local-data/*/.gitkeep
