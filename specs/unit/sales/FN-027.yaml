@@ -13,7 +13,7 @@ items:
   from: API-065#INVOICE_NOT_ISSUED
   error: INVOICE_NOT_ISSUED
   input:
-    請求: IV0000000001（状態 締めた）
+    請求: IV0000000001（状態 締め確定）
     利用者: 経理（SH-04）
   expected: 422 INVOICE_NOT_ISSUED（発行していない請求書です）。PDF を返さない
 - id: UT-647
@@ -28,7 +28,7 @@ items:
   from: API-065#REPORT_OUTPUT_FAILED
   error: REPORT_OUTPUT_FAILED
   input:
-    請求: IV0000000001（状態 発行した）
+    請求: IV0000000001（状態 発行確定）
     前提: 置き場から invoices/2027/10/IV0000000001.pdf を読めない
   expected: REPORT_OUTPUT_FAILED（出せませんでした。急ぐときは控えのファイルを使ってください）。情報システム部へ知らせ 1 件、操作記録（出力）は 0 行
 - id: UT-648
@@ -54,7 +54,7 @@ items:
   technique: 権限
   error: NOT_FOUND
   input:
-    請求: IV0000000002（医療機関「架空クリニック」（H000000002） の請求先 B000000002・発行した）
+    請求: IV0000000002（医療機関「架空クリニック」（H000000002） の請求先 B000000002・発行確定）
     利用者: 医療機関「架空総合病院」（H000000001） の請求書の受け手（SH-10）
   expected: 404 NOT_FOUND（見つかりません）。請求書が有るかを知らせない
 - id: UT-650
@@ -77,6 +77,6 @@ items:
   - FN-027
   technique: 同値分割
   input:
-    請求: IV0000000001（状態 発行した・医療機関「架空総合病院」（H000000001）・ロット番号の記載 要）
+    請求: IV0000000001（状態 発行確定・医療機関「架空総合病院」（H000000001）・ロット番号の記載 要）
     利用者: 経理（SH-04）
   expected: PDF（A4）を返す。操作記録（操作種別 出力・対象 請求 IV0000000001）1 行

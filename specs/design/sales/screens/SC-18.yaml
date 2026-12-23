@@ -19,7 +19,7 @@ search:
   - {name: 注文日, kind: 範囲, maps_to: 受注.受注日, type: date, default: 今日の 1 か月前〜今日}
   - {name: 納品先, kind: 選択, maps_to: 受注.納品先, type: string(14), note: 選択肢は自分の医療機関の納品先（API-016）}
   - {name: 商品, kind: 一致, maps_to: 受注明細.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-015）から選ぶ}
-  - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)", default: 指定なし}
+  - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)", default: 指定なし}
   - {name: 受注番号, kind: 一致, maps_to: 受注.受注番号, type: string(12)}
 list:
   columns: [受注番号, 受注日, 受け方, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳]
@@ -46,7 +46,7 @@ fields:
   - {name: 金額, io: 表示, area: 注文の中身, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
   - {name: 出荷済数量, io: 表示, area: 注文の中身, maps_to: 受注明細.出荷済数量, type: integer}
   - {name: 打ち切り数量, io: 表示, area: 注文の中身, maps_to: 受注明細.打ち切り数量, type: integer, format: 0 のときは空。打ち切った分は届かず請求もしないと分かるように出す（打ち切り理由は社内の記録なので出さない。DC-071）}
-  - {name: 状態, io: 表示, area: 注文の中身, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)"}
+  - {name: 状態, io: 表示, area: 注文の中身, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)"}
   - {name: 出荷日, io: 表示, area: 注文の中身, maps_to: 出荷実績.出荷日, type: date}
   - {name: ロット番号, io: 表示, area: 注文の中身, maps_to: ロット.ロット番号, type: string(40)}
   - {name: 使用期限, io: 表示, area: 注文の中身, maps_to: ロット.使用期限, type: date}

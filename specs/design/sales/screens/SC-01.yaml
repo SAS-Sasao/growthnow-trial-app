@@ -41,7 +41,7 @@ fields:
 - {name: 単価種別, area: 明細, io: 表示, maps_to: 受注明細.単価種別, type: "enum(契約単価,標準単価)"}
 - {name: 金額, area: 明細, io: 表示, maps_to: 受注明細.金額, type: "decimal(12,0)", check: 単価 × 数量。円未満を切り捨てる}
 - {name: 確かめの結果, area: 明細, io: 表示, type: string(100), check: 受注事前確認（API-009）の結果。販売許可で受けない明細は「受けられない」と理由を出す}
-- {name: 状態, area: 明細, io: 表示, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷の指示を送った,一部出荷,出荷した,請求した,返品した,取り消し,打ち切り)"}
+- {name: 状態, area: 明細, io: 表示, maps_to: 受注明細.状態, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)"}
 - {name: 保留理由, area: 明細, io: 表示, maps_to: 受注明細.保留理由, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)"}
 - {name: 税抜合計金額, area: 合計と確かめ, io: 表示, maps_to: 受注.税抜合計金額, type: "decimal(12,0)"}
 - {name: 与信判定, area: 合計と確かめ, io: 表示, maps_to: 受注.与信判定, type: "enum(未判定,限度内,超過)"}

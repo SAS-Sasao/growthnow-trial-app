@@ -16,10 +16,10 @@ attributes:
   - {name: 返品数量, column: quantity, type: integer, required: true, description: 販売単位}
   - {name: 戻し先物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code}
   - {name: 返品理由, column: reason, type: string(200)}
-  - {name: 状態, column: status, type: "enum(登録,請求した,取り消し)", required: true}
+  - {name: 状態, column: status, type: "enum(登録,請求確定,取り消し)", required: true}
 states:
   field: 状態
   transitions:
-    - {from: 登録, to: 請求した, by: システム, when: 締めでマイナスの請求明細に載せた}
+    - {from: 登録, to: 請求確定, by: システム, when: 締めでマイナスの請求明細に載せた}
     - {from: 登録, to: 取り消し, by: SH-02, when: 誤った返品を締めの前に取り消した}
-    - {from: 請求した, to: 登録, by: SH-04, when: 請求書を取り消し、出し直すため請求から外した}
+    - {from: 請求確定, to: 登録, by: SH-04, when: 請求書を取り消し、出し直すため請求から外した}

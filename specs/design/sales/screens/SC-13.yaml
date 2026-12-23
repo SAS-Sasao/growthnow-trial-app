@@ -25,12 +25,12 @@ fields:
   - {name: 請求書番号, io: 表示, area: 一覧, maps_to: 請求.請求書番号, type: string(12)}
   - {name: 請求日, io: 表示, area: 一覧, maps_to: 請求.請求日, type: date}
   - {name: 請求金額, io: 表示, area: 一覧, maps_to: 請求.請求金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ・円}
-  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求.状態, type: "enum(締めた,発行した,取り消し)", check: 受け手に出るのは発行した・取り消しだけ}
+  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求.状態, type: "enum(締め確定,発行確定,取り消し)", check: 受け手に出るのは発行確定・取り消しだけ}
   - {name: 発行日時, io: 表示, area: 一覧, maps_to: 請求.発行日時, type: timestamp}
 events:
   - {trigger: 画面を開く, action: 既定の条件で請求書を探す, api: API-070}
   - {trigger: 探すのボタン, action: 条件で請求書を探す, api: API-070, message: MSG-01}
-  - {trigger: PDF をダウンロードのボタン（行ごと。状態が発行したのときだけ押せる）, action: 請求書の PDF の期限つきの URL（15 分）を取り、PDF をダウンロードする。出力として操作記録に残る, api: API-071, fn: FN-027, message: MSG-02}
+  - {trigger: PDF をダウンロードのボタン（行ごと。状態が発行確定のときだけ押せる）, action: 請求書の PDF の期限つきの URL（15 分）を取り、PDF をダウンロードする。出力として操作記録に残る, api: API-071, fn: FN-027, message: MSG-02}
   - {trigger: PDF をダウンロードのボタン（取り消した請求書）, action: ダウンロードさせない, api: API-071, message: MSG-03}
   - {trigger: PDF をダウンロードのボタン（PDF を作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-071, message: MSG-05}
   - {trigger: メニューに戻るのボタン, action: 一覧を閉じる, next: SC-15}

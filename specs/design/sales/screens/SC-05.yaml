@@ -33,7 +33,7 @@ fields:
 - {name: シリアル番号, area: 回収の対象, io: 入力, maps_to: 出荷実績明細.シリアル番号, type: string(40)}
 - {name: 出荷日（から）, area: 回収の対象, io: 入力, maps_to: 出荷実績.出荷日, type: date, check: ロット番号を管理しない商品では必須}
 - {name: 出荷日（まで）, area: 回収の対象, io: 入力, maps_to: 出荷実績.出荷日, type: date, check: 出荷日（から）以後}
-- {name: 状況, area: 検索の状況, io: 表示, type: "enum(受け付けた,探している,出せた,0 件)", check: 10 分以内に出す。探している間は経過の時間を出し、画面を離れても検索の番号で戻れる}
+- {name: 状況, area: 検索の状況, io: 表示, type: "enum(受付確定,検索中,検索済,0 件)", check: 10 分以内に出す。検索中は経過の時間を出し、画面を離れても検索の番号で戻れる}
 - {name: 医療機関, area: 出荷先の一覧, io: 表示, maps_to: 受注.医療機関, type: string(10)}
 - {name: 医療機関名, area: 出荷先の一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
 - {name: 出荷日, area: 出荷先の一覧, io: 表示, maps_to: 出荷実績.出荷日, type: date}
@@ -53,7 +53,7 @@ events:
 - {trigger: 出荷停止にしたロットがもう出荷停止だった, action: 何もしない, api: API-037, message: MSG-05}
 - {trigger: 出荷停止で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-037, message: MSG-06}
 messages:
-- {id: MSG-01, kind: 案内, text: 回収の対象を探しています（検索の番号 ＜検索の番号＞）。結果は 10 分以内に出ます, when: 受け付けた}
+- {id: MSG-01, kind: 案内, text: 回収の対象を探しています（検索の番号 ＜検索の番号＞）。結果は 10 分以内に出ます, when: 受付確定}
 - {id: MSG-02, kind: 案内, text: 指定した商品・ロット番号の出荷はありません, when: 0 件}
 - {id: MSG-03, kind: エラー, text: 一覧を出せませんでした。情報システム部へ知らせました。急ぐときは毎晩作る控えのファイルを使ってください, when: REPORT_OUTPUT_FAILED}
 - {id: MSG-04, kind: 確認, text: ロット ＜ロット番号＞ を出荷停止にします。倉庫管理システムへ 15 分以内に知らせます。よいですか, when: 出荷停止の前}
