@@ -24,7 +24,7 @@ x-local-env: &local-env
   LOCAL_FILE_DIR: ${LOCAL_FILE_DIR:-/data/files}
   LOCAL_EXCHANGE_DIR: ${LOCAL_EXCHANGE_DIR:-/data/exchange}
   LOCAL_MAIL_DIR: ${LOCAL_MAIL_DIR:-/data/mail}
-  LOCAL_USERS_FILE: ${LOCAL_USERS_FILE:-/data/users/local-users}
+  LOCAL_USERS_FILE: ${LOCAL_USERS_FILE:-/data/users/local-users.csv}
 
 services:
   db:

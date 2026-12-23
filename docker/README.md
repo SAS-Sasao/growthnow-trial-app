@@ -16,6 +16,7 @@ Python のライブラリ（FastAPI・SQLAlchemy・WeasyPrint ほか）、OS の
 ```bash
 cp .env.example .env        # 初回だけ。パスワードを手元の値に変える
 bash docker/up.sh           # ポートの空きを確かめて起動し、healthy まで待つ
+bash docker/seed-users.sh   # 手元の架空の利用者を入れる（下の「手元の利用者」）
 curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 ```
 
@@ -101,10 +102,30 @@ docker compose -f compose.yaml -f .devcontainer/compose.yaml run --rm --no-deps 
 
 | 変数 | 手元の値 | 手元の代わり |
 |---|---|---|
-| `AUTH_MODE` | `stub` | 固定の利用者と固定の確認コード（Cognito の代わり）。一覧のファイルは `LOCAL_USERS_FILE`（手元の `local-data/users/local-users`。まだ無く、形式は未定） |
+| `AUTH_MODE` | `stub` | 固定の利用者と固定の確認コード（Cognito の代わり）。一覧のファイルは `LOCAL_USERS_FILE`（手元の `local-data/users/local-users.csv`） |
 | `FILE_STORE_MODE` | `stub` | `LOCAL_FILE_DIR`（手元の `local-data/files/`） |
 | `MAIL_MODE` | `stub` | 送らずに 1 通 1 ファイルで `LOCAL_MAIL_DIR`（手元の `local-data/mail/`）へ書き出す |
 | `EXTERNAL_IF_MODE` | `stub` | `LOCAL_EXCHANGE_DIR`（手元の `local-data/exchange/`） |
+
+### 手元の利用者
+
+起動した後に 1 回流す。架空の利用者 3 人（社内 2 人・医療機関の担当者 1 人）を手元の DB に入れ、利用者の一覧が無ければ見本を置く。
+
+```bash
+bash docker/seed-users.sh
+```
+
+| ログイン ID | コード | 利用者区分 |
+|---|---|---|
+| `local-staff01@example.com` | `111111` | 社員 |
+| `local-staff02@example.com` | `222222` | 社員 |
+| `local-contact01@example.com` | `333333` | 医療機関担当者 |
+
+- 一覧の形（DC-101）: UTF-8 の CSV、見出し `login_id,code`、1 行 1 人、`code` は 6 桁の数字。名前と役割は持たず、DB の値を使う。
+  ログイン ID が DB の利用者に無い人は入れない。見本は `docker/local-users.csv.example`。本番の利用者の情報を混ぜない
+- **役割は入れていない**。役割の表に入れる役割コードの一覧がまだ原本に無いため（API の定義は仮のコード）。利用者と権限の管理（FN-042）を作るときに、役割と利用者役割の投入を足す
+- ログインの画面と、一覧が無い・形が違う・ログイン ID が重なるときに起動を止める検査はまだ無い。認証（FN-042）の実装で作る
+- `APP_ENV=local` でないときは入れない
 
 これらを読むコードはまだ無いので、実装チームが作る。Cognito・S3・SES・外部の相手先へはつながない。鍵やトークンは置かない。
 コンテナの利用者は UID 1000。手元の UID が違う Linux では `local-data/` に書けないことがある。
