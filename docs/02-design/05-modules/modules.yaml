@@ -405,7 +405,7 @@ items:
   - {name: SftpClient, kind: アダプタ, note: FileTransfer の本番の実装}
   - {name: LocalFolderFileTransfer, kind: アダプタ, note: "FileTransfer の手元の代わり。環境の変数 LOCAL_EXCHANGE_DIR の下に IF ごとの置くフォルダと取るフォルダを持つ。ファイルの名前と送り直し（DP-06）・二重の取り込みの防止（DP-10）は本番と同じ。EXTERNAL_IF_MODE=stub のときだけ使う（DC-095）"}
   - {name: SesMailSender, kind: アダプタ, note: MailSender の本番の実装。請求書の発行・連携の失敗の知らせ}
-  - {name: LocalFileMailSender, kind: アダプタ, note: "MailSender の手元の代わり。送らずに、あて先・件名・本文を 1 通 1 ファイルで書き出す。MAIL_MODE=stub のときだけ使う（DC-095）"}
+  - {name: LocalFileMailSender, kind: アダプタ, note: "MailSender の手元の代わり。送らずに、あて先・件名・本文を 1 通 1 ファイルで、環境の変数 LOCAL_MAIL_DIR のフォルダに書き出す。MAIL_MODE=stub のときだけ使う（DC-095）"}
 - id: MD-26
   name: auth
   label: 認証
@@ -415,7 +415,7 @@ items:
   note: Cognito（社内の利用者の集まり・医療機関担当者の集まり）と OIDC でつなぎ、トークンはサーバの側に置く（BFF）。セッションの Cookie は社内向けと医療機関向けで分ける
   classes:
   - {name: CognitoIdentityProvider, kind: アダプタ, note: IdentityProvider の本番の実装}
-  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり。手元の利用者の一覧にある固定の利用者（DB の利用者と同じログイン ID）でログインし、医療機関担当者は固定の確認コードの入力を多要素認証の代わりにする。パスワードの設定し直しは MailSender で知らせを出すだけ。ログインの画面はこのアダプタが手元だけで返し（業務の API でないので openapi.yaml に載せない）、戻り先は本番と同じログイン完了の API。AUTH_MODE=stub のときだけ使う（DC-095）"}
+  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり。手元の利用者の一覧（環境の変数 LOCAL_USERS_FILE のファイル。固定の確認コードも持つ）にある固定の利用者（DB の利用者と同じログイン ID）でログインし、医療機関担当者は固定の確認コードの入力を多要素認証の代わりにする。パスワードの設定し直しは MailSender で知らせを出すだけ。ログインの画面はこのアダプタが手元だけで返し（業務の API でないので openapi.yaml に載せない）、戻り先は本番と同じログイン完了の API。AUTH_MODE=stub のときだけ使う（DC-095）"}
   - {name: SessionCookie, kind: アダプタ, note: HttpOnly・Secure・SameSite=Lax。30 分で切る}
 - id: MD-27
   name: reports
@@ -460,6 +460,6 @@ items:
     起動のときに環境の変数を読み、ポートごとに本番の実装か手元の代わりかを選んで組み立てる。API の入口（MD-28）・定時のジョブの入口（MD-29）・連携のワーカーが同じ組み立てを使う。
     手元の代わりは APP_ENV=local のときだけ選べる。それ以外の環境（APP_ENV が空のときを含む）で stub が指定されていたら、起動を止める（ADR-008・DC-095）
   classes:
-  - {name: AdapterSettings, kind: 値オブジェクト, note: "APP_ENV・AUTH_MODE（cognito か stub）・FILE_STORE_MODE（s3 か stub）・MAIL_MODE（ses か stub）・EXTERNAL_IF_MODE（sftp か stub）。指定が無いときは本番の実装"}
+  - {name: AdapterSettings, kind: 値オブジェクト, note: "APP_ENV・AUTH_MODE（cognito か stub）・FILE_STORE_MODE（s3 か stub）・MAIL_MODE（ses か stub）・EXTERNAL_IF_MODE（sftp か stub）。指定が無いときは本番の実装。手元の代わりの置き場は LOCAL_FILE_DIR・LOCAL_EXCHANGE_DIR・LOCAL_MAIL_DIR・LOCAL_USERS_FILE で、stub のときだけ読む"}
   - {name: LocalOnlyGuard, kind: アダプタ, note: APP_ENV が local でないのに stub の指定があれば、どの指定かをログに出して起動を止める}
   - {name: AdapterAssembler, kind: アダプタ, note: 設定に合わせてポートに実装を渡す。手元だけの道（手元のログインの画面・期限つきの URL の道）は stub のときだけ登録する}
