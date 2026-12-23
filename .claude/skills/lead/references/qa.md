@@ -1,6 +1,6 @@
 # 実行のモードを決める Q&A（全チーム共通）
 
-`/pj` と、チームの Skill（`/req-team`・`/design-team`・`/build-loop`・`/poc`・`/env-setup`）を直接起動したときに使う。
+`/pj`・`/lead 始める` と、チームの Skill（`/req-team`・`/design-team`・`/build-loop`・`/poc`・`/env-setup`）を直接起動したときに使う。
 **聞くのはメタ情報だけ**。中身（要件・設計）はここで聞かない。人の手間を増やさないため、1 回の AskUserQuestion で 4 問まで、既定を先頭に置く。
 
 ## 1. 先に既定を出す（聞く前に調べる）
@@ -10,7 +10,7 @@
 | 原本の YAML | `ls docs/01-requirements/*/ docs/02-design/*/` | 要件の原本が無ければ Q1 は初回。設計の原本か設計チームの実行の記録（`*-design.yaml`）があれば改訂（要件のタグは任意なので、タグの有無では決めない） |
 | 設計の凍結のタグ | `git tag --list 'spec/v*' --sort=-v:refname` | 実装の改訂の起点（要件のタグ `req/v*` は任意。あれば記録に併記するだけ） |
 | 前回の実行の記録 | `ls -t docs/00-project/runs/ \| head -1` を読む | `result: 中断` なら Q1 の先頭は「続き」。Q2〜Q4 は前回の答え |
-| 新しい問合せの回答 | `docs/01-requirements/shared/inquiries.yaml` の `回答済み` で `reflected_to` が空のもの | あれば Q1 の先頭は改訂、きっかけはその INQ |
+| 新しい問合せの回答 | `docs/01-requirements/shared/inquiries.yaml` の `回答済` で `reflected_to` が空のもの | あれば Q1 の先頭は改訂、きっかけはその INQ |
 
 ## 2. 1 回目の AskUserQuestion
 
@@ -51,7 +51,7 @@ Q3 を聞かないときは 3 問で出す。
 ```yaml
 run_id: 20261219-1830-req
 started: "2026-12-19T18:30:00+09:00"
-team: req                         # pj | req | design | build | poc | env | infra
+team: req                         # pj | lead | req | design | build | poc | env | infra
 answers:
   mode: 初回                       # 初回 | 改訂 | PoC | 続き
   until: req                      # req | design | build | infra

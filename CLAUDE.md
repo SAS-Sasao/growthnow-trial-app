@@ -56,3 +56,7 @@ uv run python tools/render.py                   # 人が読む形（out/ に HTM
 - 書き方の決まり: `.claude/rules/`（対象のパスを触ると読み込まれる）
 - YAML の形: `.claude/skills/req-docs/references/schemas.md`・`.claude/skills/design-docs/references/schemas.md`
 - 担当（Subagent）: `.claude/agents/`
+
+## 共通の決まり
+
+@.claude/HARNESS.md

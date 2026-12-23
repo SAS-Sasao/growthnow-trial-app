@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fnmatch
 import pathlib
 import re
 import sys
@@ -63,6 +64,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import doc_layout as DL  # noqa: E402
 import doc_style as ST  # noqa: E402
+import tailor  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 SAMPLE = HERE / "templates/sheets/sample-wbs.yaml"
@@ -80,7 +82,8 @@ DEFAULT_LISTS = {
 }
 # 汎用版で言い換えたフェーズの名前（古い名前 → 新しい名前）。案件の原本に古い名前が残っていても作れるが、spec_check の W2 で知らせる
 OLD_PHASE_NAMES = {"稼働後の支え": "運用保守"}   # 2026-12-20 オーナー指摘 107
-RESERVED = {"WBS 番号の一覧", "チームと担当者", "集計", "休日", "出典と生成", DL.LIST_SHEET}
+BASE_SHEET = "取込の基準"   # 隠したシート。Excel で直した WBS を原本に取り込むとき（tools/wbs_sync.py）の、作ったときの値
+RESERVED = {"WBS 番号の一覧", "チームと担当者", "集計", "休日", "出典と生成", DL.LIST_SHEET, BASE_SHEET}
 
 # 列（1 から）。見える左の表の列、並べ替えの戻しと集計の列（非表示）、線表の最初の列
 COLS = [("L1", "L1", 4.5), ("L2", "L2\n領域", 4.5), ("L3", "L3", 4.5), ("L4", "L4", 4.5), ("L5", "L5\n成果物", 6.5),
@@ -117,6 +120,7 @@ NAME_MODE = "遅延の数え方"
 DOC_ID = re.compile(r"DOC-[A-Z]\d{2}(?:-[A-Z0-9]+)?")
 KEY_DOC = re.compile(r"^[^:]+:(DOC-[A-Z]\d{2}(?:-[A-Z0-9]+)?)(?:#(.*))?$")   # {工程}:{文書 ID}#{章の範囲}
 PART_NO = re.compile(r"\d+(?:\.\d+)*")
+MAX_DOC_ROWS = 3   # 1 つの文書を章の範囲で分ける行の上限（オーナー決定 2026-12-23）
 
 
 def default_catalog() -> dict:
@@ -172,8 +176,9 @@ def parts_label(nos: list[str], d: dict) -> str:
 
 def deliverable_ref(it: dict, docs: dict[str, dict]) -> dict:
     """成果物の行 → {doc: 文書の ID, d: 目録の文書, parts: 章の番号の並び, target: 対象（1 件 1 ファイルの文書の行など）,
-    problems: [目録と合わない所の文]}。原本の doc・parts → key → deliverable の順で引く。文書でなければ doc は空。"""
-    out = {"doc": "", "d": None, "parts": [], "target": "", "problems": []}
+    problems: [目録と合わない所の文], unit: 分ける単位の ID}。原本の doc・parts → key → deliverable の順で引く。文書でなければ doc は空。
+    ファイルを単位で分ける文書（目録の each・split）の key の # の後ろは、章の範囲でなく単位の ID（SS-01 など）。"""
+    out = {"doc": "", "d": None, "parts": [], "target": "", "problems": [], "unit": ""}
     doc, want = _s(it.get("doc")), it.get("parts")
     m = KEY_DOC.match(_s(it.get("key")))
     if m:
@@ -210,6 +215,8 @@ def deliverable_ref(it: dict, docs: dict[str, dict]) -> dict:
         out["target"] = paren
         return out
     out["d"], out["doc"] = d, str(d.get("id"))
+    if (d.get("each") or d.get("split")) and m and m[2] and want == m[2] and part_ranges(want) is None:
+        out["unit"], want = m[2], None
     ranges = None
     if want not in (None, "", []):
         ranges = part_ranges(want)
@@ -217,7 +224,7 @@ def deliverable_ref(it: dict, docs: dict[str, dict]) -> dict:
             out["problems"].append(f"章の範囲「{want}」が読めない（「1-3」「3」「1・4」の形で書く）")
         out["target"] = paren
     elif paren:
-        if d.get("each"):
+        if d.get("each") and not d["each"].get("only_large"):
             out["target"] = paren
         else:
             ranges = parts_of_text(paren, d)
@@ -234,6 +241,19 @@ def deliverable_ref(it: dict, docs: dict[str, dict]) -> dict:
             continue
         out["parts"] += [n for n in order[order.index(a):order.index(b) + 1] if n not in out["parts"]]
     return out
+
+
+def unit_of(it: dict, docs: dict[str, dict]) -> str:
+    """行が指す単位（key の単位の ID。無ければ deliverable の括弧の名前）。単位を書いていなければ空。"""
+    ref = deliverable_ref(it, docs)
+    return ref["unit"] or ref["target"]
+
+
+def has_actual(it: dict) -> bool:
+    """行か作業の段に、実績か状況が入っている。"""
+    if any(it.get(k) for k in ("actual_start", "actual_end", "status")):
+        return True
+    return any(isinstance(x, dict) and (x.get("actual_start") or x.get("actual_end") or x.get("status")) for x in it.get("steps") or [])
 
 
 def deliverable_label(it: dict, ref: dict, say) -> str:
@@ -258,7 +278,7 @@ def files_of(ref: dict) -> tuple[str, str]:
     import design_books
     import render
     stage = render.SUPPLEMENT_DIR if d.get("supplement") else render.STAGE_DIRS.get(str(d.get("id"))[4:5], "")
-    if d.get("each"):
+    if d.get("each") and (ref["target"] or not d["each"].get("only_large")):
         ea = d.get("each") if isinstance(d.get("each"), dict) else {}
         folder = str(ea.get("folder") or d.get("file_name") or d.get("name"))
         target = design_books.safe_file(ref["target"]) if ref["target"] else ""
@@ -269,8 +289,17 @@ def files_of(ref: dict) -> tuple[str, str]:
     return f"deliverables/{stage}/{stem}（{'・'.join(kinds)}）", f"{stage}/{stem}.*"
 
 
+def off_activities(root: pathlib.Path) -> list[tuple[str, list[str]]]:
+    """テーラリングで作らないとした作業と、当たる行の key の形。"""
+    tbl = tailor.table(root)
+    mine = tailor.rows(tailor.load(root), "activities", "activity")
+    return [(a["activity"], tailor.activity_keys(tbl, a["activity"], mine.get(a["activity"])))
+            for a in tailor.activity_rows(root) if a["create"] != "作成する"]
+
+
 def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | None = None) -> list[tuple[str, str, str]]:
-    """成果物の行の文書の検査: W7 文書 ID・章が目録に無い / W8 作らない（廃止の）文書の行 / W9 生成の後にファイルが無い。
+    """成果物の行の文書の検査: W7 文書 ID・章が目録に無い / W8 作らない文書（廃止・テーラリング）の行と、内部管理の文書の客先の作業 /
+    W9 生成の後にファイルが無い。
     W9 は、一度でも生成した案件（deliverables/ にファイルがある）で、作成の作業（最初の作業）が終わった行だけを見る。"""
     wbs = plan.get("wbs") if isinstance(plan, dict) else None
     if not isinstance(wbs, dict):
@@ -280,8 +309,15 @@ def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | Non
     rendered = bool(base and base.is_dir() and any(p.is_file() for p in base.rglob("*.*")))
     out: list[tuple[str, str, str]] = []
     seen: set[str] = set()
+    off = off_activities(root) if root else []
     for i, it in enumerate(wbs.get("items") or [], 1):
         if not isinstance(it, dict):
+            continue
+        key = _s(it.get("key"))
+        name = next((a for a, pats in off if key and any(fnmatch.fnmatchcase(key, p) for p in pats)), "")
+        if name:
+            out.append(("warn", "W8", f"WBS「{_s(it.get('task')) or f'{i} 行目'}」: {name}はテーラリングで「作成しない」とした作業。"
+                                      "行を消すか、テーラリングを直す"))
             continue
         ref = deliverable_ref(it, docs)
         where = f"WBS「{_s(it.get('task')) or f'{i} 行目'}」の成果物「{_s(it.get('deliverable')) or ref['doc']}」"
@@ -292,6 +328,14 @@ def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | Non
         if _s(d.get("status")) == "廃止":
             out.append(("warn", "W8", f"{where}: {ref['doc']} は作らない文書（目録で廃止）。行を消すか、作る文書に直す"))
             continue
+        if tailor.excluded(d):
+            out.append(("warn", "W8", f"{where}: {ref['doc']} はテーラリングで「{tailor.info(d)['create']}」とした文書。行を消すか、テーラリングを直す"))
+            continue
+        if tailor.info(d).get("show") == "内部管理":
+            customer = [x["step"] for x in expand(it, wbs) if x["step"].startswith("客先")]
+            if customer:
+                out.append(("warn", "W8", f"{where}: {ref['doc']} は内部管理の文書なのに、客先の作業（{'・'.join(customer)}）がある。"
+                                          "steps から外すか、テーラリングの顧客提示を直す"))
         if not rendered or ref["problems"]:
             continue
         leaves = expand(it, wbs)
@@ -310,6 +354,87 @@ def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | Non
             found = folder.is_dir() and (any(folder.glob(name)) or any(folder.glob("_" + name)))
         if not found:
             out.append(("warn", "W9", f"{where}: 作成は終わっているが、生成したファイルが無い（{shown}）。render で作り直すか、行を直す"))
+    return out + chapter_rows(wbs, docs) + (unit_rows(root, wbs, docs) if root else [])
+
+
+MAX_DOC_ROWS = 3   # 1 文書の章の行の上限（tools/wbs_catalog.py の分け方と同じ）
+
+
+def chapter_rows(wbs: dict, docs: dict[str, dict]) -> list[tuple[str, str, str]]:
+    """W10: 同じ文書を章の範囲で分けた行が上限より多い（手で足した行も数える）。"""
+    got: dict[str, list[str]] = {}
+    for it in wbs.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        ref = deliverable_ref(it, docs)
+        if ref["d"] is not None and ref["parts"] and not ref["unit"] and not tailor.excluded(ref["d"]):
+            got.setdefault(ref["doc"], []).append(parts_label(ref["parts"], ref["d"]))
+    return [("warn", "W10", f"WBS: {did} を章で分けた行が {len(x)} 行ある（上限 {MAX_DOC_ROWS} 行）: {'・'.join(x)}。章の範囲をまとめる")
+            for did, x in got.items() if len(x) > MAX_DOC_ROWS]
+
+
+def units_of(root: pathlib.Path, d: dict, cache: dict) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """業務かサブシステムでファイルが分かれる文書の単位 → (ファイルになる単位 [(ID, 名前)], 行が指してよい単位)。分かれない文書は空。"""
+    import yaml
+
+    if d.get("split"):
+        import subsystems
+        p = root / "docs/01-requirements/03-system/architecture.yaml"
+        arch = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.is_file() else {}
+        units = [(_s(u.get("id")), _s(u.get("name")) or subsystems.label(u)) for u in subsystems.definitions({"architecture.yaml": arch})] \
+            if arch else []
+        return units, units
+    each = d.get("each") if isinstance(d.get("each"), dict) else {}
+    if each.get("of") == "businesses":
+        import design_books
+        if "biz" not in cache:
+            p = root / "project.yaml"
+            proj = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.is_file() else {}
+            m = design_books.Model(root, cache.get("catalog"), proj.get("project") or {})
+            made = "design" if m.items("screens") or m.items("functions") else "req"   # 生成器がファイルにする方
+            cache["biz"] = [[(_s(g["id"]), _s(g["name"])) for g in m.businesses(x)] for x in (made, "design", "req")]
+        made, design, req = cache["biz"]
+        return made, made + design + req
+    return [], []
+
+
+def unit_rows(root: pathlib.Path, wbs: dict, docs: dict[str, dict]) -> list[tuple[str, str, str]]:
+    """W11: 業務・サブシステムで分かれる文書の行とファイルが 1 対 1 でない（単位に無い行・行の無いファイル・同じ単位の 2 行）。
+    業務で分かれる文書は、単位の行が 1 つでもあるときだけ見る（文書の行 1 本の段は分ける前）。"""
+    out: list[tuple[str, str, str]] = []
+    cache: dict = {"catalog": {"documents": list({id(d): d for d in docs.values()}.values())}}
+    rows: dict[str, list[tuple[dict, dict]]] = {}
+    for it in wbs.get("items") or []:
+        if isinstance(it, dict):
+            ref = deliverable_ref(it, docs)
+            if ref["d"] is not None and not tailor.excluded(ref["d"]) and _s(ref["d"].get("status")) != "廃止":
+                rows.setdefault(ref["doc"], []).append((it, ref))
+    for did, got in rows.items():
+        d = got[0][1]["d"]
+        if not (d.get("split") or d.get("each")):
+            continue
+        files, allowed = units_of(root, d, cache)
+        if not files:
+            continue
+        seen: dict[str, int] = {}
+        per_unit = 0
+        for it, ref in got:
+            word = ref["unit"] or ref["target"]
+            tail = _s(it.get("key")).partition(":")[2]
+            hit = next((uid for uid, name in allowed if word in (uid, name) or (not word and tail == uid)), "")
+            if hit:
+                per_unit += 1
+                if not ref["parts"]:
+                    seen[hit] = seen.get(hit, 0) + 1
+            elif word and not ref["parts"]:
+                per_unit += 1
+                out.append(("warn", "W11", f"WBS: {did} の行「{_s(it.get('deliverable'))}」に当たるファイルが無い（分ける単位に「{word}」が無い）"))
+        if not per_unit and not d.get("split"):
+            continue
+        out += [("warn", "W11", f"WBS: {did} の「{dict(files).get(u, u)}」の行が {n} 行ある（1 ファイルは 1 行）") for u, n in seen.items() if n > 1]
+        missing = [name for uid, name in files if uid not in seen]
+        if missing:
+            out.append(("warn", "W11", f"WBS: {did} はファイルがあるのに WBS の行が無い: {'・'.join(missing)}"))
     return out
 
 
@@ -475,6 +600,7 @@ def model(plan: dict, doc_names: dict | None = None, who=None, say=None, team=No
     wbs = plan.get("wbs") if isinstance(plan, dict) and isinstance(plan.get("wbs"), dict) else {}
     phases = phases_of(plan)
     items = [x for x in wbs.get("items") or [] if isinstance(x, dict)]
+    at = {id(x): i for i, x in enumerate(wbs.get("items") or []) if isinstance(x, dict)}   # 原本の何番目の行か（取り込みの突き合わせ）
     groups: dict[str, dict] = {}
     order = {name: i for i, (_, name, _, _) in enumerate(phases)}
     for it in items:
@@ -510,8 +636,9 @@ def model(plan: dict, doc_names: dict | None = None, who=None, say=None, team=No
                             chapters = [f"{p.get('part')} {p.get('name')}" for p in ref["d"].get("parts") or []
                                         if str(p.get("part")) in ref["parts"]]
                             tips += (["章: " + "／".join(chapters)] if chapters else []) + ["ファイル: " + info["file"]]
-                        rows.append({"level": 5, **path, **info, **({"L5_full": "\n".join(tips)} if tips else {})})   # セルのコメント
-                        for lf in leaves:
+                        rows.append({"level": 5, **path, **info, "item": at[id(it)],
+                                     **({"L5_full": "\n".join(tips)} if tips else {})})   # セルのコメント
+                        for step_no, lf in enumerate(leaves):
                             raw_tm = leaf_team(lf, teams)
                             tm = team(raw_tm) or None
                             ps = who(lf.get("person")) or None
@@ -525,7 +652,9 @@ def model(plan: dict, doc_names: dict | None = None, who=None, say=None, team=No
                                 owners.append(tm)
                             if ps and ps not in people:
                                 people.append(ps)
-                            rows.append({"level": LEAF, **path, **info, "L6": lf["step"], "by": tm, "person": ps, **longer,
+                            rows.append({"level": LEAF, **path, **info, "item": at[id(it)], "step_no": step_no,
+                                         "raw_by": raw_tm, "raw_person": lf.get("person"),
+                                         "L6": lf["step"], "by": tm, "person": ps, **longer,
                                          "status": lf["status"],
                                          "ps": lf["start"], "pe": lf["end"], "as": lf["actual_start"], "ae": lf["actual_end"]})
                             dates += [x for x in (lf["start"], lf["end"], lf["actual_start"], lf["actual_end"]) if x]
@@ -952,6 +1081,42 @@ def _grad(top: str, bottom: str):
                                          Stop(Color(rgb=bottom), 0.501), Stop(Color(rgb=bottom), 1)))
 
 
+# ---------------------------------------------------------------- 線表の条件（WBS は日の升。移行手順書 runbook_sheet.py は分の升）
+def timeline_exprs(head: str, ps: str, pe: str, as_: str, ae: str, unit_min: int | None = None) -> tuple[str, str, str, str]:
+    """升が (予定, 実績, 予定の終了を過ぎた実績, 未完で超過) かの式。head は升の始まりの日付（時刻）の参照。
+    unit_min が無ければ 1 升 = 1 日（終了の日を含む。今は TODAY()）、あれば 1 升 = unit_min 分（終了の時刻は含まない。今は NOW()）。"""
+    have = f"ISNUMBER({ps}),ISNUMBER({pe})"
+    if unit_min is None:
+        plan = f"AND({have},{head}>={ps},{head}<={pe})"
+        act = f"AND(ISNUMBER({as_}),{head}>={as_},{head}<=IF(ISNUMBER({ae}),{ae},TODAY()))"
+        late = f"AND({act},ISNUMBER({pe}),{head}>{pe})"
+        over = f"AND(ISNUMBER({pe}),NOT(ISNUMBER({ae})),{head}>{pe},{head}<=TODAY())"
+        return plan, act, late, over
+    end = f"({head}+{unit_min}/1440)"
+    eps = "1/86400"   # 日付の小数の誤差
+    plan = f"AND({have},{head}<{pe}-{eps},{end}>{ps}+{eps})"
+    act = f"AND(ISNUMBER({as_}),{head}<IF(ISNUMBER({ae}),{ae},NOW())-{eps},{end}>{as_}+{eps})"
+    late = f"AND({act},ISNUMBER({pe}),{head}>={pe}-{eps})"
+    over = f"AND(ISNUMBER({pe}),NOT(ISNUMBER({ae})),{head}>={pe}-{eps},{head}<=NOW())"
+    return plan, act, late, over
+
+
+def timeline_rules(plan: str, act: str, late: str, over: str, st: str, statuses: list[tuple[str, int]]) -> list[tuple[str, str]]:
+    """(式, 塗りの名前) を強い順に。statuses は (状況の値, 色の番号〈STATUSES の番号〉)。"""
+    rules = [(f"AND({over},{late})", "over_late"), (late, "late"), (over, "over")]
+    for name, i in statuses:   # 状況ごとの色（指摘 138 b）。未着手（と一覧に無い状況）は下の既定の規則
+        is_st = f'{st}="{name}"'
+        rules += [(f"AND({is_st},{plan},{act})", f"plan_act{i}"), (f"AND({is_st},{plan})", f"plan{i}"), (f"AND({is_st},{act})", f"act{i}")]
+    rules += [(f"AND({plan},{act})", "plan_act0"), (plan, "plan0"), (act, "act0")]
+    return rules
+
+
+def add_timeline(ws, body: str, rules: list[tuple[str, str]]) -> None:
+    from openpyxl.formatting.rule import Rule
+    for f, key in rules:
+        ws.conditional_formatting.add(body, Rule(type="expression", formula=[f], stopIfTrue=True, dxf=dxf(key)))
+
+
 def gantt(ws, days: list[dt.date], last: int, spare: int, sh: dict) -> None:
     from openpyxl.formatting.rule import Rule
     from openpyxl.styles import Alignment, PatternFill
@@ -993,18 +1158,9 @@ def gantt(ws, days: list[dt.date], last: int, spare: int, sh: dict) -> None:
     body = f"{get_column_letter(G0)}{FIRST}:{get_column_letter(lastc)}{spare}"
     day = f"{get_column_letter(G0)}${HEAD}"
     ps, pe, as_, ae = (f"${L(k)}{FIRST}" for k in ("ps", "pe", "as", "ae"))
-    plan = f"AND(ISNUMBER({ps}),ISNUMBER({pe}),{day}>={ps},{day}<={pe})"
-    act = f"AND(ISNUMBER({as_}),{day}>={as_},{day}<=IF(ISNUMBER({ae}),{ae},TODAY()))"
-    late = f"AND({act},ISNUMBER({pe}),{day}>{pe})"
-    over = f"AND(ISNUMBER({pe}),NOT(ISNUMBER({ae})),{day}>{pe},{day}<=TODAY())"
     st = f"${L('status')}{FIRST}"
-    rules = [(f"AND({over},{late})", "over_late"), (late, "late"), (over, "over")]
-    for i, name in enumerate(STATUSES[1:], 1):   # 状況ごとの色（指摘 138 b）。未着手（と一覧に無い状況）は下の既定の規則
-        is_st = f'{st}="{name}"'
-        rules += [(f"AND({is_st},{plan},{act})", f"plan_act{i}"), (f"AND({is_st},{plan})", f"plan{i}"), (f"AND({is_st},{act})", f"act{i}")]
-    rules += [(f"AND({plan},{act})", "plan_act0"), (plan, "plan0"), (act, "act0")]
-    for f, key in rules:
-        ws.conditional_formatting.add(body, Rule(type="expression", formula=[f], stopIfTrue=True, dxf=dxf(key)))
+    plan, act, late, over = timeline_exprs(day, ps, pe, as_, ae)
+    add_timeline(ws, body, timeline_rules(plan, act, late, over, st, [(name, i) for i, name in enumerate(STATUSES[1:], 1)]))
     ws.conditional_formatting.add(rng, Rule(type="expression", formula=[f"{day}=TODAY()"], stopIfTrue=True, dxf=dxf("today")))
     ws.conditional_formatting.add(rng, Rule(type="expression", formula=[f"OR(WEEKDAY({day},2)>5,COUNTIF({NAME_HOLIDAYS},{day})>0)"],
                                             dxf=dxf("off")))
@@ -1099,6 +1255,34 @@ def number_sheet(wb, sheets: list[tuple[str, dict]]) -> None:
     DL.fit_rows(ws, head + 1, last)   # 列の上限より長い名前は折り返して行を高くする（「…」で切らない）
     ws.auto_filter.ref = f"A{head}:{get_column_letter(len(NUMBER_COLS))}{last}"
     DL.print_setup(ws, (1, head), ST.excel_page({"orientation": "landscape", "paper": "A3"}), freeze=f"B{head + 1}")
+
+
+def item_signature(it: dict) -> list[str]:
+    """原本の行を見分ける値（key の無い手の行は、この並びで当てる）。"""
+    return [_s(it.get(k)) for k in ("phase", "area", "scope", "task", "deliverable")]
+
+
+def base_sheet(wb, plan: dict, sheets: list[tuple[str, dict]]) -> None:
+    """隠した「取込の基準」: フェーズのシートの L5・L6 の行ごとに 1 行（シート・元の順・その行の中身）。
+    人が Excel を直して戻したとき、作ったときの値・人の値・今の原本の値の 3 つを比べるのに使う（tools/wbs_sync.py）。"""
+    import json
+    items = (plan.get("wbs") or {}).get("items") or []
+    ws = wb.create_sheet(BASE_SHEET)
+    ws.append(["シート", "元の順", "行"])
+    for title, sh in sheets:
+        for i, row in enumerate(sh["rows"]):
+            if row["level"] < 5:
+                continue
+            it = items[row["item"]]
+            data = {"i": row["item"], "key": _s(it.get("key")), "sig": item_signature(it), "level": row["level"],
+                    "names": {k: row[k] for k in PATH_KEYS if row.get(k) not in (None, "")}}
+            if row["level"] == LEAF:
+                data.update({"n": row["step_no"], "step": row["L6"], "L6": l6_short(row["L6"]),
+                             "raw": {"by": row.get("raw_by"), "person": row.get("raw_person")},
+                             "v": {"status": row.get("status") or "未着手", "by": row.get("by") or "", "person": row.get("person") or "",
+                                   **{k: row[k].isoformat() if row.get(k) else "" for k in DATE_KEYS}}})
+            ws.append([title, i + 1, json.dumps(data, ensure_ascii=False, default=str)])
+    ws.sheet_state = "veryHidden"   # Excel の画面の「再表示」に出さない（基準を人が触らないように）
 
 
 TEAM_SHEET = "チームと担当者"
@@ -1590,7 +1774,7 @@ def dxf(key: str):
     return DifferentialStyle(fill=f, font=font)
 
 
-def legend(ws, first: int, widths: list[float]) -> int:
+def legend(ws, first: int, widths: list[float], groups: list | None = None) -> int:
     """色の凡例（見出しの上の行。固定の範囲に入るので、スクロールしても見え、印刷の各ページにも出る）。
     1 行 1 組: 左に組の名前、右に色の札（色で塗ったセルの中に意味の字）を並べる。札は入る幅だけセルを結合し、白い縦の線で区切る。
     widths = 左の表の列の幅（見える列だけ）。置けなかった項目の数を返す。"""
@@ -1599,7 +1783,7 @@ def legend(ws, first: int, widths: list[float]) -> int:
     gap = Side(style="thick", color=_argb("white"))
     ratio = sz / 11
     left = 0
-    for n, (group, items) in enumerate(LEGEND):
+    for n, (group, items) in enumerate(groups or LEGEND):
         r = first + n
         col = 1
 
@@ -1660,6 +1844,7 @@ def build(plan: dict, path: pathlib.Path, today: str = "", lay: dict | None = No
         warns += [f"{t}: {w}" for w in phase_sheet(wb, ws, sh, m, lists, widths, DL.merged_layout(lay, t))]
     summary_sheet(wb, titles, ends, m)
     number_sheet(wb, [(t, sh) for (_, t), sh in zip(titles, m["sheets"])])
+    base_sheet(wb, plan, [(t, sh) for (_, t), sh in zip(titles, m["sheets"])])
     teams, persons = roster(plan, m, who, team, full)
     team_sheet(wb, teams, persons)
     for _, t in titles:   # チーム・担当者の列に一覧からの入力規則（行を足しても効くよう SPARE の行まで。109）

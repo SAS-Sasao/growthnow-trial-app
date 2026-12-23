@@ -14,9 +14,13 @@ model: opus
 
 入力: `$ARGUMENTS`（Issue 番号と、対象の feature）
 
+## 始める前に（必ず）
+
+`.claude/rules/git-start.md` の手順で main の最新を取り込む。`git fetch origin` → 作業中の変更が無ければ main は `git pull --ff-only`。作業のブランチは最新の `origin/main` から切り、作業中のブランチで続けるなら `origin/main` を取り込んでから始める。
+
 ## 0. 実行のモード
 
-- 手元: `/pj` から渡された答えか、`.claude/skills/pj/references/qa.md` の Q&A（Q2 は「実装まで」で固定）
+- 手元: `/pj` から渡された答えか、`.claude/skills/lead/references/qa.md` の Q&A（Q2 は「実装まで」で固定）
 - Actions: Issue の本文の項目（入口・対象・上限）を読む。足りなければ聞かずに止め、`loop:blocked` を付けて足りない項目を書く
 - 実行の記録 `docs/00-project/runs/YYYYMMDD-HHMM-build.yaml` に、Issue・feature・`read_versions.spec`・`answers.deploy` を書く
 

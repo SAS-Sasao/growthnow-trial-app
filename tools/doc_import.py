@@ -52,7 +52,7 @@ INCOMING = "deliverables/_incoming"
 DONE = "done"
 PLAN_DIR = "out/doc-import"
 KINDS = (".pptx", ".xlsx", ".html", ".docx")
-DOC_RE = re.compile(r"^(DOC-[A-Z]\d{2}(?:-[A-Z0-9]+)?)_")
+DOC_RE = re.compile(r"^_?(DOC-[A-Z]\d{2}(?:-[A-Z0-9]+)?)_")   # 先頭の _ は Pages に出さない文書（社内向け・テーラリング）
 ID_RE = re.compile(r"(?<![A-Za-z0-9_-])([A-Z]{1,4}-[A-Z]{0,3}\d{1,4}(?:-[A-Z0-9]{1,4})*)(?![A-Za-z0-9_])")
 SEP = set("\n、・→／/,，。（）()「」[]【】:：;； 　|｜")
 NIL = {"—", "-", "－"}
@@ -66,6 +66,7 @@ README = """# 取り込むものの置き場所
 | ここ（直下） | 手で直した文書（PowerPoint・Excel・HTML・Word。生成したときの名前のまま） | `tools/doc_import.py` |
 | `minutes/` | 議事録（.md・.txt・.docx・.pdf）。ファイル名は `{開催日}_{会議の名前}.md` がよい | `tools/intake.py` |
 | `inquiries/` | 客先が回答を書いて返した問合せ一覧の Excel（回答・回答日・回答者の列） | `tools/intake.py` |
+| `wbs/` | 直した WBS の Excel（DOC-P02。状況・日付・実績・担当者・行の足し引き。1 つだけ） | `tools/wbs_sync.py` |
 
 - 手で直した文書: ファイル名は生成したときのまま（`DOC-R02_システム要件定義書.pptx` のように成果物 ID で始まる）にする。
   直せるのは文字だけ。行・図形・枚を足す・消す直しは取り込めない（一覧に出る。原本の YAML で直す）
@@ -705,7 +706,7 @@ def find_base(fresh: pathlib.Path, f: pathlib.Path) -> pathlib.Path | None:
     m = DOC_RE.match(f.name)
     if not m:
         return None
-    hits = sorted(fresh.rglob(f"{m.group(1)}_*{f.suffix}"))
+    hits = sorted(x for head in ("", "_") for x in fresh.rglob(f"{head}{m.group(1)}_*{f.suffix}"))   # 出す・出さないを切り替えた後も探す
     hits = [h for h in hits if DOC_RE.match(h.name).group(1) == m.group(1)
             and not any(x.startswith("_") for x in h.relative_to(fresh).parts[:-1])]
     return hits[0] if len(hits) == 1 else None
@@ -960,7 +961,7 @@ def main(argv=None) -> int:
     root = pathlib.Path(a.root).resolve()
     if a.init:
         d = root / INCOMING
-        for sub in ("", "minutes", "inquiries"):   # 議事録・問合せの回答は tools/intake.py が読む
+        for sub in ("", "minutes", "inquiries", "wbs"):   # 議事録・問合せの回答は tools/intake.py、WBS は tools/wbs_sync.py が読む
             (d / sub).mkdir(parents=True, exist_ok=True)
         if not (d / "README.md").exists() or "取り込むものの置き場所" not in (d / "README.md").read_text(encoding="utf-8"):
             (d / "README.md").write_text(README, encoding="utf-8")

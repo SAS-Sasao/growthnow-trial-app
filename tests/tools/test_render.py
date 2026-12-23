@@ -6,6 +6,7 @@ import re
 import subprocess
 import textwrap
 
+import pytest
 import render
 import yaml
 
@@ -422,3 +423,317 @@ def test_原本へのリンクは作ったときのブランチでなく既定�
     b = repo("b", ["update-ref", "refs/remotes/origin/trunk", "HEAD"],
              ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk"])
     assert render.repo_web(b) == "https://github.com/o/r/blob/trunk"
+
+
+def tailoring(root: pathlib.Path, body: str):
+    p = root / "docs/00-project/tailoring.yaml"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(textwrap.dedent(body), encoding="utf-8")
+
+
+def test_成果物一覧にテーラリングの列を出す(tmp_path):
+    root = make(tmp_path, LINKED)
+    tailoring(root, """
+        items:
+          - {doc: DOC-R01, create: 作成する, show: 内部管理, reason: 社内の確認だけ, decided_on: 2026-12-22}
+    """)
+    out = root / "deliverables"
+    res = render.render(root, out, today="2026-12-22")
+    from openpyxl import load_workbook
+    wb = load_workbook(next(out.glob("DOC-X01_*.xlsx")))
+    ws = wb["成果物一覧"]
+    head = [c.value for c in ws[1]]
+    assert head[head.index("状態") + 1:][:5] == ["作成の要否", "顧客提示", "Pages", "理由", "決めた日"]
+    rows = {r[0]: dict(zip(head, r)) for r in ws.iter_rows(min_row=2, values_only=True)}
+    assert rows["DOC-R01"]["顧客提示"] == "内部管理" and rows["DOC-R01"]["理由"] == "社内の確認だけ"
+    assert (rows["DOC-R02"]["作成の要否"], rows["DOC-R02"]["顧客提示"], rows["DOC-R02"]["Pages"]) == ("作成する", "顧客提示", "出す")
+    assert rows["DOC-P04"]["Pages"] == "出さない" if "DOC-P04" in rows else True
+    assert not [w for w in res["warnings"] if "lists:" in w]   # 3 つの列にプルダウン
+    assert len(ws.data_validations.dataValidation) >= 4
+    idx = (out / "index.html").read_text(encoding="utf-8")
+    assert ">作成の要否</th>" in idx and "社内の確認だけ" in idx
+    assert not (out / "_trace.html").read_text(encoding="utf-8").count("tailoring.yaml")   # 原本の孤児にしない
+    assert res["orphans"] == []
+
+
+def test_Pages_に出さない文書は_下線の名前で作り_公開する頁から張らない(tmp_path):
+    import build_pages
+    root = make(tmp_path, LINKED)
+    out = root / "deliverables"
+    render.render(root, out, today="2026-12-22")
+    assert one(out, "DOC-R01", "html").name.startswith("DOC-R01_")
+    tailoring(root, "items:\n  - {doc: DOC-R01, pages: 出さない}\n")
+    render.render(root, out, today="2026-12-22")
+    hidden = sorted(out.rglob("_DOC-R01_*"))
+    assert any(p.suffix == ".html" for p in hidden) and not sorted(out.rglob("DOC-R01_*"))
+    idx = (out / "index.html").read_text(encoding="utf-8")
+    assert 'id="id-DOC-R01"' in idx and "（Pages に出さない）" in idx        # 一覧には残す
+    for p in out.rglob("*.html"):
+        if not p.name.startswith("_"):
+            assert not re.findall(r'href="[^"]*_DOC-R01_', p.read_text(encoding="utf-8")), p.name
+    site = tmp_path / "_site"
+    build_pages.build(out, [], site)
+    assert not list(site.rglob("_DOC-R01_*")) and list(site.rglob("DOC-R02_*.html"))
+
+
+def test_作成しない文書は作らず_一覧に行と理由を残し_check_も止まらない(tmp_path):
+    root = make(tmp_path, LINKED)
+    out = root / "deliverables"
+    render.render(root, out)
+    assert sorted(out.rglob("DOC-R01_*.html"))
+    tailoring(root, "items:\n  - {doc: DOC-R01, create: ほかで代える, reason: 発注元の業務の説明書を使う}\n")
+    res = render.render(root, out)
+    assert not res["errors"] and res["orphans"] == []
+    assert not [p for p in out.rglob("*DOC-R01_*") if "_review" not in p.parts]   # 前に作ったものも消える（人が使うレビュー指摘表の雛形は残す）
+    idx = (out / "index.html").read_text(encoding="utf-8")
+    row = idx[idx.index('id="id-DOC-R01"'):].split("</tbody>")[0]
+    assert "ほかで代える" in row and "発注元の業務の説明書を使う" in row and "未着手" not in row
+    for p in out.rglob("*.html"):
+        assert not re.findall(r'href="[^"]*DOC-R01_', p.read_text(encoding="utf-8")), p.name
+    assert render.check(root, out) == []
+
+
+def test_データ移行が無なら移行計画書は切り替えの章だけで_スライドも同じ節(tmp_path):
+    import render_slides as rs
+    from pptx import Presentation
+    from test_plan_docs import MIG
+    files = {**FILES, "docs/01-requirements/04-plan/migration-plan.yaml": yaml.safe_dump(MIG, allow_unicode=True, sort_keys=False)}
+    root = make(tmp_path, files, word=False)
+    (root / "project.yaml").write_text("project: {name: 試しの案件, business: main, project_type: standard, data_migration: 無}\n",
+                                       encoding="utf-8")
+    out = root / "deliverables"
+    res = render.render(root, out, office_fit="off")
+    assert not [e for e in res["errors"] if "DOC-P03" in e], res["errors"]
+    page = one(out, "DOC-P03", "html").read_text(encoding="utf-8")
+    heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<h[234][^>]*>(.*?)</h[234]>", page)]
+    assert {"3.切り替え・切り戻し", "3-1-1切り替えの手順と日程", "3-1-2切り戻し"} <= set(heads), heads
+    assert not [h for h in heads if h.startswith(("1.", "2.", "4.", "5.")) or "移行リハーサル" in h], heads
+    deck = one(out, "DOC-P03", "pptx")
+    text = "\n".join(s.text_frame.text for sl in Presentation(str(deck)).slides for s in sl.shapes if s.has_text_frame)
+    assert "切り替えのタイムライン" in text and "移行リハーサル:" not in text and "データ移行:" not in text
+    assert res["slide_results"]["DOC-P03"]["missing"] == 0 and rs.read_stamp(deck)["sources"]
+    assert render.check(root, out) == []
+
+
+def test_マイグレの文書は一覧に行が出て_作らない理由が残る(tmp_path):
+    ids = ("R05", "R06", "R14", "R15", "R16", "P17", "D05", "D06", "T05", "T11")
+    root = make(tmp_path, LINKED)
+    (root / "project.yaml").write_text("project: {name: 試しの案件, business: main, project_type: standard}\n", encoding="utf-8")
+    defaults = root / "templates/standards/tailoring-defaults.yaml"
+    defaults.parent.mkdir(parents=True, exist_ok=True)
+    defaults.write_text((CATALOG.parents[1] / "templates/standards/tailoring-defaults.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    import tailor
+    tailor.main(["--root", str(root), "init"])
+    out = root / "deliverables"
+    res = render.render(root, out)
+    assert not res["errors"], res["errors"]
+    from openpyxl import load_workbook
+    ws = load_workbook(next(out.glob("DOC-X01_*.xlsx")))["成果物一覧"]
+    head = [c.value for c in ws[1]]
+    rows = {r[0]: dict(zip(head, r)) for r in ws.iter_rows(min_row=2, values_only=True)}
+    assert {f"DOC-{i}" for i in ids} <= set(rows)
+    assert rows["DOC-R14"]["作成の要否"] == "作成しない" and rows["DOC-R14"]["理由"] == "マイグレのまとまりが無い"
+    assert rows["DOC-D06"]["作成の要否"] == rows["DOC-T11"]["作成の要否"] == "作成する"
+    assert not list(out.rglob("DOC-R14_*"))
+
+
+def test_現行資産一覧を_Excel_と_HTML_で出す(tmp_path):
+    root = make(tmp_path, {
+        "docs/01-requirements/00-input/legacy-assets.yaml": """
+            meta: {title: 現行資産一覧}
+            items:
+              - {id: LA-001, name: ORD001, type: プログラム, lines: 33, calls: [ORD002, TAXCALC], called_by: [ORDJ01], business: 受注登録, decision: 移す}
+              - {id: LA-002, name: TAXCALC, type: プログラム, lines: 0, missing: true, called_by: [ORD001], business: unknown, decision: 未定}
+            survey:
+              - {item: 有識者, content: 受注の処理は 1 人が分かる, basis: [聞き取り 2026-12-22], asked: 客先担当A}
+        """})
+    out = root / "deliverables"
+    res = render.render(root, out)
+    assert not res["errors"], res["errors"]
+    page = one(out, "DOC-R14", "html").read_text(encoding="utf-8")
+    assert "ORD001" in page and "一式に無い（足りない）" in page and "足りない資産が 1 件ある" in page and "客先担当A" in page
+    from openpyxl import load_workbook
+    wb = load_workbook(one(out, "DOC-R14", "xlsx"))
+    assert [s for s in wb.sheetnames if "." in s] == ["1.プログラム一覧", "2.現行システムの調査", "3.現行データの調査"], wb.sheetnames
+    ws = wb["1.プログラム一覧"]
+    assert [c.value for c in ws[4]][:3] == ["資産の名前", "種類", "業務"] and ws.cell(5, 1).value == "ORD001"
+    assert render.check(root, out) == []
+
+
+def test_現行仕様書は業務ルールを業務ごとのシートにする(tmp_path):
+    root = make(tmp_path, {
+        "docs/01-requirements/00-input/legacy-assets.yaml": """
+            items:
+              - {id: LA-001, name: ORD001, type: プログラム, lines: 33, business: 受注登録}
+              - {id: LA-002, name: ORD002, type: プログラム, lines: 17, business: 在庫引当}
+              - {id: LA-003, name: OLDRPT, type: プログラム, lines: 7, business: 受注登録, decision: 移さない, reason_type: 廃止, reason: 帳票を作らない}
+        """,
+        "docs/01-requirements/00-input/legacy-spec.yaml": """
+            meta: {title: 現行仕様書}
+            items:
+              - {id: LS-001, business: 受注登録, function: 値引き, statement: 10 万円以上なら 1000 円を引く, evidence: [{asset: LA-001, lines: "27-29"}], confidence: 根拠あり,
+                 review: {by: 客先担当A, date: 2026-12-22, result: 確認済}}
+              - {id: LS-002, business: 在庫引当, function: 引当, statement: 足りないときは保留にする, confidence: 根拠なし, inquiry: C-LA-01}
+            dictionary:
+              - {item: 受注数量, type: 数値, length: 5, meaning: 受注した個数, assets: [LA-001], evidence: [{asset: LA-001, lines: "4"}]}
+            not_restored:
+              - {asset: LA-002, reason_type: 次の回, reason: 次の回で復元する}
+        """,
+        "docs/01-requirements/00-input/legacy-coverage.yaml": """
+            items:
+              - {asset: LA-001, name: ORD001, total: 32, covered: 8, uncovered_rate: 75}
+        """})
+    out = root / "deliverables"
+    res = render.render(root, out)
+    assert not res["errors"], res["errors"]
+    page = one(out, "DOC-R05", "html").read_text(encoding="utf-8")
+    assert "ORD001 27-29 行" in page and "根拠なし → C-LA-01" in page and "確認済（客先担当A 2026-12-22）" in page and "75%" in page and "次の回で復元する" in page
+    assert "OLDRPT" in page and "移さない: 廃止（帳票を作らない）" in page and "分母から外した資産は 1 件（廃止 1）" in page
+    from openpyxl import load_workbook
+    wb = load_workbook(one(out, "DOC-R05", "xlsx"))
+    names = [s for s in wb.sheetnames if "." in s]
+    assert [n.split(".")[1] for n in names] == ["業務の一覧", "業務ルール（受注登録）", "業務ルール（在庫引当）", "データ項目の辞書",
+                                              "画面・帳票・外部 IF の現行の振る舞い", "復元していない所", "問合せに回したこと"], names
+    assert render.check(root, out) == []
+    assert res["orphans"] == []
+
+
+def test_現行仕様書は業務ルールが多ければ業務ごとに_1_ファイルにする(tmp_path):
+    root = make(tmp_path, {
+        "templates/standards/tailoring-defaults.yaml": "legacy_spec_split: {max_rules: 1}\n",
+        "docs/01-requirements/00-input/legacy-assets.yaml": """
+            items:
+              - {id: LA-001, name: ORD001, type: プログラム, lines: 33, business: 受注登録}
+              - {id: LA-002, name: ORD002, type: プログラム, lines: 17, business: 在庫引当}
+              - {id: LA-003, name: UTIL, type: プログラム, lines: 9, business: unknown}
+              - {id: LA-004, name: OLD2, type: プログラム, lines: 9, business: 在庫引当, decision: 移さない, reason_type: 廃止, reason: 使わない}
+        """,
+        "docs/01-requirements/00-input/legacy-spec.yaml": """
+            items:
+              - {id: LS-001, business: 受注登録, statement: 値引く, evidence: [{asset: LA-001, lines: "27-29"}]}
+              - {id: LS-002, business: 在庫引当, statement: 保留にする, evidence: [{asset: LA-002, lines: "3"}]}
+            dictionary:
+              - {item: 受注数量, meaning: 個数, evidence: [{asset: LA-001, lines: "4"}]}
+            not_restored:
+              - {asset: LA-003, reason_type: 対象外, reason: 仕組みの部品}
+        """})
+    out = root / "deliverables"
+    res = render.render(root, out)
+    assert not res["errors"], res["errors"]
+    folder = next(out.rglob("現行仕様書"))
+    assert sorted(p.name for p in folder.iterdir()) == ["共通.xlsx", "受注登録.xlsx", "在庫引当.xlsx"]
+    assert not list(out.rglob("DOC-R05_*.xlsx"))   # 1 冊の Excel は作らない
+    from openpyxl import load_workbook
+    sheets = lambda n: [s.split(".")[1] for s in load_workbook(folder / f"{n}.xlsx").sheetnames if "." in s]
+    assert sheets("受注登録") == ["業務ルール", "データ項目の辞書"] and sheets("共通") == ["復元していない所"]
+    assert sheets("在庫引当") == ["業務ルール", "復元していない所"]   # 移さないと決めた資産も業務のファイルに出る
+    page = one(out, "DOC-R05", "html").read_text(encoding="utf-8")
+    assert "受注登録.xlsx" in page and "共通.xlsx" in page
+    assert render.check(root, out) == [] and res["orphans"] == []
+
+
+def test_フェーズ完了台帳と移行手順書は原本から_Excel_と_HTML_を作る(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    root = make(tmp_path, {
+        "docs/00-project/phases.yaml": """
+            meta: {title: フェーズ完了台帳}
+            phases:
+              - {id: PH-2, name: 要件定義, status: 実施中, plan_end: "2027-05", open_inquiries: 3}
+            conditions:
+              - {id: PH-2-C1, phase: PH-2, text: 未回答の問合せが無い, result: 満たさない, evidence: 3 件}
+            """,
+        "docs/01-requirements/04-plan/migration-runbook.yaml": """
+            meta: {title: 移行手順書}
+            rules: [判断は移行の責任者が行う]
+            steps:
+              - {id: MS-01, stage: 作業, content: マスタを移す, plan_start: "2028-01-09 08:00", plan_end: "2028-01-09 12:00"}
+              - {id: MS-02, stage: 判断, content: 続けるか判断する, plan_start: "2028-01-09 12:00", plan_end: "2028-01-09 12:30", mark: 判定の時刻}
+            rollback:
+              - {id: MR-01, content: つなぎ先を戻す}
+            contacts:
+              - {role: 移行の責任者, means: 電話}
+            """,
+    })
+    out = tmp_path / "out"
+    render.render(root, out, today="2027-05-28")
+    assert openpyxl.load_workbook(one(out, "DOC-P16", "xlsx")).sheetnames[1] == "1.フェーズ"
+    p16 = one(out, "DOC-P16", "html").read_text(encoding="utf-8")
+    assert "未回答の問合せ" in p16 and "open_inquiries" not in p16 and "業務の区分" not in p16
+    wb = openpyxl.load_workbook(one(out, "DOC-P06", "xlsx"))
+    assert wb.sheetnames[1:6] == ["1.作業のルール", "2.タイムチャート", "3.手順", "4.判定の時刻と戻る期限", "5.連絡先"]
+    p06 = one(out, "DOC-P06", "html").read_text(encoding="utf-8")
+    for word in ("作業のルール", "判定の時刻と戻る期限", "切り戻しの手順", "連絡の手段", "前提の手順"):
+        assert word in p06
+    assert "plan_start" not in re.sub(r"<[^>]+>", " ", p06)
+    marked = p06[p06.index('<h2 id="p3">'):p06.index('<h2 id="p4">')]
+    assert "続けるか判断する" in marked and "マスタを移す" not in marked      # 目印のある手順だけ
+
+
+def test_内部の問合せは客先向けの成果物に出さず_社内用の別ファイルに出し_出ていれば検査がエラーにする(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    import spec_check
+    body = """
+        meta: {title: 問合せ一覧}
+        items:
+          - {id: INQ-001, question: 締め日は毎月の末日でよいでしょうか？, proposal: 末日, stage: 要件, status: 下書き}
+          - {id: INQ-002, question: 与信の残りはどの時点で計算するか開発側で決めます, proposal: 受注の登録, stage: 要件, status: 下書き,
+             answer_by: 内部}
+        """
+    root = make(tmp_path, {"docs/01-requirements/shared/inquiries.yaml": body,
+                           "docs/01-requirements/01-business/business-requirements.yaml": """
+                               meta: {title: 業務要件}
+                               items:
+                                 - {id: BR-001, category: 受注, title: 与信を確かめる, description: 扱いは INQ-001〜002 と INQ-002 で確かめる,
+                                    inquiry: [INQ-001, INQ-002]}
+                               """})
+    out = root / "deliverables"
+    render.render(root, out, today="2027-05-28")
+    inner = sorted(out.rglob("_DOC-P11_内部問合せ一覧.xlsx"))
+    assert len(inner) == 1 and openpyxl.load_workbook(inner[0]).sheetnames[0] == "内部回答"
+    wb = openpyxl.load_workbook(one(out, "DOC-P11", "xlsx"))
+    assert wb.sheetnames[0] == "問合せ一覧" and "内部回答" not in wb.sheetnames
+    secret = "与信の残りはどの時点で計算するか"
+    for p in out.rglob("*"):
+        if p.suffix == ".html" and not p.name.startswith("_"):
+            assert "INQ-002" not in p.read_text(encoding="utf-8"), p.name
+        if p.suffix in (".html", ".xlsx", ".pptx") and not p.name.startswith("_"):
+            assert secret not in spec_check._plain(spec_check._out_text(p)), p.name
+    r01 = " ".join(spec_check._out_text(p) for p in out.rglob("*") if "DOC-R01_業務要件" in p.name and p.suffix in (".html", ".pptx")
+                   and "_review" not in p.parts)
+    assert "INQ-002" not in r01 and "社内確認中" in r01                        # 他の文書から引いた内部の問合せの ID は出さない
+    repo = spec_check.Repo(root, spec_check.Report())
+    spec_check.check_internal_exposure(repo, repo.rep)
+    assert not repo.rep.errors
+    for body_ in ('<a title="INQ-001・INQ-002">No.2</a>', "<p>INQ-001〜003 を参照</p>"):   # 問いの文が無くても ID が残れば止める
+        (out / "leak.html").write_text(body_, encoding="utf-8")
+        repo = spec_check.Repo(root, spec_check.Report())
+        spec_check.check_internal_exposure(repo, repo.rep)
+        assert [i["code"] for i in repo.rep.errors] == ["Q5"] and "INQ-002" in repo.rep.errors[0]["msg"], body_
+    repo = spec_check.Repo(root, spec_check.Report())
+    (out / "leak.html").write_text(f"<p>{secret}開発側で決めます</p>", encoding="utf-8")
+    spec_check.check_internal_exposure(repo, repo.rep)
+    assert [(i["code"], i["where"]) for i in repo.rep.errors] == [("Q5", "deliverables/leak.html")]
+    # 内部の問合せが無くなれば社内用のファイルは消す
+    (root / "docs/01-requirements/shared/inquiries.yaml").write_text(textwrap.dedent(body).replace("answer_by: 内部", "answer_by: 顧客"),
+                                                                   encoding="utf-8")
+    (out / "leak.html").unlink()
+    render.render(root, out, today="2027-05-28")
+    assert not list(out.rglob("_DOC-P11_内部問合せ一覧.xlsx"))
+
+
+def test_作らない文書の中身の無いレビュー指摘表の雛形は消し_書いた台帳は残す(tmp_path):
+    from openpyxl import load_workbook
+    root = make(tmp_path, LINKED)
+    out = root / "deliverables"
+    render.render(root, out)
+    ledger = lambda did: sorted(out.rglob(f"DOC-P15_レビュー指摘表_{did}_*.xlsx"))   # noqa: E731
+    assert ledger("DOC-R01") and ledger("DOC-R02")
+    wb = load_workbook(ledger("DOC-R02")[0])
+    ws = wb["指摘一覧"] if "指摘一覧" in wb.sheetnames else wb.worksheets[0]
+    head = next(r for r in ws.iter_rows() if any(str(c.value or "").replace("\n", "") == "指摘内容" for c in r))
+    col = next(c.column for c in head if str(c.value or "").replace("\n", "") == "指摘内容")
+    ws.cell(row=head[0].row + 1, column=col, value="人が書いた指摘")
+    wb.save(ledger("DOC-R02")[0])
+    tailoring(root, "items:\n  - {doc: DOC-R01, create: 作成しない, reason: r}\n  - {doc: DOC-R02, create: 作成しない, reason: r}\n")
+    render.render(root, out)
+    assert not ledger("DOC-R01") and ledger("DOC-R02")

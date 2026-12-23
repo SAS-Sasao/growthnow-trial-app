@@ -19,6 +19,9 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
+import tailor
+
+import naming
 
 REQ_DIR = "docs/01-requirements"
 INPUT_DIR = f"{REQ_DIR}/00-input/"
@@ -50,7 +53,8 @@ def required_sources(catalog: dict, has_input: bool) -> dict[str, list[str]]:
     """{目録の想定のパス: [使う文書の名前（ID）]}。"""
     out: dict[str, list[str]] = {}
     for d in catalog.get("documents") or []:
-        if d.get("stage") != "要件定義" or d.get("status") == "廃止" or d.get("supplement") or str(d.get("audience") or "") == "社内":
+        if d.get("stage") != "要件定義" or d.get("status") == "廃止" or d.get("supplement") or str(d.get("audience") or "") == "社内" \
+                or tailor.excluded(d):
             continue
         label = f"{d.get('name', '')}（{d.get('id', '')}）"
         for p in d.get("parts") or []:
@@ -77,7 +81,7 @@ def check(root: pathlib.Path) -> dict:
             empty.append({"source": repo.rp(name), "docs": docs})
     open_inq = [{"id": str(it.get("id")), "stage": str(it.get("stage") or ""), "status": str(it.get("status") or ""),
                  "question": " ".join(str(it.get("question") or "").split())}
-                for it in SC.items_of(repo.r("inquiries.yaml")) if it.get("status") not in SC.DONE_INQ]
+                for it in SC.items_of(repo.r("inquiries.yaml")) if naming.sumi(it.get("status")) not in SC.DONE_INQ]
     seen = {(e["code"], e["where"], e["msg"]) for e in rep.errors}
     release_extra = [e for e in SC.run(root, "req", False).errors if e["code"] != "R6" and (e["code"], e["where"], e["msg"]) not in seen]
     ready = not missing and not empty and not rep.errors

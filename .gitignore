@@ -9,6 +9,8 @@ __pycache__/
 .claude/run-log/
 # 生成した人が読む形（Actions の成果物で配る）
 out/
+# 手元で作り直せるもの（blank_templates の雛形など）
+/tmp/
 .env
 .env.*
 # PoC と環境の生成物
