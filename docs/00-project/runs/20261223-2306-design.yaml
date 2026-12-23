@@ -1,0 +1,26 @@
+run_id: 20261223-2306-design
+started: "2026-12-23T23:06:00+09:00"
+ended: null
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [設計の改訂 2 回目の計画（名前の直し。段 1 と段 3）, docs/notes/2026-12-21/review1.md, docs/01-requirements/]
+  limit_minutes: null
+trigger: 改訂（状態の値と表の物理名・論理名を呼び名の決まりに合わせる。試しの PR #13 の差分を下敷きに、オーナー決定の値に差し替える。生成物は同期の後に作り直す）
+read_versions: {req: "0fa4c600728ec608eef518dcd46bc4b075f942a5", req_tag: null, spec: null}
+ready:
+  result: 足りない
+  lacking: ["docs/01-requirements/04-plan/migration-runbook.yaml（移行手順書 DOC-P06 の元）が無い"]
+  proceed: null
+  notes:
+    - "spec_check --ready design: エラー 0・警告 102・答えの出ていない問合せ 81 件。足りないのは移行手順書の原本 1 件"
+    - "名前の直しはこの原本に依らないので進めた。オーナーの「足りないまま進めて」は確認していない（PR の本文に未確認として書く）"
+previous_run: 20261221-1004-design
+stages: []
+changed_ids: []
+decisions: []
+result: 実行中
+pr: null
