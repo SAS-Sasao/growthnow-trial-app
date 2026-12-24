@@ -819,7 +819,7 @@ items:
       text: "はい。ログインの画面に「パスワードを忘れた方」を置き、メールのリンクから新しいパスワードを決める「パスワード再設定」の画面を用意する。リンクは 1 回だけ使え、30 分で切れる。登録の無いログイン ID でも同じ案内を出す。社内の利用者は社内の認証の仕組みで設定し直す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-103, AR-13, FN-042, FN-050, SC-11, SC-31]
+    reflected_to: [DC-103, AR-13, FN-042, FN-050, SC-11, SC-31, TS-07]
     from_candidate: C-CC-01
   - id: INQ-116
     kind: 提案
@@ -843,7 +843,7 @@ items:
       text: "はい。ログインした後のメニューから、今のパスワードと新しいパスワードを入れて変える「パスワード変更」の画面を用意する。変えたら本人のほかのセッションを切る。社内の利用者は社内の認証の仕組みで変える"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-104, FN-050, SC-11, SC-14, SC-15, SC-32]
+    reflected_to: [DC-104, FN-050, SC-11, SC-14, SC-15, SC-32, TS-07]
     from_candidate: C-CC-02
   - id: INQ-117
     kind: 提案
@@ -866,7 +866,7 @@ items:
       text: "はい。情報システム部が発行した仮のパスワードで最初にログインしたら「パスワード変更」の画面へ進ませ、変えるまでほかの画面と操作を使わせない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-105, FN-050, SC-11, SC-15, SC-22, SC-32]
+    reflected_to: [DC-105, FN-050, SC-11, SC-15, SC-22, SC-32, TS-07]
     from_candidate: C-CC-03
   - id: INQ-118
     kind: 提案
@@ -892,7 +892,7 @@ items:
       text: "はい。続けて 5 回失敗したらその利用者を 15 分止める。15 分たつか、情報システム部が利用者・権限管理の画面で解除すると戻る。本番の認証の基盤で同じ回数と時間にできるかは未確認で、本番の環境を作る前に確かめる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-106, AR-13, FN-042, FN-051, NF-46, SC-11, SC-22]
+    reflected_to: [DC-106, AR-13, FN-042, FN-051, NF-46, SC-11, SC-22, TS-07]
     from_candidate: C-CC-04
   - id: INQ-119
     kind: 提案
@@ -916,7 +916,7 @@ items:
       text: "はい。長さは 12 文字以上 64 文字以下。よく使われるパスワードの一覧にあるもの・ログイン ID を含むもの・今と同じものは登録させない。文字の種類の組み合わせと定期の変更は求めない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-107, AR-13, FN-050, NF-45, SC-11, SC-31, SC-32]
+    reflected_to: [DC-107, AR-13, FN-050, NF-45, SC-11, SC-31, SC-32, TS-07]
     from_candidate: C-CC-05
   - id: INQ-120
     kind: 提案
@@ -2010,7 +2010,7 @@ items:
       text: "(1) A GS1 バーコード番号。(2) はい・A 営業事務が医療機関のマスタの納品先に病院の部署のコードを登録する。(3) A 販売の単位。(4) いいえ（緊急の注文は電話で受ける）。(5) いいえを既定の約束とするが、納品先が混ざって来ても受けられる作りにする（INQ-132）。(6) A 明細ごと。結果のコードは 受付・確認中・不可 の 3 つ（DC-083）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-144, BT-01, EN-009, EN-023, FN-005, FN-006, FN-011, IF-05, IF-06, RL-04, SC-01, SC-24]
+    reflected_to: [DC-144, BT-01, EN-009, EN-023, FN-005, FN-006, FN-011, IF-05, IF-06, RL-04, SC-01, SC-06, SC-24]
     from_candidate: C-IF-02
   - id: INQ-163
     source:
@@ -2143,7 +2143,7 @@ items:
       text: "A。新しいシステムの側に SFTP の口を 1 つ置き、相手ごとに置き場と鍵を分ける。会計の置き場が社内にあるなら、会計の側が新しいシステムの口から取りに来る。手元ではローカルのフォルダを使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-148, AR-09, AR-10, AR-11, AR-28, CS-04, FN-005, FN-013, FN-015, FN-019, FN-029, IF-01, IF-02, IF-03, IF-04, IF-05, IF-06, IF-07, SK-03, SK-04, SV-08, TR-09, TR-10, TR-11, TS-18]
+    reflected_to: [DC-148, AR-09, AR-10, AR-11, AR-28, CS-04, EC-03, FN-005, FN-013, FN-015, FN-019, FN-029, IF-01, IF-02, IF-03, IF-04, IF-05, IF-06, IF-07, SK-03, SK-04, SV-08, TR-09, TR-10, TR-11, TS-18]
     from_candidate: C-SA-02
   - id: INQ-168
     source:
