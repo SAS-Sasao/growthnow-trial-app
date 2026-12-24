@@ -127,12 +127,12 @@ items:
   rejected:
   - 'アプリの DB にパスワードを持つ自前の認証: 多要素認証・パスワードの保管・ロックの作りを自分で持つことになる（AR-12）'
   - 'Auth0: 機能は足りるが、費用の契約が AWS と別になり、発注元の契約が 1 つ増える'
-  nf: [NF-31, NF-34]
+  nf: [NF-31, NF-34, NF-45, NF-46]
   br: []
   source: [AR-12, AR-13, IP-41]
-  decided_by: [DC-052, DC-063, DC-150]
+  decided_by: [DC-052, DC-063, DC-103, DC-104, DC-105, DC-106, DC-107, DC-150, DC-190]
   inquiry: [INQ-115, INQ-116, INQ-117, INQ-118, INQ-119, INQ-169]
-  note: 多要素認証は認証アプリのワンタイムのコードを既定にし、メールのコードも選べる（DC-150）。メールのコードには Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは DC-103〜107。Cognito で同じ回数・時間・期限にできるかは未確認で、本番の環境を作る前に確かめる
+  note: 多要素認証は認証アプリのワンタイムのコードを既定にし、メールのコードも選べる（DC-150）。メールのコードには Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは DC-103〜107。Cognito で同じ回数・時間・期限にできるかは未確認で、本番の環境を作る前に確かめる。本番の実装の部品（AWS の SDK・OpenID Connect の検証）とその版は本番の環境を作る段で決める（DC-190）
 - id: TS-08
   layer: 帳票
   choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans CJK JP（SIL Open Font License。fonts-noto-cjk）をイメージに入れる
@@ -220,8 +220,8 @@ items:
   layer: API
   choice: FastAPI と Uvicorn（ASGI）・Pydantic 2（入力の検査）・SQLAlchemy 2.0（Core と ORM）・psycopg 3（PostgreSQL のドライバ）。DB の表の作成と変更の文は tools/gen_ddl.py が作り、アプリの側で移行の道具（Alembic）を持たない
   status: 確定
-  version: FastAPI 0.168.4・Uvicorn 0.58.0・Pydantic 2.14.4・SQLAlchemy 2.0.59・psycopg 3.3.11
-  note: 版は PyPI で確かめた Python 3.13 に対応する安定版で、uv.lock で固める。SQLAlchemy は 2.1 系が出ているが、方式（DC-060）の 2.0 系にそろえた
+  version: FastAPI 0.168.4・Uvicorn 0.58.0・Pydantic 2.14.4・SQLAlchemy 2.0.59・psycopg 3.3.11・python-multipart 0.0.37
+  note: 版は PyPI で確かめた Python 3.13 に対応する安定版で、uv.lock で固める。SQLAlchemy は 2.1 系が出ているが、方式（DC-060）の 2.0 系にそろえた。python-multipart は multipart/form-data を受ける API（API-072）に FastAPI が使う。0.0.37 は 2026-12-24 に PyPI で確かめた最新の安定版で、Python 3.11 以上が要る
   default: false
   candidates: [FastAPI + SQLAlchemy 2.0, Django]
   reason: API の定義は OpenAPI 3.1（specs/design/sales/openapi.yaml）で、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API。crosscutting）。悲観ロック（FOR UPDATE を付けた SELECT）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
@@ -230,7 +230,7 @@ items:
   nf: [NF-10, NF-11]
   br: []
   source: [AR-05]
-  decided_by: [DC-057, DC-060, DC-093]
+  decided_by: [DC-057, DC-060, DC-093, DC-190]
 - id: TS-15
   layer: 認証（社内の利用者のつなぎ方）
   choice: OpenID Connect（Cognito の社内の利用者の集まりから社内の認証の仕組みへ、インターネット越しに渡す）。手元では使わない
@@ -251,6 +251,7 @@ items:
   choice: zxing-wasm（zxing-cpp の WebAssembly 版。オープンソース）をブラウザで使い、GS1 の項目（商品のコード・ロット番号・使用期限・シリアル番号）は自前で分けて読む
   status: 確定
   version: zxing-wasm 3.1.9
+  note: "読み取りの部品の .wasm のファイルは、外の配信の網から取らず、自分のサーバから配る（DC-190）"
   default: false
   candidates: [zxing-wasm, ブラウザの BarcodeDetector, 有償の読み取りの SDK]
   reason: 読み取りはタブレットのカメラから（DC-038）で、タブレットの OS は限らない（DC-019・DC-053）。iOS の Safari でも Android の Chrome でも同じ部品で動き、GS1 の 2 次元のコード（GS1 DataMatrix）と GS1-128 を読める。読み取りの率は未確認で、2027-07 に実物のラベルと発注元のタブレットで試し、1 回目で読める率が 95% に届かなければ有償の SDK の見積を出して発注元が決める（DC-149）
@@ -259,11 +260,11 @@ items:
   nf: [NF-40, NF-19]
   br: []
   source: [AR-04]
-  decided_by: [DC-149]
+  decided_by: [DC-149, DC-190]
   inquiry: [INQ-168]
 - id: TS-17
   layer: メールの送信
-  choice: Amazon SES（東京の地域）。業務のメールは連携のワーカーが送信待ちから送り、医療機関担当者のパスワードの再設定は Cognito から SES を使う
+  choice: Amazon SES（東京の地域）。業務のメールは連携のワーカーが送信待ちから送り、医療機関担当者のパスワードの再設定は送信待ちを通さず Cognito から SES を使う
   status: 確定
   version: マネージドで版を持たない
   default: false
@@ -274,7 +275,7 @@ items:
   nf: [NF-09, NF-20, NF-34]
   br: []
   source: [AR-27]
-  decided_by: [DC-065, DC-151]
+  decided_by: [DC-065, DC-151, DC-190]
   inquiry: [INQ-170]
 - id: TS-18
   layer: ファイルの受け渡しの口
@@ -294,13 +295,14 @@ items:
   inquiry: [INQ-167]
 - id: TS-19
   layer: テスト
-  choice: pytest・pytest-bdd（Gherkin のシナリオ）・Playwright（画面の E2E とエビデンス）。版はこのリポジトリの pyproject.toml の固定と同じ
+  choice: pytest・pytest-bdd（Gherkin のシナリオ）・Playwright（画面の E2E とエビデンス）・httpx（API のテストの HTTP クライアント。FastAPI の TestClient が使う）。版はこのリポジトリの pyproject.toml の固定と同じ
   status: 確定
-  version: pytest 9.2.0・pytest-bdd 9.0.1・Playwright 1.66.1
+  version: pytest 9.2.0・pytest-bdd 9.0.1・Playwright 1.66.1・httpx 0.28.1
   default: false
   candidates: [pytest + pytest-bdd + Playwright]
   reason: 仕様書（specs/features の Gherkin・specs/unit）から実装チームがテストを作り、E2E のエビデンスで受入を見る流れ（CLAUDE.md の人の関門）に合わせる。対応する OS とブラウザの組（DC-053）を Playwright で回す
   rejected: []
   nf: [NF-39, NF-40, NF-41]
   br: []
-  decided_by: [DC-060]
+  decided_by: [DC-060, DC-190]
+  note: "httpx は 2026-12-24 に PyPI で確かめた。最新は 0.29.0 だが、lock にある Starlette 1.11.2 が full の追加の依存で求める範囲は 0.27.0 以上 0.29.0 未満なので、範囲の中の新しい版 0.28.1（Python 3.8 以上）にする。Starlette 1.11.2 の TestClient は httpx2 を先に読み、httpx で使うと非推奨の知らせを出す。動きは未確認で、環境に入れるときに確かめる"

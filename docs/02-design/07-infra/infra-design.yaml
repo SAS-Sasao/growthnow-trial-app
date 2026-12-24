@@ -72,7 +72,7 @@ services:
   - {id: SV-06, env: [ENV-02, ENV-03, ENV-04, ENV-05], component: CP-12, name: 認証, service: Cognito のユーザープール, size: "—", units: "2（社内の利用者・医療機関の担当者の集まり）", settings: "社内の利用者は社内の認証の仕組みへ渡す（AR-12。DC-147）。医療機関の担当者は個人ごとのアカウントと多要素認証（認証アプリを既定、メールのコードも選べる。DC-150）。パスワードは 12〜64 文字、続けて 5 回の失敗で 15 分のロック（同じ値にできるかは未確認）。操作が無いまま 30 分でログアウト（アプリの側）", nf: [NF-34, NF-45, NF-46], inquiry: [INQ-166, INQ-169], decided_by: [DC-147, DC-150]}
   - {id: SV-07, env: [ENV-02, ENV-03, ENV-04, ENV-05], component: CP-13, name: メールの送信, service: SES, size: "—", units: "1", settings: "請求書の発行の知らせ・連携の失敗の知らせ・パスワードの再設定（AR-27）。送り元のドメインと SPF・DKIM は DC-151", nf: [NF-09, NF-34], inquiry: [INQ-170], decided_by: [DC-151]}
   - {id: SV-08, env: [ENV-03, ENV-04, ENV-05], component: CP-11, name: ファイルの受け渡しの口, service: "Transfer Family の SFTP（中身は S3。AR-28）", size: "—", units: "1（相手ごとに置き場と利用者を分ける）", settings: "倉庫管理システム・EDI の 18 病院・会計システムごとに利用者と鍵を分け、送り元の IP アドレスで絞る（DC-148）", nf: [NF-42, NF-35], inquiry: [INQ-167], decided_by: [DC-148]}
-  - {id: SV-24, env: [ENV-04, ENV-05], component: CP-08, name: 連携のワーカー, service: ECS on Fargate（サービス）, size: "0.25 vCPU・0.5 GB", units: "1（常駐。止まったら ECS が立て直す）", settings: "送信待ちの表を 1 分ごとに読み、出荷指示のファイル・売上仕訳の CSV・EDI の結果・メールを送る。失敗は 5 分おきに 3 回まで送り直す（AR-26・AR-14）", nf: [NF-16, NF-09, NF-42]}
+  - {id: SV-24, env: [ENV-04, ENV-05], component: CP-08, name: 連携のワーカー, service: ECS on Fargate（サービス）, size: "0.25 vCPU・0.5 GB", units: "1（常駐。止まったら ECS が立て直す）", settings: "送信待ちの表を 1 分ごとに読み、出荷指示のファイル・売上仕訳の CSV・EDI の結果・メールを送る。失敗は 5 分おきに 3 回まで（緊急の受注の出荷の指示は 1 分おきに 3 回まで）送り直す（AR-26・AR-14・DC-152）", nf: [NF-16, NF-09, NF-42]}
   - {id: SV-25, env: [ENV-02, ENV-03], component: CP-08, name: 連携のワーカー, service: ECS on Fargate（サービス）, size: "0.25 vCPU・0.5 GB", units: "1（夜間と休日は 0）", settings: "本番と同じ。外へ送る先は試験の環境か、無い間は S3 の置き場だけ"}
   - {id: SV-09, env: [ENV-02, ENV-03, ENV-04, ENV-05], name: コンテナのイメージの置き場, service: ECR, size: "—", units: "1", settings: "イメージの書き換えを止める（タグを上書きしない）。押したときに脆弱性を調べる。上げるときは同じダイジェストを次の環境へ写す。本番は大阪へ写す", nf: [NF-36, NF-06]}
   - {id: SV-10, env: [ENV-02, ENV-03, ENV-04, ENV-05], name: 名前の解決, service: Route 53, size: "—", units: "1（発注元のドメインから分けたゾーン）", settings: "本番は東京のロードバランサーへ向ける。切り替えのときに大阪へ向け直す（DC-140）", nf: [NF-06], inquiry: [INQ-157], decided_by: [DC-140]}
@@ -115,6 +115,7 @@ secrets:
   - {id: SK-08, name: Vercel と Neon のトークン, place: "GitHub の environment poc の secrets", who: workflow deploy, rotation: "PoC を消すときに無効にする"}
   - {id: SK-09, name: PoC の DB の接続の文字列, place: "Vercel の環境変数（暗号化）", who: PoC の画面と API, rotation: "PoC を消すときに無効にする"}
   - {id: SK-10, name: デプロイと IaC のロールの ARN, place: "GitHub の environment ごとの vars（秘密ではない）", who: "workflow deploy・インフラのリポジトリの workflow", rotation: "鍵を持たない（OIDC で引き受ける）"}
+  - {id: SK-11, name: 表を作る・消す用の DB の利用者のパスワード, place: "Secrets Manager（環境ごと）", who: "表の作成と変更の反映のロール・保存期間超過データ削除（BT-14）の実行のロール（操作記録の削除に使う。画面と API のロールは読めない）", rotation: "30 日ごとに自動で入れ替え", decided_by: [DC-190]}
 
 encryption:
   - {id: EC-01, of: 利用者とロードバランサーの間の通信, method: "TLS 1.2 以上（ELBSecurityPolicy-TLS13-1-2-2021-06）。HTTP は HTTPS へ寄せる", key: "ACM の証明書（自動で更新。ドメインは DC-140）"}
@@ -127,11 +128,11 @@ encryption:
 
 # 知らせる先の宛先（共有のメールとチャット）は INQ-160。利用時間は NF-01（平日 7〜22 時・土曜 8〜17 時）
 monitoring:
-  - {id: MN-01, env: ENV-05, item: 死活（外からの確かめ。社内向けと医療機関向け）, threshold: "1 分ごとに確かめ、2 回続けて応答なし", notify: "開発側の保守（メールとチャット）", when: "利用時間の中はすぐ。外は記録して翌朝 7 時", nf: [NF-20, NF-02]}
+  - {id: MN-01, env: ENV-05, item: 死活（外からの確かめ。社内向けと医療機関向け）, threshold: "1 分ごとに確かめ、2 回続けて応答なし", notify: "開発側の保守（メールとチャット）", when: "利用時間の中はすぐ。外は記録して次の利用時間の始め（平日 7 時・土曜 8 時。日曜・祝日・年末年始は次の営業日の 7 時）", nf: [NF-20, NF-02]}
   - {id: MN-02, env: ENV-05, item: 画面の応答の時間, threshold: "9 割の応答が 2 秒を超える（5 分間）", notify: 開発側の保守, when: 利用時間の中, nf: [NF-10]}
-  - {id: MN-03, env: ENV-05, item: 連携の失敗, threshold: "5 分おきに 3 回送り直しても失敗（アプリが記録する数）", notify: "開発側の保守と発注元の情報システム部（メール）", when: "利用時間の中はすぐ。外は翌朝 7 時", nf: [NF-09, NF-20]}
-  - {id: MN-04, env: ENV-05, item: 定時のジョブの失敗と遅れ, threshold: "ジョブが失敗で終わる・締めが翌朝 7 時までに終わらない・緊急の受注の出荷の指示が 5 分以内に出ない", notify: 開発側の保守, when: 常に（外は記録して翌朝 7 時）, nf: [NF-16, NF-17, NF-20]}
-  - {id: MN-16, env: ENV-05, item: 連携のワーカーの止まりと送信待ちの滞り, threshold: "動いているタスクが 0 を 2 分・送信待ちの最も古い行が 3 分を超える", notify: 開発側の保守, when: 常に（外は記録して翌朝 7 時）, nf: [NF-16, NF-09]}
+  - {id: MN-03, env: ENV-05, item: 連携の失敗, threshold: "5 分おきに 3 回（緊急の受注の出荷の指示は 1 分おきに 3 回）送り直しても失敗（アプリが記録する数）", notify: "開発側の保守と発注元の情報システム部（メール）", when: "利用時間の中はすぐ。外は次の利用時間の始め（平日 7 時・土曜 8 時。日曜・祝日・年末年始は次の営業日の 7 時）。回収の知らせと緊急の受注の出荷の指示の失敗はすぐ（物流センターへも知らせる）", nf: [NF-09, NF-20]}
+  - {id: MN-04, env: ENV-05, item: 定時のジョブの失敗と遅れ, threshold: "ジョブが失敗で終わる・締めが翌朝 7 時までに終わらない・緊急の受注の出荷の指示が 5 分以内に出ない", notify: 開発側の保守, when: "利用時間の中はすぐ。外は記録して次の利用時間の始め（平日 7 時・土曜 8 時。日曜・祝日・年末年始は次の営業日の 7 時）", nf: [NF-16, NF-17, NF-20]}
+  - {id: MN-16, env: ENV-05, item: 連携のワーカーの止まりと送信待ちの滞り, threshold: "動いているタスクが 0 を 2 分・送信待ちの最も古い行が 3 分を超える", notify: 開発側の保守, when: "利用時間の中はすぐ。外は記録して次の利用時間の始め（平日 7 時・土曜 8 時。日曜・祝日・年末年始は次の営業日の 7 時）", nf: [NF-16, NF-09]}
   - {id: MN-05, env: ENV-05, item: 画面と API の動いている台数, threshold: "最小の台数（4）を 5 分下回る", notify: 開発側の保守, when: 利用時間の中, nf: [NF-02]}
   - {id: MN-06, env: ENV-05, item: DB の CPU と接続の数, threshold: "CPU 80% を 15 分・接続の数が上限の 80%", notify: 開発側の保守, when: 常に, nf: [NF-13]}
   - {id: MN-07, env: ENV-05, item: DB の切り替え, threshold: "自動の切り替えが起きた", notify: 開発側の保守, when: 常に, nf: [NF-04]}
