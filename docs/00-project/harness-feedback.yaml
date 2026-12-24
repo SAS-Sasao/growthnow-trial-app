@@ -119,3 +119,21 @@ items:
     workaround: レビューで拾った
     priority: 低
     status: 未対応
+  - id: HF-013
+    date: "2026-12-24"
+    said: "D1 が status: 削除 の機能要件（画面へ移したもの）も『機能一覧に無い』と数える。機能一覧に削除の行を足すと、今度は D7・D19〜D21・TC1・TC2 が生きた機能として読み、偽りの中身が要る"
+    target: tools/spec_check.py の D1（check_design）・tools/design_trace.py・tools/test_trace.py
+    want: status 削除 の機能要件は D1 で数えず、置き換え先（replaced_by）が設計にあるかを見る（D19 と同じ読み方）
+    evidence: ["FN-002・FN-004・FN-021・FN-024"]
+    workaround: 凍結する feature のタグから廃止した ID を外した（生きた機能のタグは残した）。全部の凍結では D1 が残る
+    priority: 高
+    status: 未対応
+  - id: HF-014
+    date: "2026-12-24"
+    said: "spec_check が 1 回 103 秒かかる。pyyaml の純 Python の読み込みと、生成物だけを読む Q5・K5 の直列が大半。libyaml で読み、Q5・K5 を別のプロセスで同時に回すと 21 秒で、出力は 1 バイトも変わらなかった"
+    target: tools/spec_check.py（load_yaml・check_internal_exposure・check_rate_exposure）
+    want: CSafeLoader で読み、Q5・K5 を並べて回す
+    evidence: ["直す前の原本で出力を cmp で比べて一致"]
+    workaround: 手元だけの包み（Git に入らない）で回し、最後に正規の spec_check.py でも確かめる
+    priority: 中
+    status: 未対応

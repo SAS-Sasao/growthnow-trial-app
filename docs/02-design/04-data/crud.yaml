@@ -222,7 +222,7 @@ items:
 - {fn: FN-036, entity: 社員, ops: R}
 - {fn: FN-037, entity: 契約単価, ops: CRU}
 - {fn: FN-047, entity: 請求先, ops: CRU}
-- {fn: FN-047, entity: 医療機関, ops: R}
+- {fn: FN-047, entity: 医療機関, ops: RU, decided_by: [DC-118]}
 # 帳票と一覧
 - {fn: FN-038, entity: 受注ヘッダ, ops: R}
 - {fn: FN-038, entity: 受注明細, ops: R}
@@ -355,10 +355,10 @@ items:
 - {fn: FN-049, entity: センター稼働日, ops: CRU, decided_by: [DC-121, DC-175]}
 - {fn: FN-049, entity: 物流センター, ops: R, decided_by: [DC-175]}
 # パスワード再設定・変更とログイン失敗ロック・解除（パスワードと回数は業務の DB に持たない）
-- {fn: FN-050, entity: 利用者, ops: R, decided_by: [DC-174, DC-175]}
+- {fn: FN-050, entity: 利用者, ops: RU, decided_by: [DC-174, DC-175]}
 - {fn: FN-050, entity: セッション, ops: RD, decided_by: [DC-104, DC-175]}   # 変えたら本人のほかのセッションを切る
 - {fn: FN-050, entity: 操作記録, ops: C, decided_by: [DC-175]}
-- {fn: FN-051, entity: 利用者, ops: R, decided_by: [DC-106, DC-174, DC-175]}
+- {fn: FN-051, entity: 利用者, ops: RU, decided_by: [DC-106, DC-174, DC-175]}
 - {fn: FN-051, entity: 操作記録, ops: C, decided_by: [DC-175]}
 # 請求書発行元設定
 - {fn: FN-052, entity: 請求書発行元設定, ops: CRU, decided_by: [DC-159, DC-175]}
