@@ -17,7 +17,7 @@ items:
   key: message:ORDER_NOT_CHANGEABLE
   layer: 画面
   kind: メッセージ
-  found: 4 画面で文言が 3 通り
+  found: 4 画面で文言が 4 通り
   where: [SC-01, SC-02, SC-17, SC-18]
   decision: 採らない
   to: ''

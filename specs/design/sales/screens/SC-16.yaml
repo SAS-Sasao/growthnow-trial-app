@@ -27,7 +27,7 @@ search:
   - {name: 医療機関名, kind: 部分一致, maps_to: 医療機関.医療機関名, type: string(100), note: 電話で聞いた名前の一部だけですぐ探し、同じ名前を含む医療機関の受注をまとめて見るため、小窓を開かずに名前の一部で探す。医療機関コードを入れたときはコードの一致で探す（API-003 の institution_code）}
   - {name: 商品, kind: 一致, maps_to: 受注明細.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
   - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: enum, default: 取り消し・打ち切り のほか全部, note: 明細のどれか 1 つが当たる受注を出す。打ち切りは出荷指示済の明細を全部打ち切ったもの（DC-071）}
-  - {name: 打ち切りあり, kind: 選択, maps_to: 受注明細.打ち切り数量, type: boolean, default: 指定なし, note: 打ち切り数量が 1 以上の明細がある受注を出す。一部出荷の残りを打ち切った明細は状態が出荷確定になるため、状態では探せない（DC-071。API-003 の条件に足すのは interface-designer の決め待ち）}
+  - {name: 打ち切りあり, kind: 選択, maps_to: 受注明細.打ち切り数量, type: boolean, default: 指定なし, note: 打ち切り数量が 1 以上の明細がある受注を出す。一部出荷の残りを打ち切った明細は状態が出荷確定になるため、状態では探せない（DC-071）}
   - {name: 受け方, kind: 複数選択, maps_to: 受注ヘッダ.受け方, type: enum}
   - {name: 緊急受注, kind: 選択, maps_to: 受注ヘッダ.緊急受注, type: boolean, default: 指定なし}
   - {name: 受付者, kind: 選択, maps_to: 受注ヘッダ.受付者, type: string(36), note: 登録した営業事務。選択肢は社員の一覧（API-062 の employees）で、選んだ社員の利用者 ID を送る（DC-189）}
