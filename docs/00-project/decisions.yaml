@@ -1489,3 +1489,11 @@ items:
     basis: [DC-080, DC-177, DC-179]
     affects: [EN-004, EN-009, EN-024, EN-025, FN-006, FN-010, FN-032, FN-048]
     supersedes: []
+  - id: DC-190
+    area: 方式
+    decision: "公開の URL を設定 PUBLIC_URL_INTERNAL・PUBLIC_URL_PORTAL の 2 つで持ち、更新の要求の送り元の確認と案内のメールのリンクに使う。手元の見本データは seed-local に一本化する。再設定と仮のパスワードの案内は送信待ちを通さず認証の仕組みが直接送る。手元の代わりの部品のパスワードは scrypt のハッシュで持つ。本番の認証・メール・ファイルの受け渡しの部品は、本番の環境を作る段で決めて作る"
+    decided_on: "2026-12-24"
+    decided_by: "開発側の設計の担当（手元で客先に見せるための設計。人の確認は未）"
+    basis: [DC-174, DC-177, DC-178, DC-188]
+    affects: [MD-21, MD-26, MD-28, MD-30, TS-07]
+    supersedes: []
