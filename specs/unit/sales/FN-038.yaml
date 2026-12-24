@@ -11,11 +11,12 @@ items:
   technique: エラー
   from: API-003#RESULT_LIMIT_OVER
   error: RESULT_LIMIT_OVER
+  pending: INQ-179
   input:
     受注日の範囲: 2027-04-01〜2027-09-30
     形: CSV
-    前提: 条件に合う行 10,001
-  expected: RESULT_LIMIT_OVER（受注一覧の CSV は 10,000 行までです。条件を絞ってください）。CSV 0 本
+    前提: 条件に合う明細 60,001
+  expected: RESULT_LIMIT_OVER（条件に合う受注が 1,000 件（CSV は 60,000 明細）を超えました。条件を絞ってください）。CSV 0 本
 - id: UT-743
   target:
     module: MD-13
@@ -42,7 +43,7 @@ items:
     受注日の範囲: 2027-10-01〜2027-10-31
     形: CSV
     前提: CSV の置き場に書けない
-  expected: REPORT_OUTPUT_FAILED（出せませんでした。急ぐときは控えのファイルを使ってください）。CSV 0 本、情報システム部へ知らせ 1 件
+  expected: REPORT_OUTPUT_FAILED（一覧を出せませんでした。急ぐときは控えのファイルを使ってください）。CSV 0 本、情報システム部へ知らせ 1 件
 - id: UT-745
   target:
     module: MD-13
@@ -67,3 +68,18 @@ items:
     受注日の範囲: 2027-10-01〜2027-10-31
     前提: 受注 5 件（H000000001 に 2・H000000002 に 2・H000000003 に 1）
   expected: 3 件（H000000001 の 2 件と H000000003 の 1 件）だけ返す
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1328
+  target:
+    module: MD-13
+    function: ListOrders.execute
+  fn:
+  - FN-038
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-179
+  input:
+    受注日の範囲: 2027-10-01〜2027-10-31
+    形: CSV
+    前提: 条件に合う明細 60,000
+  expected: CSV 1 本（60,000 明細）を返す。RESULT_LIMIT_OVER にしない

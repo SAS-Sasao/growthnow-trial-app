@@ -27,7 +27,7 @@ items:
   input:
     検索の番号: RS0000000001（終わり・3 行）
     前提: CSV の置き場に書けない
-  expected: REPORT_OUTPUT_FAILED（出せませんでした。急ぐときは控えのファイルを使ってください）。CSV 0 本、情報システム部へ知らせ 1 件、操作記録（出力）0 行
+  expected: REPORT_OUTPUT_FAILED（一覧を出せませんでした。急ぐときは控えのファイルを使ってください）。CSV 0 本、情報システム部へ知らせ 1 件、操作記録（出力）0 行
 - id: UT-678
   target:
     module: MD-27

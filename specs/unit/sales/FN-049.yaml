@@ -1,0 +1,175 @@
+# 単体テスト仕様 FN-049 営業日カレンダー登録（2026-12-24 の改訂）
+# 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
+items:
+- id: UT-1352
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.get
+  fn:
+  - FN-049
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-133
+  input:
+    利用者: 情報システム部（SH-06）
+    年: 2030
+    物流センター: '0001'
+  expected: days は空、center_operating_days は空で返す（画面は「この年の暦はまだ登録されていません」を出す）
+- id: UT-1353
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-133
+  input:
+    利用者: 情報システム部（SH-06）
+    日: 2028-01-01（営業日 いいえ・祝日名「元日」・版なし〈行が無い〉）
+  expected: 200 を返し、営業日カレンダーに 1 行（営業日 いいえ・祝日名「元日」）ができる。操作記録 1 件
+- id: UT-1354
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  pending: INQ-133
+  input:
+    利用者: 情報システム部
+    年: 2028
+    日: 2029-01-01（年の外）
+  expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）。0 行のまま
+- id: UT-1355
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  pending: INQ-133
+  input:
+    利用者: 情報システム部
+    祝日名: 40 字と 41 字の 2 とおり
+  expected: 40 字は保存できる。41 字は 400 VALIDATION_ERROR で何も保存しない
+- id: UT-1356
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_center_days
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-109#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  pending: INQ-133
+  input:
+    利用者: 物流部（SH-03）
+    物流センター: 9999（マスタに無い）
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。0 行のまま
+- id: UT-1357
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  pending: INQ-133
+  input:
+    利用者: 物流部（SH-03）
+    呼ぶ API: API-108
+    日: '2028-01-01'
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、営業日カレンダーは変えない。同じ利用者が API-109 でセンター稼働日を保存するのは通る
+- id: UT-1358
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_center_days
+  fn:
+  - FN-049
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  pending: INQ-133
+  input:
+    利用者: 情報システム部（SH-06）
+    呼ぶ API: API-109
+    日: '2028-01-08'
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、センター稼働日は変えない
+- id: UT-1359
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-108#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  pending: INQ-133
+  input:
+    日: 2 日分（2028-01-01 は画面の版 1・今の版 1、2028-01-02 は画面の版 1・今の版 2）
+  expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、2 日とも変えない
+- id: UT-1360
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_center_days
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-109#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  pending: INQ-133
+  input:
+    物流センター: '0001'
+    日: 2028-01-08（画面の版 1・今の版 2）
+  expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、稼働の値は変えない
+- id: UT-1361
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: 同値分割
+  aspect: 二重登録
+  pending: INQ-133
+  input:
+    操作: 版 1 の 2028-01-01 を保存するボタンを 2 回続けて送る
+  expected: 1 回目は 200 で版 2。2 回目は VERSION_CONFLICT で版 2 のまま（行は 1 つ）
+- id: UT-1362
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-108#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-133
+  input:
+    日: 2028-01-01 と 2028-01-02
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、2 日とも変えない
+- id: UT-1363
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_center_days
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-109#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-133
+  input:
+    日: '2028-01-08'
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、センター稼働日は変えない

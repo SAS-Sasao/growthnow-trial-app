@@ -1,0 +1,150 @@
+# 単体テスト仕様 FN-051 ログイン失敗ロック・解除（2026-12-24 の改訂）
+# 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
+items:
+- id: UT-1394
+  target:
+    module: MD-09
+    function: LoginLockPolicy.decide
+  fn:
+  - FN-051
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-118
+  input:
+    続けて失敗した回数: 4
+  expected: ロックしない。次に正しいパスワードでログインできる
+- id: UT-1395
+  target:
+    module: MD-09
+    function: LoginLockPolicy.decide
+  fn:
+  - FN-051
+  technique: 境界値
+  aspect: 境界値
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    続けて失敗した回数: 5
+    5 回目の時刻: '10:00:00'
+  expected: 10:15:00 までロックする。正しいパスワードでも ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）
+- id: UT-1396
+  target:
+    module: MD-09
+    function: LoginLockPolicy.decide
+  fn:
+  - FN-051
+  technique: 境界値
+  aspect: 境界値
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    5 回目の時刻: '10:00:00'
+    ログインの時刻: 10:14:59 と 10:15:00 の 2 とおり（正しいパスワード）
+  expected: 10:14:59 は ACCOUNT_LOCKED。10:15:00 はログインできる
+- id: UT-1397
+  target:
+    module: MD-09
+    function: LoginLockPolicy.decide
+  fn:
+  - FN-051
+  technique: 状態遷移
+  aspect: 正常
+  pending: INQ-118
+  input:
+    操作: 4 回失敗し、1 回成功し、もう 1 回失敗する
+  expected: ロックしない（続けての回数は成功で 0 に戻る）
+- id: UT-1398
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: 状態遷移
+  aspect: 正常
+  pending: INQ-118
+  input:
+    利用者: 情報システム部（SH-06）
+    対象: byoin01（ロック中・版 2）
+    版: 2
+  expected: 200（locked は偽・版 3）。失敗の回数は 0 に戻り、すぐにログインできる。操作記録 1 件
+- id: UT-1399
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-118
+  input:
+    対象: ロックしていない byoin01（版 2）
+    版: 2
+  expected: 200（locked は偽）を返し、ロックと失敗の回数は変わらない
+- id: UT-1400
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-106#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  pending: INQ-118
+  input:
+    対象: byoin01（今の版 3）
+    版: 2
+  expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、ロックは解けない
+- id: UT-1401
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: 同値分割
+  aspect: 二重登録
+  pending: INQ-118
+  input:
+    操作: 版 2 で解除のボタンを 2 回続けて送る
+  expected: 1 回目は 200 で版 3。2 回目は VERSION_CONFLICT で版 3 のまま
+- id: UT-1402
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  pending: INQ-118
+  input:
+    利用者: 営業事務（SH-02）
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、ロックは解けない
+- id: UT-1403
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: エラー
+  aspect: 入力の誤り
+  error: NOT_FOUND
+  pending: INQ-118
+  input:
+    対象: 無い利用者 ID
+  expected: 404 NOT_FOUND（メッセージ「見つかりません」）。何も変えない
+- id: UT-1404
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-106#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-118
+  input:
+    対象: byoin01（ロック中・版 2）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まず、ロックは解けない

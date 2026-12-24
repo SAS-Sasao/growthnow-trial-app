@@ -11,10 +11,11 @@ items:
   technique: エラー
   from: API-028#RESULT_LIMIT_OVER
   error: RESULT_LIMIT_OVER
+  pending: INQ-177
   input:
     使用日の範囲: 2027-04-01〜2027-09-30
     前提: 条件に合う行 5,001
-  expected: RESULT_LIMIT_OVER（条件を絞ってください）。一覧・PDF・CSV を出さない
+  expected: RESULT_LIMIT_OVER（条件に合う消費報告が 1,000 件（CSV は 5,000 行）を超えました。条件を絞ってください）。一覧・PDF・CSV を出さない
 - id: UT-753
   target:
     module: MD-16

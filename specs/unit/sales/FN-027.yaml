@@ -30,7 +30,7 @@ items:
   input:
     請求: IV0000000001（状態 発行確定）
     前提: 置き場から invoices/2027/10/IV0000000001.pdf を読めない
-  expected: REPORT_OUTPUT_FAILED（出せませんでした。急ぐときは控えのファイルを使ってください）。情報システム部へ知らせ 1 件、操作記録（出力）は 0 行
+  expected: REPORT_OUTPUT_FAILED（請求書を出せませんでした。急ぐときは控えのファイルを使ってください）。情報システム部へ知らせ 1 件、操作記録（出力）は 0 行
 - id: UT-648
   target:
     module: MD-17
@@ -68,7 +68,7 @@ items:
   error: VALIDATION_ERROR
   input:
     請求書番号: IV000000001（IV ＋ 9 桁）
-  expected: 400 VALIDATION_ERROR（入力に誤りがあります）。PDF を返さない
+  expected: 400 VALIDATION_ERROR（入力に誤りがあります。印の付いた欄を直してください）。PDF を返さない
 - id: UT-651
   target:
     module: MD-17

@@ -52,7 +52,7 @@ items:
   input:
     締め: CL0000000001（処理状態 完了・郵送の請求 12 件）
     前提: PDF の置き場に書けない
-  expected: REPORT_OUTPUT_FAILED（出せませんでした。急ぐときは控えのファイルを使ってください）。印刷用のファイル 0 本、情報システム部へ知らせ 1 件
+  expected: REPORT_OUTPUT_FAILED（請求書を出せませんでした。急ぐときは控えのファイルを使ってください）。印刷用のファイル 0 本、情報システム部へ知らせ 1 件
 - id: UT-641
   target:
     module: MD-17
@@ -76,8 +76,8 @@ items:
   error: SEND_FAILED
   input:
     送信待ち: 発行の知らせ 1 件（請求 IV0000000001）
-    前提: メールの送りが 4 回続けて失敗する（初回と 5 分おきの 3 回）
-  expected: SEND_FAILED。送り直しは 3 回で止め、送信待ちの行は失敗・回数 3、情報システム部と経理へ知らせ 1 件。請求は発行確定のまま
+    前提: メールの送りが 3 回続けて失敗する（1 回目と、5 分おきの 2 回目・3 回目）
+  expected: SEND_FAILED。3 回目の失敗で送り直しを止め、送信待ちの行は失敗・回数 3、情報システム部と経理へ知らせ 1 件。請求は発行確定のまま
 - id: UT-643
   target:
     module: MD-17
@@ -146,3 +146,113 @@ items:
     請求: IV0000000046（請求区分 通常・状態 締め確定・締めの番号 CL0000000002）と IV0000000045（請求区分 出し直し・状態 締め確定・締めの番号 CL0000000001・送信待ちの行 5004 は送信中）
     操作: 2027-11-30 の締めの後に請求書一括発行（BT-07）を流す
   expected: BT-07 は締めの請求 IV0000000046 だけを読んで PDF 1 件を作り発行確定にする。出し直しの請求 IV0000000045 は読まず、締め確定・請求書ファイル 空のまま（発行は送信待ちの行 5004 を拾う連携のワーカーだけがする。PDF を 2 度作らない）
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1310
+  target:
+    module: MD-17
+    function: IssueInvoices.run
+  fn:
+  - FN-026
+  technique: 同値分割
+  aspect: 正常
+  pending:
+  - INQ-181
+  - INQ-164
+  input:
+    請求: IV0000000001（締め確定・締め日 2027-10-31）
+    設定: 請求書発行元設定（発行元名「架空メディカル」・適格請求書登録番号 T1234567890123・振込先「架空銀行 本店 普通 0000001」・支払期限月数 1）
+  expected: 発行確定になり、請求に発行元名・住所・電話番号・登録番号・振込先の口座の写しと支払期限 2027-11-30 を入れる。PDF に「振込の依頼人名の前に請求書番号を入れる」案内を載せる
+- id: UT-1311
+  target:
+    module: MD-05
+    function: InvoiceIssuer.payment_due_date
+  fn:
+  - FN-026
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-181
+  input:
+    締め日: '2027-10-20'
+    支払期限月数: 0
+  expected: 支払期限は 2027-10-31（締め日の属する月の末日）
+- id: UT-1312
+  target:
+    module: MD-05
+    function: InvoiceIssuer.payment_due_date
+  fn:
+  - FN-026
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-181
+  input:
+    締め日: '2027-12-31'
+    支払期限月数: 2
+  expected: 支払期限は 2028-02-29（年をまたぎ、うるう年の 2 月の末日）
+- id: UT-1313
+  target:
+    module: MD-17
+    function: IssueInvoices.get_pdf
+  fn:
+  - FN-026
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-181
+  input:
+    前提: IV0000000001 を発行した後に、経理が振込先の口座番号を 0000001 から 0000002 に変えた
+    請求: IV0000000001
+  expected: 請求に写した口座番号 0000001 のまま出す。請求の行は変わらない
+- id: UT-1314
+  target:
+    module: MD-17
+    function: IssueInvoices.run
+  fn:
+  - FN-026
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: INVOICE_ISSUER_NOT_SET
+  pending: INQ-181
+  input:
+    請求: 締め確定 3 件（IV0000000001〜IV0000000003）
+    設定: 請求書発行元設定の行が 0 件
+  expected: INVOICE_ISSUER_NOT_SET（メッセージ「請求書発行元が登録されていないため発行できません」）。3 件とも締め確定のまま・請求書ファイル 空、送信待ち 0 件、経理と情報システム部へ知らせる
+- id: UT-1315
+  target:
+    module: MD-17
+    function: IssueInvoices.search
+  fn:
+  - FN-026
+  technique: エラー
+  from: API-063#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 締め日 2027-04-01〜2027-12-31（社内の請求書検索）
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う請求書が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1316
+  target:
+    module: MD-17
+    function: IssueInvoices.search
+  fn:
+  - FN-026
+  technique: エラー
+  from: API-070#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 請求日 2027-04-01〜2030-12-31（医療機関 H000000001 の請求書一覧）
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う請求書が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1317
+  target:
+    module: MD-27
+    function: WeasyPrintInvoiceRenderer.render
+  fn:
+  - FN-026
+  technique: エラー
+  from: API-071#REPORT_OUTPUT_FAILED
+  error: REPORT_OUTPUT_FAILED
+  input:
+    請求: IV0000000001（発行確定）
+    前提: PDF のファイルを置き場から読めない
+  expected: REPORT_OUTPUT_FAILED（メッセージ「請求書を出せませんでした。急ぐときは控えのファイルを使ってください」）。PDF は返さず、情報システム部へ知らせ 1 件

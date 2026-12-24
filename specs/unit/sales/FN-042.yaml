@@ -37,7 +37,7 @@ items:
   input:
     利用者: U0001（利用状態 停止）
     操作: 停止の前に作ったセッションの cookie で API-080 を呼ぶ
-  expected: 401 UNAUTHENTICATED（ログインし直してください）。利用状態は停止のまま
+  expected: 401 UNAUTHENTICATED（ログインの期限が切れました。ログインし直してください）。利用状態は停止のまま
 - id: UT-765
   target:
     module: MD-21
@@ -241,7 +241,7 @@ items:
   input:
     最後の操作: '10:00:00'
     次の操作: '10:30:00'
-  expected: 401 UNAUTHENTICATED（ログインし直してください）。セッションを消す
+  expected: 401 UNAUTHENTICATED（ログインの期限が切れました。ログインし直してください）。セッションを消す
 - id: UT-781
   target:
     module: MD-21
@@ -254,7 +254,7 @@ items:
     利用者: 経理（SH-04）
     呼ぶ API: API-090 役割割り当て
     利用者 ID: U0001
-  expected: 403 FORBIDDEN（この操作はできません）。利用者役割は変えない
+  expected: 403 FORBIDDEN（この操作をする権限がありません）。利用者役割は変えない
 - id: UT-782
   target:
     module: MD-21
@@ -426,3 +426,111 @@ items:
     画面で読んだ版: 3
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0010 は停止・版 3 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1337
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.search
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-086#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 利用状態 利用中
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う利用者が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1338
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 境界値
+  from: API-078#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    利用者: 利用者 sys02（社内）（続けて 5 回失敗して 14 分 59 秒たった）
+  expected: 403 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）を返し、セッションは作らない
+- id: UT-1339
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-078#PASSWORD_CHANGE_REQUIRED
+  error: PASSWORD_CHANGE_REQUIRED
+  pending: INQ-117
+  input:
+    利用者: 利用者 sys02（社内）（情報システム部が発行した仮のパスワードの印がある）
+  expected: PASSWORD_CHANGE_REQUIRED（メッセージ「仮のパスワードを使っています。パスワードを変更してから使ってください」）を返し、パスワード変更の画面へ進ませる。メニューは出さない
+- id: UT-1340
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 境界値
+  from: API-082#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    利用者: 医療機関の担当者 byoin01（続けて 5 回失敗して 14 分 59 秒たった）
+  expected: 403 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）を返し、セッションは作らない
+- id: UT-1341
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-082#PASSWORD_CHANGE_REQUIRED
+  error: PASSWORD_CHANGE_REQUIRED
+  pending: INQ-117
+  input:
+    利用者: 医療機関の担当者 byoin01（情報システム部が発行した仮のパスワードの印がある）
+  expected: PASSWORD_CHANGE_REQUIRED（メッセージ「仮のパスワードを使っています。パスワードを変更してから使ってください」）を返し、パスワード変更の画面へ進ませる。メニューは出さない
+- id: UT-1342
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: PASSWORD_CHANGE_REQUIRED
+  pending: INQ-117
+  input:
+    利用者: 仮のパスワードでログインした jimu01
+    呼ぶ API: API-080（利用者情報取得）・API-104（パスワード変更）・API-079（ログアウト）・API-063（請求書検索）
+  expected: API-080・API-104・API-079 は通す。API-063 は PASSWORD_CHANGE_REQUIRED にして処理しない
+- id: UT-1343
+  target:
+    module: MD-28
+    function: ProblemDetailsHandler.handle
+  fn:
+  - FN-042
+  technique: エラー
+  error: INTERNAL_ERROR
+  pending: INQ-120
+  input:
+    起こすこと: API-063 の処理の中で想定外の例外が起きる
+  expected: 500 INTERNAL_ERROR（メッセージ「処理できませんでした。時間をおいてもう一度操作してください。続くときは問合せ窓口へご連絡ください」）を返し、本文に例外の中身を出さない
+- id: UT-1344
+  target:
+    module: MD-21
+    function: GetHelp.execute
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  pending: INQ-122
+  input:
+    利用者: 営業事務（SH-02）
+    前提: 窓口の連絡先の設定は架空の値（電話 00-0000-0000）
+  expected: 窓口の連絡先と受付の時間（平日 7〜22 時・土曜 8〜17 時）と、営業事務が使える画面の使い方だけを返す。利用者・権限管理（SC-22）の使い方は返さない

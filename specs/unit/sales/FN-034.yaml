@@ -262,3 +262,18 @@ items:
     画面で読んだ版: 2
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで標準単価は 1 行のまま・古い行の適用終了日も変えない・商品は版 2 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1326
+  target:
+    module: MD-19
+    function: MaintainProduct.search
+  fn:
+  - FN-034
+  technique: エラー
+  from: API-052#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 名前に「架空」を含む
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない

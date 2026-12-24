@@ -11,11 +11,12 @@ items:
   technique: エラー
   from: API-021#RESULT_LIMIT_OVER
   error: RESULT_LIMIT_OVER
+  pending: INQ-177
   input:
     出荷日の範囲: 2027-10-01〜2027-10-31
     物流センター: C01
     前提: 条件に合う行 3,001
-  expected: RESULT_LIMIT_OVER（条件を絞ってください）。一覧も CSV も出さない
+  expected: RESULT_LIMIT_OVER（条件に合う出荷が 1,000 件（CSV は 3,000 行）を超えました。条件を絞ってください）。一覧も CSV も出さない
 - id: UT-748
   target:
     module: MD-14

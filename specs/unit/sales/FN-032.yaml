@@ -160,8 +160,9 @@ items:
   technique: エラー
   from: API-046#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-148
   input:
-    医療機関: H000000001（今の版 7）
+    医療機関: H000000001（与信限度は請求先 B000000001 の行・税込）（今の版 7）
     画面で読んだ版: 6
     与信限度額: 5000000
   expected: 409 VERSION_CONFLICT。与信限度額は 3,000,000 のまま
@@ -191,7 +192,7 @@ items:
   input:
     医療機関: H000000001
     与信限度額: -1
-  expected: 400 VALIDATION_ERROR（入力に誤りがあります）。与信限度は変えない
+  expected: 400 VALIDATION_ERROR（入力に誤りがあります。印の付いた欄を直してください）。与信限度は変えない
 - id: UT-695
   target:
     module: MD-19
@@ -200,8 +201,9 @@ items:
   - FN-032
   technique: 境界値
   from: SC-06#与信限度額
+  pending: INQ-148
   input:
-    医療機関: H000000001
+    医療機関: H000000001（与信限度は請求先 B000000001 の行・税込）
     与信限度額: 0
     利用者: 経理（SH-04）
   expected: 与信限度額 0 で設定する（設定日・設定者 SH-04 の社員番号を入れる）。医療機関の版に 1 を足す
@@ -233,7 +235,7 @@ items:
     医療機関: H000000001
     販売許可種別: L01
     有効開始日: '2027-04-01'
-  expected: 403 FORBIDDEN（この操作はできません）。販売許可 0 件
+  expected: 403 FORBIDDEN（この操作をする権限がありません）。販売許可 0 件
 - id: UT-698
   target:
     module: MD-19
@@ -352,9 +354,69 @@ items:
   from: API-046#OPERATION_LOG_FAILED
   decided_by:
   - DC-082
+  pending: INQ-148
   input:
-    医療機関: H000000001（与信限度額 5,000,000・版 5）
+    医療機関: H000000001（与信限度は請求先 B000000001 の行・税込）（与信限度額 5,000,000・版 5）
     変える与信限度額: 6000000
     画面で読んだ版: 5
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで与信限度額は 5,000,000・版 5 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1322
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.search
+  fn:
+  - FN-032
+  technique: エラー
+  from: API-038#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 名前に「架空」を含む
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う医療機関が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1323
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-040#CLOSING_GROUP_MISMATCH
+  error: CLOSING_GROUP_MISMATCH
+  pending: INQ-130
+  input:
+    利用者: 経理（SH-04）
+    操作: 請求先 B000000010（法人一括。属する H000000001 は締め日区分 月末）に、締め日区分 20 日の医療機関を登録する
+  expected: 422 CLOSING_GROUP_MISMATCH（メッセージ「同じ請求先の医療機関と締め日区分が違います」）を返し、医療機関の行は増えも変わりもしない
+- id: UT-1324
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-041#CLOSING_GROUP_MISMATCH
+  error: CLOSING_GROUP_MISMATCH
+  pending: INQ-130
+  input:
+    利用者: 経理（SH-04）
+    操作: 請求先 B000000010（法人一括。属する H000000001 と H000000003 は月末）の下の H000000003 の締め日区分を 20 日に変える
+  expected: 422 CLOSING_GROUP_MISMATCH（メッセージ「同じ請求先の医療機関と締め日区分が違います」）を返し、医療機関の行は増えも変わりもしない
+- id: UT-1325
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-043#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    医療機関: H000000001（納品先 2 件。片方の病院部署コード OPE01）
+    操作: もう片方の納品先の病院部署コードを OPE01 に変える
+  expected: 409 DUPLICATE_KEY（メッセージ「同じコードがもう登録されています」）を返し、病院部署コードは変えない

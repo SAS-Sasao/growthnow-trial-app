@@ -138,3 +138,65 @@ items:
     画面で読んだ版: 3
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで B000000001 は宛名部署 経理課・版 3 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1333
+  target:
+    module: MD-19
+    function: MaintainBillingParty.search
+  fn:
+  - FN-047
+  technique: エラー
+  from: API-048#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 名前に「架空」を含む
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う請求先が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1334
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: 同値分割
+  aspect: 正常
+  pending:
+  - INQ-130
+  - INQ-135
+  input:
+    請求先: B000000010（法人一括・締め日区分 月末・版 2。属する医療機関 H000000001 と H000000003 はどちらも月末・版 4）
+    締め日区分: 20 日
+    画面で読んだ版: 2
+    利用者: 経理（SH-04）
+  expected: 200 を返す。属する 2 件の医療機関の締め日区分を 20 日にして版 5 にし、変えた医療機関の一覧（2 件）を返す。操作記録 1 件
+- id: UT-1335
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-051#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  pending: INQ-130
+  input:
+    請求先: B000000010（法人一括・締め日区分 月末・版 2。属する医療機関 H000000001 と H000000003 はどちらも月末・版 4）
+    締め日区分: 20 日
+    前提: 締めのジョブが B000000010 の行を持ったまま 6 秒
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、医療機関 2 件は締め日区分 月末・版 4 のまま
+- id: UT-1336
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  pending: INQ-130
+  input:
+    請求先: B000000001（医療機関ごとの請求先）
+    締め日区分: 20 日
+  expected: 400 VALIDATION_ERROR。請求先も医療機関も変えない
