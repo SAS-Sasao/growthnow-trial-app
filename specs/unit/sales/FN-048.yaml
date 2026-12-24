@@ -199,3 +199,18 @@ items:
     利用者: 情報システム部
     対象: BATCH に停止（API-091）と役割の割り当て（API-090）の 2 とおり
   expected: どちらも 404 NOT_FOUND。BATCH の利用状態と役割は変わらない
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1552
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  decided_by:
+  - DC-193
+  input:
+    ファイル: 営業所 2 行と物流センター 2 行
+    起こすこと: 物流センターの書き込みで DB の接続が切れる。その後に流し直す
+  expected: 最初の回で BATCH の行は先に確定して残り、ジョブ記録は起動者 BATCH で作る。流し直しても BATCH の行は 1 件のまま

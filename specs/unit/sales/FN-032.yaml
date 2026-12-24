@@ -713,3 +713,65 @@ items:
     操作: 医療機関 H000000001（版 3）の名前を「架空総合病院」から「架空中央病院」に変える
     前提: 医療機関は履歴テーブルを持つ
   expected: 同じトランザクションで医療機関の履歴テーブルに 1 行足す。中身は直した後の行の写し（名前「架空中央病院」）で、操作の列は 更新
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1548
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 二重登録
+  from: API-041#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-193
+  input:
+    医療機関: H000000002（版 2）
+    EDI 取引先コード: H000000001 が持つ値に変える
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。H000000002 は版 2 のまま
+- id: UT-1549
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 境界値
+  decided_by:
+  - DC-193
+  input:
+    医療機関: H000000002（版 2）。H000000001 の EDI 取引先コードは空
+    EDI 取引先コード: 空
+  expected: 200。空どうしは重なってよい
+- id: UT-1550
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-193
+  input:
+    利用者: 情報システム部（SH-06）
+    医療機関: H000000001（版 2）
+    変える項目: Web 注文可否 はい・EDI 接続有無 はい・EDI 取引先コード T0001
+    画面で読んだ版: 2
+  expected: 200。3 項目が変わり版 3
+- id: UT-1551
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-193
+  input:
+    利用者: 情報システム部（SH-06）
+    医療機関: H000000001（版 2）
+    変える項目: Web 注文可否 はい と、名前
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。版 2 のまま、Web 注文可否も変えない

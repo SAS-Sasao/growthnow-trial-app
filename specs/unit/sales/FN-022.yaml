@@ -178,13 +178,20 @@ items:
   input: {受注番号: 'J00000000001', 明細番号: 1, 返品数量: 空, 返品日: 2027-04-05}
   expected: 400 VALIDATION_ERROR（返品数量は必須）を返し、返品は作らない
 - id: UT-273
-  target: {module: MD-28, function: InternalRouter.post_returns}
-  fn: [FN-022]
+  target:
+    module: MD-28
+    function: InternalRouter.post_returns
+  fn:
+  - FN-022
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
-  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: POST /api/internal/returns}
-  expected: 403 FORBIDDEN を返し、返品は作らない
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  input:
+    利用者: hosp01（医療機関担当者 SH-08）
+    要求: POST /api/internal/returns
+  expected: 401 UNAUTHENTICATED を返し、返品は作らない。拒否の操作記録は残さない
 # 画面の項目の範囲（SC-25 返品登録・SC-26 引き上げ登録・SC-27 棚卸差登録。2026-12-21 リードの指示で足した）
 # 上限は画面の項目の check（出荷数量 − これまでの返品・預託数量まで）で決まる
 - id: UT-310
@@ -387,3 +394,33 @@ items:
   pending: INQ-150
   input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 2, 契約単価: 1200（販売単位あたり・入数 10）}
   expected: （DC-136 の仮置き）消費報告明細の金額は 240（1,200 ÷ 入数 10 × 数量 2。販売単位の単価 × 数量 ÷ 入数 で求めてから円未満を切り捨てる）
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1557
+  target:
+    module: MD-16
+    function: ListConsumptionReports.export_csv
+  fn:
+  - FN-022
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-028#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-194
+  input:
+    要求: GET /api/internal/consumption-reports（CSV）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。CSV は返さない
+- id: UT-1561
+  target:
+    module: MD-16
+    function: ListConsumptionReports.execute
+  fn:
+  - FN-022
+  technique: 同値分割
+  decided_by:
+  - DC-194
+  input:
+    利用者: 営業事務（SH-02）
+    消費報告: 報告者が医療機関担当者（架空 花子）の 1 件
+  expected: 応答に医療機関担当者の氏名を含めない

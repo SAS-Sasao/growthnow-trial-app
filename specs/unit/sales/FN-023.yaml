@@ -255,21 +255,36 @@ items:
   input: {利用者: tablet01, ロット番号: LOT-A001, 消費数量: 1, 使った日: 2027-04-06（今日 2027-04-05 より後）}
   expected: 400 VALIDATION_ERROR を返し、消費報告は作らず預託在庫は 25 のまま
 - id: UT-305
-  target: {module: MD-28, function: PortalRouter.post_consumption_reports}
-  fn: [FN-023]
+  target:
+    module: MD-28
+    function: PortalRouter.post_consumption_reports
+  fn:
+  - FN-023
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
-  input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/portal/consumption-reports}
-  expected: 403 FORBIDDEN を返し、消費報告は作らない
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  input:
+    利用者: eigyo01（営業 SH-01）
+    要求: POST /api/portal/consumption-reports
+  expected: 401 UNAUTHENTICATED を返し、消費報告は作らない。拒否の操作記録は残さない
 - id: UT-306
-  target: {module: MD-28, function: InternalRouter.post_consumption_confirm}
-  fn: [FN-023]
+  target:
+    module: MD-28
+    function: InternalRouter.post_consumption_confirm
+  fn:
+  - FN-023
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
-  input: {利用者: tablet01（SH-09）, 要求: POST /api/internal/consumption-reports/confirm, 消費報告: C00000000001}
-  expected: 403 FORBIDDEN を返し、明細 1 は入力のまま（確認は営業事務だけ）
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  input:
+    利用者: tablet01（SH-09）
+    要求: POST /api/internal/consumption-reports/confirm
+    消費報告: C00000000001
+  expected: 401 UNAUTHENTICATED を返し、明細 1 は入力のまま。拒否の操作記録は残さない
 # 画面の項目の範囲（SC-28 消費報告確認の訂正。2026-12-21 リードの指示で足した）。上限は check「預託在庫の残り（この行の元の数を足した数）まで」
 - id: UT-322
   target: {module: MD-16, function: CorrectConsumptionReport.correct}

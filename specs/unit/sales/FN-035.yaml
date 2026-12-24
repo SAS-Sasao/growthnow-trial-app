@@ -20,11 +20,13 @@ items:
   fn:
   - FN-035
   technique: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
   input:
     利用者: 病院の消費の報告の担当者（SH-09）
     呼ぶ API: API-055 商品変更
-  expected: 403 FORBIDDEN。商品は変えない
+  expected: 401 UNAUTHENTICATED を返し、商品は変えない。拒否の操作記録は残さない
 - id: UT-720
   target:
     module: MD-23

@@ -213,3 +213,16 @@ items:
     形: CSV
     前提: 入力ログイン ID が =1+1 の失敗したログインの行、+a の行、-a の行、@a の行、先頭がタブの行、先頭が改行の行が各 1 件
   expected: CSV の入力ログイン ID の値はどれも頭に ' が付く（例 '=1+1）。日時と番号の項目には付けない
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1554
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  technique: 同値分割
+  decided_by:
+  - DC-194
+  input:
+    操作: 利用者 byoin01 の氏名・メールアドレス・部署名を「架空 花子」「new@example.test」「用度課」に変える
+  expected: 操作記録の操作内容は対象の番号と変えた項目の名前（氏名・部署名・メールアドレス）だけで、「架空 花子」「new@example.test」「用度課」の値を含まない

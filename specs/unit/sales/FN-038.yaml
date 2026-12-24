@@ -98,3 +98,33 @@ items:
     形: CSV
     前提: 商品名が =HYPERLINK("x") の明細 1 件。数量 5、受注日 2027-10-01
   expected: 商品名は '=HYPERLINK("x") として出る。数量 5 と受注日には ' を付けない
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1555
+  target:
+    module: MD-13
+    function: ListOrders.export_csv
+  fn:
+  - FN-038
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-003#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-194
+  input:
+    要求: GET /api/internal/orders（CSV）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。CSV は返さない
+- id: UT-1560
+  target:
+    module: MD-13
+    function: ListOrders.execute
+  fn:
+  - FN-038
+  technique: 同値分割
+  decided_by:
+  - DC-194
+  input:
+    利用者: 営業事務（SH-02）
+    受注: 受付者が社員（架空 一郎）の受注 1 件と、受付者が医療機関担当者（架空 花子）の受注 1 件
+  expected: received_by_name は 1 件目が「架空 一郎」、2 件目は空（画面は「Web 注文」）。医療機関担当者の氏名は返さない

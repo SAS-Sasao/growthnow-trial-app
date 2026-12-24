@@ -46,10 +46,12 @@ items:
   - FN-042
   technique: 状態遷移
   from: EN-004#利用中->禁止
+  decided_by:
+  - DC-193
   input:
     利用者: U0002（利用状態 利用中・停止日 空）
     操作: 再開（API-092）
-  expected: 利用状態は利用中のまま、停止日は空のまま（返すコードは設計の直しの案を待つ）
+  expected: 200。何も変えない（利用状態は利用中のまま、停止日は空、版も同じ）
 - id: UT-766
   target:
     module: MD-21
@@ -1232,3 +1234,115 @@ items:
     呼ぶ API: /api/auth の更新の口（両方の画面が使う）
     Origin: PUBLIC_URL_INTERNAL と PUBLIC_URL_PORTAL の 2 とおり
   expected: どちらも通す
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1540
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 社員の利用者 jimu01（在籍・利用中・版 2・セッション 2 つ）
+    在籍状態: 退職
+    退職日: '2027-10-31'
+    画面で読んだ版: 2
+  expected: 200。社員は退職（退職日 2027-10-31）。同じトランザクションで利用者を停止し、セッションは 0 件
+- id: UT-1541
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-193
+  input:
+    利用者: 社員の利用者 jimu01（版 2）
+    在籍状態: 退職
+    退職日: 空
+  expected: 400 VALIDATION_ERROR。在籍状態も利用状態も変えない
+- id: UT-1542
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（利用中・請求書受取 はい・版 3・セッション 1 つ）
+    担当状態: 担当外
+    画面で読んだ版: 3
+  expected: 200。担当状態は担当外、請求書受取は いいえ、利用状態は停止、セッションは 0 件
+- id: UT-1543
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-193
+  input:
+    利用者: 退職した社員の利用者 jimu02（停止・版 3）
+  expected: 400 VALIDATION_ERROR。停止のまま版 3
+- id: UT-1544
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-193
+  input:
+    利用者: 担当外の医療機関担当者の利用者 byoin02（停止・版 3）
+  expected: 400 VALIDATION_ERROR。停止のまま版 3
+- id: UT-1545
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 社員の利用者 jimu01（在籍・利用中・版 2）
+    操作: API-091 で停止し、API-092 で再開する
+  expected: 利用状態は停止、次に利用中。在籍状態は在籍のまま変わらない
+- id: UT-1546
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 停止中の利用者 jimu03（停止日 2027-10-01・版 4）
+  expected: 200。何も変えない（停止日 2027-10-01・版 4 のまま）
+- id: UT-1547
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  aspect: 排他の衝突
+  decided_by:
+  - DC-193
+  input:
+    操作: 社員番号 E000000030 の利用者の登録を、ログイン ID を変えて同時に 2 件送る
+  expected: 1 件だけ登録し、もう 1 件は 409 DUPLICATE_KEY。社員も利用者も 1 件
