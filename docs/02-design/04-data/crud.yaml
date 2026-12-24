@@ -256,7 +256,7 @@ items:
 - {fn: FN-041, entity: 売上仕訳, ops: R}
 # 共通（ログイン・操作記録）
 - {fn: FN-042, entity: 利用者, ops: CRU}
-- {fn: FN-042, entity: 役割, ops: CRU}
+- {fn: FN-042, entity: 役割, ops: R, decided_by: [DC-177]}
 - {fn: FN-042, entity: 利用者役割, ops: CRUD}
 - {fn: FN-042, entity: 社員, ops: CRU}
 - {fn: FN-042, entity: 医療機関担当者, ops: CRU}
