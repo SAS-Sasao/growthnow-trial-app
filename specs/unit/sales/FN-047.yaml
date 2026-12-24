@@ -231,3 +231,33 @@ items:
     請求先コード: B000000063
     郵便番号: 空と abc の 2 とおり
   expected: どちらも 400 VALIDATION_ERROR。請求先 0 件
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1471
+  target:
+    module: MD-19
+    function: MaintainBillingParty.get
+  fn:
+  - FN-047
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  input:
+    利用者: 経理（SH-04）
+    請求先: B000000001
+  expected: 住所・電話番号・請求書通知メールアドレス・振込名義カナを返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1472
+  target:
+    module: MD-19
+    function: MaintainBillingParty.get
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-049#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-187
+  input:
+    請求先: B000000001
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。住所などを含む本文は返さない

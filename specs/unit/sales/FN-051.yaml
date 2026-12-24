@@ -162,4 +162,19 @@ items:
   input:
     呼び方: API-113
     ログイン ID: 登録の無い nobody で 5 回続けて失敗する
-  expected: 登録のある利用者と同じ案内を返し、操作記録は利用者 ID が空で login_id_input に nobody。利用者の行は増えない
+  expected: 5 回とも、6 回目も 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）で ACCOUNT_LOCKED は返さない。操作記録は利用者 ID が空で login_id_input に nobody。利用者の行は増えない
+- id: UT-1508
+  target:
+    module: MD-21
+    function: UnlockAccount.execute
+  fn:
+  - FN-051
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-106#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  pending: INQ-118
+  input:
+    対象: byoin01（ロック中・版 2）
+    起こすこと: 認証の仕組みの依頼が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、ロックは解けず版 2 のまま

@@ -206,7 +206,7 @@ items:
     医療機関: H000000001（与信限度は請求先 B000000001 の行・税込）
     与信限度額: 0
     利用者: 経理（SH-04）
-  expected: 与信限度額 0 で設定する（設定日・設定者 SH-04 の社員番号を入れる）。請求先 B000000001 の与信限度の行の版に 1 を足し、医療機関の版は変えない
+  expected: 与信限度額 0 で設定する（設定日・設定者 U0004 を入れる）。請求先 B000000001 の与信限度の行の版に 1 を足し、医療機関の版は変えない
 - id: UT-696
   target:
     module: MD-19
@@ -548,3 +548,126 @@ items:
     利用者: 品質保証・薬事
     許可番号: 空
   expected: 400 VALIDATION_ERROR。販売許可は増えない
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1464
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001（納品先 D000000001 の病院部署コード 01）
+    納品先コード: D000000002
+    病院部署コード: '01'
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。納品先は 1 件のまま
+- id: UT-1465
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001（納品先 D000000001 の部署コード 01、D000000002 は 02・版 1）
+    対象: D000000002
+    病院部署コード: 01 に変える
+    画面で読んだ版: 1
+  expected: 409 DUPLICATE_KEY。D000000002 の部署コードは 02・版 1 のまま
+- id: UT-1466
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-042#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001
+    起こすこと: 別のトランザクションが医療機関の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、納品先は増えない
+- id: UT-1467
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  technique: 境界値
+  aspect: 排他の衝突
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001（納品先 39）
+    操作: D000000040 と D000000041 の登録を同時に送る
+  expected: 医療機関の行を取って順に処理し、先の 1 件だけ登録して 40 件になる。後の 1 件は 422 DESTINATION_LIMIT_OVER（納品先は 40 までです）
+- id: UT-1468
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register_short_expiry_consent
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-047#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    医療機関: H999999999（無い）
+    短期限品の了承: 登録する
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。短期限品了承の行は 0 件
+- id: UT-1469
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.get
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  input:
+    利用者: 営業事務（SH-02。利用者 ID U0002）
+    医療機関: H000000001（住所・電話番号あり。納品先 2）
+  expected: 医療機関と納品先の住所・電話番号を返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1470
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.get
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-039#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-187
+  input:
+    医療機関: H000000001
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。住所・電話番号を含む本文は返さない
+- id: UT-1502
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-043#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-189
+  input:
+    納品先: D000000001（版 1）
+    起こすこと: 別のトランザクションが医療機関の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、D000000001 は版 1 のまま

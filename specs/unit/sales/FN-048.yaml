@@ -134,3 +134,68 @@ items:
     前提: 税区分 T010 が valid_from 2027-01-01・valid_to 9999-12-31
     ファイル: tax_type.csv で同じ版の valid_to を 2027-09-30 にする行と、valid_from 2027-10-01 の行
   expected: 当てた後の全部の行で期間が重ならないので、2 行とも入る（更新 1・登録 1）
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1494
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 状態遷移
+  aspect: 二重登録
+  decided_by:
+  - DC-189
+  input:
+    ファイル: 初期データの 7 ファイル
+    前提: 利用者の表は 0 件
+    操作: 2 回流す
+  expected: 利用者 ID BATCH・利用者区分 バッチ・ログイン ID BATCH の行が 1 件だけできる。2 回目は増やさず、直しもしない
+- id: UT-1495
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-048
+  - FN-042
+  technique: エラー
+  aspect: 権限
+  error: LOGIN_FAILED
+  decided_by:
+  - DC-189
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    ログイン ID: BATCH
+    確認コード: 任意の値
+  expected: 401 LOGIN_FAILED。セッション 0 件
+- id: UT-1496
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.get
+  fn:
+  - FN-048
+  - FN-042
+  technique: エラー
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by:
+  - DC-189
+  input:
+    利用者: 情報システム部
+    対象: BATCH
+  expected: 404 NOT_FOUND（メッセージ「見つかりません」）
+- id: UT-1497
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-048
+  - FN-042
+  technique: エラー
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by:
+  - DC-189
+  input:
+    利用者: 情報システム部
+    対象: BATCH に停止（API-091）と役割の割り当て（API-090）の 2 とおり
+  expected: どちらも 404 NOT_FOUND。BATCH の利用状態と役割は変わらない

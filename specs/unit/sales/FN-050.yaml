@@ -65,7 +65,7 @@ items:
   pending: INQ-115
   input:
     操作: 同じログイン ID で続けて 2 回申し込む
-  expected: 2 回とも同じ 202 を返す。利用者は 1 件のままで版が 2 増え、操作記録は 2 件。セッションは消さない
+  expected: 2 回とも同じ 202 を返す。利用者は 1 件のままで版は変わらず、操作記録は 2 件。セッションは消さない
 - id: UT-1369
   target:
     module: MD-21
@@ -334,11 +334,13 @@ items:
   - FN-050
   technique: エラー
   aspect: 途中で止まったときの戻し
+  from: API-104#INTERNAL_ERROR
+  error: INTERNAL_ERROR
   pending: INQ-116
   input:
     今のパスワード: 正しい値
     起こすこと: 認証の仕組みの呼び出しが失敗する
-  expected: 操作記録もセッションの削除も戻し、パスワードは変わらない
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。操作記録もセッションの削除も戻し、パスワードは変わらない
 - id: UT-1388
   target:
     module: MD-21
@@ -480,3 +482,96 @@ items:
     利用者: jimu01
     起こすこと: 認証の仕組みの変更の後のコミットが失敗する
   expected: 認証の側の新しいパスワードは残り、アプリのログに誤りを 1 件出し、500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）を返す。新しいパスワードでログインできる
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1498
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  pending: INQ-115
+  decided_by:
+  - DC-188
+  input:
+    ログイン ID: byoin01@example.test
+    前提: 直前の 1 時間に 4 通送っている
+    操作: 5 回目を申し込む
+  expected: 202。案内メールを 1 通送る（1 時間の 5 通目）。利用者の版は変わらない
+- id: UT-1499
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  pending: INQ-115
+  decided_by:
+  - DC-188
+  input:
+    ログイン ID: byoin01@example.test
+    前提: 直前の 1 時間に 5 通送っている
+    操作: 6 回目を申し込む
+  expected: 5 回目までと同じ 202 と本文を返し、メールは送らない。操作記録は残し、利用者の版は変わらない
+- id: UT-1500
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  pending: INQ-116
+  decided_by:
+  - DC-188
+  input:
+    利用者: jimu01（失敗の回数 3。ログインの失敗の分）
+    今のパスワード: 違う値
+  expected: 4 回目として数え、CURRENT_PASSWORD_MISMATCH。ロックせず、セッションは残る
+- id: UT-1501
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  from: API-104#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-116
+  decided_by:
+  - DC-188
+  input:
+    利用者: jimu01（失敗の回数 4。セッション 2 つ）
+    今のパスワード: 違う値
+  expected: 423 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）。ロックし、jimu01 のセッションは全部消える。パスワードは変わらない
+- id: UT-1506
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-103#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  pending: INQ-115
+  decided_by:
+  - DC-188
+  input:
+    リンク: 有効
+    新しいパスワード: Kakuu-pass-2027
+    起こすこと: 認証の仕組みの依頼が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、パスワードは変わらず、リンクは期限内なら使える。セッションも残る
+- id: UT-1507
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-105#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  input:
+    対象: byoin01（版 3・セッション 1 つ）
+    起こすこと: 認証の仕組みの依頼が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、版 3 のまま、セッションは 1 つ残り、案内メールは 0 通

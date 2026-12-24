@@ -321,3 +321,49 @@ items:
     商品: P0000000000000000001（版 2）
     GS1 バーコード番号: P0000000000000000002 が持つ番号に変える
   expected: 409 DUPLICATE_KEY。GS1 バーコード番号は変わらず版 2 のまま
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1461
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    商品: P0000000000000000001（標準単価の版 2026-04-01〜2026-09-30（終わった版）と 2027-04-01〜9999-12-31）
+    適用開始日: '2027-10-01'
+    標準単価: 1300.0
+  expected: 201。2027-04-01 の版の適用終了日を 2027-09-30 にする。2026-04-01 の版は 2026-09-30 のまま変えない
+- id: UT-1462
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    商品: 'P0000000000000000001（標準単価の版 3 つ: 2025-04-01〜2026-03-31、2026-04-01〜2027-03-31、2027-04-01〜9999-12-31）'
+    適用開始日: '2027-10-01'
+    標準単価: 1300.0
+  expected: 201。2027-04-01 の版だけ適用終了日が 2027-09-30 になる。前の 2 つの版は変えない。版は 4 つ
+- id: UT-1463
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-056#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-182
+  input:
+    商品: P0000000000000000001
+    適用開始日: '2027-10-01'
+    起こすこと: 別のトランザクションが商品の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、標準単価の版は増えず、適用終了日も変えない
