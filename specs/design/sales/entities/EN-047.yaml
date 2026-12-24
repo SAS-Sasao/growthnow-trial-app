@@ -3,7 +3,7 @@
 id: EN-047
 name: 連携記録
 aliases: [受け取りの記録, 連携の記録]   # 2026-12-21 改訂（DC-073）: 方式（DP-02・DP-08・DP-10）と機能・バッチの文の「受け取りの記録」は、この表の向きが受け取りの行。DP-07 と送信のバッチのエラーの「相手の受け取りの記録」は相手のシステムの側の記録で、この表ではない
-decided_by: [DC-073, DC-096, DC-097]
+decided_by: [DC-073, DC-096, DC-097, DC-164]
 concept: CE-025
 table: interface_log
 kind: トランザクション
@@ -19,5 +19,5 @@ attributes:
   - {name: 内容ハッシュ, column: content_hash, type: string(64), required: true, unique: true, description: SHA-256。同じファイルの 2 度目の取り込みを弾く}
   - {name: 件数, column: record_count, type: integer}
   - {name: 処理状態, column: process_status, type: "enum(受信確定,処理中,済,エラー)", required: true}
-  - {name: 結果, column: result_detail, type: string(400)}
+  - {name: 結果, column: result_detail, type: text, decided_by: [DC-164], description: "取り込みの結果。取り込みを止めずに記録した違反の行（販売許可などの確認に通らない出荷実績の行）もここに残し、物流部と品質保証・薬事の部署へメールで知らせる"}
   - {name: 処理した時刻, column: processed_at, type: timestamp}

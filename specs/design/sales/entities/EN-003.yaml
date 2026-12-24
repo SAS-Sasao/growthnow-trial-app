@@ -4,10 +4,10 @@ id: EN-003
 name: 物流センター
 concept: CE-002
 table: distribution_center
-decided_by: [DC-097]
+decided_by: [DC-097, DC-115]
 kind: マスタ
 tenant: false
-description: 商品を保管し出荷する拠点（第 1・第 2 の 2 か所）。在庫はセンターごとに持つ
+description: "商品を保管し出荷する拠点（第 1・第 2 の 2 か所）。在庫はセンターごとに持つ。初めの値と稼働の後の変更は初期データ登録（FN-048）で入れる（保守の画面は作らない）"
 history: {way: 履歴テーブル}
 attributes:
   - {name: 物流センターコード, column: center_code, type: string(4), pk: true}

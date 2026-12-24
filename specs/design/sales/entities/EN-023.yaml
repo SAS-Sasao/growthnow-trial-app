@@ -4,10 +4,10 @@ id: EN-023
 name: 注文明細
 concept: CE-011
 table: order_request_detail
-decided_by: [DC-097]
+decided_by: [DC-097, DC-120, DC-144]
 kind: トランザクション
 tenant: false
-description: EDI の注文のデータの行（受け取ったままの値と、マスタで引いた結果）。納品先は行ごとに持てるので、1 つの注文から納品先ごとに受注を分けて作る（1 注文に複数の納品先が来るかは問合せの候補 INQ-132）
+description: "EDI の注文のデータの行（受け取ったままの値と、マスタで引いた結果）。受信商品コードは GS1 バーコード番号（商品 EN-018 の GS1 バーコード番号で引く）、受信納品先コードは病院の部署のコード（納品先 EN-009 の病院部署コードで引く）、数量は販売単位（DC-144）。納品先は行ごとに持てるので、1 つの注文から納品先ごとに受注を分けて作る（DC-120）"
 history: {way: 履歴テーブル}
 attributes:
   - {name: 注文番号, column: request_no, type: string(20), pk: true, fk: EN-022.request_no}

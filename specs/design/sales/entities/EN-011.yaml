@@ -4,10 +4,10 @@ id: EN-011
 name: 請求先
 concept: CE-004
 table: billing_party
-decided_by: [DC-097]
+decided_by: [DC-097, DC-118, DC-134]
 kind: マスタ
 tenant: false
-description: "請求書を宛てる相手（約 1,150。法人で一括の請求の 12 法人を含む）。医療機関と別に持つ"
+description: "請求書を宛てる相手（約 1,150。法人で一括の請求の 12 法人を含む）。医療機関と別に持つ。法人一括の請求先は、属する医療機関の締め日区分をそろえ（DC-118）、与信限度を請求先ごとに 1 つ持つ（DC-134）"
 history: {way: 履歴テーブル}
 attributes:
   - {name: 請求先コード, column: billing_code, type: string(10), pk: true}

@@ -1,0 +1,27 @@
+run_id: 20261224-1944-design
+started: "2026-12-24T19:44:00+09:00"
+ended: null
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [docs/01-requirements/, docs/02-design/, specs/]
+  limit_minutes: 240
+trigger: 改訂（sales/access・sales/master・sales/order・sales/order_rules を部分の凍結ができる状態にする。オーナーの指示 2026-12-24。人は手元にいない）
+read_versions: {req: "3909f4ffb29f71c1c0aeb2e400b93957ed7fb52d", req_tag: null, spec: null}
+ready:
+  result: 足りない
+  lacking: ["docs/01-requirements/04-plan/migration-runbook.yaml（移行手順書 DOC-P06 の元）が無い"]
+  proceed: "オーナーの指示（2026-12-24。人は手元にいないので、質問を出さずこの目標まで進める）。足りない原本を名指しした「足りないまま進めて」の言葉は無い"
+  notes:
+    - "spec_check --ready design: エラー 0・警告 91・答えの出ていない問合せ 82 件。足りないのは移行手順書の原本 1 件"
+    - "凍結する 4 つの feature はこの原本に依らない"
+previous_run: 20261223-2306-design
+before_counts:
+  spec_check_release_spec_features: "エラー 92（R6 65・V4 7・D2 7・P2 3・G3 2・D1 2・V3 1・UI1 1・UI11 1・TC1 1・TC5 1・D25 1）"
+stages:
+  - name: 1 問合せの仮置き
+    ended: "20:05"
+    result: "検査で止まる 65 件と、共通の機能の点検（V3・V4）に当たる要件の問合せ 6 件（INQ-115〜119・122）を仮置きにし、DC-103〜173 を起こした。DC-174（手元のパスワード）・DC-175（足す機能と画面）も書いた"

@@ -4,14 +4,14 @@ id: EN-040
 name: 請求税額
 concept: CE-017
 table: invoice_tax
-decided_by: [DC-097]
+decided_by: [DC-097, DC-100]
 kind: トランザクション
 tenant: false
 description: 請求書ごと・税率ごとの消費税の額（端数は切り捨て）。適格請求書に載せる
 history: {way: 持たない, reason: 締めで作った後は直さない。誤りは請求ごと取り消して新しい請求で出し直す}
 attributes:
   - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, fk: EN-038.invoice_no}
-  - {name: 税区分, column: tax_code, type: string(4), pk: true, fk: EN-017.tax_code}
-  - {name: 税率, column: tax_rate, type: "decimal(4,1)", required: true, snapshot: 請求書に載せた税率を残す}
+  - {name: 税区分, column: tax_code, type: string(4), pk: true, decided_by: [DC-100], description: "税区分コード（EN-017）。税区分は版の行なので DB の外部キーは張らず、登録・作成のときに使う日の版があることをアプリが確認する"}
+  - {name: 税率, column: tax_rate, type: "decimal(4,1)", pk: true, decided_by: [DC-100], snapshot: 請求書に載せた税率を残す, description: 1 通の請求に同じ税区分の版が 2 つ入るときは税率ごとに行を分ける}
   - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true}
   - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true}

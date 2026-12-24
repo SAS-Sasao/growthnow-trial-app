@@ -774,6 +774,7 @@ CREATE TABLE delivery_destination (
   postal_code varchar(8),
   address varchar(200) NOT NULL,
   phone_no varchar(20),
+  hospital_department_code varchar(20),
   center_code varchar(4) NOT NULL,
   destination_status varchar(32) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -795,6 +796,7 @@ COMMENT ON COLUMN delivery_destination.destination_name IS '納品先名';
 COMMENT ON COLUMN delivery_destination.postal_code IS '郵便番号';
 COMMENT ON COLUMN delivery_destination.address IS '住所';
 COMMENT ON COLUMN delivery_destination.phone_no IS '電話番号';
+COMMENT ON COLUMN delivery_destination.hospital_department_code IS '病院部署コード';
 COMMENT ON COLUMN delivery_destination.center_code IS '出荷物流センター';
 COMMENT ON COLUMN delivery_destination.destination_status IS '利用状態';
 COMMENT ON COLUMN delivery_destination.created_at IS '作成日時';
@@ -815,6 +817,7 @@ CREATE TABLE delivery_destination_history (
   postal_code varchar(8),
   address varchar(200) NOT NULL,
   phone_no varchar(20),
+  hospital_department_code varchar(20),
   center_code varchar(4) NOT NULL,
   destination_status varchar(32) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -837,6 +840,7 @@ COMMENT ON COLUMN delivery_destination_history.destination_name IS '納品先名
 COMMENT ON COLUMN delivery_destination_history.postal_code IS '郵便番号';
 COMMENT ON COLUMN delivery_destination_history.address IS '住所';
 COMMENT ON COLUMN delivery_destination_history.phone_no IS '電話番号';
+COMMENT ON COLUMN delivery_destination_history.hospital_department_code IS '病院部署コード';
 COMMENT ON COLUMN delivery_destination_history.center_code IS '出荷物流センター';
 COMMENT ON COLUMN delivery_destination_history.destination_status IS '利用状態';
 COMMENT ON COLUMN delivery_destination_history.created_at IS '作成日時';
@@ -942,7 +946,7 @@ COMMENT ON COLUMN sales_license.version IS '版';
 
 -- EN-014 与信限度
 CREATE TABLE credit_limit (
-  institution_code varchar(10) NOT NULL,
+  billing_code varchar(10) NOT NULL,
   credit_limit numeric(12,0) NOT NULL,
   set_on date NOT NULL,
   set_by varchar(36) NOT NULL,
@@ -953,12 +957,12 @@ CREATE TABLE credit_limit (
   updated_by varchar(36) NOT NULL,
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
-  CONSTRAINT credit_limit_pk PRIMARY KEY (institution_code),
-  CONSTRAINT credit_limit_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institution (institution_code),
+  CONSTRAINT credit_limit_pk PRIMARY KEY (billing_code),
+  CONSTRAINT credit_limit_billing_code_fk FOREIGN KEY (billing_code) REFERENCES billing_party (billing_code),
   CONSTRAINT credit_limit_set_by_fk FOREIGN KEY (set_by) REFERENCES app_user (user_id)
 );
 COMMENT ON TABLE credit_limit IS '与信限度';
-COMMENT ON COLUMN credit_limit.institution_code IS '医療機関';
+COMMENT ON COLUMN credit_limit.billing_code IS '請求先';
 COMMENT ON COLUMN credit_limit.credit_limit IS '与信限度額';
 COMMENT ON COLUMN credit_limit.set_on IS '設定日';
 COMMENT ON COLUMN credit_limit.set_by IS '設定者';
@@ -974,7 +978,7 @@ COMMENT ON COLUMN credit_limit.version IS '版';
 CREATE TABLE credit_limit_history (
   history_no bigint GENERATED ALWAYS AS IDENTITY,
   operation varchar(32) NOT NULL,
-  institution_code varchar(10) NOT NULL,
+  billing_code varchar(10) NOT NULL,
   credit_limit numeric(12,0) NOT NULL,
   set_on date NOT NULL,
   set_by varchar(36) NOT NULL,
@@ -991,7 +995,7 @@ CREATE TABLE credit_limit_history (
 COMMENT ON TABLE credit_limit_history IS '与信限度履歴';
 COMMENT ON COLUMN credit_limit_history.history_no IS '履歴番号';
 COMMENT ON COLUMN credit_limit_history.operation IS '操作';
-COMMENT ON COLUMN credit_limit_history.institution_code IS '医療機関';
+COMMENT ON COLUMN credit_limit_history.billing_code IS '請求先';
 COMMENT ON COLUMN credit_limit_history.credit_limit IS '与信限度額';
 COMMENT ON COLUMN credit_limit_history.set_on IS '設定日';
 COMMENT ON COLUMN credit_limit_history.set_by IS '設定者';
@@ -1002,7 +1006,7 @@ COMMENT ON COLUMN credit_limit_history.updated_at IS '更新日時';
 COMMENT ON COLUMN credit_limit_history.updated_by IS '更新者';
 COMMENT ON COLUMN credit_limit_history.updated_program IS '更新プログラム';
 COMMENT ON COLUMN credit_limit_history.version IS '版';
-CREATE INDEX credit_limit_history_key ON credit_limit_history (institution_code);
+CREATE INDEX credit_limit_history_key ON credit_limit_history (billing_code);
 
 -- EN-016 短期限品了承
 CREATE TABLE short_expiry_consent (
@@ -1077,6 +1081,8 @@ CREATE INDEX short_expiry_consent_history_key ON short_expiry_consent_history (i
 -- EN-017 税区分
 CREATE TABLE tax_type (
   tax_code varchar(4) NOT NULL,
+  valid_from date NOT NULL,
+  valid_to date NOT NULL,
   tax_name varchar(40) NOT NULL,
   tax_rate numeric(4,1) NOT NULL,
   accounting_tax_code varchar(10),
@@ -1087,10 +1093,12 @@ CREATE TABLE tax_type (
   updated_by varchar(36) NOT NULL,
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
-  CONSTRAINT tax_type_pk PRIMARY KEY (tax_code)
+  CONSTRAINT tax_type_pk PRIMARY KEY (tax_code, valid_from)
 );
 COMMENT ON TABLE tax_type IS '税区分';
 COMMENT ON COLUMN tax_type.tax_code IS '税区分コード';
+COMMENT ON COLUMN tax_type.valid_from IS '適用開始日';
+COMMENT ON COLUMN tax_type.valid_to IS '適用終了日';
 COMMENT ON COLUMN tax_type.tax_name IS '税区分名';
 COMMENT ON COLUMN tax_type.tax_rate IS '税率';
 COMMENT ON COLUMN tax_type.accounting_tax_code IS '会計税区分コード';
@@ -1130,7 +1138,6 @@ CREATE TABLE product (
   CONSTRAINT product_pk PRIMARY KEY (product_code),
   CONSTRAINT product_class_code_fk FOREIGN KEY (class_code) REFERENCES device_category (class_code),
   CONSTRAINT product_gtin_uq UNIQUE (gtin),
-  CONSTRAINT product_tax_code_fk FOREIGN KEY (tax_code) REFERENCES tax_type (tax_code),
   CONSTRAINT product_sales_status_ck CHECK (sales_status IN ('販売中', '販売終了'))
 );
 COMMENT ON TABLE product IS '商品';
@@ -1394,7 +1401,7 @@ CREATE TABLE interface_log (
   content_hash varchar(64) NOT NULL,
   record_count integer,
   process_status varchar(32) NOT NULL,
-  result_detail varchar(400),
+  result_detail text,
   processed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
@@ -1754,7 +1761,7 @@ CREATE TABLE order_detail (
   product_code varchar(20) NOT NULL,
   quantity integer NOT NULL,
   unit_price numeric(12,2) NOT NULL,
-  price_type varchar(32) NOT NULL,
+  price_type varchar(32),
   amount numeric(12,0) NOT NULL,
   shipped_quantity integer NOT NULL,
   returned_quantity integer NOT NULL,
@@ -1823,7 +1830,7 @@ CREATE TABLE order_detail_history (
   product_code varchar(20) NOT NULL,
   quantity integer NOT NULL,
   unit_price numeric(12,2) NOT NULL,
-  price_type varchar(32) NOT NULL,
+  price_type varchar(32),
   amount numeric(12,0) NOT NULL,
   shipped_quantity integer NOT NULL,
   returned_quantity integer NOT NULL,
@@ -2605,9 +2612,9 @@ CREATE TABLE consumption_report_detail (
   used_on date NOT NULL,
   quantity integer NOT NULL,
   capture_method varchar(32) NOT NULL,
-  unit_price numeric(12,2) NOT NULL,
-  price_type varchar(32) NOT NULL,
-  amount numeric(12,0) NOT NULL,
+  unit_price numeric(12,2),
+  price_type varchar(32),
+  amount numeric(12,0),
   status varchar(32) NOT NULL,
   confirmed_by varchar(36),
   confirmed_at timestamptz,
@@ -2662,9 +2669,9 @@ CREATE TABLE consumption_report_detail_history (
   used_on date NOT NULL,
   quantity integer NOT NULL,
   capture_method varchar(32) NOT NULL,
-  unit_price numeric(12,2) NOT NULL,
-  price_type varchar(32) NOT NULL,
-  amount numeric(12,0) NOT NULL,
+  unit_price numeric(12,2),
+  price_type varchar(32),
+  amount numeric(12,0),
   status varchar(32) NOT NULL,
   confirmed_by varchar(36),
   confirmed_at timestamptz,
@@ -2764,6 +2771,17 @@ CREATE TABLE invoice_header (
   payment_status varchar(32) NOT NULL,
   status varchar(32) NOT NULL,
   issued_at timestamptz,
+  issuer_name varchar(100),
+  issuer_postal_code varchar(8),
+  issuer_address varchar(200),
+  issuer_phone_no varchar(20),
+  registration_no varchar(14),
+  bank_name varchar(60),
+  bank_branch_name varchar(60),
+  deposit_type varchar(32),
+  account_no varchar(8),
+  account_holder varchar(100),
+  due_date date,
   pdf_path varchar(400),
   cancelled_on date,
   cancel_reason varchar(200),
@@ -2781,6 +2799,7 @@ CREATE TABLE invoice_header (
   CONSTRAINT invoice_header_invoice_type_ck CHECK (invoice_type IN ('通常', '出し直し', '移行残高')),
   CONSTRAINT invoice_header_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済')),
   CONSTRAINT invoice_header_status_ck CHECK (status IN ('締め確定', '発行確定', '取り消し')),
+  CONSTRAINT invoice_header_deposit_type_ck CHECK (deposit_type IN ('普通', '当座')),
   CONSTRAINT invoice_header_original_invoice_no_fk FOREIGN KEY (original_invoice_no) REFERENCES invoice_header (invoice_no)
 );
 COMMENT ON TABLE invoice_header IS '請求ヘッダ';
@@ -2797,6 +2816,17 @@ COMMENT ON COLUMN invoice_header.paid_amount IS '入金済金額';
 COMMENT ON COLUMN invoice_header.payment_status IS '入金状態';
 COMMENT ON COLUMN invoice_header.status IS '状態';
 COMMENT ON COLUMN invoice_header.issued_at IS '発行日時';
+COMMENT ON COLUMN invoice_header.issuer_name IS '発行元名';
+COMMENT ON COLUMN invoice_header.issuer_postal_code IS '発行元郵便番号';
+COMMENT ON COLUMN invoice_header.issuer_address IS '発行元住所';
+COMMENT ON COLUMN invoice_header.issuer_phone_no IS '発行元電話番号';
+COMMENT ON COLUMN invoice_header.registration_no IS '適格請求書登録番号';
+COMMENT ON COLUMN invoice_header.bank_name IS '振込先銀行名';
+COMMENT ON COLUMN invoice_header.bank_branch_name IS '振込先支店名';
+COMMENT ON COLUMN invoice_header.deposit_type IS '預金種別';
+COMMENT ON COLUMN invoice_header.account_no IS '口座番号';
+COMMENT ON COLUMN invoice_header.account_holder IS '口座名義';
+COMMENT ON COLUMN invoice_header.due_date IS '支払期限';
 COMMENT ON COLUMN invoice_header.pdf_path IS '請求書ファイル';
 COMMENT ON COLUMN invoice_header.cancelled_on IS '取消日';
 COMMENT ON COLUMN invoice_header.cancel_reason IS '取消理由';
@@ -2826,6 +2856,17 @@ CREATE TABLE invoice_header_history (
   payment_status varchar(32) NOT NULL,
   status varchar(32) NOT NULL,
   issued_at timestamptz,
+  issuer_name varchar(100),
+  issuer_postal_code varchar(8),
+  issuer_address varchar(200),
+  issuer_phone_no varchar(20),
+  registration_no varchar(14),
+  bank_name varchar(60),
+  bank_branch_name varchar(60),
+  deposit_type varchar(32),
+  account_no varchar(8),
+  account_holder varchar(100),
+  due_date date,
   pdf_path varchar(400),
   cancelled_on date,
   cancel_reason varchar(200),
@@ -2841,7 +2882,8 @@ CREATE TABLE invoice_header_history (
   CONSTRAINT invoice_header_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
   CONSTRAINT invoice_header_history_invoice_type_ck CHECK (invoice_type IN ('通常', '出し直し', '移行残高')),
   CONSTRAINT invoice_header_history_payment_status_ck CHECK (payment_status IN ('未入金', '一部入金', '入金済')),
-  CONSTRAINT invoice_header_history_status_ck CHECK (status IN ('締め確定', '発行確定', '取り消し'))
+  CONSTRAINT invoice_header_history_status_ck CHECK (status IN ('締め確定', '発行確定', '取り消し')),
+  CONSTRAINT invoice_header_history_deposit_type_ck CHECK (deposit_type IN ('普通', '当座'))
 );
 COMMENT ON TABLE invoice_header_history IS '請求ヘッダ履歴';
 COMMENT ON COLUMN invoice_header_history.history_no IS '履歴番号';
@@ -2859,6 +2901,17 @@ COMMENT ON COLUMN invoice_header_history.paid_amount IS '入金済金額';
 COMMENT ON COLUMN invoice_header_history.payment_status IS '入金状態';
 COMMENT ON COLUMN invoice_header_history.status IS '状態';
 COMMENT ON COLUMN invoice_header_history.issued_at IS '発行日時';
+COMMENT ON COLUMN invoice_header_history.issuer_name IS '発行元名';
+COMMENT ON COLUMN invoice_header_history.issuer_postal_code IS '発行元郵便番号';
+COMMENT ON COLUMN invoice_header_history.issuer_address IS '発行元住所';
+COMMENT ON COLUMN invoice_header_history.issuer_phone_no IS '発行元電話番号';
+COMMENT ON COLUMN invoice_header_history.registration_no IS '適格請求書登録番号';
+COMMENT ON COLUMN invoice_header_history.bank_name IS '振込先銀行名';
+COMMENT ON COLUMN invoice_header_history.bank_branch_name IS '振込先支店名';
+COMMENT ON COLUMN invoice_header_history.deposit_type IS '預金種別';
+COMMENT ON COLUMN invoice_header_history.account_no IS '口座番号';
+COMMENT ON COLUMN invoice_header_history.account_holder IS '口座名義';
+COMMENT ON COLUMN invoice_header_history.due_date IS '支払期限';
 COMMENT ON COLUMN invoice_header_history.pdf_path IS '請求書ファイル';
 COMMENT ON COLUMN invoice_header_history.cancelled_on IS '取消日';
 COMMENT ON COLUMN invoice_header_history.cancel_reason IS '取消理由';
@@ -2888,6 +2941,7 @@ CREATE TABLE invoice_detail (
   unit_price numeric(12,2) NOT NULL,
   amount numeric(12,0) NOT NULL,
   tax_code varchar(4) NOT NULL,
+  tax_rate numeric(4,1) NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -2902,8 +2956,7 @@ CREATE TABLE invoice_detail (
   CONSTRAINT invoice_detail_report_line_id_fk FOREIGN KEY (report_line_id) REFERENCES consumption_report_detail (report_line_id),
   CONSTRAINT invoice_detail_return_no_fk FOREIGN KEY (return_no) REFERENCES return (return_no),
   CONSTRAINT invoice_detail_institution_code_fk FOREIGN KEY (institution_code) REFERENCES medical_institution (institution_code),
-  CONSTRAINT invoice_detail_product_code_fk FOREIGN KEY (product_code) REFERENCES product (product_code),
-  CONSTRAINT invoice_detail_tax_code_fk FOREIGN KEY (tax_code) REFERENCES tax_type (tax_code)
+  CONSTRAINT invoice_detail_product_code_fk FOREIGN KEY (product_code) REFERENCES product (product_code)
 );
 COMMENT ON TABLE invoice_detail IS '請求明細';
 COMMENT ON COLUMN invoice_detail.invoice_no IS '請求書番号';
@@ -2920,6 +2973,7 @@ COMMENT ON COLUMN invoice_detail.quantity IS '数量';
 COMMENT ON COLUMN invoice_detail.unit_price IS '単価';
 COMMENT ON COLUMN invoice_detail.amount IS '金額';
 COMMENT ON COLUMN invoice_detail.tax_code IS '税区分';
+COMMENT ON COLUMN invoice_detail.tax_rate IS '税率';
 COMMENT ON COLUMN invoice_detail.created_at IS '作成日時';
 COMMENT ON COLUMN invoice_detail.created_by IS '作成者';
 COMMENT ON COLUMN invoice_detail.created_program IS '作成プログラム';
@@ -2942,9 +2996,8 @@ CREATE TABLE invoice_tax (
   updated_by varchar(36) NOT NULL,
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
-  CONSTRAINT invoice_tax_pk PRIMARY KEY (invoice_no, tax_code),
-  CONSTRAINT invoice_tax_invoice_no_fk FOREIGN KEY (invoice_no) REFERENCES invoice_header (invoice_no),
-  CONSTRAINT invoice_tax_tax_code_fk FOREIGN KEY (tax_code) REFERENCES tax_type (tax_code)
+  CONSTRAINT invoice_tax_pk PRIMARY KEY (invoice_no, tax_code, tax_rate),
+  CONSTRAINT invoice_tax_invoice_no_fk FOREIGN KEY (invoice_no) REFERENCES invoice_header (invoice_no)
 );
 COMMENT ON TABLE invoice_tax IS '請求税額';
 COMMENT ON COLUMN invoice_tax.invoice_no IS '請求書番号';
@@ -2962,13 +3015,14 @@ COMMENT ON COLUMN invoice_tax.version IS '版';
 
 -- EN-041 売上仕訳
 CREATE SEQUENCE sales_journal_journal_no_seq;
-COMMENT ON SEQUENCE sales_journal_journal_no_seq IS '仕訳番号（SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい。会計システムの伝票番号（IF-07）に入るので、会計の側が欠番を許さないなら採番の表に替える（INQ-193））';
+COMMENT ON SEQUENCE sales_journal_journal_no_seq IS '仕訳番号（SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい（DC-170。会計システムの伝票番号〈IF-07〉に入る。誤りは取り消しの仕訳を足して直し、番号の並びは保つ））';
 CREATE TABLE sales_journal (
   journal_no varchar(14) NOT NULL,
   invoice_no varchar(12) NOT NULL,
   journal_type varchar(32) NOT NULL,
   posting_date date NOT NULL,
   tax_code varchar(4) NOT NULL,
+  tax_rate numeric(4,1) NOT NULL,
   subtotal numeric(12,0) NOT NULL,
   tax_amount numeric(12,0) NOT NULL,
   send_status varchar(32) NOT NULL,
@@ -2987,16 +3041,16 @@ CREATE TABLE sales_journal (
   CONSTRAINT sales_journal_pk PRIMARY KEY (journal_no),
   CONSTRAINT sales_journal_invoice_no_fk FOREIGN KEY (invoice_no) REFERENCES invoice_header (invoice_no),
   CONSTRAINT sales_journal_journal_type_ck CHECK (journal_type IN ('売上', '取り消し')),
-  CONSTRAINT sales_journal_tax_code_fk FOREIGN KEY (tax_code) REFERENCES tax_type (tax_code),
   CONSTRAINT sales_journal_send_status_ck CHECK (send_status IN ('未送信', '送信済', '送信エラー', '送信中止')),
   CONSTRAINT sales_journal_send_stopped_by_fk FOREIGN KEY (send_stopped_by) REFERENCES app_user (user_id)
 );
 COMMENT ON TABLE sales_journal IS '売上仕訳';
-COMMENT ON COLUMN sales_journal.journal_no IS '仕訳番号。シーケンス sales_journal_journal_no_seq から取る（SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい。会計システムの伝票番号（IF-07）に入るので、会計の側が欠番を許さないなら採番の表に替える（INQ-193））';
+COMMENT ON COLUMN sales_journal.journal_no IS '仕訳番号。シーケンス sales_journal_journal_no_seq から取る（SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい（DC-170。会計システムの伝票番号〈IF-07〉に入る。誤りは取り消しの仕訳を足して直し、番号の並びは保つ））';
 COMMENT ON COLUMN sales_journal.invoice_no IS '請求';
 COMMENT ON COLUMN sales_journal.journal_type IS '仕訳区分';
 COMMENT ON COLUMN sales_journal.posting_date IS '計上日';
 COMMENT ON COLUMN sales_journal.tax_code IS '税区分';
+COMMENT ON COLUMN sales_journal.tax_rate IS '税率';
 COMMENT ON COLUMN sales_journal.subtotal IS '税抜金額';
 COMMENT ON COLUMN sales_journal.tax_amount IS '消費税額';
 COMMENT ON COLUMN sales_journal.send_status IS '送信状態';
@@ -3022,6 +3076,7 @@ CREATE TABLE sales_journal_history (
   journal_type varchar(32) NOT NULL,
   posting_date date NOT NULL,
   tax_code varchar(4) NOT NULL,
+  tax_rate numeric(4,1) NOT NULL,
   subtotal numeric(12,0) NOT NULL,
   tax_amount numeric(12,0) NOT NULL,
   send_status varchar(32) NOT NULL,
@@ -3050,6 +3105,7 @@ COMMENT ON COLUMN sales_journal_history.invoice_no IS '請求';
 COMMENT ON COLUMN sales_journal_history.journal_type IS '仕訳区分';
 COMMENT ON COLUMN sales_journal_history.posting_date IS '計上日';
 COMMENT ON COLUMN sales_journal_history.tax_code IS '税区分';
+COMMENT ON COLUMN sales_journal_history.tax_rate IS '税率';
 COMMENT ON COLUMN sales_journal_history.subtotal IS '税抜金額';
 COMMENT ON COLUMN sales_journal_history.tax_amount IS '消費税額';
 COMMENT ON COLUMN sales_journal_history.send_status IS '送信状態';
@@ -3539,3 +3595,99 @@ COMMENT ON COLUMN job_log.updated_at IS '更新日時';
 COMMENT ON COLUMN job_log.updated_by IS '更新者';
 COMMENT ON COLUMN job_log.updated_program IS '更新プログラム';
 COMMENT ON COLUMN job_log.version IS '版';
+
+-- EN-052 請求書発行元設定
+CREATE TABLE invoice_issuer (
+  setting_no integer NOT NULL,
+  issuer_name varchar(100) NOT NULL,
+  postal_code varchar(8) NOT NULL,
+  address varchar(200) NOT NULL,
+  phone_no varchar(20) NOT NULL,
+  registration_no varchar(14) NOT NULL,
+  bank_name varchar(60) NOT NULL,
+  bank_branch_name varchar(60) NOT NULL,
+  deposit_type varchar(32) NOT NULL,
+  account_no varchar(8) NOT NULL,
+  account_holder varchar(100) NOT NULL,
+  payment_due_months integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by varchar(36) NOT NULL,
+  created_program varchar(64) NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by varchar(36) NOT NULL,
+  updated_program varchar(64) NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT invoice_issuer_pk PRIMARY KEY (setting_no),
+  CONSTRAINT invoice_issuer_deposit_type_ck CHECK (deposit_type IN ('普通', '当座'))
+);
+COMMENT ON TABLE invoice_issuer IS '請求書発行元設定';
+COMMENT ON COLUMN invoice_issuer.setting_no IS '設定番号';
+COMMENT ON COLUMN invoice_issuer.issuer_name IS '発行元名';
+COMMENT ON COLUMN invoice_issuer.postal_code IS '郵便番号';
+COMMENT ON COLUMN invoice_issuer.address IS '住所';
+COMMENT ON COLUMN invoice_issuer.phone_no IS '電話番号';
+COMMENT ON COLUMN invoice_issuer.registration_no IS '適格請求書登録番号';
+COMMENT ON COLUMN invoice_issuer.bank_name IS '振込先銀行名';
+COMMENT ON COLUMN invoice_issuer.bank_branch_name IS '振込先支店名';
+COMMENT ON COLUMN invoice_issuer.deposit_type IS '預金種別';
+COMMENT ON COLUMN invoice_issuer.account_no IS '口座番号';
+COMMENT ON COLUMN invoice_issuer.account_holder IS '口座名義';
+COMMENT ON COLUMN invoice_issuer.payment_due_months IS '支払期限月数';
+COMMENT ON COLUMN invoice_issuer.created_at IS '作成日時';
+COMMENT ON COLUMN invoice_issuer.created_by IS '作成者';
+COMMENT ON COLUMN invoice_issuer.created_program IS '作成プログラム';
+COMMENT ON COLUMN invoice_issuer.updated_at IS '更新日時';
+COMMENT ON COLUMN invoice_issuer.updated_by IS '更新者';
+COMMENT ON COLUMN invoice_issuer.updated_program IS '更新プログラム';
+COMMENT ON COLUMN invoice_issuer.version IS '版';
+
+-- EN-052 請求書発行元設定履歴（履歴テーブル）
+CREATE TABLE invoice_issuer_history (
+  history_no bigint GENERATED ALWAYS AS IDENTITY,
+  operation varchar(32) NOT NULL,
+  setting_no integer NOT NULL,
+  issuer_name varchar(100) NOT NULL,
+  postal_code varchar(8) NOT NULL,
+  address varchar(200) NOT NULL,
+  phone_no varchar(20) NOT NULL,
+  registration_no varchar(14) NOT NULL,
+  bank_name varchar(60) NOT NULL,
+  bank_branch_name varchar(60) NOT NULL,
+  deposit_type varchar(32) NOT NULL,
+  account_no varchar(8) NOT NULL,
+  account_holder varchar(100) NOT NULL,
+  payment_due_months integer NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by varchar(36) NOT NULL,
+  created_program varchar(64) NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by varchar(36) NOT NULL,
+  updated_program varchar(64) NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT invoice_issuer_history_pk PRIMARY KEY (history_no),
+  CONSTRAINT invoice_issuer_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
+  CONSTRAINT invoice_issuer_history_deposit_type_ck CHECK (deposit_type IN ('普通', '当座'))
+);
+COMMENT ON TABLE invoice_issuer_history IS '請求書発行元設定履歴';
+COMMENT ON COLUMN invoice_issuer_history.history_no IS '履歴番号';
+COMMENT ON COLUMN invoice_issuer_history.operation IS '操作';
+COMMENT ON COLUMN invoice_issuer_history.setting_no IS '設定番号';
+COMMENT ON COLUMN invoice_issuer_history.issuer_name IS '発行元名';
+COMMENT ON COLUMN invoice_issuer_history.postal_code IS '郵便番号';
+COMMENT ON COLUMN invoice_issuer_history.address IS '住所';
+COMMENT ON COLUMN invoice_issuer_history.phone_no IS '電話番号';
+COMMENT ON COLUMN invoice_issuer_history.registration_no IS '適格請求書登録番号';
+COMMENT ON COLUMN invoice_issuer_history.bank_name IS '振込先銀行名';
+COMMENT ON COLUMN invoice_issuer_history.bank_branch_name IS '振込先支店名';
+COMMENT ON COLUMN invoice_issuer_history.deposit_type IS '預金種別';
+COMMENT ON COLUMN invoice_issuer_history.account_no IS '口座番号';
+COMMENT ON COLUMN invoice_issuer_history.account_holder IS '口座名義';
+COMMENT ON COLUMN invoice_issuer_history.payment_due_months IS '支払期限月数';
+COMMENT ON COLUMN invoice_issuer_history.created_at IS '作成日時';
+COMMENT ON COLUMN invoice_issuer_history.created_by IS '作成者';
+COMMENT ON COLUMN invoice_issuer_history.created_program IS '作成プログラム';
+COMMENT ON COLUMN invoice_issuer_history.updated_at IS '更新日時';
+COMMENT ON COLUMN invoice_issuer_history.updated_by IS '更新者';
+COMMENT ON COLUMN invoice_issuer_history.updated_program IS '更新プログラム';
+COMMENT ON COLUMN invoice_issuer_history.version IS '版';
+CREATE INDEX invoice_issuer_history_key ON invoice_issuer_history (setting_no);

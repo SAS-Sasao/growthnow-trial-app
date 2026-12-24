@@ -1,0 +1,25 @@
+# エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
+# 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
+id: EN-052
+name: 請求書発行元設定
+concept: CE-029
+table: invoice_issuer
+decided_by: [DC-159, DC-175]
+kind: マスタ
+tenant: false
+description: "請求書に載せる発行元（卸は 1 つ）の名前・住所・電話番号・適格請求書発行事業者の登録番号・振込先の口座と、支払期限の決め。行は 1 つ（設定番号 1）で、経理が請求書発行元設定の画面で直す。発行した請求書は、発行の時点の値を請求ヘッダ（EN-038）に写して持つので、設定を直しても変わらない。手元では架空の値を入れ、本番の値は本番の環境を作る前に客先へ確認する"
+history: {way: 履歴テーブル}
+standalone: 1 行だけの設定で、請求ヘッダは行を指さずに発行の時点の値を写して持つ
+attributes:
+  - {name: 設定番号, column: setting_no, type: integer, pk: true, description: 1 行だけなので 1 を入れる（システムは採番しない）}
+  - {name: 発行元名, column: issuer_name, type: string(100), required: true}
+  - {name: 郵便番号, column: postal_code, type: string(8), required: true}
+  - {name: 住所, column: address, type: string(200), required: true}
+  - {name: 電話番号, column: phone_no, type: string(20), required: true}
+  - {name: 適格請求書登録番号, column: registration_no, type: string(14), required: true, description: T と 13 桁の数字}
+  - {name: 振込先銀行名, column: bank_name, type: string(60), required: true}
+  - {name: 振込先支店名, column: bank_branch_name, type: string(60), required: true}
+  - {name: 預金種別, column: deposit_type, type: "enum(普通,当座)", required: true}
+  - {name: 口座番号, column: account_no, type: string(8), required: true}
+  - {name: 口座名義, column: account_holder, type: string(100), required: true}
+  - {name: 支払期限月数, column: payment_due_months, type: integer, required: true, description: 支払期限は締め日の属する月の何か月後の月の末日か。初めの値は 1（締め日の翌月の末日。DC-159）}

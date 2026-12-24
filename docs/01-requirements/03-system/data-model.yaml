@@ -327,16 +327,6 @@ items:
   - id: CE-029
     name: 請求書発行元
     type: リソース
-    area: DA-06
-    summary: 請求書に載せる発注元の名称・住所・電話番号・登録番号と振込先の口座
-    br: [BR-014]
-    fn: [FN-052]
-    uses: [{process: BP-05, ops: CRU}]
-    relations:
-      - {to: CE-017, card: 1対多, what: この発行元を載せる請求}
-  - id: CE-029
-    name: 請求書発行元
-    type: リソース
     area: DA-01
     key: 設定番号
     summary: 請求書に載せる卸の名前・住所・電話番号・適格請求書の登録番号・振込先の口座と支払期限の決め。経理が直し、出した請求書は変えない

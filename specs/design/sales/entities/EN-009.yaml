@@ -4,7 +4,7 @@ id: EN-009
 name: 納品先
 concept: CE-003
 table: delivery_destination
-decided_by: [DC-097]
+decided_by: [DC-097, DC-144]
 kind: マスタ
 tenant: false
 description: "医療機関の中の届け先（部署・病棟）。1 つの医療機関に最大 40、全体で 3,800。出荷する物流センターは納品先ごとに固定する"
@@ -16,5 +16,6 @@ attributes:
   - {name: 郵便番号, column: postal_code, type: string(8)}
   - {name: 住所, column: address, type: string(200), required: true}
   - {name: 電話番号, column: phone_no, type: string(20)}
+  - {name: 病院部署コード, column: hospital_department_code, type: string(20), decided_by: [DC-144], description: "EDI の注文の納品先のコード（病院の側の部署のコード）。営業事務が登録する。1 つの医療機関の中で重ねない（複数列の一意の制約は詳細設計の索引の設計で足す）。EDI でつながない医療機関は空"}
   - {name: 出荷物流センター, column: center_code, type: string(4), required: true, fk: EN-003.center_code}
   - {name: 利用状態, column: destination_status, type: "enum(利用中,停止)", required: true}

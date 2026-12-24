@@ -16,8 +16,8 @@ items:
   - {id: MAP-006, set: MS-01, old_table: TBD, old_field: TBD, old_name: 担当の部門のコード, entity: EN-008, attr: office_code, rule: 営業所コードに読み替える, codes: [MC-08]}
   - {id: MAP-007, set: MS-01, old_table: TBD, old_field: TBD, old_name: 担当の営業の社員番号, entity: EN-008, attr: sales_rep_no, rule: そのまま（退職した社員は空にする）}
   - {id: MAP-008, set: MS-01, old_table: TBD, old_field: TBD, old_name: 締め日, entity: EN-008, attr: closing_day_type, rule: 締め日区分に読み替える, codes: [MC-03], default: 月末（空のとき）}
-  - {id: MAP-009, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 請求書の郵送の要否, entity: EN-008, attr: invoice_mail_required, rule: いまは無い項目。経理が稼働の前に郵送の 240 機関を登録する, default: "false（いまのパッケージに郵送の要否が項目としてあれば、それを使う。TBD）"}
-  - {id: MAP-010, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: ロット番号の記載の要否, entity: EN-008, attr: lot_on_invoice, rule: いまは無い項目。経理が稼働の前に 150 機関を登録する, default: "false"}
+  - {id: MAP-009, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 請求書の郵送の要否, entity: EN-008, attr: invoice_mail_required, rule: いまは無い項目。経理がマスタの先行移行から稼働までに郵送の 240 機関を登録する, default: "false（いまのパッケージに郵送の要否が項目としてあれば、それを使う。TBD）"}
+  - {id: MAP-010, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: ロット番号の記載の要否, entity: EN-008, attr: lot_on_invoice, rule: いまは無い項目。経理がマスタの先行移行から稼働までに 150 機関を登録する, default: "false"}
   - {id: MAP-011, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 預託在庫の有無, entity: EN-008, attr: consignment_enabled, rule: 預託在庫の残りのまとまりに出てくる病院を true にする, default: "false"}
   - {id: MAP-012, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: Web の注文の可否, entity: EN-008, attr: web_order_enabled, rule: いまは無い項目。情報システム部が稼働の前に 600 機関を登録する, default: "false"}
   - {id: MAP-013, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: EDI の接続の有無, entity: EN-008, attr: edi_enabled, rule: いまは無い項目。情報システム部が EDI でつなぐ 18 病院を登録する, default: "false"}
@@ -74,7 +74,7 @@ items:
   - {id: MAP-062, set: MS-03, old_table: "営業の Excel の単価表（TBD）", old_field: TBD, old_name: 単価表の商品, entity: EN-020, attr: product_code, rule: 商品の名前で書かれていればコードに引き直す（引けない行は一覧に出す）, rules: [MR-06]}
   - {id: MAP-063, set: MS-03, old_table: "営業の Excel の単価表（TBD）", old_field: TBD, old_name: 単価表の単価, entity: EN-020, attr: contract_price, rule: 税抜・小数 2 桁にする, rules: [MR-06]}
   - {id: MAP-064, set: MS-03, old_table: "営業の Excel の単価表（TBD）", old_field: TBD, old_name: 単価表の期間, entity: EN-020, attr: valid_from, rule: "期間の始めを適用開始日、終わりを適用終了日にする（期間が無い行は TBD）", rules: [MR-06]}
-  - {id: MAP-065, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 承認状態, entity: EN-020, attr: approval_status, rule: 使っている単価なので承認として入れる（問合せの候補で確かめる）, default: 承認}
+  - {id: MAP-065, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 承認状態, entity: EN-020, attr: approval_status, rule: 使っている単価なので移行の照合の承認をもって承認にする, default: 承認, decided_by: [DC-119]}
   - {id: MAP-066, set: MS-03, old_table: "（なし）", old_field: "（なし）", old_name: 入力者, entity: EN-020, attr: entered_by, rule: 移行の利用者の利用者 ID を入れる（入力者は利用者を指す。DC-080）, default: 移行の利用者の利用者 ID, decided_by: [DC-080]}
   # ---------------------------------------------------------------- MS-04 受注
   - {id: MAP-067, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注番号, entity: EN-024, attr: order_no, rule: 頭に移行の印を付ける, rules: [MR-07]}
@@ -114,6 +114,13 @@ items:
   - {id: MAP-100, set: MS-05, old_table: TBD, old_field: TBD, old_name: シリアル番号, entity: EN-029, attr: serial_no, rule: "そのまま（無ければ空）"}
   - {id: MAP-101, set: MS-05, old_table: TBD, old_field: TBD, old_name: 出荷の数量, entity: EN-029, attr: quantity, rule: そのまま（販売の単位）}
   - {id: MAP-102, set: MS-05, old_table: "（なし）", old_field: "（なし）", old_name: 請求状態, entity: EN-029, attr: billing_status, rule: 預託補充の受注の出荷は請求対象外。ほかは移した請求明細に載っていれば請求済、無ければ未請求, default: 請求済}
+  - {id: MAP-203, set: MS-05, old_table: TBD, old_field: TBD, old_name: 返品の番号, entity: EN-031, attr: return_no, rule: "返品の記録を見分けられるときだけ移す。番号の頭に移行の印を付ける", rules: [MR-07, MR-18], decided_by: [DC-112]}
+  - {id: MAP-204, set: MS-05, old_table: TBD, old_field: TBD, old_name: 返品の元の受注番号と行の番号, entity: EN-031, attr: order_line_id, rule: 受注番号と行の番号で受注明細を引く（引けない行は一覧に出す）, rules: [MR-18]}
+  - {id: MAP-205, set: MS-05, old_table: TBD, old_field: TBD, old_name: 返品のロット番号, entity: EN-031, attr: lot_id, rule: 商品とロット番号でロットを引く（ロット番号が空ならロットなしの行）, rules: [MR-04, MR-18]}
+  - {id: MAP-206, set: MS-05, old_table: TBD, old_field: TBD, old_name: 返品の日, entity: EN-031, attr: return_date, rule: そのまま, rules: [MR-18]}
+  - {id: MAP-207, set: MS-05, old_table: TBD, old_field: TBD, old_name: 返品の数量, entity: EN-031, attr: quantity, rule: 販売の単位の正の数にする, rules: [MR-18]}
+  - {id: MAP-208, set: MS-05, old_table: TBD, old_field: TBD, old_name: 返品の戻し先の倉庫, entity: EN-031, attr: center_code, rule: 物流センターコードに読み替える, codes: [MC-07], rules: [MR-18]}
+  - {id: MAP-209, set: MS-05, old_table: "（なし）", old_field: "（なし）", old_name: 返品の状態, entity: EN-031, attr: status, rule: 過去の請求に載った返品は請求確定にする, default: 請求確定, rules: [MR-18]}
   - {id: MAP-103, set: MS-05, old_table: TBD, old_field: TBD, old_name: ロット番号, entity: EN-021, attr: lot_no, rule: そのまま, rules: [MR-10]}
   - {id: MAP-104, set: MS-05, old_table: TBD, old_field: TBD, old_name: 使用期限, entity: EN-021, attr: expiry_date, rule: "そのまま（同じロットで使用期限が違う行は一覧に出す）"}
   - {id: MAP-105, set: MS-05, old_table: "（なし）", old_field: "（なし）", old_name: ロットの区分, entity: EN-021, attr: lot_type, rule: ロット番号があればロット, rules: [MR-04], default: ロット}
@@ -141,9 +148,10 @@ items:
   - {id: MAP-126, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の単価, entity: EN-039, attr: unit_price, rule: そのまま, rules: [MR-08]}
   - {id: MAP-127, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の金額, entity: EN-039, attr: amount, rule: そのまま, rules: [MR-08]}
   - {id: MAP-128, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の税区分, entity: EN-039, attr: tax_code, rule: 税区分に読み替える, codes: [MC-04]}
+  - {id: MAP-210, set: MS-06, old_table: TBD, old_field: TBD, old_name: 請求の明細の税率, entity: EN-039, attr: tax_rate, rule: "いまの請求書に載った税率をそのまま入れる（項目が無ければ税区分と消費税の額から確かめて決める。TBD）", rules: [MR-08], decided_by: [DC-100]}
   - {id: MAP-129, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 請求税額の請求書番号, entity: EN-040, attr: invoice_no, rule: 請求の請求書番号と同じ, rules: [MR-07]}
   - {id: MAP-130, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 請求税額の税区分, entity: EN-040, attr: tax_code, rule: 請求明細の税区分ごとに 1 行作る}
-  - {id: MAP-131, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 請求税額の税率, entity: EN-040, attr: tax_rate, rule: 税区分の税率}
+  - {id: MAP-131, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 請求税額の税率, entity: EN-040, attr: tax_rate, rule: 請求明細の税率ごとに 1 行作る}
   - {id: MAP-132, set: MS-06, old_table: "（なし）", old_field: "（なし）", old_name: 請求税額の税抜金額, entity: EN-040, attr: subtotal, rule: 請求明細の金額を税区分ごとに合計する}
   - {id: MAP-133, set: MS-06, old_table: TBD, old_field: TBD, old_name: 税率ごとの消費税の額, entity: EN-040, attr: tax_amount, rule: "いまの請求書に税率ごとの額があればそのまま。無ければ請求の消費税の額を税率ごとに分ける（分け方は TBD）", rules: [MR-08]}
   # ---------------------------------------------------------------- MS-07 預託在庫の残り
@@ -204,6 +212,8 @@ items:
   - {id: MAP-185, set: MS-10, old_table: TBD, old_field: TBD, old_name: 税区分のコード, entity: EN-017, attr: tax_code, rule: 税区分に読み替える, codes: [MC-04], rules: [MR-17]}
   - {id: MAP-186, set: MS-10, old_table: TBD, old_field: TBD, old_name: 税区分の名前, entity: EN-017, attr: tax_name, rule: そのまま}
   - {id: MAP-187, set: MS-10, old_table: TBD, old_field: TBD, old_name: 税率, entity: EN-017, attr: tax_rate, rule: そのまま（小数 1 桁の百分率）}
+  - {id: MAP-211, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 税率の適用開始日, entity: EN-017, attr: valid_from, rule: "経理が出す税区分の一覧の適用開始日を入れる（過去の請求の税率の版も入れる）", rules: [MR-17], decided_by: [DC-100]}
+  - {id: MAP-212, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 税率の適用終了日, entity: EN-017, attr: valid_to, rule: "一覧の適用終了日。終わりの決まっていない版は 9999-12-31", default: "9999-12-31", rules: [MR-17], decided_by: [DC-100]}
   # ---------------------------------------------------------------- 2026-12-21 データの観点のレビューで足した行
   - {id: MAP-190, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割コード, entity: EN-005, attr: role_code, rule: 方式設計で決めた役割の一覧（個人情報を見られる範囲を含む）を初めの値として入れる, rules: [MR-17]}
   - {id: MAP-191, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割名, entity: EN-005, attr: role_name, rule: 役割の一覧の名前, rules: [MR-17]}

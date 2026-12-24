@@ -4,10 +4,10 @@ id: EN-024
 name: 受注ヘッダ
 concept: CE-012
 table: order_header
-decided_by: [DC-097]
+decided_by: [DC-097, DC-120, DC-129, DC-131, DC-137]
 kind: トランザクション
 tenant: false
-description: 卸が受けた注文の記録（電話・FAX・メールは営業事務が、Web は医療機関担当者が、EDI は注文から登録する）。状態は受注明細ごとに持つ
+description: 卸が受けた注文の記録（電話・FAX・メールは営業事務が、Web は医療機関担当者が、EDI は注文から登録する）。状態は受注明細ごとに持つ。預託補充の受注は単価を当てず金額は 0 円で、与信を比べない（販売許可は確認する。DC-137）
 history: {way: 履歴テーブル}
 attributes:
   - {name: 受注番号, column: order_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: シーケンス, format: "J + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 J00000000001）。年を含まず、年で 1 に戻さない。取り消し・戻しで欠番が出てよい。移した過去の受注番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す"}}
@@ -19,10 +19,10 @@ attributes:
   - {name: 納品先, column: destination_code, type: string(14), required: true, fk: EN-009.destination_code}
   - {name: 希望納品日, column: requested_date, type: date}
   - {name: 緊急受注, column: is_urgent, type: boolean, required: true, description: 受注ごとに人が付ける印}
-  - {name: 当日出荷対象, column: same_day_shipping, type: boolean, required: true, description: 緊急受注で 15 時までに受けたもの}
-  - {name: 注文, column: request_no, type: string(20), fk: EN-022.request_no, description: EDI の注文から作ったときの元の注文。1 つの注文から納品先ごとに受注を分けて作ることがあるので一意にしない（明細の対応は受注明細の注文明細で持つ。INQ-132）}
+  - {name: 当日出荷対象, column: same_day_shipping, type: boolean, required: true, decided_by: [DC-131], description: 緊急受注で 15 時 00 分 00 秒までに受けたもの（00 分 01 秒からは翌営業日）}
+  - {name: 注文, column: request_no, type: string(20), fk: EN-022.request_no, description: EDI の注文から作ったときの元の注文。1 つの注文から納品先ごとに受注を分けて作ることがあるので一意にしない（明細の対応は受注明細の注文明細で持つ。DC-120）}
   - {name: 受付者, column: received_by, type: string(36), required: true, fk: EN-004.user_id, description: 登録した営業事務か、Web で注文した医療機関担当者（EDI は取り込みを流した利用者）}
-  - {name: 税抜合計金額, column: total_amount, type: "decimal(12,0)", required: true, description: 受注明細の金額の合計。与信限度との比べに使う導出の列。受注明細を足す・直す・取り消すのと同じトランザクションで計算し直す}
+  - {name: 税抜合計金額, column: total_amount, type: "decimal(12,0)", required: true, description: 受注明細の金額の合計。与信限度と比べる見込みの額の元にする導出の列（比べるのは税率ごとの消費税を足した税込の額で、その額は持たない。DC-129）。受注明細を足す・直す・取り消すのと同じトランザクションで計算し直す}
   - {name: 与信判定, column: credit_result, type: "enum(未判定,限度内,超過)", required: true}
   - {name: 与信承認者, column: credit_approved_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-080], description: 与信の超過を承認した経理の課長の利用者（社員は利用者の社員番号から引く）}
   - {name: 与信承認日時, column: credit_approved_at, type: timestamp}
