@@ -117,8 +117,8 @@ items:
   key: api:codes:OPERATION_LOG_FAILED+VERSION_CONFLICT
   layer: API
   kind: エラーのコードの組
-  found: 同じエラーの組を 9 API に書いている
-  where: [API-045, API-046, API-047, API-091, API-092, API-105, API-106, API-108, API-111]
+  found: 同じエラーの組を 8 API に書いている
+  where: [API-045, API-046, API-047, API-091, API-092, API-106, API-108, API-111]
   decision: 採らない
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
@@ -149,16 +149,6 @@ items:
   kind: エラーのコードの組
   found: 同じエラーの組を 3 API に書いている
   where: [API-025, API-032, API-034]
-  decision: 採らない
-  to: ''
-  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
-  owner: interface-designer
-- id: CC-045
-  key: api:codes:DUPLICATE_KEY+OPERATION_LOG_FAILED+VERSION_CONFLICT
-  layer: API
-  kind: エラーのコードの組
-  found: 同じエラーの組を 3 API に書いている
-  where: [API-043, API-056, API-089]
   decision: 採らない
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
@@ -293,6 +283,16 @@ items:
   to: architecture.yaml
   reason: ''
   owner: system-architect
+- id: CC-045
+  key: api:codes:DUPLICATE_KEY+OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
 - id: CC-029
   key: api:codes:DUPLICATE_KEY+MASTER_NOT_FOUND+OPERATION_LOG_FAILED
   layer: API

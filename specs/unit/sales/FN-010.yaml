@@ -27,7 +27,7 @@ items:
   from: RL-06#R3
   pending: INQ-154
   decided_by: [DC-138]
-  input: {受注: 確定済の受注を変更で確認し直す, 明細 1: PRD-0000000000000005（受けた後に販売状態が販売終了）, 明細 2: PRD-0000000000000001（確認は通る）, 与信: 限度内}
+  input: {受注: 確定済の受注の明細 2 の数量を変えて確認し直す, 明細 1: PRD-0000000000000005（受けた後に販売状態が販売終了）, 明細 2: PRD-0000000000000001（確認は通る）, 与信: 限度内}
   expected: 2 行とも保留・保留理由 マスタ未登録になる
 - id: UT-136
   target: {module: MD-01, function: Order.decide_lines}
@@ -67,9 +67,9 @@ items:
   technique: デシジョンテーブル
   aspect: 正常
   from: RL-06#R8
-  decided_by: [DC-129]
+  decided_by: [DC-129, DC-180]
   input: {受注番号: 'J00000000002（明細 1 は確定・数量 10）', 変える数量: 10 から 2000, 与信の残り: 1000000, 単価: 1200, 版: 1}
-  expected: '販売許可と与信を確認し直し、与信が超過（受注の税込 2,640,000 = 1,200 × 2,000 + 消費税 10% が与信の残り 1,000,000 を超える）なので明細 1 は保留・保留理由 与信超過になる。受注の版は 2'
+  expected: '販売許可と与信を確認し直し、与信が超過（受注の税込 2,640,000 = 1,200 × 2,000 + 消費税 10% が与信の残り 1,000,000 を超える）なので受注の全部の明細が保留・保留理由 与信超過になる（与信の残りはこの受注の今の分を除いて計算した値）。受注の版は 2'
 - id: UT-141
   target: {module: MD-01, function: Order.decide_lines}
   fn: [FN-010]
@@ -77,8 +77,9 @@ items:
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
   from: RL-06#R9
+  decided_by: [DC-184]
   input: {明細 1 の状態: 出荷指示済, 操作: 数量を 10 から 12 に変える}
-  expected: ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10 のまま
+  expected: ORDER_NOT_CHANGEABLE（メッセージ「今の状態では変えられない明細があります」）を返し、明細 1 は数量 10 のまま
 - id: UT-142
   target: {module: MD-01, function: OrderLine.confirm}
   fn: [FN-010]
@@ -160,7 +161,7 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-003#REPORT_OUTPUT_FAILED
   input: {要求: GET /api/internal/orders（CSV で出す）, 合う受注: 120 件, 起こすこと: 置き場（S3）への書き込みが失敗}
-  expected: 500 REPORT_OUTPUT_FAILED（メッセージ「受注一覧を出せませんでした。急ぐときは控えのファイルを使ってください」）を返し、情報システム部へ 1 通知らせる。受注のデータは変わらない
+  expected: 500 REPORT_OUTPUT_FAILED（メッセージ「出せませんでした。急ぐときは控えのファイルを使ってください」）を返し、情報システム部へ 1 通知らせる。受注のデータは変わらない
 - id: UT-152
   target: {module: MD-28, function: InternalRouter.get_orders}
   fn: [FN-010]
@@ -176,7 +177,7 @@ items:
   aspect: 入力の誤り
   pending: INQ-154
   decided_by: [DC-138, DC-172]
-  input: {受注: 確定済の受注を変更で確認し直す, 明細 1: PRD-0000000000000005（受けた後に販売状態が販売終了）, 明細 2: PRD-0000000000000003（単価なし）, 与信: 超過}
+  input: {受注: 確定済の受注の明細 2 の数量を変えて確認し直す, 明細 1: PRD-0000000000000005（受けた後に販売状態が販売終了）, 明細 2: PRD-0000000000000003（単価なし）, 与信: 超過}
   expected: R3 が先に当たり、2 行とも保留・保留理由 マスタ未登録になる（単価なし・与信超過の理由は付けない）
 - id: UT-308
   target: {module: MD-01, function: Order.decide_lines}
@@ -193,8 +194,8 @@ items:
   aspect: 正常
   from: RL-06#R15
   pending: INQ-153
-  decided_by: [DC-137]
-  input: {受注区分: 預託補充, 医療機関: '1000000001（販売許可 有効期限 2032-03-31）', 納品先: 1000000001-001, 商品: PRD-0000000000000002, 数量: 2, 契約単価と標準単価: 無し, 与信の残り: 0}
+  decided_by: [DC-137, DC-180]
+  input: {受注区分: 預託補充, 医療機関: '1000000001（販売許可 有効期限 2032-03-31）', 納品先: 1000000001-001, 商品: PRD-0000000000000002, 数量: 2, 契約単価と標準単価: 無し, 与信の残り: 0, 医療機関の預託在庫有無: はい}
   expected: 201 を返し、受注明細 1 行（状態 確定・単価 0・金額 0）。単価なしの保留にも与信超過の保留にもしない
 - id: UT-1003
   target: {module: MD-13, function: RegisterOrder.execute}
@@ -204,8 +205,8 @@ items:
   error: LICENSE_INVALID
   from: RL-06#R15
   pending: INQ-153
-  decided_by: [DC-137]
-  input: {受注区分: 預託補充, 医療機関: '1000000001（販売許可 0 件）', 納品先: 1000000001-001, 商品: PRD-0000000000000002, 数量: 2}
+  decided_by: [DC-137, DC-180]
+  input: {受注区分: 預託補充, 医療機関: '1000000001（販売許可 0 件）', 納品先: 1000000001-001, 商品: PRD-0000000000000002, 数量: 2, 医療機関の預託在庫有無: はい}
   expected: 422 LICENSE_INVALID を返し、受注・受注明細は 0 件のまま（預託補充でも販売許可を確認する）
 - id: UT-1021
   target: {module: MD-01, function: Order.decide_lines}
@@ -217,3 +218,22 @@ items:
   decided_by: [DC-172]
   input: {受注: 確定済の受注を変更で確認し直す, 明細 1: PRD-0000000000000002 で販売許可 受けない（期限切れ）, 明細 2: PRD-0000000000000003（単価なし）, 与信: 超過}
   expected: 2 行とも保留・保留理由 販売許可再確認になる（単価なし・与信超過より先）
+# ---- 2026-12-24 改訂の 2 回目（DC-179〜183 の突き合わせの決め）
+- id: UT-1025
+  target: {module: MD-01, function: Order.decide_lines}
+  fn: [FN-010]
+  technique: 組み合わせ
+  aspect: 入力の誤り
+  from: RL-06#R8
+  pending: INQ-195
+  decided_by: [DC-172, DC-180]
+  input: {受注: 確定済の受注の明細 1 の数量を変えて確認し直す, 明細 1: PRD-0000000000000002 で販売許可 受けない（期限切れ）, 明細 2: PRD-0000000000000005（受けた後に販売終了）, 与信: 限度内}
+  expected: 2 行とも保留・保留理由 販売許可再確認になる（マスタ未登録より先）
+- id: UT-1035
+  target: {module: MD-28, function: InternalRouter.get_order}
+  fn: [FN-010, FN-014]
+  technique: 権限
+  aspect: 権限
+  decided_by: [DC-180]
+  input: {利用者: kacho01（経理の課長 SH-19）, 要求: GET /api/internal/orders/J00000000002, 明細 1: 打ち切り・打ち切った人 jimu01・打ち切り理由 欠品で出せない}
+  expected: 200 を返し、打ち切った人 jimu01・打ち切り日時・打ち切り理由「欠品で出せない」を返す

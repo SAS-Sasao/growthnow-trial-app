@@ -96,7 +96,7 @@ items:
   aspect: 境界値
   from: API-021#RESULT_LIMIT_OVER
   input: {要求: GET /api/internal/shipments（出荷一覧の CSV）, 合う出荷: 3001 件, 上限: 3000 件}
-  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う出荷が 3,000 件を超えました。条件を絞ってください」）を返す。3,000 件なら 200 で CSV に 3,000 行
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件を絞ってください」）を返す。3,000 件なら 200 で CSV に 3,000 行
 - id: UT-177
   target: {module: MD-28, function: InternalRouter.get_shipments}
   fn: [FN-012]

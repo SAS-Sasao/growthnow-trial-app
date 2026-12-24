@@ -120,8 +120,9 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-005#ORDER_NOT_CHANGEABLE
+  decided_by: [DC-184]
   input: {受注番号: 'J00000000002', 明細 1 の状態: 出荷指示済, 変える数量: 10 から 12, 版: 2}
-  expected: 422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10・版 2 のまま
+  expected: 422 ORDER_NOT_CHANGEABLE（メッセージ「今の状態では変えられない明細があります」）を返し、明細 1 は数量 10・版 2 のまま
 - id: UT-015
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
   fn: [FN-001, FN-007]
@@ -138,8 +139,9 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-005#LICENSE_INVALID
-  input: {受注番号: 'J00000000002（明細 1 行だけ）', 変える商品: PRD-0000000000000002, 医療機関の販売許可: 0 件, 版: 1}
-  expected: 422 LICENSE_INVALID を返し、明細 1 は商品 PRD-0000000000000001・状態 確定・版 1 のまま
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 行だけ）', 足す明細: PRD-0000000000000002 を数量 1（明細番号は空）, 医療機関の販売許可: 0 件, 版: 1}
+  expected: 422 LICENSE_INVALID を返し、変更の全部を戻す。明細は 1 行（PRD-0000000000000001・状態 確定）のまま・版 1
 - id: UT-017
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
   fn: [FN-001]
@@ -162,7 +164,8 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-006#ORDER_NOT_CHANGEABLE
-  input: {受注番号: 'J00000000002', 明細 1 の状態: 一部出荷, 版: 4}
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002', 明細 1 の状態: 一部出荷, 版: 4, 取消理由: 医療機関から取り消しの連絡}
   expected: 422 ORDER_NOT_CHANGEABLE を返し、明細 1 は一部出荷・版 4 のまま
 - id: UT-020
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
@@ -170,7 +173,8 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-006#VERSION_CONFLICT
-  input: {受注番号: 'J00000000002', 今の版: 2, 画面の版: 1}
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002', 今の版: 2, 画面の版: 1, 取消理由: 医療機関から取り消しの連絡}
   expected: 409 VERSION_CONFLICT を返し、明細は状態 確定・受注は版 2 のまま
 - id: UT-021
   target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
@@ -178,7 +182,8 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-006#LOCK_TIMEOUT
-  input: {受注番号: 'J00000000002', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1, 取消理由: 医療機関から取り消しの連絡}
   expected: 503 LOCK_TIMEOUT を返し、明細は状態 確定・受注は版 1 のまま（取消理由も空のまま）
 - id: UT-022
   target: {module: MD-28, function: InternalRouter.post_orders}
@@ -429,9 +434,9 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: ORDER_NOT_CHANGEABLE
-  decided_by: [DC-076]
-  input: {受注番号: 'J00000000002', 取り消す明細: 1, 版: 1, 起こすこと: 医療機関 1000000001 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷指示済になる}
-  expected: 行を取った後の更新（条件 状態が登録・保留・確定）が 0 件になり、422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返す。明細 1 は出荷指示済のまま・取消理由 空
+  decided_by: [DC-076, DC-184, DC-180]
+  input: {受注番号: 'J00000000002', 取り消す明細: 1, 版: 1, 起こすこと: 医療機関 1000000001 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷指示済になる, 取消理由: 医療機関から取り消しの連絡}
+  expected: 行を取った後の更新（条件 状態が登録・保留・確定）が 0 件になり、422 ORDER_NOT_CHANGEABLE（メッセージ「今の状態では変えられない明細があります」）を返す。明細 1 は出荷指示済のまま・取消理由 空
 - id: UT-867
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
   fn: [FN-001]
@@ -509,3 +514,87 @@ items:
   decided_by: [DC-138]
   input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000005（販売状態 販売終了）, 数量: 1, 受け方: 電話}
   expected: 422 MASTER_NOT_FOUND を返し、受注・受注明細は 0 件のまま（新しい受注はマスタ未登録の保留にしない）
+# ---- 2026-12-24 改訂の 2 回目（DC-179〜183 の突き合わせの決め）
+- id: UT-1026
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: INSTITUTION_SUSPENDED
+  from: API-005#INSTITUTION_SUSPENDED
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 は確定・数量 10・版 1）', 医療機関 1000000001 の取引状態: 取引停止, 変える数量: 10 から 12}
+  expected: 422 INSTITUTION_SUSPENDED（メッセージ「取引を止めている医療機関です」）を返し、明細 1 は数量 10・版 1 のまま
+- id: UT-1027
+  target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
+  fn: [FN-001]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-06#R10
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1・2 とも確定・版 1）', 医療機関の取引状態: 取引停止, 明細 1 の商品: 販売終了, 取り消す明細の番号: 空（全部）, 取消理由: 医療機関から取り消しの連絡}
+  expected: 200 を返し、明細 1・2 とも取り消し・取消理由が入る・版 2。取引状態・商品・単価・与信は確認しない
+- id: UT-1028
+  target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: ORDER_NOT_CHANGEABLE
+  from: API-006#ORDER_NOT_CHANGEABLE
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 は確定・明細 2 は出荷指示済・版 3）', 取り消す明細の番号: '1 と 2', 取消理由: 医療機関から取り消しの連絡, 版: 3}
+  expected: 422 ORDER_NOT_CHANGEABLE を返し、全部を戻す。明細 1 は確定・明細 2 は出荷指示済のまま・取消理由 空・版 3
+- id: UT-1029
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: ORDER_NOT_CHANGEABLE
+  from: API-005#ORDER_NOT_CHANGEABLE
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 は確定・数量 10、明細 2 は出荷指示済・数量 5、版 3）', 送る明細: '明細 1 の数量 12 と明細 2 の数量 6', 版: 3}
+  expected: 422 ORDER_NOT_CHANGEABLE を返し、変更の全部を戻す。明細 1 は数量 10・明細 2 は数量 5 のまま・版 3
+- id: UT-1030
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 は確定・数量 10、明細 2 は出荷指示済・数量 5、明細 3 は確定・数量 2、版 3）', 送る明細: '明細 1 の数量 12 と、同じ中身の明細 2。明細 3 は送らない', 与信: 限度内, 版: 3}
+  expected: 200 を返し、明細 1 は数量 12・確定。明細 2 は出荷指示済・数量 5、明細 3 は確定・数量 2 のまま（取り消さず、確認もしない）・版 4
+- id: UT-1031
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001, FN-011]
+  technique: エラー
+  aspect: 入力の誤り
+  error: ORDER_NOT_CHANGEABLE
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 は確定、明細 2 は出荷指示済、緊急受注 無し、版 3）', 変える緊急受注の印: 有り, 版: 3}
+  expected: 422 ORDER_NOT_CHANGEABLE を返し、緊急受注 無し・版 3 のまま
+- id: UT-1032
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001, FN-011]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-04#R2
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1・2 とも確定、受付日時 2027-04-05T14:00:00+09:00 の月曜、緊急受注 無し、版 1）', 変える緊急受注の印: 有り, 版: 1}
+  expected: 200 を返し、緊急受注 有り・当日出荷対象 真になる（登録のときに受けた時刻で緊急受注判定をやり直す）・版 2
+- id: UT-1033
+  target: {module: MD-13, function: ChangeOrCancelOrder.cancel}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  decided_by: [DC-180]
+  input: {受注番号: 'J00000000002（明細 1 は確定・版 1）', 取消理由: '空・200 字・201 字の 3 とおり', 版: 1}
+  expected: '空と 201 字は 400 VALIDATION_ERROR で明細 1 は確定・版 1 のまま。200 字は 200 を返し、明細 1 は取り消し・版 2'
+- id: UT-1034
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-180]
+  input: {受注区分: 預託補充, 医療機関: '1000000001（預託在庫有無 いいえ）', 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 2}
+  expected: 400 VALIDATION_ERROR を返し、受注・受注明細は 0 件のまま

@@ -42,8 +42,9 @@ items:
   aspect: 入力の誤り
   error: PRICE_NOT_FOUND
   from: RL-01#R3
+  decided_by: [DC-184]
   input: {医療機関: '1000000001', 商品: PRD-0000000000000003, 判定日: 2027-04-05, 数量: 2, 使う側: 受注}
-  expected: PRICE_NOT_FOUND（メッセージ「単価がありません。商品部へ標準単価の登録を頼んでください」）を返す。受注明細は単価 空・金額 空・状態 保留・保留理由 単価なしになる
+  expected: PRICE_NOT_FOUND（メッセージ「単価が登録されていません」）を返す。受注明細は単価 空・金額 空・状態 保留・保留理由 単価なしになる
 - id: UT-086
   target: {module: MD-01, function: PriceApplication.apply}
   fn: [FN-007, FN-023]
@@ -127,20 +128,22 @@ items:
   expected: 403 FORBIDDEN を返し、単価を返さない
 - id: UT-096
   target: {module: MD-19, function: MaintainProduct.register_standard_price}
-  fn: [FN-007]
-  technique: エラー
-  aspect: 二重登録
-  from: API-056#DUPLICATE_KEY
+  fn: [FN-007, FN-034]
+  technique: 境界値
+  aspect: 境界値
+  from: API-056#PRICE_PERIOD_OVERLAP
+  decided_by: [DC-182]
   input: {商品: PRD-0000000000000001, 適用開始日: 2026-04-01（同じ商品・同じ適用開始日の標準単価が 1 行ある）, 標準単価: 1600}
-  expected: 409 DUPLICATE_KEY（メッセージ「同じコードがもう登録されています」）を返し、標準単価は 1,500 の 1 行のまま
+  expected: 422 PRICE_PERIOD_OVERLAP（メッセージ「同じ期間に始まる単価がもうあります」）を返し、標準単価は 1,500 の 1 行のまま
 - id: UT-097
   target: {module: MD-19, function: MaintainProduct.register_standard_price}
-  fn: [FN-007]
+  fn: [FN-007, FN-034]
   technique: エラー
-  aspect: 排他の衝突
-  from: API-056#VERSION_CONFLICT
-  input: {商品: PRD-0000000000000001（今の版 4）, 画面の版: 3, 適用開始日: 2027-10-01, 標準単価: 1600}
-  expected: 409 VERSION_CONFLICT を返し、標準単価は 1 行（1,500）・商品は版 4 のまま
+  aspect: 入力の誤り
+  from: API-056#PRICE_PERIOD_OVERLAP
+  decided_by: [DC-182]
+  input: {商品: PRD-0000000000000001, すでにある版: 適用開始日 2027-10-01 の標準単価 1600, 足す適用開始日: 2027-04-01, 標準単価: 1550}
+  expected: 422 PRICE_PERIOD_OVERLAP（新しい開始日以後に始まる版がある）を返し、標準単価の行は増えず、いまある行の適用終了日も変わらない
 # ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
 - id: UT-1012
   target: {module: MD-01, function: PriceApplication.apply}
@@ -151,3 +154,20 @@ items:
   decided_by: [DC-136]
   input: {医療機関: '1000000001', 商品: PRD-0000000000000001（入数 10）, 販売単位の単価: 1234.50, 判定日（使用日）: 2027-04-05, 消費数量（最小単位）: 7, 使う側: 預託在庫の消費報告}
   expected: '金額 864（1,234.50 × 7 ÷ 10 = 864.15 の円未満を切り捨て。1 個の単価を先に丸めない）'
+# ---- 2026-12-24 改訂の 2 回目（DC-179〜183 の突き合わせの決め）
+- id: UT-1045
+  target: {module: MD-13, function: ApplyPrice.check_order_prices}
+  fn: [FN-007, FN-008]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-180]
+  input: {要求: POST /api/internal/order-price-checks, 受注区分: 預託補充, 医療機関: '1000000001（預託在庫有無 はい）', 明細: PRD-0000000000000001 を数量 10}
+  expected: 200 を返し、明細 1 の単価・単価種別・金額は返さない（販売許可の結果は返す）。受注は 0 件のまま
+- id: UT-1046
+  target: {module: MD-19, function: MaintainProduct.register_standard_price}
+  fn: [FN-007]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-182]
+  input: {商品: PRD-0000000000000001, いまの版: 適用開始日 2026-04-01・適用終了日 9999-12-31・1500, 足す適用開始日: 2027-10-01, 適用終了日: 空, 標準単価: 1600}
+  expected: いまの版の適用終了日が 2027-09-30 になり、新しい版は 2027-10-01〜9999-12-31・1,600 で保存する。応答の新しい版の適用終了日は空

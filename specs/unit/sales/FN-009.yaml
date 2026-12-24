@@ -96,7 +96,8 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-007#NOT_ON_HOLD
-  input: {受注番号: 'J00000000008（明細の状態 確定）', 利用者: kacho01, 版: 1}
+  decided_by: [DC-181]
+  input: {受注番号: 'J00000000008（明細の状態 確定）', 利用者: kacho01, 版: 1, 取消理由: 支払いの遅れ}
   expected: 422 NOT_ON_HOLD を返し、明細は確定・版 1 のまま
 - id: UT-126
   target: {module: MD-13, function: ApproveHeldOrder.reject}
@@ -104,7 +105,8 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-007#VERSION_CONFLICT
-  input: {受注番号: 'J00000000007（今の版 2）', 画面の版: 1, 利用者: kacho01}
+  decided_by: [DC-181]
+  input: {受注番号: 'J00000000007（今の版 2）', 画面の版: 1, 利用者: kacho01, 取消理由: 支払いの遅れ}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 2 のまま
 - id: UT-127
   target: {module: MD-13, function: ApproveHeldOrder.approve}
@@ -154,8 +156,9 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-046#VERSION_CONFLICT
-  input: {医療機関: '1000000001（今の版 5）', 画面の版: 4, 変える与信限度額: 5000000 から 6000000}
-  expected: 409 VERSION_CONFLICT を返し、与信限度額は 5,000,000・版 5 のまま
+  decided_by: [DC-179]
+  input: {医療機関: '1000000001', 与信限度の行の今の版: 5, 画面の版: 4, 変える与信限度額: 5000000 から 6000000}
+  expected: 409 VERSION_CONFLICT を返し、請求先の与信限度の行は限度額 5,000,000・版 5 のまま（医療機関の版は使わない）
 # ---- 2026-12-21 改訂（DC-071・DC-077・DC-082・DC-084。独立レビュー R2-06 と U1・TC2 の抜け）
 - id: UT-880
   target: {module: MD-13, function: ApproveHeldOrder.approve}
@@ -278,3 +281,31 @@ items:
   decided_by: [DC-156]
   input: {要求: GET /api/internal/order-holds（kacho01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う保留受注が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
+# ---- 2026-12-24 改訂の 2 回目（DC-179〜183 の突き合わせの決め）
+- id: UT-1042
+  target: {module: MD-13, function: ApproveHeldOrder.reject}
+  fn: [FN-009]
+  technique: エラー
+  aspect: 入力の誤り
+  error: HOLD_NOT_APPROVABLE
+  from: API-007#HOLD_NOT_APPROVABLE
+  decided_by: [DC-181]
+  input: {受注番号: 'J00000000010（保留 販売許可再確認・版 1）', 利用者: kacho01, 版: 1, 取消理由: 支払いの遅れ}
+  expected: 422 HOLD_NOT_APPROVABLE（メッセージ「与信超過でない保留は承認できません（営業事務が直します）」）を返し、明細は保留・版 1 のまま。知らせの送信待ちは 0 行
+- id: UT-1043
+  target: {module: MD-13, function: ApproveHeldOrder.reject}
+  fn: [FN-009]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  decided_by: [DC-181]
+  input: {受注番号: 'J00000000007（保留 与信超過・版 1）', 利用者: kacho01, 版: 1, 取消理由: '空・200 字・201 字の 3 とおり'}
+  expected: '空と 201 字は 400 VALIDATION_ERROR で保留・版 1 のまま。200 字は 200 を返し、明細は取り消し・版 2'
+- id: UT-1044
+  target: {module: MD-13, function: ApproveHeldOrder.approve}
+  fn: [FN-009]
+  technique: デシジョンテーブル
+  aspect: 排他の衝突
+  decided_by: [DC-181]
+  input: {受注番号: 'J00000000008（明細の状態 確定・今の版 2）', 利用者: kacho01, 画面の版: '1 と 2 の 2 とおり'}
+  expected: '版 1 は 409 VERSION_CONFLICT（版を状態より先に比べる）。版 2 は 422 NOT_ON_HOLD。どちらも明細は確定・版 2 のまま'
