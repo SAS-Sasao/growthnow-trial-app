@@ -94,6 +94,7 @@ def test_IT_16_P01(setup, new_page):
         clerk_page = login(new_page, clerk)
         open_path(clerk_page, "/sc-21")
         press(clerk_page, "新しく登録")
+        expect(button(clerk_page, "医療機関を登録")).to_be_visible()  # 前の画面の欄に打たないよう、移った先を待つ
         fill_institution(clerk_page, institution, billing, sales)
         press(clerk_page, "医療機関を登録")
         expect(section(clerk_page, "納品先")).to_be_visible()
@@ -121,8 +122,9 @@ def test_IT_16_P01(setup, new_page):
                   count("sales_license", "institution_code", institution)]
         open_path(clerk_page, "/sc-21")
         fill(clerk_page, "医療機関コード", institution)
-        press(clerk_page, "検索")
+        press(clerk_page, "探す")
         listed = clerk_page.get_by_role("row").filter(has_text=institution)
+        expect(listed).to_have_count(1)
         shown = listed.count() == 1
         case.expect(clerk_page, 1, counts == [1, 1, 1, 1, 1] and shown,
                     f"行 {counts}（請求先・医療機関・納品先・与信限度・販売許可）・一覧に出た {shown}")
@@ -146,7 +148,7 @@ def test_IT_16_P02(setup, new_page):
         press(page, "与信限度を設定")
         shown, actual = message(page, "与信限度を登録しました")
         case.step(page, 2)
-        found = row(f"SELECT credit_limit_amount::bigint FROM credit_limit WHERE billing_code = {q(billing)}")
+        found = row(f"SELECT credit_limit::bigint FROM credit_limit WHERE billing_code = {q(billing)}")
         case.expect(page, 2, shown and found == ["0"], f"画面「{actual}」・与信限度 {found}")
 
 
@@ -186,6 +188,7 @@ def test_IT_16_P05(setup, new_page):
         page = login(new_page, clerk)
         open_path(page, "/sc-21")
         press(page, "新しく登録")
+        expect(button(page, "医療機関を登録")).to_be_visible()  # 前の画面の欄に打たないよう、移った先を待つ
         fill_institution(page, institution, billing, sales)
         posts = []
         page.on("request", lambda r: posts.append(r.url)

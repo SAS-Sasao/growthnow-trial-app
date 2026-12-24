@@ -360,10 +360,11 @@ def choose(page, name, **option):
     field(page, name).select_option(**option)
 
 
-def code_field(page, name, value):
-    field(page, name).fill(value)
-    field(page, name).press("Tab")
-    page.wait_for_load_state("networkidle")
+def code_field(part, name, value):
+    """part は画面か、画面の中の区画。"""
+    field(part, name).fill(value)
+    field(part, name).press("Tab")
+    getattr(part, "page", part).wait_for_load_state("networkidle")
 
 
 def check(page, name, on=True):

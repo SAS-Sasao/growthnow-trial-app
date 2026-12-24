@@ -17,7 +17,7 @@ from test_master_it16_institution import INSTITUTIONS, add_license, count, fill_
 
 _KEYS = ("version", "institution_name", "institution_name_kana", "institution_type", "billing_code", "office_code",
          "sales_rep_no", "closing_day_type", "trade_status", "phone_no", "postal_code", "address",
-         "invoice_mail_required", "lot_print_required", "consignment_stock", "web_order_allowed", "edi_enabled",
+         "invoice_mail_required", "lot_on_invoice", "consignment_enabled", "web_order_enabled", "edi_enabled",
          "edi_partner_code", "trade_stopped_on")
 
 RUN_NOTICE = """
@@ -232,7 +232,7 @@ def test_IT_16_P23(setup, new_page):
         fill(clerk_page, "電話番号", "000-000-0009")
         press(clerk_page, "医療機関を変更")
         case.step(clerk_page, 2)
-        limit = row(f"SELECT credit_limit_amount::bigint FROM credit_limit WHERE billing_code = {q(billing)}")
+        limit = row(f"SELECT credit_limit::bigint FROM credit_limit WHERE billing_code = {q(billing)}")
         found = institution_row("version, phone_no", institution)
         case.expect(clerk_page, 1, limit == ["600000"] and found == ["2", "000-000-0009"],
                     f"与信限度 {limit}・医療機関の版と電話番号 {found}")
@@ -246,6 +246,8 @@ def test_IT_16_P24(setup, new_page):
         page = login(new_page, clerk)
         open_path(page, "/sc-06")
         fill_institution(page, institution, billing)
+        # 請求先の締め日区分が欄に写ってから登録する
+        expect(section(page, "請求の設定").get_by_label("締め日区分")).to_have_value("20日")
         press(page, "医療機関を登録")
         expect(section(page, "納品先")).to_be_visible()
         case.step(page, 1)
@@ -253,8 +255,8 @@ def test_IT_16_P24(setup, new_page):
         billing_section.scroll_into_view_if_needed()
         selected = billing_section.get_by_label("締め日区分")
         shown = (selected.input_value() if selected.count() else billing_section.inner_text().replace("\n", " "))
-        found = institution_row("closing_day_type, invoice_mail_required, lot_print_required, consignment_stock, "
-                                "web_order_allowed, edi_enabled", institution)
+        found = institution_row("closing_day_type, invoice_mail_required, lot_on_invoice, consignment_enabled, "
+                                "web_order_enabled, edi_enabled", institution)
         case.expect(page, 1, "20日" in shown and found == ["20日", "f", "f", "f", "f", "f"],
                     f"画面の締め日区分「{shown}」・行 {found}")
 
@@ -265,7 +267,7 @@ def test_IT_16_P26(setup, new_page):
     institution = setup.institution(phone_no="000-000-0001")
 
     def stored():
-        return institution_row("web_order_allowed, version", institution)
+        return institution_row("web_order_enabled, version", institution)
 
     with Case("IT-16", "P26") as case:
         page = open_institution(new_page, admin, institution)
@@ -326,7 +328,7 @@ def test_IT_16_P28(setup, new_page):
         page = login(new_page, admin)
         open_path(page, "/operation-logs")
         fill(page, "対象キー", key)
-        press(page, "検索")
+        press(page, "探す")
         page.get_by_role("row").filter(has_text="変更").first.click()
         message(page, "2031-12-31")
         case.step(page, 2)

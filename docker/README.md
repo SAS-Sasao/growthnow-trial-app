@@ -178,9 +178,18 @@ HELP_DESK_EMAIL=helpdesk@example.invalid
 見本データは道具 `seed-local`（MD-30）が入れる。`APP_ENV=local` のときだけ動き、何度流してもよい。
 CSV は `seeds/local/{テーブルの物理名}.csv`（架空の値だけ。Git に入れる）で、`api` には `/app/seeds` に読み取り専用で載る。
 架空の利用者 15 人（社内 12 人・医療機関の担当者 3 人）と役割が入る。
+マスタの架空の行も入る: 医療機関 `LOCAL001`（納品先 2・販売許可 2。1 件は期限が近い）、請求先 `LOCALB01`（与信限度つき）、商品 `LOCALP0001`〜`0003` と標準単価、契約単価 2 件（承認 1・入力 1）、
+物流センター 2・医療機器分類 4・販売許可種別 2・税区分 2・採番、2027 年の祝日とセンター稼働日の一部、請求書の発行元。法令の区分・税率も架空の見本で、本番の値ではない。
 
 ```bash
 docker compose exec -T api python -m growthnow_trial.seed_local
+```
+
+手で起動するジョブ（どれも終了コード 0 が正常、1 が異常終了か見送り。`BT-14` の見送りだけは 0）:
+
+```bash
+docker compose exec -T api python -m growthnow_trial.jobs BT-10             # 販売許可期限通知。送信待ちの行を作る所まで（メールはまだ送らない）
+docker compose exec -T api python -m growthnow_trial.jobs BT-16 <フォルダ>  # 初期データ登録。フォルダはコンテナの中の道筋
 ```
 
 使える画面。ログイン ID と 6 桁のコードを入れると入れる（コードは初めのパスワードの代わり。画面の「パスワード」の欄に入れる）。
@@ -191,6 +200,13 @@ docker compose exec -T api python -m growthnow_trial.seed_local
 | メニュー | `/menu` | `/menu` |
 | 利用者・権限管理 | `/users`（IT_ADMIN） | — |
 | 操作記録照会 | `/operation-logs`（IT_ADMIN・INTERNAL_AUDIT） | — |
+| マスタ一覧（医療機関・請求先・商品・契約単価のタブ） | `/sc-21`（タブは役割で決まる） | — |
+| 医療機関マスタ登録 | `/sc-06?code=LOCAL001`（`code` が無ければ新規） | — |
+| 請求先マスタ登録 | `/sc-29?code=LOCALB01`（ACCOUNTING） | — |
+| 商品マスタ登録 | `/sc-07?code=LOCALP0001`（登録と変更は PRODUCT） | — |
+| 契約単価登録 | `/sc-08`（入力は SALES_ADMIN、承認と差し戻しは BRANCH_MANAGER） | — |
+| 営業日カレンダー登録 | `/sc-35`（営業日は IT_ADMIN、センター稼働日は LOGISTICS） | — |
+| 請求書発行元設定 | `/sc-36`（ACCOUNTING） | — |
 | パスワードの再設定・変更 | `/password-reset`・`/password` | 同じ |
 | ヘルプ | `/help` | `/help` |
 

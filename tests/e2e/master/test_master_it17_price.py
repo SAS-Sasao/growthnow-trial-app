@@ -82,10 +82,10 @@ def open_product(new_page, who, product):
 
 def add_price(page, valid_from, price, valid_to=None):
     part = section(page, "標準単価の履歴")
-    part.get_by_label("適用開始日").fill(valid_from)
-    part.get_by_label("標準単価", exact=False).last.fill(price)
+    part.get_by_role("textbox", name="適用開始日").fill(valid_from)
+    part.get_by_role("textbox", name="標準単価").last.fill(price)
     if valid_to:
-        part.get_by_label("適用終了日").fill(valid_to)
+        part.get_by_role("textbox", name="適用終了日").fill(valid_to)
 
 
 def open_contract(new_page, who, institution, product, valid_from="2028-03-01"):
@@ -103,8 +103,9 @@ def open_new_contract(new_page, who):
 
 
 def fill_contract(page, institution, product, valid_from, price, valid_to=None):
-    code_field(page, "医療機関", institution)
-    code_field(page, "商品", product)
+    form = section(page, "契約単価")
+    code_field(form, "医療機関", institution)
+    code_field(form, "商品", product)
     fill(page, "適用開始日", valid_from)
     if valid_to:
         fill(page, "適用終了日", valid_to)
@@ -133,6 +134,7 @@ def test_IT_17_P01(setup, new_page):
         open_path(page, "/sc-21")
         page.get_by_role("tab", name="商品").or_(button(page, "商品")).first.click()
         press(page, "新しく登録")
+        expect(button(page, "商品を登録")).to_be_visible()  # 前の画面の欄に打たないよう、移った先を待つ
         fill_product(page, product, barcode=barcode)
         press(page, "商品を登録")
         expect(section(page, "標準単価の履歴")).to_be_visible()
@@ -142,8 +144,10 @@ def test_IT_17_P01(setup, new_page):
         open_path(page, "/sc-21")
         page.get_by_role("tab", name="商品").or_(button(page, "商品")).first.click()
         fill(page, "商品コード", product)
-        press(page, "検索")
-        listed = page.get_by_role("row").filter(has_text=product).count()
+        press(page, "探す")
+        found_rows = page.get_by_role("row").filter(has_text=product)
+        found_rows.first.wait_for()  # 結果の描画を待つ
+        listed = found_rows.count()
         counts = [count("product", product), count("standard_price", product)]
         case.expect(page, 1, counts == [1, 1] and listed == 1,
                     f"商品と標準単価の行 {counts}・一覧の行 {listed}")
@@ -210,8 +214,8 @@ def test_IT_17_P04(setup, new_page):
 
 def test_IT_17_P05(setup, new_page):
     tax = code("9", 4)
-    psql(f"INSERT INTO tax_type (tax_code, valid_from, tax_name, tax_rate, accounting_tax_code, {COLS}) VALUES "
-         f"({q(tax)}, '2019-10-01', '架空の消える税区分', 10, 'T0', {AUDIT})")
+    psql(f"INSERT INTO tax_type (tax_code, valid_from, valid_to, tax_name, tax_rate, accounting_tax_code, {COLS}) VALUES "
+         f"({q(tax)}, '2019-10-01', '9999-12-31', '架空の消える税区分', 10, 'T0', {AUDIT})")
     try:
         register_fails(setup, new_page, "P5", "税区分がマスタにありません。探して選び直してください",
                        before_submit=lambda: psql(f"DELETE FROM tax_type WHERE tax_code = {q(tax)}"), tax=tax)
@@ -357,6 +361,7 @@ def test_IT_17_P13(setup, new_page):
         case.expect(page, 1, all(seen) and total == 0, f"画面の文が出た {seen}「{actual}」・行 {total}")
         fill_contract(page, institution, product, "2028-03-01", "0.01")
         press(page, "契約単価を登録")
+        message(page, "契約単価を登録しました。営業所長の承認の後に受注に当たります")
         case.step(page, 4)
         found = state(institution, product)
         case.expect(page, 2, found[:1] == ["入力"] and found[2:] == ["0.01"], f"行 {found}")
@@ -507,7 +512,8 @@ def test_IT_17_P24(setup, new_page):
         api = setup.api("所長2")
         answers = [problem(api.call("POST", path + "/approve", {"version": 1})),
                    problem(api.call("POST", path + "/reject", {"version": 1, "reject_reason": "確認"}))]
-        page = open_contract(new_page, other, institution, product)
+        # 担当の外の契約単価は開いても出ない。履歴の区画を待たずに撮る
+        page = open_path(login(new_page, other), f"/sc-08?institution={institution}&product={product}&from=2028-03-01")
         case.step(page, 1)
         case.step(page, 2)
         found = state(institution, product)

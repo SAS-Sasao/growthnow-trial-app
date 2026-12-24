@@ -54,7 +54,7 @@ class Files:
             "license_kind": [[c, f"架空の許可 {c}", self.classes[-1]] for c in self.licenses],
             "sales_office": [[c, f"架空の営業所 {c}", "営業所", "000-000-0000"] for c in self.offices],
             "distribution_center": [[c, f"架空の物流センター {c}", "W" + c, "false", "停止"] for c in self.centers],
-            "tax_type": [[c, "2019-10-01", "", f"架空の税区分 {c}", rate, "T" + c]
+            "tax_type": [[c, "2019-10-01", "9999-12-31", f"架空の税区分 {c}", rate, "T" + c]
                          for c, rate in zip(self.taxes, ["10", "8"])],
             "number_sequence": [[n, "1"] for n in self.numbers],
             "role": [line.split("|") for line in roles],
@@ -160,13 +160,13 @@ def test_IT_26_P04(setup, new_page):
 
     with Case("IT-26", "P4") as case:
         rc, output = load({"tax_type": [[tax, "2019-10-01", "2028-02-29", "架空の税区分", "10", "T1"],
-                                        [tax, "2028-03-01", "", "架空の税区分", "12", "T1"]]})
+                                        [tax, "2028-03-01", "9999-12-31", "架空の税区分", "12", "T1"]]})
         two = versions()
         used = psql(f"SELECT tax_code FROM product WHERE product_code = {q(product)}")
         page = sheet(new_page, "税区分の版を足すファイル", rc, output, two)
         case.step(page, 1)
         case.expect(page, 1, rc == 0 and len(two) == 2 and used == tax, f"版 {two}・商品の税区分 {used}")
-        rc, output = load({"tax_type": [[tax, "2028-01-01", "", "架空の税区分", "11", "T1"]]})
+        rc, output = load({"tax_type": [[tax, "2028-01-01", "9999-12-31", "架空の税区分", "11", "T1"]]})
         page = sheet(new_page, "期間の重なる税区分のファイル", rc, output, versions())
         case.step(page, 2)
         noted = journal()

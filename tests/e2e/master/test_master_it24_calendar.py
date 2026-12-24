@@ -60,7 +60,7 @@ def open_calendar(new_page, who, year=2029):
 
 
 def month(page, number):
-    page.get_by_role("group", name="対象").get_by_role("button", name=f"{number}月").click()
+    page.get_by_role("group", name="対象").get_by_role("button", name=f"{number}月", exact=True).click()
 
 
 def set_holiday(page, date_label, name):
