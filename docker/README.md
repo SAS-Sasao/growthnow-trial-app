@@ -16,7 +16,7 @@ Python のライブラリ（FastAPI・SQLAlchemy・WeasyPrint ほか）、OS の
 ```bash
 cp .env.example .env        # 初回だけ。パスワードを手元の値に変える
 bash docker/up.sh           # ポートの空きを確かめて起動し、healthy まで待つ
-bash docker/seed-users.sh   # 手元の架空の利用者を入れる（下の「手元の利用者と見本データ」。seed-local ができるまで）
+docker compose exec -T api python -m growthnow_trial.seed_local   # 見本データを入れる（下の「手元の利用者と見本データ」）
 curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 ```
 
@@ -156,7 +156,7 @@ docker compose -f compose.yaml -f .devcontainer/compose.yaml run --rm --no-deps 
 |---|---|---|
 | `PUBLIC_URL_INTERNAL` | `http://127.0.0.1:15173` | 社内向けの公開の URL（DC-190）。`WEB_INTERNAL_PORT` を変えれば既定も変わる |
 | `PUBLIC_URL_PORTAL` | `http://127.0.0.1:15174` | 医療機関向けの公開の URL。`WEB_PORTAL_PORT` を変えれば既定も変わる |
-| `HELP_DESK_PHONE` | `000-0000-0000` | 問合せの窓口の電話（架空。DC-110） |
+| `HELP_DESK_PHONE` | `000-000-0000` | 問合せの窓口の電話（架空。DC-110） |
 | `HELP_DESK_EMAIL` | `helpdesk@example.invalid` | 問合せの窓口のメール（架空） |
 
 `.env.example` に足す項目（人が足す。担当は書けない場所）:
@@ -167,7 +167,7 @@ DB_OWNER_PASSWORD=
 DB_PURGE_PASSWORD=
 PUBLIC_URL_INTERNAL=http://127.0.0.1:15173
 PUBLIC_URL_PORTAL=http://127.0.0.1:15174
-HELP_DESK_PHONE=000-0000-0000
+HELP_DESK_PHONE=000-000-0000
 HELP_DESK_EMAIL=helpdesk@example.invalid
 ```
 
@@ -175,14 +175,26 @@ HELP_DESK_EMAIL=helpdesk@example.invalid
 
 ### 手元の利用者と見本データ
 
-見本データは道具 `seed-local`（MD-30。`docker compose exec api python -m growthnow_trial.seed_local`。**まだ無い**）に寄せる。
+見本データは道具 `seed-local`（MD-30）が入れる。`APP_ENV=local` のときだけ動き、何度流してもよい。
 CSV は `seeds/local/{テーブルの物理名}.csv`（架空の値だけ。Git に入れる）で、`api` には `/app/seeds` に読み取り専用で載る。
-
-`seed-local` ができるまでは、起動した後に次を流す。架空の利用者 15 人（社内 12 人・医療機関の担当者 3 人）を手元の DB に入れ、利用者の一覧が無ければ見本を置く。
+架空の利用者 15 人（社内 12 人・医療機関の担当者 3 人）と役割が入る。
 
 ```bash
-bash docker/seed-users.sh
+docker compose exec -T api python -m growthnow_trial.seed_local
 ```
+
+使える画面。ログイン ID と 6 桁のコードを入れると入れる（コードは初めのパスワードの代わり。画面の「パスワード」の欄に入れる）。
+
+| 画面 | 社内 http://127.0.0.1:15173 | 医療機関 http://127.0.0.1:15174 |
+|---|---|---|
+| ログイン | `/login` | `/login` |
+| メニュー | `/menu` | `/menu` |
+| 利用者・権限管理 | `/users`（IT_ADMIN） | — |
+| 操作記録照会 | `/operation-logs`（IT_ADMIN・INTERNAL_AUDIT） | — |
+| パスワードの再設定・変更 | `/password-reset`・`/password` | 同じ |
+| ヘルプ | `/help` | `/help` |
+
+メニューにあるほかの業務の画面は、まだ「準備中」の案内になる。
 
 | ログイン ID（`@example.com`） | コード | 見本データで付ける役割 |
 |---|---|---|
@@ -195,16 +207,11 @@ bash docker/seed-users.sh
 - 一覧の形（DC-101）: UTF-8 の CSV、見出し `login_id,code`、1 行 1 人、`code` は 6 桁の数字。名前と役割は持たず、DB の値を使う。
   ログイン ID が DB の利用者に無い人は入れない。見本は `docker/local-users.csv.example`。本番の利用者の情報を混ぜない
 - 前に置いた `local-data/users/local-users.csv` は上書きしない。3 人の古い一覧が残っていたら、見本を写し直す
-- `seed-users.sh` は**役割を入れない**。上の表の役割は `seeds/local/user_role.csv` を `seed-local` が入れると付く
-- `APP_ENV=local` でないときは入れない
+- `docker/up.sh` は、一覧が無いときだけ見本を `local-data/users/local-users.csv` に置く。一覧が無いか `code` が 6 桁の数字でないと、`api` は起動を止める
 
-`docker/seed-users.sh`・`docker/seed-local-users.sql` は、次がそろったら外す。
+`docker/seed-users.sh`・`docker/seed-local-users.sql` は前の入れ方で、役割は入らない。`tests/env/test_local_users.py` を `seeds/local/app_user.csv` と比べる形に直したら外す。
 
-1. `seed-local` があり、`seeds/local/` の CSV で 15 人と 15 の役割が入ることを確かめた
-2. 利用者の一覧の見本を `local-data/users/local-users.csv` に置く役目を、`seed-local` か `docker/up.sh` が引き継いだ
-3. `tests/env/test_local_users.py` の SQL を読むテストを、`seeds/local/app_user.csv` と比べる形に直した（テストの担当）
-
-ログインと、これらの設定を読むコードはまだ無いので、実装チームが作る。Cognito・S3・SES・外部の相手先へはつながない。鍵やトークンは置かない。
+Cognito・S3・SES・外部の相手先へはつながない。鍵やトークンは置かない。
 コンテナの利用者は UID 1000。手元の UID が違う Linux では `local-data/` に書けないことがある。
 
 ## よく使われるパスワードの一覧（MD-09・DC-197）

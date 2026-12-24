@@ -8,6 +8,9 @@ if [ ! -f .env ]; then
 fi
 bash docker/check-ports.sh
 # api に読み取りで載せるフォルダ。無いと Docker が root の持ち物で作る
-mkdir -p seeds/local
+mkdir -p seeds/local local-data/users
+# 手元の認証は利用者の一覧（DC-101）が無いと起動を止める。前に置いた一覧は上書きしない
+list=local-data/users/local-users.csv
+[ -f "$list" ] || cp docker/local-users.csv.example "$list"
 docker compose up -d --build --wait --wait-timeout 300
 docker compose ps
