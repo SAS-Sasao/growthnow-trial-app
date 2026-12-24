@@ -58,6 +58,9 @@ diagram:
   - {from: wk, to: db, label: 送信待ちを読む（1 分ごと）}
   - {from: job, to: db, label: 締め・取り込み}
   - {from: job, to: s3, label: 請求書の PDF・連携のファイル}
+  - {from: api, to: s3, label: 請求書の PDF を読む}
+  - {from: wk, to: s3, label: 送るファイルと出し直した請求書の PDF}
+  - {from: sftp, to: s3, label: 受け渡しのファイルの中身}
   - {from: wk, to: sftp, label: 出荷指示・回収の対象のロット番号・売上仕訳の CSV・EDI の結果を置く}
   - {from: sftp, to: wms, label: 出荷指示（毎時・緊急は 5 分以内）}
   - {from: wms, to: sftp, label: 出荷実績・在庫を置く（15 分ごと）}
@@ -65,19 +68,19 @@ diagram:
   - {from: sftp, to: edi, label: 注文の結果を取る}
   - {from: sftp, to: acc, label: 売上仕訳の CSV（締めごと）}
   - {from: sftp, to: job, label: 出荷実績・在庫・注文の取り込み（15 分ごと）}
-  - {from: wk, to: mail, label: 請求書の発行と連携の失敗の知らせ}
+  - {from: wk, to: mail, label: 業務の知らせと連携の失敗の知らせ}
   - {from: api, to: mon, label: ログ・応答の時間}
 
 containers:
 - name: 社内向けの画面
   tech: React 19・TypeScript 5（Vite でビルドした静的なファイル）
-  responsibility: 営業事務・営業・経理・物流・品質保証と薬事・商品部・情報システム部の画面（SC-01・SC-03・SC-05〜SC-12・SC-14・SC-16・SC-17・SC-19〜SC-24）。業務の決まりは持たず、API を呼ぶ
+  responsibility: 営業事務・営業・経理・物流・品質保証と薬事・商品部・情報システム部の画面（SC-01・SC-03・SC-05〜SC-12・SC-14・SC-16・SC-17・SC-19〜SC-30・SC-32〜SC-36）。業務の決まりは持たず、API を呼ぶ
   runs_on: 業務の API のコンテナが静的なファイルとして返す（社内向けのホスト名）
   ar: [AR-02, AR-05]
   ts: [TS-04]
 - name: 医療機関向けの画面
   tech: React 19・TypeScript 5（社内向けとは別のビルド）。GS1 バーコードの読み取りは zxing-wasm（DC-149。読み取りの率は未確認）
-  responsibility: Web 注文・注文履歴・請求書ダウンロード（PC とスマートフォン）と、消費報告（タブレット）。社内向けの画面のコードを含めない
+  responsibility: Web 注文・注文履歴・請求書ダウンロード（PC とスマートフォン）と、消費報告（タブレット）、ログイン・メニュー・パスワードの再設定と変更・エラー案内・ヘルプ（SC-02・SC-04・SC-11・SC-13・SC-15・SC-18・SC-31〜SC-34）。社内向けの画面のコードを含めない
   runs_on: 業務の API のコンテナが静的なファイルとして返す（医療機関向けのホスト名）
   ar: [AR-03, AR-04, AR-05]
   ts: [TS-04, TS-16]
