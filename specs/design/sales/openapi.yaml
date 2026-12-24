@@ -74,7 +74,7 @@ x-error-catalog:
 - code: IDEMPOTENCY_KEY_MISMATCH
   status: 422
   when: 同じ受付の番号で中身の違う要求が来た（DP-09。文は DC-091）
-  message: 前と違う内容で同じ操作が送られました。画面を開き直してから操作してください
+  message: 操作をやり直してください。画面を開き直してから、もう一度入力してください
   group: 共通
 - code: DUPLICATE_REQUEST
   status: 409
@@ -344,7 +344,7 @@ x-error-catalog:
 - code: CLOSING_GROUP_MISMATCH
   status: 422
   when: 法人一括の請求先に属する医療機関の締め日区分がそろわない（DC-118）。締めのバッチでは知らせと記録に使う
-  message: 締め日区分が請求先の締め日と違います。請求先の締め日にそろえてください
+  message: 同じ請求先の医療機関と締め日区分が違います
   group: マスタ
 - code: INVOICE_ISSUER_NOT_SET
   status: なし（バッチの中。知らせと記録に使う）
@@ -14504,8 +14504,8 @@ paths:
                 new_password:
                   type: string
                   title: 新しいパスワード
-                  minLength: 12
-                  maxLength: 64
+                  minLength: 1
+                  maxLength: 256
                   format: password
               required:
               - token
@@ -14565,8 +14565,8 @@ paths:
                 new_password:
                   type: string
                   title: 新しいパスワード
-                  minLength: 12
-                  maxLength: 64
+                  minLength: 1
+                  maxLength: 256
                   format: password
               required:
               - current_password

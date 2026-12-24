@@ -90,6 +90,6 @@ messages:
 - {ref: MSG-C14, vars: {対象: 入力した内容}}
 - {ref: MSG-C16, vars: {対象: コード}, when: DUPLICATE_KEY}
 - {id: MSG-04, kind: エラー, text: 1 つの医療機関に置ける納品先は 40 までです。使わない納品先を停止にしてください, when: DESTINATION_LIMIT_OVER}
-- {id: MSG-05, kind: エラー, text: 締め日区分が請求先の締め日と違います。請求先の締め日にそろえてください, when: CLOSING_GROUP_MISMATCH}
+- {id: MSG-05, kind: エラー, text: 同じ請求先の医療機関と締め日区分が違います。請求先の締め日にそろえてください, when: CLOSING_GROUP_MISMATCH}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}

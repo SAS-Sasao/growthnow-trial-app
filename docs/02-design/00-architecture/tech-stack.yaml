@@ -120,7 +120,7 @@ items:
   layer: 認証
   choice: Amazon Cognito。社内の利用者の集まり（社内の認証の仕組みへ渡すだけ。つなぎ方は TS-15）と医療機関担当者の集まり（個人ごとのアカウントと多要素認証）の 2 つ。API が OAuth 2.0 の認可コード（PKCE つき）でトークンを受け取り、サーバの側のセッションに替える
   status: 確定
-  version: Cognito のユーザープール（マネージドで版を持たない。機能の段は多要素認証の方式が決まってから選ぶ）
+  version: Cognito のユーザープール（マネージドで版を持たない。機能の段は、メールのコードも選べるようにするため Essentials 以上）
   default: false
   candidates: [Amazon Cognito]
   reason: 社内の利用者は社内の認証の仕組みとつなぎ、医療機関担当者は個人ごとのアカウントで多要素認証を使う（DC-052・AR-12・AR-13・IP-41）。社内の側のつなぎ方が OpenID Connect でも SAML でも Cognito が受けられるので、つなぎ方が決まる前に製品を確定できる（ADR-005）
@@ -130,9 +130,9 @@ items:
   nf: [NF-31, NF-34]
   br: []
   source: [AR-12, AR-13, IP-41]
-  decided_by: [DC-052, DC-063]
+  decided_by: [DC-052, DC-063, DC-150]
   inquiry: [INQ-115, INQ-116, INQ-117, INQ-118, INQ-119, INQ-169]
-  note: 多要素認証の方式（認証のアプリ・SMS・メール）は INQ-169。メールで送る方式を選ぶと Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは INQ-115〜119
+  note: 多要素認証は認証アプリのワンタイムのコードを既定にし、メールのコードも選べる（DC-150）。メールのコードには Cognito の機能の段（Essentials 以上）が要り、費用が変わる。パスワードの再設定・変更・ロックの決まりは DC-103〜107。Cognito で同じ回数・時間・期限にできるかは未確認で、本番の環境を作る前に確かめる
 - id: TS-08
   layer: 帳票
   choice: 請求書の PDF（郵送の印刷用のまとめた PDF を含む）は定時のジョブで、HTML と CSS のひな形から WeasyPrint で作る。日本語のフォントは Noto Sans CJK JP（SIL Open Font License。fonts-noto-cjk）をイメージに入れる
@@ -233,28 +233,33 @@ items:
   decided_by: [DC-057, DC-060, DC-093]
 - id: TS-15
   layer: 認証（社内の利用者のつなぎ方）
-  choice: 未確定。推す案は OpenID Connect（Cognito の社内の利用者の集まりから社内の認証の仕組みへ、インターネット越しに渡す）
-  status: 案
+  choice: OpenID Connect（Cognito の社内の利用者の集まりから社内の認証の仕組みへ、インターネット越しに渡す）。手元では使わない
+  status: 確定
+  version: OpenID Connect Core 1.0（社内の認証の仕組みの製品と版は未確認）
   default: false
   candidates: [OpenID Connect, SAML 2.0]
-  reason: 社内の認証の仕組みとつなぐことは決まった（DC-052）が、製品・つなぎ方・クラウドから届く場所にあるかが分からない（インフラ方針の open_questions）。Cognito はどちらのつなぎ方も受けるので、決まるまでアプリの作りは変わらない（ADR-005）
-  rejected: []
+  reason: 社内の認証の仕組みとつなぐことは決まった（DC-052）。つなぎ方は OpenID Connect とし、認証の仕組みはインターネットから届く前提で設計する（DC-147）。本番の値は未確認で、本番の環境を作る前に客先へ確かめる。Cognito は SAML も受けるので、変わってもアプリの作りは変わらない（ADR-005）
+  rejected:
+  - 'SAML 2.0: 社内の認証の仕組みが OpenID Connect に対応しないと分かったときに切り替える'
   nf: [NF-34]
   br: []
   source: [AR-12]
+  decided_by: [DC-052, DC-147]
   inquiry: [INQ-166]
 - id: TS-16
   layer: GS1 バーコードの読み取り
-  choice: 未確定。推す案は zxing-wasm（zxing-cpp の WebAssembly 版。オープンソース）をブラウザで使い、GS1 の項目（商品のコード・ロット番号・使用期限・シリアル番号）は自前で分けて読む
-  status: 案
+  choice: zxing-wasm（zxing-cpp の WebAssembly 版。オープンソース）をブラウザで使い、GS1 の項目（商品のコード・ロット番号・使用期限・シリアル番号）は自前で分けて読む
+  status: 確定
+  version: zxing-wasm 3.1.9
   default: false
   candidates: [zxing-wasm, ブラウザの BarcodeDetector, 有償の読み取りの SDK]
-  reason: 読み取りはタブレットのカメラから（DC-038）で、タブレットの OS は限らない（DC-019・DC-053）。iOS の Safari でも Android の Chrome でも同じ部品で動き、GS1 の 2 次元のコード（GS1 DataMatrix）と GS1-128 を読める。読み取りの率は実物のラベルと発注元のタブレットで確かめてから確定する。足りないときに有償の SDK を使うかは費用が関わるため客先に聞く（INQ-168）
+  reason: 読み取りはタブレットのカメラから（DC-038）で、タブレットの OS は限らない（DC-019・DC-053）。iOS の Safari でも Android の Chrome でも同じ部品で動き、GS1 の 2 次元のコード（GS1 DataMatrix）と GS1-128 を読める。読み取りの率は未確認で、2027-07 に実物のラベルと発注元のタブレットで試し、1 回目で読める率が 95% に届かなければ有償の SDK の見積を出して発注元が決める（DC-149）
   rejected:
   - 'ブラウザの BarcodeDetector だけ: iOS の Safari で使えない（AR-04）'
   nf: [NF-40, NF-19]
   br: []
   source: [AR-04]
+  decided_by: [DC-149]
   inquiry: [INQ-168]
 - id: TS-17
   layer: メールの送信
@@ -263,25 +268,29 @@ items:
   version: マネージドで版を持たない
   default: false
   candidates: [Amazon SES]
-  reason: 請求書の発行の知らせ（DC-041）・連携の失敗の知らせ（DC-051・NF-09）・パスワードの再設定（INQ-114）をクラウドの中から送る（AR-27）。送信元のドメインは客先が決める（INQ-170）
+  reason: 請求書の発行の知らせ（DC-041）・連携の失敗の知らせ（DC-051・NF-09）・パスワードの再設定（DC-103）をクラウドの中から送る（AR-27）。送信元は発注元のドメインの下の送信専用のサブドメイン（DC-151。本番の値は未確認で、本番の環境を作る前に客先へ確かめる）
   rejected:
   - '社内のメールのサーバ: クラウドから社内への経路が要る（AR-27）'
   nf: [NF-09, NF-20, NF-34]
   br: []
   source: [AR-27]
-  decided_by: [DC-065]
+  decided_by: [DC-065, DC-151]
   inquiry: [INQ-170]
 - id: TS-18
   layer: ファイルの受け渡しの口
-  choice: 未確定。推す案は AWS Transfer Family（SFTP。中身は S3）を新しいシステムの側に置き、倉庫管理システム・EDI の病院・会計システムの側から置く・取る
-  status: 案
+  choice: AWS Transfer Family（SFTP。中身は S3）を新しいシステムの側に置き、倉庫管理システム・EDI の病院・会計システムの側から置く・取る。手元ではローカルのフォルダを使う
+  status: 確定
+  version: マネージドで版を持たない
   default: false
   candidates: [AWS Transfer Family（SFTP）, 相手の側の SFTP の口へ置く・取る, Site-to-Site VPN と社内のファイルの共有]
-  reason: ファイルでつなぐことは決まった（NF-42）が、口をどちらの側に置くか、社内のファイルの共有の場所へクラウドから届くかが決まっていない（AR-28）
-  rejected: []
+  reason: ファイルでつなぐ（NF-42）。口をこちらに置いて相手に取りに来てもらうと、社内へ入る経路を足さずに済む（AR-28・DC-148）。本番の値は未確認で、本番の環境を作る前に客先へ確かめる
+  rejected:
+  - '相手の側の SFTP の口へ置く・取る: 相手ごとに口の作りと鍵の持ち方が変わる'
+  - 'Site-to-Site VPN と社内のファイルの共有: 閉域の回線を持たない決まりに合わず、経路の費用が増える'
   nf: [NF-42, NF-35]
   br: []
   source: [AR-28]
+  decided_by: [DC-148]
   inquiry: [INQ-167]
 - id: TS-19
   layer: テスト
