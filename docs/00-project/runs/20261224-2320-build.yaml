@@ -12,13 +12,21 @@ trigger: 初回（sales/access の前の共通部品の周。Issue は無い。�
 feature: 共通部品（次の周で sales/access）
 read_versions: {req: null, req_tag: null, spec: spec/v1}
 ready: null
-stages: []
+stages:
+  - {stage: "共通部品 1 周目（テストを先に → 実装 → レビュー）", ended: "2026-12-25T00:15:00+09:00", spec_check: "エラー 0・警告 66（UI11 は 0）", review: "仕様 0.86・セキュリティ 0.88・保守性 0.77（不合格）→ 直して採点し直し 0.91・0.88・0.87"}
+  - {stage: "共通部品 2 周目（部品の口の直し）", ended: "2026-12-25T00:28:00+09:00", spec_check: "エラー 0・警告 66（UI11 は 0）", review: "仕様 0.93・セキュリティ 0.91・保守性 0.88（高の指摘 0 件）"}
+tests: "tests/e2e/shared 202 件・tests/web 13 件、合わせて 215 passed"
+red_allow:
+  - "実装が並行して先に入り、流した時点で通ったテスト（動きの約束 7 件・条件の消去と PDF の出し分け 4 件）は、部品を壊した写しで落ちることを確かめた"
+  - "同じ事情の、幅などの 6 件と『開き直しても条件が残る』1 件は、赤を確かめていない"
 escalations: []
 changed_ids: []
 decisions: []
-result: 実行中
+result: 完了
 pr: null
 notes:
   - "spec/v1 の本文の feature は sales/access・sales/master・sales/order・sales/order_rules。specs/ と 02-screens は spec/v1 と差が無い"
   - "手元の環境のファイルは、見本の複写が権限の決まりで止まったので、必須の 1 項目だけを新しく書いた（ほかは compose.yaml の既定値）"
   - "暗い配色は凍結の設計に値が無いので作らず、端末がダークでも明るい配色のまま読めることを確かめる"
+  - "一覧の上限の照合テストは、数の字面を探す読み方から、定数 1 つを原本と照合する読み方に変えた（期待値は同じ。写しの値を変えると落ちることを確かめた）"
+  - "書き込みの守りが、コマンドの中の JavaScript の記号やヒアドキュメントの文字を書き込み先と読んで止めることがあった（道具への要望）"
