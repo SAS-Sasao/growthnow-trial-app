@@ -66,6 +66,7 @@ docker compose exec db psql -U app -d growthnow
 | 直したもの | すること |
 |---|---|
 | `src/web/internal/`・`src/web/portal/` | 何もしない（開発サーバが読み直す。読み直さないときは `docker compose restart web-internal web-portal`） |
+| `src/web/shared/`（画面の共有の部品） | 何もしない（`web-internal`・`web-portal` の両方につないである。読み直さないときは上の行と同じ） |
 | `src/growthnow_trial/` | `docker compose restart api` |
 | `pyproject.toml`・`uv.lock`（依存） | `bash docker/up.sh`（作り直す） |
 | `src/web/package.json`・`vite.config.ts`・`tsconfig.json` | `bash docker/up.sh`（作り直す） |

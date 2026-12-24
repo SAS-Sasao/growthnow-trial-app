@@ -1,0 +1,24 @@
+run_id: 20261224-2320-build
+started: "2026-12-24T23:20:00+09:00"
+team: build
+answers:
+  mode: 初回
+  until: build
+  env: none
+  deploy: local
+  inputs: [specs/, docs/02-design/02-screens/ui-parts.yaml]
+  limit_minutes: 150
+trigger: 初回（sales/access の前の共通部品の周。Issue は無い。人は手元にいない）
+feature: 共通部品（次の周で sales/access）
+read_versions: {req: null, req_tag: null, spec: spec/v1}
+ready: null
+stages: []
+escalations: []
+changed_ids: []
+decisions: []
+result: 実行中
+pr: null
+notes:
+  - "spec/v1 の本文の feature は sales/access・sales/master・sales/order・sales/order_rules。specs/ と 02-screens は spec/v1 と差が無い"
+  - "手元の環境のファイルは、見本の複写が権限の決まりで止まったので、必須の 1 項目だけを新しく書いた（ほかは compose.yaml の既定値）"
+  - "暗い配色は凍結の設計に値が無いので作らず、端末がダークでも明るい配色のまま読めることを確かめる"
