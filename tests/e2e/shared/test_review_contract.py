@@ -130,6 +130,20 @@ def test_仮のパスワードの間はほかの画面を開くと変更の画�
     expect(page.locator("h1")).to_have_text("パスワード変更")
 
 
+def test_pa15_登録を押すと触っていない必須の欄にも誤りを出す(open_screen):
+    page = open_screen("pa-15")
+    submit = button(page, "登録を押したとき")
+    expect(submit).to_be_visible()
+    empty = [f for f in page.locator('[aria-required="true"]').all() if f.input_value() == ""]
+    assert len(empty) >= 2, "触っていない空の必須の欄が見本に足りない"
+    for field in empty:
+        expect(field).not_to_have_attribute("aria-invalid", "true")
+    expect(page.get_by_label("納品希望日")).to_have_value("")
+    submit.click()
+    for field in empty:
+        expect_field_error(page, field)
+
+
 def test_上限を超えた一覧は注意と表の両方を出す(open_screen, ui):
     page = open_screen("state-limit-rows")
     text = next(m["text"] for m in ui["messages"] if m["id"] == "MSG-C08")

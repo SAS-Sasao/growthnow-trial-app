@@ -1,11 +1,14 @@
 """状態の見本（state-*）・画面の型（PT）・部品の見本の一覧・幅と配色。"""
+import pathlib
 import re
 
 import pytest
+import yaml
 from playwright.sync_api import expect
 
-PARTS = [f"pa-{n:02d}" for n in range(1, 23)]
-PATTERNS = [f"pt-{n:02d}" for n in range(1, 15)]
+UI = yaml.safe_load((pathlib.Path(__file__).resolve().parents[3] / "docs/02-design/02-screens/ui-parts.yaml").read_text(encoding="utf-8"))
+PARTS = [p["id"].lower() for p in UI["parts"] if p.get("status") != "廃止"]
+PATTERNS = [p["id"].lower() for p in UI["patterns"] if p.get("status") != "廃止"]
 STATES = [f"state-{n}" for n in ("empty", "limit", "loading", "error", "confirm", "conflict", "disabled")]
 SCREENS = ["tokens", "formats", "messages", "statuses", *PARTS, *PATTERNS, *STATES]
 SIDES = ["internal", "portal"]
@@ -112,7 +115,8 @@ SLOW = """() => [...document.querySelectorAll('*')].flatMap(e => { const s = get
 
 
 @pytest.mark.parametrize("side", SIDES)
-@pytest.mark.parametrize("name", ["", *SCREENS], ids=lambda n: n or "index")
+@pytest.mark.parametrize("name", ["", *SCREENS, "state-first-password", "state-first-password-help", "state-limit-rows"],
+                         ids=lambda n: n or "index")
 def test_開けて横送りが無い(page, open_screen, name, side):
     open_screen(name, side)
     heading = page.locator("h1").inner_text().strip()

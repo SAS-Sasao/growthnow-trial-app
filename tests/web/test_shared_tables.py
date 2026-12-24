@@ -64,8 +64,11 @@ def expected_tokens(group):
 @pytest.mark.parametrize("group", ["color-base", "color-role", "family", "font", "space", "size"])
 def test_tokens_cssの値は原本と同じ(group):
     found = declarations()
+    expected = expected_tokens(group)
+    prefix = {"color-base": "--base-", "color-role": "--color-"}.get(group, f"--{group}-")
+    assert sorted(n for n in found if n.startswith(prefix)) == sorted(expected)  # 原本から消えた名前を残さない
     wrong = {}
-    for name, value in expected_tokens(group).items():
+    for name, value in expected.items():
         actual = found.get(name, [])
         if not actual or any(normalize(a) != normalize(value) for a in actual):
             wrong[name] = {"原本": value, "tokens.css": actual}
@@ -88,3 +91,34 @@ def test_tokens_css以外のcssに色の値とpxを直に書かない():
             if re.search(r"#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?)\(|(?<![\w.])\d*\.?\d+px\b", value):
                 bad.append(f"{path.relative_to(ROOT)}: {text.strip()}")
     assert bad == []
+
+
+def enum_values(entity, attribute):
+    doc = yaml.safe_load((ROOT / f"specs/design/sales/entities/{entity}.yaml").read_text(encoding="utf-8"))
+    kind = next(a["type"] for a in doc["attributes"] if a["name"] == attribute)
+    return re.fullmatch(r"enum\((.+)\)", kind).group(1).split(",")
+
+
+@pytest.mark.parametrize("constant,entity,attribute", [
+    ("ORDER_LINE_STATUSES", "EN-025", "状態"),
+    ("CAPTURE_METHODS", "EN-036", "読取方法"),
+])
+def test_区分の値と順はエンティティのenumと同じ(constant, entity, attribute):
+    source = re.sub(r"/\*.*?\*/|//[^\n]*", "", read(SHARED / "statuses.ts"), flags=re.S)
+    block = re.search(rf"\bconst {constant}\b[^=]*=\s*\[(.*?)\]", source, flags=re.S)
+    assert block, f"statuses.ts に {constant} の並びが無い"
+    body = block.group(1)
+    pattern = r"""\bvalue\s*:\s*["']([^"']+)["']""" if "{" in body else r"""["']([^"']+)["']"""
+    assert re.findall(pattern, body) == enum_values(entity, attribute)
+
+
+@pytest.mark.parametrize("key,file,prop", [
+    ("size", "parts/DataTable.tsx", "pageSize"),
+    ("max", "parts/DataTable.tsx", "max"),
+    ("csv_max", "parts/ExportButtons.tsx", "csvMax"),
+])
+def test_PA02の既定値は原本のdefaultsと同じ(key, file, prop):
+    expected = next(p for p in ui_parts()["parts"] if p["id"] == "PA-02")["defaults"][key]
+    # 引数の分割代入の「名前 = 数」
+    found = re.findall(rf"(?<![\w.]){prop}\s*=\s*(\d[\d_]*)\b", read(SHARED / file))
+    assert found and {int(v.replace("_", "")) for v in found} == {expected}
