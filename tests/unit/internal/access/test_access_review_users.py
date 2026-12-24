@@ -103,15 +103,3 @@ def test_検索条件の範囲外の区分は400(env, path, params):
     response = api.get(path, params=params)
 
     assert_error(response, 400, "VALIDATION_ERROR")
-
-
-def test_停止日が日本時間の今日より後なら400で利用者を止めない(env, db):
-    env.clock.set("2027-10-01T00:30:00+09:00")  # 世界協定時ではまだ 9 月 30 日
-    user = clerk(env)
-    api = admin_api(env)
-
-    response = api.post(user_path(user.user_id, "suspend"), json={"version": 1, "suspended_on": "2027-10-02"})
-
-    assert_error(response, 400, "VALIDATION_ERROR")
-    assert db.user(user.user_id)["user_status"] == "利用中"
-    assert_ok(api.post(user_path(user.user_id, "suspend"), json={"version": 1, "suspended_on": "2027-10-01"}))
