@@ -439,7 +439,7 @@ items:
   input:
     対象: メールアドレスの無い利用者（版 3）
     版: 3
-  expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、発行できません」）。仮のパスワードは発行せず、版 3 のまま
+  expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、案内を送れません」）。仮のパスワードは発行せず、版 3 のまま
 - id: UT-1450
   target:
     module: MD-21

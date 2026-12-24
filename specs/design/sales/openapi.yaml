@@ -42,11 +42,13 @@ info:
 
     - 利用者 ID の桁は 36（DC-185）。医療機関向けの応答には与信判定・承認者・保留理由を入れず、受注明細の状態の 保留 は 確認中 で返す（DC-180）
 
-    - 役割と見られる範囲はセッションに持たず、要求のたびに DB から読む。役割が複数ある利用者は、操作も見られる範囲も広い方（和）。営業所長（BRANCH_MANAGER）は営業所長の役割だけで自分の営業所の分を見られる。預託営業の範囲は営業と同じ（担当の医療機関）（DC-186）
+    - 役割と見られる範囲はセッションに持たず、要求のたびに DB から読む。役割が複数ある利用者は、操作も見られる範囲も広い方（和）。ただし見られる範囲の和は、その API を呼べる役割の中だけで取る（DC-191）。営業所長（BRANCH_MANAGER）は営業所長の役割だけで自分の営業所の分を見られる。預託営業の範囲は担当の医療機関で、受注は見ない。見るのは預託在庫・消費報告・引き上げ・医療機関の選択（DC-186・DC-191）
 
-    - 更新系の API（POST・PUT・DELETE）は、Origin の見出しが自分のホスト名と違えば 403 FORBIDDEN（DC-188）
+    - 更新系の API（POST・PUT・DELETE）は Origin の見出しを確認する。/api/internal は PUBLIC_URL_INTERNAL だけ、/api/portal は PUBLIC_URL_PORTAL だけ、/api/auth など両方が使う口は 2 つとも許す。違うか見出しが無ければ 403 FORBIDDEN（DC-188・DC-191）
 
-    - 権限が無くて止めた操作（403 FORBIDDEN）は、業務の更新の無い短いトランザクションで操作記録に 1 件（結果 拒否）残す。書けなくても 403 を返し、アプリのログに ERROR を出す。個人情報の参照を記録する API（API-016・039・049・086・087・094）は、記録を書けなければ中身を返さず OPERATION_LOG_FAILED（DC-187）
+    - 応答の見出しに Content-Security-Policy（自分のホストだけ・frame-ancestors は none）・X-Content-Type-Options nosniff を付け、本番は HSTS も付ける。API の応答は Cache-Control no-store（DC-191）
+
+    - 権限が無くて止めた操作（403 FORBIDDEN）は、業務の更新の無い短いトランザクションで操作記録に 1 件（結果 拒否）残す。書けなくても 403 を返し、アプリのログに ERROR を出す。個人情報の参照を記録する API（API-016・039・048・049・086・087・094）は、記録を書けなければ中身を返さず OPERATION_LOG_FAILED（DC-187）
     - 与信を確認する操作は、請求先の行を先に、次に医療機関の行を取る（DP-04。DC-134）。与信の見込みの消費税は受注日に有効な税率で計算する（DC-129）。請求の税率は明細の売上の日の税率（DC-176）'
 servers:
 - url: https://{host}
@@ -72,7 +74,7 @@ x-error-catalog:
   group: 共通
 - code: FORBIDDEN
   status: 403
-  when: 役割で呼べない API・見られる範囲の外の営業所の承認と差し戻し・更新系の API で Origin の見出しが自分のホスト名と違う（DC-186・DC-188）
+  when: 役割で呼べない API・見られる範囲の外の営業所の承認と差し戻し・更新系の API で Origin の見出しが無いか、呼んだ口で許す公開の URL でない（DC-186・DC-188・DC-191）
   message: この操作をする権限がありません
   group: 共通
 - code: NOT_FOUND
@@ -388,7 +390,7 @@ x-error-catalog:
 - code: MAIL_NOT_REGISTERED
   status: 422
   when: メールアドレスの無い利用者を、認証の仕組みがパスワードを持つ利用者として登録する・仮のパスワードを発行しようとした（DC-178・DC-188）
-  message: メールアドレスが登録されていないため、発行できません
+  message: メールアドレスが登録されていないため、案内を送れません
   group: 認証
 - code: CSV_ALREADY_SENT
   status: なし（バッチの中。知らせと記録に使う）
@@ -669,7 +671,7 @@ paths:
       - SH-02
       - SH-03
       - BRANCH_MANAGER
-      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
+      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: order_date_from
         in: query
@@ -3179,7 +3181,7 @@ paths:
       - FN-008
       - FN-009
       summary: Web 注文変更
-      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）
+      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）。他の医療機関の受注番号は 404 NOT_FOUND で、何も変えない（DC-191）
       tags:
       - 医療機関向け
       x-roles:
@@ -3400,7 +3402,7 @@ paths:
       x-fn:
       - FN-003
       summary: Web 注文取消
-      description: 確定の前の注文を取り消す。取消は明細ごとで、全部の明細を選べば注文の全部の取消。取消理由は必須。版・状態・取消理由だけを確かめ、商品・取引状態・単価・与信は見ない（DC-180）
+      description: 確定の前の注文を取り消す。取消は明細ごとで、全部の明細を選べば注文の全部の取消。取消理由は必須。版・状態・取消理由だけを確かめ、商品・取引状態・単価・与信は見ない（DC-180）。他の医療機関の受注番号は 404 NOT_FOUND で、何も変えない（DC-191）
       tags:
       - 医療機関向け
       x-roles:
@@ -7000,6 +7002,8 @@ paths:
       - SH-05
       - BRANCH_MANAGER
       - SH-06
+      - SH-19
+      - SH-21
       x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: institution_code
@@ -8569,7 +8573,7 @@ paths:
       - FN-047
       - FN-032
       summary: 請求先検索
-      description: 請求先を名前・区分で探す（医療機関マスタ登録 SC-06 の請求先の選択・マスタ一覧 SC-21）
+      description: 請求先を名前・区分で探す（医療機関マスタ登録 SC-06 の請求先の選択・マスタ一覧 SC-21）。振込名義カナを返すので個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187・DC-191）
       tags:
       - 社内向け
       x-roles:
@@ -8665,14 +8669,17 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - RESULT_LIMIT_OVER
+      - OPERATION_LOG_FAILED
     post:
       x-id: API-050
       x-fn:
       - FN-047
       summary: 請求先登録
-      description: 請求先を登録する（法人一括の請求は請求区分 法人一括）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
+      description: 請求先を登録する（法人一括の請求は請求区分 法人一括）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。締め日区分（closing_day_type）は法人一括なら必須、医療機関ごとなら送らない（違えば VALIDATION_ERROR）。入れるのは経理だけ（DC-192）
       tags:
       - 社内向け
       x-roles:
@@ -8735,6 +8742,15 @@ paths:
                   maxLength: 254
                   description: 請求先.請求書通知メールアドレス
                   x-maps-to: 請求先.請求書通知メールアドレス
+                closing_day_type:
+                  type: string
+                  title: 締め日区分
+                  enum:
+                  - 月末
+                  - 20日
+                  - 25日
+                  description: 請求先.締め日区分
+                  x-maps-to: 請求先.締め日区分
                 payer_name_kana:
                   type: string
                   title: 振込名義カナ
@@ -8789,7 +8805,7 @@ paths:
       x-fn:
       - FN-047
       summary: 請求先照会
-      description: 請求先の全部の項目と、結び付いた医療機関を見る。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）
+      description: 請求先の全部の項目と、結び付いた医療機関を見る。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）。締め日区分（法人一括の請求先だけ）も返す（DC-192）
       tags:
       - 社内向け
       x-roles:
@@ -8862,6 +8878,15 @@ paths:
                     maxLength: 254
                     description: 請求先.請求書通知メールアドレス
                     x-maps-to: 請求先.請求書通知メールアドレス
+                  closing_day_type:
+                    type: string
+                    title: 締め日区分
+                    enum:
+                    - 月末
+                    - 20日
+                    - 25日
+                    description: 請求先.締め日区分
+                    x-maps-to: 請求先.締め日区分
                   payer_name_kana:
                     type: string
                     title: 振込名義カナ
@@ -8908,7 +8933,7 @@ paths:
       x-fn:
       - FN-047
       summary: 請求先変更
-      description: 請求先を直す。法人一括の請求先は、closing_day_type を入れると属する医療機関の締め日区分をまとめて変え、変えた医療機関の一覧を返す（締め日区分は請求先でそろえる。DC-118）。請求先の行を先に、次に医療機関の行を取る（DP-04）。属する医療機関が 2 つ以上のまま請求区分を 医療機関ごと に戻すと BILLING_TYPE_MISMATCH。医療機関と請求先の結び付けは医療機関の側（API-040・041）だけでする（DC-179）
+      description: 請求先を直す。法人一括の請求先は、closing_day_type を入れると属する医療機関の締め日区分をまとめて変え、変えた医療機関の一覧を返す（締め日区分は請求先でそろえる。DC-118）。請求先の行を先に、次に医療機関の行を取る（DP-04）。属する医療機関が 2 つ以上のまま請求区分を 医療機関ごと に戻すと BILLING_TYPE_MISMATCH。医療機関と請求先の結び付けは医療機関の側（API-040・041）だけでする（DC-179）。締め日区分は請求先に持つ。法人一括では必須で、変えると同じトランザクションで結び付く医療機関の締め日区分も変える（DC-192）
       tags:
       - 社内向け
       x-roles:
@@ -8991,8 +9016,8 @@ paths:
                   - 月末
                   - 20日
                   - 25日
-                  description: 法人一括の請求先のときだけ。入れなければ医療機関は変えない。医療機関ごとの請求先で入れたら VALIDATION_ERROR。医療機関.締め日区分
-                  x-maps-to: 医療機関.締め日区分
+                  description: 法人一括の請求先のときだけ。入れなければ変えない（法人一括に変えるときは必須）。医療機関ごとの請求先で入れたら VALIDATION_ERROR。変えたら結び付く医療機関の締め日区分も変える。請求先.締め日区分
+                  x-maps-to: 請求先.締め日区分
               required:
               - version
               - billing_name
@@ -9848,7 +9873,7 @@ paths:
       - SH-01
       - SH-02
       - BRANCH_MANAGER
-      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
+      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: institution_code
         in: query
@@ -12918,7 +12943,7 @@ paths:
       - FN-008
       - FN-016
       summary: メニュー通知
-      description: 社内メニュー（SC-14）に出す知らせの件数（承認待ちの保留の受注・2 営業日たった保留の受注・取込エラーの注文・送信エラーの連携・販売許可の期限が近い医療機関・使用期限が近い預託在庫）。役割で見る件数だけを返し、見ない件数の項目は省く（DC-085・DC-124・DC-125）
+      description: 社内メニュー（SC-14）に出す知らせの件数（承認待ちの保留の受注・2 営業日たった保留の受注・取込エラーの注文・送信エラーの連携・販売許可の期限が近い医療機関・使用期限が近い預託在庫）。役割で見る件数だけを返し、見ない件数の項目は省く（DC-085・DC-124・DC-125）。販売許可の期限が近い医療機関は、医療機関と許可種別ごとに一番先の有効期限の許可で数える（DC-192）
       tags:
       - 社内向け
       x-roles:
@@ -12953,22 +12978,22 @@ paths:
                   overdue_holds:
                     type: integer
                     title: 2 営業日たった保留の受注
-                    description: 与信超過の保留のまま、受けた日の翌営業日から数えて 2 日目の朝を過ぎた受注の件数。営業事務（SH-02）と営業（SH-01。担当の医療機関の分）に返す（DC-125・DC-135）
+                    description: 与信超過の保留のまま、受けた日の翌営業日から数えて 2 日目の朝を過ぎた受注の件数。営業事務（SH-02）・営業（SH-01。担当の医療機関の分）・営業所長（自分の営業所の分）に返す（DC-125・DC-135・DC-191）
                   expiring_licenses:
                     type: integer
                     title: 販売許可の期限が近い医療機関
-                    description: 販売許可の有効期限が今日から 60 日以内か、すでに切れた医療機関の件数。営業事務（SH-02）と営業（SH-01。担当の分）に返す（DC-124）
+                    description: 販売許可の有効期限が今日から 60 日以内か、すでに切れた医療機関の件数。営業事務（SH-02）・営業（SH-01。担当の分）・営業所長（自分の営業所の分）に返す（DC-124・DC-191）
                   short_expiry_consignments:
                     type: integer
                     title: 使用期限が近い預託在庫
-                    description: 預託数量が 0 より多く、使用期限まで 90 日未満のロット番号の預託在庫の件数。営業（SH-01。担当の病院の分）に返す（DC-124）
+                    description: 預託数量が 0 より多く、使用期限まで 90 日未満のロット番号の預託在庫の件数。営業（SH-01。担当の病院の分）と営業所長（自分の営業所の分）に返す（DC-124・DC-191）
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
-      x-data-scope: 営業は担当の医療機関の分。ほかの役割は全部
+      x-data-scope: 営業は担当の医療機関の分、営業所長は自分の営業所の分だけ。返す件数の無い役割には件数の項目を返さない（空の応答。DC-191）
   /api/internal/users:
     get:
       x-id: API-086
@@ -13138,7 +13163,7 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者登録
-      description: 利用者を登録し、医療機関担当者なら認証のアカウントを作って初めのパスワードの案内をメールで送る。医療機関担当者は医療機関担当者の情報も一緒に作る。利用者の管理なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ利用者の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。多要素認証の要否は要求で受けず、医療機関担当者はいつも はい。請求書の受取の既定は いいえ（DC-179）。認証の仕組みがパスワードを持つ利用者（医療機関担当者はいつも。社内の利用者は手元の代わりの部品のときだけ）にはアカウントと仮のパスワードを作ってメールで案内する。そのメールアドレスが無ければ MAIL_NOT_REGISTERED で登録しない。仮のパスワードは 7 日で使えなくなる。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR（DC-188）
+      description: 利用者を登録し、医療機関担当者なら認証のアカウントを作って初めのパスワードの案内をメールで送る。医療機関担当者は医療機関担当者の情報も一緒に作る。利用者の管理なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ利用者の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。多要素認証の要否は要求で受けず、医療機関担当者はいつも はい。請求書の受取の既定は いいえ（DC-179）。認証の仕組みがパスワードを持つ利用者（医療機関担当者はいつも。社内の利用者は手元の代わりの部品のときだけ）にはアカウントと仮のパスワードを作ってメールで案内する。そのメールアドレスが無ければ MAIL_NOT_REGISTERED で登録しない。仮のパスワードは 7 日で使えなくなる。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR（DC-188）。利用者 ID（UUID）と医療機関担当者番号（P と 11 桁の数字）はシステムが振って応答で返し、要求では受けない。社員（氏名・所属営業所・メールアドレス）と医療機関担当者の情報も一緒に入れる（DC-192）
       tags:
       - 社内向け
       x-roles:
@@ -13164,18 +13189,34 @@ paths:
                   maxLength: 10
                   description: 利用者.社員番号
                   x-maps-to: 利用者.社員番号
-                contact_no:
-                  type: string
-                  title: 医療機関担当者番号
-                  maxLength: 12
-                  description: 利用者.医療機関担当者番号
-                  x-maps-to: 利用者.医療機関担当者番号
                 login_id:
                   type: string
                   title: ログイン ID
                   maxLength: 254
                   description: 利用者.ログイン ID
                   x-maps-to: 利用者.ログイン ID
+                employee:
+                  type: object
+                  title: 社員の項目（利用者区分が社員のとき。社員番号の社員があれば直し、無ければ作る）
+                  properties:
+                    employee_name:
+                      type: string
+                      title: 氏名
+                      maxLength: 60
+                      description: 社員.氏名
+                      x-maps-to: 社員.氏名
+                    office_code:
+                      type: string
+                      title: 所属営業所
+                      maxLength: 4
+                      description: 社員.所属営業所
+                      x-maps-to: 社員.所属営業所
+                    email:
+                      type: string
+                      title: メールアドレス
+                      maxLength: 254
+                      description: 社員.メールアドレス
+                      x-maps-to: 社員.メールアドレス
                 contact:
                   type: object
                   title: 医療機関担当者（区分が医療機関担当者のとき）
@@ -13239,6 +13280,12 @@ paths:
                     maxLength: 36
                     description: 利用者.利用者 ID
                     x-maps-to: 利用者.利用者 ID
+                  contact_no:
+                    type: string
+                    title: 医療機関担当者番号
+                    maxLength: 12
+                    description: 利用者.医療機関担当者番号
+                    x-maps-to: 利用者.医療機関担当者番号
                   version:
                     type: integer
                     title: 版
@@ -13324,6 +13371,55 @@ paths:
                     maxLength: 254
                     description: 利用者.ログイン ID
                     x-maps-to: 利用者.ログイン ID
+                  contact:
+                    type: object
+                    title: 医療機関担当者の項目（利用者区分が医療機関担当者のときだけ）
+                    properties:
+                      contact_name:
+                        type: string
+                        title: 氏名
+                        maxLength: 60
+                        description: 医療機関担当者.氏名
+                        x-maps-to: 医療機関担当者.氏名
+                      department_name:
+                        type: string
+                        title: 部署名
+                        maxLength: 60
+                        description: 医療機関担当者.部署名
+                        x-maps-to: 医療機関担当者.部署名
+                      email:
+                        type: string
+                        title: メールアドレス
+                        maxLength: 254
+                        description: 医療機関担当者.メールアドレス
+                        x-maps-to: 医療機関担当者.メールアドレス
+                      invoice_recipient:
+                        type: boolean
+                        title: 請求書受取
+                        description: 医療機関担当者.請求書受取
+                        x-maps-to: 医療機関担当者.請求書受取
+                  employee:
+                    type: object
+                    title: 社員の項目（利用者区分が社員のときだけ）
+                    properties:
+                      employee_name:
+                        type: string
+                        title: 氏名
+                        maxLength: 60
+                        description: 社員.氏名
+                        x-maps-to: 社員.氏名
+                      office_code:
+                        type: string
+                        title: 所属営業所
+                        maxLength: 4
+                        description: 社員.所属営業所
+                        x-maps-to: 社員.所属営業所
+                      email:
+                        type: string
+                        title: メールアドレス
+                        maxLength: 254
+                        description: 社員.メールアドレス
+                        x-maps-to: 社員.メールアドレス
                   mfa_required:
                     type: boolean
                     title: 多要素認証要否
@@ -13410,7 +13506,7 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者変更
-      description: 利用者の情報を直す。多要素認証の要否は要求で受けない（DC-188）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
+      description: 利用者の情報を直す。多要素認証の要否は要求で受けない（DC-188）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。医療機関担当者の氏名・部署名・メールアドレス・請求書の受取も直せる。利用者区分と違う側の項目（contact・employee）を送れば VALIDATION_ERROR。社員の氏名・所属営業所・メールアドレスも直せる。所属営業所を変えたら本人のセッションを全部消す（DC-192）。メールアドレスを変えたら、使っていない再設定のリンクと仮のパスワードを無効にし、前のアドレスへ変わったことを知らせる（DC-191）
       tags:
       - 社内向け
       x-roles:
@@ -13441,6 +13537,55 @@ paths:
                   maxLength: 254
                   description: 利用者.ログイン ID
                   x-maps-to: 利用者.ログイン ID
+                contact:
+                  type: object
+                  title: 医療機関担当者の項目（利用者区分が医療機関担当者のときだけ。送らない項目は変えない）
+                  properties:
+                    contact_name:
+                      type: string
+                      title: 氏名
+                      maxLength: 60
+                      description: 医療機関担当者.氏名
+                      x-maps-to: 医療機関担当者.氏名
+                    department_name:
+                      type: string
+                      title: 部署名
+                      maxLength: 60
+                      description: 医療機関担当者.部署名
+                      x-maps-to: 医療機関担当者.部署名
+                    email:
+                      type: string
+                      title: メールアドレス
+                      maxLength: 254
+                      description: 医療機関担当者.メールアドレス
+                      x-maps-to: 医療機関担当者.メールアドレス
+                    invoice_recipient:
+                      type: boolean
+                      title: 請求書受取
+                      description: 医療機関担当者.請求書受取
+                      x-maps-to: 医療機関担当者.請求書受取
+                employee:
+                  type: object
+                  title: 社員の項目（利用者区分が社員のときだけ。送らない項目は変えない）
+                  properties:
+                    employee_name:
+                      type: string
+                      title: 氏名
+                      maxLength: 60
+                      description: 社員.氏名
+                      x-maps-to: 社員.氏名
+                    office_code:
+                      type: string
+                      title: 所属営業所
+                      maxLength: 4
+                      description: 社員.所属営業所
+                      x-maps-to: 社員.所属営業所
+                    email:
+                      type: string
+                      title: メールアドレス
+                      maxLength: 254
+                      description: 社員.メールアドレス
+                      x-maps-to: 社員.メールアドレス
               required:
               - version
       security:
@@ -13474,10 +13619,13 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/ServerError'
       x-error-codes:
       - DUPLICATE_KEY
+      - MASTER_NOT_FOUND
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
       - INTERNAL_ERROR
@@ -15701,7 +15849,7 @@ components:
         - json
         - csv
         default: json
-      description: csv で一覧の CSV を返す（ページングを外し、上限を超えたら RESULT_LIMIT_OVER）。出力として操作記録に残す
+      description: csv で一覧の CSV を返す（ページングを外し、上限を超えたら RESULT_LIMIT_OVER）。出力として操作記録に残す。文字の項目が = + - @ タブ 改行で始まれば頭に ' を付ける（数値と日付の項目は付けない。DC-191）
     formatPdf:
       name: format
       in: query
