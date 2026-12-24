@@ -919,7 +919,7 @@ screens:
 - id: SC-06
   name: 医療機関マスタ登録
   label: 医療機関マスタ
-  users: [SH-02, SH-04, SH-05]
+  users: [SH-02, SH-04, SH-05, SH-01, SH-06]
   purpose: 医療機関に販売の許可の種類と有効期限・90 日未満の了承・与信の限度・請求先を登録・変更する
   type: 登録・更新
   device: [PC]
@@ -945,7 +945,7 @@ screens:
 - id: SC-08
   name: 契約単価登録
   label: 契約単価
-  users: [SH-02]
+  users: [SH-02, SH-01]
   purpose: 契約の単価を医療機関 × 商品 × 期間で入力し、営業所長が承認する
   type: 登録・更新
   device: [PC]
@@ -1024,7 +1024,7 @@ screens:
 - id: SC-14
   name: メニュー（社内）
   label: 社内メニュー
-  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20]
+  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-21, SH-22]
   purpose: 社内の利用者がログインの後に開き、役割で使える画面へ進む。承認待ちの受注と取り込めなかった注文の知らせを出す
   type: メニュー
   device: [PC]
@@ -1055,7 +1055,7 @@ screens:
   to: [SC-17]
 - id: SC-17
   name: 受注照会
-  users: [SH-01, SH-02, SH-03]
+  users: [SH-01, SH-02, SH-03, SH-19]
   purpose: 受注の明細・状態・出荷の実績を見る。確定の前なら直しへ、保留なら承認へ進む
   type: 照会
   device: [PC]
@@ -1096,7 +1096,7 @@ screens:
   to: [SC-12]
 - id: SC-21
   name: マスタ一覧
-  users: [SH-02, SH-04, SH-20]
+  users: [SH-02, SH-04, SH-20, SH-01, SH-05, SH-06]
   purpose: 医療機関・商品・契約の単価のマスタを探して選び、登録・変更へ進む
   type: マスタの保守
   device: [PC]
