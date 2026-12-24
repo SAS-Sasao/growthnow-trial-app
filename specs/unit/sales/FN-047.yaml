@@ -61,12 +61,15 @@ items:
   fn:
   - FN-047
   technique: 境界値
+  decided_by:
+  - DC-192
   input:
     請求先コード: B000000061（10 桁）
     名前: 架空医療法人
     請求区分: 法人一括
     請求書通知メールアドレス: keiri@example.invalid
     郵便番号: 000-0000
+    締め日区分: 月末
   expected: 請求先 1 件を登録する（版 1）
 - id: UT-842
   target:
@@ -76,11 +79,13 @@ items:
   - FN-047
   - FN-032
   technique: 同値分割
+  decided_by:
+  - DC-192
   input:
     利用者: 経理（SH-04）
     請求先: B000000061（請求区分 法人一括・締め日区分 月末）
-    操作: H000000011・H000000012・H000000013 の請求先を 1 件ずつ B000000061 に変える（結び付けは医療機関の側だけ）
-  expected: 3 件の医療機関が B000000061 を指し、締め日区分は月末になる。請求先は 1 件のまま
+    操作: 締め日区分 20 日の H000000011・H000000012・H000000013 の請求先を 1 件ずつ B000000061 に変える（締め日区分は送らない。結び付けは医療機関の側だけ）
+  expected: 3 件の医療機関が B000000061 を指し、締め日区分は請求先の値（月末）になる。請求先は 1 件のまま
 - id: UT-843
   target:
     module: MD-21
@@ -261,3 +266,82 @@ items:
     請求先: B000000001
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED。住所などを含む本文は返さない
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1532
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-192
+  input:
+    利用者: 経理（SH-04）
+    請求区分: 法人一括
+    締め日区分: 空
+  expected: 400 VALIDATION_ERROR。請求先 0 件
+- id: UT-1533
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-192
+  input:
+    利用者: 経理（SH-04）
+    請求区分: 医療機関ごと
+    締め日区分: 月末
+  expected: 400 VALIDATION_ERROR。請求先 0 件
+- id: UT-1534
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-192
+  input:
+    請求先: B000000001（医療機関ごと・版 2）
+    請求区分: 法人一括に変える
+    締め日区分: 送らない
+  expected: 400 VALIDATION_ERROR。請求区分は医療機関ごとのまま版 2
+- id: UT-1535
+  target:
+    module: MD-19
+    function: MaintainBillingParty.search
+  fn:
+  - FN-047
+  technique: 同値分割
+  decided_by:
+  - DC-191
+  input:
+    利用者: 営業事務（SH-02）
+    条件: 名前に「架空」を含む
+    該当件数: 2 件
+  expected: 2 件（振込名義カナを含む）を返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1536
+  target:
+    module: MD-19
+    function: MaintainBillingParty.search
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-048#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-191
+  input:
+    条件: 名前に「架空」を含む
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。一覧は返さない

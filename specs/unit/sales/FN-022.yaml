@@ -220,7 +220,7 @@ items:
   error: RETURN_QTY_OVER
   from: SC-25#返品数量
   input: {画面: SC-25 返品登録, 受注番号: 'J00000000001', 明細番号: 1, ロット番号: LOT-A001（出荷数量 3・これまでの返品 1）, 返品数量: 3}
-  expected: 422 RETURN_QTY_OVER を返し、画面に MSG-02「返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています」を出す。返品は作らず、受注明細の返品数量は 1 のまま
+  expected: 422 RETURN_QTY_OVER を返し、画面に MSG-02「返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています。ロット番号と返品数量を確認して入れ直してください」を出す。返品は作らず、受注明細の返品数量は 1 のまま
 - id: UT-314
   target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
   fn: [FN-022]
@@ -254,7 +254,7 @@ items:
   error: CONSIGNMENT_SHORTAGE
   from: SC-26#引き上げ数量
   input: {画面: SC-26 引き上げ登録, 病院: '1000000001', ロット番号: LOT-A001（預託数量 25）, 引き上げ数量: 26, 戻し先物流センター: '0001'}
-  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-02「この病院の預託在庫に無いか、預託数量を超えています」を出す。引き上げは作らず預託在庫は 25 のまま
+  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-02「この病院の預託在庫に無いか、預託数量を超えています。預託在庫を出し直して、ロット番号と引き上げ数量を確認してください」を出す。引き上げは作らず預託在庫は 25 のまま
 - id: UT-318
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
   fn: [FN-022, FN-023]

@@ -451,3 +451,20 @@ items:
     登録: S01 の医療機関の契約単価 2 件と S02 の医療機関の契約単価 3 件
     条件: 指定なし
   expected: S01 の 2 件だけを返す。S02 の 3 件は返さない
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1526
+  target:
+    module: MD-19
+    function: MaintainContractPrice.search
+  fn:
+  - FN-036
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-191
+  input:
+    利用者: 役割が営業と物流の 2 つ（担当の医療機関は H000000001）
+    呼ぶ API: API-057 契約単価検索（物流の役割は呼べない）
+    登録: H000000001 と H000000002 の契約単価 1 件ずつ
+  expected: 営業の範囲だけで、H000000001 の 1 件を返す

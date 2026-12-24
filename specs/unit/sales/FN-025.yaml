@@ -682,3 +682,36 @@ items:
     前提: '架空の税率の改定: 税区分 T010 は 2027-09-30 まで税率 10.0%、2027-10-01 から税率 12.0%'
     明細: 返品 1 件（税抜 -10,000）。同じ受注明細・同じロットの出荷実績が 2 件（出荷日 2027-09-30 と 2027-10-01）
   expected: 後の日の出荷 2027-10-01 の税率 12.0% を使う（消費税 -1,200）
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1537
+  target:
+    module: MD-17
+    function: CloseBilling.cancel_invoice
+  fn:
+  - FN-025
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-066#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-192
+  input:
+    請求: IV0000000001（状態 発行確定）
+    前提: 売上仕訳のジョブ（FN-028）がジョブのロックを持ったまま
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、請求は発行確定のまま・売上仕訳は増えない
+- id: UT-1538
+  target:
+    module: MD-17
+    function: CloseBilling.reissue_invoice
+  fn:
+  - FN-025
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-067#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-192
+  input:
+    請求: IV0000000001（状態 取り消し）
+    前提: 売上仕訳のジョブ（FN-028）がジョブのロックを持ったまま
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、出し直しの請求 0 件・請求書番号は採番しない

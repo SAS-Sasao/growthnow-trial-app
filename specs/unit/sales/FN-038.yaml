@@ -83,3 +83,18 @@ items:
     形: CSV
     前提: 条件に合う明細 60,000
   expected: CSV 1 本（60,000 明細）を返す。RESULT_LIMIT_OVER にしない
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1528
+  target:
+    module: MD-13
+    function: ListOrders.export_csv
+  fn:
+  - FN-038
+  technique: 同値分割
+  aspect: 入力の誤り
+  decided_by:
+  - DC-191
+  input:
+    形: CSV
+    前提: 商品名が =HYPERLINK("x") の明細 1 件。数量 5、受注日 2027-10-01
+  expected: 商品名は '=HYPERLINK("x") として出る。数量 5 と受注日には ' を付けない

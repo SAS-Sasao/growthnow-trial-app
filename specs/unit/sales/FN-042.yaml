@@ -135,10 +135,13 @@ items:
   technique: エラー
   from: API-088#MASTER_NOT_FOUND
   error: MASTER_NOT_FOUND
+  decided_by:
+  - DC-192
   input:
     利用者区分: 社員
-    社員番号: E999999999（無い）
-  expected: 422 MASTER_NOT_FOUND。利用者 0 件
+    社員番号: E000000023（新しい社員）
+    所属営業所: S999（無い）
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。利用者 0 件・社員 0 件
 - id: UT-773
   target:
     module: MD-21
@@ -711,9 +714,10 @@ items:
   aspect: 権限
   decided_by:
   - DC-186
+  - DC-191
   input:
     利用者: 役割が営業と営業所長の 2 つ（担当の医療機関 H000000001、営業所 S01 の医療機関 H000000001・H000000002）
-    呼ぶ API: API-028 受注検索
+    呼ぶ API: API-003 受注検索
   expected: 見られる範囲は広い方で、H000000001 と H000000002 の受注を返す。営業と営業所長のどちらかで使える操作はすべて使える
 - id: UT-1476
   target:
@@ -725,9 +729,10 @@ items:
   aspect: 権限
   decided_by:
   - DC-186
+  - DC-191
   input:
     利用者: 役割が営業所長だけ（営業所 S01）
-    呼ぶ API: API-028 受注検索
+    呼ぶ API: API-003 受注検索
     登録: S01 の医療機関の受注 2 件と S02 の受注 1 件
   expected: 403 にせず、S01 の 2 件だけを返す
 - id: UT-1477
@@ -740,11 +745,12 @@ items:
   aspect: 権限
   decided_by:
   - DC-186
+  - DC-191
   input:
     利用者: 預託営業（SH-21。担当の医療機関は H000000001）
-    呼ぶ API: API-028 受注検索
-    登録: H000000001 の受注 1 件と H000000002 の受注 1 件
-  expected: 営業と同じ範囲で、H000000001 の 1 件だけを返す
+    呼ぶ API: API-028 消費報告検索
+    登録: H000000001 の消費報告 1 件と H000000002 の消費報告 1 件
+  expected: H000000001 の 1 件だけを返す
 - id: UT-1478
   target:
     module: MD-21
@@ -864,10 +870,11 @@ items:
   error: FORBIDDEN
   decided_by:
   - DC-188
+  - DC-191
   input:
-    呼ぶ API: API-089 利用者変更（更新）
+    呼ぶ API: API-089 利用者変更（/api/internal の更新）
     Origin: https://evil.example.test
-    ホスト名: 社内向けのホスト名
+    設定: PUBLIC_URL_INTERNAL と PUBLIC_URL_PORTAL は別の URL
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
 - id: UT-1486
   target:
@@ -905,10 +912,11 @@ items:
   technique: 同値分割
   decided_by:
   - DC-187
+  - DC-192
   input:
     利用者: 情報システム部
     対象: U0001
-  expected: ログイン ID・社員番号・最終ログイン日時を返し、操作記録に種別「参照」の行を 1 件残す
+  expected: ログイン ID・社員番号・社員の氏名とメールアドレス・最終ログイン日時を返し、操作記録に種別「参照」の行を 1 件残す
 - id: UT-1489
   target:
     module: MD-21
@@ -970,3 +978,257 @@ items:
     利用者: byoin01（停止・版 5）
     起こすこと: 認証の仕組みの enable_account が失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、利用状態は停止・版 5 のまま
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1509
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-191
+  input:
+    利用者: 預託営業（SH-21）
+    呼ぶ API: API-003 受注検索
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。受注は返さない
+- id: UT-1510
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-191
+  input:
+    利用者: 預託営業（SH-21。担当の医療機関は H000000001）
+    呼ぶ API: API-038 医療機関検索
+    登録: H000000001 と H000000002
+  expected: H000000001 だけを返す
+- id: UT-1511
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-191
+  - DC-192
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    変える項目: 氏名「架空 花子」・部署名「用度課」・請求書の受取 はい
+    画面で読んだ版: 3
+  expected: 200。担当者の 3 項目が変わり、利用者の版は 4。操作記録 1 件。認証の仕組みは呼ばず、セッションは消さない
+- id: UT-1512
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-191
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    メールアドレス: old@example.test から new@example.test に変える
+    画面で読んだ版: 3
+  expected: 200。メールアドレスは new@example.test・版 4。change_email を呼び、old@example.test へ変わったことを知らせるメールを 1 通送る
+- id: UT-1513
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-042
+  technique: 状態遷移
+  error: RESET_TOKEN_INVALID
+  decided_by:
+  - DC-191
+  input:
+    前提: byoin01 へ再設定のリンクを送った（未使用・発行から 5 分）後、情報システム部がメールアドレスを変えた
+    リンク: 前に送ったリンク
+    新しいパスワード: Kakuu-pass-2027
+  expected: RESET_TOKEN_INVALID（メッセージ「このリンクは期限が切れたか、もう使われています。もう一度申し込んでください」）。パスワードは変わらない
+- id: UT-1514
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: 状態遷移
+  error: LOGIN_FAILED
+  decided_by:
+  - DC-191
+  input:
+    前提: byoin01 へ仮のパスワードを発行した（未使用）後、情報システム部がメールアドレスを変えた
+    呼び方: API-113（AUTH_MODE=stub）
+    確認コード: 変える前に送った仮のパスワード
+  expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件
+- id: UT-1515
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: INTERNAL_ERROR
+  decided_by:
+  - DC-191
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    メールアドレス: new@example.test に変える
+    起こすこと: 認証の仕組みの change_email が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、メールアドレスは前の値・版 3 のまま。前のアドレスへのメールは 0 通
+- id: UT-1516
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 社員の利用者 jimu01（所属営業所 S01・版 2・セッション 2 つ）
+    所属営業所: S02 に変える
+    画面で読んだ版: 2
+  expected: 200。社員の所属営業所は S02・版 3。jimu01 のセッションは 0 件
+- id: UT-1517
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 社員の利用者 jimu01（所属営業所 S01・版 2・セッション 2 つ）
+    氏名: 架空 次郎 に変える
+    画面で読んだ版: 2
+  expected: 200。社員の氏名が変わり版 3。セッションは 2 件のまま
+- id: UT-1518
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-089#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  decided_by:
+  - DC-192
+  input:
+    利用者: 社員の利用者 jimu01（版 2）
+    所属営業所: S999（無い）
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。版 2 のまま、セッションは消さない
+- id: UT-1519
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-191
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    要求: employee の項目（社員の氏名）を送る
+  expected: 400 VALIDATION_ERROR。何も変えない
+- id: UT-1520
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-191
+  input:
+    利用者: 社員の利用者 jimu01（版 2）
+    要求: contact の項目（部署名）を送る
+  expected: 400 VALIDATION_ERROR。何も変えない
+- id: UT-1521
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者区分: 医療機関担当者
+    ログイン ID: byoin12@example.test
+    要求: 利用者 ID と医療機関担当者番号は送らない
+  expected: 登録し、応答に利用者 ID（36 桁の UUID）と医療機関担当者番号（P と 11 桁の数字）を返す。2 件目の登録の番号は 1 件目と重ならない
+- id: UT-1522
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-192
+  input:
+    利用者区分: 社員
+    社員番号: E000000001（この社員に利用者がもうある）
+    ログイン ID: other@example.invalid
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。利用者も社員も変えない
+- id: UT-1523
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-191
+  input:
+    呼ぶ API: API-089（/api/internal の更新）
+    Origin: PUBLIC_URL_PORTAL の URL
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
+- id: UT-1524
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-191
+  input:
+    呼ぶ API: API-089（/api/internal の更新）
+    Origin: 見出し無し
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
+- id: UT-1525
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-191
+  input:
+    呼ぶ API: /api/auth の更新の口（両方の画面が使う）
+    Origin: PUBLIC_URL_INTERNAL と PUBLIC_URL_PORTAL の 2 とおり
+  expected: どちらも通す

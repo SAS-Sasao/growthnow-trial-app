@@ -671,3 +671,45 @@ items:
     納品先: D000000001（版 1）
     起こすこと: 別のトランザクションが医療機関の行を持ったまま 5 秒を超える
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、D000000001 は版 1 のまま
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1529
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 経理（SH-04）
+    請求先: B000000010（法人一括・締め日区分 20 日）
+    締め日区分: 送らない
+  expected: 登録し、締め日区分は請求先の値の 20 日になる
+- id: UT-1530
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 経理（SH-04）
+    請求先: B000000010（法人一括・締め日区分 20 日）
+    締め日区分: 20 日
+  expected: 登録し、締め日区分は 20 日。CLOSING_GROUP_MISMATCH にしない
+- id: UT-1531
+  target:
+    module: MD-24
+    function: HistoryWriter.write
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    操作: 医療機関 H000000001（版 3）の名前を「架空総合病院」から「架空中央病院」に変える
+    前提: 医療機関は履歴テーブルを持つ
+  expected: 同じトランザクションで医療機関の履歴テーブルに 1 行足す。中身は直した後の行の写し（名前「架空中央病院」）で、操作の列は 更新
