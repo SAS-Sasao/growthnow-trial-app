@@ -19,7 +19,7 @@ openapi: 3.1.0
 info:
   title: 販売管理の API
   version: 0.1.0
-  description: '業務の API（方式 AR-01・ADR-003）。社内向けは /api/internal、医療機関向けは /api/portal。interface-designer が 2026-12-21 の初回の設計で作った。
+  description: '業務の API（方式 AR-01・ADR-003）。社内向けは /api/internal、医療機関向けは /api/portal。
 
     - 操作ごとに x-id（API-NNN）・x-fn（受け持つ機能）・x-roles（呼べる役割。ステークホルダーの SH の ID と、SH に無い役割は役割コード BRANCH_MANAGER・INTERNAL_AUDIT。SH の ID は役割の表（EN-005）の対応で役割コードに読み替える（SH-01 SALES・SH-02 SALES_ADMIN・SH-03 LOGISTICS・SH-04 ACCOUNTING・SH-05 QA_REGULATORY・SH-06 IT_ADMIN・SH-08 HOSPITAL_ORDER・SH-09 HOSPITAL_CONSUMPTION・SH-10 HOSPITAL_INVOICE・SH-19 ACCOUNTING_MANAGER・SH-20 PRODUCT・SH-21 CONSIGNMENT_SALES・SH-22 INVOICE_MAILING。DC-177）。役割の一覧の客先の確認は 2027-04-30 まで）・x-data-scope（見られるデータの範囲。方式の横断「権限」）・x-error-codes（業務のエラーのコード。単体テスト仕様の網羅の出どころ）
 
@@ -48,7 +48,9 @@ info:
 
     - 応答の見出しに Content-Security-Policy（自分のホストだけ・frame-ancestors は none）・X-Content-Type-Options nosniff を付け、本番は HSTS も付ける。API の応答は Cache-Control no-store（DC-191）
 
-    - 権限が無くて止めた操作（403 FORBIDDEN）は、業務の更新の無い短いトランザクションで操作記録に 1 件（結果 拒否）残す。書けなくても 403 を返し、アプリのログに ERROR を出す。個人情報の参照を記録する API（API-016・039・048・049・086・087・094）は、記録を書けなければ中身を返さず OPERATION_LOG_FAILED（DC-187）
+    - 権限が無くて止めた操作（403 FORBIDDEN）は、業務の更新の無い短いトランザクションで操作記録に 1 件（結果 拒否）残す。書けなくても 403 を返し、アプリのログに ERROR を出す。個人情報の参照を記録する API（API-016・039・048・049・073・074・086・087・094）は、記録を書けなければ中身を返さず OPERATION_LOG_FAILED（DC-187）
+
+    - 社内向けのセッションで医療機関向けの API を呼ぶ（その逆も）と、cookie の名前が別なのでログインしていないのと同じ 401 UNAUTHENTICATED（拒否の操作記録は残さない）。同じ側で役割が足りないときは 403（DC-194）
     - 与信を確認する操作は、請求先の行を先に、次に医療機関の行を取る（DP-04。DC-134）。与信の見込みの消費税は受注日に有効な税率で計算する（DC-129）。請求の税率は明細の売上の日の税率（DC-176）'
 servers:
 - url: https://{host}
@@ -119,7 +121,7 @@ x-error-catalog:
   group: 受注
 - code: ORDER_NOT_CHANGEABLE
   status: 422
-  when: 出荷指示済より後の明細の変更・取消（変更は全部を戻す。緊急受注の印はそういう明細が 1 つも無いときだけ変えられる）。医療機関担当者は確定の後（DC-180）
+  when: 出荷指示済より後の明細の変更・取消（変更は全部を戻す。緊急受注の印・納品先・希望納品日はそういう明細が 1 つも無いときだけ変えられる）。医療機関担当者は確定の後（DC-180）
   message: 今の状態では変えられない明細があります
   group: 受注
 - code: ORDER_LINE_NOT_TERMINABLE
@@ -586,21 +588,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -663,7 +672,7 @@ paths:
       - FN-010
       - FN-038
       summary: 受注検索
-      description: 受注を受注日・医療機関・商品・状態などで探す（受注検索・一覧 SC-16 と帳票出力 SC-10 の受注一覧）。format=csv で受注一覧の CSV（上限 60,000 明細。DC-158）。画面の一覧は 1,000 件まで（DC-156）。明細の状態に 打ち切り を、条件に 打ち切りあり（has_cutoff）を足した（DC-071）
+      description: 受注を受注日・医療機関・商品・状態などで探す（受注検索・一覧 SC-16 と帳票出力 SC-10 の受注一覧）。format=csv で受注一覧の CSV（上限 60,000 明細。DC-158）。画面の一覧は 1,000 件まで（DC-156）。明細の状態に 打ち切り を、条件に 打ち切りあり（has_cutoff）を足した（DC-071）。CSV の出力は操作記録を書けなければ CSV を返さず OPERATION_LOG_FAILED（DC-194）
       tags:
       - 社内向け
       x-roles:
@@ -881,6 +890,14 @@ paths:
                           maxLength: 36
                           description: 受注ヘッダ.受付者
                           x-maps-to: 受注ヘッダ.受付者
+                        received_by_name:
+                          type:
+                          - string
+                          - 'null'
+                          title: 受付者の氏名
+                          maxLength: 60
+                          description: 社員なら氏名。医療機関担当者と EDI の受注は空（画面は「Web 注文」「EDI 注文」と出し、担当者の氏名は返さない）
+                          x-maps-to: 社員.氏名
                         statuses:
                           type: array
                           title: 明細の状態の内訳
@@ -918,6 +935,7 @@ paths:
       x-error-codes:
       - RESULT_LIMIT_OVER
       - REPORT_OUTPUT_FAILED
+      - OPERATION_LOG_FAILED
   /api/internal/orders/{order_no}/approve:
     post:
       x-id: API-002
@@ -1032,21 +1050,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -1219,6 +1244,14 @@ paths:
                     maxLength: 36
                     description: 受注ヘッダ.受付者
                     x-maps-to: 受注ヘッダ.受付者
+                  received_by_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 受付者の氏名
+                    maxLength: 60
+                    description: 社員なら氏名。医療機関担当者と EDI の受注は空（画面は「Web 注文」「EDI 注文」と出し、担当者の氏名は返さない）
+                    x-maps-to: 社員.氏名
                   total_amount:
                     type: integer
                     title: 税抜合計金額
@@ -1279,21 +1312,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -1444,7 +1484,7 @@ paths:
       - FN-008
       - FN-009
       summary: 受注変更
-      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）。明細の扱い（DC-180）は、送らない明細と同じ中身の明細は変えず検査もしない。商品か数量を変えた 登録・保留・確定 の明細は確認し直し、通らなければ保留にする。足した明細は新しい登録と同じ検査（販売許可が通らなければ LICENSE_INVALID で変更の全部を戻し、単価・与信は保留）。出荷指示済より後の明細を変えたら ORDER_NOT_CHANGEABLE で全部を戻す。緊急受注の印は出荷指示済より後の明細が 1 つも無いときだけ変えられる。取引停止の医療機関は INSTITUTION_SUSPENDED。与信はこの受注の分を残りの計算から除いて比べる。与信超過の保留の受注を直して与信の内になれば確定にする（DC-189）
+      description: 出荷指示を作る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）。明細の扱い（DC-180）は、送らない明細と同じ中身の明細は変えず検査もしない。商品か数量を変えた 登録・保留・確定 の明細は確認し直し、通らなければ保留にする。足した明細は新しい登録と同じ検査（販売許可が通らなければ LICENSE_INVALID で変更の全部を戻し、単価・与信は保留）。出荷指示済より後の明細を変えたら ORDER_NOT_CHANGEABLE で全部を戻す。緊急受注の印は出荷指示済より後の明細が 1 つも無いときだけ変えられる。取引停止の医療機関は INSTITUTION_SUSPENDED。与信はこの受注の分を残りの計算から除いて比べる。与信超過の保留の受注を直して与信の内になれば確定にする（DC-189）。出荷指示済より後の明細が 1 つでもある受注は、納品先と希望納品日を変えられない（ORDER_NOT_CHANGEABLE）。変えられるときに納品先か希望納品日を変えたら、当日出荷対象を判定し直す（DC-193）
       tags:
       - 社内向け
       x-roles:
@@ -1601,21 +1641,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -1682,7 +1729,7 @@ paths:
       x-fn:
       - FN-001
       summary: 受注取消
-      description: 出荷指示を送る前の受注（または指定の明細）を取り消す。与信の残りを戻す。取り消す明細の番号の行数を機能の入力に揃えた（DC-079）。取消は明細ごとで、全部の明細を選べば受注の全部の取消。利用者の権限・版・状態・取消理由だけを確かめ、商品・取引状態・単価・与信は見ない（DC-180）
+      description: 出荷指示を作る前の受注（または指定の明細）を取り消す。与信の残りを戻す。取り消す明細の番号の行数を機能の入力に揃えた（DC-079）。取消は明細ごとで、全部の明細を選べば受注の全部の取消。利用者の権限・版・状態・取消理由だけを確かめ、商品・取引状態・単価・与信は見ない（DC-180）
       tags:
       - 社内向け
       x-roles:
@@ -1800,21 +1847,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -2132,21 +2186,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -2306,6 +2367,14 @@ paths:
                           maxLength: 100
                           description: 医療機関.医療機関名
                           x-maps-to: 医療機関.医療機関名
+                        received_by_name:
+                          type:
+                          - string
+                          - 'null'
+                          title: 受付者の氏名
+                          maxLength: 60
+                          description: 社員なら氏名。医療機関担当者と EDI の受注は空（画面は「Web 注文」「EDI 注文」と出し、担当者の氏名は返さない）
+                          x-maps-to: 社員.氏名
                         total_amount:
                           type: integer
                           title: 税抜合計金額
@@ -2499,21 +2568,28 @@ paths:
                           description: 受注明細.商品
                           x-maps-to: 受注明細.商品
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -2678,21 +2754,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -3008,12 +3091,6 @@ paths:
                     maxLength: 20
                     description: 受注ヘッダ.注文
                     x-maps-to: 受注ヘッダ.注文
-                  received_by:
-                    type: string
-                    title: 受付者
-                    maxLength: 36
-                    description: 受注ヘッダ.受付者
-                    x-maps-to: 受注ヘッダ.受付者
                   total_amount:
                     type: integer
                     title: 税抜合計金額
@@ -3053,21 +3130,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -3181,7 +3265,7 @@ paths:
       - FN-008
       - FN-009
       summary: Web 注文変更
-      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）。他の医療機関の受注番号は 404 NOT_FOUND で、何も変えない（DC-191）
+      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）。他の医療機関の受注番号は 404 NOT_FOUND で、何も変えない（DC-191）。出荷指示済より後の明細が 1 つでもある受注は、納品先と希望納品日を変えられない（ORDER_NOT_CHANGEABLE）。変えられるときに納品先か希望納品日を変えたら、当日出荷対象を判定し直す（DC-193）
       tags:
       - 医療機関向け
       x-roles:
@@ -3330,21 +3414,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -3512,21 +3603,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -3688,11 +3786,14 @@ paths:
                           description: 契約単価が無ければ標準単価。契約単価.契約単価
                           x-maps-to: 契約単価.契約単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                   page:
@@ -4234,21 +4335,28 @@ paths:
                           description: 受注明細.数量
                           x-maps-to: 受注明細.数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
                           description: 受注明細.単価
                           x-maps-to: 受注明細.単価
                         price_type:
-                          type: string
+                          type:
+                          - string
+                          - 'null'
                           title: 単価種別
                           enum:
                           - 契約単価
                           - 標準単価
+                          - null
                           description: 受注明細.単価種別
                           x-maps-to: 受注明細.単価種別
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
                           description: 受注明細.金額
                           x-maps-to: 受注明細.金額
@@ -4407,7 +4515,7 @@ paths:
       - FN-012
       - FN-014
       summary: 出荷検索
-      description: 出荷指示と出荷実績を出荷日・物流センター・医療機関で探す（帳票出力 SC-10 の出荷一覧）。format=csv で出荷一覧の CSV（1 回に最大 3,000 行）
+      description: 出荷指示と出荷実績を出荷日・物流センター・医療機関で探す（帳票出力 SC-10 の出荷一覧）。format=csv で出荷一覧の CSV（1 回に最大 3,000 行）。CSV の出力は操作記録を書けなければ CSV を返さず OPERATION_LOG_FAILED（DC-194）
       tags:
       - 社内向け
       x-roles:
@@ -4630,6 +4738,7 @@ paths:
       x-error-codes:
       - RESULT_LIMIT_OVER
       - REPORT_OUTPUT_FAILED
+      - OPERATION_LOG_FAILED
   /api/internal/center-stocks:
     get:
       x-id: API-022
@@ -5541,7 +5650,7 @@ paths:
       - FN-022
       - FN-040
       summary: 消費報告検索
-      description: 病院ごとの消費報告を使用日・病院・状態で探す（預託在庫消費一覧 SC-19・帳票出力 SC-10）。format=csv・pdf で預託在庫消費一覧（1 回に最大 5,000 行）。画面の一覧は 1,000 件まで。確認を待つ報告は期間の初めの値を置かず古い順に返す（DC-156）
+      description: 病院ごとの消費報告を使用日・病院・状態で探す（預託在庫消費一覧 SC-19・帳票出力 SC-10）。format=csv・pdf で預託在庫消費一覧（1 回に最大 5,000 行）。画面の一覧は 1,000 件まで。確認を待つ報告は期間の初めの値を置かず古い順に返す（DC-156）。CSV の出力は操作記録を書けなければ CSV を返さず OPERATION_LOG_FAILED（DC-194）
       tags:
       - 社内向け
       x-roles:
@@ -5686,6 +5795,14 @@ paths:
                           maxLength: 36
                           description: 消費報告ヘッダ.報告者
                           x-maps-to: 消費報告ヘッダ.報告者
+                        reported_by_name:
+                          type:
+                          - string
+                          - 'null'
+                          title: 報告者の氏名
+                          maxLength: 60
+                          description: 社員なら氏名。医療機関担当者は空（画面は「病院の入力」と出し、担当者の氏名は返さない）
+                          x-maps-to: 社員.氏名
                         line_no:
                           type: integer
                           title: 明細番号
@@ -5795,6 +5912,7 @@ paths:
       x-error-codes:
       - RESULT_LIMIT_OVER
       - REPORT_OUTPUT_FAILED
+      - OPERATION_LOG_FAILED
   /api/internal/consumption-reports/confirm:
     post:
       x-id: API-029
@@ -7194,7 +7312,7 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関登録
-      description: 医療機関を登録する。与信限度・販売許可・短期限品了承はそれぞれの API で登録する（持つ役割が違うため）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（画面の既定は false。DC-079）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。法人一括の請求先を指すときは、締め日区分を請求先に属する医療機関とそろえる。違えば CLOSING_GROUP_MISMATCH（DC-118）。新規登録は営業事務が 1 人でできる（請求先は登録済みから選び、締め日区分は法人一括なら請求先の値を写す。請求書郵送要否・ロット番号記載要否は いいえ が既定）。請求先の行を取ってから登録する。医療機関ごとの請求先に 2 つ目の医療機関を結び付けると BILLING_TYPE_MISMATCH（DC-179）
+      description: 医療機関を登録する。与信限度・販売許可・短期限品了承はそれぞれの API で登録する（持つ役割が違うため）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（画面の既定は false。DC-079）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。法人一括の請求先を指すときは、締め日区分を請求先に属する医療機関とそろえる。違えば CLOSING_GROUP_MISMATCH（DC-118）。新規登録は営業事務が 1 人でできる（請求先は登録済みから選び、締め日区分は法人一括なら請求先の値を写す。請求書郵送要否・ロット番号記載要否は いいえ が既定）。請求先の行を取ってから登録する。医療機関ごとの請求先に 2 つ目の医療機関を結び付けると BILLING_TYPE_MISMATCH（DC-179）。EDI 取引先コードがほかの医療機関と同じなら DUPLICATE_KEY（空は重なってよい）（DC-193）
       tags:
       - 社内向け
       x-roles:
@@ -7385,7 +7503,7 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関照会
-      description: 医療機関の全部の項目と、納品先・販売許可・与信限度・短期限品了承を見る（医療機関マスタ登録 SC-06）。与信限度は請求先ごとの値を返し、法人一括の請求先なら属する医療機関で共有する限度だと分かる項目を返す（DC-134）。納品先の病院部署コードを返す（DC-144）。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）
+      description: 医療機関の全部の項目と、納品先・販売許可・与信限度・短期限品了承を見る（医療機関マスタ登録 SC-06）。与信限度は請求先ごとの値を返し、法人一括の請求先なら属する医療機関で共有する限度だと分かる項目を返す（DC-134）。納品先の病院部署コードを返す（DC-144）。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）。情報システム部は API-041 の 3 項目の変更のために照会する（DC-193）
       tags:
       - 社内向け
       x-roles:
@@ -7394,6 +7512,7 @@ paths:
       - SH-04
       - SH-05
       - BRANCH_MANAGER
+      - SH-06
       x-data-scope: 医療機関検索と同じ
       parameters:
       - name: institution_code
@@ -7736,12 +7855,13 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関変更
-      description: 医療機関を直す。締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（項目の単位の権限は役割の一覧で確定する）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（DC-079）。法人一括の請求先を指すときは、締め日区分を請求先に属する医療機関とそろえる。違えば CLOSING_GROUP_MISMATCH（DC-118）。登録の後の請求先・締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（違えば FORBIDDEN）。版は医療機関の行の版。請求先・締め日区分を変えるときは 請求先 → 医療機関 の順に行を取る。医療機関ごとの請求先に 2 つ目の医療機関を結び付けると BILLING_TYPE_MISMATCH（DC-179）
+      description: 医療機関を直す。締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（項目の単位の権限は役割の一覧で確定する）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（DC-079）。法人一括の請求先を指すときは、締め日区分を請求先に属する医療機関とそろえる。違えば CLOSING_GROUP_MISMATCH（DC-118）。登録の後の請求先・締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（違えば FORBIDDEN）。版は医療機関の行の版。請求先・締め日区分を変えるときは 請求先 → 医療機関 の順に行を取る。医療機関ごとの請求先に 2 つ目の医療機関を結び付けると BILLING_TYPE_MISMATCH（DC-179）。情報システム部（SH-06）は Web 注文可否・EDI 接続有無・EDI 取引先コードの 3 項目だけを直せる。ほかの項目を変えて送ったら 403 FORBIDDEN。EDI 取引先コードがほかの医療機関と同じなら DUPLICATE_KEY（空は重なってよい）（DC-193）
       tags:
       - 社内向け
       x-roles:
       - SH-02
       - SH-04
+      - SH-06
       parameters:
       - name: institution_code
         in: path
@@ -7928,6 +8048,7 @@ paths:
       - CLOSING_GROUP_MISMATCH
       - BILLING_TYPE_MISMATCH
       - LOCK_TIMEOUT
+      - DUPLICATE_KEY
   /api/internal/institutions/{institution_code}/destinations:
     post:
       x-id: API-042
@@ -11861,7 +11982,7 @@ paths:
       - FN-045
       - FN-046
       summary: 入金検索
-      description: 入金を入金日・請求先・振込依頼人名・消込状態で探す（入金消込 SC-12 の合わない入金の一覧）。期間の初めの値を置かず、消込の済んでいないものを入金日の古い順に返す（DC-156）
+      description: 入金を入金日・請求先・振込依頼人名・消込状態で探す（入金消込 SC-12 の合わない入金の一覧）。期間の初めの値を置かず、消込の済んでいないものを入金日の古い順に返す（DC-156）。振込依頼人名に個人名が入りうるので参照を操作記録に残し、書けなければ中身を返さない（DC-194）
       tags:
       - 社内向け
       x-roles:
@@ -12022,15 +12143,18 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - RESULT_LIMIT_OVER
+      - OPERATION_LOG_FAILED
   /api/internal/receipts/{receipt_no}:
     get:
       x-id: API-074
       x-fn:
       - FN-046
       summary: 入金照会
-      description: 入金と消込を見る
+      description: 入金と消込を見る。振込依頼人名に個人名が入りうるので参照を操作記録に残し、書けなければ中身を返さない（DC-194）
       tags:
       - 社内向け
       x-roles:
@@ -12045,6 +12169,8 @@ paths:
         description: 入金番号（入金.入金番号）
       security:
       - internalSession: []
+      x-error-codes:
+      - OPERATION_LOG_FAILED
       responses:
         '200':
           description: できた
@@ -12172,6 +12298,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /api/internal/receipts/{receipt_no}/allocations:
     post:
       x-id: API-075
@@ -13387,6 +13515,14 @@ paths:
                     type: object
                     title: 医療機関担当者の項目（利用者区分が医療機関担当者のときだけ）
                     properties:
+                      contact_status:
+                        type: string
+                        title: 担当状態
+                        enum:
+                        - 担当中
+                        - 担当外
+                        description: 医療機関担当者.担当状態
+                        x-maps-to: 医療機関担当者.担当状態
                       institution_code:
                         type: string
                         title: 所属の医療機関
@@ -13426,6 +13562,20 @@ paths:
                     type: object
                     title: 社員の項目（利用者区分が社員のときだけ）
                     properties:
+                      employment_status:
+                        type: string
+                        title: 在籍状態
+                        enum:
+                        - 在籍
+                        - 退職
+                        description: 社員.在籍状態
+                        x-maps-to: 社員.在籍状態
+                      retired_on:
+                        type: string
+                        format: date
+                        title: 退職日
+                        description: 社員.退職日
+                        x-maps-to: 社員.退職日
                       employee_name:
                         type: string
                         title: 氏名
@@ -13530,7 +13680,7 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者変更
-      description: 利用者の情報を直す。多要素認証の要否は要求で受けない（DC-188）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。医療機関担当者の氏名・部署名・メールアドレス・請求書の受取も直せる。利用者区分と違う側の項目（contact・employee）を送れば VALIDATION_ERROR。社員の氏名・所属営業所・メールアドレスも直せる。所属営業所を変えたら本人のセッションを全部消す（DC-192）。メールアドレスを変えたら、使っていない再設定のリンクと仮のパスワードを無効にし、前のアドレスへ変わったことを知らせる（DC-191）
+      description: 利用者の情報を直す。多要素認証の要否は要求で受けない（DC-188）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。医療機関担当者の氏名・部署名・メールアドレス・請求書の受取も直せる。利用者区分と違う側の項目（contact・employee）を送れば VALIDATION_ERROR。社員の氏名・所属営業所・メールアドレスも直せる。所属営業所を変えたら本人のセッションを全部消す（DC-192）。メールアドレスを変えたら、使っていない再設定のリンクと仮のパスワードを無効にし、前のアドレスへ変わったことを知らせる（DC-191）。社員の在籍状態と退職日（退職なら必須。無ければ VALIDATION_ERROR）、医療機関担当者の担当状態も直せる。退職か担当外にしたら同じトランザクションで利用者を停止し（停止と同じ処理。セッションも消す）、担当外は請求書受取を いいえ にする（DC-193）
       tags:
       - 社内向け
       x-roles:
@@ -13565,6 +13715,14 @@ paths:
                   type: object
                   title: 医療機関担当者の項目（利用者区分が医療機関担当者のときだけ。送らない項目は変えない）
                   properties:
+                    contact_status:
+                      type: string
+                      title: 担当状態
+                      enum:
+                      - 担当中
+                      - 担当外
+                      description: 医療機関担当者.担当状態
+                      x-maps-to: 医療機関担当者.担当状態
                     contact_name:
                       type: string
                       title: 氏名
@@ -13592,6 +13750,20 @@ paths:
                   type: object
                   title: 社員の項目（利用者区分が社員のときだけ。送らない項目は変えない）
                   properties:
+                    employment_status:
+                      type: string
+                      title: 在籍状態
+                      enum:
+                      - 在籍
+                      - 退職
+                      description: 社員.在籍状態
+                      x-maps-to: 社員.在籍状態
+                    retired_on:
+                      type: string
+                      format: date
+                      title: 退職日
+                      description: 社員.退職日
+                      x-maps-to: 社員.退職日
                     employee_name:
                       type: string
                       title: 氏名
@@ -13738,7 +13910,7 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者停止
-      description: 退職などで利用者を止め、その人のセッションをすべて消す（その日のうちに止める）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
+      description: 退職などで利用者を止め、その人のセッションをすべて消す（その日のうちに止める）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。在籍状態・担当状態は変えない。停止中の利用者の停止は、何も変えずに 200（DC-193）
       tags:
       - 社内向け
       x-roles:
@@ -13817,7 +13989,7 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者再開
-      description: 止めた利用者を利用中に戻す。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
+      description: 止めた利用者を利用中に戻す。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。在籍状態・担当状態は変えない。退職・担当外のまま再開しようとしたら VALIDATION_ERROR。利用中の利用者の再開は、何も変えずに 200（DC-193）
       tags:
       - 社内向け
       x-roles:

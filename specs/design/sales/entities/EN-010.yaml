@@ -15,5 +15,5 @@ attributes:
   - {name: 氏名, column: contact_name, type: string(60), required: true}
   - {name: 部署名, column: department_name, type: string(60)}
   - {name: メールアドレス, column: email, type: string(254), required: true}
-  - {name: 請求書受取, column: invoice_recipient, decided_by: [DC-179], type: boolean, required: true, description: "請求書の発行の知らせを受け取る人か。既定は いいえ"}
+  - {name: 請求書受取, column: invoice_recipient, decided_by: [DC-179], type: boolean, required: true, description: "請求書の受け手（請求書ダウンロードを使う人）か。発行の知らせのメールは請求先の請求書通知メールアドレスへ送る（DC-194）。既定は いいえ"}
   - {name: 担当状態, column: contact_status, type: "enum(担当中,担当外)", required: true}

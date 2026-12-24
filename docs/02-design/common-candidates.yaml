@@ -453,3 +453,13 @@ items:
   to: ui-parts.yaml#MSG-C18
   reason: 部品の原本にある
   owner: common_scan
+- id: CC-049
+  key: api:codes:OPERATION_LOG_FAILED+REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 一覧の CSV を返す API が同じ組を持つ
+  where: [API-003, API-021, API-028]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
