@@ -55,6 +55,7 @@ events:
 - {trigger: 明細が 99 行のときに商品を足そうとした, action: 足さない。超える分は注文を分けて出すよう出す（DC-157）, message: MSG-10}
 - {trigger: '数量の欄を離れた・1〜9,999 の外', action: その欄に印を付け、注文を出すのボタンを押せなくする, message: MSG-11}
 messages:
+- {ref: MSG-C08, vars: {対象: 商品, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
 - {id: MSG-01, kind: 完了, text: ご注文を受け付けました（受注番号 ＜受注番号＞）, when: 確定した}
 - {id: MSG-02, kind: 注意, text: ご注文を受け付けました。卸の確認の後に確定します, when: 保留になった（与信超過・単価なし など。理由は医療機関に出さない）}
 - {id: MSG-03, kind: 注意, text: 販売許可を確認できないため、明細 ＜明細番号＞ の高度管理医療機器はお受けできません。担当の営業へご連絡ください, when: LICENSE_INVALID}

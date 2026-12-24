@@ -11,6 +11,8 @@
 # 2026-12-21: 改訂の 4 回目（DC-086〜088）。API-096 を全部の連携（出荷指示・出荷停止・EDI結果・メール・売上仕訳）に広げ、送り直しの単位を送信待ちの行にした（API-097・099 の説明、送信待ち再送 API-101 を足した）。
 #   受付の番号は新しく作る登録の API だけ（API-035 から外し API-037 に足した）。ハッシュはメソッド ＋ パス ＋ 本文。API-067 は出し直しをすぐ発行。OPERATION_LOG_FAILED の文を機能と揃えた
 # 2026-12-21: 改訂の 5 回目（DC-089）。出荷指示送信中止 API-098 を送信待ちの行（ファイル 1 本）の単位にした（同じファイルの送信エラーの出荷指示をまとめて止め、応答に queue_id・count）。API-101 の機能は FN-013・FN-029 のまま
+# 2026-12-24: 改訂の 6 回目（仮置きの答え DC-103〜175 の反映と要件の追加 DC-175）。パスワード API-102〜106・営業日カレンダー API-107〜109・請求書発行元設定 API-110・111・ヘルプ API-112 を足した。
+#   ログインのロックと仮のパスワード、病院部署コード・税区分の版・請求先ごとの与信限度・単価なし・欠品・締め日区分の確認、一覧と CSV の上限を反映した
 openapi: 3.1.0
 info:
   title: 販売管理の API
@@ -29,8 +31,14 @@ info:
 
     - 一覧・検索の API は page・size・sort でページングし、応答に total を返す
 
-    - 認証は操作ごとの security で決める。/api/internal は internalSession だけ、/api/portal は portalSession だけ（片方のセッションでもう片方の API を呼べない。方式の横断「認証」・ADR-003）。ログイン開始・ログイン完了だけは security
-    なし'
+    - 認証は操作ごとの security で決める。/api/internal は internalSession だけ、/api/portal は portalSession だけ（片方のセッションでもう片方の API を呼べない。方式の横断「認証」・ADR-003）。ログイン開始・ログイン完了・パスワード再設定の 2 つ（API-102・103）だけは security
+    なし
+
+    - 社内と医療機関の両方が使う API（/api/auth のパスワード再設定・パスワード変更と /api/help）は、どちらのセッションでも呼べる。ログインの前に使うものがあるので、社内の拠点の IP アドレスの制限（AR-21）を掛けない
+
+    - 仮のパスワードでログインしている利用者（DC-105）が、利用者情報取得（API-080・084）・パスワード変更（API-104）・ログアウト（API-079・083）のほかを呼んだら、どの API も PASSWORD_CHANGE_REQUIRED（403）を返す。共通の決めなので操作ごとの x-error-codes には並べない（UNAUTHENTICATED・FORBIDDEN と同じ扱い。ログイン完了の API-078・082 にだけ書く）
+
+    - 与信を確認する操作は、請求先の行を先に、次に医療機関の行を取る（DP-04。DC-134）。与信の見込みの消費税は受注日に有効な税率で計算する（DC-129）。請求の税率の日は INQ-197 の回答待ち'
 servers:
 - url: https://{host}
   variables:
@@ -51,12 +59,12 @@ x-error-catalog:
 - code: UNAUTHENTICATED
   status: 401
   when: ログインしていないかセッションが切れた（30 分）
-  message: ログインし直してください
+  message: ログインの期限が切れました。ログインし直してください
   group: 共通
 - code: FORBIDDEN
   status: 403
   when: 役割で呼べない API
-  message: この操作はできません
+  message: この操作をする権限がありません
   group: 共通
 - code: NOT_FOUND
   status: 404
@@ -71,12 +79,12 @@ x-error-catalog:
 - code: DUPLICATE_REQUEST
   status: 409
   when: 同じ受付の番号の 1 回目がまだ処理中（受付記録の処理中の行がある。処理中のまま 60 秒を過ぎた行は取り直す。DP-09・DC-084。文は DC-091）
-  message: 同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください
+  message: 同じ操作を受け付けています。結果を一覧で確認してください
   group: 共通
 - code: VERSION_CONFLICT
   status: 409
-  when: 読んだときの版と今の版が違う（DP-03）
-  message: ほかの人が先に更新しました。読み直してください
+  when: 読んだときの版と今の版が違う（DP-03・DC-109）
+  message: 他の人が先に更新しました。読み直してから、もう一度操作してください
   group: 排他
 - code: LOCK_TIMEOUT
   status: 503
@@ -230,7 +238,7 @@ x-error-catalog:
   group: 入金
 - code: RESULT_LIMIT_OVER
   status: 422
-  when: 一覧・CSV の行が上限（画面 1,000・出荷一覧 3,000・消費一覧 5,000・受注一覧 10,000）を超える
+  when: 一覧・CSV の行が上限を超える（画面の一覧 1,000 件・受注一覧の CSV 60,000 明細・操作記録の CSV 100,000 行・出荷一覧 3,000 行・預託在庫消費一覧 5,000 行。回収対象一覧は上限なし。DC-156・DC-158）
   message: 条件を絞ってください
   group: 一覧
 - code: REPORT_OUTPUT_FAILED
@@ -308,6 +316,51 @@ x-error-catalog:
   when: 移行の照合で件数か金額の合計が合わない
   message: 件数か金額の合計が合いません
   group: バッチ（API の x-error-codes には入れない）
+- code: ACCOUNT_LOCKED
+  status: 403
+  when: ログインに続けて 5 回失敗して 15 分のロック中（DC-106・NF-46）
+  message: ログインに続けて失敗したため、15 分間ログインできません
+  group: 認証
+- code: PASSWORD_CHANGE_REQUIRED
+  status: 403
+  when: 仮のパスワードのまま、パスワード変更とログアウトのほかを使おうとした（DC-105）
+  message: 仮のパスワードを使っています。パスワードを変更してから使ってください
+  group: 認証
+- code: PASSWORD_POLICY_VIOLATION
+  status: 422
+  when: 新しいパスワードが決まりに合わない（12〜64 文字・よく使われるもの・ログイン ID を含むもの・今と同じもの。NF-45・DC-107）
+  message: このパスワードは使えません
+  group: 認証
+- code: CURRENT_PASSWORD_MISMATCH
+  status: 422
+  when: パスワード変更で今のパスワードが違う
+  message: 今のパスワードが違います
+  group: 認証
+- code: RESET_TOKEN_INVALID
+  status: 422
+  when: 再設定のリンクの値が無い・期限（30 分）が切れた・もう使った（DC-103）
+  message: このリンクは期限が切れたか、もう使われています。もう一度申し込んでください
+  group: 認証
+- code: CLOSING_GROUP_MISMATCH
+  status: 422
+  when: 法人一括の請求先に属する医療機関の締め日区分がそろわない（DC-118）。締めのバッチでは知らせと記録に使う
+  message: 締め日区分が請求先の締め日と違います。請求先の締め日にそろえてください
+  group: マスタ
+- code: INVOICE_ISSUER_NOT_SET
+  status: なし（バッチの中。知らせと記録に使う）
+  when: 請求書の発行で請求書発行元設定が未登録（DC-159）
+  message: 請求書発行元が登録されていないため発行できません
+  group: バッチ（API の x-error-codes には入れない）
+- code: INITIAL_DATA_ROW_REJECTED
+  status: なし（バッチの中。知らせと記録に使う）
+  when: 初期データ登録のファイルに形に合わない行がある（FN-048）
+  message: 形に合わない行があるため、このファイルは取り込みませんでした
+  group: バッチ（API の x-error-codes には入れない）
+- code: INTERNAL_ERROR
+  status: 500
+  when: システムが止まっている・想定外の失敗（エラー案内の画面 SC-33 に出す。DC-108）
+  message: 処理できませんでした。時間をおいてもう一度操作してください
+  group: 共通
 paths:
   /api/internal/orders:
     post:
@@ -320,7 +373,7 @@ paths:
       - FN-010
       - FN-011
       summary: 受注登録
-      description: 営業事務が電話・FAX・メールの注文を受注として登録する。単価の当てはめ・販売許可の確認・与信の確認・緊急受注の見分けを通し、通れば確定（緊急受注は出荷指示の送信待ちに入れる）、与信超過・単価なし・マスタ未登録は保留。販売許可で受けない明細は作らずに返す。受付の番号（Idempotency-Key）で二重の登録を弾く（DP-09）。明細の行数・受け方の値・緊急受注の既定を機能の入力に揃えた（DC-079）
+      description: 営業事務が電話・FAX・メールの注文を受注として登録する。単価の当てはめ・販売許可の確認・与信の確認・緊急受注の見分けを通し、通れば確定（緊急受注は出荷指示の送信待ちに入れる）、与信超過・単価なしは保留。マスタに無いコードは登録しない（MASTER_NOT_FOUND。DC-138）。預託補充の受注は単価を当てず金額は 0 円で、与信を比べない（DC-137）。与信は請求先の限度と税込の見込みの額で比べ、限度の行が無ければ保留にする（DC-129・DC-130・DC-134）。緊急受注は 15 時 00 分 00 秒までに受けたものを当日出荷の対象にする（DC-131）。販売許可で受けない明細は作らずに返す。受付の番号（Idempotency-Key）で二重の登録を弾く（DP-09）。明細の行数・受け方の値・緊急受注の既定を機能の入力に揃えた（DC-079）。明細は 99 行、1 明細の数量は 9,999 まで（DC-157）
       tags:
       - 社内向け
       x-roles:
@@ -398,7 +451,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は DC-079・DC-157）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -564,7 +617,7 @@ paths:
       - FN-010
       - FN-038
       summary: 受注検索
-      description: 受注を受注日・医療機関・商品・状態などで探す（受注検索・一覧 SC-16 と帳票出力 SC-10 の受注一覧）。format=csv で受注一覧の CSV（上限 10,000 行）。明細の状態に 打ち切り を、条件に 打ち切りあり（has_cutoff）を足した（DC-071）
+      description: 受注を受注日・医療機関・商品・状態などで探す（受注検索・一覧 SC-16 と帳票出力 SC-10 の受注一覧）。format=csv で受注一覧の CSV（上限 60,000 明細。DC-158）。画面の一覧は 1,000 件まで（DC-156）。明細の状態に 打ち切り を、条件に 打ち切りあり（has_cutoff）を足した（DC-071）
       tags:
       - 社内向け
       x-roles:
@@ -825,7 +878,7 @@ paths:
       - FN-009
       - FN-010
       summary: 保留受注承認
-      description: 経理の課長が与信の限度を超えて保留になった受注を承認し、システムが確定する。与信超過のほかの保留（単価なし・マスタ未登録・販売許可再確認）は承認できない
+      description: 経理の課長が与信の限度を超えて保留になった受注を承認し、システムが確定する。与信超過のほかの保留（単価なし・マスタ未登録・販売許可再確認）は承認できない。承認は請求先の行、医療機関の行の順に取る（DP-04。DC-134）
       tags:
       - 社内向け
       x-roles:
@@ -1014,7 +1067,7 @@ paths:
       - FN-010
       - FN-014
       summary: 受注照会
-      description: 受注の見出し・明細・状態・出荷実績を見る（受注照会 SC-17）
+      description: 受注の見出し・明細・状態・出荷実績を見る（受注照会 SC-17）。欠品の明細は引当結果で分かる（DC-154）
       tags:
       - 社内向け
       x-roles:
@@ -1237,6 +1290,15 @@ paths:
                           maxLength: 200
                           description: 受注明細.取消理由
                           x-maps-to: 受注明細.取消理由
+                        allocation_result:
+                          type: string
+                          title: 引当結果
+                          enum:
+                          - 未連絡
+                          - 引当済
+                          - 欠品
+                          description: 出荷指示の無い明細は返さない。欠品は画面に「欠品」と出す（DC-154）。出荷指示明細.引当結果
+                          x-maps-to: 出荷指示明細.引当結果
                   shipments:
                     type: array
                     title: 出荷実績
@@ -1310,7 +1372,7 @@ paths:
       - FN-008
       - FN-009
       summary: 受注変更
-      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）
+      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）
       tags:
       - 社内向け
       x-roles:
@@ -1381,7 +1443,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は DC-079・DC-157）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -1742,7 +1804,7 @@ paths:
       x-fn:
       - FN-001
       summary: 受注残打ち切り
-      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷指示済の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷確定にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）。打ち切りの承認の要否と医療機関への知らせは INQ-192 の回答待ち（推す案は承認なし・営業事務が知らせる。答えで要求と応答が変わる）
+      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷指示済の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷確定にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（送れない間は営業事務が物流センターへ電話で知らせる。DC-169）。打ち切りの承認は要らず、営業事務が理由を残し、電話かメールで医療機関へ知らせる（DC-169）
       tags:
       - 社内向け
       x-roles:
@@ -1885,7 +1947,7 @@ paths:
       x-fn:
       - FN-009
       summary: 保留受注却下
-      description: 経理の課長が与信超過の保留の受注を承認しないで止める。止めた後の扱い（取り消しか、営業事務へ戻すか）は INQ-165。推す案は明細を取り消しにし、登録した営業事務へ知らせる
+      description: 経理の課長が与信超過の保留の受注を承認しないで止める。受注の明細を取り消しにし、登録した営業事務と担当の営業へ知らせる（営業事務が医療機関へ連絡する。DC-146）
       tags:
       - 社内向け
       x-roles:
@@ -2075,7 +2137,7 @@ paths:
       x-fn:
       - FN-009
       summary: 保留受注一覧
-      description: 保留の受注を保留理由・医療機関・受注日で探す（保留受注承認 SC-09。メニューの承認待ちの件数の元）。与信の限度・残りを添える
+      description: 保留の受注を保留理由・医療機関・受注日で探す（保留受注承認 SC-09。メニューの承認待ちの件数の元）。与信の限度・残りを添える（請求先ごと。法人一括は属する医療機関の全部を合わせる。税込。確認した後で請求の前の預託在庫の消費も引く。DC-129・DC-134・DC-165）。期間の初めの値を置かず、承認していないものを受付の古い順に返す（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -2184,14 +2246,18 @@ paths:
                           description: 受注明細.保留理由
                           x-maps-to: 受注明細.保留理由
                         credit_limit:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 与信限度額
-                          description: 与信限度.与信限度額
+                          description: 請求先の与信限度額（税込）。与信限度.与信限度額。限度の行が無ければ null（DC-130）
                           x-maps-to: 与信限度.与信限度額
                         credit_remaining:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 与信の残り
-                          description: 与信限度額 −（売掛の残り ＋ 未請求の出荷 ＋ 確定した受注の未出荷）
+                          description: 与信の残り（税込）。請求先ごと（DC-134）。限度の行が無ければ null（DC-130）
                         held_days:
                           type: integer
                           title: 保留の営業日数
@@ -2200,6 +2266,48 @@ paths:
                           title: 版
                           description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
                           minimum: 1
+                        billing_code:
+                          type: string
+                          title: 請求先
+                          description: 受注ヘッダ.医療機関の請求先。医療機関.請求先
+                          maxLength: 10
+                          x-maps-to: 医療機関.請求先
+                        amount_incl_tax:
+                          type: integer
+                          title: 税込の見込み額
+                          description: 明細の税抜の合計に、受注日に有効な税率ごとの消費税を足した額（DC-129）
+                        over_amount:
+                          type:
+                          - integer
+                          - 'null'
+                          title: 超える額
+                          description: 税込の見込み額 − 与信の残り。限度の行が無いか、超えていなければ null（DC-129・DC-130）
+                        credit_breakdown:
+                          type: object
+                          title: 与信の残りの内訳
+                          description: 与信の残り = 与信限度額 − 次の 4 つの合計。請求先ごとで、法人一括は属する医療機関の全部を合わせる（DC-129・DC-134・DC-165）
+                          properties:
+                            receivable_balance:
+                              type: integer
+                              title: 売掛の残り
+                              description: 発行した請求の金額から入金の消込を引いた残り（税込）
+                            unbilled_shipment_amount:
+                              type: integer
+                              title: 未請求の出荷
+                              description: 出荷して請求していない金額（税込の見込み）
+                            unshipped_order_amount:
+                              type: integer
+                              title: 確定した受注の未出荷
+                              description: 確定して出荷していない受注の金額（税込の見込み）
+                            unbilled_consumption_amount:
+                              type: integer
+                              title: 未請求の預託在庫の消費
+                              description: 確認した後で請求の前の預託在庫の消費の金額（税込の見込み。DC-165）
+                          required:
+                          - receivable_balance
+                          - unbilled_shipment_amount
+                          - unshipped_order_amount
+                          - unbilled_consumption_amount
                   page:
                     type: integer
                     title: ページ
@@ -2220,6 +2328,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/internal/order-price-checks:
     post:
       x-id: API-009
@@ -2269,7 +2381,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は DC-079・DC-157）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -2348,7 +2460,7 @@ paths:
       - FN-010
       - FN-011
       summary: Web 注文登録
-      description: 医療機関の担当者が Web から注文を出し、受注として登録する。医療機関は利用者の所属から決め、要求には持たない。単価・販売許可・与信・緊急の見分けは受注登録と同じ。受け方は Web。明細の行数と緊急受注の既定を機能の入力に揃えた（DC-079）
+      description: 医療機関の担当者が Web から注文を出し、受注として登録する。医療機関は利用者の所属から決め、要求には持たない。単価・販売許可・与信・緊急の見分けは受注登録と同じ。受け方は Web。明細の行数と緊急受注の既定を機能の入力に揃えた（DC-079）。マスタに無いコードは登録しない（DC-138）。明細は 99 行、1 明細の数量は 9,999 まで（DC-157）
       tags:
       - 医療機関向け
       x-roles:
@@ -2404,7 +2516,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は DC-079・DC-157）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -2724,6 +2836,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/portal/orders/{order_no}:
     get:
       x-id: API-012
@@ -3096,7 +3212,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は DC-079・DC-157）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -3584,6 +3700,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/portal/destinations:
     get:
       x-id: API-016
@@ -3784,6 +3904,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/internal/order-requests/{request_no}:
     get:
       x-id: API-018
@@ -4004,7 +4128,7 @@ paths:
                       quantity:
                         type: integer
                         title: 数量
-                        description: 販売単位の数量。1〜9,999（上限は INQ-178 の推す案。DC-079）。受注明細.数量
+                        description: 販売単位の数量。1〜9,999（上限は DC-079・DC-157）。受注明細.数量
                         x-maps-to: 受注明細.数量
                         minimum: 1
                         maximum: 9999
@@ -4492,7 +4616,7 @@ paths:
       - FN-020
       - FN-018
       summary: センター在庫照会
-      description: 物流センターの在庫をロット番号・使用期限ごとに見る（在庫照会 SC-03）。最後に受け取った時刻を必ず返す（受け取れていないときの FN-020 の例外）
+      description: 物流センターの在庫をロット番号・使用期限ごとに見る（在庫照会 SC-03）。最後に受け取った時刻を必ず返す（受け取れていないときの FN-020 の例外）。画面は条件を入れてから呼ぶ（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -4637,6 +4761,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/internal/consignment-stocks:
     get:
       x-id: API-023
@@ -4644,7 +4772,7 @@ paths:
       - FN-020
       - FN-022
       summary: 預託在庫照会
-      description: 病院の預託在庫を病院・商品・ロット番号・使用期限で見る（在庫照会 SC-03 の預託在庫）。数量は最小単位
+      description: 病院の預託在庫を病院・商品・ロット番号・使用期限で見る（在庫照会 SC-03 の預託在庫）。数量は最小単位。画面は条件を入れてから呼ぶ（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -4781,6 +4909,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/portal/consignment-stocks:
     get:
       x-id: API-024
@@ -4923,6 +5055,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/portal/consumption-reports:
     post:
       x-id: API-025
@@ -4931,7 +5067,8 @@ paths:
       - FN-007
       - FN-022
       summary: 消費報告登録
-      description: 病院の担当者が預託在庫から使った分を入れ、預託在庫を減らす（消費報告 SC-04）。預託在庫の行を先に取る（DP-04）。単価は使った日で当てる。明細の行数を機能の入力に揃えた（DC-079）
+      description: 病院の担当者が預託在庫から使った分を入れ、預託在庫を減らす（消費報告 SC-04）。預託在庫の行を先に取る（DP-04）。単価は使った日で当てる。明細の行数を機能の入力に揃えた（DC-079）。単価が無い行も受け付け、単価・金額を空で返す（DC-127）。1
+        回の報告は 50 行まで（DC-157）
       tags:
       - 医療機関向け
       x-roles:
@@ -5056,15 +5193,19 @@ paths:
                           description: 預託在庫.預託数量
                           x-maps-to: 預託在庫.預託数量
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
-                          description: 消費報告明細.単価
+                          description: 消費報告明細.単価。単価が無い行は空（DC-127）
                           x-maps-to: 消費報告明細.単価
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
-                          description: 消費報告明細.金額
+                          description: 消費報告明細.金額。単価が無い行は空（DC-127）
                           x-maps-to: 消費報告明細.金額
                         status:
                           type: string
@@ -5077,6 +5218,10 @@ paths:
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
+                        price_missing:
+                          type: boolean
+                          title: 単価なし
+                          description: 契約単価も標準単価も無い行。画面は「単価なし」と出す（DC-127）
                 required:
                 - report_no
                 - lines
@@ -5244,6 +5389,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/portal/consignment-lookup:
     get:
       x-id: API-027
@@ -5369,7 +5518,7 @@ paths:
       - FN-022
       - FN-040
       summary: 消費報告検索
-      description: 病院ごとの消費報告を使用日・病院・状態で探す（預託在庫消費一覧 SC-19・帳票出力 SC-10）。format=csv・pdf で預託在庫消費一覧（1 回に最大 5,000 行）
+      description: 病院ごとの消費報告を使用日・病院・状態で探す（預託在庫消費一覧 SC-19・帳票出力 SC-10）。format=csv・pdf で預託在庫消費一覧（1 回に最大 5,000 行）。画面の一覧は 1,000 件まで。確認を待つ報告は期間の初めの値を置かず古い順に返す（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -5556,15 +5705,19 @@ paths:
                           description: 消費報告明細.読取方法
                           x-maps-to: 消費報告明細.読取方法
                         unit_price:
-                          type: number
+                          type:
+                          - number
+                          - 'null'
                           title: 単価
                           multipleOf: 0.01
-                          description: 消費報告明細.単価
+                          description: 消費報告明細.単価。単価が無い行は空（DC-127）
                           x-maps-to: 消費報告明細.単価
                         amount:
-                          type: integer
+                          type:
+                          - integer
+                          - 'null'
                           title: 金額
-                          description: 消費報告明細.金額
+                          description: 消費報告明細.金額。単価が無い行は空（DC-127）
                           x-maps-to: 消費報告明細.金額
                         status:
                           type: string
@@ -5583,6 +5736,10 @@ paths:
                           maxLength: 10
                           description: 消費報告明細.確認者
                           x-maps-to: 消費報告明細.確認者
+                        price_missing:
+                          type: boolean
+                          title: 単価なし
+                          description: 契約単価も標準単価も無い行。画面は「単価なし」と出す（DC-127）
                   page:
                     type: integer
                     title: ページ
@@ -5620,7 +5777,7 @@ paths:
       x-fn:
       - FN-023
       summary: 消費報告確認
-      description: 営業事務が入力の翌営業日までに消費報告を確かめ、請求対象にする（入力 → 確認 → 請求対象）。報告ごとに版で守る。行を 5 秒待って取れなければ LOCK_TIMEOUT（503。DC-091）
+      description: 営業事務が入力の翌営業日までに消費報告を確かめ、請求対象にする（入力 → 確認 → 請求対象）。報告ごとに版で守る。行を 5 秒待って取れなければ LOCK_TIMEOUT（503。DC-091）。単価の無い行は確認せず、skipped_lines に入れて返す（ほかの行は確認する。DC-127）
       tags:
       - 社内向け
       x-roles:
@@ -5698,6 +5855,33 @@ paths:
                           title: 版
                           description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
                           minimum: 1
+                  skipped_lines:
+                    type: array
+                    title: 確認しなかった行
+                    description: 単価なしで確認を止めた行（DC-127）
+                    items:
+                      type: object
+                      properties:
+                        report_no:
+                          type: string
+                          title: 消費報告番号
+                          maxLength: 12
+                          description: 消費報告明細.消費報告番号
+                          x-maps-to: 消費報告明細.消費報告番号
+                        line_no:
+                          type: integer
+                          title: 明細番号
+                          description: 消費報告明細.明細番号
+                          x-maps-to: 消費報告明細.明細番号
+                        reason:
+                          type: string
+                          title: 理由
+                          enum:
+                          - 単価なし
+                      required:
+                      - report_no
+                      - line_no
+                      - reason
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -6049,7 +6233,7 @@ paths:
       - FN-022
       - FN-007
       summary: 棚卸差登録
-      description: 棚卸で出た差を、営業事務が確かめてから消費報告（報告区分 棚卸差）として登録して請求する。預託在庫の最終棚卸日を入れる
+      description: 棚卸で出た差を、営業事務が確かめてから消費報告（報告区分 棚卸差）として登録して請求する。預託在庫の最終棚卸日を入れる。登録するのは足りない分（預託在庫より数えた数が少ない分）だけで、多い分は登録せず原因を調べて元の消費報告を直す（DC-155）
       tags:
       - 社内向け
       x-roles:
@@ -6209,7 +6393,7 @@ paths:
       x-fn:
       - FN-022
       summary: 返品登録
-      description: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫（写し）か預託在庫を直す。次の締めでマイナスの請求の明細になる。画面は SC-25。一部出荷の明細は RETURN_QTY_OVER で受けない（一部出荷の返品を認めるかは INQ-194 の回答待ち。DC-091 (6)）
+      description: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫（写し）か預託在庫を直す。次の締めでマイナスの請求の明細になる。画面は SC-25。一部出荷の明細は RETURN_QTY_OVER で受けない。残りの出荷か打ち切りで出荷確定になってから受ける（DC-091 (6)・DC-171）
       tags:
       - 社内向け
       x-roles:
@@ -6442,7 +6626,7 @@ paths:
       - FN-030
       - FN-031
       summary: 回収対象検索
-      description: 商品とロット番号（かシリアル番号）を指定して、出荷した医療機関・数量・出荷日（6〜15 年前の保管出荷実績を含む）と預託在庫の残りを探す。10 分以内（NF-14）の検索なので受け付けて番号を返し、結果は回収対象検索結果で取る。業務のデータを作らない検索なので受付の番号（Idempotency-Key）は取らない（DC-088）
+      description: 商品とロット番号（かシリアル番号）を指定して、出荷した医療機関・数量・出荷日（6〜15 年前の保管出荷実績を含む）と預託在庫の残りを探す。10 分以内（NF-14）の検索なので受け付けて番号を返し、結果は回収対象検索結果で取る。業務のデータを作らない検索なので受付の番号（Idempotency-Key）は取らない（DC-088）。条件（商品とロット番号かシリアル番号）を入れてから呼ぶ（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -6525,7 +6709,8 @@ paths:
       - FN-030
       - FN-031
       summary: 回収対象検索結果
-      description: 回収対象検索の結果（回収対象一覧）を取る。format=csv で回収対象一覧の CSV。無いときは件数 0 と「無い」ことを返す
+      description: 回収対象検索の結果（回収対象一覧）を取る。format=csv で回収対象一覧の CSV。無いときは件数 0 と「無い」ことを返す。CSV
+        の行数の上限は置かない（DC-158）
       tags:
       - 社内向け
       x-roles:
@@ -6659,10 +6844,13 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/OutputFailed'
       x-error-codes:
       - REPORT_OUTPUT_FAILED
+      - RESULT_LIMIT_OVER
   /api/internal/lots/{lot_id}/stop:
     post:
       x-id: API-037
@@ -6962,12 +7150,16 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
     post:
       x-id: API-040
       x-fn:
       - FN-032
       summary: 医療機関登録
-      description: 医療機関を登録する。与信限度・販売許可・短期限品了承はそれぞれの API で登録する（持つ役割が違うため）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（画面の既定は false。DC-079）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
+      description: 医療機関を登録する。与信限度・販売許可・短期限品了承はそれぞれの API で登録する（持つ役割が違うため）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（画面の既定は false。DC-079）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。法人一括の請求先を指すときは、締め日区分を請求先に属する医療機関とそろえる。違えば CLOSING_GROUP_MISMATCH（DC-118）
       tags:
       - 社内向け
       x-roles:
@@ -7145,13 +7337,14 @@ paths:
       - DUPLICATE_KEY
       - MASTER_NOT_FOUND
       - OPERATION_LOG_FAILED
+      - CLOSING_GROUP_MISMATCH
   /api/internal/institutions/{institution_code}:
     get:
       x-id: API-039
       x-fn:
       - FN-032
       summary: 医療機関照会
-      description: 医療機関の全部の項目と、納品先・販売許可・与信限度・短期限品了承を見る（医療機関マスタ登録 SC-06）
+      description: 医療機関の全部の項目と、納品先・販売許可・与信限度・短期限品了承を見る（医療機関マスタ登録 SC-06）。与信限度は請求先ごとの値を返し、法人一括の請求先なら属する医療機関で共有する限度だと分かる項目を返す（DC-134）。納品先の病院部署コードを返す（DC-144）
       tags:
       - 社内向け
       x-roles:
@@ -7355,6 +7548,12 @@ paths:
                           title: 版
                           description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
                           minimum: 1
+                        hospital_department_code:
+                          type: string
+                          title: 病院部署コード
+                          maxLength: 20
+                          description: EDI の注文の納品先のコード。EDI でつながない医療機関は空（DC-144）。納品先.病院部署コード
+                          x-maps-to: 納品先.病院部署コード
                   licenses:
                     type: array
                     title: 販売許可
@@ -7428,6 +7627,27 @@ paths:
                         title: 版
                         description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
                         minimum: 1
+                      billing_code:
+                        type: string
+                        title: 請求先
+                        maxLength: 10
+                        description: 与信限度.請求先
+                        x-maps-to: 与信限度.請求先
+                      billing_type:
+                        type: string
+                        title: 請求区分
+                        enum:
+                        - 医療機関ごと
+                        - 法人一括
+                        description: 請求先.請求区分
+                        x-maps-to: 請求先.請求区分
+                      shared:
+                        type: boolean
+                        title: 共有の限度
+                        description: 法人一括の請求先の限度で、属する全部の医療機関の受注と売掛を合わせて比べる（DC-134）
+                      member_institution_count:
+                        type: integer
+                        title: 共有する医療機関の数
                   short_expiry_consent:
                     type: object
                     title: 短期限品了承
@@ -7470,7 +7690,7 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関変更
-      description: 医療機関を直す。締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（項目の単位の権限は役割の一覧で確定する）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（DC-079）
+      description: 医療機関を直す。締め日区分・請求書郵送要否・ロット番号記載要否は経理だけが直せる（項目の単位の権限は役割の一覧で確定する）。請求書郵送要否・ロット番号記載要否を機能の入力と画面 SC-06 に合わせて必須にした（DC-079）。法人一括の請求先を指すときは、締め日区分を請求先に属する医療機関とそろえる。違えば CLOSING_GROUP_MISMATCH（DC-118）
       tags:
       - 社内向け
       x-roles:
@@ -7657,13 +7877,15 @@ paths:
       - MASTER_NOT_FOUND
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - CLOSING_GROUP_MISMATCH
   /api/internal/institutions/{institution_code}/destinations:
     post:
       x-id: API-042
       x-fn:
       - FN-032
       summary: 納品先登録
-      description: 医療機関の下に納品先を足す（1 つの医療機関に最大 40）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らない（DP-01・DP-03）
+      description: 医療機関の下に納品先を足す（1 つの医療機関に最大 40）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らない（DP-01・DP-03）。病院部署コード（EDI
+        の注文の納品先のコード。DC-144）は 1 つの医療機関の中で重ねない（DUPLICATE_KEY）
       tags:
       - 社内向け
       x-roles:
@@ -7727,6 +7949,12 @@ paths:
                   - 停止
                   description: 納品先.利用状態
                   x-maps-to: 納品先.利用状態
+                hospital_department_code:
+                  type: string
+                  title: 病院部署コード
+                  maxLength: 20
+                  description: EDI の注文の納品先のコード。EDI でつながない医療機関は空（DC-144）。納品先.病院部署コード
+                  x-maps-to: 納品先.病院部署コード
               required:
               - destination_code
               - destination_name
@@ -7778,7 +8006,8 @@ paths:
       x-fn:
       - FN-032
       summary: 納品先変更
-      description: 納品先を直す。使わなくなった納品先は利用状態を停止にする（消さない）
+      description: 納品先を直す。使わなくなった納品先は利用状態を停止にする（消さない）。病院部署コード（EDI の注文の納品先のコード。DC-144）は
+        1 つの医療機関の中で重ねない（DUPLICATE_KEY）
       tags:
       - 社内向け
       x-roles:
@@ -7841,6 +8070,12 @@ paths:
                   - 停止
                   description: 納品先.利用状態
                   x-maps-to: 納品先.利用状態
+                hospital_department_code:
+                  type: string
+                  title: 病院部署コード
+                  maxLength: 20
+                  description: EDI の注文の納品先のコード。EDI でつながない医療機関は空（DC-144）。納品先.病院部署コード
+                  x-maps-to: 納品先.病院部署コード
               required:
               - version
               - destination_name
@@ -7883,6 +8118,7 @@ paths:
       x-error-codes:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - DUPLICATE_KEY
   /api/internal/institutions/{institution_code}/licenses:
     post:
       x-id: API-044
@@ -8095,7 +8331,7 @@ paths:
       - FN-032
       - FN-009
       summary: 与信限度設定
-      description: 経理が医療機関の与信限度額を設定する（無ければ作る）。設定者・設定日はログインした人と今日
+      description: 経理が与信限度額（税込）を設定する（無ければ作る）。限度は請求先ごとに 1 つで、その医療機関の請求先の行を作るか直す。法人一括の請求先では、属するほかの医療機関にも同じ限度が効く（DC-129・DC-134）。版は与信限度の行の版。設定者・設定日はログインした人と今日
       tags:
       - 社内向け
       x-roles:
@@ -8153,6 +8389,16 @@ paths:
                     title: 版
                     description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
                     minimum: 1
+                  billing_code:
+                    type: string
+                    title: 請求先
+                    maxLength: 10
+                    description: 与信限度.請求先
+                    x-maps-to: 与信限度.請求先
+                  shared:
+                    type: boolean
+                    title: 共有の限度
+                    description: 法人一括の請求先の限度で、属する全部の医療機関の受注と売掛を合わせて比べる（DC-134）
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8364,6 +8610,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
     post:
       x-id: API-050
       x-fn:
@@ -8599,7 +8849,7 @@ paths:
       x-fn:
       - FN-047
       summary: 請求先変更
-      description: 請求先を直す
+      description: 請求先を直す。法人一括の請求先は、closing_day_type を入れると属する医療機関の締め日区分をまとめて変え、変えた医療機関の一覧を返す（締め日区分は請求先でそろえる。DC-118）。請求先の行を先に、次に医療機関の行を取る（DP-04）
       tags:
       - 社内向け
       x-roles:
@@ -8674,6 +8924,15 @@ paths:
                   maxLength: 100
                   description: 請求先.振込名義カナ
                   x-maps-to: 請求先.振込名義カナ
+                closing_day_type:
+                  type: string
+                  title: 締め日区分
+                  enum:
+                  - 月末
+                  - 20日
+                  - 25日
+                  description: 法人一括の請求先のときだけ。入れなければ医療機関は変えない。医療機関ごとの請求先で入れたら VALIDATION_ERROR。医療機関.締め日区分
+                  x-maps-to: 医療機関.締め日区分
               required:
               - version
               - billing_name
@@ -8700,6 +8959,41 @@ paths:
                     title: 版
                     description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
                     minimum: 1
+                  changed_institutions:
+                    type: array
+                    title: 締め日区分を変えた医療機関
+                    items:
+                      type: object
+                      properties:
+                        institution_code:
+                          type: string
+                          title: 医療機関コード
+                          maxLength: 10
+                          description: 医療機関.医療機関コード
+                          x-maps-to: 医療機関.医療機関コード
+                        institution_name:
+                          type: string
+                          title: 医療機関名
+                          description: 医療機関.医療機関名
+                          x-maps-to: 医療機関.医療機関名
+                        closing_day_type:
+                          type: string
+                          title: 締め日区分
+                          enum:
+                          - 月末
+                          - 20日
+                          - 25日
+                          description: 医療機関.締め日区分
+                          x-maps-to: 医療機関.締め日区分
+                        version:
+                          type: integer
+                          title: 版
+                          description: 変えた後の医療機関の版
+                          minimum: 1
+                      required:
+                      - institution_code
+                      - closing_day_type
+                      - version
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8712,9 +9006,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Busy'
       x-error-codes:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - LOCK_TIMEOUT
   /api/internal/products:
     get:
       x-id: API-052
@@ -8879,12 +9176,16 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
     post:
       x-id: API-054
       x-fn:
       - FN-034
       summary: 商品登録
-      description: 商品を登録する。高度管理医療機器で GS1 バーコード番号が無ければ登録しない（FN-034 の例外）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
+      description: 商品を登録する。高度管理医療機器で GS1 バーコード番号が無ければ登録しない（FN-034 の例外）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じコードの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。税区分は今日有効な版のある税区分コードから選ぶ（版が無ければ MASTER_NOT_FOUND。税率が変わっても商品は付け替えない。DC-100）
       tags:
       - 社内向け
       x-roles:
@@ -9212,7 +9513,7 @@ paths:
       x-fn:
       - FN-034
       summary: 商品変更
-      description: 商品を直す
+      description: 商品を直す。税区分は今日有効な版のある税区分コードから選ぶ（版が無ければ MASTER_NOT_FOUND。税率が変わっても商品は付け替えない。DC-100）
       tags:
       - 社内向け
       x-roles:
@@ -9472,7 +9773,7 @@ paths:
       - FN-036
       - FN-037
       summary: 契約単価検索
-      description: 契約単価を医療機関・商品・適用日・承認状態で探す（マスタ一覧 SC-21・契約単価登録 SC-08。営業所長の承認待ちの一覧）
+      description: 契約単価を医療機関・商品・適用日・承認状態で探す（マスタ一覧 SC-21・契約単価登録 SC-08。営業所長の承認待ちの一覧）。画面は条件（承認状態を含む）を入れてから呼ぶ（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -9650,12 +9951,16 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
     post:
       x-id: API-058
       x-fn:
       - FN-036
       summary: 契約単価登録
-      description: 営業が決めた契約単価を営業事務が入れる（承認状態 入力）。承認の前は受注に当てない。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じキーの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
+      description: 営業が決めた契約単価を営業事務が入れる（承認状態 入力）。承認の前は受注に当てない。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じキーの二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。契約の単価は 0.01 円以上（DC-153）
       tags:
       - 社内向け
       x-roles:
@@ -9697,7 +10002,7 @@ paths:
                   multipleOf: 0.01
                   description: 契約単価.契約単価
                   x-maps-to: 契約単価.契約単価
-                  minimum: 0
+                  minimum: 0.01
               required:
               - institution_code
               - product_code
@@ -9749,7 +10054,8 @@ paths:
       x-fn:
       - FN-036
       summary: 契約単価変更
-      description: 入力・差し戻しの契約単価を直す（差し戻しは入力に戻る）。承認した契約単価は直さず、新しい適用開始日で登録する
+      description: 入力・差し戻しの契約単価を直す（差し戻しは入力に戻る）。承認した契約単価は直さず、新しい適用開始日で登録する。契約の単価は 0.01
+        円以上（DC-153）
       tags:
       - 社内向け
       x-roles:
@@ -9800,7 +10106,7 @@ paths:
                   multipleOf: 0.01
                   description: 契約単価.契約単価
                   x-maps-to: 契約単価.契約単価
-                  minimum: 0
+                  minimum: 0.01
               required:
               - version
               - contract_price
@@ -10044,8 +10350,10 @@ paths:
       - FN-032
       - FN-034
       - FN-042
+      - FN-049
       summary: コード一覧
-      description: 画面の選択肢に使うコードの表（営業所・物流センター・医療機器分類・販売許可種別・税区分・社員）を返す
+      description: 画面の選択肢に使うコードの表（営業所・物流センター・医療機器分類・販売許可種別・税区分・社員）を返す。税区分は今日有効な版を税区分コードごとに
+        1 件返し、その版の税率と適用開始日を添える（DC-100）
       tags:
       - 社内向け
       x-roles:
@@ -10098,6 +10406,17 @@ paths:
                           type: boolean
                           title: 使えるか
                           description: 停止・退職・販売終了なら false
+                        tax_rate:
+                          type: number
+                          title: 税率
+                          description: code_kind が税区分のときだけ。税区分.税率
+                          x-maps-to: 税区分.税率
+                        valid_from:
+                          type: string
+                          title: 適用開始日
+                          format: date
+                          description: code_kind が税区分のときだけ。税区分.適用開始日
+                          x-maps-to: 税区分.適用開始日
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -10338,6 +10657,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/internal/invoices/{invoice_no}:
     get:
       x-id: API-064
@@ -10345,7 +10668,7 @@ paths:
       - FN-026
       - FN-025
       summary: 請求書照会
-      description: 請求書の見出し・明細・税率ごとの税額・消込を見る
+      description: 請求書の見出し・明細・税率ごとの税額・消込を見る。発行元の名前・住所・登録番号・振込先と支払期限は発行の時点の写しで、発行の前は空（DC-159）
       tags:
       - 社内向け
       x-roles:
@@ -10626,6 +10949,84 @@ paths:
                           - 取り消し
                           description: 消込.状態
                           x-maps-to: 消込.状態
+                  issuer_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 発行元名
+                    description: 請求ヘッダ.発行元名
+                    x-maps-to: 請求ヘッダ.発行元名
+                  issuer_postal_code:
+                    type:
+                    - string
+                    - 'null'
+                    title: 発行元郵便番号
+                    description: 請求ヘッダ.発行元郵便番号
+                    x-maps-to: 請求ヘッダ.発行元郵便番号
+                  issuer_address:
+                    type:
+                    - string
+                    - 'null'
+                    title: 発行元住所
+                    description: 請求ヘッダ.発行元住所
+                    x-maps-to: 請求ヘッダ.発行元住所
+                  issuer_phone_no:
+                    type:
+                    - string
+                    - 'null'
+                    title: 発行元電話番号
+                    description: 請求ヘッダ.発行元電話番号
+                    x-maps-to: 請求ヘッダ.発行元電話番号
+                  registration_no:
+                    type:
+                    - string
+                    - 'null'
+                    title: 適格請求書登録番号
+                    description: 請求ヘッダ.適格請求書登録番号
+                    x-maps-to: 請求ヘッダ.適格請求書登録番号
+                  bank_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 振込先銀行名
+                    description: 請求ヘッダ.振込先銀行名
+                    x-maps-to: 請求ヘッダ.振込先銀行名
+                  bank_branch_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 振込先支店名
+                    description: 請求ヘッダ.振込先支店名
+                    x-maps-to: 請求ヘッダ.振込先支店名
+                  deposit_type:
+                    type:
+                    - string
+                    - 'null'
+                    title: 預金種別
+                    description: 請求ヘッダ.預金種別
+                    x-maps-to: 請求ヘッダ.預金種別
+                  account_no:
+                    type:
+                    - string
+                    - 'null'
+                    title: 口座番号
+                    description: 請求ヘッダ.口座番号
+                    x-maps-to: 請求ヘッダ.口座番号
+                  account_holder:
+                    type:
+                    - string
+                    - 'null'
+                    title: 口座名義
+                    description: 請求ヘッダ.口座名義
+                    x-maps-to: 請求ヘッダ.口座名義
+                  due_date:
+                    type:
+                    - string
+                    - 'null'
+                    title: 支払期限
+                    description: 請求ヘッダ.支払期限
+                    x-maps-to: 請求ヘッダ.支払期限
+                    format: date
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -11029,6 +11430,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/internal/closings/{closing_no}/print-file:
     get:
       x-id: API-069
@@ -11190,6 +11595,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/portal/invoices/{invoice_no}/pdf:
     get:
       x-id: API-071
@@ -11239,15 +11648,19 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/OutputFailed'
       x-error-codes:
       - INVOICE_NOT_ISSUED
+      - REPORT_OUTPUT_FAILED
   /api/internal/receipts/import:
     post:
       x-id: API-072
       x-fn:
       - FN-045
       summary: 入金明細取込
-      description: 経理が銀行の入金の明細のファイル（CSV）を上げて取り込み、請求書番号と金額が合う入金をシステムが消し込む（入金明細取込 IF-08）。請求の行を先に取る（DP-04）
+      description: 経理が銀行の入金の明細のファイル（全銀協の入出金取引明細の形式。DC-145）を上げて取り込み、請求書番号と金額が合う入金をシステムが消し込む。番号の無い入金は、振込依頼人名から請求先を引き、金額の合う請求書が
+        1 つだけなら消し込む。まとめての入金は自動で消し込まない（DC-133）（入金明細取込 IF-08）。請求の行を先に取る（DP-04）
       tags:
       - 社内向け
       x-roles:
@@ -11264,7 +11677,7 @@ paths:
                 file:
                   type: string
                   title: 入金の明細のファイル
-                  description: 銀行の形式（INQ-164）
+                  description: 全銀協の入出金取引明細の形式。文字コードと見本は未確認（DC-145）
                   format: binary
               required:
               - file
@@ -11330,7 +11743,7 @@ paths:
       - FN-045
       - FN-046
       summary: 入金検索
-      description: 入金を入金日・請求先・振込依頼人名・消込状態で探す（入金消込 SC-12 の合わない入金の一覧）
+      description: 入金を入金日・請求先・振込依頼人名・消込状態で探す（入金消込 SC-12 の合わない入金の一覧）。期間の初めの値を置かず、消込の済んでいないものを入金日の古い順に返す（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -11489,6 +11902,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
   /api/internal/receipts/{receipt_no}:
     get:
       x-id: API-074
@@ -11931,7 +12348,7 @@ paths:
       - FN-042
       - FN-043
       summary: ログイン開始（社内）
-      description: 社内の利用者の集まり（Amazon Cognito）のログインの画面へ送る（302）。社内の認証の仕組みへ渡す（INQ-166）
+      description: 社内の利用者の集まり（Amazon Cognito）のログインの画面へ送る（302）。社内の認証の仕組みへ渡す（OpenID Connect。製品は未確認。DC-147）。手元は代わりの部品のログインの画面へ送る
       tags:
       - 社内向け
       x-roles:
@@ -11963,7 +12380,9 @@ paths:
       - FN-042
       - FN-043
       summary: ログイン完了（社内）
-      description: 認証の結果を受け取り、サーバの側のセッションを作って HttpOnly の Cookie を返し、メニューへ送る（302）。停止した利用者は入れない。ログインを操作記録に残す
+      description: 認証の結果を受け取り、サーバの側のセッションを作って HttpOnly の Cookie を返し、メニューへ送る（302）。停止した利用者は入れない。ログインを操作記録に残す。続けて
+        5 回失敗した利用者は 15 分ロックする（ACCOUNT_LOCKED。DC-106）。仮のパスワードの利用者はセッションを作ってパスワード変更（SC-32）へ送り、変えるまでほかの
+        API は PASSWORD_CHANGE_REQUIRED（DC-105）
       tags:
       - 社内向け
       x-roles:
@@ -12002,6 +12421,8 @@ paths:
       - LOGIN_FAILED
       - ACCOUNT_SUSPENDED
       - OPERATION_LOG_FAILED
+      - ACCOUNT_LOCKED
+      - PASSWORD_CHANGE_REQUIRED
   /api/internal/auth/logout:
     post:
       x-id: API-079
@@ -12121,6 +12542,10 @@ paths:
                     title: セッションの期限
                     description: 最後の操作から 30 分（NF-34）
                     format: date-time
+                  password_change_required:
+                    type: boolean
+                    title: 仮のパスワード
+                    description: 真ならパスワード変更（SC-32）へ進ませる（DC-105・DC-174）
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -12134,7 +12559,7 @@ paths:
       - FN-042
       - FN-043
       summary: ログイン開始（医療機関）
-      description: 医療機関の利用者の集まり（Amazon Cognito）のログインの画面へ送る（302）。多要素認証（INQ-169）
+      description: 医療機関の利用者の集まり（Amazon Cognito）のログインの画面へ送る（302）。多要素認証は認証のアプリのコードを既定にし、スマートフォンの無い担当者はメールのコードを選べる（DC-150）。手元は代わりの部品のログインの画面へ送る
       tags:
       - 医療機関向け
       x-roles:
@@ -12166,7 +12591,9 @@ paths:
       - FN-042
       - FN-043
       summary: ログイン完了（医療機関）
-      description: 認証の結果を受け取り、サーバの側のセッションを作って HttpOnly の Cookie を返し、メニューへ送る（302）。停止した利用者は入れない。ログインを操作記録に残す
+      description: 認証の結果を受け取り、サーバの側のセッションを作って HttpOnly の Cookie を返し、メニューへ送る（302）。停止した利用者は入れない。ログインを操作記録に残す。続けて
+        5 回失敗した利用者は 15 分ロックする（ACCOUNT_LOCKED。DC-106）。仮のパスワードの利用者はセッションを作ってパスワード変更（SC-32）へ送り、変えるまでほかの
+        API は PASSWORD_CHANGE_REQUIRED（DC-105）
       tags:
       - 医療機関向け
       x-roles:
@@ -12205,6 +12632,8 @@ paths:
       - LOGIN_FAILED
       - ACCOUNT_SUSPENDED
       - OPERATION_LOG_FAILED
+      - ACCOUNT_LOCKED
+      - PASSWORD_CHANGE_REQUIRED
   /api/portal/auth/logout:
     post:
       x-id: API-083
@@ -12310,6 +12739,10 @@ paths:
                     title: セッションの期限
                     description: 最後の操作から 30 分（NF-34）
                     format: date-time
+                  password_change_required:
+                    type: boolean
+                    title: 仮のパスワード
+                    description: 真ならパスワード変更（SC-32）へ進ませる（DC-105・DC-174）
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -12323,12 +12756,16 @@ paths:
       - FN-042
       - FN-009
       - FN-006
+      - FN-008
+      - FN-016
       summary: メニュー通知
-      description: 社内メニュー（SC-14）に出す知らせ（承認待ちの保留の受注の件数・取込エラーの注文の件数・送信エラーの連携の件数）
+      description: 社内メニュー（SC-14）に出す知らせの件数（承認待ちの保留の受注・2 営業日たった保留の受注・取込エラーの注文・送信エラーの連携・販売許可の期限が近い医療機関・使用期限が近い預託在庫）。役割で見る件数だけを返し、見ない件数の項目は省く（DC-085・DC-124・DC-125）
       tags:
       - 社内向け
       x-roles:
+      - SH-01
       - SH-02
+      - SH-06
       - SH-19
       security:
       - internalSession: []
@@ -12343,19 +12780,34 @@ paths:
                   pending_holds:
                     type: integer
                     title: 承認待ちの保留の受注
+                    description: 経理の課長（SH-19）にだけ返す
                   import_errors:
                     type: integer
                     title: 取込エラーの注文
+                    description: 営業事務（SH-02）にだけ返す
                   send_errors:
                     type: integer
                     title: 送信エラーの連携
-                    description: 情報システム部の役割にだけ出す
+                    description: 情報システム部（SH-06）にだけ返す
+                  overdue_holds:
+                    type: integer
+                    title: 2 営業日たった保留の受注
+                    description: 与信超過の保留のまま、受けた日の翌営業日から数えて 2 日目の朝を過ぎた受注の件数。営業事務（SH-02）と営業（SH-01。担当の医療機関の分）に返す（DC-125・DC-135）
+                  expiring_licenses:
+                    type: integer
+                    title: 販売許可の期限が近い医療機関
+                    description: 販売許可の有効期限が今日から 60 日以内か、すでに切れた医療機関の件数。営業事務（SH-02）と営業（SH-01。担当の分）に返す（DC-124）
+                  short_expiry_consignments:
+                    type: integer
+                    title: 使用期限が近い預託在庫
+                    description: 預託数量が 0 より多く、使用期限まで 90 日未満のロット番号の預託在庫の件数。営業（SH-01。担当の病院の分）に返す（DC-124）
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+      x-data-scope: 営業は担当の医療機関の分。ほかの役割は全部
   /api/internal/users:
     get:
       x-id: API-086
@@ -12488,6 +12940,10 @@ paths:
                           title: 役割
                           items:
                             type: string
+                        locked:
+                          type: boolean
+                          title: ロック中
+                          description: 認証の基盤が返す値（DC-106・DC-174）
                   page:
                     type: integer
                     title: ページ
@@ -12508,6 +12964,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+      x-error-codes:
+      - RESULT_LIMIT_OVER
     post:
       x-id: API-088
       x-fn:
@@ -12755,6 +13215,21 @@ paths:
                           format: date
                           description: 利用者役割.付与日
                           x-maps-to: 利用者役割.付与日
+                  locked:
+                    type: boolean
+                    title: ロック中
+                    description: 認証の基盤が返す値（DC-106・DC-174）
+                  locked_until:
+                    type:
+                    - string
+                    - 'null'
+                    title: ロックが解ける時刻
+                    format: date-time
+                    description: ロック中のときだけ
+                  password_managed:
+                    type: boolean
+                    title: 仮のパスワードを発行できる
+                    description: 認証の基盤がこの利用者のパスワードを持つか。本番の社内の利用者は社内の認証の仕組みが持つので偽（DC-174）
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -13136,7 +13611,8 @@ paths:
       x-fn:
       - FN-043
       summary: 操作記録検索
-      description: 誰がいつ何をしたかを操作日時・利用者・操作種別・機能・対象で探す（操作記録照会 SC-23）。この参照も操作記録に残す
+      description: 誰がいつ何をしたかを操作日時・利用者・操作種別・機能・対象で探す（操作記録照会 SC-23）。この参照も操作記録に残す。format=csv
+        は 100,000 行まで（DC-158）。画面の一覧は 1,000 件まで（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -13954,6 +14430,996 @@ paths:
       - NOT_SEND_ERROR
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+  /api/auth/password-reset:
+    post:
+      x-id: API-102
+      x-fn:
+      - FN-050
+      summary: パスワード再設定申込
+      description: ログインできない人がログイン ID を入れて再設定を申し込み、登録があれば 1 回だけ使える 30 分のリンクをメールで送る。登録の無いログイン
+        ID・停止した利用者でも同じ 202 と同じ中身を返し、有無を知らせない。本番の社内の利用者は社内の認証の仕組みで設定し直す（DC-103・DC-174）
+      tags:
+      - 社内向け
+      - 医療機関向け
+      x-roles:
+      - ログインの前（誰でも）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                login_id:
+                  type: string
+                  title: ログイン ID
+                  maxLength: 254
+                  description: 利用者.ログイン ID
+                  x-maps-to: 利用者.ログイン ID
+              required:
+              - login_id
+      security: []
+      responses:
+        '202':
+          description: 受け付けた（登録の有無にかかわらず同じ）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    title: 案内
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
+  /api/auth/password-reset/confirm:
+    post:
+      x-id: API-103
+      x-fn:
+      - FN-050
+      summary: 新しいパスワードの設定
+      description: メールのリンクの値と新しいパスワードを受けて決め直す。長さは 12〜64 文字で、よく使われるもの・ログイン ID を含むもの・今と同じものは登録しない（NF-45・DC-107）。リンクの値は
+        1 回で使えなくする。失敗の回数とロックは戻し、本人のセッションを消す（DC-103）
+      tags:
+      - 社内向け
+      - 医療機関向け
+      x-roles:
+      - ログインの前（誰でも）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  title: 再設定の受付の値
+                  maxLength: 200
+                  description: メールのリンクに付く値
+                new_password:
+                  type: string
+                  title: 新しいパスワード
+                  minLength: 12
+                  maxLength: 64
+                  format: password
+              required:
+              - token
+              - new_password
+      security: []
+      responses:
+        '204':
+          description: 設定した
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - RESET_TOKEN_INVALID
+      - PASSWORD_POLICY_VIOLATION
+      - OPERATION_LOG_FAILED
+  /api/auth/password:
+    post:
+      x-id: API-104
+      x-fn:
+      - FN-050
+      summary: パスワード変更
+      description: ログインした本人が今のパスワードと新しいパスワードを入れて変える。仮のパスワードの扱いを外し、本人のほかのセッションを切る（今のセッションは残す。DC-104・DC-105）。長さと中身の決まりは
+        API-103 と同じ（DC-107）。本番の社内の利用者は社内の認証の仕組みで変える（DC-174）
+      tags:
+      - 社内向け
+      - 医療機関向け
+      x-roles:
+      - SH-01
+      - SH-02
+      - SH-03
+      - SH-04
+      - SH-05
+      - SH-06
+      - SH-08
+      - SH-09
+      - SH-10
+      - SH-19
+      - SH-20
+      - SH-21
+      - SH-22
+      x-data-scope: 本人だけ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  title: 今のパスワード
+                  maxLength: 64
+                  format: password
+                new_password:
+                  type: string
+                  title: 新しいパスワード
+                  minLength: 12
+                  maxLength: 64
+                  format: password
+              required:
+              - current_password
+              - new_password
+      security:
+      - internalSession: []
+      - portalSession: []
+      responses:
+        '204':
+          description: 変えた
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - CURRENT_PASSWORD_MISMATCH
+      - PASSWORD_POLICY_VIOLATION
+      - OPERATION_LOG_FAILED
+  /api/internal/users/{user_id}/temporary-password:
+    post:
+      x-id: API-105
+      x-fn:
+      - FN-050
+      summary: 仮パスワード発行
+      description: 情報システム部が仮のパスワードを発行して本人へメールで送り、その利用者のセッションをすべて消す（DC-105）。仮のパスワードは応答に返さない。認証の基盤がパスワードを持たない利用者（本番の社内の利用者）は
+        FORBIDDEN。利用者の版で守り、版に 1 を足す（DC-109・DC-174）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 36
+        description: 利用者 ID（利用者.利用者 ID）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                  minimum: 1
+              required:
+              - version
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: string
+                    title: 利用者 ID
+                    maxLength: 36
+                    description: 利用者.利用者 ID
+                    x-maps-to: 利用者.利用者 ID
+                  version:
+                    type: integer
+                    title: 版
+                    description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                    minimum: 1
+                required:
+                - user_id
+                - version
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/users/{user_id}/unlock:
+    post:
+      x-id: API-106
+      x-fn:
+      - FN-051
+      summary: ロック解除
+      description: 情報システム部がログイン失敗のロックを解除し、失敗の回数を戻す（DC-106）。ロック中でない利用者も同じ結果を返す。利用者の版で守り、版に
+        1 を足す（DC-109）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 36
+        description: 利用者 ID（利用者.利用者 ID）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                  minimum: 1
+              required:
+              - version
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: string
+                    title: 利用者 ID
+                    maxLength: 36
+                    description: 利用者.利用者 ID
+                    x-maps-to: 利用者.利用者 ID
+                  version:
+                    type: integer
+                    title: 版
+                    description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                    minimum: 1
+                  locked:
+                    type: boolean
+                    title: ロック中
+                    description: 認証の基盤が返す値（DC-106・DC-174）
+                required:
+                - user_id
+                - version
+                - locked
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/business-calendar:
+    get:
+      x-id: API-107
+      x-fn:
+      - FN-049
+      summary: 営業日カレンダー取得
+      description: 年と物流センターを指定して、営業日カレンダーの日とそのセンターの稼働日（暦と違う日だけ）を返す。まだ登録していない年は days
+        が空（DC-121・DC-135）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      - SH-03
+      parameters:
+      - name: year
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: 年
+          minimum: 2000
+          maximum: 9999
+        description: 対象の年（西暦 4 桁）
+      - name: center_code
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 4
+        description: 物流センター（一致）。センター稼働日.物流センター
+        x-maps-to: センター稼働日.物流センター
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  year:
+                    type: integer
+                    title: 年
+                    minimum: 2000
+                    maximum: 9999
+                  days:
+                    type: array
+                    title: 営業日カレンダー
+                    items:
+                      type: object
+                      properties:
+                        calendar_date:
+                          type: string
+                          title: 日付
+                          format: date
+                          description: 営業日カレンダー.日付
+                          x-maps-to: 営業日カレンダー.日付
+                        is_business_day:
+                          type: boolean
+                          title: 営業日
+                          description: 営業日カレンダー.営業日
+                          x-maps-to: 営業日カレンダー.営業日
+                        holiday_name:
+                          type:
+                          - string
+                          - 'null'
+                          title: 祝日名
+                          maxLength: 40
+                          description: 営業日カレンダー.祝日名
+                          x-maps-to: 営業日カレンダー.祝日名
+                        version:
+                          type: integer
+                          title: 版
+                          description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                          minimum: 1
+                      required:
+                      - calendar_date
+                      - is_business_day
+                      - version
+                  center_code:
+                    type: string
+                    title: 物流センター
+                    maxLength: 4
+                    description: センター稼働日.物流センター
+                    x-maps-to: センター稼働日.物流センター
+                  center_operating_days:
+                    type: array
+                    title: センター稼働日
+                    items:
+                      type: object
+                      properties:
+                        calendar_date:
+                          type: string
+                          title: 日付
+                          format: date
+                          description: センター稼働日.日付
+                          x-maps-to: センター稼働日.日付
+                        is_operating:
+                          type: boolean
+                          title: 稼働
+                          description: センター稼働日.稼働
+                          x-maps-to: センター稼働日.稼働
+                        version:
+                          type: integer
+                          title: 版
+                          description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                          minimum: 1
+                      required:
+                      - calendar_date
+                      - is_operating
+                      - version
+                required:
+                - year
+                - days
+                - center_code
+                - center_operating_days
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      x-id: API-108
+      x-fn:
+      - FN-049
+      summary: 営業日カレンダー登録
+      description: 情報システム部が変えた日の分をまとめて保存する（無い日は作る）。日ごとの版で守り、1 件でも違えば全部を戻す（DC-109・DC-121）。翌年の分は前の年の
+        12 月 15 日までに入れる
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-06
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: array
+                  title: 変える日
+                  minItems: 1
+                  maxItems: 366
+                  items:
+                    type: object
+                    properties:
+                      calendar_date:
+                        type: string
+                        title: 日付
+                        format: date
+                        description: 営業日カレンダー.日付
+                        x-maps-to: 営業日カレンダー.日付
+                      is_business_day:
+                        type: boolean
+                        title: 営業日
+                        description: 営業日カレンダー.営業日
+                        x-maps-to: 営業日カレンダー.営業日
+                      holiday_name:
+                        type:
+                        - string
+                        - 'null'
+                        title: 祝日名
+                        maxLength: 40
+                        description: 営業日カレンダー.祝日名
+                        x-maps-to: 営業日カレンダー.祝日名
+                      version:
+                        type: integer
+                        title: 版
+                        description: 読んだときの版。新しく作る日は入れない
+                        minimum: 1
+                    required:
+                    - calendar_date
+                    - is_business_day
+              required:
+              - days
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days:
+                    type: array
+                    title: 保存した日
+                    items:
+                      type: object
+                      properties:
+                        calendar_date:
+                          type: string
+                          title: 日付
+                          format: date
+                          description: 営業日カレンダー.日付
+                          x-maps-to: 営業日カレンダー.日付
+                        version:
+                          type: integer
+                          title: 版
+                          description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                          minimum: 1
+                      required:
+                      - calendar_date
+                      - version
+                required:
+                - days
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/center-operating-days:
+    put:
+      x-id: API-109
+      x-fn:
+      - FN-049
+      summary: センター稼働日登録
+      description: 物流センターの事務が変えた日の分をまとめて保存する。暦と同じに戻す日は is_operating を null にして行を消す。営業日カレンダーに無い日は登録しない（MASTER_NOT_FOUND）。日ごとの版で守る（DC-109・DC-121）。土曜の稼働日は前月の末日までに入れる
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-03
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                center_code:
+                  type: string
+                  title: 物流センター
+                  maxLength: 4
+                  description: センター稼働日.物流センター
+                  x-maps-to: センター稼働日.物流センター
+                days:
+                  type: array
+                  title: 変える日
+                  minItems: 1
+                  maxItems: 366
+                  items:
+                    type: object
+                    properties:
+                      calendar_date:
+                        type: string
+                        title: 日付
+                        format: date
+                        description: センター稼働日.日付
+                        x-maps-to: センター稼働日.日付
+                      is_operating:
+                        type:
+                        - boolean
+                        - 'null'
+                        title: 稼働
+                        description: センター稼働日.稼働
+                        x-maps-to: センター稼働日.稼働
+                      version:
+                        type: integer
+                        title: 版
+                        description: 読んだときの版。新しく作る日は入れない
+                        minimum: 1
+                    required:
+                    - calendar_date
+                    - is_operating
+              required:
+              - center_code
+              - days
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days:
+                    type: array
+                    title: 保存した日
+                    items:
+                      type: object
+                      properties:
+                        calendar_date:
+                          type: string
+                          title: 日付
+                          format: date
+                          description: センター稼働日.日付
+                          x-maps-to: センター稼働日.日付
+                        version:
+                          type: integer
+                          title: 版
+                          description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                          minimum: 1
+                      required:
+                      - calendar_date
+                required:
+                - days
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - MASTER_NOT_FOUND
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/internal/invoice-issuer:
+    get:
+      x-id: API-110
+      x-fn:
+      - FN-052
+      summary: 請求書発行元設定取得
+      description: 請求書に載せる発行元と振込先・支払期限の今の設定を返す。まだ登録していなければ registered が偽で、項目と版は空（DC-159）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-04
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  registered:
+                    type: boolean
+                    title: 登録済
+                  issuer_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 発行元名
+                    maxLength: 100
+                    description: 請求書発行元設定.発行元名
+                    x-maps-to: 請求書発行元設定.発行元名
+                  postal_code:
+                    type:
+                    - string
+                    - 'null'
+                    title: 郵便番号
+                    maxLength: 8
+                    description: 請求書発行元設定.郵便番号
+                    x-maps-to: 請求書発行元設定.郵便番号
+                  address:
+                    type:
+                    - string
+                    - 'null'
+                    title: 住所
+                    maxLength: 200
+                    description: 請求書発行元設定.住所
+                    x-maps-to: 請求書発行元設定.住所
+                  phone_no:
+                    type:
+                    - string
+                    - 'null'
+                    title: 電話番号
+                    maxLength: 20
+                    description: 請求書発行元設定.電話番号
+                    x-maps-to: 請求書発行元設定.電話番号
+                  registration_no:
+                    type:
+                    - string
+                    - 'null'
+                    title: 適格請求書登録番号
+                    maxLength: 14
+                    pattern: ^T[0-9]{13}$
+                    description: 請求書発行元設定.適格請求書登録番号
+                    x-maps-to: 請求書発行元設定.適格請求書登録番号
+                  bank_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 振込先銀行名
+                    maxLength: 60
+                    description: 請求書発行元設定.振込先銀行名
+                    x-maps-to: 請求書発行元設定.振込先銀行名
+                  bank_branch_name:
+                    type:
+                    - string
+                    - 'null'
+                    title: 振込先支店名
+                    maxLength: 60
+                    description: 請求書発行元設定.振込先支店名
+                    x-maps-to: 請求書発行元設定.振込先支店名
+                  deposit_type:
+                    type:
+                    - string
+                    - 'null'
+                    title: 預金種別
+                    enum:
+                    - 普通
+                    - 当座
+                    - null
+                    description: 請求書発行元設定.預金種別
+                    x-maps-to: 請求書発行元設定.預金種別
+                  account_no:
+                    type:
+                    - string
+                    - 'null'
+                    title: 口座番号
+                    maxLength: 8
+                    pattern: ^[0-9]+$
+                    description: 請求書発行元設定.口座番号
+                    x-maps-to: 請求書発行元設定.口座番号
+                  account_holder:
+                    type:
+                    - string
+                    - 'null'
+                    title: 口座名義
+                    maxLength: 100
+                    description: 請求書発行元設定.口座名義
+                    x-maps-to: 請求書発行元設定.口座名義
+                  payment_due_months:
+                    type:
+                    - integer
+                    - 'null'
+                    title: 支払期限月数
+                    minimum: 0
+                    description: 請求書発行元設定.支払期限月数
+                    x-maps-to: 請求書発行元設定.支払期限月数
+                  version:
+                    type:
+                    - integer
+                    - 'null'
+                    title: 版
+                    description: 共通カラム version
+                required:
+                - registered
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      x-id: API-111
+      x-fn:
+      - FN-052
+      summary: 請求書発行元設定登録
+      description: 経理が発行元の設定を登録・変更する（行は 1 つ）。版で守る（DC-109）。発行済の請求書は発行の時点の写しを持つので変わらない（DC-159）
+      tags:
+      - 社内向け
+      x-roles:
+      - SH-04
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                  title: 版
+                  description: 読んだときの版。まだ登録していなければ入れない
+                  minimum: 1
+                issuer_name:
+                  type: string
+                  title: 発行元名
+                  maxLength: 100
+                  description: 請求書発行元設定.発行元名
+                  x-maps-to: 請求書発行元設定.発行元名
+                postal_code:
+                  type: string
+                  title: 郵便番号
+                  maxLength: 8
+                  description: 請求書発行元設定.郵便番号
+                  x-maps-to: 請求書発行元設定.郵便番号
+                address:
+                  type: string
+                  title: 住所
+                  maxLength: 200
+                  description: 請求書発行元設定.住所
+                  x-maps-to: 請求書発行元設定.住所
+                phone_no:
+                  type: string
+                  title: 電話番号
+                  maxLength: 20
+                  description: 請求書発行元設定.電話番号
+                  x-maps-to: 請求書発行元設定.電話番号
+                registration_no:
+                  type: string
+                  title: 適格請求書登録番号
+                  maxLength: 14
+                  pattern: ^T[0-9]{13}$
+                  description: 請求書発行元設定.適格請求書登録番号
+                  x-maps-to: 請求書発行元設定.適格請求書登録番号
+                bank_name:
+                  type: string
+                  title: 振込先銀行名
+                  maxLength: 60
+                  description: 請求書発行元設定.振込先銀行名
+                  x-maps-to: 請求書発行元設定.振込先銀行名
+                bank_branch_name:
+                  type: string
+                  title: 振込先支店名
+                  maxLength: 60
+                  description: 請求書発行元設定.振込先支店名
+                  x-maps-to: 請求書発行元設定.振込先支店名
+                deposit_type:
+                  type: string
+                  title: 預金種別
+                  enum:
+                  - 普通
+                  - 当座
+                  description: 請求書発行元設定.預金種別
+                  x-maps-to: 請求書発行元設定.預金種別
+                account_no:
+                  type: string
+                  title: 口座番号
+                  maxLength: 8
+                  pattern: ^[0-9]+$
+                  description: 請求書発行元設定.口座番号
+                  x-maps-to: 請求書発行元設定.口座番号
+                account_holder:
+                  type: string
+                  title: 口座名義
+                  maxLength: 100
+                  description: 請求書発行元設定.口座名義
+                  x-maps-to: 請求書発行元設定.口座名義
+                payment_due_months:
+                  type: integer
+                  title: 支払期限月数
+                  minimum: 0
+                  description: 請求書発行元設定.支払期限月数
+                  x-maps-to: 請求書発行元設定.支払期限月数
+              required:
+              - issuer_name
+              - postal_code
+              - address
+              - phone_no
+              - registration_no
+              - bank_name
+              - bank_branch_name
+              - deposit_type
+              - account_no
+              - account_holder
+              - payment_due_months
+      security:
+      - internalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: integer
+                    title: 版
+                    description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                    minimum: 1
+                required:
+                - version
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - VERSION_CONFLICT
+      - OPERATION_LOG_FAILED
+  /api/help:
+    get:
+      x-id: API-112
+      x-fn:
+      - FN-042
+      summary: ヘルプ取得
+      description: 問合せの窓口の連絡先（設定の値。手元は架空の値）と受付の時間、利用者の役割で使える画面ごとの使い方を返す（DC-110）。受付は利用時間の中（平日
+        7〜22 時・土曜 8〜17 時）
+      tags:
+      - 社内向け
+      - 医療機関向け
+      x-roles:
+      - SH-01
+      - SH-02
+      - SH-03
+      - SH-04
+      - SH-05
+      - SH-06
+      - SH-08
+      - SH-09
+      - SH-10
+      - SH-19
+      - SH-20
+      - SH-21
+      - SH-22
+      security:
+      - internalSession: []
+      - portalSession: []
+      responses:
+        '200':
+          description: できた
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact:
+                    type: object
+                    title: 問合せの窓口
+                    properties:
+                      phone_no:
+                        type: string
+                        title: 電話番号
+                        maxLength: 20
+                      email:
+                        type: string
+                        title: メールアドレス
+                        maxLength: 254
+                      hours:
+                        type: string
+                        title: 受付の時間
+                        maxLength: 100
+                    required:
+                    - phone_no
+                    - email
+                    - hours
+                  screens:
+                    type: array
+                    title: 画面の使い方
+                    items:
+                      type: object
+                      properties:
+                        screen_id:
+                          type: string
+                          title: 画面
+                          maxLength: 16
+                        screen_name:
+                          type: string
+                          title: 画面の名前
+                          maxLength: 60
+                        usage:
+                          type: string
+                          title: 使い方
+                          maxLength: 2000
+                      required:
+                      - screen_id
+                      - screen_name
+                      - usage
+                required:
+                - contact
+                - screens
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 components:
   securitySchemes:
     internalSession:
@@ -13993,14 +15459,14 @@ components:
         minimum: 1
         maximum: 100
         default: 50
-      description: 1 ページの件数（既定 50・最大 100）。画面で出せるのは 1,000 件まで（超えたら RESULT_LIMIT_OVER）
+      description: 1 ページの件数（既定 50・最大 100）。画面で出せるのは 1,000 件まで（超えたら RESULT_LIMIT_OVER。DC-156）
     sort:
       name: sort
       in: query
       required: false
       schema:
         type: string
-      description: 並び順。項目名をカンマで並べ、降順は前に -（例 -order_date,-order_no）。既定は API ごとに日付の降順
+      description: 並び順。項目名をカンマで並べ、降順は前に -（例 -order_date,-order_no）。既定は API ごとに日付の降順。片付いていないものを処理する一覧（保留受注・入金消込・消費報告確認）は古い順（DC-156）
     format:
       name: format
       in: query
@@ -14045,12 +15511,15 @@ components:
           type: string
           title: 業務のエラーのコード
           enum:
+          - ACCOUNT_LOCKED
           - ACCOUNT_SUSPENDED
           - ALLOCATION_ALREADY_CANCELLED
           - ALLOCATION_OVER_INVOICE
           - ALLOCATION_OVER_RECEIPT
+          - CLOSING_GROUP_MISMATCH
           - CLOSING_NOT_FINISHED
           - CONSIGNMENT_SHORTAGE
+          - CURRENT_PASSWORD_MISMATCH
           - DESTINATION_LIMIT_OVER
           - DUPLICATE_KEY
           - FILE_ALREADY_IMPORTED
@@ -14060,6 +15529,7 @@ components:
           - HOLD_NOT_APPROVABLE
           - IDEMPOTENCY_KEY_MISMATCH
           - INSTITUTION_SUSPENDED
+          - INTERNAL_ERROR
           - INVOICE_HAS_ALLOCATION
           - INVOICE_NOT_CANCELLABLE
           - INVOICE_NOT_CANCELLED
@@ -14074,10 +15544,13 @@ components:
           - NOT_ON_HOLD
           - NOT_PENDING_APPROVAL
           - ORDER_NOT_CHANGEABLE
+          - PASSWORD_CHANGE_REQUIRED
+          - PASSWORD_POLICY_VIOLATION
           - PRICE_NOT_EDITABLE
           - REPORT_NOT_CHANGEABLE
           - REPORT_OUTPUT_FAILED
           - REQUEST_NOT_CORRECTABLE
+          - RESET_TOKEN_INVALID
           - RESULT_LIMIT_OVER
           - RETURN_QTY_OVER
           - ROLE_NOT_ALLOWED
@@ -14116,7 +15589,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Forbidden:
-      description: 役割で呼べない（FORBIDDEN）
+      description: 役割で呼べない（FORBIDDEN）・仮のパスワードのまま（PASSWORD_CHANGE_REQUIRED）・ロック中（ACCOUNT_LOCKED）
       content:
         application/problem+json:
           schema:

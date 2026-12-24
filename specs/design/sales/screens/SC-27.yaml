@@ -41,6 +41,7 @@ events:
 - {trigger: 消費報告確認へのボタン, action: 登録した棚卸差の消費報告を確認する画面へ移る, next: SC-28}
 - {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
+- {ref: MSG-C08, vars: {対象: 預託在庫, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
 - {id: MSG-01, kind: 完了, text: 棚卸差を消費報告として登録しました（＜件数＞ 行）。請求対象になります, when: 登録できた, own: 登録した行数と請求対象になることを伝える}
 - {id: MSG-02, kind: エラー, text: 預託在庫に無いロットか、残りを超える差があります, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}

@@ -41,6 +41,7 @@ events:
 - {trigger: これまでの報告を見るのボタン, action: 自分の病院の消費報告を使用日で探して出す, api: API-026}
 - {trigger: メニューに戻るのボタン, action: 報告していない行があれば捨ててよいかを確認して戻る, next: SC-15, message: MSG-05}
 messages:
+- {ref: MSG-C08, vars: {対象: 検索結果, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
 - {id: MSG-01, kind: 完了, text: 使った分を報告しました（＜件数＞ 行）, when: 登録できた, own: '報告した行数を伝える'}
 - {id: MSG-02, kind: エラー, text: この病院の預託在庫にない商品・ロット番号です。番号を確認してください, when: NOT_IN_CONSIGNMENT}
 - {id: MSG-03, kind: エラー, text: 預託在庫の残りを超えています。数量を確認してください, when: CONSIGNMENT_SHORTAGE}

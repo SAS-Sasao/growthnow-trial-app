@@ -117,11 +117,11 @@ items:
   key: api:codes:OPERATION_LOG_FAILED+VERSION_CONFLICT
   layer: API
   kind: エラーのコードの組
-  found: 同じエラーの組を 7 API に書いている
-  where: [API-043, API-045, API-046, API-047, API-051, API-091, API-092]
-  decision: 保留
+  found: 同じエラーの組を 9 API に書いている
+  where: [API-045, API-046, API-047, API-091, API-092, API-105, API-106, API-108, API-111]
+  decision: 採らない
   to: ''
-  reason: 同じエラーの組を openapi の components の共通の応答にまとめるかは API の担当が決める
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
 - id: CC-027
   key: api:codes:NOT_SEND_ERROR+OPERATION_LOG_FAILED+VERSION_CONFLICT
@@ -129,9 +129,19 @@ items:
   kind: エラーのコードの組
   found: 同じエラーの組を 5 API に書いている
   where: [API-097, API-098, API-099, API-100, API-101]
-  decision: 保留
+  decision: 採らない
   to: ''
-  reason: 同じエラーの組を openapi の components の共通の応答にまとめるかは API の担当が決める
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-030
+  key: api:codes:REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 4 API に書いている
+  where: [API-003, API-021, API-028, API-036]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
 - id: CC-028
   key: api:codes:CONSIGNMENT_SHORTAGE+DUPLICATE_REQUEST+IDEMPOTENCY_KEY_MISMATCH+LOCK_TIMEOUT+NOT_IN_CONSIGNMENT+OPERATION_LOG_FAILED
@@ -139,29 +149,19 @@ items:
   kind: エラーのコードの組
   found: 同じエラーの組を 3 API に書いている
   where: [API-025, API-032, API-034]
-  decision: 保留
+  decision: 採らない
   to: ''
-  reason: 同じエラーの組を openapi の components の共通の応答にまとめるかは API の担当が決める
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
-- id: CC-029
-  key: api:codes:DUPLICATE_KEY+MASTER_NOT_FOUND+OPERATION_LOG_FAILED
+- id: CC-045
+  key: api:codes:DUPLICATE_KEY+OPERATION_LOG_FAILED+VERSION_CONFLICT
   layer: API
   kind: エラーのコードの組
   found: 同じエラーの組を 3 API に書いている
-  where: [API-040, API-044, API-058]
-  decision: 保留
+  where: [API-043, API-056, API-089]
+  decision: 採らない
   to: ''
-  reason: 同じエラーの組を openapi の components の共通の応答にまとめるかは API の担当が決める
-  owner: interface-designer
-- id: CC-030
-  key: api:codes:REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
-  layer: API
-  kind: エラーのコードの組
-  found: 同じエラーの組を 3 API に書いている
-  where: [API-003, API-021, API-028]
-  decision: 保留
-  to: ''
-  reason: 同じエラーの組を openapi の components の共通の応答にまとめるかは API の担当が決める
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
 - id: CC-031
   key: api:shape
@@ -171,17 +171,17 @@ items:
   where: [API-003, API-008, API-011, API-015, API-016, API-017, API-021, API-022, API-023, API-024, API-026, API-028, API-036, API-038, API-048, API-052, API-057, API-062, API-063, API-068, API-070, API-073, API-086, API-093, API-094, API-096]
   decision: 保留
   to: ''
-  reason: 一覧の応答の形を 1 つにそろえるかは API の担当が決める。画面の側は部品 PA-07 と PA-09 で同じ見せ方にする
+  reason: ページのある一覧は items・page・size・total、件数の少ないマスタの一覧は items だけ。形を 1 つにするかは画面の実装の前に API の担当が決め直す
   owner: interface-designer
 - id: CC-032
   key: api:no-maps-to
   layer: API
   kind: 対応の無い問い合わせの引数
-  found: x-maps-to の無い問い合わせの引数が 155 個
-  where: [API-003, API-008, API-011, API-015, API-017, API-021, API-022, API-023, API-024, API-026, API-027, API-028, API-038, API-048, API-052, API-057, API-063, API-068, API-070, API-073, API-077, API-078, API-081, API-082, API-086, API-094, API-096]
+  found: x-maps-to の無い問い合わせの引数が 156 個
+  where: [API-003, API-008, API-011, API-015, API-017, API-021, API-022, API-023, API-024, API-026, API-027, API-028, API-038, API-048, API-052, API-057, API-063, API-068, API-070, API-073, API-077, API-078, API-081, API-082, API-086, API-094, API-096, API-107]
   decision: 保留
   to: ''
-  reason: 問い合わせの引数の対応付けは openapi を持つ API の担当が直す
+  reason: 引数の説明にエンティティと属性を書いてある。x-maps-to を引数の全部に足すかは詳細設計の残りにする
   owner: interface-designer
 - id: CC-033
   key: list:concurrency
@@ -219,9 +219,9 @@ items:
   kind: 点検表
   found: '点検表: 一覧の API の形（ページ・件数・並び順・総件数・画面と CSV の上限・並べ替えてよい列）'
   where: []
-  decision: 保留
-  to: ''
-  reason: 方式の共通の決めに一覧の API の形の項目が無い。画面の側は部品 PA-07 と PA-09 で決めた。足すかは方式と API の担当が決める
+  decision: 採る
+  to: openapi.yaml
+  reason: ''
   owner: interface-designer
 - id: CC-037
   key: list:batch-frame
@@ -293,6 +293,16 @@ items:
   to: architecture.yaml
   reason: ''
   owner: system-architect
+- id: CC-029
+  key: api:codes:DUPLICATE_KEY+MASTER_NOT_FOUND+OPERATION_LOG_FAILED
+  layer: API
+  kind: エラーのコードの組
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
 - id: CC-017
   key: back
   layer: 画面
