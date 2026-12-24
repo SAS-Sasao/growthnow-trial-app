@@ -38,13 +38,13 @@ fields:
 events:
   - {trigger: 画面を開く, action: 既定の条件（今日）で操作の記録を探す。この参照も操作記録に残る, api: API-094}
   - {trigger: 探すのボタン, action: 条件で操作の記録を探す, api: API-094, message: MSG-01}
-  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-094, message: MSG-02}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-094, message: MSG-02}
   - {trigger: 一覧の行を開く, action: 操作内容の全部を出す}
   - {trigger: 操作記録の CSV を出すのボタン, action: 今の条件で CSV を出す。出力として操作記録に残る, api: API-094, fn: FN-043, message: MSG-03}
   - {trigger: 操作記録の CSV を出すのボタン（上限を超える）, action: 出さず、条件を絞るよう出す, api: API-094, message: MSG-04}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う操作の記録はありません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: 条件に合う記録が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-02, kind: 注意, text: '条件に合う記録が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 操作記録の CSV を出しました, when: 出せた}
   - {id: MSG-04, kind: 注意, text: 条件を絞ってください, when: CSV の上限を超えた（RESULT_LIMIT_OVER。上限の行数は INQ-179）}

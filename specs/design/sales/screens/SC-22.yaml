@@ -64,7 +64,7 @@ events:
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる（入れかけの値があれば確かめの窓を出す）, next: SC-14}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う利用者はいません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: 条件に合う利用者が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-02, kind: 注意, text: '条件に合う利用者が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 利用者を登録しました, when: 登録できた}
   - {id: MSG-04, kind: 完了, text: 利用者を変更しました, when: 変更できた}
   - {id: MSG-05, kind: 完了, text: 役割を割り当てました。次の操作から新しい役割で使えます, when: 割り当てられた}

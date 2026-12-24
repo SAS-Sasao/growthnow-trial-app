@@ -50,7 +50,7 @@ fields:
 events:
   - {trigger: 画面を開く（メニュー・知らせから）, action: 既定の条件（取込エラー・受信日時が今日の 7 日前から）で注文を探す, api: API-017}
   - {trigger: 探すのボタン, action: 条件で注文を探す, api: API-017, message: MSG-01}
-  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-017, message: MSG-02}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-017, message: MSG-02}
   - {trigger: 一覧の行を選ぶ, action: 注文の明細と明細ごとの理由を出す。版を覚える。取込エラーの注文には病院へ「確認中」と返してあることを出す, api: API-018, message: MSG-06}
   - {trigger: 受注登録で直すのボタン（取込状態が取込エラーのときだけ出す）, action: 注文の値を入れた受注登録の画面を開く。直して登録すると注文が修正済になり、次の受付結果返信で病院へ「受付」を返す（API-019。DC-083）, next: SC-01}
   - {trigger: 注文を取り消すのボタン（取込状態が取込エラーのときだけ出す）, action: 取り消しの理由を入れて確かめの窓（MSG-07）を出し、注文を取り消しにする。次の受付結果返信で病院へ「不可」を返す（DC-083）, api: API-020, fn: FN-006, message: MSG-03}
@@ -59,7 +59,7 @@ events:
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う注文はありません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: 条件に合う注文が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-02, kind: 注意, text: '条件に合う注文が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 注文を取り消しました。病院へは次の受付結果の返信で「不可」と返します, when: 取り消せた（DC-083）}
   - {id: MSG-04, kind: エラー, text: この注文は直せません, when: 取込エラーでない（REQUEST_NOT_CORRECTABLE）}
   - {id: MSG-05, kind: エラー, text: ほかの人が先に更新しました。読み直してください, when: 版が違う（VERSION_CONFLICT）}

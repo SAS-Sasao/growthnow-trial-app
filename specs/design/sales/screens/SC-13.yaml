@@ -39,6 +39,6 @@ messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う請求書はありません, when: 探した結果が 0 件}
   - {id: MSG-02, kind: 情報, text: 請求書の PDF をダウンロードしました, when: ダウンロードできた}
   - {id: MSG-03, kind: エラー, text: 発行していない請求書です, when: 取り消した請求書（INVOICE_NOT_ISSUED）}
-  - {id: MSG-04, kind: 注意, text: 条件を絞ってください, when: 条件に合う請求書が 1,000 件を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-04, kind: 注意, text: 条件を絞ってください, when: '条件に合う請求書が 1,000 件を超えた（RESULT_LIMIT_OVER）'}
   - {id: MSG-05, kind: エラー, text: 請求書を出せませんでした。時間をおいてもう一度操作してください, when: PDF を作れなかった（REPORT_OUTPUT_FAILED）}
   - {id: MSG-06, kind: 注意, text: ログインし直してください, when: セッションが切れた（UNAUTHENTICATED）}

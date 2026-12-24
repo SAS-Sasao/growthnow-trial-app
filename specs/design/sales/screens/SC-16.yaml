@@ -50,17 +50,17 @@ fields:
 events:
   - {trigger: 画面を開く, action: 既定の条件（受注日が今日の 7 日前〜今日・取り消しと打ち切りを除く）で受注を探す, api: API-003}
   - {trigger: 探すのボタン（Enter のキーでも）, action: 条件で受注を探す, api: API-003, message: MSG-01}
-  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-003, message: MSG-02}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-003, message: MSG-02}
   - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: 一覧の行を選ぶ（Enter のキーでも）, action: 選んだ受注の中身を開く, next: SC-17}
   - {trigger: 受注を登録するのボタン（SH-02 のときだけ出す）, action: 受注登録の画面を空で開く（探して無かった注文をその場で登録する）, next: SC-01}
   - {trigger: 受注一覧の CSV を出すのボタン, action: 今の条件で受注一覧（RP-01）の CSV を出す。出力として操作記録に残る, api: API-003, fn: FN-038, message: MSG-03}
-  - {trigger: 受注一覧の CSV を出すのボタン（10,000 行を超える）, action: CSV を出さず、条件を絞るよう出す, api: API-003, fn: FN-038, message: MSG-04}
+  - {trigger: '受注一覧の CSV を出すのボタン（10,000 行を超える）', action: CSV を出さず、条件を絞るよう出す, api: API-003, fn: FN-038, message: MSG-04}
   - {trigger: 受注一覧の CSV を出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-003, fn: FN-038, message: MSG-05}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う受注はありません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: 条件に合う受注が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-02, kind: 注意, text: '条件に合う受注が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 受注一覧の CSV を出しました, when: CSV を出せた}
-  - {id: MSG-04, kind: 注意, text: 受注一覧の CSV は 10,000 行までです。条件を絞ってください, when: CSV の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-04, kind: 注意, text: '受注一覧の CSV は 10,000 行までです。条件を絞ってください', when: CSV の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-05, kind: エラー, text: 出せませんでした。急ぐときは控えのファイルを使ってください, when: CSV を作れなかった（REPORT_OUTPUT_FAILED）}

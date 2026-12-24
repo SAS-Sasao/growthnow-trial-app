@@ -66,7 +66,7 @@ fields:
 events:
   - {trigger: 画面を開く, action: 既定の条件で請求書を探す, api: API-063}
   - {trigger: 探すのボタン, action: 条件で請求書を探す, api: API-063, message: MSG-01}
-  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-063, message: MSG-02}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-063, message: MSG-02}
   - {trigger: 一覧の行を選ぶ, action: 請求書の中身（明細・税率ごとの税額・消込）を出す。版を覚える, api: API-064}
   - {trigger: 請求書の PDF を見るのボタン（発行した請求書）, action: 請求書（RP-02）の PDF の期限つきの URL を取り、別のタブで開く。出力として操作記録に残る, api: API-065, fn: FN-027}
   - {trigger: 請求書の PDF を見るのボタン（発行していない）, action: 開かない, api: API-065, message: MSG-08}
@@ -83,7 +83,7 @@ events:
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う請求書はありません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: 条件に合う請求書が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-02, kind: 注意, text: '条件に合う請求書が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 請求書を取り消しました。出し直すときは「請求書を出し直す」を押してください, when: 取り消せた}
   - {id: MSG-04, kind: エラー, text: 消込を先に取り消してください, when: 消込がある（INVOICE_HAS_ALLOCATION）}
   - {id: MSG-05, kind: 完了, text: "請求書を出し直しました（新しい請求書番号 {請求書番号}）", when: 出し直せた}

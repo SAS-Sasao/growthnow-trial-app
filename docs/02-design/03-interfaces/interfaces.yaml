@@ -213,8 +213,8 @@ items:
   - {name: 補助科目, type: string(10), required: true, to: 請求ヘッダ.請求先, convert: 仕訳の請求から請求先を引く（案。INQ-017 の回答は医療機関のコード。法人一括の請求では 1 つの請求書に複数の医療機関が入るため INQ-163）, note: 仮の名前}
   - {name: 貸方勘定科目, type: string(10), required: true, to: 売上仕訳.仕訳区分, convert: 売上 → 売上の科目・取り消し → 売掛金の科目（INQ-163）, note: 仮の名前}
   - {name: 税区分, type: string(10), required: true, to: 税区分.会計税区分コード, convert: 売上仕訳の税区分から会計税区分コードを引く, note: 仮の名前}
-  - {name: 税額, type: decimal(12,0), required: true, to: 売上仕訳.消費税額, convert: 円の整数。取り消しの仕訳の符号は INQ-163, note: 仮の名前}
-  - {name: 金額, type: decimal(12,0), required: true, to: 売上仕訳.税抜金額, convert: 税抜か税込かは項目の定義による（INQ-163）, note: 仮の名前}
+  - {name: 税額, type: 'decimal(12,0)', required: true, to: 売上仕訳.消費税額, convert: 円の整数。取り消しの仕訳の符号は INQ-163, note: 仮の名前}
+  - {name: 金額, type: 'decimal(12,0)', required: true, to: 売上仕訳.税抜金額, convert: 税抜か税込かは項目の定義による（INQ-163）, note: 仮の名前}
   - {name: 摘要, type: string(100), required: false, to: 請求ヘッダ.請求書番号, convert: 「請求書番号 ＋ 請求先名」を全角 50 文字で切る（案）, note: 仮の名前}
   errors:
   - {when: 会計システムの置き場に置けない, action: 売上仕訳の送信状態を送信エラーにし、下の再送に回す}
@@ -238,7 +238,7 @@ items:
   fields:
   - {name: BANK_REF_NO, type: string(40), required: true, to: 入金.銀行取引番号, note: 仮の名前}
   - {name: RECEIPT_DATE, type: date, required: true, to: 入金.入金日, note: 仮の名前}
-  - {name: AMOUNT, type: decimal(12,0), required: true, to: 入金.入金額, note: 仮の名前}
+  - {name: AMOUNT, type: 'decimal(12,0)', required: true, to: 入金.入金額, note: 仮の名前}
   - {name: PAYER_NAME_KANA, type: string(100), required: true, to: 入金.振込依頼人名, convert: 半角カナを全角カナにそろえ、請求先の振込名義カナで請求先を引いて入金の請求先に入れる（引けなければ空）, note: 仮の名前}
   - {name: MEMO, type: string(200), required: false, to: 入金.摘要, convert: 請求書番号を探して自動の消し込みに使う。請求書番号が明細のどこに入るかは INQ-164, note: 仮の名前}
   errors:
