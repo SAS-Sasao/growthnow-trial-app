@@ -11,7 +11,8 @@
 # 2026-12-21: 改訂の 4 回目（DC-086〜088）。API-096 を全部の連携（出荷指示・出荷停止・EDI結果・メール・売上仕訳）に広げ、送り直しの単位を送信待ちの行にした（API-097・099 の説明、送信待ち再送 API-101 を足した）。
 #   受付の番号は新しく作る登録の API だけ（API-035 から外し API-037 に足した）。ハッシュはメソッド ＋ パス ＋ 本文。API-067 は出し直しをすぐ発行。OPERATION_LOG_FAILED の文を機能と揃えた
 # 2026-12-21: 改訂の 5 回目（DC-089）。出荷指示送信中止 API-098 を送信待ちの行（ファイル 1 本）の単位にした（同じファイルの送信エラーの出荷指示をまとめて止め、応答に queue_id・count）。API-101 の機能は FN-013・FN-029 のまま
-# 2026-12-24: 改訂の 7 回目（設計の突き合わせの直し DC-177〜185）。手元のログイン API-113 を足し、役割コード・受注の変更と取消・医療機関向けの応答・版の対象・単価の版・暦の既定・エラーの文をそろえた
+# 2026-12-24: 改訂の 7 回目（設計の突き合わせの直し DC-177〜185）。手元のログイン API-113 を足し、役割コード・受注の変更と取消・医療機関向けの応答・版の対象・単価の版・暦の既定・エラーの文をそろえた。
+#   レビューの指摘（DC-186〜189）で、営業所長の範囲・操作記録の結果と参照の記録・認証の細かい決め・一覧の応答の形を直した
 # 2026-12-24: 改訂の 6 回目（仮置きの答え DC-103〜175 の反映と要件の追加 DC-175）。パスワード API-102〜106・営業日カレンダー API-107〜109・請求書発行元設定 API-110・111・ヘルプ API-112 を足した。
 #   ログインのロックと仮のパスワード、病院部署コード・税区分の版・請求先ごとの与信限度・単価なし・欠品・締め日区分の確認、一覧と CSV の上限を反映した
 openapi: 3.1.0
@@ -30,7 +31,7 @@ info:
 
     - 登録の API は Idempotency-Key の見出しを要る（DP-09）
 
-    - 一覧・検索の API は page・size・sort でページングし、応答に total を返す
+    - 一覧の応答の形は 2 つ。件数の多い一覧は page・size・sort でページングして items・page・size・total を返し（ほかに状況などの項目を添えることがある）、件数の少ない一覧は items だけを返す
 
     - 認証は操作ごとの security で決める。/api/internal は internalSession だけ、/api/portal は portalSession だけ（片方のセッションでもう片方の API を呼べない。方式の横断「認証」・ADR-003）。ログイン開始・ログイン完了・手元のログイン（API-113）・パスワード再設定の 2 つ（API-102・103）だけは security
     なし
@@ -40,6 +41,12 @@ info:
     - 仮のパスワードでログインしている利用者（DC-105）は、セッションの印 password_change_required（EN-048）が真の間、パスワード変更（API-104）・利用者情報取得（API-080・084）・ログアウト（API-079・083）・ヘルプ（API-112）のほかを呼ぶと PASSWORD_CHANGE_REQUIRED（403）になる（DC-178）。共通の決めなので操作ごとの x-error-codes には並べない（UNAUTHENTICATED・FORBIDDEN と同じ扱い。ログイン完了の API-078・082 にだけ書く）
 
     - 利用者 ID の桁は 36（DC-185）。医療機関向けの応答には与信判定・承認者・保留理由を入れず、受注明細の状態の 保留 は 確認中 で返す（DC-180）
+
+    - 役割と見られる範囲はセッションに持たず、要求のたびに DB から読む。役割が複数ある利用者は、操作も見られる範囲も広い方（和）。営業所長（BRANCH_MANAGER）は営業所長の役割だけで自分の営業所の分を見られる。預託営業の範囲は営業と同じ（担当の医療機関）（DC-186）
+
+    - 更新系の API（POST・PUT・DELETE）は、Origin の見出しが自分のホスト名と違えば 403 FORBIDDEN（DC-188）
+
+    - 権限が無くて止めた操作（403 FORBIDDEN）は、業務の更新の無い短いトランザクションで操作記録に 1 件（結果 拒否）残す。書けなくても 403 を返し、アプリのログに ERROR を出す。個人情報の参照を記録する API（API-016・039・049・086・087・094）は、記録を書けなければ中身を返さず OPERATION_LOG_FAILED（DC-187）
     - 与信を確認する操作は、請求先の行を先に、次に医療機関の行を取る（DP-04。DC-134）。与信の見込みの消費税は受注日に有効な税率で計算する（DC-129）。請求の税率は明細の売上の日の税率（DC-176）'
 servers:
 - url: https://{host}
@@ -65,7 +72,7 @@ x-error-catalog:
   group: 共通
 - code: FORBIDDEN
   status: 403
-  when: 役割で呼べない API
+  when: 役割で呼べない API・見られる範囲の外の営業所の承認と差し戻し・更新系の API で Origin の見出しが自分のホスト名と違う（DC-186・DC-188）
   message: この操作をする権限がありません
   group: 共通
 - code: NOT_FOUND
@@ -250,7 +257,7 @@ x-error-catalog:
   group: 一覧
 - code: LOGIN_FAILED
   status: 401
-  when: 認証の結果を確かめられない
+  when: 認証の結果を確認できない・手元のログインでログイン ID か確認コードが違う・仮のパスワードが発行から 7 日を過ぎた（DC-188）
   message: ログインできませんでした
   group: 認証
 - code: ACCOUNT_SUSPENDED
@@ -320,7 +327,7 @@ x-error-catalog:
   group: バッチ（API の x-error-codes には入れない）
 - code: ACCOUNT_LOCKED
   status: 423
-  when: ログインに続けて 5 回失敗して 15 分のロック中（DC-106・NF-46）
+  when: ログインとパスワード変更の今のパスワードの誤りを合わせて続けて 5 回失敗し、15 分のロック中（DC-106・NF-46・DC-188）
   message: ログインに続けて失敗したため、15 分間ログインできません
   group: 認証
 - code: PASSWORD_CHANGE_REQUIRED
@@ -380,7 +387,7 @@ x-error-catalog:
   group: マスタ
 - code: MAIL_NOT_REGISTERED
   status: 422
-  when: メールアドレスの無い利用者に仮のパスワードを発行しようとした（DC-178）
+  when: メールアドレスの無い利用者を、認証の仕組みがパスワードを持つ利用者として登録する・仮のパスワードを発行しようとした（DC-178・DC-188）
   message: メールアドレスが登録されていないため、発行できません
   group: 認証
 - code: CSV_ALREADY_SENT
@@ -661,7 +668,8 @@ paths:
       - SH-01
       - SH-02
       - SH-03
-      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部
+      - BRANCH_MANAGER
+      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: order_date_from
         in: query
@@ -1112,6 +1120,7 @@ paths:
       - SH-02
       - SH-03
       - SH-19
+      - BRANCH_MANAGER
       x-data-scope: 受注検索と同じ
       parameters:
       - name: order_no
@@ -1433,7 +1442,7 @@ paths:
       - FN-008
       - FN-009
       summary: 受注変更
-      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）。明細の扱い（DC-180）は、送らない明細と同じ中身の明細は変えず検査もしない。商品か数量を変えた 登録・保留・確定 の明細は確認し直し、通らなければ保留にする。足した明細は新しい登録と同じ検査（販売許可が通らなければ LICENSE_INVALID で変更の全部を戻し、単価・与信は保留）。出荷指示済より後の明細を変えたら ORDER_NOT_CHANGEABLE で全部を戻す。緊急受注の印は出荷指示済より後の明細が 1 つも無いときだけ変えられる。取引停止の医療機関は INSTITUTION_SUSPENDED。与信はこの受注の分を残りの計算から除いて比べる
+      description: 出荷指示を送る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）。明細の扱い（DC-180）は、送らない明細と同じ中身の明細は変えず検査もしない。商品か数量を変えた 登録・保留・確定 の明細は確認し直し、通らなければ保留にする。足した明細は新しい登録と同じ検査（販売許可が通らなければ LICENSE_INVALID で変更の全部を戻し、単価・与信は保留）。出荷指示済より後の明細を変えたら ORDER_NOT_CHANGEABLE で全部を戻す。緊急受注の印は出荷指示済より後の明細が 1 つも無いときだけ変えられる。取引停止の医療機関は INSTITUTION_SUSPENDED。与信はこの受注の分を残りの計算から除いて比べる。与信超過の保留の受注を直して与信の内になれば確定にする（DC-189）
       tags:
       - 社内向け
       x-roles:
@@ -3170,7 +3179,7 @@ paths:
       - FN-008
       - FN-009
       summary: Web 注文変更
-      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）
+      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）
       tags:
       - 医療機関向け
       x-roles:
@@ -3714,7 +3723,7 @@ paths:
       x-fn:
       - FN-003
       summary: 納品先一覧（医療機関向け）
-      description: 自分の医療機関の納品先（利用中だけ。最大 40）
+      description: 自分の医療機関の納品先（利用中だけ。最大 40）。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）
       tags:
       - 医療機関向け
       x-roles:
@@ -3760,6 +3769,10 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
   /api/internal/order-requests:
     get:
       x-id: API-017
@@ -4784,7 +4797,8 @@ paths:
       - SH-02
       - SH-03
       - SH-21
-      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所・ほかの社内の役割は全部
+      - BRANCH_MANAGER
+      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: institution_code
         in: query
@@ -5530,7 +5544,8 @@ paths:
       - SH-02
       - SH-04
       - SH-21
-      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所・ほかの社内の役割は全部
+      - BRANCH_MANAGER
+      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: used_on_from
         in: query
@@ -6525,6 +6540,7 @@ paths:
       x-roles:
       - SH-21
       - SH-02
+      - BRANCH_MANAGER
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -6584,7 +6600,7 @@ paths:
               - center_code
       security:
       - internalSession: []
-      x-data-scope: 営業は担当の医療機関の預託在庫だけ・営業所長は自分の営業所の医療機関・営業事務は全部
+      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関の預託在庫だけ・営業所長は自分の営業所の医療機関・営業事務は全部（役割が複数なら広い方）
       responses:
         '201':
           description: できた
@@ -6714,7 +6730,7 @@ paths:
       - FN-031
       summary: 回収対象検索結果
       description: 回収対象検索の結果（回収対象一覧）を取る。format=csv で回収対象一覧の CSV。無いときは件数 0 と「無い」ことを返す。CSV
-        の行数の上限は置かない（DC-158）
+        の行数の上限は置かない（DC-158）。出荷先の一覧は items・page・size・total で返し、預託在庫の残り（consignments）と状況を添える
       tags:
       - 社内向け
       x-roles:
@@ -6751,7 +6767,7 @@ paths:
                     - 実行中
                     - 完了
                     - エラー
-                  shipments:
+                  items:
                     type: array
                     title: 出荷した先
                     items:
@@ -6834,6 +6850,12 @@ paths:
                   total:
                     type: integer
                     title: 出荷した先の件数
+                  page:
+                    type: integer
+                    title: ページ
+                  size:
+                    type: integer
+                    title: 1 ページの件数
                 required:
                 - status
             text/csv:
@@ -6976,7 +6998,9 @@ paths:
       - SH-02
       - SH-04
       - SH-05
-      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所・ほかの社内の役割は全部
+      - BRANCH_MANAGER
+      - SH-06
+      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: institution_code
         in: query
@@ -7354,7 +7378,7 @@ paths:
       x-fn:
       - FN-032
       summary: 医療機関照会
-      description: 医療機関の全部の項目と、納品先・販売許可・与信限度・短期限品了承を見る（医療機関マスタ登録 SC-06）。与信限度は請求先ごとの値を返し、法人一括の請求先なら属する医療機関で共有する限度だと分かる項目を返す（DC-134）。納品先の病院部署コードを返す（DC-144）
+      description: 医療機関の全部の項目と、納品先・販売許可・与信限度・短期限品了承を見る（医療機関マスタ登録 SC-06）。与信限度は請求先ごとの値を返し、法人一括の請求先なら属する医療機関で共有する限度だと分かる項目を返す（DC-134）。納品先の病院部署コードを返す（DC-144）。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）
       tags:
       - 社内向け
       x-roles:
@@ -7362,6 +7386,7 @@ paths:
       - SH-02
       - SH-04
       - SH-05
+      - BRANCH_MANAGER
       x-data-scope: 医療機関検索と同じ
       parameters:
       - name: institution_code
@@ -7695,6 +7720,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
     put:
       x-id: API-041
       x-fn:
@@ -7899,7 +7928,7 @@ paths:
       - FN-032
       summary: 納品先登録
       description: 医療機関の下に納品先を足す（1 つの医療機関に最大 40）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らない（DP-01・DP-03）。病院部署コード（EDI
-        の注文の納品先のコード。DC-144）は 1 つの医療機関の中で重ねない（DUPLICATE_KEY）
+        の注文の納品先のコード。DC-144）は 1 つの医療機関の中で重ねない（DUPLICATE_KEY）。医療機関の行を FOR UPDATE で取ってから、病院部署コードの重なりと納品先の数を見る（取れなければ LOCK_TIMEOUT。DC-189）
       tags:
       - 社内向け
       x-roles:
@@ -8010,10 +8039,13 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Busy'
       x-error-codes:
       - DUPLICATE_KEY
       - DESTINATION_LIMIT_OVER
       - OPERATION_LOG_FAILED
+      - LOCK_TIMEOUT
   /api/internal/destinations/{destination_code}:
     put:
       x-id: API-043
@@ -8021,7 +8053,7 @@ paths:
       - FN-032
       summary: 納品先変更
       description: 納品先を直す。使わなくなった納品先は利用状態を停止にする（消さない）。病院部署コード（EDI の注文の納品先のコード。DC-144）は
-        1 つの医療機関の中で重ねない（DUPLICATE_KEY）。版は納品先の行の版で、医療機関の版は使わない（DC-179）
+        1 つの医療機関の中で重ねない（DUPLICATE_KEY）。版は納品先の行の版で、医療機関の版は使わない（DC-179）。医療機関の行を FOR UPDATE で取ってから、病院部署コードの重なりと納品先の数を見る（取れなければ LOCK_TIMEOUT。DC-189）
       tags:
       - 社内向け
       x-roles:
@@ -8129,10 +8161,13 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Busy'
       x-error-codes:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
       - DUPLICATE_KEY
+      - LOCK_TIMEOUT
   /api/internal/institutions/{institution_code}/licenses:
     post:
       x-id: API-044
@@ -8754,7 +8789,7 @@ paths:
       x-fn:
       - FN-047
       summary: 請求先照会
-      description: 請求先の全部の項目と、結び付いた医療機関を見る
+      description: 請求先の全部の項目と、結び付いた医療機関を見る。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）
       tags:
       - 社内向け
       x-roles:
@@ -8864,6 +8899,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
     put:
       x-id: API-051
       x-fn:
@@ -9053,6 +9092,7 @@ paths:
       - SH-03
       - SH-05
       - SH-20
+      - BRANCH_MANAGER
       parameters:
       - name: product_code
         in: query
@@ -9711,7 +9751,7 @@ paths:
       - FN-034
       - FN-007
       summary: 標準単価登録
-      description: 標準単価を適用開始日つきで足す（改定は 4 月 1 日・10 月 1 日）。いまの版の開始日が新しい開始日より前なら、いまの版の適用終了日を新しい開始日の前日にする。新しい開始日以後に始まる版があれば PRICE_PERIOD_OVERLAP。適用終了日が空なら 9999-12-31 で保存し、応答は空で返す。標準単価は 0.01 円以上（DC-182）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ適用開始日の二重の登録も PRICE_PERIOD_OVERLAP で弾く（DP-01・DP-03）
+      description: 標準単価を適用開始日つきで足す（改定は 4 月 1 日・10 月 1 日）。商品の行を FOR UPDATE で取ってから期間の重なりを見る（取れなければ LOCK_TIMEOUT）。新しい開始日より前に始まり、適用終了日が新しい開始日以後の版だけを、新しい開始日の前日で閉じる。すでに終わった版は変えない（DC-182）。新しい開始日以後に始まる版があれば PRICE_PERIOD_OVERLAP。適用終了日が空なら 9999-12-31 で保存し、応答は空で返す。標準単価は 0.01 円以上（DC-182）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ適用開始日の二重の登録も PRICE_PERIOD_OVERLAP で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
@@ -9788,9 +9828,12 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Busy'
       x-error-codes:
       - OPERATION_LOG_FAILED
       - PRICE_PERIOD_OVERLAP
+      - LOCK_TIMEOUT
   /api/internal/contract-prices:
     get:
       x-id: API-057
@@ -9805,7 +9848,7 @@ paths:
       - SH-01
       - SH-02
       - BRANCH_MANAGER
-      x-data-scope: 営業は担当の医療機関・営業所長は自分の営業所・ほかの社内の役割は全部
+      x-data-scope: 営業と預託営業（SH-21）は担当の医療機関・営業所長は自分の営業所の医療機関・ほかの社内の役割は全部（役割が複数なら広い方）
       parameters:
       - name: institution_code
         in: query
@@ -10183,11 +10226,12 @@ paths:
       x-fn:
       - FN-036
       summary: 契約単価承認
-      description: 営業所長が入力の契約単価を承認する。同じ医療機関 × 商品で期間が重なる古い行の適用終了日を閉じる（FN-036 の例外）。承認のとき、いまの版の開始日が新しい開始日より前なら、いまの版の適用終了日を新しい開始日の前日にする。新しい開始日以後に始まる承認の版があれば PRICE_PERIOD_OVERLAP（DC-182）
+      description: 営業所長が入力の契約単価を承認する。商品の行を FOR UPDATE で取ってから期間の重なりを見る（取れなければ LOCK_TIMEOUT）。同じ医療機関 × 商品で、新しい開始日より前に始まり適用終了日が新しい開始日以後の版だけを、新しい開始日の前日で閉じる。すでに終わった版は変えない（FN-036）。新しい開始日以後に始まる承認の版があれば PRICE_PERIOD_OVERLAP（DC-182）
       tags:
       - 社内向け
       x-roles:
       - BRANCH_MANAGER
+      x-data-scope: その医療機関の担当営業所の所長だけ。別の営業所の所長は 403 FORBIDDEN
       parameters:
       - name: institution_code
         in: path
@@ -10268,11 +10312,14 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Busy'
       x-error-codes:
       - NOT_PENDING_APPROVAL
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
       - PRICE_PERIOD_OVERLAP
+      - LOCK_TIMEOUT
   /api/internal/contract-prices/{institution_code}/{product_code}/{valid_from}/reject:
     post:
       x-id: API-061
@@ -10284,6 +10331,7 @@ paths:
       - 社内向け
       x-roles:
       - BRANCH_MANAGER
+      x-data-scope: その医療機関の担当営業所の所長だけ。別の営業所の所長は 403 FORBIDDEN
       parameters:
       - name: institution_code
         in: path
@@ -10392,6 +10440,7 @@ paths:
       - SH-19
       - SH-20
       - SH-21
+      - BRANCH_MANAGER
       parameters:
       - name: code_kind
         in: path
@@ -10428,6 +10477,12 @@ paths:
                         name:
                           type: string
                           title: 名前
+                        user_id:
+                          type: string
+                          title: 利用者 ID
+                          maxLength: 36
+                          description: code_kind が employees のときだけ。その社員の利用者 ID（利用者が無ければ省く）。受注の受付者の絞り込みに使う（DC-189）
+                          x-maps-to: 利用者.利用者 ID
                         active:
                           type: boolean
                           title: 使えるか
@@ -12448,7 +12503,7 @@ paths:
       - FN-042
       - FN-043
       summary: 手元ログイン
-      description: 手元の代わりの部品で、ログインの画面（SC-11）のログイン ID と確認コード（変えた後はパスワード）を受けてログインする。AUTH_MODE が stub のときだけ登録し、本番の構成では 404。成功はセッションを作って HttpOnly の Cookie を付け、行き先を返す。仮のパスワードの利用者の行き先はパスワード変更（SC-32）。続けて 5 回失敗した利用者は 15 分ロックする。ログインと失敗は操作記録に残し、登録の無いログイン ID は利用者 ID を空にして入力されたログイン ID を残す（DC-101・DC-106・DC-178）
+      description: 手元の代わりの部品で、ログインの画面（SC-11）のログイン ID と確認コード（変えた後はパスワード）を受けてログインする。AUTH_MODE が stub のときだけ登録し、本番の構成では 404。成功はセッションを作って HttpOnly の Cookie を付け、行き先を返す。仮のパスワードの利用者の行き先はパスワード変更（SC-32）。続けて 5 回失敗した利用者は 15 分ロックする。ログインと失敗は操作記録に残し、登録の無いログイン ID は利用者 ID を空にして入力されたログイン ID を残す（DC-101・DC-106・DC-178）。順は ロック中か → 確認コード → 停止か → セッション。停止の案内（ACCOUNT_SUSPENDED）は確認コードが合ったときだけ出し、ロックの案内は登録のある利用者にだけ出る（手元だけの口なので受ける）。発行から 7 日を過ぎた仮のパスワードは LOGIN_FAILED（DC-188）
       tags:
       - 社内向け
       - 医療機関向け
@@ -12524,7 +12579,7 @@ paths:
       - FN-042
       - FN-043
       summary: ログアウト（社内）
-      description: セッションを消す。ログアウトを操作記録に残す
+      description: セッションを消す。ログアウトを操作記録に残す。消すのは使っているセッションだけ（DC-188）
       tags:
       - 社内向け
       x-roles:
@@ -12738,7 +12793,7 @@ paths:
       - FN-042
       - FN-043
       summary: ログアウト（医療機関）
-      description: セッションを消す。ログアウトを操作記録に残す
+      description: セッションを消す。ログアウトを操作記録に残す。消すのは使っているセッションだけ（DC-188）
       tags:
       - 医療機関向け
       x-roles:
@@ -12920,11 +12975,12 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者検索
-      description: 利用者を区分・名前・役割・状態・所属の医療機関で探す（利用者・権限管理 SC-22）
+      description: 利用者を区分・名前・役割・状態・所属の医療機関で探す（利用者・権限管理 SC-22）。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）。バッチ用の利用者（BATCH）は出さない（DC-189）
       tags:
       - 社内向け
       x-roles:
       - SH-06
+      - INTERNAL_AUDIT
       parameters:
       - name: user_type
         in: query
@@ -13072,14 +13128,17 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/BusinessError'
+        '500':
+          $ref: '#/components/responses/ServerError'
       x-error-codes:
       - RESULT_LIMIT_OVER
+      - OPERATION_LOG_FAILED
     post:
       x-id: API-088
       x-fn:
       - FN-042
       summary: 利用者登録
-      description: 利用者を登録し、医療機関担当者なら認証のアカウントを作って初めのパスワードの案内をメールで送る。医療機関担当者は医療機関担当者の情報も一緒に作る。利用者の管理なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ利用者の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。医療機関担当者の多要素認証は はい で変えられない。請求書の受取の既定は いいえ（DC-179）
+      description: 利用者を登録し、医療機関担当者なら認証のアカウントを作って初めのパスワードの案内をメールで送る。医療機関担当者は医療機関担当者の情報も一緒に作る。利用者の管理なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ利用者の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）。多要素認証の要否は要求で受けず、医療機関担当者はいつも はい。請求書の受取の既定は いいえ（DC-179）。認証の仕組みがパスワードを持つ利用者（医療機関担当者はいつも。社内の利用者は手元の代わりの部品のときだけ）にはアカウントと仮のパスワードを作ってメールで案内する。そのメールアドレスが無ければ MAIL_NOT_REGISTERED で登録しない。仮のパスワードは 7 日で使えなくなる。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR（DC-188）
       tags:
       - 社内向け
       x-roles:
@@ -13117,12 +13176,6 @@ paths:
                   maxLength: 254
                   description: 利用者.ログイン ID
                   x-maps-to: 利用者.ログイン ID
-                mfa_required:
-                  type: boolean
-                  title: 多要素認証要否
-                  description: 利用者.多要素認証要否
-                  x-maps-to: 利用者.多要素認証要否
-                  default: true
                 contact:
                   type: object
                   title: 医療機関担当者（区分が医療機関担当者のとき）
@@ -13208,13 +13261,15 @@ paths:
       - ROLE_NOT_ALLOWED
       - MASTER_NOT_FOUND
       - OPERATION_LOG_FAILED
+      - MAIL_NOT_REGISTERED
+      - INTERNAL_ERROR
   /api/internal/users/{user_id}:
     get:
       x-id: API-087
       x-fn:
       - FN-042
       summary: 利用者照会
-      description: 利用者と役割を見る
+      description: 利用者と役割を見る。個人情報の参照として操作記録に残し、記録を書けなければ中身を返さない（OPERATION_LOG_FAILED。DC-187）。バッチ用の利用者（BATCH）は NOT_FOUND。変更・役割・停止・再開・仮のパスワード・ロック解除（API-089〜092・105・106）の対象にもしない（DC-189）
       tags:
       - 社内向け
       x-roles:
@@ -13346,12 +13401,16 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      x-error-codes:
+      - OPERATION_LOG_FAILED
     put:
       x-id: API-089
       x-fn:
       - FN-042
       summary: 利用者変更
-      description: 利用者の情報を直す
+      description: 利用者の情報を直す。多要素認証の要否は要求で受けない（DC-188）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
       tags:
       - 社内向け
       x-roles:
@@ -13382,11 +13441,6 @@ paths:
                   maxLength: 254
                   description: 利用者.ログイン ID
                   x-maps-to: 利用者.ログイン ID
-                mfa_required:
-                  type: boolean
-                  title: 多要素認証要否
-                  description: 利用者.多要素認証要否
-                  x-maps-to: 利用者.多要素認証要否
               required:
               - version
       security:
@@ -13426,13 +13480,14 @@ paths:
       - DUPLICATE_KEY
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - INTERNAL_ERROR
   /api/internal/users/{user_id}/roles:
     put:
       x-id: API-090
       x-fn:
       - FN-042
       summary: 役割割り当て
-      description: 利用者の役割を全部入れ替える（外した役割の利用者役割の行は消す）。その人のセッションを消して、次の操作から新しい役割で確かめる
+      description: 利用者の役割を全部入れ替える（外した役割の利用者役割の行は消す）。その人のセッションを消して、次の操作から新しい役割で確かめる。成功したら本人のセッションを全部消す（DC-186）
       tags:
       - 社内向け
       x-roles:
@@ -13511,7 +13566,7 @@ paths:
       x-fn:
       - FN-042
       summary: 利用者停止
-      description: 退職などで利用者を止め、その人のセッションをすべて消す（その日のうちに止める）
+      description: 退職などで利用者を止め、その人のセッションをすべて消す（その日のうちに止める）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
       tags:
       - 社内向け
       x-roles:
@@ -13583,13 +13638,14 @@ paths:
       x-error-codes:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - INTERNAL_ERROR
   /api/internal/users/{user_id}/resume:
     post:
       x-id: API-092
       x-fn:
       - FN-042
       summary: 利用者再開
-      description: 止めた利用者を利用中に戻す
+      description: 止めた利用者を利用中に戻す。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
       tags:
       - 社内向け
       x-roles:
@@ -13654,6 +13710,7 @@ paths:
       x-error-codes:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - INTERNAL_ERROR
   /api/internal/roles:
     get:
       x-id: API-093
@@ -13720,7 +13777,7 @@ paths:
       - FN-043
       summary: 操作記録検索
       description: 誰がいつ何をしたかを操作日時・利用者・操作種別・機能・対象で探す（操作記録照会 SC-23）。この参照も操作記録に残す。format=csv
-        は 100,000 行まで（DC-158）。画面の一覧は 1,000 件まで（DC-156）
+        は 100,000 行まで（DC-158）。画面の一覧は 1,000 件まで（DC-156）。結果（成功・拒否）と入力ログイン ID を画面と CSV に出し、結果でも探せる（DC-187）
       tags:
       - 社内向け
       x-roles:
@@ -13794,6 +13851,15 @@ paths:
           type: string
           maxLength: 45
         description: 接続元（一致）。操作記録.接続元
+      - name: result
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 成功
+          - 拒否
+        description: 結果（選択）。操作記録.結果
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -13868,6 +13934,20 @@ paths:
                           title: 操作内容
                           description: 操作記録.操作内容
                           x-maps-to: 操作記録.操作内容
+                        result:
+                          type: string
+                          title: 結果
+                          enum:
+                          - 成功
+                          - 拒否
+                          description: 操作記録.結果。拒否は権限が無くて止めた操作と失敗したログイン
+                          x-maps-to: 操作記録.結果
+                        login_id_input:
+                          type: string
+                          title: 入力ログイン ID
+                          maxLength: 254
+                          description: 操作記録.入力ログイン ID。登録の無いログイン ID の操作だけ
+                          x-maps-to: 操作記録.入力ログイン ID
                         client_address:
                           type: string
                           title: 接続元
@@ -14545,7 +14625,7 @@ paths:
       - FN-050
       summary: パスワード再設定申込
       description: ログインできない人がログイン ID を入れて再設定を申し込み、登録があれば 1 回だけ使える 30 分のリンクをメールで送る。登録の無いログイン
-        ID・停止した利用者でも同じ 202 と同じ中身を返し、有無を知らせない。本番の社内の利用者は社内の認証の仕組みで設定し直す（DC-103・DC-174）。メールアドレスの無い利用者にも同じ応答を返して送らず、操作記録に残す。登録の無いログイン ID は操作記録の利用者 ID を空にして入力されたログイン ID を残し、返す案内と時間は登録のあるときと同じにする（DC-178）
+        ID・停止した利用者でも同じ 202 と同じ中身を返し、有無を知らせない。本番の社内の利用者は社内の認証の仕組みで設定し直す（DC-103・DC-174）。メールアドレスの無い利用者にも同じ応答を返して送らず、操作記録に残す。登録の無いログイン ID は操作記録の利用者 ID を空にして入力されたログイン ID を残し、返す案内と時間は登録のあるときと同じにする（DC-178）。利用者の版は変えない。同じログイン ID への案内は 1 時間に 5 通までで、超えても同じ 202 を返して送らない（DC-188）
       tags:
       - 社内向け
       - 医療機関向け
@@ -14591,7 +14671,7 @@ paths:
       - FN-050
       summary: 新しいパスワードの設定
       description: メールのリンクの値と新しいパスワードを受けて決め直す。長さは 12〜64 文字で、よく使われるもの・ログイン ID を含むもの・今と同じものは登録しない（NF-45・DC-107）。リンクの値は
-        1 回で使えなくする。失敗の回数とロックは戻し、本人のセッションを消す（DC-103）
+        1 回で使えなくする。失敗の回数とロックは戻し、本人のセッションを消す（DC-103）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。成功したら本人のセッションを全部消す（DC-188）
       tags:
       - 社内向け
       - 医療機関向け
@@ -14632,6 +14712,7 @@ paths:
       - RESET_TOKEN_INVALID
       - PASSWORD_POLICY_VIOLATION
       - OPERATION_LOG_FAILED
+      - INTERNAL_ERROR
   /api/auth/password:
     post:
       x-id: API-104
@@ -14639,7 +14720,7 @@ paths:
       - FN-050
       summary: パスワード変更
       description: ログインした本人が今のパスワードと新しいパスワードを入れて変える。仮のパスワードの扱いを外し、本人のほかのセッションを切る（今のセッションは残す。DC-104・DC-105）。長さと中身の決まりは
-        API-103 と同じ（DC-107）。本番の社内の利用者は社内の認証の仕組みで変える（DC-174）
+        API-103 と同じ（DC-107）。本番の社内の利用者は社内の認証の仕組みで変える（DC-174）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。今のパスワードの誤りはログインの失敗と同じ回数に数え、5 回目でロックして本人のセッションを全部消し ACCOUNT_LOCKED（423）。成功したら、使っているもののほかの本人のセッションを消す（DC-188）
       tags:
       - 社内向け
       - 医療機関向け
@@ -14697,10 +14778,14 @@ paths:
           $ref: '#/components/responses/BusinessError'
         '500':
           $ref: '#/components/responses/ServerError'
+        '423':
+          $ref: '#/components/responses/Locked'
       x-error-codes:
       - CURRENT_PASSWORD_MISMATCH
       - PASSWORD_POLICY_VIOLATION
       - OPERATION_LOG_FAILED
+      - INTERNAL_ERROR
+      - ACCOUNT_LOCKED
   /api/internal/users/{user_id}/temporary-password:
     post:
       x-id: API-105
@@ -14708,7 +14793,7 @@ paths:
       - FN-050
       summary: 仮パスワード発行
       description: 情報システム部が仮のパスワードを発行して本人へメールで送り、その利用者のセッションをすべて消す（DC-105）。仮のパスワードは応答に返さない。認証の基盤がパスワードを持たない利用者（本番の社内の利用者）は
-        FORBIDDEN。利用者の版で守り、版に 1 を足す（DC-109・DC-174）。メールアドレスの無い利用者は MAIL_NOT_REGISTERED（DC-178）
+        FORBIDDEN。利用者の版で守り、版に 1 を足す（DC-109・DC-174）。メールアドレスの無い利用者は MAIL_NOT_REGISTERED（DC-178）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR。仮のパスワードは発行から 7 日で使えなくなる（DC-188）
       tags:
       - 社内向け
       x-roles:
@@ -14777,6 +14862,7 @@ paths:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
       - MAIL_NOT_REGISTERED
+      - INTERNAL_ERROR
   /api/internal/users/{user_id}/unlock:
     post:
       x-id: API-106
@@ -14784,7 +14870,7 @@ paths:
       - FN-051
       summary: ロック解除
       description: 情報システム部がログイン失敗のロックを解除し、失敗の回数を戻す（DC-106）。ロック中でない利用者も同じ結果を返す。利用者の版で守り、版に
-        1 を足す（DC-109）
+        1 を足す（DC-109）。認証の仕組みへの依頼が失敗したら全部を戻して INTERNAL_ERROR
       tags:
       - 社内向け
       x-roles:
@@ -14855,6 +14941,7 @@ paths:
       x-error-codes:
       - VERSION_CONFLICT
       - OPERATION_LOG_FAILED
+      - INTERNAL_ERROR
   /api/internal/business-calendar:
     get:
       x-id: API-107
@@ -15734,7 +15821,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Forbidden:
-      description: 役割で呼べない（FORBIDDEN）・仮のパスワードのまま（PASSWORD_CHANGE_REQUIRED）・Web 注文を使えない（WEB_ORDER_NOT_ALLOWED）・停止した利用者（ACCOUNT_SUSPENDED）
+      description: 役割で呼べない・Origin の見出しが違う（FORBIDDEN）・仮のパスワードのまま（PASSWORD_CHANGE_REQUIRED）・Web 注文を使えない（WEB_ORDER_NOT_ALLOWED）・停止した利用者（ACCOUNT_SUSPENDED）
       content:
         application/problem+json:
           schema:
