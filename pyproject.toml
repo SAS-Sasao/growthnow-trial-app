@@ -12,6 +12,7 @@ dependencies = [
   "sqlalchemy==2.0.59",
   "psycopg[binary]==3.3.11",
   "weasyprint==70.0",
+  "python-multipart==0.0.37",
 ]
 
 [dependency-groups]
@@ -27,6 +28,7 @@ dev = [
   "pymupdf==2.3",
   "python-pptx==1.0.2",
   "budoux==0.11.0",   # 文節の区切り（スライドの改行の位置。オフラインで動く）
+  "httpx==0.28.1",
 ]
 
 [tool.pytest.ini_options]

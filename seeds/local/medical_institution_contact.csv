@@ -1,0 +1,4 @@
+contact_no,institution_code,contact_name,department_name,email,invoice_recipient,contact_status
+LOCAL-C01,LOCAL001,架空 担当一,,local-contact01@example.com,false,担当中
+LOCAL-C02,LOCAL001,架空 担当二,,local-contact02@example.com,false,担当中
+LOCAL-C03,LOCAL001,架空 担当三,,local-contact03@example.com,true,担当中

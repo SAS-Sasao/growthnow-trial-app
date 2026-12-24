@@ -1,0 +1,2 @@
+billing_code,billing_name,billing_type,closing_day_type,attention,postal_code,address,phone_no,invoice_email,payer_name_kana
+LOCALB01,架空の請求先（手元の開発用）,医療機関ごと,,,000-0000,架空の住所,,,

@@ -16,13 +16,13 @@ Python のライブラリ（FastAPI・SQLAlchemy・WeasyPrint ほか）、OS の
 ```bash
 cp .env.example .env        # 初回だけ。パスワードを手元の値に変える
 bash docker/up.sh           # ポートの空きを確かめて起動し、healthy まで待つ
-bash docker/seed-users.sh   # 手元の架空の利用者を入れる（下の「手元の利用者」）
+bash docker/seed-users.sh   # 手元の架空の利用者を入れる（下の「手元の利用者と見本データ」。seed-local ができるまで）
 curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 ```
 
 | サービス | 手元の URL | 中身 |
 |---|---|---|
-| `db` | `127.0.0.1:15432` | PostgreSQL 17。空の DB を作るときに `db/schema.sql` を流す |
+| `db` | `127.0.0.1:15432` | PostgreSQL 17。空の DB を作るときに `docker/db/10-init.sh` が利用者・表・権限を作る |
 | `api` | http://127.0.0.1:18000/health | Python 3.13・FastAPI（ubuntu:24.04） |
 | `web-internal` | http://127.0.0.1:15173/ | 社内向けの画面（Vite の開発サーバ） |
 | `web-portal` | http://127.0.0.1:15174/ | 医療機関向けの画面（Vite の開発サーバ） |
@@ -46,20 +46,61 @@ curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 docker compose down         # DB のデータは残る
 ```
 
+## DB の利用者（3 つ。DC-197）
+
+空の DB を作るときに `docker/db/10-init.sh` が、利用者を作る（`05-roles.sql`）、`app_owner` で `db/schema.sql` を流す、権限を付ける（`20-grants.sql`）の順に流す。
+
+| 利用者 | 使う所 | できること | 接続の設定の名前 | パスワード（`.env`） |
+|---|---|---|---|---|
+| `app` | ふだんの読み書き | 全部の表の SELECT・INSERT・UPDATE・DELETE。ただし `operation_log` は SELECT と INSERT だけ。TRUNCATE と表の作成・変更はできない | `PGUSER`・`PGPASSWORD` | `POSTGRES_PASSWORD` |
+| `app_owner` | 表の作成と権限の文 | 表の持ち主 | `PGUSER_OWNER`・`PGPASSWORD_OWNER` | `DB_OWNER_PASSWORD`（無ければ `POSTGRES_PASSWORD`） |
+| `app_purge` | 5 年を過ぎた操作記録の削除（BT-14） | `operation_log` の SELECT と DELETE だけ | `PGUSER_PURGE`・`PGPASSWORD_PURGE` | `DB_PURGE_PASSWORD`（無ければ `POSTGRES_PASSWORD`） |
+
+接続先とデータベースの名前（`PGHOST`・`PGPORT`・`PGDATABASE`）は 3 つで共通。管理者 `postgres` は初期化の最後にパスワードを消すので、コンテナの中からだけ使える。
+`.env` に `POSTGRES_USER` があっても使わない（利用者の名前は固定）。
+
+DB に入る:
+
+```bash
+docker compose exec db psql -U app -d growthnow          # app_owner・postgres も同じ形
+```
+
 ## DB を作り直す
 
-`db/schema.sql` は空の DB を作るときにだけ流れる。変わったら DB のデータ（名前つきのボリューム `<プロジェクト名>_db-data`）を消して作り直す。**手元のデータは消える**。
+`db/schema.sql` と `docker/db/` は空の DB を作るときにだけ流れる。変わったら DB のデータ（名前つきのボリューム `<プロジェクト名>_db-data`）を消して作り直す。**手元のデータは消える**。
+利用者を 3 つに分ける前に作った DB も、作り直さないと `api` が healthy にならない。
 
 ```bash
 docker compose down -v      # このプロジェクトの DB のボリュームだけを消す
 bash docker/up.sh
 ```
 
-DB に入る:
+権限だけを流し直す（何度流してもよい）:
 
 ```bash
-docker compose exec db psql -U app -d growthnow
+docker compose exec db psql -U app_owner -d growthnow -f /db/init/20-grants.sql
 ```
+
+## pytest を回すとき
+
+`dev` コンテナの中なら、接続と設定の値が入っている。
+
+```bash
+docker compose -f compose.yaml -f .devcontainer/compose.yaml run --rm dev /opt/venv/bin/python -m pytest -q -p no:cacheprovider <テストのファイル>
+```
+
+PC の上の `uv run pytest` には、同じシェルで次を渡す（`（…）` は手元の値に置き換える。値はファイルに書かない）。
+
+```bash
+export PGHOST=127.0.0.1 PGPORT=15432 PGDATABASE=growthnow
+export PGUSER=app PGPASSWORD='（POSTGRES_PASSWORD の値）'
+export PGUSER_OWNER=app_owner PGPASSWORD_OWNER='（DB_OWNER_PASSWORD の値。無ければ POSTGRES_PASSWORD の値）'
+export PGUSER_PURGE=app_purge PGPASSWORD_PURGE='（DB_PURGE_PASSWORD の値。無ければ POSTGRES_PASSWORD の値）'
+uv run pytest -q <テストのファイル>
+```
+
+アプリの設定を読むテストには、下の表の値（`APP_ENV=local`・`*_MODE=stub`・`PUBLIC_URL_*`・`HELP_DESK_*`・`LOCAL_*`）もテストの側で渡す。
+CI（`ci` の workflow）の DB は利用者 `app` 1 つで、3 つの利用者と権限は作っていない。
 
 ## ソースを直したとき
 
@@ -68,6 +109,7 @@ docker compose exec db psql -U app -d growthnow
 | `src/web/internal/`・`src/web/portal/` | 何もしない（開発サーバが読み直す。読み直さないときは `docker compose restart web-internal web-portal`） |
 | `src/web/shared/`（画面の共有の部品） | 何もしない（`web-internal`・`web-portal` の両方につないである。読み直さないときは上の行と同じ） |
 | `src/growthnow_trial/` | `docker compose restart api` |
+| `seeds/`（手元の見本データ） | 何もしない（`api` に読み取り専用で載る） |
 | `pyproject.toml`・`uv.lock`（依存） | `bash docker/up.sh`（作り直す） |
 | `src/web/package.json`・`vite.config.ts`・`tsconfig.json` | `bash docker/up.sh`（作り直す） |
 
@@ -108,29 +150,76 @@ docker compose -f compose.yaml -f .devcontainer/compose.yaml run --rm --no-deps 
 | `MAIL_MODE` | `stub` | 送らずに 1 通 1 ファイルで `LOCAL_MAIL_DIR`（手元の `local-data/mail/`）へ書き出す |
 | `EXTERNAL_IF_MODE` | `stub` | `LOCAL_EXCHANGE_DIR`（手元の `local-data/exchange/`） |
 
-### 手元の利用者
+### アプリに渡すほかの設定（`api`。指定が無ければ右の値）
 
-起動した後に 1 回流す。架空の利用者 3 人（社内 2 人・医療機関の担当者 1 人）を手元の DB に入れ、利用者の一覧が無ければ見本を置く。
+| 変数 | 手元の値 | 中身 |
+|---|---|---|
+| `PUBLIC_URL_INTERNAL` | `http://127.0.0.1:15173` | 社内向けの公開の URL（DC-190）。`WEB_INTERNAL_PORT` を変えれば既定も変わる |
+| `PUBLIC_URL_PORTAL` | `http://127.0.0.1:15174` | 医療機関向けの公開の URL。`WEB_PORTAL_PORT` を変えれば既定も変わる |
+| `HELP_DESK_PHONE` | `000-0000-0000` | 問合せの窓口の電話（架空。DC-110） |
+| `HELP_DESK_EMAIL` | `helpdesk@example.invalid` | 問合せの窓口のメール（架空） |
+
+`.env.example` に足す項目（人が足す。担当は書けない場所）:
+
+```bash
+# DB の利用者 app_owner・app_purge のパスワード。空なら POSTGRES_PASSWORD と同じ
+DB_OWNER_PASSWORD=
+DB_PURGE_PASSWORD=
+PUBLIC_URL_INTERNAL=http://127.0.0.1:15173
+PUBLIC_URL_PORTAL=http://127.0.0.1:15174
+HELP_DESK_PHONE=000-0000-0000
+HELP_DESK_EMAIL=helpdesk@example.invalid
+```
+
+`.env.example` に `POSTGRES_USER` の行があれば消してよい。
+
+### 手元の利用者と見本データ
+
+見本データは道具 `seed-local`（MD-30。`docker compose exec api python -m growthnow_trial.seed_local`。**まだ無い**）に寄せる。
+CSV は `seeds/local/{テーブルの物理名}.csv`（架空の値だけ。Git に入れる）で、`api` には `/app/seeds` に読み取り専用で載る。
+
+`seed-local` ができるまでは、起動した後に次を流す。架空の利用者 15 人（社内 12 人・医療機関の担当者 3 人）を手元の DB に入れ、利用者の一覧が無ければ見本を置く。
 
 ```bash
 bash docker/seed-users.sh
 ```
 
-| ログイン ID | コード | 利用者区分 |
+| ログイン ID（`@example.com`） | コード | 見本データで付ける役割 |
 |---|---|---|
-| `local-staff01@example.com` | `111111` | 社員 |
-| `local-staff02@example.com` | `222222` | 社員 |
-| `local-contact01@example.com` | `333333` | 医療機関担当者 |
+| `local-staff01` | `111111` | IT_ADMIN |
+| `local-staff02` | `222222` | SALES_ADMIN |
+| `local-staff03`〜`12` | `100003`〜`100012`（番号の順） | 番号の順に SALES・LOGISTICS・ACCOUNTING・QA_REGULATORY・ACCOUNTING_MANAGER・PRODUCT・CONSIGNMENT_SALES・INVOICE_MAILING・BRANCH_MANAGER・INTERNAL_AUDIT |
+| `local-contact01` | `333333` | HOSPITAL_ORDER |
+| `local-contact02`・`03` | `200002`・`200003` | HOSPITAL_CONSUMPTION・HOSPITAL_INVOICE |
 
 - 一覧の形（DC-101）: UTF-8 の CSV、見出し `login_id,code`、1 行 1 人、`code` は 6 桁の数字。名前と役割は持たず、DB の値を使う。
   ログイン ID が DB の利用者に無い人は入れない。見本は `docker/local-users.csv.example`。本番の利用者の情報を混ぜない
-- **役割は入れていない**。役割の一覧（INQ-025 の回答で開発側が案を出す）がまだ無く、API の定義（`specs/design/sales/openapi.yaml`）は `TBD_BRANCH_MANAGER` などの仮の役割コードのまま。
-  課題管理簿の **IS-07**（`docs/01-requirements/04-plan/risks.yaml`）で追う。一覧ができたら、利用者と権限の管理（FN-042）の実装で役割と利用者役割の投入を足す
-- ログインの画面と、一覧が無い・形が違う・ログイン ID が重なるときに起動を止める検査はまだ無い。認証（FN-042）の実装で作る
+- 前に置いた `local-data/users/local-users.csv` は上書きしない。3 人の古い一覧が残っていたら、見本を写し直す
+- `seed-users.sh` は**役割を入れない**。上の表の役割は `seeds/local/user_role.csv` を `seed-local` が入れると付く
 - `APP_ENV=local` でないときは入れない
 
-これらを読むコードはまだ無いので、実装チームが作る。Cognito・S3・SES・外部の相手先へはつながない。鍵やトークンは置かない。
+`docker/seed-users.sh`・`docker/seed-local-users.sql` は、次がそろったら外す。
+
+1. `seed-local` があり、`seeds/local/` の CSV で 15 人と 15 の役割が入ることを確かめた
+2. 利用者の一覧の見本を `local-data/users/local-users.csv` に置く役目を、`seed-local` か `docker/up.sh` が引き継いだ
+3. `tests/env/test_local_users.py` の SQL を読むテストを、`seeds/local/app_user.csv` と比べる形に直した（テストの担当）
+
+ログインと、これらの設定を読むコードはまだ無いので、実装チームが作る。Cognito・S3・SES・外部の相手先へはつながない。鍵やトークンは置かない。
 コンテナの利用者は UID 1000。手元の UID が違う Linux では `local-data/` に書けないことがある。
+
+## よく使われるパスワードの一覧（MD-09・DC-197）
+
+置き場は `src/growthnow_trial/domain/access/common_passwords.txt`（1 行 1 語・UTF-8）。
+
+| 項目 | 内容 |
+|---|---|
+| 出どころ | SecLists の `Passwords/Common-Credentials/xato-net-10-million-passwords-1000000.txt`（https://github.com/danielmiessler/SecLists の commit `66bc23da38eb2bac96c8e0d8b4c661069cfc2355`） |
+| 元のデータ | Mark Burnett が 2015 年に公開した 1000 万件の一覧（https://web.archive.org/web/20150211131735/https://xato.net/passwords/ten-million-passwords/） |
+| 利用の条件 | 元の記事は public domain として公開すると書いている。SecLists は MIT License（写しは `docker/common-passwords-LICENSE.txt`。2026-12-25 に原文を確かめた） |
+| 抜き方 | 元は多い順。12〜64 文字の表示できる ASCII だけを取り、前後の空白・重なり・メールアドレスの形を除くと 46,296 語。その先頭 10,000 語 |
+| 中身の確かめ | 10,000 語。`password1234` を含む。SHA-256 `b56461ffa1d3741af58f6221587a4fdc022d7504442ee07294c9023053af42ce` |
+
+大文字と小文字を分けて比べるかは設計に無い（実装で決める）。一覧には下品な語も含まれ得る。
 
 ## この環境に入れていないもの
 
@@ -138,4 +227,7 @@ bash docker/seed-users.sh
 
 | ID | 中身 | 実装の前に要ること |
 |---|---|---|
-| TS-13・TS-15・TS-16・TS-18 | IaC・社内の認証のつなぎ方・バーコードの読み取り・ファイルの受け渡し | 問合せ・社内の決定を待つ |
+| TS-13 | IaC | 社内の決定を待つ（インフラのリポジトリの仕事） |
+
+手元で使わないもの: TS-15（社内の認証のつなぎ方）と TS-18（ファイルの受け渡しの口）は手元の代わりの部品を使う。
+TS-16（zxing-wasm）は `src/web/package.json` に入れた。`.wasm` は自分のサーバから配る（DC-197。配り方は実装で作る）。

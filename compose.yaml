@@ -25,6 +25,25 @@ x-local-env: &local-env
   LOCAL_EXCHANGE_DIR: ${LOCAL_EXCHANGE_DIR:-/data/exchange}
   LOCAL_MAIL_DIR: ${LOCAL_MAIL_DIR:-/data/mail}
   LOCAL_USERS_FILE: ${LOCAL_USERS_FILE:-/data/users/local-users.csv}
+  # 公開の URL（DC-190。更新の要求の送り元の確認と案内のメールのリンク）。未設定ならアプリは起動を止める
+  PUBLIC_URL_INTERNAL: ${PUBLIC_URL_INTERNAL:-http://127.0.0.1:${WEB_INTERNAL_PORT:-15173}}
+  PUBLIC_URL_PORTAL: ${PUBLIC_URL_PORTAL:-http://127.0.0.1:${WEB_PORTAL_PORT:-15174}}
+  # 問合せの窓口（DC-110）。架空の値
+  HELP_DESK_PHONE: ${HELP_DESK_PHONE:-000-0000-0000}
+  HELP_DESK_EMAIL: ${HELP_DESK_EMAIL:-helpdesk@example.invalid}
+
+# DB の接続（DC-197・MD-30）。利用者の名前は固定。接続先とデータベースの名前は 3 つで共通。
+# app_owner・app_purge のパスワードは、指定が無ければ app と同じ値（POSTGRES_PASSWORD）
+x-db-env: &db-env
+  PGHOST: db
+  PGPORT: "5432"
+  PGDATABASE: ${POSTGRES_DB:-growthnow}
+  PGUSER: app
+  PGPASSWORD: ${POSTGRES_PASSWORD}
+  PGUSER_OWNER: app_owner
+  PGPASSWORD_OWNER: ${DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD}}
+  PGUSER_PURGE: app_purge
+  PGPASSWORD_PURGE: ${DB_PURGE_PASSWORD:-${POSTGRES_PASSWORD}}
 
 services:
   db:
@@ -32,17 +51,24 @@ services:
     mem_limit: ${DB_MEM_LIMIT:-512m}
     cpus: ${DB_CPUS:-1}
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-app}
+      # 管理者（postgres）は初期化だけに使う。アプリはこの利用者を使わない
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env が無い。cp .env.example .env して値を入れる}
       POSTGRES_DB: ${POSTGRES_DB:-growthnow}
+      DB_APP_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD}}
+      DB_PURGE_PASSWORD: ${DB_PURGE_PASSWORD:-${POSTGRES_PASSWORD}}
       TZ: Asia/Tokyo
       PGTZ: Asia/Tokyo
     ports:
       - "127.0.0.1:${DB_PORT:-15432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
-      # 初期化は空の DB を作るときの 1 回だけ流れる。db/schema.sql は生成物（tools/gen_ddl.py）
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      # 初期化は空の DB を作るときの 1 回だけ流れる。10-init.sh が利用者 → 表 → 権限の順に流す。
+      # db/schema.sql は生成物（tools/gen_ddl.py）
+      - ./docker/db/10-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ./docker/db:/db/init:ro
+      - ./db/schema.sql:/db/schema.sql:ro
     healthcheck:
       # 初期化の間の仮のサーバは TCP を受けないので、-h を付けて初期化の完了を待つ
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
@@ -58,17 +84,14 @@ services:
     mem_limit: ${API_MEM_LIMIT:-512m}
     cpus: ${API_CPUS:-1}
     environment:
-      <<: *local-env
-      PGHOST: db
-      PGPORT: "5432"
-      PGUSER: ${POSTGRES_USER:-app}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
-      PGDATABASE: ${POSTGRES_DB:-growthnow}
+      <<: [*local-env, *db-env]
       TZ: Asia/Tokyo
     ports:
       - "127.0.0.1:${API_PORT:-18000}:8000"
     volumes:
       - ./src:/app/src:ro
+      # seed-local が読む架空の見本データ（MD-30）。seeds/local/{テーブルの物理名}.csv
+      - ./seeds:/app/seeds:ro
       # 手元の代わりの部品がファイルを置くフォルダ
       - ./local-data/files:${LOCAL_FILE_DIR:-/data/files}
       - ./local-data/exchange:${LOCAL_EXCHANGE_DIR:-/data/exchange}

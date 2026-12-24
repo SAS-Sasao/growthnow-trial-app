@@ -7,5 +7,7 @@ if [ ! -f .env ]; then
   exit 1
 fi
 bash docker/check-ports.sh
+# api に読み取りで載せるフォルダ。無いと Docker が root の持ち物で作る
+mkdir -p seeds/local
 docker compose up -d --build --wait --wait-timeout 300
 docker compose ps
