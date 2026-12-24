@@ -9,7 +9,8 @@ import threading
 
 from review_fixtures import access_db_name, db, env  # noqa: F401  fixture
 
-from password_support import confirm, hospital, issue_link, try_login
+from password_support import confirm, hospital, issue_link, it_admin, request_reset, try_login
+from support import assert_ok, reset_token, user_path
 
 NEW = "Kakuu-pass-2027"
 HOLD = 20       # 止めた側が放されるのを待つ上限（秒）
@@ -80,6 +81,23 @@ def test_古いパスワードの本人確認の直後に再設定が済んで�
     assert reset.status_code == 204, reset.text
     assert login.status_code in (200, 401), login.text
     assert db.sessions(user.user_id) == []
+
+
+def test_再設定の申込が宛先を読んだ後にメールアドレスが変わっても前のアドレスに使えるリンクは残らない(env, db, monkeypatch):
+    """DC-191。申込が宛先を読んで案内を頼む直前で止め、その間に情報システム部がメールアドレスを変える。"""
+    user = hospital(env)
+    api = env.login(it_admin(env))
+    pause = Pause(monkeypatch, env.spy._inner, "request_password_reset", "前")
+
+    reset, changed = overlap(
+        pause, lambda: request_reset(env, user.login_id),
+        lambda: api.put(user_path(user.user_id), json={"version": 1, "contact": {"email": "new@example.test"}}))
+
+    assert reset.status_code == 202, reset.text
+    assert_ok(changed)
+    tokens = [reset_token(m) for m in env.mails() if user.email in m and "token=" in m]
+    usable = [t for t in tokens if env.spy._inner.find_reset_token(t) is not None]
+    assert usable == [], "前のアドレスに届いたリンクが、変更の後も使える"
 
 
 def test_再設定の途中で古いパスワードのログインが来ても古いパスワードのセッションは残らない(env, db, monkeypatch):

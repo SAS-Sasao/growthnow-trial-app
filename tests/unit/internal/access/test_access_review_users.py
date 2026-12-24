@@ -81,6 +81,75 @@ def test_ログインIDと同時のメールの変更が失敗したら元のロ
     assert_ok(env.local_login(env.client(user.user_type), user.login_id, user.code))
 
 
+def fail_commit(db):
+    """認証の仕組みへ頼んだ後のコミットだけを失敗させる（管理の操作は操作記録を足す。ログインの後に呼ぶ）。"""
+    db.fail_commit_on("operation_log")
+
+
+def heal_commit(db):
+    db.execute("DROP FUNCTION IF EXISTS test_fail_commit() CASCADE")
+
+
+def disabled(env, login_id, code):
+    """認証の仕組みの側で止まっているか。"""
+    return env.spy._inner.authenticate(login_id, code).disabled
+
+
+def test_停止のコミットが失敗したら認証の側は止まったままでやり直すとそろう(env, db):
+    user = hospital(env)
+    api = admin_api(env)
+    body = {"version": 1, "suspended_on": "2027-10-01"}
+    fail_commit(db)
+
+    response = api.post(user_path(user.user_id, "suspend"), json=body)
+
+    assert_error(response, 500, "INTERNAL_ERROR")
+    assert (db.user(user.user_id)["user_status"], db.user(user.user_id)["version"]) == ("利用中", 1)
+    assert disabled(env, user.login_id, user.code), "認証の側の停止が戻された"
+    heal_commit(db)
+    assert_ok(api.post(user_path(user.user_id, "suspend"), json=body))
+    assert db.user(user.user_id)["user_status"] == "停止"
+    assert disabled(env, user.login_id, user.code)
+
+
+def test_再開のコミットが失敗したら認証の側は使えるままでやり直すとそろう(env, db):
+    user = hospital(env)
+    api = admin_api(env)
+    assert_ok(api.post(user_path(user.user_id, "suspend"), json={"version": 1, "suspended_on": "2027-10-01"}))
+    fail_commit(db)
+
+    response = api.post(user_path(user.user_id, "resume"), json={"version": 2})
+
+    assert_error(response, 500, "INTERNAL_ERROR")
+    assert (db.user(user.user_id)["user_status"], db.user(user.user_id)["version"]) == ("停止", 2)
+    assert not disabled(env, user.login_id, user.code), "認証の側の再開が戻された"
+    heal_commit(db)
+    assert_ok(api.post(user_path(user.user_id, "resume"), json={"version": 2}))
+    assert db.user(user.user_id)["user_status"] == "利用中"
+    assert not disabled(env, user.login_id, user.code)
+    assert_ok(env.local_login(env.client(user.user_type), user.login_id, user.code))
+
+
+def test_ログインIDの変更のコミットが失敗したら認証の側は新しいIDのままでやり直すとそろう(env, db):
+    user = hospital(env)
+    api = admin_api(env)
+    new_login_id = "atarashii@example.test"
+    body = {"version": 1, "login_id": new_login_id}
+    fail_commit(db)
+
+    response = api.put(user_path(user.user_id), json=body)
+
+    assert_error(response, 500, "INTERNAL_ERROR")
+    assert (db.user(user.user_id)["login_id"], db.user(user.user_id)["version"]) == (user.login_id, 1)
+    provider = env.spy._inner
+    assert provider._exists(provider._read(), new_login_id), "認証の側のログイン ID が戻された"
+    assert not provider._exists(provider._read(), user.login_id)
+    heal_commit(db)
+    assert_ok(api.put(user_path(user.user_id), json=body))
+    assert db.user(user.user_id)["login_id"] == new_login_id
+    assert_ok(env.local_login(env.client(user.user_type), new_login_id, user.code))
+
+
 def test_11字の社員番号の登録は400(env, db):
     api = admin_api(env)
 
