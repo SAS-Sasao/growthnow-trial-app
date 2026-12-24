@@ -6,10 +6,10 @@ import datetime as dt
 from sqlalchemy import text
 
 from ...application.common import Actor
-from ...domain.access import BATCH_USER_ID
-from ...domain.access.role import SALES_ADMIN
+from ...domain.access_codes import BATCH_USER_ID, SALES_ADMIN
 from ...domain.order import ExpiringLicense
 from .history import INSERT_OP, HistoryWriter
+from .jobs import write_job_end
 from .locking import RowLocker
 from .query import identifier
 from .rows import delete_row, insert_row, update_row
@@ -98,10 +98,7 @@ class SqlLicenseNoticeRepository:
 
     def finish_job(self, job_run_id: int, finished_at, status: str, count: int, detail: str) -> None:
         """ジョブ記録の終わりを、送信待ちと同じ取引で書く。"""
-        self.session.execute(text(
-            "UPDATE job_log SET finished_at = :at, run_status = :status, processed_count = :count, "
-            "result_detail = :detail, updated_at = now(), version = version + 1 WHERE job_run_id = :id"),
-            {"id": job_run_id, "at": finished_at, "status": status, "count": count, "detail": detail})
+        write_job_end(self.session, job_run_id, finished_at, status, count, detail)
 
 
 class SqlInitialDataRepository:

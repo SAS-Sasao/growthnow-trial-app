@@ -1,10 +1,9 @@
-"""医療機関・請求先の処理で共通に使う部品(操作記録と、同時の登録の読み替え)。"""
+"""医療機関・請求先の処理で共通に使う部品(同時の登録の読み替え)。"""
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Mapping
 
-from ..audit_app import RecordOperation
+from ..audit_app import record_change
 from ..common import Clock, ConcurrencyConflict, DuplicateKey
 
 
@@ -17,14 +16,9 @@ class PartyCase:
 
     def _record(self, uow, who: tuple[str, str | None], operation_type: str, function_id: str, table: str,
                 key: str | None, detail: str | None = None, institution_code: str | None = None) -> None:
-        RecordOperation(uow.operation_logs, self.clock).record(
-            user_id=who[0], client_address=who[1], operation_type=operation_type, function_id=function_id,
-            target_table=table, target_key=key, operation_detail=detail, institution_code=institution_code)
-
-
-def changed_names(labels: Mapping[str, str], before: Mapping, after: Mapping) -> str:
-    """操作内容は変えた項目の名前だけ(値は入れない。DC-194)。"""
-    return "、".join(label for name, label in labels.items() if name in after and after[name] != before.get(name))
+        record_change(uow, self.clock, actor_id=who[0], client_address=who[1], operation_type=operation_type,
+                      function_id=function_id, table=table, key=key, detail=detail,
+                      institution_code=institution_code)
 
 
 @contextlib.contextmanager

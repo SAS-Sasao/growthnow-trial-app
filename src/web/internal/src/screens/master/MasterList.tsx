@@ -63,7 +63,7 @@ export function MasterListScreen() {
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
   if (!current) return <ErrorGuide kind="forbidden" />;
 
-  const actions: Action[] = [{ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") }];
+  const actions: Action[] = [{ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate(screenPath("SC-14")) }];
   if (hasRole(me.roles, current.creator) && me.screens.includes(current.screenId)) {
     actions.push({ id: "new", kind: "normal", label: "新しく登録", onClick: () => navigate(screenPath(current.screenId)) });
   }

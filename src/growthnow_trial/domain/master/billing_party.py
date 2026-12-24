@@ -3,6 +3,7 @@ from __future__ import annotations
 
 GROUP = "法人一括"
 SINGLE = "医療機関ごと"
+BILLING_TYPES = (SINGLE, GROUP)
 
 
 class BillingParty:
@@ -14,4 +15,4 @@ class BillingParty:
     @staticmethod
     def can_hold(billing_type: str, institution_count: int) -> bool:
         """医療機関ごとの請求先に結び付けられる医療機関は 1 つ。"""
-        return billing_type == GROUP or institution_count <= 1
+        return billing_type != SINGLE or institution_count <= 1

@@ -1,4 +1,4 @@
-"""組ごとの組み立てに渡す、共通の部品。"""
+"""業務ごとの組み立てに渡す、共通の部品。"""
 from __future__ import annotations
 
 from collections.abc import Callable

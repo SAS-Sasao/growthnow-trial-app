@@ -16,7 +16,7 @@ _TAKEN = frozenset({"engine", "repositories", "session", "users", "sessions", "o
 
 
 class SqlAlchemyUnitOfWork:
-    """repositories は「属性の名前=セッションを受けて作る型」。組ごとのリポジトリをここで足す。"""
+    """repositories は「属性の名前=セッションを受けて作る型」。業務ごとのリポジトリをここで足す。"""
 
     def __init__(self, engine: Engine, **repositories: Callable[[Session], object]):
         if _TAKEN & set(repositories):

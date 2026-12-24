@@ -4,12 +4,11 @@ from __future__ import annotations
 import datetime as dt
 from decimal import Decimal
 
-from ...domain.audit import CREATE, UPDATE
 from ...domain.master.contract_price import APPROVED, ENTERED, REJECTED, ContractPrice
 from ...domain.master.standard_price import PeriodOverlap, day_before, periods_to_close
-from ...domain.master.validity_period import OPEN_END, ValidityPeriod
-from ..audit_app.record import RecordOperation
-from ..common import (SCREEN_LIMIT, Actor, BusinessError, Clock, ConcurrencyConflict, business_date,
+from ...domain.master.validity_period import ValidityPeriod
+from ..audit_app import CREATE, UPDATE, record_change
+from ..common import (Actor, BusinessError, Clock, ConcurrencyConflict, business_date,
                       changes_detail, check_result_limit, invalid)
 from .price_ports import ContractCriteria, ContractKey, PriceUnitOfWorkFactory
 
@@ -28,9 +27,11 @@ class MaintainContractPrice:
                size: int) -> tuple[list[dict], int]:
         price_on = criteria.valid_on or business_date(self.clock())
         with self.uow_factory() as uow:
-            rows = uow.contracts.search(criteria, scope=scope, price_on=price_on, limit=SCREEN_LIMIT + 1)
-        check_result_limit(len(rows), OVER_LIMIT)
-        return [_shown(row) for row in rows[(page - 1) * size:page * size]], len(rows)
+            total = uow.contracts.count(criteria, scope=scope)
+            check_result_limit(total, OVER_LIMIT)
+            rows = uow.contracts.search(criteria, scope=scope, price_on=price_on, limit=size,
+                                        offset=(page - 1) * size)
+        return [_shown(row) for row in rows], total
 
     def register(self, key: ContractKey, *, price: Decimal, valid_to: dt.date | None, actor_id: str,
                  client_address: str | None) -> dict:
@@ -110,10 +111,10 @@ class MaintainContractPrice:
         return details
 
     def _record(self, uow, key: ContractKey, actor_id, client_address, operation_type, detail) -> None:
-        RecordOperation(uow.operation_logs, self.clock).record(
-            user_id=actor_id, operation_type=operation_type, function_id=FUNCTION, target_table="contract_price",
-            target_key=f"{key.institution_code}/{key.product_code}/{key.valid_from.isoformat()}",
-            institution_code=key.institution_code, operation_detail=detail, client_address=client_address)
+        record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
+                      operation_type=operation_type, function_id=FUNCTION, table="contract_price",
+                      key=f"{key.institution_code}/{key.product_code}/{key.valid_from.isoformat()}",
+                      detail=detail, institution_code=key.institution_code)
 
 
 def _period(valid_from: dt.date, valid_to: dt.date | None) -> ValidityPeriod:
@@ -151,6 +152,6 @@ def _require_own_office(scope: frozenset[str] | None, key: ContractKey) -> None:
 def _shown(row: dict) -> dict:
     """値の無い項目と終わりの無い適用終了日は出さない。標準単価は無ければ null で出す。"""
     shown = {name: value for name, value in row.items() if value is not None}
-    if shown["valid_to"] == OPEN_END:
+    if ValidityPeriod(row["valid_from"], row["valid_to"]).shown_end is None:
         del shown["valid_to"]
     return {**shown, "standard_price": row["standard_price"]}

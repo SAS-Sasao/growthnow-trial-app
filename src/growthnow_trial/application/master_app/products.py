@@ -4,12 +4,11 @@ from __future__ import annotations
 import datetime as dt
 from decimal import Decimal
 
-from ...domain.audit import CREATE, UPDATE
 from ...domain.master.product import Product
 from ...domain.master.standard_price import PeriodOverlap, day_before, periods_to_close
-from ...domain.master.validity_period import OPEN_END, ValidityPeriod
-from ..audit_app.record import RecordOperation
-from ..common import (SCREEN_LIMIT, Actor, BusinessError, Clock, business_date, changes_detail,
+from ...domain.master.validity_period import ValidityPeriod
+from ..audit_app import CREATE, UPDATE, record_change
+from ..common import (Actor, BusinessError, Clock, business_date, changed_names, changes_detail,
                       check_result_limit, invalid)
 from .price_ports import PriceUnitOfWorkFactory, ProductCriteria
 
@@ -34,10 +33,13 @@ class MaintainProduct:
 
     def search(self, criteria: ProductCriteria, *, page: int, size: int) -> tuple[list[dict], int]:
         with self.uow_factory() as uow:
-            # 上限を超えたかが分かる件数まで、1 回の SQL で読む
-            rows = uow.products.search(criteria, today=self._today(), limit=SCREEN_LIMIT + 1)
-        check_result_limit(len(rows), OVER_LIMIT)
-        return rows[(page - 1) * size:page * size], len(rows)
+            # 複数選択は、選べる値の数まで
+            if len(criteria.class_codes) > uow.products.class_count():
+                raise invalid("class_code", "選べる値の数を超えています")
+            total = uow.products.count(criteria)
+            check_result_limit(total, OVER_LIMIT)
+            rows = uow.products.search(criteria, today=self._today(), limit=size, offset=(page - 1) * size)
+        return rows, total
 
     def view(self, product_code: str) -> dict:
         with self.uow_factory() as uow:
@@ -45,7 +47,7 @@ class MaintainProduct:
             if product is None:
                 raise BusinessError("NOT_FOUND")
             versions = uow.products.standard_prices(product_code)
-        prices = [{**row, "valid_to": None if row["valid_to"] == OPEN_END else row["valid_to"]}
+        prices = [{**row, "valid_to": ValidityPeriod(row["valid_from"], row["valid_to"]).shown_end}
                   for row in versions]
         return {**product, "standard_prices": prices}
 
@@ -71,11 +73,13 @@ class MaintainProduct:
             # 商品の行を直した後なので、同じ商品の同時の変更はここで順になる
             if product.needs_lotless_row:
                 uow.products.ensure_lotless_row(product_code, actor)
-            changed = "、".join(label for name, label in LABELS.items() if values[name] != before[name])
+            changed = changed_names(LABELS, before, values)
             self._record(uow, actor_id, client_address, UPDATE, "product", product_code, changed or None)
         return {"product_code": product_code, "version": new_version}
 
     def _check(self, uow, product_code: str, values: dict) -> Product:
+        if Product.lacks_discontinued_date(values["sales_status"], values["discontinued_on"]):
+            raise invalid("discontinued_on", "販売終了のときは入れてください")
         rank = uow.products.class_rank(values["class_code"])
         if rank is None or not uow.products.has_tax(values["tax_code"], self._today()):
             raise BusinessError("MASTER_NOT_FOUND")
@@ -120,6 +124,5 @@ class MaintainProduct:
         return "、".join(details) or None
 
     def _record(self, uow, actor_id, client_address, operation_type, table, key, detail) -> None:
-        RecordOperation(uow.operation_logs, self.clock).record(
-            user_id=actor_id, operation_type=operation_type, function_id=FUNCTION, target_table=table,
-            target_key=key, operation_detail=detail, client_address=client_address)
+        record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
+                      operation_type=operation_type, function_id=FUNCTION, table=table, key=key, detail=detail)

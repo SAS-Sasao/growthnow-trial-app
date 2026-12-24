@@ -12,8 +12,7 @@ import {
   phoneNumberError,
   postalCodeError,
 } from "../../../../shared";
-import { request } from "../../../../shared/app/api";
-import type { Page } from "../../../../shared/app/types";
+import { readAll } from "../../../../shared/app/api";
 import type { BillingForm } from "./billingForm";
 import type { Columns } from "./listCommon";
 import { BILLING_TYPES, CLOSING_DAY_TYPES, type BillingDetail, type InstitutionListRow, type LinkedInstitution } from "./masterTypes";
@@ -82,8 +81,8 @@ function useClosingTypes(billing: BillingDetail): ReadonlyMap<string, Institutio
   const [types, setTypes] = useState(new Map<string, InstitutionListRow["closing_day_type"]>());
   useEffect(() => {
     let alive = true;
-    request<Page<InstitutionListRow>>("/api/internal/institutions", { query: { billing_code: billing.billing_code, size: 100 } }).then(
-      (found) => alive && setTypes(new Map(found.items.map((row) => [row.institution_code, row.closing_day_type]))),
+    readAll<InstitutionListRow>("/api/internal/institutions", { billing_code: billing.billing_code }).then(
+      (found) => alive && setTypes(new Map(found.map((row) => [row.institution_code, row.closing_day_type]))),
       () => {},
     );
     return () => {

@@ -4,9 +4,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Protocol
 
-from ...domain.audit import CREATE, UPDATE
-from ..audit_app import RecordOperation
-from ..common import Actor, Clock, ConcurrencyConflict, DuplicateKey
+from ..audit_app import CREATE, UPDATE, record_change
+from ..common import Actor, Clock, ConcurrencyConflict, DuplicateKey, changed_names
 
 FUNCTION = "FN-052"
 ITEMS = {
@@ -48,12 +47,10 @@ class MaintainInvoiceIssuer:
                 else:
                     saved = uow.issuer.update(values, actor, version)
                 # 操作内容は項目の名前だけ(口座番号などの値は残さない)
-                changed = [label for name, label in ITEMS.items()
-                           if before is None or before[name] != values[name]]
-                RecordOperation(uow.operation_logs, self.clock).record(
-                    user_id=actor_id, operation_type=CREATE if before is None else UPDATE, function_id=FUNCTION,
-                    target_table="invoice_issuer", target_key="1", operation_detail="、".join(changed) or None,
-                    client_address=client_address)
+                record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
+                              operation_type=CREATE if before is None else UPDATE, function_id=FUNCTION,
+                              table="invoice_issuer", key="1",
+                              detail=changed_names(ITEMS, before, values) or None)
         except DuplicateKey as error:  # 行が無いと読んだ後に、ほかの人が先に登録した
             raise ConcurrencyConflict() from error
         return saved

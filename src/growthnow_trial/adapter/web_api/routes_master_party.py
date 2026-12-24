@@ -7,13 +7,15 @@ from fastapi import APIRouter, Query, Request
 
 from ...application.common import invalid
 from ...application.master_app import billing_parties, institutions
+from ...application.master_app.values import (BILLING_TYPES, CLOSING_DAYS, GROUP, INSTITUTION_TYPES,
+                                              TRADE_STATUSES)
 from ..bootstrap.master_party import PartyCases
 from . import schemas_master_party as schemas
-from .common import Page, Size, actor, choice, data_scope, page_body, role_codes, sort_keys, without_none
+from .common import (Page, Size, actor, choice, choices, data_scope, page_body, role_codes, sort_keys,
+                     without_none)
 
 _INSTITUTIONS = "/api/internal/institutions"
 _BILLING = "/api/internal/billing-parties"
-_INSTITUTION_TYPES = ("病院", "診療所", "調剤薬局")
 
 
 def build_router(cases: PartyCases) -> APIRouter:
@@ -38,10 +40,9 @@ def _institution_routes(router: APIRouter, cases: PartyCases) -> None:
                license_valid_to_from: dt.date | None = None, license_valid_to_to: dt.date | None = None,
                consignment_enabled: bool | None = None, page: Page = 1, size: Size = 50, sort: str | None = None):
         types = tuple(t for v in request.query_params.getlist("institution_type") for t in v.split(",") if t)
-        for value in types:
-            choice("institution_type", value, _INSTITUTION_TYPES)
-        choice("trade_status", trade_status, ("取引中", "取引停止"))
-        choice("closing_day_type", closing_day_type, ("月末", "20日", "25日"))
+        choices("institution_type", types, INSTITUTION_TYPES)
+        choice("trade_status", trade_status, TRADE_STATUSES)
+        choice("closing_day_type", closing_day_type, CLOSING_DAYS)
         if license_valid_to_from and license_valid_to_to and license_valid_to_from > license_valid_to_to:
             raise invalid("license_valid_to_to", "開始より後の日を入れてください")
         criteria = institutions.InstitutionCriteria(
@@ -109,7 +110,7 @@ def _billing_routes(router: APIRouter, cases: PartyCases) -> None:
     def search(request: Request, billing_code: str | None = Query(None, max_length=10),
                keyword: str | None = Query(None, max_length=100), billing_type: str | None = None,
                page: Page = 1, size: Size = 50, sort: str | None = None):
-        choice("billing_type", billing_type, ("医療機関ごと", "法人一括"))
+        choice("billing_type", billing_type, BILLING_TYPES)
         criteria = billing_parties.BillingCriteria(
             sort=sort_keys(sort, billing_parties.SORT_KEYS, (("billing_code", False),)),
             billing_code=billing_code, keyword=keyword, billing_type=billing_type)
@@ -158,7 +159,7 @@ _LICENSE_KEYS = ("license_type_code", "valid_from", "valid_to", "license_no", "v
 def _institution_view(view: dict) -> dict:
     billing, credit = view["billing"], view["credit_limit"]
     limit = {"billing_code": billing["billing_code"], "billing_type": billing["billing_type"],
-             "shared": billing["billing_type"] == "法人一括", "member_institution_count": view["member_count"]}
+             "shared": billing["billing_type"] == GROUP, "member_institution_count": view["member_count"]}
     if credit is not None:
         limit.update(_pick(credit, ("set_on", "set_by", "version")), credit_limit=int(credit["credit_limit"]))
     result = _pick(view["institution"], _INSTITUTION_KEYS)

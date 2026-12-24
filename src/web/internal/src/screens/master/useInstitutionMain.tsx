@@ -94,6 +94,7 @@ export function useInstitutionMain(
         return message("MSG-C14", { 対象: subject }).text;
       },
       { ...BASE_TEXTS, DUPLICATE_KEY: EDI_DUPLICATE },
+      () => draft.settle(keys),
     );
   };
 

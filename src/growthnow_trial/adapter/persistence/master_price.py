@@ -7,23 +7,21 @@ from decimal import Decimal
 from sqlalchemy import text
 
 from ...application.common import Actor
-from ...application.master_app.price_ports import ContractCriteria, ContractKey, ProductCriteria
+from ...application.master_app.price_ports import (CONTRACT_SORT_KEYS, PRODUCT_SORT_KEYS, ContractCriteria,
+                                                  ContractKey, ProductCriteria)
 from ...domain.master.contract_price import APPROVED
 from .locking import RowLocker
-from .query import like_contains, order_by, scope_condition
+from .query import contains_any, count_rows, like_contains, order_by, page_rows, scope_condition
 from .rows import insert_row, update_row
 
 PRODUCT_COLUMNS = ("product_code, product_name, product_name_kana, specification, maker_name, class_code, gtin, "
                    "sales_unit, base_unit, units_per_sales_unit, lot_managed, serial_managed, expiry_managed, "
                    "tax_code, sales_status, discontinued_on, version")
 # 検索で並べ替えられる項目(キー → 列)
-PRODUCT_SORT = {name: f"p.{name}" for name in (
-    "product_code", "product_name", "specification", "maker_name", "class_code", "gtin", "sales_unit",
-    "units_per_sales_unit", "sales_status")} | {"standard_price": "s.standard_price"}
-CONTRACT_SORT = {name: f"c.{name}" for name in (
-    "institution_code", "product_code", "valid_from", "valid_to", "contract_price", "approval_status",
-    "entered_by")} | {"institution_name": "i.institution_name", "product_name": "p.product_name",
-                      "standard_price": "s.standard_price"}
+_PRODUCT_SORT = {name: f"p.{name}" for name in PRODUCT_SORT_KEYS} | {"standard_price": "s.standard_price"}
+_CONTRACT_SORT = {name: f"c.{name}" for name in CONTRACT_SORT_KEYS} | {
+    "institution_name": "i.institution_name", "product_name": "p.product_name",
+    "standard_price": "s.standard_price"}
 
 
 class _Repository:
@@ -71,15 +69,23 @@ class SqlProductRepository(_Repository):
                                              "lot_type": "ロットなし", "shipping_stopped": False},
                        actor, ("lot_id",))
 
-    def search(self, criteria: ProductCriteria, *, today: dt.date, limit: int) -> list[dict]:
+    def class_count(self) -> int:
+        return self._scalar("SELECT count(*) FROM device_category", {})
+
+    def count(self, criteria: ProductCriteria) -> int:
         where, params = _product_conditions(criteria)
-        order = order_by((*criteria.sort, ("product_code", False)), PRODUCT_SORT)
-        return self._rows(
+        return count_rows(self.session, "product p", where, params)
+
+    def search(self, criteria: ProductCriteria, *, today: dt.date, limit: int, offset: int) -> list[dict]:
+        where, params = _product_conditions(criteria)
+        return page_rows(
+            self.session,
             "SELECT p.product_code, p.product_name, p.specification, p.maker_name, p.class_code, p.gtin, "
             "p.sales_unit, p.units_per_sales_unit, p.sales_status, s.standard_price FROM product p "
             "LEFT JOIN standard_price s ON s.product_code = p.product_code "
-            "AND :today BETWEEN s.valid_from AND s.valid_to "
-            f"WHERE {where} ORDER BY {order} LIMIT :limit", {**params, "today": today, "limit": limit})
+            "AND :today BETWEEN s.valid_from AND s.valid_to",
+            where=where, order=order_by((*criteria.sort, ("product_code", False)), _PRODUCT_SORT),
+            params={**params, "today": today}, limit=limit, offset=offset)
 
     def standard_prices(self, product_code: str) -> list[dict]:
         return self._rows("SELECT valid_from, valid_to, standard_price, version FROM standard_price "
@@ -106,11 +112,10 @@ def _product_conditions(criteria: ProductCriteria) -> tuple[str, dict]:
             parts.append(f"p.{name} = :{name}")
             params[name] = value
     if criteria.keyword:
-        parts.append("(p.product_name ILIKE :keyword OR p.product_name_kana ILIKE :keyword "
-                     "OR p.specification ILIKE :keyword)")
+        parts.append(contains_any(("p.product_name", "p.product_name_kana", "p.specification"), "keyword"))
         params["keyword"] = like_contains(criteria.keyword)
     if criteria.maker_name:
-        parts.append("p.maker_name ILIKE :maker_name")
+        parts.append(contains_any(("p.maker_name",), "maker_name"))
         params["maker_name"] = like_contains(criteria.maker_name)
     if criteria.class_codes:
         parts.append("p.class_code = ANY(:class_codes)")
@@ -149,20 +154,25 @@ class SqlContractPriceRepository(_Repository):
             "AND product_code = :product AND approval_status = :status AND :on BETWEEN valid_from AND valid_to",
             {"institution": institution_code, "product": product_code, "status": APPROVED, "on": on})
 
+    def count(self, criteria: ContractCriteria, *, scope: frozenset[str] | None) -> int:
+        where, params = _contract_conditions(criteria, scope)
+        return count_rows(self.session, "contract_price c", where, params)
+
     def search(self, criteria: ContractCriteria, *, scope: frozenset[str] | None, price_on: dt.date,
-               limit: int) -> list[dict]:
+               limit: int, offset: int) -> list[dict]:
         where, params = _contract_conditions(criteria, scope)
         keys = (("institution_code", False), ("product_code", False), ("valid_from", True))
-        order = order_by((*criteria.sort, *keys), CONTRACT_SORT)
-        return self._rows(
+        return page_rows(
+            self.session,
             "SELECT c.institution_code, i.institution_name, c.product_code, p.product_name, c.valid_from, "
             "c.valid_to, c.contract_price, s.standard_price, c.approval_status, c.entered_by, c.approved_by, "
             "c.reject_reason, c.version FROM contract_price c "
             "JOIN medical_institution i ON i.institution_code = c.institution_code "
             "JOIN product p ON p.product_code = c.product_code "
             "LEFT JOIN standard_price s ON s.product_code = c.product_code "
-            "AND :price_on BETWEEN s.valid_from AND s.valid_to "
-            f"WHERE {where} ORDER BY {order} LIMIT :limit", {**params, "price_on": price_on, "limit": limit})
+            "AND :price_on BETWEEN s.valid_from AND s.valid_to",
+            where=where, order=order_by((*criteria.sort, *keys), _CONTRACT_SORT),
+            params={**params, "price_on": price_on}, limit=limit, offset=offset)
 
 
 def _contract_conditions(criteria: ContractCriteria, scope: frozenset[str] | None) -> tuple[str, dict]:

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import {
   DataTable,
   MultiSelectField,
+  SALES_STATUSES,
   SearchPanel,
   SelectField,
   StatusMark,
@@ -54,7 +55,7 @@ const columns = (classes: readonly CodeItem[]): Columns<ProductRow> => [
   { key: "unit", header: "販売単位", width: 90, render: (r) => r.sales_unit },
   { key: "units", header: "入数", width: 80, align: "end", render: (r) => formatQuantity(r.units_per_sales_unit) },
   { key: "status", header: "販売状態", width: 110, render: (r) => r.sales_status && <StatusMark kind="販売状態" status={r.sales_status} /> },
-  { key: "price", header: "標準単価", width: 120, align: "end", render: (r) => formatMoney(r.standard_price) },
+  { key: "price", header: "標準単価", width: 120, align: "end", render: (r) => formatMoney(r.standard_price, { decimals: 2 }) },
 ];
 
 export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }): TabView {
@@ -90,7 +91,7 @@ export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }
         values={cond.classes}
         onChange={(next) => setCond({ ...cond, classes: next })}
       />
-      <SelectField label="販売状態" placeholder="指定なし" options={choicesOf(["販売中", "販売終了"])} value={cond.status} onChange={(status) => setCond({ ...cond, status })} />
+      <SelectField label="販売状態" placeholder="指定なし" options={choicesOf(SALES_STATUSES.map((s) => s.value))} value={cond.status} onChange={(status) => setCond({ ...cond, status })} />
     </SearchPanel>
   );
 

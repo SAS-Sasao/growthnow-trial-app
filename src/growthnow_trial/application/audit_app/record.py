@@ -43,3 +43,12 @@ class RecordOperation:
         except Exception as exc:
             # 例外の文は SQL の値を含みうるので持ち出さない(呼び出し側は種類だけをログに出す)
             raise BusinessError("OPERATION_LOG_FAILED") from exc
+
+
+def record_change(uow: AuditUnitOfWork, clock: Clock, *, actor_id: str, client_address: str | None,
+                  operation_type: str, function_id: str, table: str, key: str | None = None,
+                  detail: str | None = None, institution_code: str | None = None) -> None:
+    """業務の処理の操作記録を、開いている取引に 1 行足す。"""
+    RecordOperation(uow.operation_logs, clock).record(
+        user_id=actor_id, client_address=client_address, operation_type=operation_type, function_id=function_id,
+        target_table=table, target_key=key, operation_detail=detail, institution_code=institution_code)

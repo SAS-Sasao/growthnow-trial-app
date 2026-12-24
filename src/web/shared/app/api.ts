@@ -92,6 +92,19 @@ export async function send(path: string, { method = "GET", body, query, signal, 
   throw error;
 }
 
+/** 1 回の呼び出しで読める件数の上限（openapi.yaml の size の maximum） */
+export const MAX_PAGE_SIZE = 100;
+
+/** 一覧の全部の行を、total に届くまで上限ずつ読む */
+export async function readAll<T>(path: string, query: Query): Promise<T[]> {
+  const items: T[] = [];
+  for (let page = 1; ; page += 1) {
+    const found = await request<{ items: T[]; total: number }>(path, { query: { ...query, page, size: MAX_PAGE_SIZE } });
+    items.push(...found.items);
+    if (found.items.length === 0 || items.length >= found.total) return items;
+  }
+}
+
 export async function request<T = void>(path: string, options?: RequestOptions): Promise<T> {
   const response = await send(path, options);
   if (response.status === 204) return undefined as T;

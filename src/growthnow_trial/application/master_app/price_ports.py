@@ -11,6 +11,13 @@ from ..audit_app.record import AuditUnitOfWork
 from ..common import Actor
 
 
+# 検索で並べ替えられる項目
+PRODUCT_SORT_KEYS = ("product_code", "product_name", "specification", "maker_name", "class_code", "gtin",
+                     "sales_unit", "units_per_sales_unit", "sales_status", "standard_price")
+CONTRACT_SORT_KEYS = ("institution_code", "product_code", "valid_from", "valid_to", "contract_price",
+                      "approval_status", "entered_by", "institution_name", "product_name", "standard_price")
+
+
 @dataclass(frozen=True)
 class ProductCriteria:
     product_code: str | None = None
@@ -57,7 +64,12 @@ class ProductRepository(Protocol):
 
     def ensure_lotless_row(self, product_code: str, actor: Actor) -> None: ...
 
-    def search(self, criteria: ProductCriteria, *, today: dt.date, limit: int) -> list[dict]: ...
+    def class_count(self) -> int:
+        """医療機器分類の値の数。"""
+
+    def count(self, criteria: ProductCriteria) -> int: ...
+
+    def search(self, criteria: ProductCriteria, *, today: dt.date, limit: int, offset: int) -> list[dict]: ...
 
     def standard_prices(self, product_code: str) -> list[dict]: ...
 
@@ -83,8 +95,10 @@ class ContractPriceRepository(Protocol):
 
     def approved_price_on(self, institution_code: str, product_code: str, on: dt.date) -> Decimal | None: ...
 
+    def count(self, criteria: ContractCriteria, *, scope: frozenset[str] | None) -> int: ...
+
     def search(self, criteria: ContractCriteria, *, scope: frozenset[str] | None, price_on: dt.date,
-               limit: int) -> list[dict]: ...
+               limit: int, offset: int) -> list[dict]: ...
 
 
 class PriceUnitOfWork(AuditUnitOfWork, Protocol):

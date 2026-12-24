@@ -4,7 +4,6 @@ export type ClosingDayType = "月末" | "20日" | "25日";
 export type TradeStatus = "取引中" | "取引停止";
 export type BillingType = "医療機関ごと" | "法人一括";
 export type SalesStatus = "販売中" | "販売終了";
-export type ApprovalStatus = "入力" | "承認" | "差し戻し";
 export type DestinationStatus = "利用中" | "停止";
 export type ConsentStatus = "了承" | "取り下げ";
 
@@ -130,18 +129,4 @@ export interface ProductRow {
   units_per_sales_unit?: number;
   sales_status?: SalesStatus;
   standard_price?: number | string | null;
-}
-
-export interface ContractPriceRow {
-  institution_code: string;
-  institution_name?: string;
-  product_code: string;
-  product_name?: string;
-  valid_from: string;
-  valid_to?: string | null;
-  contract_price: number | string;
-  approval_status: ApprovalStatus;
-  entered_by?: string | null;
-  approved_by?: string | null;
-  reject_reason?: string | null;
 }

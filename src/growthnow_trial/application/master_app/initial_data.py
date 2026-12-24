@@ -1,25 +1,22 @@
 """初期データ登録(FN-048・BT-16)。ファイル 1 本を 1 つの取引にする。"""
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from ...domain.access_codes import BATCH_USER_ID
 from ..common import MESSAGES, Actor, Clock, JobLockPort
+from ..common.job_run import DONE, FAILED, SKIPPED, JobEnd, run_job
 from .initial_data_format import FILE_ITEM, FORMATS, RowError, TableFormat, read_file
 from .initial_data_rules import check_rows, key_of
 
-log = logging.getLogger("growthnow_trial.jobs")
-
 JOB_ID = "BT-16"
 FUNCTION = "FN-048"
-BATCH = "BATCH"
 INITIAL_DATA_ROW_REJECTED = "INITIAL_DATA_ROW_REJECTED"
 REJECTED_MESSAGE = "形に合わない行があるため、このファイルは取り込みませんでした"
 NO_FILES_MESSAGE = "取り込むファイルがありません"
-DONE, FAILED, SKIPPED = "正常終了", "異常終了", "見送り"
 DETAIL_ROWS = 1000  # ジョブ記録に残す行の理由の上限(ファイルごと)
 
 
@@ -67,6 +64,11 @@ def describe(files) -> str:
     return "\n".join(lines)
 
 
+def _job_end(status: str, files: list[FileResult], note: str | None = None) -> JobEnd:
+    count = sum(result.inserted + result.updated for result in files)
+    return JobEnd(status, count, "\n".join(text for text in (note, describe(files)) if text))
+
+
 class RegisterInitialData:
     def __init__(self, uow_factory: Callable, journal, lock: JobLockPort, clock: Clock):
         self.uow_factory = uow_factory
@@ -75,39 +77,39 @@ class RegisterInitialData:
         self.clock = clock
 
     def execute(self, folder: Path) -> RunResult:
-        actor = Actor(BATCH, FUNCTION)
+        actor = Actor(BATCH_USER_ID, FUNCTION)
         # 起動者の行を先に確定する(途中で失敗しても残る。DC-193)
         with self.uow_factory() as uow:
             uow.initial.ensure_batch_user(actor)
-        with self.lock.hold(JOB_ID) as got:
-            if not got:
-                run_id = self._start(SKIPPED)
-                self.journal.finish(run_id, self.clock(), SKIPPED, 0, "前の回が動いているため見送った")
-                return RunResult(SKIPPED, error_code="LOCK_TIMEOUT", message=MESSAGES["LOCK_TIMEOUT"])
-            run_id = self._start("実行中")
-            files: list[FileResult] = []
-            try:
-                self._load(Path(folder), actor, files)
-            except Exception as exc:  # noqa: BLE001  例外の文は値を含みうるので、種類だけを残す
-                log.error("ジョブが失敗した（%s %s）", JOB_ID, type(exc).__name__)
-                self._finish(run_id, FAILED, files, f"途中で止まった（{type(exc).__name__}）")
-                return RunResult(FAILED, tuple(files), "INTERNAL_ERROR", MESSAGES["INTERNAL_ERROR"])
+        files: list[FileResult] = []
+        stopped: list[str] = []  # 途中で止めた例外の種類
+
+        def work(_run_id: int) -> JobEnd:
+            self._load(Path(folder), actor, files)
             if not files:
-                self._finish(run_id, FAILED, files, NO_FILES_MESSAGE)
-                return RunResult(FAILED, message=NO_FILES_MESSAGE)
-            if any(result.error_code for result in files):
-                self._finish(run_id, FAILED, files)
-                return RunResult(FAILED, tuple(files), INITIAL_DATA_ROW_REJECTED, REJECTED_MESSAGE)
-            self._finish(run_id, DONE, files)
-            return RunResult(DONE, tuple(files))
+                return _job_end(FAILED, files, NO_FILES_MESSAGE)
+            return _job_end(FAILED if any(result.error_code for result in files) else DONE, files)
 
-    def _start(self, status: str) -> int:
-        return self.journal.start(JOB_ID, "手動", self.clock(), status, started_by=BATCH)
+        def on_error(exc: Exception) -> tuple[int, str]:
+            stopped.append(type(exc).__name__)
+            end = _job_end(FAILED, files, f"途中で止まった（{stopped[0]}）")
+            return end.count, end.detail
 
-    def _finish(self, run_id: int, status: str, files: list[FileResult], note: str | None = None) -> None:
-        count = sum(result.inserted + result.updated for result in files)
-        detail = "\n".join(text for text in (note, describe(files)) if text)
-        self.journal.finish(run_id, self.clock(), status, count, detail)
+        status = run_job(JOB_ID, lock=self.lock, journal=self.journal, clock=self.clock, trigger="手動",
+                         started_by=BATCH_USER_ID, work=work, on_error=on_error)
+        return self._result(status, files, bool(stopped))
+
+    @staticmethod
+    def _result(status: str, files: list[FileResult], stopped: bool) -> RunResult:
+        if status == SKIPPED:
+            return RunResult(SKIPPED, error_code="LOCK_TIMEOUT", message=MESSAGES["LOCK_TIMEOUT"])
+        if stopped:
+            return RunResult(FAILED, tuple(files), "INTERNAL_ERROR", MESSAGES["INTERNAL_ERROR"])
+        if not files:
+            return RunResult(FAILED, message=NO_FILES_MESSAGE)
+        if status == FAILED:
+            return RunResult(FAILED, tuple(files), INITIAL_DATA_ROW_REJECTED, REJECTED_MESSAGE)
+        return RunResult(DONE, tuple(files))
 
     def _load(self, folder: Path, actor: Actor, files: list[FileResult]) -> None:
         for table_format in FORMATS:

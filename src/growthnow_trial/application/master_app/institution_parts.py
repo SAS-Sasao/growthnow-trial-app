@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import datetime as dt
 
-from ...domain.audit import CREATE, UPDATE
 from ...domain.master.billing_party import GROUP
 from ...domain.master.medical_institution import MedicalInstitution
 from ...domain.master.validity_period import ValidityPeriod
-from ..common import Actor, BusinessError, ConcurrencyConflict, business_date, changes_detail, invalid
-from .party_common import PartyCase, changed_names, first_registration_race
+from ..audit_app import CREATE, UPDATE
+from ..common import (Actor, BusinessError, ConcurrencyConflict, business_date, changed_names, changes_detail,
+                      invalid)
+from .party_common import PartyCase, first_registration_race
 
 FUNCTION = "FN-032"
 _DESTINATION_LABELS = {
@@ -98,7 +99,7 @@ class InstitutionParts(PartyCase):
         try:
             ValidityPeriod(valid_from, valid_to)
         except ValueError:
-            raise invalid("valid_to", "有効開始日より後の日を入れてください") from None
+            raise invalid("valid_to", "有効開始日以後の日を入れてください") from None
         if verified_on > business_date(self.clock()):
             raise invalid("verified_on", "今日以前の日を入れてください")
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ...application.access_app.scope import visible_institutions
 from ...application.billing_app import MaintainInvoiceIssuer
 from ...application.master_app.calendar import MaintainBusinessCalendar
 from ...application.master_app.initial_data import RegisterInitialData
@@ -38,5 +39,5 @@ def compose(shared: Shared) -> OrgCases:
         calendar=MaintainBusinessCalendar(shared.uow_factory(calendar=SqlCalendarRepository), clock),
         issuer=MaintainInvoiceIssuer(shared.uow_factory(issuer=SqlIssuerRepository), clock),
         initial_data=RegisterInitialData(shared.uow_factory(initial=SqlInitialDataRepository), journal, lock, clock),
-        check_sales_license=CheckSalesLicense(licenses, clock),
+        check_sales_license=CheckSalesLicense(licenses, clock, visible_institutions),
         license_notice=NotifyExpiringLicenses(licenses, journal, lock, clock))

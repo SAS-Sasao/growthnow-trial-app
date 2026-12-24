@@ -3,6 +3,7 @@ import { useState } from "react";
 import { EntryForm } from "../../parts/EntryForm";
 import { PasswordField, SelectField, TextField } from "../../parts/Fields";
 import { NoticeCounts } from "../../parts/NoticeCounts";
+import { SearchPanel } from "../../parts/SearchPanel";
 import { Section } from "../../parts/Section";
 import { TextBlock } from "../../parts/TextBlock";
 
@@ -69,6 +70,20 @@ export function TextBlockSample() {
         ]}
       />
     </TextBlock>
+  );
+}
+
+/** PA-03 の、一覧でないものを出す形（言葉を替え、「条件を消す」を出さない） */
+export function SearchLabelSample() {
+  const [year, setYear] = useState("2027");
+  const [shown, setShown] = useState(0);
+  return (
+    <>
+      <p>出した回数: {shown}</p>
+      <SearchPanel searchLabel="暦を出す" onSearch={() => setShown(shown + 1)}>
+        <TextField label="年" value={year} onChange={setYear} required code />
+      </SearchPanel>
+    </>
   );
 }
 

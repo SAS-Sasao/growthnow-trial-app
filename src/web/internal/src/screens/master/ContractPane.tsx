@@ -10,13 +10,12 @@ import {
   StatusMark,
   TextField,
   formatDate,
-  formatDateTime,
   formatMoney,
   type FieldListItem,
   type FieldOption,
-  type RemoteColumn,
 } from "../../../../shared";
 import { institutionCodePicker, lookupInstitution } from "../institutions";
+import { contractColumns } from "./contractColumns";
 import type { ContractForm, ContractRow } from "./contractData";
 import { PRICE_RULE, endDateOf, endError } from "./edits";
 import { lookupProduct, productCodePicker } from "./masterLookups";
@@ -34,6 +33,8 @@ export interface ContractPaneProps {
   offices: readonly FieldOption[];
   nameOf: (userId: string | null | undefined) => string;
   showErrors: boolean;
+  /** 理由が空のまま差し戻そうとしたときの欄の誤り */
+  rejectError?: string;
   errors: Readonly<Record<string, string>>;
 }
 
@@ -46,7 +47,7 @@ export function ContractPane(props: ContractPaneProps) {
   );
 }
 
-function ContractSection({ row, form, onChange, editable, rejectable, offices, showErrors, errors }: ContractPaneProps) {
+function ContractSection({ row, form, onChange, editable, rejectable, offices, showErrors, rejectError, errors }: ContractPaneProps) {
   const checked = (name: string) => ({ showErrors, error: errors[name] || undefined });
   const shown: FieldListItem[] = [];
   if (row) {
@@ -70,7 +71,7 @@ function ContractSection({ row, form, onChange, editable, rejectable, offices, s
   return (
     <Section title="契約単価">
       {row && <FieldList items={shown} />}
-      <FieldGrid>
+      {(!row || editable || rejectable) && <FieldGrid>
         {!row && (
           <>
             <CodeField label="医療機関" subject="医療機関" required {...checked("institution_code")} value={form.institution}
@@ -90,23 +91,18 @@ function ContractSection({ row, form, onChange, editable, rejectable, offices, s
           </>
         )}
         {rejectable && (
-          <TextField label="差し戻し理由" hint="差し戻すときは必須" maxLength={200} size={40} {...checked("reject_reason")}
+          <TextField label="差し戻し理由" hint="差し戻すときは必須" maxLength={200} size={40}
+            error={rejectError ?? (errors.reject_reason || undefined)}
             value={form.rejectReason} onChange={(rejectReason) => onChange({ rejectReason })} />
         )}
-      </FieldGrid>
+      </FieldGrid>}
     </Section>
   );
 }
 
 function HistorySection({ history, nameOf }: Pick<ContractPaneProps, "history" | "nameOf">) {
-  const columns: (RemoteColumn<ContractRow> & { sortable?: false })[] = [
-    { key: "valid_from", header: "適用開始日", width: 110, render: (r) => formatDate(r.valid_from) },
-    { key: "valid_to", header: "適用終了日", width: 110, render: (r) => formatDate(endDateOf(r.valid_to)) },
-    { key: "contract_price", header: "契約単価", width: 120, align: "end", render: (r) => formatMoney(r.contract_price, { decimals: 2 }) },
-    { key: "approval_status", header: "承認状態", width: 110, render: (r) => <StatusMark kind="承認状態" status={r.approval_status} /> },
-    { key: "approved_by", header: "承認者", width: 130, render: (r) => nameOf(r.approved_by) },
-    { key: "approved_at", header: "承認日時", width: 150, render: (r) => formatDateTime(r.approved_at) },
-  ];
+  const column = contractColumns(nameOf);
+  const columns = [column.validFrom, column.validTo, column.contractPrice, column.status, column.approvedBy, column.approvedAt];
   return (
     <Section title="同じ組の履歴">
       <DataTable caption="同じ組の履歴" subject="契約単価" columns={columns} rows={history} rowKey={(r) => r.valid_from} />

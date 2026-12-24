@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from ...application.master_app.billing_parties import MaintainBillingParty
 from ...application.master_app.codes import ListCodes
 from ...application.master_app.institutions import MaintainMedicalInstitution
-from ...application.shipment_app import RecordShortExpiryConsent
+from ...application.shipping_app import RecordShortExpiryConsent
 from ..persistence.master_party import SqlBillingPartyRepository, SqlCodeRepository, SqlInstitutionRepository
 from .shared import Shared
 

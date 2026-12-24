@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from ...application.common import Actor
 from .locking import RowLocker
-from .query import like_contains, order_by, scope_condition
+from .query import contains_any, count_rows, like_contains, order_by, page_rows, scope_condition
 from .rows import insert_row, update_row
 
 _NEAREST = ("LEFT JOIN (SELECT institution_code, min(latest) AS nearest_license_valid_to FROM "
@@ -62,8 +62,9 @@ class SqlInstitutionRepository(_Repository):
     def office_exists(self, code: str) -> bool:
         return self._scalar("SELECT EXISTS (SELECT 1 FROM sales_office WHERE office_code = :c)", {"c": code})
 
-    def employee_exists(self, number: str) -> bool:
-        return self._scalar("SELECT EXISTS (SELECT 1 FROM employee WHERE employee_no = :c)", {"c": number})
+    def employment_status(self, number: str) -> str | None:
+        """社員の在籍区分。社員番号が無ければ None。"""
+        return self._scalar("SELECT employment_status FROM employee WHERE employee_no = :c", {"c": number})
 
     def center_exists(self, code: str) -> bool:
         return self._scalar("SELECT EXISTS (SELECT 1 FROM distribution_center WHERE center_code = :c)", {"c": code})
@@ -74,15 +75,16 @@ class SqlInstitutionRepository(_Repository):
     # ---------------------------------------------------------------- 検索
     def count(self, criteria) -> int:
         where, params = self._conditions(criteria)
-        return self._scalar("SELECT count(*) FROM medical_institution i WHERE " + where, params)
+        return count_rows(self.session, "medical_institution i", where, params)
 
     def search(self, criteria, *, limit: int, offset: int) -> list[dict]:
         where, params = self._conditions(criteria)
-        return self._all(
+        return page_rows(
+            self.session,
             "SELECT i.institution_code, i.institution_name, i.institution_type, i.office_code, i.sales_rep_no, "
             "i.closing_day_type, i.trade_status, l.nearest_license_valid_to FROM medical_institution i "
-            f"{_NEAREST}WHERE {where} ORDER BY {order_by(criteria.sort, _INSTITUTION_SORTS)}, i.institution_code "
-            "LIMIT :limit OFFSET :offset", {**params, "limit": limit, "offset": offset})
+            f"{_NEAREST}", where=where, params=params, limit=limit, offset=offset,
+            order=", ".join(filter(None, (order_by(criteria.sort, _INSTITUTION_SORTS), "i.institution_code"))))
 
     @staticmethod
     def _conditions(criteria) -> tuple[str, dict]:
@@ -95,7 +97,7 @@ class SqlInstitutionRepository(_Repository):
                 where.append(f"i.{column} = :{column}")
                 params[column] = value
         if criteria.keyword:
-            where.append("(i.institution_name LIKE :keyword OR i.institution_name_kana LIKE :keyword)")
+            where.append(contains_any(("i.institution_name", "i.institution_name_kana"), "keyword"))
             params["keyword"] = like_contains(criteria.keyword)
         if criteria.institution_types:
             where.append("i.institution_type = ANY(:types)")
@@ -204,14 +206,15 @@ class SqlBillingPartyRepository(_Repository):
 
     def count(self, criteria) -> int:
         where, params = self._conditions(criteria)
-        return self._scalar("SELECT count(*) FROM billing_party WHERE " + where, params)
+        return count_rows(self.session, "billing_party", where, params)
 
     def search(self, criteria, *, limit: int, offset: int) -> list[dict]:
         where, params = self._conditions(criteria)
-        return self._all(
-            "SELECT billing_code, billing_name, billing_type, closing_day_type, payer_name_kana FROM billing_party "
-            f"WHERE {where} ORDER BY {order_by(criteria.sort, _BILLING_SORTS)}, billing_code "
-            "LIMIT :limit OFFSET :offset", {**params, "limit": limit, "offset": offset})
+        return page_rows(
+            self.session,
+            "SELECT billing_code, billing_name, billing_type, closing_day_type, payer_name_kana FROM billing_party",
+            where=where, params=params, limit=limit, offset=offset,
+            order=", ".join(filter(None, (order_by(criteria.sort, _BILLING_SORTS), "billing_code"))))
 
     @staticmethod
     def _conditions(criteria) -> tuple[str, dict]:
@@ -222,7 +225,7 @@ class SqlBillingPartyRepository(_Repository):
                 where.append(f"{column} = :{column}")
                 params[column] = value
         if criteria.keyword:
-            where.append("(billing_name LIKE :keyword OR payer_name_kana LIKE :keyword)")
+            where.append(contains_any(("billing_name", "payer_name_kana"), "keyword"))
             params["keyword"] = like_contains(criteria.keyword)
         return " AND ".join(where), params
 

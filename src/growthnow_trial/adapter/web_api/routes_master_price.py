@@ -6,13 +6,13 @@ import datetime as dt
 from fastapi import APIRouter, Query, Request
 
 from ...application.common import invalid
-from ...application.master_app.price_ports import ContractCriteria, ContractKey, ProductCriteria
-from ...domain.master.contract_price import APPROVAL_STATUSES
+from ...application.master_app.price_ports import (CONTRACT_SORT_KEYS, PRODUCT_SORT_KEYS, ContractCriteria,
+                                                  ContractKey, ProductCriteria)
+from ...application.master_app.values import APPROVAL_STATUSES, SALES_STATUSES
 from ..bootstrap.master_price import PriceCases
-from ..persistence.master_price import CONTRACT_SORT, PRODUCT_SORT
 from . import schemas
 from . import schemas_master_price as body_of
-from .common import Page, Size, actor, choice, data_scope, page_body, sort_keys, without_none
+from .common import Page, Size, actor, choice, choices, data_scope, page_body, sort_keys, without_none
 
 PRODUCTS = "/api/internal/products"
 CONTRACTS = "/api/internal/contract-prices"
@@ -39,11 +39,11 @@ def _product_routes(router: APIRouter, cases: PriceCases) -> None:
                         gtin: str | None = Query(None, max_length=14), class_code: str | None = None,
                         sales_status: str | None = None, page: Page = 1, size: Size = 50,
                         sort: str | None = None):
-        choice("sales_status", sales_status, ("販売中", "販売終了"))
+        choice("sales_status", sales_status, SALES_STATUSES)
         criteria = ProductCriteria(
             product_code=product_code, keyword=keyword, maker_name=maker_name, gtin=gtin,
             class_codes=_selected(class_code), sales_status=sales_status,
-            sort=sort_keys(sort, tuple(PRODUCT_SORT), ()))
+            sort=sort_keys(sort, PRODUCT_SORT_KEYS, ()))
         rows, total = cases.products.search(criteria, page=page, size=size)
         return page_body([without_none(row) for row in rows], page, size, total)
 
@@ -79,14 +79,13 @@ def _contract_routes(router: APIRouter, cases: PriceCases) -> None:
                          entered_by: str | None = Query(None, max_length=36), page: Page = 1, size: Size = 50,
                          sort: str | None = None):
         statuses = _selected(approval_status)
-        for status in statuses:
-            choice("approval_status", status, APPROVAL_STATUSES)
+        choices("approval_status", statuses, APPROVAL_STATUSES)
         if valid_from_from and valid_from_to and valid_from_from > valid_from_to:
             raise invalid("valid_from_to", "開始より後の日を入れてください")
         criteria = ContractCriteria(
             institution_code=institution_code, product_code=product_code, valid_on=valid_on,
             valid_from_from=valid_from_from, valid_from_to=valid_from_to, statuses=statuses,
-            entered_by=entered_by, sort=sort_keys(sort, tuple(CONTRACT_SORT), ()))
+            entered_by=entered_by, sort=sort_keys(sort, CONTRACT_SORT_KEYS, ()))
         rows, total = cases.contracts.search(criteria, scope=data_scope(request), page=page, size=size)
         return page_body(rows, page, size, total)
 

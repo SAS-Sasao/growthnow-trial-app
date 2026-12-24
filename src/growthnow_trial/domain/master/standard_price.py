@@ -3,17 +3,8 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Iterable
-from dataclasses import dataclass
-from decimal import Decimal
 
 from .validity_period import ValidityPeriod
-
-
-@dataclass(frozen=True)
-class StandardPrice:
-    product_code: str
-    period: ValidityPeriod
-    price: Decimal
 
 
 class PeriodOverlap(Exception):

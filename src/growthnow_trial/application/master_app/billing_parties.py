@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ...domain.audit import CREATE, UPDATE, VIEW
 from ...domain.master.billing_party import GROUP, BillingParty
-from ..common import Actor, BusinessError, ConcurrencyConflict, check_result_limit, invalid
-from .party_common import PartyCase, changed_names
+from ..audit_app import CREATE, UPDATE, VIEW
+from ..common import Actor, BusinessError, ConcurrencyConflict, changed_names, check_result_limit, invalid
+from .party_common import PartyCase
 
 FUNCTION = "FN-047"
 TABLE = "billing_party"

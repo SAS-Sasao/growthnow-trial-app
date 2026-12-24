@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
-  FieldGrid,
   MasterEntryPage,
   Message,
+  SearchPanel,
   Section,
   SelectField,
   TableSkeleton,
@@ -17,7 +17,8 @@ import {
   type Action,
 } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
-import { useDiscardConfirm } from "../../../../shared/app/discard";
+import { backAction, useDiscardConfirm } from "../../../../shared/app/discard";
+import { screenPath } from "../../../../shared/app/paths";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../../shared/app/failure";
 import { useNotify } from "../../../../shared/app/notify";
@@ -33,6 +34,7 @@ import {
 } from "./calendarData";
 import { BusinessSection, CenterSection } from "./CalendarSections";
 import { optionsOf, useCodes } from "./masterCodes";
+import { IT_ADMIN, LOGISTICS, hasRole } from "./masterRoles";
 
 const NOT_REGISTERED = "この年の暦はまだ登録されていません。既定の営業日を出しています。違う日を直して保存してください";
 const TEXTS: Readonly<Record<string, ScreenText>> = { MASTER_NOT_FOUND: message("MSG-C22", { 対象: "物流センター" }) };
@@ -75,8 +77,8 @@ export function BusinessCalendarScreen() {
   const failure = useFailure();
   const report = (error: unknown) => failure.report(error, { load: true, texts: TEXTS });
   const me = useMe();
-  const editsBusiness = me.roles.includes("IT_ADMIN");
-  const editsCenter = me.roles.includes("LOGISTICS");
+  const editsBusiness = hasRole(me.roles, IT_ADMIN);
+  const editsCenter = hasRole(me.roles, LOGISTICS);
   const centers = useCodes("distribution-centers");
   const { calendar, edits, setEdits, loading, load } = useCalendar(report);
   const [year, setYear] = useState(() => String(Number(todayJst().slice(0, 4)) + 1));
@@ -143,13 +145,7 @@ export function BusinessCalendarScreen() {
       onClick: () => save((shown) => saveCenter(shown, edits), "center"),
     });
   }
-  actions.push({
-    id: "menu",
-    kind: "back",
-    label: "メニューに戻る",
-    onClick: () => navigate("/menu"),
-    confirm: dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
-  });
+  actions.push(backAction("メニューに戻る", dirty, () => navigate(screenPath("SC-14"))));
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
@@ -172,16 +168,11 @@ export function BusinessCalendarScreen() {
         sections={
           <>
             <Section title="対象の年">
-              <FieldGrid>
+              <SearchPanel searchLabel="暦を出す" searching={loading} onSearch={show}>
                 <TextField label="年" required code maxLength={4} inputMode="numeric" check={yearError} value={year} onChange={setYear} />
                 <SelectField label="物流センター" required placeholder="選んでください" options={optionsOf(centers, center)}
                   value={center} onChange={setCenter} />
-              </FieldGrid>
-              <div>
-                <button type="button" onClick={show}>
-                  暦を出す
-                </button>
-              </div>
+              </SearchPanel>
             </Section>
             {loading && !calendar && <TableSkeleton />}
             {section && (

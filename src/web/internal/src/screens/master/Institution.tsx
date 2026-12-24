@@ -1,7 +1,8 @@
 // SC-06 医療機関マスタ登録。区画ごとに直せる役割が違い、直せない区画は表示だけにする
 import { useNavigate, useSearchParams } from "react-router";
-import { MasterEntryPage, TableSkeleton, message, type Action } from "../../../../shared";
+import { MasterEntryPage, TableSkeleton, type Action } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
+import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
@@ -59,18 +60,12 @@ function InstitutionEditor({ code }: { code: string }) {
   const actions: Action[] = record.loading
     ? []
     : blocks.flatMap((block) => block.actions).map((action) => (action.id === primary && action.kind === "normal" ? { ...action, kind: "primary" } : action));
-  actions.push({
-    id: "back",
-    kind: "back",
-    label: "一覧へ戻る",
-    onClick: () => navigate(screenPath("SC-21")),
-    confirm: dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
-  });
+  actions.push(backAction("一覧へ戻る", dirty, () => navigate(screenPath("SC-21"))));
 
   return (
     <MasterEntryPage
       title="医療機関マスタ登録"
-      number={code ? { label: "医療機関コード", value: code } : undefined}
+      number={code ? { label: "医療機関コード", value: detail ? `${code}　${detail.institution_name}` : code } : undefined}
       alerts={record.failure.notice(() => {
         record.failure.clear();
         void record.reload();

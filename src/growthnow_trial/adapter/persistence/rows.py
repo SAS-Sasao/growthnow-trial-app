@@ -7,7 +7,7 @@ from __future__ import annotations
 from sqlalchemy import text
 
 from ...application.common import Actor
-from .history import DELETE_OP, INSERT_OP, UPDATE_OP, HistoryWriter, columns_of, has_table
+from .history import DELETE_OP, INSERT_OP, UPDATE_OP, HistoryWriter
 from .query import identifier, key_condition, key_params
 from .versions import OptimisticVersionGuard
 

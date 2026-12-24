@@ -5,10 +5,10 @@ import datetime as dt
 from collections.abc import Callable, Sequence
 from typing import Protocol
 
-from ...domain.audit import UPDATE
 from ...domain.master.business_calendar import BusinessCalendar
-from ..audit_app import RecordOperation
+from ..audit_app import UPDATE, record_change
 from ..common import Actor, BusinessError, Clock, ConcurrencyConflict, DuplicateKey, invalid
+from .calendar_log import log_detail, log_key
 
 FUNCTION = "FN-049"
 BUSINESS_TABLE, CENTER_TABLE = "business_calendar", "center_operating_day"
@@ -49,6 +49,31 @@ def _shown(day: dt.date, row: dict | None, values: dict) -> dict:
     if row is not None:
         item["version"] = row["version"]
     return item
+
+
+def _default_values(day: dt.date, center: dict | None, business: dict | None) -> dict:
+    """行の無い日の値。center があればセンター稼働日、business はその日の営業日の行。"""
+    is_business = business["is_business_day"] if business else BusinessCalendar.default_business_day(day)
+    if center is None:
+        return {"is_business_day": is_business, "holiday_name": None}
+    return {"is_operating": BusinessCalendar.default_center_operating(
+        day, saturday_open=center["saturday_open"], business_day=is_business)}
+
+
+def _changed_items(repository: CalendarRepository, center: dict | None, days: Sequence[dict],
+                   items: tuple[str, ...]) -> dict[dt.date, list[str]]:
+    """書く前に呼ぶ。日付ごとの、今の値(行が無ければ既定)から変わる項目。"""
+    if not days:
+        return {}
+    dates = [day["calendar_date"] for day in days]
+    business = repository.business_days(min(dates), max(dates))
+    rows = business if center is None else repository.center_days(center["center_code"], min(dates), max(dates))
+    changed = {}
+    for day in days:
+        date = day["calendar_date"]
+        before = rows.get(date) or _default_values(date, center, business.get(date))
+        changed[date] = [name for name in items if day[name] != before[name]]
+    return changed
 
 
 class MaintainBusinessCalendar:
@@ -105,8 +130,8 @@ class MaintainBusinessCalendar:
         saved = []
         try:
             with self.uow_factory() as uow:
-                if base_key:
-                    _require_center(uow.calendar, base_key["center_code"])
+                center = _require_center(uow.calendar, base_key["center_code"]) if base_key else None
+                changed = _changed_items(uow.calendar, center, days, items)
                 # 日付の順に書く(同時の保存どうしの行き詰まりを避ける)
                 for day in sorted(days, key=lambda d: d["calendar_date"]):
                     version = uow.calendar.save_day(
@@ -115,11 +140,10 @@ class MaintainBusinessCalendar:
                     saved.append({"calendar_date": day["calendar_date"], "version": version})
                 for date in deleted:
                     uow.calendar.delete_day(table, {**base_key, "calendar_date": date})
-                RecordOperation(uow.operation_logs, self.clock).record(
-                    user_id=actor_id, operation_type=UPDATE, function_id=FUNCTION, target_table=table,
-                    target_key=base_key.get("center_code"),
-                    operation_detail=f"保存 {len(saved)} 日・既定に戻す {len(deleted)} 日",
-                    client_address=client_address)
+                record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
+                              operation_type=UPDATE, function_id=FUNCTION, table=table,
+                              key=log_key(base_key.get("center_code"), [*changed, *deleted]),
+                              detail=log_detail(changed, deleted))
         except DuplicateKey as error:  # 行の無い日を、ほかの人が先に作った
             raise ConcurrencyConflict() from error
         return saved

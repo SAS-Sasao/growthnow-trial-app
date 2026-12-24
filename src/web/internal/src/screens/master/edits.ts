@@ -1,11 +1,4 @@
-// 読み直した値へ入れかけを載せ直す（版の食い違いと操作の後の読み直しで、入れた値を消さない）
-export function keepEdits<T extends object>(form: T, saved: T, loaded: T, sent: readonly (keyof T)[] = []): T {
-  const edited = (Object.keys(loaded) as (keyof T)[]).filter((key) => !sent.includes(key) && form[key] !== saved[key]);
-  return { ...loaded, ...Object.fromEntries(edited.map((key) => [key, form[key]])) };
-}
-
-export const changed = <T extends object>(form: T, saved: T): boolean => JSON.stringify(form) !== JSON.stringify(saved);
-
+// 期間と単価の決まり（SC-07・08・21）
 /** 終わりが無い期間の適用終了日（DC-182） */
 export const NO_END = "9999-12-31";
 

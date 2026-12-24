@@ -9,19 +9,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
-from ...domain.access import role as roles
+from ...domain.access_codes import CONTACT, EMPLOYEE, USER_TYPE_BY_ROLE
 
+MAX_FILE_BYTES = 5 * 1024 * 1024  # 読む前に見る上限
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")  # 制御文字と改行
 _INTEGER = re.compile(r"[0-9]{1,19}")
 _RATE = re.compile(r"[0-9]{1,3}(\.[0-9])?")
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 HEADER_ITEM, FILE_ITEM = "見出し", "ファイル"
-
-# 役割は固定の 15 個(EN-005・DC-177)
-ROLE_CODES = (
-    roles.SALES, roles.SALES_ADMIN, roles.LOGISTICS, roles.ACCOUNTING, roles.QA_REGULATORY, roles.IT_ADMIN,
-    roles.ACCOUNTING_MANAGER, roles.PRODUCT, roles.CONSIGNMENT_SALES, roles.INVOICE_MAILING, roles.BRANCH_MANAGER,
-    roles.INTERNAL_AUDIT, roles.HOSPITAL_ORDER, roles.HOSPITAL_CONSUMPTION, roles.HOSPITAL_INVOICE,
-)
 
 
 @dataclass(frozen=True)
@@ -43,7 +38,7 @@ def _text(max_length: int):
     def parse(value: str) -> str:
         if len(value) > max_length:
             raise ValueError(f"{max_length} 字を超えています")
-        if "\x00" in value:
+        if _CONTROL.search(value):
             raise ValueError("使えない文字があります")
         return value
 
@@ -125,8 +120,9 @@ FORMATS: tuple[TableFormat, ...] = (
     TableFormat("number_sequence", ("number_type",), (
         _C("number_type", "番号種類", _text(64)), _C("next_value", "次番号", _integer(2**63 - 1, 1)))),
     TableFormat("role", ("role_code",), (
-        _C("role_code", "役割コード", _one_of(*ROLE_CODES)), _C("role_name", "役割名", _text(60)),
-        _C("user_type", "利用者区分", _one_of(roles.EMPLOYEE, roles.CONTACT)),
+        # 役割は固定の 15 個(EN-005・DC-177)
+        _C("role_code", "役割コード", _one_of(*USER_TYPE_BY_ROLE)), _C("role_name", "役割名", _text(60)),
+        _C("user_type", "利用者区分", _one_of(EMPLOYEE, CONTACT)),
         _C("role_description", "説明", _text(400), required=False))),
 )
 
@@ -156,6 +152,8 @@ def _parse_row(line_no: int, raw: dict[str, str], table_format: TableFormat, err
 
 def read_file(path: Path, table_format: TableFormat) -> tuple[list[Row], list[RowError]]:
     """全部の行を読み、形の誤りを全部返す。理由には入力の値を写さない。"""
+    if path.stat().st_size > MAX_FILE_BYTES:
+        return [], [RowError(0, FILE_ITEM, "ファイルが大きすぎます（上限 5 MB）")]
     try:
         with path.open(encoding="utf-8-sig", newline="") as source:
             records = list(csv.reader(source, strict=True))

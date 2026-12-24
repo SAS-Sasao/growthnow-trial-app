@@ -4,7 +4,8 @@ from __future__ import annotations
 from sqlalchemy import text
 
 from ...application.access_app.ports import Actor
-from .rows import columns_of, insert_row, update_row
+from .history import columns_of
+from .rows import insert_row, update_row
 
 
 class SqlSeedWriter:

@@ -8,7 +8,7 @@ from .validity_period import OPEN_END, ValidityPeriod
 
 _EXPORTS = {
     "MedicalInstitution": "medical_institution", "BillingParty": "billing_party",
-    "Product": "product", "StandardPrice": "standard_price", "ContractPrice": "contract_price",
+    "Product": "product", "ContractPrice": "contract_price",
     "BusinessCalendar": "business_calendar", "TaxType": "tax_type",
 }
 __all__ = ["OPEN_END", "ValidityPeriod", *_EXPORTS]

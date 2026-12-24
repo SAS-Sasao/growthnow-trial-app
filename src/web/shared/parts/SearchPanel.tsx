@@ -41,8 +41,10 @@ export interface SearchPanelProps {
   /** 数の範囲の条件（入金額など） */
   numberRanges?: readonly NumberRangeCondition[];
   onSearch: () => void;
-  /** 画面の既定の条件に戻す */
-  onClear: () => void;
+  /** 画面の既定の条件に戻す。渡さなければ「条件を消す」を出さない */
+  onClear?: () => void;
+  /** 押すと出すものが一覧でないときの言葉（暦を出す）。省くと「探す」 */
+  searchLabel?: string;
   dateRanges?: readonly DateRangeCondition[];
   /** 日付の範囲の後に並べる条件の欄 */
   children?: ReactNode;
@@ -76,7 +78,7 @@ export function monthRange(today: string): DateRange {
 // 条件の保持は retained.ts。画面はここからも読める
 export { clearRetainedState, useRetainedState } from "./retained";
 
-export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [] }: SearchPanelProps) {
+export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [], searchLabel = "探す" }: SearchPanelProps) {
   const id = useId();
   const base = today ?? todayJst();
   const search = () => {
@@ -190,9 +192,9 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
           aria-keyshortcuts={primary ? "Control+Enter" : undefined}
           aria-disabled={searching}
         >
-          探す
+          {searchLabel}
         </button>
-        <button type="button" onClick={onClear}>条件を消す</button>
+        {onClear && <button type="button" onClick={onClear}>条件を消す</button>}
       </div>
     </form>
   );

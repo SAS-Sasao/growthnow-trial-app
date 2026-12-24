@@ -8,6 +8,7 @@ import {
   SearchPanel,
   SelectField,
   StatusMark,
+  TRADE_STATUSES,
   TextField,
   choicesOf,
   formatDate,
@@ -147,7 +148,7 @@ export function useInstitutionTab(props: TabProps & { offices: readonly CodeItem
       <MultiSelectField label="医療機関種別" options={choicesOf(INSTITUTION_TYPES)} values={cond.types} onChange={(types) => setCond({ ...cond, types })} />
       <SelectField label="担当営業所" placeholder="指定なし" options={optionsOf(offices, cond.office)} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
       <SelectField label="担当営業" placeholder="指定なし" options={optionsOf(employees, cond.rep)} value={cond.rep} onChange={(rep) => setCond({ ...cond, rep })} />
-      <SelectField label="取引状態" placeholder="指定なし" options={choicesOf(["取引中", "取引停止"])} value={cond.status} onChange={(status) => setCond({ ...cond, status })} />
+      <SelectField label="取引状態" placeholder="指定なし" options={choicesOf(TRADE_STATUSES.map((s) => s.value))} value={cond.status} onChange={(status) => setCond({ ...cond, status })} />
       <SelectField label="締め日区分" placeholder="指定なし" options={choicesOf(CLOSING_DAY_TYPES)} value={cond.closing} onChange={(closing) => setCond({ ...cond, closing })} />
       {usesBilling ? (
         <CodeField label="請求先" subject="請求先" value={cond.billing} onChange={(billing) => setCond({ ...cond, billing })} lookup={lookupBilling()} picker={billingCodePicker} />

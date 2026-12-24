@@ -36,6 +36,8 @@ def sort_keys(value: str | None, allowed: tuple[str, ...], default):
         name = part.strip().lstrip("-")
         if name not in allowed:
             raise invalid("sort", "使えない並び順です")
+        if any(name == used for used, _ in result):
+            raise invalid("sort", "同じ並び順が重なっています")
         result.append((name, part.strip().startswith("-")))
     return tuple(result)
 
@@ -44,6 +46,14 @@ def choice(field: str, value: str | None, allowed: tuple[str, ...]) -> None:
     """区分の検索条件。指定が無い(空を含む)か、決まった値のどれか。"""
     if value and value not in allowed:
         raise invalid(field, "使えない値です")
+
+
+def choices(field: str, values: tuple[str, ...], allowed: tuple[str, ...]) -> None:
+    """複数選択の条件。個数は選べる値の数まで。"""
+    if len(values) > len(allowed):
+        raise invalid(field, "選べる値の数を超えています")
+    for value in values:
+        choice(field, value, allowed)
 
 
 def aware(value: dt.datetime | None) -> dt.datetime | None:

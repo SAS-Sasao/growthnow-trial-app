@@ -1,6 +1,6 @@
 // 土台・部品（PA-01・07〜12・14〜17・19）・状態の見本の一覧
 import type { CatalogPage } from "../types";
-import { EntryFormSample, NoticeTextSample, SectionSample, TextBlockSample } from "./entry";
+import { EntryFormSample, NoticeTextSample, SearchLabelSample, SectionSample, TextBlockSample } from "./entry";
 import { Formats, Messages, Statuses, Tokens } from "./foundations";
 import {
   ActionBarSample,
@@ -28,6 +28,7 @@ export const basePages: CatalogPage[] = [
   { path: "statuses", title: "状態の印", group: "土台", element: <Statuses /> },
   { path: "pa-15", title: "入力の欄", group: "入力", element: <FieldSample /> },
   { path: "entry-form", title: "本人の入力のまとまり", group: "入力", element: <EntryFormSample /> },
+  { path: "search-label", title: "検索条件（言葉を替える形）", group: "入力", element: <SearchLabelSample /> },
   { path: "section", title: "区画の区切り", group: "表示", element: <SectionSample /> },
   { path: "text-block", title: "読むための文", group: "表示", element: <TextBlockSample /> },
   { path: "notice-text", title: "知らせの件数（画面の文言）", group: "操作と知らせ", element: <NoticeTextSample /> },

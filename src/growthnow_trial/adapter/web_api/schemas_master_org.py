@@ -6,9 +6,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StrictBool, StringConstraints
 
-from .schemas import BlankAsAbsent, Version, text_field
+from .schemas import BlankAsAbsent, PhoneNo, PostalCode, Version, line_field
 
-HolidayName = text_field(40)
+HolidayName = line_field(40)
 Days = Field(default_factory=list, max_length=366)
 
 
@@ -31,21 +31,21 @@ class BusinessCalendarSave(BaseModel):
 
 
 class CenterDaysSave(BaseModel):
-    center_code: text_field(4)
+    center_code: line_field(4)
     days: list[CenterDay] = Days
     delete_dates: list[dt.date] = Days
 
 
 class InvoiceIssuerSave(BaseModel):
     version: Version | None = None
-    issuer_name: text_field(100)
-    postal_code: text_field(8)
-    address: text_field(200)
-    phone_no: text_field(20)
+    issuer_name: line_field(100)
+    postal_code: PostalCode
+    address: line_field(200)
+    phone_no: PhoneNo
     registration_no: Annotated[str, StringConstraints(pattern=r"^T[0-9]{13}$")]
-    bank_name: text_field(60)
-    bank_branch_name: text_field(60)
+    bank_name: line_field(60)
+    bank_branch_name: line_field(60)
     deposit_type: Literal["普通", "当座"]
     account_no: Annotated[str, StringConstraints(max_length=8, pattern=r"^[0-9]+$")]
-    account_holder: text_field(100)
+    account_holder: line_field(100)
     payment_due_months: Annotated[int, Field(ge=0, le=2_147_483_647)]

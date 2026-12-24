@@ -7,6 +7,7 @@ import {
   Section,
   SelectField,
   StatusMark,
+  TRADE_STATUSES,
   TextField,
   choicesOf,
   formatDate,
@@ -76,8 +77,8 @@ export function BasicSection(props: PartProps & { isNew: boolean; offices: reado
         <TextField label="郵便番号" code maxLength={8} hint="例: 100-0001" check={postalCodeError} showErrors={showErrors} error={errors.postal_code} value={form.postalCode} onChange={(postalCode) => set({ postalCode })} />
         <TextField label="住所" maxLength={200} error={errors.address} value={form.address} onChange={(address) => set({ address })} />
         <TextField label="電話番号" type="tel" code maxLength={20} check={phoneNumberError} showErrors={showErrors} error={errors.phone_no} value={form.phone} onChange={(phone) => set({ phone })} />
-        <CheckField label="預託在庫有無" hint="病院だけ有にできます。" disabled={!hospital} checked={form.consignment} onChange={(consignment) => set({ consignment })} />
-        <SelectField label="取引状態" required options={choicesOf(["取引中", "取引停止"])} value={form.tradeStatus} onChange={(tradeStatus) => set({ tradeStatus, stoppedOn: tradeStatus === "取引停止" ? form.stoppedOn : "" })} />
+        <CheckField label="預託在庫有無" hint="病院だけ有にできます。" error={errors.consignment_enabled} disabled={!hospital} checked={form.consignment} onChange={(consignment) => set({ consignment })} />
+        <SelectField label="取引状態" required options={choicesOf(TRADE_STATUSES.map((s) => s.value))} value={form.tradeStatus} onChange={(tradeStatus) => set({ tradeStatus, stoppedOn: tradeStatus === "取引停止" ? form.stoppedOn : "" })} />
         {form.tradeStatus === "取引停止" && (
           <DateField label="取引停止日" required showErrors={showErrors} error={errors.trade_stopped_on} value={form.stoppedOn} onChange={(stoppedOn) => set({ stoppedOn })} />
         )}

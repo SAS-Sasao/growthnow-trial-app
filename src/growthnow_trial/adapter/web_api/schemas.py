@@ -11,7 +11,24 @@ def text_field(max_length: int, min_length: int = 1):
     return Annotated[str, StringConstraints(min_length=min_length, max_length=max_length, pattern=r"^[^\x00]*$")]
 
 
-Email = Annotated[str, StringConstraints(max_length=254, pattern=r"^[^@\s\x00]+@[^@\s\x00]+\.[^@\s\x00]+$")]
+_CONTROL = r"\x00-\x1f\x7f-\x9f\u2028\u2029"  # 制御文字と改行
+
+
+def line_field(max_length: int, min_length: int = 1):
+    """1 行の文字列。制御文字と改行を受けない。"""
+    return Annotated[str, StringConstraints(min_length=min_length, max_length=max_length,
+                                            pattern=rf"^[^{_CONTROL}]*$")]
+
+
+def code_field(max_length: int):
+    """URL の道に使うコード。英数字とハイフンだけ。"""
+    return Annotated[str, StringConstraints(min_length=1, max_length=max_length, pattern=r"^[A-Za-z0-9-]+$")]
+
+
+Email = Annotated[str, StringConstraints(max_length=254,
+                                         pattern=rf"^[^@\s{_CONTROL}]+@[^@\s{_CONTROL}]+\.[^@\s{_CONTROL}]+$")]
+PostalCode = Annotated[str, StringConstraints(max_length=8, pattern=r"^[0-9]{3}-[0-9]{4}$")]
+PhoneNo = Annotated[str, StringConstraints(max_length=20, pattern=r"^[0-9-]+$")]
 Version = Annotated[int, Field(ge=1, le=2_147_483_647)]
 RoleCodes = list[text_field(40)]
 

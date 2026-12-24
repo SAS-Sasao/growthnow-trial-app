@@ -84,7 +84,7 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const { form } = draft;
   const today = todayJst();
   const errors = context.errorsOf("license");
-  const periodError = form.validFrom && form.validTo && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
+  const periodError = form.validFrom && form.validTo && form.validTo < form.validFrom ? "有効開始日以後の日を入れてください。" : undefined;
 
   const select = (key: string) =>
     discard.guard({ confirmLabel: "捨てて開く", cancelLabel: "開かない" }, () => {

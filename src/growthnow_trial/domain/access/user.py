@@ -4,12 +4,10 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass
 
-from .role import CONTACT, EMPLOYEE
+from ..access_codes import BATCH_USER_ID, CONTACT, EMPLOYEE, RETIRED
 
-BATCH_USER_ID = "BATCH"
 ACTIVE = "利用中"
 SUSPENDED = "停止"
-RETIRED = "退職"
 NOT_IN_CHARGE = "担当外"
 
 

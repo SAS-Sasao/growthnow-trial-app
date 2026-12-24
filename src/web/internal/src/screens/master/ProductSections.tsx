@@ -5,6 +5,7 @@ import {
   DateField,
   FieldGrid,
   NumberField,
+  SALES_STATUSES,
   Section,
   SelectField,
   TextField,
@@ -59,7 +60,7 @@ function ProductSection({ isNew, form, onChange, deviceClasses, taxCategories, s
           inputMode="numeric" value={form.gtin} onChange={(gtin) => onChange({ gtin })} />
         <SelectField label="税区分" required {...checked("tax_code")} placeholder="選んでください"
           options={optionsOf(taxCategories,form.taxCode)} value={form.taxCode} onChange={(taxCode) => onChange({ taxCode })} />
-        <SelectField label="販売状態" required {...checked("sales_status")} options={choicesOf(["販売中", "販売終了"])}
+        <SelectField label="販売状態" required {...checked("sales_status")} options={choicesOf(SALES_STATUSES.map((s) => s.value))}
           value={form.salesStatus} onChange={(v) => onChange({ salesStatus: v as ProductForm["salesStatus"] })} />
         {form.salesStatus === "販売終了" && (
           <DateField label="販売終了日" required {...checked("discontinued_on")}

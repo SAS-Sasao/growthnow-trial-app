@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { MasterEntryPage, TableSkeleton, message, type Action } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
+import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
 import { screenPath } from "../../../../shared/app/paths";
@@ -67,6 +68,7 @@ function BillingEditor({ code }: { code: string }) {
         return message("MSG-C14", { 対象: "請求先" }).text;
       },
       { BILLING_TYPE_MISMATCH },
+      () => draft.settle(Object.keys(EMPTY_BILLING) as (keyof typeof EMPTY_BILLING)[]),
     );
   };
 
@@ -74,18 +76,12 @@ function BillingEditor({ code }: { code: string }) {
   const busy = record.busy;
   if (!code) actions.push({ id: "create", kind: "primary", label: "請求先を登録", busy, onClick: create });
   else if (detail) actions.push({ id: "change", kind: "primary", label: "請求先を変更", busy, onClick: () => change(detail) });
-  actions.push({
-    id: "back",
-    kind: "back",
-    label: "一覧へ戻る",
-    onClick: () => navigate(screenPath("SC-21")),
-    confirm: draft.dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
-  });
+  actions.push(backAction("一覧へ戻る", draft.dirty, () => navigate(screenPath("SC-21"))));
 
   return (
     <MasterEntryPage
       title="請求先マスタ登録"
-      number={code ? { label: "請求先コード", value: code } : undefined}
+      number={code ? { label: "請求先コード", value: detail ? `${code}　${detail.billing_name}` : code } : undefined}
       alerts={record.failure.notice(() => {
         record.failure.clear();
         void record.reload();

@@ -50,7 +50,9 @@ const columns = (centers: readonly CodeItem[]): Columns<Destination> => [
   { key: "code", header: "納品先コード", width: 140, mono: true, render: (r) => r.destination_code },
   { key: "name", header: "納品先名", width: 200, pinned: true, render: (r) => r.destination_name },
   { key: "department", header: "病院部署コード", width: 140, mono: true, render: (r) => r.hospital_department_code },
+  { key: "postal", header: "納品先の郵便番号", width: 150, mono: true, render: (r) => r.postal_code },
   { key: "address", header: "納品先の住所", width: 240, render: (r) => r.address },
+  { key: "phone", header: "納品先の電話番号", width: 150, mono: true, render: (r) => r.phone_no },
   { key: "center", header: "出荷物流センター", width: 150, render: (r) => nameOf(centers, r.center_code) },
   { key: "status", header: "利用状態", width: 100, render: (r) => <StatusMark kind="利用状態" status={r.destination_status} /> },
 ];

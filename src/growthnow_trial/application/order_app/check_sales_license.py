@@ -5,8 +5,7 @@ import datetime as dt
 from collections.abc import Callable
 from typing import Protocol
 
-from ...domain.access import DataScope
-from ...domain.access.role import BRANCH_MANAGER, SALES, SALES_ADMIN
+from ...domain.access_codes import BRANCH_MANAGER, SALES, SALES_ADMIN
 from ...domain.order import ExpiringLicense, expired_first, notice_limit
 from ..common import BusinessError, Clock, business_date
 
@@ -19,10 +18,16 @@ class LicenseRepository(Protocol):
         """医療機関と許可種別ごとの一番遅い有効期限が limit 以前のもの。"""
 
 
+class VisibleInstitutions(Protocol):
+    def __call__(self, roles: frozenset[str], *, own, assigned, office) -> frozenset[str] | None:
+        """見られる医療機関コード。None は全部。権限の決まりは組み立てで渡す。"""
+
+
 class CheckSalesLicense:
-    def __init__(self, uow_factory: Callable, clock: Clock):
+    def __init__(self, uow_factory: Callable, clock: Clock, visible_institutions: VisibleInstitutions):
         self.uow_factory = uow_factory
         self.clock = clock
+        self.visible_institutions = visible_institutions
 
     def list_expiring(self, on: dt.date, sales_rep_no: str | None = None) -> list[ExpiringLicense]:
         with self.uow_factory() as uow:
@@ -38,7 +43,7 @@ class CheckSalesLicense:
             if not roles:
                 return {}
             own, assigned, office = uow.users.scope_sources(user)
-            visible = DataScope.decide(roles, own=own, assigned=assigned, office=office).institution_codes
+            visible = self.visible_institutions(roles, own=own, assigned=assigned, office=office)
             limit = notice_limit(business_date(self.clock()))
             institutions = {x.institution_code for x in uow.licenses.latest_expiring(limit, None)}
         if visible is not None:

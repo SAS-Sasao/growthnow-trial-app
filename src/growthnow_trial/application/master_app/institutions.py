@@ -5,13 +5,13 @@ import datetime as dt
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from ...domain.access.role import ACCOUNTING
-from ...domain.audit import CREATE, UPDATE, VIEW
+from ...domain.access_codes import ACCOUNTING, EMPLOYED
 from ...domain.master.billing_party import GROUP, BillingParty
 from ...domain.master.medical_institution import DEFAULT_CLOSING, MedicalInstitution
-from ..common import Actor, BusinessError, ConcurrencyConflict, check_result_limit, require_in_scope
+from ..audit_app import CREATE, UPDATE, VIEW
+from ..common import (Actor, BusinessError, ConcurrencyConflict, changed_names, check_result_limit, invalid,
+                      require_in_scope)
 from .institution_parts import InstitutionParts
-from .party_common import changed_names
 
 FUNCTION = "FN-032"
 TABLE = "medical_institution"
@@ -45,6 +45,12 @@ class InstitutionCriteria:
     consignment_enabled: bool | None = None
     license_from: dt.date | None = None
     license_to: dt.date | None = None
+
+
+def _check_combination(values: dict, editable: Collection[str] | None = None) -> None:
+    errors = MedicalInstitution.inconsistencies(values, editable)
+    if errors:
+        raise BusinessError("VALIDATION_ERROR", field_errors=[{"field": f, "message": m} for f, m in errors])
 
 
 def _duplicate(field: str) -> BusinessError:
@@ -84,6 +90,7 @@ class MaintainMedicalInstitution(InstitutionParts):
             billing = uow.billing_parties.lock(values["billing_code"])
             if billing is None:
                 raise BusinessError("MASTER_NOT_FOUND")
+            _check_combination(values)
             self._check_masters(uow, values)
             if uow.institutions.get(code) is not None:
                 raise _duplicate("institution_code")
@@ -107,6 +114,7 @@ class MaintainMedicalInstitution(InstitutionParts):
                 raise BusinessError("FORBIDDEN")
             if billing is None:
                 raise BusinessError("MASTER_NOT_FOUND")
+            _check_combination(after, MedicalInstitution.editable_fields(role_codes))
             self._check_masters(uow, after, before)
             if after["edi_partner_code"] != before["edi_partner_code"]:
                 self._check_partner_code(uow, after["edi_partner_code"], code)
@@ -148,12 +156,18 @@ class MaintainMedicalInstitution(InstitutionParts):
 
     @staticmethod
     def _check_masters(uow, values: dict, before: dict | None = None) -> None:
-        checks = (("office_code", uow.institutions.office_exists),
-                  ("sales_rep_no", uow.institutions.employee_exists))
-        for name, exists in checks:
-            value = values.get(name)
-            if value is not None and (before is None or value != before[name]) and not exists(value):
+        """値を入れたか変えた参照だけを確かめる。担当営業は在籍の社員(SC-06)。"""
+        def changed(name: str) -> bool:
+            return values.get(name) is not None and (before is None or values[name] != before[name])
+
+        if changed("office_code") and not uow.institutions.office_exists(values["office_code"]):
+            raise BusinessError("MASTER_NOT_FOUND")
+        if changed("sales_rep_no"):
+            status = uow.institutions.employment_status(values["sales_rep_no"])
+            if status is None:
                 raise BusinessError("MASTER_NOT_FOUND")
+            if status != EMPLOYED:
+                raise invalid("sales_rep_no", "在籍の社員を選んでください")
 
     @staticmethod
     def _check_partner_code(uow, partner_code: str | None, code: str) -> None:

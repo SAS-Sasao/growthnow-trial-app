@@ -4,7 +4,15 @@ from __future__ import annotations
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from ...domain.access import BATCH_USER_ID as WRITER
+from ...domain.access_codes import BATCH_USER_ID as WRITER
+
+
+def write_job_end(connection, job_run_id: int, finished_at, status: str, count: int, detail: str) -> None:
+    """ジョブ記録の終わりを書く。connection は接続か、業務の取引の session。"""
+    connection.execute(text(
+        "UPDATE job_log SET finished_at = :at, run_status = :status, processed_count = :count, "
+        "result_detail = :detail, updated_at = now(), version = version + 1 WHERE job_run_id = :id"),
+        {"id": job_run_id, "at": finished_at, "status": status, "count": count, "detail": detail})
 
 
 class SqlJobLog:
@@ -23,10 +31,7 @@ class SqlJobLog:
 
     def finish(self, job_run_id: int, finished_at, status: str, count: int, detail: str) -> None:
         with self.engine.begin() as conn:
-            conn.execute(text(
-                "UPDATE job_log SET finished_at = :at, run_status = :status, processed_count = :count, "
-                "result_detail = :detail, updated_at = now(), version = version + 1 WHERE job_run_id = :id"),
-                {"id": job_run_id, "at": finished_at, "status": status, "count": count, "detail": detail})
+            write_job_end(conn, job_run_id, finished_at, status, count, detail)
 
 
 class SqlPurgeStore:

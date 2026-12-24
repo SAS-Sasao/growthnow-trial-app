@@ -1,7 +1,19 @@
 // 入れかけの値があるときに、捨てる操作の前に確かめる（メニューに戻るときと同じ共通メッセージ）
 import { useState, type ReactNode } from "react";
 import { message } from "../messages";
+import type { Action } from "../parts/ActionBar";
 import { ConfirmDialog } from "../parts/Message";
+
+/** 「一覧へ戻る」「メニューに戻る」の操作。入れかけがあるときだけ捨ててよいかを確かめる */
+export function backAction(label: string, dirty: boolean, onClick: () => void): Action {
+  return {
+    id: "back",
+    kind: "back",
+    label,
+    onClick,
+    confirm: dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
+  };
+}
 
 export interface DiscardLabels {
   confirmLabel: string;

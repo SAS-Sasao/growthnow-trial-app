@@ -7,7 +7,15 @@ from .query import identifier, key_condition, key_params
 
 INSERT_OP, UPDATE_OP, DELETE_OP = "登録", "更新", "削除"
 _columns: dict[str, list[str]] = {}
-_NO_HISTORY = frozenset({"session", "operation_log", "job_log", "idempotency_log"})
+# 設計で履歴の表を持たないエンティティの表
+_NO_HISTORY = frozenset({
+    "archived_shipment", "center_stock", "closing", "contract_price", "device_category", "idempotency_log",
+    "interface_log", "invoice_detail", "invoice_tax", "job_log", "license_kind", "number_sequence",
+    "operation_log", "outbound_queue", "sales_license", "session", "standard_price", "tax_type"})
+
+
+class MissingHistoryTable(RuntimeError):
+    """履歴を持つはずの表に履歴の表が無い。更新ごと戻す(DP-12)。"""
 
 
 def columns_of(session, table: str) -> list[str]:
@@ -29,9 +37,11 @@ def has_table(session, table: str) -> bool:
 class HistoryWriter:
     @staticmethod
     def write(session, table: str, operation: str, key: dict) -> None:
-        """key に当たる今の行を写す。登録・更新は直した後に、削除は消す前に呼ぶ。履歴の表が無ければ何もしない。"""
-        if table in _NO_HISTORY or not has_table(session, f"{identifier(table)}_history"):
+        """key に当たる今の行を写す。登録・更新は直した後に、削除は消す前に呼ぶ。"""
+        if table in _NO_HISTORY:
             return
+        if not has_table(session, f"{identifier(table)}_history"):
+            raise MissingHistoryTable(table)
         names = ", ".join(columns_of(session, table))
         session.execute(text(
             f"INSERT INTO {table}_history (operation, {names}) "

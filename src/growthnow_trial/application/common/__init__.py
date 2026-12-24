@@ -18,7 +18,7 @@ def business_date(now: dt.datetime) -> dt.date:
     return now.astimezone(JST).date()
 
 
-# openapi の x-error-catalog の文言(この周の API が返すもの)
+# openapi の x-error-catalog の文言(いまある API が返すもの)
 MESSAGES: dict[str, str] = {
     "VALIDATION_ERROR": "入力に誤りがあります。印の付いた欄を直してください",
     "UNAUTHENTICATED": "ログインの期限が切れました。ログインし直してください",
@@ -111,6 +111,12 @@ def changes_detail(labels: Mapping[str, str], before: Mapping, after: Mapping) -
     """
     return "、".join(f"{label} {_shown(before.get(name))} → {_shown(after[name])}"
                     for name, label in labels.items() if name in after and after[name] != before.get(name))
+
+
+def changed_names(labels: Mapping[str, str], before: Mapping | None, after: Mapping) -> str:
+    """操作記録の操作内容。変えた項目の名前だけ(値は入れない。DC-194)。before が None は新しい行。"""
+    before = before or {}
+    return "、".join(label for name, label in labels.items() if name in after and after[name] != before.get(name))
 
 
 @dataclass(frozen=True)

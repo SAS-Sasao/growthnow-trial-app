@@ -1,5 +1,6 @@
 // SC-08 の操作の帯。役割と選んだ契約単価の状態で出し分ける（営業事務は登録と変更、営業所長は承認と差し戻し。営業は見るだけ）
 import type { Action } from "../../../../shared";
+import { backAction } from "../../../../shared/app/discard";
 import type { ContractRow } from "./contractData";
 
 export interface ContractActionInput {
@@ -17,7 +18,6 @@ export interface ContractActionInput {
   onApprove: (row: ContractRow) => void;
   onReject: (row: ContractRow) => void;
   onBack: () => void;
-  backConfirm: string;
 }
 
 export function contractActions(input: ContractActionInput): Action[] {
@@ -51,12 +51,6 @@ export function contractActions(input: ContractActionInput): Action[] {
       { id: "reject", kind: "normal", label: "差し戻す", busy, onClick: () => input.onReject(row) },
     );
   }
-  actions.push({
-    id: "list",
-    kind: "back",
-    label: "一覧へ戻る",
-    onClick: input.onBack,
-    confirm: input.dirty ? { message: input.backConfirm, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
-  });
+  actions.push(backAction("一覧へ戻る", input.dirty, input.onBack));
   return actions;
 }

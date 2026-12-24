@@ -1,14 +1,15 @@
 // SC-07 商品マスタ登録。?code= があればその商品を直し、無ければ新しく登録する
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { MasterEntryPage, TableSkeleton, message, useSubmitOnce, type Action } from "../../../../shared";
+import { MasterEntryPage, TableSkeleton, message, type Action } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
+import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
-import { useFailure, type ScreenText } from "../../../../shared/app/failure";
-import { useNotify } from "../../../../shared/app/notify";
-import { changed, keepEdits } from "./edits";
+import type { ScreenText } from "../../../../shared/app/failure";
+import { screenPath } from "../../../../shared/app/paths";
 import { useCodes } from "./masterCodes";
+import { useDraft } from "./masterDraft";
 import { PriceSection, ProductSections } from "./ProductSections";
 import {
   EMPTY_PRICE,
@@ -21,8 +22,10 @@ import {
   productUpdateBody,
   productValid,
   type ProductDetail,
-  type ProductForm,
 } from "./productForm";
+import { useRecord } from "./useRecord";
+
+type Part = "product" | "price";
 
 const PRODUCTS = "/api/internal/products";
 const pathOf = (code: string) => `${PRODUCTS}/${encodeURIComponent(code)}`;
@@ -49,80 +52,39 @@ export function ProductScreen() {
   return <ProductEntry key={code} code={code} />;
 }
 
-/** 読んだ商品と、区画に入れている値・読んだ値・標準単価の入力 */
-function useProduct(code: string, onError: (error: unknown) => void) {
-  const [detail, setDetail] = useState<ProductDetail | null>(null);
-  const [{ form, saved }, setValues] = useState({ form: EMPTY_PRODUCT, saved: EMPTY_PRODUCT });
-  const [price, setPrice] = useState(EMPTY_PRICE);
-  const started = useRef(false);
-
-  /** 読み直す。sent のほかの入れかけは残す */
-  const read = async (sent: readonly (keyof ProductForm)[] = []) => {
-    try {
-      const found = await request<ProductDetail>(pathOf(code));
-      const loaded = productFormOf(found);
-      setDetail(found);
-      setValues((now) => ({ form: keepEdits(now.form, now.saved, loaded, sent), saved: loaded }));
-    } catch (error) {
-      onError(error);
-    }
-  };
-
-  useEffect(() => {
-    if (code === "" || started.current) return;
-    started.current = true;
-    void read();
-    // 画面を開いたときの 1 回だけ
-  }, []);
-
-  return {
-    detail,
-    form,
-    price,
-    dirty: changed(form, saved) || changed(price, EMPTY_PRICE),
-    read,
-    change: (patch: Partial<ProductForm>) => setValues((now) => ({ ...now, form: { ...now.form, ...patch } })),
-    setPrice,
-  };
-}
-
 function ProductEntry({ code }: { code: string }) {
   const navigate = useNavigate();
-  const notify = useNotify();
-  const failure = useFailure();
-  const load = (error: unknown) => failure.report(error, { load: true });
+  const record = useRecord<ProductDetail>(code ? pathOf(code) : "");
+  const detail = record.data;
   const deviceClasses = useCodes("device-classes");
   const taxCategories = useCodes("tax-categories");
-  const { detail, form, price, dirty, read, change, setPrice } = useProduct(code, load);
-  const [showErrors, setShowErrors] = useState<"product" | "price" | null>(null);
-  const act = useSubmitOnce((run: () => Promise<void>) => run());
+  const product = useDraft(detail ? productFormOf(detail) : EMPTY_PRODUCT);
+  const price = useDraft(EMPTY_PRICE);
+  const [showErrors, setShowErrors] = useState<Part | null>(null);
+  const { form } = product;
+  const dirty = product.dirty || price.dirty;
   const isNew = code === "";
   useDirty(dirty);
 
-  /** 画面の確認で誤りがあれば送らない。できたら知らせて after を呼ぶ */
-  const operate = (
-    part: "product" | "price",
-    valid: boolean,
-    call: () => Promise<unknown>,
-    done: string,
-    after: () => Promise<void> | void,
-  ) => {
+  /** 画面の確認で誤りがあれば送らない */
+  const operate = (part: Part, valid: boolean, call: () => Promise<unknown>, done: string, after: () => void) => {
     if (!valid) {
       setShowErrors(part);
-      failure.invalid();
+      record.failure.invalid();
       return;
     }
-    void act.submit(async () => {
-      failure.clear();
-      try {
+    record.operate(
+      part,
+      async () => {
         await call();
+        return done;
+      },
+      part === "product" ? PRODUCT_TEXTS : PRICE_TEXTS,
+      () => {
         setShowErrors(null);
-        notify({ kind: "完了", text: done });
-        await after();
-      } catch (error) {
-        failure.report(error, { texts: part === "product" ? PRODUCT_TEXTS : PRICE_TEXTS });
-      }
-    });
+        after();
+      },
+    );
   };
 
   const create = () =>
@@ -131,7 +93,7 @@ function ProductEntry({ code }: { code: string }) {
       productValid(form),
       () => request(PRODUCTS, { method: "POST", body: productCreateBody(form) }),
       message("MSG-C13", { 対象: "商品" }).text,
-      () => navigate(`/sc-07?code=${encodeURIComponent(form.productCode)}`, { replace: true }),
+      () => navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(form.productCode)}`, { replace: true }),
     );
 
   const update = (current: ProductDetail) =>
@@ -140,66 +102,61 @@ function ProductEntry({ code }: { code: string }) {
       productValid(form),
       () => request(pathOf(code), { method: "PUT", body: productUpdateBody(form, current.version) }),
       message("MSG-C14", { 対象: "商品" }).text,
-      () => read(PRODUCT_FIELDS),
+      () => product.settle(PRODUCT_FIELDS),
     );
 
   const addPrice = () =>
     operate(
       "price",
-      priceValid(price),
-      () => request(`${pathOf(code)}/standard-prices`, { method: "POST", body: priceBody(price) }),
+      priceValid(price.form),
+      () => request(`${pathOf(code)}/standard-prices`, { method: "POST", body: priceBody(price.form) }),
       message("MSG-C13", { 対象: "標準単価" }).text,
-      async () => {
-        setPrice(EMPTY_PRICE);
-        await read();
-      },
+      price.reset,
     );
 
+  const { busy } = record;
   const actions: Action[] = [];
-  if (isNew) actions.push({ id: "create", kind: "primary", label: "商品を登録", onClick: create, busy: act.busy });
+  if (isNew) actions.push({ id: "create", kind: "primary", label: "商品を登録", onClick: create, busy });
   else if (detail) {
     actions.push(
-      { id: "change", kind: "normal", label: "商品を変更", onClick: () => update(detail), busy: act.busy },
-      { id: "price", kind: "normal", label: "標準単価を足す", onClick: addPrice, busy: act.busy },
+      { id: "change", kind: "normal", label: "商品を変更", onClick: () => update(detail), busy },
+      { id: "price", kind: "normal", label: "標準単価を足す", onClick: addPrice, busy },
     );
   }
-  actions.push({
-    id: "list",
-    kind: "back",
-    label: "一覧へ戻る",
-    onClick: () => navigate("/sc-21"),
-    confirm: dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
-  });
+  actions.push(backAction("一覧へ戻る", dirty, () => navigate(screenPath("SC-21"))));
 
-  if (failure.guide) return <ErrorGuide kind={failure.guide} />;
+  if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
 
   return (
     <MasterEntryPage
       title="商品マスタ登録"
       number={detail ? { label: "商品コード", value: `${detail.product_code}　${detail.product_name}` } : undefined}
-      alerts={failure.notice(() => void read())}
+      alerts={record.failure.notice(() => {
+        record.failure.clear();
+        void record.reload();
+      })}
       actions={actions}
       sections={
-        !isNew && !detail ? (
+        record.loading ? (
           <TableSkeleton />
         ) : (
           <>
             <ProductSections
               isNew={isNew}
               form={form}
-              onChange={change}
+              onChange={product.set}
               deviceClasses={deviceClasses}
               taxCategories={taxCategories}
               showErrors={showErrors === "product"}
-              errors={failure.fields}
+              errors={record.errorsOf("product")}
             />
             {detail && (
               <PriceSection
                 rows={detail.standard_prices ?? []}
-                form={price}
-                onChange={(patch) => setPrice((now) => ({ ...now, ...patch }))}
+                form={price.form}
+                onChange={price.set}
                 showErrors={showErrors === "price"}
-                errors={failure.fields}
+                errors={record.errorsOf("price")}
               />
             )}
           </>

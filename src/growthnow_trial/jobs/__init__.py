@@ -9,6 +9,7 @@ from ..adapter.bootstrap.shared import Shared
 from ..adapter.persistence import AdvisoryJobLock, SqlJobLog, SqlPurgeStore
 from ..application.audit_app import PurgeExpiredData
 from ..application.common import system_clock
+from ..application.common.job_run import DONE, FAILED, JobEnd, run_job
 from ..application.master_app.initial_data import describe
 
 log = logging.getLogger("growthnow_trial.jobs")
@@ -27,12 +28,30 @@ def _run_master(job_id: str, settings, clock, files: Path | None) -> int:
             result = cases.initial_data.execute(files)
             status = result.status
             log.info("%s %s %s\n%s", job_id, status, result.message or "", describe(result.files))
-        return 0 if status == "正常終了" else 1
+        return 0 if status == DONE else 1
     except Exception as exc:  # noqa: BLE001  ジョブ記録を書けない失敗。例外の文は値を含みうるので出さない
         log.error("ジョブが失敗した（%s %s）", job_id, type(exc).__name__)
         return 1
     finally:
         engine.dispose()
+
+
+def _run_purge(job_id: str, settings, clock, delete_retained: bool) -> int:
+    """BT-14。見送りは 0。"""
+    engine = settings.engine()
+    purge_engine = settings.engine(purge=True)
+
+    def work(_run_id: int) -> JobEnd:
+        use_case = PurgeExpiredData(SqlPurgeStore(engine, purge_engine), clock)
+        return JobEnd(DONE, *use_case.run(delete_retained=delete_retained))
+
+    try:
+        status = run_job(job_id, lock=AdvisoryJobLock(engine), journal=SqlJobLog(engine), clock=clock,
+                         trigger="手動" if delete_retained else "定時", work=work)
+        return 1 if status == FAILED else 0
+    finally:
+        engine.dispose()
+        purge_engine.dispose()
 
 
 def run(job_id: str, settings, *, clock=None, delete_retained: bool = False, files: Path | None = None) -> int:
@@ -48,28 +67,6 @@ def run(job_id: str, settings, *, clock=None, delete_retained: bool = False, fil
         log.error("BT-16 は読み込むフォルダを指定する")
         return 2
     clock = clock or system_clock
-    if job_id != "BT-14":
-        return _run_master(job_id, settings, clock, files)
-    engine = settings.engine()
-    purge_engine = settings.engine(purge=True)
-    try:
-        trigger = "手動" if delete_retained else "定時"
-        journal = SqlJobLog(engine)
-        with AdvisoryJobLock(engine).hold(job_id) as got:
-            if not got:
-                row = journal.start(job_id, trigger, clock(), "見送り")
-                journal.finish(row, clock(), "見送り", 0, "前の回が動いているため見送った")
-                return 0
-            row = journal.start(job_id, trigger, clock(), "実行中")
-            try:
-                use_case = PurgeExpiredData(SqlPurgeStore(engine, purge_engine), clock)
-                count, detail = use_case.run(delete_retained=delete_retained)
-            except Exception as exc:  # noqa: BLE001  例外の文は値を含みうるので、種類だけを残す
-                log.error("ジョブが失敗した（%s %s）", job_id, type(exc).__name__)
-                journal.finish(row, clock(), "異常終了", 0, type(exc).__name__)
-                return 1
-            journal.finish(row, clock(), "正常終了", count, detail)
-            return 0
-    finally:
-        engine.dispose()
-        purge_engine.dispose()
+    if job_id == "BT-14":
+        return _run_purge(job_id, settings, clock, delete_retained)
+    return _run_master(job_id, settings, clock, files)

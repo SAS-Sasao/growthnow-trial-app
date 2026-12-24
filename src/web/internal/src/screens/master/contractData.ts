@@ -1,8 +1,9 @@
-// SC-08 の条件・区画の入力の値と、API の呼び出し（API-057〜061）。商品と請求先の引き口は masterLookups.ts
+// 契約単価の行・条件・区画の入力の値と、API の呼び出し（API-057〜061。SC-08・21）。商品と請求先の引き口は masterLookups.ts
 import { numberError, type DateRange, type StatusValue } from "../../../../shared";
-import { request } from "../../../../shared/app/api";
+import { readAll, request } from "../../../../shared/app/api";
 import type { Page } from "../../../../shared/app/types";
 import { NO_END, PRICE_RULE, endDateOf, endError } from "./edits";
+import { PAGE_SIZE } from "./listCommon";
 
 export interface ContractRow {
   institution_code: string;
@@ -11,10 +12,10 @@ export interface ContractRow {
   product_name?: string;
   valid_from: string;
   valid_to?: string | null;
-  contract_price: number;
-  standard_price?: number | null;
+  contract_price: number | string;
+  standard_price?: number | string | null;
   approval_status: StatusValue<"承認状態">;
-  entered_by?: string;
+  entered_by?: string | null;
   approved_by?: string | null;
   /** API-057 の形にはまだ無い（画面の設計は承認日時を出す） */
   approved_at?: string | null;
@@ -27,6 +28,8 @@ export const rowKeyOf = (r: ContractRow) => `${r.institution_code} ${r.product_c
 export interface ContractConditions {
   institution: string;
   product: string;
+  /** この日に当たる契約単価（SC-21 の適用日） */
+  validOn: string;
   validFrom: DateRange;
   statuses: string[];
   enteredBy: string;
@@ -35,26 +38,27 @@ export interface ContractConditions {
 export const DEFAULT_CONDITIONS: ContractConditions = {
   institution: "",
   product: "",
+  validOn: "",
   validFrom: { from: "", to: "" },
   statuses: ["入力" satisfies StatusValue<"承認状態">],
   enteredBy: "",
 };
 
-export const PAGE_SIZE = 50;
 const CONTRACTS = "/api/internal/contract-prices";
 
-export const searchContracts = (c: ContractConditions, page: number) =>
+export const searchContracts = (c: ContractConditions, page: number, sort?: string) =>
   request<Page<ContractRow>>(CONTRACTS, {
     query: {
       institution_code: c.institution,
       product_code: c.product,
+      valid_on: c.validOn,
       valid_from_from: c.validFrom.from,
       valid_from_to: c.validFrom.to,
       approval_status: c.statuses,
       entered_by: c.enteredBy,
       page,
       size: PAGE_SIZE,
-      sort: "valid_from,institution_code,product_code",
+      sort,
     },
   });
 
@@ -64,13 +68,11 @@ export interface ContractKey {
   validFrom: string;
 }
 
+export const keyOf = (r: ContractRow): ContractKey => ({ institution: r.institution_code, product: r.product_code, validFrom: r.valid_from });
+
 /** 同じ医療機関と商品の組の全部の期間（承認状態を問わない） */
-export const readPair = async ({ institution, product }: ContractKey) =>
-  (
-    await request<Page<ContractRow>>(CONTRACTS, {
-      query: { institution_code: institution, product_code: product, size: 1000, sort: "valid_from" },
-    })
-  ).items;
+export const readPair = ({ institution, product }: ContractKey) =>
+  readAll<ContractRow>(CONTRACTS, { institution_code: institution, product_code: product, sort: "valid_from" });
 
 export interface ContractForm {
   institution: string;
@@ -89,6 +91,8 @@ export const EMPTY_CONTRACT: ContractForm = {
   price: "",
   rejectReason: "",
 };
+
+export const CONTRACT_FIELDS = Object.keys(EMPTY_CONTRACT) as (keyof ContractForm)[];
 
 export const contractFormOf = (r: ContractRow): ContractForm => ({
   institution: r.institution_code,

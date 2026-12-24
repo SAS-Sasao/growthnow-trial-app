@@ -1,21 +1,19 @@
-// SC-08 の検索条件と一覧
+// 契約単価の検索条件（SC-08・21）と、SC-08 の一覧
 import {
+  APPROVAL_STATUSES,
   CodeField,
   DataTable,
+  DateField,
   MultiSelectField,
   SearchPanel,
   SelectField,
-  StatusMark,
   choicesOf,
-  formatDate,
-  formatMoney,
   type FieldOption,
-  type RemoteColumn,
 } from "../../../../shared";
-import { APPROVAL_STATUSES } from "../../../../shared/statuses";
 import { institutionCodePicker, lookupInstitution } from "../institutions";
-import { PAGE_SIZE, rowKeyOf, type ContractConditions, type ContractRow } from "./contractData";
-import { endDateOf } from "./edits";
+import { contractColumns } from "./contractColumns";
+import { rowKeyOf, type ContractConditions, type ContractRow } from "./contractData";
+import { PAGE_SIZE } from "./listCommon";
 import { lookupProduct, productCodePicker } from "./masterLookups";
 
 export interface ContractSearchProps {
@@ -26,11 +24,16 @@ export interface ContractSearchProps {
   searching: boolean;
   offices: readonly FieldOption[];
   employees: readonly FieldOption[];
+  /** 「探す」がその画面の主な操作（SC-21） */
+  primary?: boolean;
+  /** 適用日の条件を出す（SC-21） */
+  withValidOn?: boolean;
 }
 
-export function ContractSearch({ cond, onChange, onSearch, onClear, searching, offices, employees }: ContractSearchProps) {
+export function ContractSearch({ cond, onChange, onSearch, onClear, searching, offices, employees, primary, withValidOn }: ContractSearchProps) {
   return (
     <SearchPanel
+      primary={primary}
       searching={searching}
       onSearch={onSearch}
       onClear={onClear}
@@ -40,6 +43,9 @@ export function ContractSearch({ cond, onChange, onSearch, onClear, searching, o
         onChange={(institution) => onChange({ ...cond, institution })} lookup={lookupInstitution} picker={institutionCodePicker(offices)} />
       <CodeField label="商品" subject="商品" value={cond.product}
         onChange={(product) => onChange({ ...cond, product })} lookup={lookupProduct} picker={productCodePicker} />
+      {withValidOn && (
+        <DateField label="適用日" hint="この日に当たる契約単価" value={cond.validOn} onChange={(validOn) => onChange({ ...cond, validOn })} />
+      )}
       <MultiSelectField label="承認状態" options={choicesOf(APPROVAL_STATUSES.map((s) => s.value))} values={cond.statuses}
         onChange={(statuses) => onChange({ ...cond, statuses })} />
       <SelectField label="入力者" placeholder="指定なし" options={employees} value={cond.enteredBy}
@@ -61,23 +67,23 @@ export interface ContractListProps {
 }
 
 export function ContractList({ rows, selectedKey, onOpen, nameOf, page, ...paging }: ContractListProps) {
-  const columns: (RemoteColumn<ContractRow> & { sortable?: false })[] = [
-    { key: "institution_code", header: "医療機関", width: 110, mono: true, pinned: true, render: (r) => r.institution_code },
-    { key: "institution_name", header: "医療機関名", width: 160, render: (r) => r.institution_name },
-    { key: "product_code", header: "商品", width: 110, mono: true, render: (r) => r.product_code },
-    { key: "product_name", header: "商品名", width: 180, render: (r) => r.product_name },
-    { key: "valid_from", header: "適用開始日", width: 110, render: (r) => formatDate(r.valid_from) },
-    { key: "valid_to", header: "適用終了日", width: 110, render: (r) => formatDate(endDateOf(r.valid_to)) },
-    { key: "contract_price", header: "契約単価", width: 120, align: "end", render: (r) => formatMoney(r.contract_price, { decimals: 2 }) },
-    { key: "standard_price", header: "標準単価", width: 120, align: "end", render: (r) => formatMoney(r.standard_price, { decimals: 2 }) },
-    { key: "approval_status", header: "承認状態", width: 110, render: (r) => <StatusMark kind="承認状態" status={r.approval_status} /> },
-    { key: "entered_by", header: "入力者", width: 130, render: (r) => nameOf(r.entered_by) },
-  ];
+  const column = contractColumns(nameOf);
   return (
     <DataTable
       caption="契約単価の一覧"
       subject="契約単価"
-      columns={columns}
+      columns={[
+        { ...column.institutionCode, pinned: true },
+        column.institutionName,
+        column.productCode,
+        column.productName,
+        column.validFrom,
+        column.validTo,
+        column.contractPrice,
+        column.standardPrice,
+        column.status,
+        column.enteredBy,
+      ]}
       rows={rows}
       page={page}
       pageSize={PAGE_SIZE}
