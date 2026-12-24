@@ -122,12 +122,15 @@ export type TextFieldProps = FieldCommonProps &
     /** 番号・コードの欄は番号の書体にする */
     code?: boolean;
     ref?: Ref<HTMLInputElement>;
+    /** 形の確認（validation.ts）。欄を離れた後と登録を押した後に、空でない値を確かめる */
+    check?: (value: string) => string | undefined;
   };
 
-export function TextField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, code, type = "text", onBlur, className, ...rest }: TextFieldProps) {
-  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+export function TextField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, code, type = "text", onBlur, className, check, ...rest }: TextFieldProps) {
+  const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  const formatError = visible && value !== "" ? check?.(value) : undefined;
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError}>
+    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? formatError}>
       {(control) => (
         <input
           {...rest}

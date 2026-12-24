@@ -16,6 +16,8 @@ export interface DateRangeCondition {
   value: DateRange;
   onChange: (value: DateRange) => void;
   error?: string;
+  /** 今日・今週・今月の後に足す速い選び（60 日以内に切れる など） */
+  shortcuts?: readonly { label: string; range: (today: string) => DateRange }[];
 }
 
 export interface NumberRange {
@@ -138,6 +140,11 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 <button type="button" onClick={() => range.onChange(todayRange(base))}>今日</button>
                 <button type="button" onClick={() => range.onChange(weekRange(base))}>今週</button>
                 <button type="button" onClick={() => range.onChange(monthRange(base))}>今月</button>
+                {range.shortcuts?.map((shortcut) => (
+                  <button key={shortcut.label} type="button" onClick={() => range.onChange(shortcut.range(base))}>
+                    {shortcut.label}
+                  </button>
+                ))}
               </div>
               <span id={hintId} className={styles.hint}>例: 2026/1/5</span>
               {range.error && <FieldError id={errorId} className={styles.error} text={range.error} />}

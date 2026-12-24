@@ -16,10 +16,13 @@ from ...application.access_app import (AuthorizeRequest, ChangePassword, GetHelp
                                        ManageUsersAndRoles, RequestPasswordReset, SetNewPassword, UnlockAccount)
 from ...application.audit_app import SearchOperationLogs
 from ...application.common import Clock, system_clock
+from ...application.master_app.reader import MasterReader
 from ...domain.access.role import CONTACT, EMPLOYEE
 from ..auth import LocalIdentityProvider, SessionCookie
 from ..errors import StartupError
-from ..persistence import SqlAlchemyUnitOfWork, make_engine
+from ..persistence import make_engine
+from . import master_org, master_party, master_price
+from .shared import Shared
 
 log = logging.getLogger("growthnow_trial.bootstrap")
 
@@ -142,6 +145,10 @@ class Composition:
     identity_provider: IdentityProvider
     clock: Clock
     engine: Engine
+    master_party: master_party.PartyCases
+    master_price: master_price.PriceCases
+    master_org: master_org.OrgCases
+    master_reader: MasterReader
 
 
 class AdapterAssembler:
@@ -173,9 +180,8 @@ class AdapterAssembler:
         provider = self._identity_provider()
         engine = settings.engine()
 
-        def uow_factory():
-            return SqlAlchemyUnitOfWork(engine)
-
+        shared = Shared(engine, clock)
+        uow_factory = shared.uow_factory()
         help_desk = settings.help_desk
         cases = UseCases(
             login=Login(uow_factory, provider, clock, SessionCookie.new_id),
@@ -190,7 +196,11 @@ class AdapterAssembler:
             change_password=ChangePassword(uow_factory, provider, clock),
             temporary_password=IssueTemporaryPassword(uow_factory, provider, clock),
             unlock=UnlockAccount(uow_factory, provider, clock))
-        return Composition(settings, cases, AuthorizeRequest(uow_factory, clock), provider, clock, engine)
+        party = master_party.compose(shared)
+        price = master_price.compose(shared)
+        org = master_org.compose(shared)
+        return Composition(settings, cases, AuthorizeRequest(uow_factory, clock), provider, clock, engine,
+                           party, price, org, MasterReader(price.price_reader, org.calendar_reader))
 
     def assemble(self):
         """組み立てた部品を載せた FastAPI を返す(試験が使う呼び口)。"""

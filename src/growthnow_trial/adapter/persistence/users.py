@@ -8,6 +8,7 @@ from sqlalchemy import text
 from ...application.access_app.ports import UserCriteria
 from ...application.common import Actor
 from ...domain.access import Role, User
+from .query import like_contains, order_by
 from .rows import delete_row, insert_row, update_row
 
 _USER_COLUMNS = ("user_id, user_type, employee_no, contact_no, login_id, user_status, version, mfa_required, "
@@ -75,7 +76,7 @@ class SqlUserRepository:
 
     def search(self, criteria: UserCriteria, *, limit: int, offset: int) -> list[dict]:
         where, params = self._conditions(criteria)
-        order = ", ".join(f"{_SORTS[name]} {'DESC NULLS LAST' if desc else 'ASC'}" for name, desc in criteria.sort)
+        order = order_by(criteria.sort, _SORTS)
         return self._all(
             "SELECT u.user_id, u.user_type, u.login_id, u.user_status, u.last_login_at, "
             "coalesce(c.contact_name, e.employee_name) AS display_name, "
@@ -99,10 +100,9 @@ class SqlUserRepository:
                 parts.append(condition)
                 params[name] = value
         if criteria.keyword:
-            escaped = criteria.keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             parts.append("(u.login_id ILIKE :keyword OR e.employee_name ILIKE :keyword "
                          "OR c.contact_name ILIKE :keyword)")
-            params["keyword"] = f"%{escaped}%"
+            params["keyword"] = like_contains(criteria.keyword)
         return " WHERE " + " AND ".join(parts), params
 
     # ---------------------------------------------------------------- 役割

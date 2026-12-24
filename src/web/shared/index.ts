@@ -14,6 +14,7 @@ export * from "./statuses";
 export * from "./parts/ActionBar";
 export * from "./parts/AppShell";
 export * from "./parts/BarcodeReader";
+export * from "./parts/CalendarTable";
 export * from "./parts/CodeField";
 export * from "./parts/Concurrency";
 export * from "./parts/DataTable";

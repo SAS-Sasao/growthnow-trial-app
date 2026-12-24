@@ -26,7 +26,7 @@ def run(job_id: str, settings, *, clock=None, delete_retained: bool = False) -> 
     try:
         trigger = "手動" if delete_retained else "定時"
         journal = SqlJobLog(engine)
-        with AdvisoryJobLock(engine).hold(f"job:{job_id}") as got:
+        with AdvisoryJobLock(engine).hold(job_id) as got:
             if not got:
                 row = journal.start(job_id, trigger, clock(), "見送り")
                 journal.finish(row, clock(), "見送り", 0, "前の回が動いているため見送った")

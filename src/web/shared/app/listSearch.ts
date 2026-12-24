@@ -14,9 +14,11 @@ export interface ListSearchOptions<C, Row> {
   onError: (error: unknown) => void;
   /** 探し始めるとき（開いている 1 件を閉じるなど） */
   onStart?: () => void;
+  /** false の間は探さない（まだ開いていないタブ）。true になったときに 1 回目を探す */
+  enabled?: boolean;
 }
 
-export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart }: ListSearchOptions<C, Row>) {
+export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, enabled = true }: ListSearchOptions<C, Row>) {
   const [cond, setCond] = useRetainedState<C>(`${key}-conditions`, defaults());
   const [query, setQuery] = useRetainedState(`${key}-query`, { cond: defaults(), page: 1 });
   const [list, setList] = useState<{ rows: Row[]; total: number; over: boolean } | null>(null);
@@ -46,11 +48,11 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart }
   };
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !enabled) return;
     started.current = true;
     void run(latest.current);
-    // 画面を開いたときの 1 回だけ
-  }, []);
+    // 使い始めたときの 1 回だけ
+  }, [enabled]);
 
   return {
     /** 検索の欄に入れている条件 */

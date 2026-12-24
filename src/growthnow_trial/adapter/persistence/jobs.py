@@ -1,7 +1,5 @@
-"""定時のジョブの二重起動の防止(DP-05)・ジョブ記録(EN-051)・保存期間超過データの削除。"""
+"""ジョブ記録(EN-051)・保存期間超過データの削除。"""
 from __future__ import annotations
-
-import contextlib
 
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
@@ -9,34 +7,19 @@ from sqlalchemy.engine import Engine
 from ...domain.access import BATCH_USER_ID as WRITER
 
 
-class AdvisoryJobLock:
-    def __init__(self, engine: Engine):
-        self.engine = engine
-
-    @contextlib.contextmanager
-    def hold(self, name: str):
-        """取れたら True を渡す。抜けるときに放す。"""
-        with self.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-            got = conn.execute(text("SELECT pg_try_advisory_lock(hashtext(:n))"), {"n": name}).scalar()
-            try:
-                yield got
-            finally:
-                if got:
-                    conn.execute(text("SELECT pg_advisory_unlock(hashtext(:n))"), {"n": name})
-
-
 class SqlJobLog:
     def __init__(self, engine: Engine):
         self.engine = engine
 
-    def start(self, job_id: str, trigger: str, started_at, status: str) -> int:
+    def start(self, job_id: str, trigger: str, started_at, status: str, *, started_by: str | None = None) -> int:
         with self.engine.begin() as conn:
             return conn.execute(text(
-                "INSERT INTO job_log (job_id, trigger_type, started_at, finished_at, run_status, created_by, "
-                "created_program, updated_by, updated_program) VALUES (:job, :trigger, :at, "
+                "INSERT INTO job_log (job_id, trigger_type, started_by, started_at, finished_at, run_status, "
+                "created_by, created_program, updated_by, updated_program) VALUES (:job, :trigger, :started_by, :at, "
                 "CASE WHEN :status = '見送り' THEN CAST(:at AS timestamptz) END, :status, :w, :job, :w, :job) "
                 "RETURNING job_run_id"),
-                {"job": job_id, "trigger": trigger, "at": started_at, "status": status, "w": WRITER}).scalar()
+                {"job": job_id, "trigger": trigger, "started_by": started_by, "at": started_at, "status": status,
+                 "w": WRITER}).scalar()
 
     def finish(self, job_run_id: int, finished_at, status: str, count: int, detail: str) -> None:
         with self.engine.begin() as conn:

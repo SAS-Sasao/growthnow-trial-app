@@ -89,6 +89,9 @@ const NOTICES: readonly { key: keyof MenuNotices; screenId: string; label: strin
   },
 ];
 
+/** 件数から開くときに、行き先の画面へ渡す条件 */
+const QUERIES: Partial<Record<keyof MenuNotices, string>> = { expiring_licenses: "?license=expiring" };
+
 export function InternalMenu() {
   const me = useMe();
   const [counts, setCounts] = useState<MenuNotices | null>(null);
@@ -105,7 +108,7 @@ export function InternalMenu() {
   const items: NoticeCount[] = NOTICES.flatMap(({ key, screenId, label, text }) => {
     const count = counts?.[key] ?? 0;
     return count > 0
-      ? [{ label, count, to: screenPath(screenId), kind: "注意" as const, text: text(count.toLocaleString("ja-JP")) }]
+      ? [{ label, count, to: screenPath(screenId) + (QUERIES[key] ?? ""), kind: "注意" as const, text: text(count.toLocaleString("ja-JP")) }]
       : [];
   });
 

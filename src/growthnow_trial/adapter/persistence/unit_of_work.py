@@ -1,35 +1,37 @@
 """UnitOfWork の実装。セッションを 1 つ持ち、成功でコミット・例外でロールバック(DP-01)。"""
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from ...application.common import DuplicateKey, LockTimeout
+from .errors import translate
 from .operation_log import SqlOperationLogRepository
+from .outbox import OutboxTable
 from .users import SqlSessionStore, SqlUserRepository
 
-
-def _translate(exc: BaseException) -> Exception | None:
-    if not isinstance(exc, DBAPIError):
-        return None
-    state = getattr(exc.orig, "sqlstate", None)
-    if state in ("55P03", "40P01"):  # 待ちの上限・行き詰まり(もう一度の操作で通る)
-        return LockTimeout()
-    if state == "23505":
-        return DuplicateKey()
-    return None
+_TAKEN = frozenset({"engine", "repositories", "session", "users", "sessions", "operation_logs", "outbox"})
 
 
 class SqlAlchemyUnitOfWork:
-    def __init__(self, engine: Engine):
+    """repositories は「属性の名前=セッションを受けて作る型」。組ごとのリポジトリをここで足す。"""
+
+    def __init__(self, engine: Engine, **repositories: Callable[[Session], object]):
+        if _TAKEN & set(repositories):
+            raise ValueError(f"もう使っている名前: {sorted(_TAKEN & set(repositories))}")
         self.engine = engine
+        self.repositories = repositories
 
     def __enter__(self) -> "SqlAlchemyUnitOfWork":
         self.session = Session(self.engine)
         self.users = SqlUserRepository(self.session)
         self.sessions = SqlSessionStore(self.session)
         self.operation_logs = SqlOperationLogRepository(self.session)
+        self.outbox = OutboxTable(self.session)
+        for name, factory in self.repositories.items():
+            setattr(self, name, factory(self.session))
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:
@@ -38,7 +40,7 @@ class SqlAlchemyUnitOfWork:
                 try:
                     self.session.commit()
                 except DBAPIError as error:
-                    translated = _translate(error)
+                    translated = translate(error)
                     if translated is None:
                         raise
                     raise translated from None
@@ -46,6 +48,6 @@ class SqlAlchemyUnitOfWork:
                 self.session.rollback()
         finally:
             self.session.close()
-        translated = _translate(exc) if exc is not None else None
+        translated = translate(exc) if exc is not None else None
         if translated is not None:
             raise translated from None

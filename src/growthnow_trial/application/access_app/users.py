@@ -9,7 +9,7 @@ from ...domain.access import User, generate_temporary_password
 from ...domain.access.role import CONTACT
 from ...domain.access.user import ACTIVE, RETIRED, SUSPENDED, is_no_longer_working
 from ..audit_app import RecordOperation
-from ..common import Actor, BusinessError, Clock, ConcurrencyConflict, DuplicateKey, business_date, invalid
+from ..common import Actor, BusinessError, Clock, ConcurrencyConflict, DuplicateKey, business_date, check_result_limit, invalid
 from .common import run_with_provider
 from .ports import AccessUnitOfWorkFactory, IdentityProvider, UserCriteria
 
@@ -161,8 +161,7 @@ class ManageUsersAndRoles:
                client_address: str | None) -> tuple[list[dict], int]:
         with self.uow_factory() as uow:
             total = uow.users.count(criteria)
-            if total > SEARCH_LIMIT:
-                raise BusinessError("RESULT_LIMIT_OVER", LIMIT_MESSAGE)
+            check_result_limit(total, LIMIT_MESSAGE, limit=SEARCH_LIMIT)
             rows = uow.users.search(criteria, limit=size, offset=(page - 1) * size)
             self._record(uow, actor_id, client_address, audit.VIEW, None, f"利用者の検索 {total} 件")
         for row in rows:

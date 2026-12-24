@@ -1,7 +1,7 @@
-// 医療機関と営業所を引く口（API-038・062）。どちらも後の周で作るので、引けないときは入れたコードのまま扱う
+// 医療機関と営業所を引く口（API-038・062）
 import { useEffect, useRef, useState } from "react";
 import { institutionPicker, type CodeMatch, type CodePicker, type FieldOption } from "../../../shared";
-import { ApiError, request } from "../../../shared/app/api";
+import { request } from "../../../shared/app/api";
 import type { CodeList, InstitutionRow, Page } from "../../../shared/app/types";
 
 async function search(query: Record<string, string | number | undefined>) {
@@ -10,16 +10,13 @@ async function search(query: Record<string, string | number | undefined>) {
 
 export async function lookupInstitution(input: string): Promise<CodeMatch | readonly CodeMatch[] | null> {
   const toMatch = (row: InstitutionRow) => ({ code: row.institution_code, name: row.institution_name });
-  try {
+  // 医療機関コードは 10 桁まで。それより長い入力は名前だけで引く
+  if (input.length <= 10) {
     const exact = await search({ institution_code: input });
     if (exact.items.length > 0) return toMatch(exact.items[0]);
-    const found = await search({ keyword: input, size: 20 });
-    return found.items.length > 0 ? found.items.map(toMatch) : null;
-  } catch (error) {
-    // 引く口がまだ無いとき。存在は登録のときに API が確かめる
-    if (error instanceof ApiError && (error.status === 404 || error.status === 403)) return { code: input, name: "" };
-    throw error;
   }
+  const found = await search({ keyword: input, size: 20 });
+  return found.items.length > 0 ? found.items.map(toMatch) : null;
 }
 
 type Picker = typeof institutionPicker;

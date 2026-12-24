@@ -7,18 +7,18 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 
-def _text(max_length: int, min_length: int = 1):
+def text_field(max_length: int, min_length: int = 1):
     return Annotated[str, StringConstraints(min_length=min_length, max_length=max_length, pattern=r"^[^\x00]*$")]
 
 
 Email = Annotated[str, StringConstraints(max_length=254, pattern=r"^[^@\s\x00]+@[^@\s\x00]+\.[^@\s\x00]+$")]
 Version = Annotated[int, Field(ge=1, le=2_147_483_647)]
-RoleCodes = list[_text(40)]
+RoleCodes = list[text_field(40)]
 
 
 class LocalLogin(BaseModel):
-    login_id: _text(254)
-    password: _text(64)
+    login_id: text_field(254)
+    password: text_field(64)
 
 
 class Logout(BaseModel):
@@ -26,44 +26,44 @@ class Logout(BaseModel):
 
 
 class ResetRequest(BaseModel):
-    login_id: _text(254)
+    login_id: text_field(254)
 
 
 class ResetConfirm(BaseModel):
-    token: _text(200)
-    new_password: _text(256)
+    token: text_field(200)
+    new_password: text_field(256)
 
 
 class PasswordChange(BaseModel):
-    current_password: _text(64)
-    new_password: _text(256)
+    current_password: text_field(64)
+    new_password: text_field(256)
 
 
-class _Blank(BaseModel):
+class BlankAsAbsent(BaseModel):
     @field_validator("*", mode="before")
     @classmethod
     def blank_is_absent(cls, value):
         return None if value == "" else value
 
 
-class NewEmployee(_Blank):
-    employee_name: _text(60) | None = None
-    office_code: _text(4) | None = None
+class NewEmployee(BlankAsAbsent):
+    employee_name: text_field(60) | None = None
+    office_code: text_field(4) | None = None
     email: Email | None = None
 
 
-class NewContact(_Blank):
-    institution_code: _text(10)
-    contact_name: _text(60)
-    department_name: _text(60) | None = None
+class NewContact(BlankAsAbsent):
+    institution_code: text_field(10)
+    contact_name: text_field(60)
+    department_name: text_field(60) | None = None
     email: Email | None = None
     invoice_recipient: bool | None = None
 
 
-class UserRegister(_Blank):
+class UserRegister(BlankAsAbsent):
     user_type: Literal["社員", "医療機関担当者"]
-    login_id: _text(254)
-    employee_no: _text(10) | None = None
+    login_id: text_field(254)
+    employee_no: text_field(10) | None = None
     employee: NewEmployee | None = None
     contact: NewContact | None = None
     role_codes: RoleCodes
@@ -76,22 +76,22 @@ class UserRegister(_Blank):
 class EmployeeChange(BaseModel):
     employment_status: Literal["在籍", "退職"] | None = None
     retired_on: dt.date | Literal[""] | None = None
-    employee_name: _text(60) | None = None
-    office_code: _text(4) | None = None
+    employee_name: text_field(60) | None = None
+    office_code: text_field(4) | None = None
     email: Email | Literal[""] | None = None
 
 
 class ContactChange(BaseModel):
     contact_status: Literal["担当中", "担当外"] | None = None
-    contact_name: _text(60) | None = None
-    department_name: _text(60, 0) | None = None
+    contact_name: text_field(60) | None = None
+    department_name: text_field(60, 0) | None = None
     email: Email | None = None  # 医療機関担当者のメールアドレスは必須(SC-22)
     invoice_recipient: bool | None = None
 
 
 class UserUpdate(BaseModel):
     version: Version
-    login_id: _text(254) | None = None
+    login_id: text_field(254) | None = None
     contact: ContactChange | None = None
     employee: EmployeeChange | None = None
 

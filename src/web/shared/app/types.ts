@@ -126,7 +126,7 @@ export interface Help {
   screens: { screen_id: string; screen_name: string; usage: string }[];
 }
 
-/** API-038（後の周で作る。引けないときは入れたコードのまま扱う） */
+/** API-038（社員の利用者の画面で医療機関を引く分） */
 export interface InstitutionRow {
   institution_code: string;
   institution_name: string;
@@ -135,7 +135,7 @@ export interface InstitutionRow {
   trade_status?: string;
 }
 
-/** API-062（後の周で作る） */
+/** API-062 */
 export interface CodeList {
   items: { code: string; name: string; active?: boolean }[];
 }

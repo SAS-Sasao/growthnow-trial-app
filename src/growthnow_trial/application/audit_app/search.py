@@ -5,13 +5,12 @@ import datetime as dt
 from dataclasses import dataclass
 
 from ...domain import audit
-from ..common import BusinessError, Clock
+from ..common import SCREEN_LIMIT, Clock, check_result_limit
 from .record import AuditUnitOfWorkFactory, RecordOperation
 
 # 並び順に使えるキー(列の名前)
 LOG_SORT_KEYS = ("log_no", "operated_at", "user_id", "operation_type", "function_id", "result")
 
-SCREEN_LIMIT = 1000
 CSV_LIMIT = 100_000
 LIMIT_MESSAGE = "条件に合う操作記録が 1,000 件（CSV は 100,000 行）を超えました。条件を絞ってください"
 
@@ -39,8 +38,7 @@ class SearchOperationLogs:
                page: int = 1, size: int = 50, as_csv: bool = False) -> tuple[list[dict], int]:
         with self.uow_factory() as uow:
             total = uow.operation_logs.count(criteria)
-            if total > (CSV_LIMIT if as_csv else SCREEN_LIMIT):
-                raise BusinessError("RESULT_LIMIT_OVER", LIMIT_MESSAGE)
+            check_result_limit(total, LIMIT_MESSAGE, limit=CSV_LIMIT if as_csv else SCREEN_LIMIT)
             rows = uow.operation_logs.search(criteria, limit=None if as_csv else size,
                                              offset=0 if as_csv else (page - 1) * size)
             RecordOperation(uow.operation_logs, self.clock).record(

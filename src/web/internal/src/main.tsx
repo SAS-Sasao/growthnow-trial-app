@@ -4,6 +4,13 @@ import { createRoot } from "react-dom/client";
 import { AppRoot } from "../../shared/app/AppRoot";
 import "../../shared/styles/base.css";
 import { INTERNAL_MENU, InternalMenu } from "./screens/InternalMenu";
+import { BillingPartyScreen } from "./screens/master/BillingParty";
+import { BusinessCalendarScreen } from "./screens/master/BusinessCalendar";
+import { InstitutionScreen } from "./screens/master/Institution";
+import { MasterListScreen } from "./screens/master/MasterList";
+import { ContractPriceScreen } from "./screens/master/ContractPrice";
+import { InvoiceIssuerScreen } from "./screens/master/InvoiceIssuer";
+import { ProductScreen } from "./screens/master/Product";
 import { OperationLogsScreen } from "./screens/OperationLogs";
 import { UsersScreen } from "./screens/Users";
 
@@ -20,6 +27,13 @@ createRoot(document.getElementById("root")!).render(
       menu={INTERNAL_MENU}
       menuScreen={<InternalMenu />}
       screens={[
+        { screenId: "SC-06", element: <InstitutionScreen /> },
+        { screenId: "SC-21", element: <MasterListScreen /> },
+        { screenId: "SC-29", element: <BillingPartyScreen /> },
+        { screenId: "SC-07", element: <ProductScreen /> },
+        { screenId: "SC-08", element: <ContractPriceScreen /> },
+        { screenId: "SC-35", element: <BusinessCalendarScreen /> },
+        { screenId: "SC-36", element: <InvoiceIssuerScreen /> },
         { screenId: "SC-22", element: <UsersScreen /> },
         { screenId: "SC-23", element: <OperationLogsScreen /> },
       ]}

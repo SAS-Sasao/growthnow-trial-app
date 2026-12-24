@@ -5,6 +5,7 @@ import { Formats, Messages, Statuses, Tokens } from "./foundations";
 import {
   ActionBarSample,
   AppShellSample,
+  CalendarSample,
   ConflictSample,
   FieldListSample,
   FieldSample,
@@ -32,6 +33,7 @@ export const basePages: CatalogPage[] = [
   { path: "notice-text", title: "知らせの件数（画面の文言）", group: "操作と知らせ", element: <NoticeTextSample /> },
   { path: "pa-09", title: "書式", group: "表示", element: <FormatPartSample /> },
   { path: "pa-10", title: "区分の値", group: "表示", element: <StatusPartSample /> },
+  { path: "calendar-table", title: "日ごとの暦の表", group: "表示", element: <CalendarSample /> },
   { path: "pa-16", title: "項目の表示", group: "表示", element: <FieldListSample /> },
   { path: "pa-19", title: "案内の区画", group: "表示", element: <GuideSample /> },
   { path: "pa-01", title: "操作の帯", group: "操作と知らせ", element: <ActionBarSample /> },

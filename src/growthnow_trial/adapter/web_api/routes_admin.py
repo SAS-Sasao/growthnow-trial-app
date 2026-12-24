@@ -14,35 +14,13 @@ from ...domain.access.role import CONTACT, EMPLOYEE
 from ...domain.access.user import ACTIVE, SUSPENDED
 from ...domain.audit import OPERATION_KINDS, RESULTS
 from . import schemas
+from .common import Page, Size, actor, aware, choice, page_body, sort_keys
 
 # CSV の見出しは画面(SC-23)の項目の名前
 LOG_CSV = (("操作日時", "operated_at"), ("利用者", "user_id"), ("入力ログイン ID", "login_id_input"),
            ("操作種別", "operation_type"), ("結果", "result"), ("機能 ID", "function_id"),
            ("対象データ", "target_table"), ("対象キー", "target_key"), ("操作内容", "operation_detail"),
            ("接続元", "client_address"))
-
-
-def _sort(value: str | None, allowed: tuple[str, ...], default):
-    """"-operated_at,log_no" の形。先頭の - は降順。"""
-    if not value:
-        return default
-    result = []
-    for part in value.split(","):
-        name = part.strip().lstrip("-")
-        if name not in allowed:
-            raise invalid("sort", "使えない並び順です")
-        result.append((name, part.strip().startswith("-")))
-    return tuple(result)
-
-
-def _choice(field: str, value: str | None, allowed: tuple[str, ...]) -> None:
-    """区分の検索条件。指定が無い(空を含む)か、決まった値のどれか。"""
-    if value and value not in allowed:
-        raise invalid(field, "使えない値です")
-
-
-def _aware(value: dt.datetime | None) -> dt.datetime | None:
-    return value.replace(tzinfo=JST) if value and value.tzinfo is None else value
 
 
 def _cell(value) -> str:
@@ -58,30 +36,26 @@ def _cell(value) -> str:
 def build_router(cases) -> APIRouter:
     router = APIRouter()
 
-    def actor(request: Request) -> dict:
-        return {"actor_id": request.state.principal.user.user_id, "client_address": request.state.client_address}
-
     @router.get("/api/internal/users")
     def search_users(request: Request, user_type: str | None = None, keyword: str | None = Query(None, max_length=254),
                      role_code: str | None = None, user_status: str | None = None,
                      institution_code: str | None = None, office_code: str | None = None,
                      last_login_at_from: dt.datetime | None = None, last_login_at_to: dt.datetime | None = None,
-                     page: int = Query(1, ge=1, le=100_000), size: int = Query(50, ge=1, le=100),
-                     sort: str | None = None):
-        start, end = _aware(last_login_at_from), _aware(last_login_at_to)
+                     page: Page = 1, size: Size = 50, sort: str | None = None):
+        start, end = aware(last_login_at_from), aware(last_login_at_to)
         if start and end and start > end:
             raise invalid("last_login_at_to", "開始より後の日時を入れてください")
-        _choice("user_type", user_type, (EMPLOYEE, CONTACT))
-        _choice("user_status", user_status, (ACTIVE, SUSPENDED))
+        choice("user_type", user_type, (EMPLOYEE, CONTACT))
+        choice("user_status", user_status, (ACTIVE, SUSPENDED))
         criteria = UserCriteria(
             user_type=user_type, keyword=keyword, role_code=role_code, user_status=user_status,
             institution_code=institution_code, office_code=office_code, last_login_at_from=start,
-            last_login_at_to=end, sort=_sort(sort, USER_SORT_KEYS, (("user_type", False), ("login_id", False))))
+            last_login_at_to=end, sort=sort_keys(sort,USER_SORT_KEYS, (("user_type", False), ("login_id", False))))
         rows, total = cases.users.search(criteria, page=page, size=size, **actor(request))
         keys = ("user_id", "user_type", "login_id", "user_status", "last_login_at", "display_name", "roles",
                 "locked")
         items = [{k: row[k] for k in keys if row.get(k) is not None} for row in rows]
-        return {"items": items, "page": page, "size": size, "total": total}
+        return page_body(items, page, size, total)
 
     @router.post("/api/internal/users", status_code=201)
     def register_user(body: schemas.UserRegister, request: Request):
@@ -126,20 +100,20 @@ def build_router(cases) -> APIRouter:
                        operation_type: str | None = None, function_id: str | None = None,
                        target_table: str | None = None, target_key: str | None = None,
                        client_address: str | None = None, result: str | None = None,
-                       page: int = Query(1, ge=1, le=100_000), size: int = Query(50, ge=1, le=100),
+                       page: Page = 1, size: Size = 50,
                        sort: str | None = None, format: str = Query("json", pattern="^(json|csv)$")):
-        start, end = _aware(operated_at_from), _aware(operated_at_to)
+        start, end = aware(operated_at_from), aware(operated_at_to)
         if start and end and start > end:
             raise invalid("operated_at_to", "開始より後の日時を入れてください")
         types = tuple(t for value in request.query_params.getlist("operation_type") for t in value.split(",") if t)
         for value in types:
-            _choice("operation_type", value, OPERATION_KINDS)
-        _choice("result", result, RESULTS)
+            choice("operation_type", value, OPERATION_KINDS)
+        choice("result", result, RESULTS)
         criteria = LogCriteria(
             operated_at_from=start, operated_at_to=end, user_id=user_id, operation_types=types,
             function_id=function_id, target_table=target_table, target_key=target_key,
             client_address=client_address, result=result,
-            sort=_sort(sort, LOG_SORT_KEYS, (("operated_at", True), ("log_no", True))))
+            sort=sort_keys(sort, LOG_SORT_KEYS,(("operated_at", True), ("log_no", True))))
         as_csv = format == "csv"
         rows, total = cases.logs.search(criteria, page=page, size=size, as_csv=as_csv, **actor(request))
         if as_csv:
@@ -151,7 +125,7 @@ def build_router(cases) -> APIRouter:
                             headers={"Content-Disposition": 'attachment; filename="operation-logs.csv"'})
         items = [{key: (value.astimezone(JST).isoformat() if isinstance(value, dt.datetime) else value)
                   for key, value in row.items() if value is not None} for row in rows]
-        return {"items": items, "page": page, "size": size, "total": total}
+        return page_body(items, page, size, total)
 
     return router
 

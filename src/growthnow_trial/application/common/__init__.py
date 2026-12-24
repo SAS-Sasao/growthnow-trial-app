@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
-from typing import Protocol
+from typing import ContextManager, Protocol
 
 JST = dt.timezone(dt.timedelta(hours=9))
 Clock = Callable[[], dt.datetime]
@@ -38,6 +38,13 @@ MESSAGES: dict[str, str] = {
     "CURRENT_PASSWORD_MISMATCH": "今のパスワードが違います",
     "RESET_TOKEN_INVALID": "このリンクは期限が切れたか、もう使われています。もう一度申し込んでください",
     "MAIL_NOT_REGISTERED": "メールアドレスが登録されていないため、案内を送れません",
+    "DESTINATION_LIMIT_OVER": "納品先は 40 までです",
+    "GTIN_REQUIRED": "高度管理医療機器は GS1 バーコード番号が要ります",
+    "PRICE_NOT_EDITABLE": "承認した契約単価は直せません。新しい適用開始日で登録してください",
+    "NOT_PENDING_APPROVAL": "承認待ちではありません",
+    "BILLING_TYPE_MISMATCH": "医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます",
+    "CLOSING_GROUP_MISMATCH": "同じ請求先の医療機関と締め日区分が違います",
+    "PRICE_PERIOD_OVERLAP": "同じ期間に始まる単価がもうあります",
     "OPERATION_LOG_FAILED": "操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください",
     "INTERNAL_ERROR": "システムの中で誤りが起きました。時間をおいてもう一度操作してください",
 }
@@ -73,12 +80,59 @@ class DuplicateKey(Exception):
     """一意の制約に当たった(同時の登録)。"""
 
 
+# 画面の一覧の上限(DC-156)
+SCREEN_LIMIT = 1000
+
+
+def check_result_limit(total: int, message: str | None = None, *, limit: int = SCREEN_LIMIT) -> None:
+    """検索の件数が上限を超えたら RESULT_LIMIT_OVER。文言は機能ごとに違うので渡せる。"""
+    if total > limit:
+        raise BusinessError("RESULT_LIMIT_OVER", message)
+
+
+def require_in_scope(institution_codes: Collection[str] | None, institution_code: str) -> None:
+    """見られる範囲の外は、無いときと同じ NOT_FOUND。None は全部の医療機関を見られる。"""
+    if institution_codes is not None and institution_code not in institution_codes:
+        raise BusinessError("NOT_FOUND")
+
+
+def _shown(value) -> str:
+    if value is None or value == "":
+        return "（空）"
+    if isinstance(value, bool):
+        return "はい" if value else "いいえ"
+    return value.isoformat() if isinstance(value, dt.date) else str(value)
+
+
+def changes_detail(labels: Mapping[str, str], before: Mapping, after: Mapping) -> str:
+    """操作記録の操作内容。変えた項目の日本語名と前後の値(例: 単価 1100.00 → 1050.00)。
+
+    labels の順に、after にあって before と違う項目を並べる。
+    """
+    return "、".join(f"{label} {_shown(before.get(name))} → {_shown(after[name])}"
+                    for name, label in labels.items() if name in after and after[name] != before.get(name))
+
+
 @dataclass(frozen=True)
 class Actor:
     """行を書く利用者とプログラム(共通カラム)。"""
 
     user_id: str
     program: str
+
+
+class OutboxPort(Protocol):
+    """送信待ちの行を、業務の更新と同じ取引で足す(DP-06)。"""
+
+    def add(self, channel: str, source_key: str, *, at: dt.datetime, actor: Actor) -> bool:
+        """同じ送るキーの行がもうあれば足さずに False。"""
+
+
+class JobLockPort(Protocol):
+    """定時のジョブの二重の起動を止める(DP-05)。"""
+
+    def hold(self, job_id: str) -> ContextManager[bool]:
+        """取れたら True を渡し、抜けるときに放す。"""
 
 
 class UnitOfWork(Protocol):

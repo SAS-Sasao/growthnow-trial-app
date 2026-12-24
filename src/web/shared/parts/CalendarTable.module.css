@@ -1,0 +1,37 @@
+.frame {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  height: var(--size-行の高さ);
+  padding: var(--space-狭い) var(--space-標準);
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+
+.table thead th {
+  background: var(--color-見出しの面);
+  border-bottom-color: var(--color-罫線);
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.table .date {
+  font-family: var(--family-番号の書体);
+}
+
+.table tr[data-off] {
+  background: var(--color-見出しの面);
+}

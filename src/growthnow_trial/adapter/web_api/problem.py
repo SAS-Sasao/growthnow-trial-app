@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from ...application.common import MESSAGES, BusinessError, ConcurrencyConflict, LockTimeout
+from ...application.common import MESSAGES, BusinessError, ConcurrencyConflict, DuplicateKey, LockTimeout
 
 log = logging.getLogger("growthnow_trial.web")
 
@@ -18,7 +18,9 @@ STATUS = {
     "DUPLICATE_KEY": 409, "ACCOUNT_LOCKED": 423, "LOCK_TIMEOUT": 503, "OPERATION_LOG_FAILED": 500,
     "INTERNAL_ERROR": 500, "MASTER_NOT_FOUND": 422, "ROLE_NOT_ALLOWED": 422, "RESULT_LIMIT_OVER": 422,
     "PASSWORD_POLICY_VIOLATION": 422, "CURRENT_PASSWORD_MISMATCH": 422, "RESET_TOKEN_INVALID": 422,
-    "MAIL_NOT_REGISTERED": 422,
+    "MAIL_NOT_REGISTERED": 422, "DESTINATION_LIMIT_OVER": 422, "GTIN_REQUIRED": 422, "PRICE_NOT_EDITABLE": 422,
+    "NOT_PENDING_APPROVAL": 422, "BILLING_TYPE_MISMATCH": 422, "CLOSING_GROUP_MISMATCH": 422,
+    "PRICE_PERIOD_OVERLAP": 422,
 }
 
 
@@ -58,6 +60,7 @@ def register_handlers(app: FastAPI) -> None:
     app.add_exception_handler(BusinessError, business_error)
     app.add_exception_handler(ConcurrencyConflict, lambda request, _: problem(request, "VERSION_CONFLICT"))
     app.add_exception_handler(LockTimeout, lambda request, _: problem(request, "LOCK_TIMEOUT"))
+    app.add_exception_handler(DuplicateKey, lambda request, _: problem(request, "DUPLICATE_KEY"))
 
     def invalid_request(request: Request, error: RequestValidationError):
         # 入力の値は応答にもログにも写さない

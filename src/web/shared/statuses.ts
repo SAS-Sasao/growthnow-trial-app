@@ -41,7 +41,36 @@ export const OPERATION_RESULTS = [
   { value: "拒否", tone: "エラー" },
 ] as const satisfies readonly { value: string; tone: StatusTone }[];
 
+// 医療機関.取引状態（EN-008）の enum の順
+export const TRADE_STATUSES = [
+  { value: "取引中", tone: "完了" },
+  { value: "取引停止", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 商品.販売状態（specs/design/sales/entities の enum の順）
+export const SALES_STATUSES = [
+  { value: "販売中", tone: "完了" },
+  { value: "販売終了", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 契約単価.承認状態（specs/design/sales/entities の enum の順）
+export const APPROVAL_STATUSES = [
+  { value: "入力", tone: "注意" },
+  { value: "承認", tone: "完了" },
+  { value: "差し戻し", tone: "エラー" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 販売許可の有効期限に添える言葉（SC-21・SC-06）
+export const LICENSE_EXPIRIES = [
+  { value: "期限が近い", tone: "注意" },
+  { value: "期限切れ", tone: "エラー" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
 export const STATUS_TABLE = {
+  取引状態: TRADE_STATUSES,
+  販売状態: SALES_STATUSES,
+  承認状態: APPROVAL_STATUSES,
+  販売許可の期限: LICENSE_EXPIRIES,
   受注明細: ORDER_LINE_STATUSES,
   利用状態: USER_STATUSES,
   操作結果: OPERATION_RESULTS,
