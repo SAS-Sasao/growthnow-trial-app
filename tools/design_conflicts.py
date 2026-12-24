@@ -19,14 +19,16 @@
 
 使い方:
   uv run python tools/design_trace.py --conflicts         # 機能ごとに並べた表（Markdown）
-  uv run python tools/design_trace.py --conflicts --gaps  # 食い違いのある機能だけ
+  uv run python tools/design_trace.py --conflicts --gaps  # 要件の表の足りない行と、食い違いのある機能だけの表
+  uv run python tools/design_trace.py --conflicts --impl  # 実装できるかの点検の表と、並べた表
 """
 from __future__ import annotations
 
 import re
+import id_shapes
 
 CODE_RE = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
-DP_RE = re.compile(r"\bDP-\d{2,3}\b")
+DP_RE = re.compile(rf"\b{id_shapes.of('DP')}\b")
 # 排他のやり方（段の文・DP の決めの文から読む）
 MECH = {
     "行を取る（FOR UPDATE）": re.compile(r"FOR\s+UPDATE|悲観ロック", re.I),

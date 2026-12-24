@@ -8,11 +8,12 @@ description: 人が読む形（deliverables/ の HTML・Word・Excel・PowerPoin
 ```bash
 uv run python tools/visual_check.py                       # deliverables/ と docs/**/*.html を全部
 uv run python tools/visual_check.py --files deliverables/10-pm/DOC-P02-DS_*.xlsx   # 一部だけ
+uv run python tools/visual_check.py --kind pptx docx      # 形式で絞る（html・docx・xlsx・pptx。CI は形式の組ごとに分けて回し、xlsx は --shard 1/3 の形で 3 つに分ける）
 uv run python tools/visual_check.py --no-pdf              # PDF にする描き手が無いとき（ファイルの中身の検査だけ）
-uv run python tools/visual_check.py --engine office       # 本物の Office（Windows の Word・Excel・PowerPoint）で描く
+uv run python tools/visual_check.py --engine office       # 本物の Office（Windows の Word・Excel・PowerPoint）で描く（オーナーの指定があるときだけ）
 ```
 
-**手元に Office があれば本物の Office で見る。CI は LibreOffice。** `--engine auto`（既定）は、WSL から Windows の Office（COM）が使えれば Office、無ければ LibreOffice で PDF にする。
+**既定は LibreOffice で描く。本物の Office はオーナーが指定したときだけ使う。** `--engine` を付けなければ LibreOffice で PDF にする。`--engine office` は本物の Office、`--engine auto` は WSL から Windows の Office（COM）が使えれば Office、無ければ LibreOffice で PDF にする。
 LibreOffice では出ない崩れ（PowerPoint で表の行が伸びて下の帯に重なる、英数の語が「-」で折れる等）が Office では出る。どちらで描いたかは `report.json` の `files[].engine`（`office` / `libreoffice`）に残る。
 使えるかは `uv run python tools/office_export.py --check` で確かめる。
 
@@ -31,7 +32,7 @@ LibreOffice では出ない崩れ（PowerPoint で表の行が伸びて下の帯
 | P1・P2 | PowerPoint | 枠からはみ出す文字・スライドの外に出た図形 |
 | P3 | PowerPoint（engine が office のときだけ） | 本物の PowerPoint で開いた後の大きさで、表・図が下の帯（「詳細と注記」）に重なる |
 | S1 | 全部 | 様式の見本の印（○○・△△・XX・（サンプル））が残っている |
-| D0〜D3 | PDF にしたもの | 変換できない・ページの外の文字・ほぼ空のページ・ページ数が見込みより多い（印刷が崩れている） |
+| D0〜D3 | PDF にしたもの | 変換できない（D0 は致命。見ていないので合格にしない）・ページの外の文字・ほぼ空のページ・ページ数が見込みより多い（印刷が崩れている） |
 
 ## 手順（直すのは 1 回まで）
 

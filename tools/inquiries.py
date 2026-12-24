@@ -24,6 +24,7 @@ import pathlib
 import re
 import sys
 import zipfile
+import id_shapes
 
 import yaml
 
@@ -32,7 +33,7 @@ import spec_check
 
 INQ_FILE = "docs/01-requirements/shared/inquiries.yaml"
 CAND_DIR = "docs/01-requirements/shared/candidates"
-CAND_RE = re.compile(r"\bC-[A-Z]{2,3}-\d{2,3}\b")
+CAND_RE = re.compile(rf"\b{id_shapes.CANDIDATE}\b")
 NEEDED_BY = ["提案", "要件定義", "設計"]
 ANSWER_BY = ["内部", "顧客"]
 INTERNAL = "内部"
@@ -65,7 +66,7 @@ def merge(root: pathlib.Path, dry: bool) -> int:
         return 0
     inq = root / INQ_FILE
     text = inq.read_text(encoding="utf-8") if inq.exists() else INQ_META
-    nxt = max((int(n) for n in re.findall(r"\bINQ-(\d{3})\b", text)), default=0) + 1
+    nxt = max((int(n) for n in re.findall(rf"\b{id_shapes.of('INQ', capture=True)}\b", text)), default=0) + 1
     mapping: dict[str, str] = {}
     lines = []
     for it in new:
@@ -80,7 +81,7 @@ def merge(root: pathlib.Path, dry: bool) -> int:
         dumped = yaml.safe_dump([row], allow_unicode=True, sort_keys=False, width=1000)
         lines.append(re.sub(r"^", "  ", dumped, flags=re.M).rstrip(" ").rstrip("\n") + "\n")
     out = text if text.endswith("\n") else text + "\n"
-    out = re.sub(r"^items:\s*\[\]\s*$", "items:", out, flags=re.M)
+    out = re.sub(r"^items:[ \t]*\[\][ \t]*$", "items:", out, flags=re.M)   # 改行は残す（消すと次の行がつながる）
     if not re.search(r"^items:\s*$", out, re.M):
         out += "items:\n"
     out += "".join(lines)
@@ -163,12 +164,13 @@ def add_ref(path: pathlib.Path, item_id: str, key: str, value: str) -> bool:
                         return False
                     lines[found] = " " * ind + f"{key}: [{rest}, {value}]\n"
                 else:    # 次の行からのリスト
-                    k = found + 1
+                    k, pad = found + 1, ind + 2
                     while k < len(lines) and re.match(rf"^\s{{{ind},}}-\s", lines[k]):
-                        if lines[k].split("-", 1)[1].strip() == value:
+                        if lines[k].split("-", 1)[1].split(" #")[0].strip() == value:
                             return False
+                        pad = len(lines[k]) - len(lines[k].lstrip())   # 今ある並びの字下げにそろえる（キーと同じ深さの書き方もある）
                         k += 1
-                    lines.insert(k, " " * (ind + 2) + f"- {value}\n")
+                    lines.insert(k, " " * pad + f"- {value}\n")
         new = "".join(lines)
         yaml.safe_load(new)  # 壊していないか
         path.write_text(new, encoding="utf-8")
@@ -225,12 +227,12 @@ def client_view(doc):
 
 HIDDEN = "社内確認中"
 # 問合せの ID（「INQ-115〜119」の形の範囲も）
-_MENTION = re.compile(r"(?<![A-Za-z0-9-])INQ-(\d+)(?:[ \t]*[〜～~][ \t]*(?:INQ-)?(\d+))?(?![\d-])")
+_MENTION = re.compile(rf"(?<![A-Za-z0-9-]){id_shapes.of('INQ', capture=True)}(?:[ \t]*[〜～~][ \t]*(?:INQ-)?(\d+))?(?![\d-])")
 
 
 def numbers_of(rows) -> set[int]:
     """問合せの行の ID の番号。"""
-    return {int(m.group(1)) for r in rows if (m := re.fullmatch(r"INQ-(\d+)", str(r.get("id") or "")))}
+    return {int(m.group(1)) for r in rows if (m := re.fullmatch(id_shapes.of("INQ", capture=True), str(r.get("id") or "")))}
 
 
 def _span(m) -> range:
@@ -253,7 +255,7 @@ def hide_ids(text: str, numbers: set[int]) -> str:
         width = len(m.group(1))
         return "・".join([f"INQ-{n:0{width}d}" for n in span if n not in numbers] + [HIDDEN])
     # 文書の中の ID へのリンク（番号の形「No.115」のものも）は、リンクごと置き換える
-    linked = re.sub(r'<a class="ref" href="#id-INQ-(\d+)"[^>]*>[^<]*</a>',
+    linked = re.sub(rf'<a class="ref" href="#id-{id_shapes.of("INQ", capture=True)}"[^>]*>[^<]*</a>',
                     lambda m: HIDDEN if int(m.group(1)) in numbers else m.group(0), text)
     out = _MENTION.sub(one, linked)
     return out if out == text else re.sub(HIDDEN + r"(?:[ \t]*[・、,，][ \t]*" + HIDDEN + r")+", HIDDEN, out)

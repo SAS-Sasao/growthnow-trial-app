@@ -5,8 +5,12 @@ import pathlib
 import re
 import shlex
 
-from _common import LEAD_MARK, deny, lead_config, lead_session, match, policy, read_input, rel, root, who
-from _lead_bash import gh_reason, main_git, run_targets, signal_reason
+from _common import (LEAD_MARK, LOCAL_MODE, SWITCH, deny, lead_config, lead_session, local_source, match, policy,
+                     read_input, rel, root, test_locks, who)
+from _lead_bash import (PLAN_TOOLS, SHELLS, UNREADABLE, Git, expand, gh_reason, main_git, move, moved, plan_reason,
+                        root_reason, run_targets, shell_args, signal_reason, tool_outputs, unread_reason, unwrap)
+from _project_guards import (approval_reason, dependency_reason, git_override, mode_file_write, moves_remote_record,
+                             publish_reason, tunnel_reason, user_config_write, writes_git_record)
 
 inp = read_input()
 cmd = (inp.get("tool_input") or {}).get("command", "")
@@ -66,44 +70,82 @@ def injects_command(c: str) -> bool:
     return False
 
 
-def git_calls(c: str, depth: int = 0):
-    """コマンドの中の git の呼び出しを (副コマンド, 引数) で返す。bash -c・eval の中身も見る。引用符の中の文は呼び出しに数えない。"""
+def git_calls(c: str, where, depth: int = 0):
+    """コマンドの中の git の呼び出しを (副コマンド, 引数, 働く場所) で返す。bash -c・eval の中身も見る。引用符の中の文は呼び出しに数えない。
+    cd と git -C を追う。場所が読めないとき（cd "$X" など）は None。"""
     lex = shlex.shlex(c.replace("\\\n", " ").replace("`", ";"), posix=True, punctuation_chars=";|&()<>\n")
     lex.whitespace, lex.whitespace_split, lex.commenters = " \t\r", True, ""
     try:
         toks = list(lex)
     except ValueError:          # 引用符が閉じていないときは、空白で分けて見る
         toks = c.split()
-    parts = [[]]
+    parts, skip = [[]], False
     for t in toks:
         if set(t) <= set(";|&()\n"):
             parts.append([])
+            skip = False
+        elif skip:                                          # 行き先の指定の先（2>/dev/null の /dev/null）
+            skip = False
+        elif re.fullmatch(r"[<>&|]*[<>][<>&|]*", t):
+            if parts[-1] and parts[-1][-1].isdigit():
+                parts[-1].pop()
+            skip = True
         else:
             parts[-1].append(t)
     for words in parts:
         words = words[:next((i for i, w in enumerate(words) if w.startswith("#")), len(words))]     # コメント
+        marks, bare = unwrap(words)
+        if bare and bare[0] in ("cd", "pushd"):
+            to = [w for w in bare[1:] if w == "-" or not w.startswith("-")]
+            where = move(where, to[0] if to else "~")
         for i, t in enumerate(words):
             name = t.rpartition("/")[2]
             if depth < 2 and name == "eval":
-                yield from git_calls(" ".join(words[i + 1:]), depth + 1)
-            if depth < 2 and name in ("bash", "sh", "zsh"):
-                for j in range(i + 1, len(words) - 1):
-                    if re.fullmatch(r"-\w*c", words[j]):
-                        yield from git_calls(words[j + 1], depth + 1)
+                yield from git_calls(" ".join(words[i + 1:]), where, depth + 1)
+            if depth < 2 and name in SHELLS and (text := shell_args(words[i:])[0]):
+                yield from git_calls(text, where, depth + 1)
             if name != "git":
                 continue
-            j = i + 1
+            j, at = i + 1, moved(marks, where)                        # env -C・sudo -D の先
             while j < len(words) and words[j].startswith("-"):
+                if words[j] == "-C" and j + 1 < len(words):
+                    at = move(at, words[j + 1])
+                elif words[j].startswith(("--git-dir", "--work-tree")):
+                    at = None
                 j += 2 if words[j] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env") else 1
             if j < len(words):
-                yield words[j], words[j + 1:]
+                yield words[j], words[j + 1:], at
 
 
-def discards_changes(c: str) -> bool:
-    """作業の木の変更を黙って捨てる git の操作があるか。長い指定は省略形（--har）も見る。"""
-    for sub, args in git_calls(c):
+DISCARDS = "作業中の変更を捨てる操作は人が手で行う（git の --discard-changes・-f・checkout --・checkout <ファイル>・restore・clean -f・reset --hard）"
+
+
+SWITCH_HINT = "。枝を切り替えるだけなら git switch <枝> を使う"
+
+
+def checkout_paths(args: list[str], flags: list[str], end: int, where) -> str | None:
+    """-- を付けない git checkout が、ファイルを戻し得るときの理由。枝の切り替えと言い切れれば None。"""
+    if any(f == "--orphan" or re.fullmatch(r"-[qfmtl]*[bB].*", f) for f in flags):     # 枝を作る形はパスを取らない
+        return None
+    names = [a for a in args[:end] if a == "-" or not a.startswith("-")]
+    if not names or names in (["-"], ["@{-1}"]):
+        return None
+    if len(names) > 1:
+        return f"git checkout に「{' '.join(names)}」と並べるとファイルを書き戻して、{DISCARDS}{SWITCH_HINT}"
+    name = names[0]
+    if where is None or "$" in name:
+        return f"git checkout の「{name}」が枝かファイルか読めないので、{DISCARDS}{SWITCH_HINT}"
+    # 消したファイル（追跡の一覧にある）も、戻すと変更を捨てる。枝と同じ名前のファイルがある形も見分けられないので止める
+    if (where / name).exists() or Git.read(where, "ls-files", "--", name):
+        return f"git checkout の「{name}」はファイルを指すので、{DISCARDS}{SWITCH_HINT}"
+    return None
+
+
+def discards_changes(c: str, cwd) -> str | None:
+    """作業の木の変更を黙って捨てる git の操作があれば、その理由。長い指定は省略形（--har）も見る。"""
+    for sub, args, where in git_calls(c, cwd):
         end = args.index("--") if "--" in args else len(args)
-        flags = [a for a in args[:end] if a.startswith("-")]
+        flags = [a for a in args[:end] if a.startswith("-") and a != "-"]
 
         def short(letter: str, takes_value: str = "") -> bool:        # まとめ書き（-qf）。値を取る文字の後ろは値
             return any(not f.startswith("--") and letter in re.split(f"[{takes_value}]" if takes_value else "(?!)", f[1:])[0]
@@ -114,22 +156,24 @@ def discards_changes(c: str) -> bool:
 
         if sub in ("switch", "checkout"):
             if short("f", "bBcC") or long("--force") or long("--discard-changes"):
-                return True
-            if sub == "checkout" and (args[end + 1:] or any(a in (".", "./", ":/", "*") for a in args)):
-                return True
+                return DISCARDS
+            if sub == "checkout":
+                if args[end + 1:] or any(a in (".", "./", ":/", "*") for a in args):
+                    return DISCARDS
+                if short("p", "bB") or long("--patch") or long("--pathspec-from-file"):     # ファイルを戻す指定（省略形も）
+                    return DISCARDS + SWITCH_HINT
+                if reason := checkout_paths(args, flags, end, where):
+                    return reason
         elif sub == "restore" and not (short("h") or long("--help")):
             staged = short("S", "s") or long("--staged")
             worktree = short("W", "s") or long("--worktree")
             if not staged or worktree:
-                return True
+                return DISCARDS
         elif sub == "clean" and (short("f", "e") or long("--force")) and not (short("n", "e") or long("--dry-run")):
-            return True
+            return DISCARDS
         elif sub == "reset" and long("--hard"):
-            return True
-    return False
-
-
-DISCARDS = "作業中の変更を捨てる操作は人が手で行う（git の --discard-changes・-f・checkout --・restore・clean -f・reset --hard）"
+            return DISCARDS
+    return None
 
 
 if injects_command(cmd):
@@ -139,6 +183,16 @@ if (re.search(r"git\s+tag\b.*\b(req|spec)/v", cmd) and re.search(r"git\s+tag(?![
     deny("フェーズゲートのタグ（req/vN・spec/vN）は workflow（req-release・spec-release）だけが打つ")
 if re.search(r"(^|[\s;|&])(cat|less|head|tail|source|\.)\s+[^\s]*\.env\b", cmd):
     deny(".env などの秘密情報は読まない")
+if (what := publish_reason(cmd)) and (source := local_source(root(inp))):     # 下の反映の止めより先（理由を分かるようにする）
+    deny(f"{LOCAL_MODE}: {what}（{source}）。{SWITCH}")
+if what := tunnel_reason(cmd):          # どのモードでも。鍵が要らないので、鍵の置き場の壁では止まらない
+    deny(f"手元の口を外に出すトンネルは、どのモードでも使わない: {what}（デプロイの手順ではない。要るときは人が手で開く）")
+if what := approval_reason(cmd):        # どのモードでも。外に出す操作の壁（人の承認と鍵）を AI が動かさない
+    deny(f"デプロイの承認と environment・secret の設定は人が GitHub の画面で行う: {what}")
+if (name := git_override(cmd)) and (source := local_source(root(inp))):
+    deny(f"デプロイのモードが local の間は、git の設定や場所を差し替える指定（{name}）を使わない（origin/main の記録を偽れる。{source}）")
+if (name := writes_git_record(cmd)) and (source := local_source(root(inp))):
+    deny(f"デプロイのモードが local の間は、{name} で .git の設定と参照を書き換えない（origin/main の記録を偽れる。{source}）")
 if re.search(r"\baws\s+\S+\s+(create|delete|put|update|terminate|run|deploy|start|stop)", cmd):
     deny("AWS への書き込みのコマンドは止めている（反映は Actions だけ）")
 if re.search(r"git\s+push\b[^;&|]*\s(\S+:)?main(?![\w/.-])", cmd):
@@ -153,6 +207,61 @@ if re.search(r"\bneonctl\b[^;&|]*\b(delete|reset)\b", cmd):
 pol = policy()
 
 
+def sed_files(args: list[str]) -> list[str]:
+    """sed -i が書き換えるファイル。式（-e・-f が無ければ最初の引数）は数えない。"""
+    files, given, rest = [], False, list(args)
+    while rest:
+        a = rest.pop(0)
+        if a == "--":
+            files += rest
+            break
+        key, eq, _ = a.partition("=")           # --expression・--file は省略形も（--e・--fi）
+        long = len(key) > 2 and ("--expression".startswith(key) or len(key) > 3 and "--file".startswith(key))
+        if re.fullmatch(r"-[nErsz]*[ef]", a) or (long and not eq):
+            given, rest = True, rest[1:]
+        elif re.match(r"-[nErsz]*[ef]", a) or long:
+            given = True
+        elif not a.startswith("-"):
+            files.append(a)
+    return files if given else files[1:]
+
+
+def git_plain(toks: list[str]) -> list[str]:
+    """git -C x mv … は git mv … と同じに見る。"""
+    if not toks or toks[0].rpartition("/")[2] != "git":
+        return toks
+    i = 1
+    while i < len(toks) and toks[i] in ("-C", "-c"):
+        i += 2
+    return [toks[0], *toks[i:]]
+
+
+def word_writes(toks: list[str], branch_ok: bool) -> list[str]:
+    """1 つのコマンドの語が、書き換える・消す先（らしきもの）。"""
+    if not toks:
+        return []
+    toks = git_plain(toks)
+    head, out = toks[0].rpartition("/")[2], []
+    if head in ("mv", "cp", "ln") and len(toks) >= 3:
+        out.append(toks[-1])
+    if head in ("rm", "truncate"):
+        out += [t for t in toks[1:] if not t.startswith("-")]
+    if head == "sed" and any(re.match(r"-[nErszbu]*i", t) or len(t) > 2 and "--in-place".startswith(t.partition("=")[0])
+                             for t in toks[1:]):
+        out += sed_files(toks[1:])
+    if head == "git" and len(toks) > 1 and toks[1] in ("checkout", "restore", "rm", "mv"):
+        found = [t for t in toks[2:] if "/" in t]
+        if branch_ok and toks[1] == "checkout":
+            if "--" in toks:
+                found = toks[toks.index("--") + 1:]
+            elif "-b" in toks or "-B" in toks:
+                found = []
+            else:
+                found = [t for t in found if (root(inp) / t).exists()]
+        out += found
+    return out
+
+
 def written_paths(c: str, branch_ok: bool = False) -> list[str]:
     """コマンドが書き込む先（らしきもの）。読むだけのコマンド（pytest の 2>&1 など）は拾わない。
     branch_ok: git checkout のブランチ名（feat/x）を書き込み先に数えない（案件リードは枝を切る）。"""
@@ -161,30 +270,44 @@ def written_paths(c: str, branch_ok: bool = False) -> list[str]:
         out += [m for m in re.findall(r"(?<![0-9&])>{1,2}\s*['\"]?([^\s'\";&|]+)", part) if not m.startswith("&") and m != "/dev/null"]
         if m := re.search(r"\btee\s+(?:-a\s+)?(\S+)", part):
             out.append(m.group(1))
-        toks = part.split()
-        if not toks:
-            continue
-        head = toks[0]
-        if head in ("mv", "cp") and len(toks) >= 3:
-            out.append(toks[-1])
-        if head in ("rm", "truncate") or (head == "sed" and any(t.startswith("-i") for t in toks[1:])):
-            out += [t for t in toks[1:] if not t.startswith("-")]
-        if head == "git" and len(toks) > 1 and toks[1] in ("checkout", "restore", "rm", "mv"):
-            found = [t for t in toks[2:] if "/" in t]
-            if branch_ok and toks[1] == "checkout":
-                if "--" in toks:
-                    found = toks[toks.index("--") + 1:]
-                elif "-b" in toks or "-B" in toks:
-                    found = []
-                else:
-                    found = [t for t in found if (root(inp) / t).exists()]
-            out += found
+        if (words := part.split())[:1] != ["sed"]:          # sed は引用符を解いた語（下）で見る。空白の入る式を数え違える
+            out += word_writes(words, branch_ok)
     base = root(inp)
+    # 前置き（nice・timeout など）を外し、bash -c の中と改行の後まで分けた語でも見る
+    cwd = pathlib.Path(inp.get("cwd") or base)
+    for env, words in expand(c):
+        found = word_writes(words, branch_ok) + [e[len("@out="):] for e in env if e.startswith("@out=")]
+        if any(e.startswith("@cd=") for e in env):                        # env -C・sudo -D の先への相対
+            to = moved(env, cwd)
+            found = [UNREADABLE + t if to is None else str(to / t) for t in found]
+        out += [t for t in found if t != "/dev/null"]
     res = []
     for o in out:
         r = rel(o.strip("'\""), base)
         res.append(r if r is not None else o)
+    return list(dict.fromkeys(res))
+
+
+def tool_written(c: str) -> list[str]:
+    """tools/ の道具に書き先として渡した所（プロジェクトからの相対）。ディレクトリは中のファイル（d/_）として見る。"""
+    base = root(inp)
+    res = []
+    for path, is_dir in tool_outputs(c, pathlib.Path(inp.get("cwd") or base)):
+        r = None if path.startswith(UNREADABLE) else rel(path, base)
+        r = path if r is None else r
+        if r != ".claude/state/visual" and not r.startswith(".claude/state/visual/"):     # 撮った画像の置き場
+            res.append(f"{r}/_" if is_dir else r)
     return res
+
+
+def shown(paths: list[str]) -> str:
+    out = ", ".join(f"書き先が変数で読めない: {t[len(UNREADABLE):]}" if t.startswith(UNREADABLE) else t for t in paths)
+    if any("{}" in t for t in paths):
+        out += "。{} は find -exec・xargs の対象で、場所が読めない。find は探す場所を自分の書いてよい所にする（担当なら src/ など）。xargs はパスを書いて 1 件ずつ打つ"
+    return out
+
+
+TMP = [".claude/state/tmp", ".claude/state/tmp/*"]   # 一時のファイルの置き場所（行き先にフォルダだけを書く形も）
 
 
 if lead_session(inp):   # 人がいない間の案件リード（担当にも当てる）
@@ -200,25 +323,44 @@ if lead_session(inp):   # 人がいない間の案件リード（担当にも当
     # 行き先が main になる push・merge は、書き方に関わらず今の枝まで解いて止める（案件の値で W12 を下げても同じ）
     if reason := main_git(cmd, pathlib.Path(inp.get("cwd") or root(inp))):
         deny(f"{LEAD_MARK} W12 main へのマージ: {reason}。作業の枝に push して PR を出し、マージは tools/lead_merge.py を通す")
+    if reason := unread_reason(cmd):
+        deny(f"{LEAD_MARK} W11 {reason}")
     if reason := run_targets(cmd, pathlib.Path(inp.get("cwd") or root(inp)), root(inp)):
         deny(f"{LEAD_MARK} W11 走らせるものは tests/ と tools/ の中だけ: {reason}")
     if reason := signal_reason(cmd, pathlib.Path(inp.get("cwd") or root(inp)), root(inp)):
         deny(f"{LEAD_MARK} W11 {reason}のは人だけ。人に `! rm .claude/state/lead/active` のように打ってもらう")
     if reason := gh_reason(cmd):
         deny(f"{LEAD_MARK} gh の使い方: {reason}。受け箱の「聞きたいこと」にする")
-    mine = written_paths(plain, branch_ok=True)
+    if reason := root_reason(cmd, pathlib.Path(inp.get("cwd") or root(inp)), root(inp)):
+        deny(f"{LEAD_MARK} W11 {reason}")
+    if reason := plan_reason(cmd, pathlib.Path(inp.get("cwd") or root(inp)), root(inp), LA.write_guards(cfg)):
+        deny(f"{LEAD_MARK} W11 {reason}")
+    mine = written_paths(plain, branch_ok=True) + tool_written(plain)
     for op, what, g in LA.write_guards(cfg):
         if any(match(t, [g]) for t in mine):
             deny(f"{LEAD_MARK} {op} {what}: Bash でも書かない（{g}）")
     if agent == "lead" or (agent and agent not in pol["agents"]):
-        outside = [t for t in mine if not match(t, pol["lead"] + [".claude/state/tmp/*"])]
+        outside = [t for t in mine if not match(t, pol["lead"] + TMP)]
         if outside:
-            deny(f"{LEAD_MARK} 案件リードは Bash でも書いてよい場所の外（{', '.join(outside)}）に書かない")
+            deny(f"{LEAD_MARK} 案件リードは Bash でも書いてよい場所の外（{shown(outside)}）に書かない")
 
-if discards_changes(cmd):     # 案件リードかどうかに関わらず
-    deny(f"{LEAD_MARK} {DISCARDS}" if lead_session(inp) else DISCARDS)
+if agent in pol["agents"] and (reason := root_reason(cmd, pathlib.Path(inp.get("cwd") or root(inp)), root(inp), PLAN_TOOLS)):
+    deny(f"{agent} は {reason}")
 
-targets = written_paths(cmd)
+if reason := discards_changes(cmd, pathlib.Path(inp.get("cwd") or root(inp))):     # 案件リードかどうかに関わらず
+    deny(f"{LEAD_MARK} {reason}" if lead_session(inp) else reason)
+
+targets = written_paths(cmd) + tool_written(cmd)
+# 反映の守りが読む値（project.yaml の run.deploy と origin/main の記録）は、守られる側が緩められないようにする
+changed = mode_file_write(cmd, root(inp)) or ("project.yaml への書き込み" if "project.yaml" in targets else None)
+if changed and (source := local_source(root(inp))):
+    deny(f"デプロイのモードが local の間は、コマンドで project.yaml を書き換えない（{changed}。{source}）。"
+         f"直すときは Edit・Write を使う（run.deploy を緩めるのは人。{SWITCH}）")
+if any(moves_remote_record(sub, args) for sub, args, _ in git_calls(cmd, pathlib.Path(inp.get("cwd") or root(inp)))) \
+        or any(re.match(r"\.git/(refs/|logs/|packed-refs$|config(\.worktree)?$)", t) for t in targets):
+    deny("origin/main の記録（remote の設定と refs/remotes）は手で動かさない（反映の守りが読む）。更新は git fetch origin で行う")
+if (name := user_config_write(cmd, targets, root(inp))) and (source := local_source(root(inp))):
+    deny(f"デプロイのモードが local の間は、利用者の git の設定を書き換えない: {name}（origin の行き先を変えられる。{source}）")
 if any(re.match(r"db/(schema\.sql|migrations/)", t) for t in targets):
     deny("db/schema.sql・db/migrations/ は生成物。tools/gen_ddl.py で作る")
 guarded = agent in pol["protected"]["agents"] or agent == "loop-main"
@@ -226,9 +368,56 @@ if guarded and any(re.match(r"(specs|tests/golden)/", t) for t in targets):
     deny(f"{agent} は仕様書・golden master を Bash でも書き換えられない")
 if agent == "implementer" and any(re.match(r"tests/(steps|unit)/", t) and not t.startswith("tests/unit/internal/") for t in targets):
     deny("implementer はテストを書き換えられない")
+# 依存の定義と lock は env-engineer が書く（Edit・Write の側は guard_write.py）
+deps = pol["dependencies"]
+if agent in deps["agents"]:
+    changed = dependency_reason(cmd) or next((t for t in targets if match(t, deps["paths"])), None)
+    if changed:
+        deny(f"{agent} は依存の定義と lock を変えない（{changed}）。{deps['hint']}")
+if bad := [t for t in targets if pathlib.PurePosixPath(t).name in pol["test_config"].get(agent, [])]:
+    deny(f"{agent} は pytest の集め方・飛ばし方を変えるファイル（{', '.join(bad)}）を Bash でも書けない")
+
+
+def covers(target: str, path: str) -> bool:
+    """target を書く・消すと path が変わるか（target が path か、その上のディレクトリ）。"""
+    return path == target or path.startswith(target.rstrip("/") + "/")
+
+
+def move_sources(c: str) -> list[str]:
+    """mv は動かす元も変わる（ln は同じ中身に 2 つ目の名前が付く）。"""
+    out = []
+    for _, words in expand(c):
+        words = git_plain(words)
+        head = words[0].rpartition("/")[2]
+        if head in ("mv", "ln") or (head == "git" and words[1:2] == ["mv"]):
+            out += [rel(w, root(inp)) for w in words[2 if head == "git" else 1:] if not w.startswith("-")]
+    return [r for r in out if r]
+
+
+# テストの確定の一覧は tools/test_lock.py だけが書く
+if agent in pol["agents"] or agent in ("loop-main", "lead"):
+    locks = test_locks().LOCKS
+    if any(t == locks or t.startswith(locks + "/") for t in targets) or (
+            re.search(r"(^|[\s;&|])(rm|mv)\s", cmd) and any(covers(t, locks) for t in targets)):
+        deny(f"{locks}/（テストの確定の一覧）は tools/test_lock.py だけが書く")
+if agent in pol["agents"] and re.search(r"\btest_lock\b[^;&|\n]*\s(lock|unlock)(\s|$)", cmd):
+    deny(f"{agent} はテストの確定・解除をしない（統括が行う）")
+if agent in pol["agents"] and (bad := [t for t in targets if t in test_locks().OUTER]):
+    deny(f"{agent} は契約のテスト全部に効くファイル（{', '.join(bad)}）を Bash でも書けない")
+if agent == "test-writer" and any(t.startswith(test_locks().HARNESS_TESTS) for t in targets):
+    deny(f"{agent} は汎用版の道具のテスト（{test_locks().HARNESS_TESTS}）を Bash でも書けない")
+if agent == "test-writer" and targets:
+    try:
+        held = test_locks().locked(root(inp))
+    except ValueError as e:
+        deny(f"テストの確定の一覧が読めないので、test-writer は書かない（{e}）")
+    if hit := sorted(f for f in held if any(covers(t, f) for t in targets + move_sources(cmd))):
+        deny(f"テストの期待値は確定している。{', '.join(hit[:3])} を Bash でも変えられない（loop:blocked）")
+    if hit := [t for t in targets if any(test_locks().affects(t, f) for f in held)]:
+        deny(f"{', '.join(hit)} は確定したテストに効く。下の階層の新しいディレクトリに置く")
 # 担当は Bash でも、書いてよい場所（policy.json）と一時のファイルの置き場所（.claude/state/tmp/）にしか書かない
 if agent in pol["agents"] and targets:
-    allowed = list(pol["agents"][agent]) + [".claude/state/tmp/*"]
+    allowed = list(pol["agents"][agent]) + TMP
     outside = [t for t in targets if not match(t, allowed)]
     if outside:
-        deny(f"{agent} は Bash でも書いてよい場所の外（{', '.join(outside)}）に書けない。一時のファイルは .claude/state/tmp/ に置く")
+        deny(f"{agent} は Bash でも書いてよい場所の外（{shown(outside)}）に書けない。一時のファイルは .claude/state/tmp/ に置く")

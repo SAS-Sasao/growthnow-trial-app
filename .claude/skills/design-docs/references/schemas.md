@@ -15,6 +15,7 @@
 | `docs/02-design/01-functions/function-specs.yaml` | 機能仕様（業務ごとに言葉で説明する節。業務ごとの基本設計書の 1 枚目） | 業務の名前 | function-designer | DOC-D03 1 |
 | `docs/02-design/02-screens/screens.yaml` | 画面一覧・画面遷移図 | `SC-NN`（要件の想定の画面を引き継ぐ） | ux-designer | DOC-D13 2 |
 | `docs/02-design/02-screens/reports.yaml` | 帳票一覧・帳票詳細設計書 | `RP-NN` | ux-designer | DOC-D14 1 |
+| `docs/02-design/02-screens/ui-parts.yaml` | 画面の型と共通部品・共通メッセージ一覧（画面の詳細より先に書く） | `PT-NN`・`PA-NN`・`MSG-CNN` | ux-designer | DOC-D13 3・4 |
 | `docs/02-design/03-interfaces/interfaces.yaml` | 外部 IF 一覧・データフロー・IF 詳細設計書 | `IF-NN` | interface-designer | DOC-D15 2 |
 | `docs/02-design/04-data/crud.yaml` | CRUD マトリックス | — | data-architect | DOC-D18 1 |
 | `docs/02-design/05-modules/modules.yaml` | モジュール構成・主要なクラス | `MD-NN` | module-designer | DOC-D02 1 |
@@ -329,12 +330,12 @@ items:
 id: EN-001
 name: 受注ヘッダ                     # 明細を持つ表は「〜ヘッダ」。用語集の term は「受注」のまま
 concept: CE-002                      # どの概念のエンティティ（要件定義のデータモデル（概念）DOC-R04）から来たか。分けたときは同じ CE を複数の EN が指す。無い ID は Y3
-table: orders
+table: order_header                 # 物理名。英小文字のスネークケース・単数。「ヘッダ」は _header、「明細」は _detail
 tenant: false                        # テナントの表か（true なら tenant_id と RLS を付ける）
 attributes:
   - {name: 受注番号, column: order_no, type: string(20), pk: true}
   - {name: 得意先, column: customer_code, type: string(10), required: true, fk: EN-002.customer_code}
-  - {name: 金額, column: amount, type: decimal(12,0), required: true}
+  - {name: 金額, column: amount, type: "decimal(12,0)", required: true}
   - {name: 状態, column: status, type: "enum(登録,確定,保留)", required: true}
   - {name: 登録日時, column: created_at, type: timestamp, required: true}
 states:                              # 状態の遷移（単体テスト仕様の網羅の出どころ）
@@ -355,7 +356,7 @@ states:                              # 状態の遷移（単体テスト仕様�
 id: EN-002
 name: 受注明細                       # 業務の用語の複合名詞。「受注の明細」は D11 のエラー。明細を持つ表は「受注ヘッダ」、明細は「受注明細」
 concept: CE-013
-table: order_lines
+table: order_detail                  # 受注ヘッダ = order_header と対にする
 kind: トランザクション               # マスタ / トランザクション / コード。書かなければ concept の主題領域の区分
 history: {way: 履歴テーブル}         # 履歴テーブル / 版の行（columns: [適用開始の列, 適用終了の列]）/ 持たない（reason: 理由）
 attributes:
@@ -377,6 +378,7 @@ attributes:
 | 履歴 | `history.way` を全エンティティに書く。履歴テーブルは `{table}_history`（履歴番号・操作〈登録・更新・削除〉・元の列・共通カラム。外部キーは付けない）を gen_ddl が作る | D10: 無い（警告）・持たない理由が無い・版の行の列が無い（エラー） |
 | 適用期間 | 税率・料率・単価・レートのように時期で値が変わるマスタ・コードには、適用期間（開始日と終了日）を持たせる（2026-12-22 オーナー承認）。版の行（`history: {way: 版の行, columns: [適用開始の列, 適用終了の列]}`）か、適用開始日と適用終了日の属性。新しい行を足して参照する側を付け替える持ち方は、改定の日の前の伝票を後で直すときにどの値かを引けないので、期間の代わりにしない。改定しない値は属性に `fixed_reason: 理由`。伝票に写した値（`snapshot`）とトランザクションの値は対象でない。見る名前は `templates/standards/data.yaml` の `time_varying` | D25: 期間が無い（警告・高） |
 | 名前 | 業務の用語の複合名詞。「の」で繋がない。明細を持つ表は「〜ヘッダ」、明細は「〜明細」（受注ヘッダと受注明細）。明細の無い表に「ヘッダ」は付けない。概念・業務・用語の呼び名は「受注」のまま | D11: 「の」（エラー）・明細の名前・属性の名前の「の」（警告）。D11.ヘッダ: ヘッダの有無（中） |
+| 物理名（`table`） | 論理名（`name`）と 1 対 1。英小文字のスネークケース（`[a-z0-9]` と `_`）・単数形。「〜ヘッダ」は `_header`、「〜明細」は `_detail` で、対になる 2 つは接尾の前をそろえる（`order_header`・`order_detail`、`invoice_header`・`invoice_detail`。`lines` で明細を表さない）。英単語は略さない（`cust`・`qty` は使わない）。`m_`・`t_` を付けない。DB の予約語 1 語だけにしない（利用者は `app_user`）。同じ業務の語にはいつも同じ英単語を当てる。末尾は区分 `type`・種別 `kind`・分類 `category`・記録 `log`。明細の下の表は親の物理名に語を足す（`order_detail_lot`）。ローマ字は使わない。63 バイト以内（`_history` 等を足した名前も）。命名規則表の原本は `templates/standards/data.yaml` の `naming.table` | D11.物理名: 決まりに合わない・ヘッダと明細が対でない（中）・2 つの表の物理名が同じ（履歴テーブル・大文字小文字だけの違いを含む）・DB に作る名前が 63 バイトを越える（エラー） |
 | 網羅 | 概念のエンティティ → 論理のエンティティ（作らないものは `crud.yaml` の `concepts_excluded: [{id: CE-NNN, reason: …}]`）。業務の状態（業務要件の `states`）→ 状態の列（enum の値か、コードの表への外部キー） | D12（警告） |
 | 正規化 | 第 3 正規形まで。繰り返しの列は明細に分ける。外部キーで引けるマスタの属性を写さない（写すなら `snapshot: 理由`） | D13（警告。第 2 正規形と名詞の抜けは design-reviewer のデータの観点） |
 | ER | 全エンティティに主キー。関連は外部キー。孤立するなら `standalone: 理由` | D14: 主キー・外部キーの先（エラー）・孤立（警告） |
@@ -397,6 +399,53 @@ concept: CE-010                     # 元の概念のエンティティ（1 つ�
 
 論理 ER 図の多重度は外部キーから決める: 外部キーが主キーと同じ列なら「1 対 1」、そうでなければ「多 対 1」。外部キーが必須でなければ指される側は「0..1」。論理 ER 図はエンティティが 30 を超えると主題領域ごとに分け、物理 ER 図はいつも主題領域ごとに 1 枚にする（ほかの主題領域の相手は枠の外の破線の箱）。
 
+## ui-parts.yaml（画面の型と共通部品）
+
+画面をいくつかの型と共通の部品で組むための決め。**画面の詳細（`specs/design/{業務}/screens/*.yaml`）を書く担当を並べる前に、ux-designer 1 人が書き終える**。
+雛形は `templates/standards/ui-parts.yaml`（型と部品と使いやすさの決まり・色と寸法のトークンと対比の組・書式・方式の共通エラーの文言）。写して、案件の業務の言葉に直す。画面一覧（DOC-D13）の 3 章と 4 章になる（客先の承認に入る）。
+
+```yaml
+# ui-parts.yaml（雛形の全体は templates/standards/ui-parts.yaml）
+placeholder: "{項目名}"                 # 文言の差し込みの書き方は 1 つ
+wording: {back: ["一覧へ戻る", "メニューに戻る"], suru: 付けない}
+common_codes: [VERSION_CONFLICT, LOCK_TIMEOUT]   # 画面に扱いが要る、方式の共通のエラーのコード
+patterns:
+  - {id: PT-06, name: 伝票型の登録, areas: ["見出し", "操作"], slots: [header, lines, summary], parts: [PA-01, PA-07], use: 伝票の見出しと明細を入れて登録する}
+parts:
+  - {id: PA-01, name: 操作の帯, rules: [{rule: 主な操作は 1 つだけにする, checked_by: UI5}, {rule: 主な操作は色で区別する, checked_by: 目視}]}
+  - {id: PA-07, name: メッセージ, handles: [VALIDATION_ERROR], wraps: ["antd#message"],
+     a11y: [{sc: "4.1.3", rule: 操作の位置を動かさずに読み上げに伝える, checked_by: 目視}], rules: [{rule: エラーの文言は何が起きたかと次にすることを書く, checked_by: 目視}]}
+tokens:                                  # 色と寸法。base は素の値、role は意味の名前（base を {道} で指す）。画面と実装は role の名前で引く
+  color:
+    $type: color
+    base: {黒: {$value: "#1F2328"}, 白: {$value: "#FFFFFF"}}
+    role: {文字: {$value: "{color.base.黒}"}, 面: {$value: "{color.base.白}"}}
+contrast:                                # 文字と地の組。kind は 文字（4.5 対 1 以上）・大きい文字・部品（3 対 1 以上）
+  - {fg: color.role.文字, bg: color.role.面, kind: 文字, use: 表の中の文字}
+formats:
+  - {name: 金額, match: decimal, format: 3 桁ごとのカンマと円を付けて右に寄せる}
+messages:                                # code は API のエラーのコード。words は画面の「出る場面」に含まれると当たる言葉
+  - {id: MSG-C01, kind: エラー, code: VERSION_CONFLICT, when: ほかの人が先に変えた, text: "ほかの人が先に変えました。最新の内容を読み直してから、もう一度直してください。"}
+  - {id: MSG-C10, kind: 情報, words: ["0 件"], when: 探した結果が 0 件, text: "条件に合う{対象}はありません。"}
+  - {id: MSG-C11, kind: 確認, when: 取り返せない操作の前, text: "{操作}を行います。よろしいですか。"}
+```
+
+部品の `rules` と `a11y` の各行は `checked_by`（確認する検査の番号。機械で確認しないものは `目視`）を持つ。目視の件数は UI15 が情報で出し、設計とコードのレビューで見る。
+`wraps` は部品の元の道具（`module` か `module#名前`）。`src/web/internal/`・`src/web/portal/` の業務の画面が直接読み込むと UI11 になる。技術スタックに合わせて直す。
+型・部品・共通メッセージをやめるときは行を消さず、`status: 廃止` と `replaced_by`（置き換え先の ID）を足す。文書には出ず、使っている所は UI14 が知らせる（仕様の版の確定の検査ではエラー）。
+
+検査（`spec_check` の UI1〜UI15。`tools/common_scan.py`。UI9 は欠番）: 型が無い・型に無い区画（UI1）・共通メッセージの場面に文言を書いている・無い ref（UI2。無い ref はエラー）・
+一覧の上限と API の件数・並べ替え（UI3）・呼ぶ API の共通のエラーの扱い（UI4）・操作の帯と確認（UI5）・差し込みの書き方（UI6）・区分の値の写し（UI7）・
+戻ると語尾の言い方（UI8）・共通の候補の採否と理由（UI10）・実装の画面が部品の元の道具を直接使う、表や確認の窓を作る、共通の文言を写す（UI11。社内向けと社外向けの読み込みはエラー。言い換えた写しは機械で見ないので目視）・
+部品の使いやすさの決まり（UI12）・色と寸法のトークンと文字の対比（UI13。切れた参照はエラー）・廃止を使っている（UI14）・目視の決め事の件数（UI15）。
+直すときの影響は `uv run python tools/common_scan.py uses MSG-C01`。
+
+## common-candidates.yaml
+
+共通にする候補と採否（社内向け。客先に出さない。文書の原本ではない）。`uv run python tools/common_scan.py scan` が `docs/02-design/common-candidates.yaml` を作り直し、
+担当が書くのは `decision`（採る・採らない・保留）・`to`（採る行き先。`ui-parts.yaml#MSG-C01` の形かファイル名）・`reason`（採らない・保留は必須）・`owner` だけ（ほかの欄は作り直しで消える）。
+部品の原本に同じ場面の共通の文言がもうある候補は、道具が「採る」を入れる。`meta.threshold`（同じ形が何か所で候補にするか。既定 3 は仮の値）は案件で変えてよい。
+
 ## openapi.yaml
 
 OpenAPI 3.1。操作ごとに `x-id: API-001` と `x-fn: [FN-001]` を付け、エラーは `responses` に業務のエラーのコードを `x-error-codes: [CREDIT_OVER]` で並べる（単体テスト仕様の網羅の出どころ）。
@@ -408,17 +457,23 @@ OpenAPI 3.1。操作ごとに `x-id: API-001` と `x-fn: [FN-001]` を付け、�
 ```yaml
 id: SC-01
 purpose: 営業事務が電話・FAX の注文を受注として登録する
+pattern: PT-06                       # 画面の型（ui-parts.yaml の patterns）。無いと UI1
+slots: {header: 受注の見出し, lines: 明細}   # 型の差し込む口に入れる区画の名前。型の区画でも口でもない区画は UI1
 layout:                              # 区画ごとに並ぶ項目（上から・左から）。image に画面の見本の画像（任意）
   areas:
     - {name: 受注の見出し, items: [医療機関, 希望の納品日]}
     - {name: 明細, items: [商品, 数量, 単価]}
+actions:                             # 操作の帯のボタン。kind: 主 / 通常 / 取り返せない / 戻る。取り返せない操作は confirm が要る（UI5）
+  - {label: 受注を登録, kind: 主}
+  - {label: 一覧へ戻る, kind: 戻る}
 fields:
   - {name: 数量, area: 明細, maps_to: 受注明細.数量, type: integer, required: true, default: "1", min: 1, max: 9999}
   - {name: 医療機関, area: 受注の見出し, maps_to: 受注ヘッダ.医療機関, type: string(10), required: true, check: 医療機関のマスタにあること}
 events:                              # きっかけ → 処理 → 移る先（画面一覧の画面）。無いと D4 の警告。行き先が無ければ D4 のエラー
   - {trigger: 登録のボタン, action: 受注を登録する, api: API-001, next: SC-17, message: MSG-01}   # api / fn: 呼ぶ API・機能（無いと D10 の警告）
-messages:
+messages:                            # 共通の場面は文言を書かず ref で指す。差し込みは vars。画面だけの文言にする理由は own
   - {id: MSG-01, kind: 完了, text: 受注を登録しました, when: 登録できた}
+  - {ref: MSG-C01}
 ```
 
 ### 画面の入出力と検索条件（2026-12-21 追記。オーナー指摘「画面モジュールの In/OUT 情報・IF 情報足りなくね？受注検索画面で検索項目にするのは何？受注番号だけでは利用しづらい」）
@@ -437,14 +492,15 @@ search:                              # 探し方: 一致 / 部分一致 / 範囲
   - {name: 登録担当者, kind: 選択, maps_to: 受注ヘッダ.登録者}
   - {name: 医療機関, kind: 部分一致, maps_to: 受注ヘッダ.医療機関}
   - {name: 商品, kind: 部分一致, maps_to: 受注明細.商品}
-  - {name: 状態, kind: 複数選択, maps_to: 受注ヘッダ.状態}
+  - {name: 状態, kind: 複数選択, maps_to: 受注ヘッダ.状態, type: enum}   # 値の並びは写さない（maps_to の属性から引く。UI7）
 list:                                # 一覧（出力の項目）
   columns: [受注番号, 受注日, 医療機関, 金額, 状態, 登録担当者]
   sort: [{by: 受注日, order: 降順}, {by: 受注番号, order: 降順}]
-  page: {size: 50, max: 1000, over: 条件を絞るよう出す}   # 1 ページの件数・出せる上限・超えたとき
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す}   # 1 ページの件数・出せる上限・超えたとき。型の既定と同じなら書かない
+  sortable: [受注日, 医療機関]         # 列の見出しで並べ替えてよい列。API の sort の enum と同じ（UI3）
   next: SC-17                        # 一覧の行を選んで移る先
 fields:
-  - {name: 金額, io: 表示, maps_to: 受注ヘッダ.金額, type: decimal(12,0)}
+  - {name: 金額, io: 表示, maps_to: 受注ヘッダ.金額, type: "decimal(12,0)"}
 ```
 
 検査（D17。どれも警告。共通の画面の点検表 `templates/checklists/common-screens.yaml` の CS-02 の `search` が基準）: 検索の画面に検索条件が無い・
@@ -470,7 +526,7 @@ items:
     target: {module: MD-01, function: check_credit}
     fn: [FN-001]
     technique: 境界値               # 同値分割 / 境界値 / デシジョンテーブル / 状態遷移 / エラー / 権限 / 組み合わせ
-    from: RL-01#R1                  # 出どころ: RL-NN#Rn / EN-NNN#遷移元->遷移先 / API-NNN#エラーのコード / SC-NNN#項目
+    from: RL-01#R1                  # 出どころ: RL-NN#Rn / EN-NNN#遷移元->遷移先 / API-NNN#エラーのコード / SC-NN#項目
     input: {与信の残り: 300000, 受注の金額: 300000}
     expected: 確定
     pending: INQ-143                # 任意。期待値が問合せの回答待ち（推す案で書いた）とき、その問合せ（並びも可。候補なら C-XX-NN）。
@@ -624,8 +680,8 @@ patterns:
   - {id: P2, name: マスタに無い商品, aspect: 入力の誤り, error: NO_MASTER, precondition: 架空の商品「ZZZ」はマスタに無い,
      steps: [商品 ZZZ で登録する], input: [商品 ZZZ], expected: [メッセージ「マスタに無いコードです」, 受注は 0 件のまま]}
   - {id: P3, name: 二度押し, aspect: 二重登録, steps: [登録を 2 回押す], input: [数量 1], expected: [受注は 1 件だけできる]}
-  - {id: P4, name: 与信の残りと同額, aspect: 境界値, pending: INQ-143, precondition: 架空の医療機関「テスト病院 A」の与信の残り 300,000 円,
-     steps: [300,000 円の受注を登録する], input: [受注の金額 300000], expected: [受注は確定（INQ-143 の回答待ち。推す案は税抜で比べる）]}
+  - {id: P4, name: 与信の残りと同額, aspect: 境界値, pending: INQ-143, precondition: "架空の医療機関「テスト病院 A」の与信の残り 300,000 円",
+     steps: ["300,000 円の受注を登録する"], input: [受注の金額 300000], expected: [受注は確定（INQ-143 の回答待ち。推す案は税抜で比べる）]}
 # シナリオに足した欄: apis・batches（通す API・バッチの ID）・pending（シナリオに書くと全部のパターンが回答待ち）
 # specs/unit のケース（足した欄: aspect・error）
   - {id: UT-021, target: {module: MD-02, function: register}, fn: [FN-001], aspect: 排他の衝突,

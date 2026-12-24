@@ -31,6 +31,7 @@
   uv run python tools/design_trace.py --impl       # 機能ごとの実装できるかの点検の表
   uv run python tools/design_trace.py --check      # D19〜D21 の検査だけ（spec_check と同じ）
   uv run python tools/design_trace.py --conflicts  # 同じ機能を受け持つ機能・バッチ・結合テストの扱いを並べる（D22。tools/design_conflicts.py）
+                                                   # --gaps・--impl と一緒に渡すと、その表の後に食い違いの表も出す
 """
 from __future__ import annotations
 
@@ -39,7 +40,11 @@ import pathlib
 import re
 import sys
 
-ID_IN = re.compile(r"\b(?:NF-\d{2,3})\b")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import id_shapes  # noqa: E402
+import common_scan  # noqa: E402  （共通メッセージの ref の解決）
+
+ID_IN = re.compile(rf"\b{id_shapes.of('NF')}\b")
 WRITE_METHODS = ("post", "put", "patch")
 TERM = re.compile(r"[一-龥々ァ-ヶーA-Za-z0-9]{2,}")   # 例外の照合に使う語（漢字・片仮名・英数の 2 文字以上の並び）
 EXC_HIT = 0.5   # 例外の語（出にくい語ほど重い）のうち、設計の側の文にある割合がこれ以上なら当たったと見る
@@ -139,9 +144,10 @@ def _exc_candidates(repo, D: dict, f: dict) -> list[tuple[str, str]]:
     for r in _list(f.get("rules")):
         out += [(f"{_s(r)} の {_s(c.get('id'))}", _texts([c.get("when"), c.get("then")]))
                 for c in (repo.rules.get(_s(r)) or {}).get("rules") or [] if isinstance(c, dict)]
+    ui = common_scan.UI(repo.d("ui-parts.yaml"))   # 共通メッセージの ref は文言を引いて照らす
     for sid in _list(f.get("screens")):
-        out += [(f"{_s(sid)} の {_s(m.get('id'))}", _texts([m.get("when"), m.get("text")]))
-                for m in (repo.screens.get(_s(sid)) or {}).get("messages") or [] if isinstance(m, dict)]
+        out += [(f"{_s(sid)} の {m['id']}", _texts([m["when"], m["text"]]))
+                for m in common_scan.resolve_messages(repo.screens.get(_s(sid)) or {}, ui)]
     for b in _list(f.get("batches")):
         out += [(f"{_s(b)} のエラー", _texts([e.get("when"), e.get("action")]))
                 for e in (D["batches"].get(_s(b)) or {}).get("errors") or [] if isinstance(e, dict)]
@@ -282,7 +288,7 @@ def rows(repo) -> list[dict]:
         for key, v in (doc.items() if isinstance(doc, dict) else []):
             for x in v if isinstance(v, list) else []:
                 if isinstance(x, dict):
-                    for n in set(re.findall(r"\bBR-\d{3}\b", _texts(x))):
+                    for n in set(re.findall(rf"\b{id_shapes.of('BR')}\b", _texts(x))):
                         arch_by.setdefault(n, set()).add(_s(x.get("id")) or _s(x.get("topic") or x.get("item") or key))
     for b in _items(repo.r("business-requirements.yaml")):
         if not [r for r in _list(b.get("rules")) if _s(r)]:
@@ -559,11 +565,15 @@ def main(argv=None) -> int:
         for lv, code, where, msg in res:
             print(f"{lv:5} {code} {where}: {msg}")
         return 1 if any(x[0] == "error" for x in res) else 0
+    tables = []
+    if a.impl:
+        tables.append(impl_markdown(impl_rows(repo), a.gaps))
+    elif a.gaps or not a.conflicts:
+        tables.append(markdown(rows(repo), a.gaps))
     if a.conflicts:
         import design_conflicts
-        print(design_conflicts.markdown(design_conflicts.rows(repo), a.gaps))
-        return 0
-    print(impl_markdown(impl_rows(repo), a.gaps) if a.impl else markdown(rows(repo), a.gaps))
+        tables.append(design_conflicts.markdown(design_conflicts.rows(repo), a.gaps))
+    print("\n\n".join(tables))
     return 0
 
 
