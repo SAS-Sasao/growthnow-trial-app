@@ -67,6 +67,22 @@ export function isDirtyForm(form: UserForm, saved: UserForm): boolean {
   return fieldsChanged(form, saved) || [...form.roles].sort().join() !== [...saved.roles].sort().join();
 }
 
+const comparable = (value: unknown) => JSON.stringify(Array.isArray(value) ? [...value].sort() : value);
+
+/**
+ * 操作の後に読み直した値（loaded）へ、まだ送っていない入れかけ（saved から変えた項目）を載せ直す。
+ * sent は今の操作で送った項目で、読み直した値にする
+ */
+export function keepEdits(form: UserForm, saved: UserForm, loaded: UserForm, sent: readonly (keyof UserForm)[]): UserForm {
+  const edited = (Object.keys(loaded) as (keyof UserForm)[]).filter(
+    (key) => !sent.includes(key) && comparable(form[key]) !== comparable(saved[key]),
+  );
+  return { ...loaded, ...Object.fromEntries(edited.map((key) => [key, form[key]])) };
+}
+
+/** 利用者を変更のときに送る項目（役割は別の操作） */
+export const CHANGE_FIELDS = (Object.keys(EMPTY_FORM) as (keyof UserForm)[]).filter((key) => key !== "roles");
+
 /** 利用者を変更するときに確認の窓へ並べる注意。当たらなければ空（確認しない） */
 export function changeCautions(form: UserForm, saved: UserForm): string[] {
   const staff = form.userType === "社員";
@@ -84,7 +100,7 @@ export function changeCautions(form: UserForm, saved: UserForm): string[] {
   return cautions;
 }
 
-/** 必須で空の項目の名前。メールアドレスは、無いときの扱いを API に任せる（MAIL_NOT_REGISTERED） */
+/** 必須の項目に空があるか。社員のメールアドレスと、登録のときの担当者のメールアドレスは、無いときの扱いを API に任せる（MAIL_NOT_REGISTERED） */
 export function missingFields(form: UserForm, isNew: boolean): boolean {
   const required = [form.loginId];
   if (form.userType === "社員") {

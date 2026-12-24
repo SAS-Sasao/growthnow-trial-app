@@ -35,6 +35,9 @@ export interface FieldOption {
   disabled?: boolean;
 }
 
+/** 値がそのまま表示の言葉の選択肢 */
+export const choicesOf = (values: readonly string[]): FieldOption[] => values.map((value) => ({ value, label: value }));
+
 interface ControlAttributes {
   id: string;
   "aria-label"?: string;
@@ -92,13 +95,20 @@ function FieldShell({ id, label, required, error, hint, hideLabel, inputProps, a
 }
 
 /** 一度入って出た後か、登録を押した後は、必須の欄が空なら知らせる */
-function useRequiredError(label: string, required: boolean | undefined, value: string | readonly string[] | boolean, showErrors: boolean | undefined) {
-  const [left, setLeft] = useState(false);
-  const visible = left || showErrors === true;
+function useRequiredError(
+  label: string,
+  required: boolean | undefined,
+  value: string | readonly string[] | boolean,
+  showErrors: boolean | undefined,
+  resetKey = 0,
+) {
+  // 出たことは resetKey ごとに覚える（画面の側で値を空にしたら、触っていない扱いに戻す）
+  const [left, setLeft] = useState<number | null>(null);
+  const visible = left === resetKey || showErrors === true;
   return {
     visible,
     requiredError: visible && required ? emptyError(label, value) : undefined,
-    leave: () => setLeft(true),
+    leave: () => setLeft(resetKey),
   };
 }
 
@@ -304,12 +314,14 @@ export type PasswordFieldProps = FieldCommonProps &
     value: string;
     onChange: (value: string) => void;
     autoComplete: "current-password" | "new-password";
+    /** 画面の側で値を空にしたときに変える。欄を出た扱いを戻し、空の誤りを出さない */
+    resetKey?: number;
     ref?: Ref<HTMLInputElement>;
   };
 
-export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, ...rest }: PasswordFieldProps) {
+export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, resetKey, ...rest }: PasswordFieldProps) {
   const [shown, setShown] = useState(false);
-  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors, resetKey);
   return (
     <FieldShell
       id={id}

@@ -6,8 +6,7 @@ from __future__ import annotations
 
 from sqlalchemy import text
 
-from ...application.access_app.ports import Actor
-from ...application.common import ConcurrencyConflict
+from ...application.common import Actor, ConcurrencyConflict
 
 INSERT_OP, UPDATE_OP, DELETE_OP = "登録", "更新", "削除"
 _columns: dict[str, list[str]] = {}
@@ -15,12 +14,15 @@ _NO_HISTORY = frozenset({"session", "operation_log", "job_log", "idempotency_log
 
 
 def columns_of(session, table: str) -> list[str]:
-    if table not in _columns:
-        rows = session.execute(text(
-            "SELECT column_name FROM information_schema.columns "
-            "WHERE table_schema = 'public' AND table_name = :t ORDER BY ordinal_position"), {"t": table})
-        _columns[table] = [row[0] for row in rows]
-    return _columns[table]
+    if table in _columns:
+        return _columns[table]
+    rows = session.execute(text(
+        "SELECT column_name FROM information_schema.columns "
+        "WHERE table_schema = 'public' AND table_name = :t ORDER BY ordinal_position"), {"t": table})
+    names = [row[0] for row in rows]
+    if names:  # 表が無いときは覚えない(後で作られた表を読めるように)
+        _columns[table] = names
+    return names
 
 
 def has_table(session, table: str) -> bool:

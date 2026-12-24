@@ -11,11 +11,10 @@ import { useDirty } from "./dirty";
 import { ErrorGuide } from "./ErrorGuide";
 import { useFailure } from "./failure";
 import { useNotify } from "./notify";
+import { PASSWORD_HINT, PASSWORD_MISMATCH, PASSWORD_POLICY } from "./passwordTexts";
 import { useMe, useSession } from "./session";
 
-const MISMATCH = "2 つのパスワードが違います。同じものを入れてください";
 const CURRENT_WRONG = "今のパスワードが違います。確認して入れ直してください";
-const POLICY = "このパスワードは使えません。12〜64 文字で、よく使われるもの・ログイン ID を含むもの・今と同じものを避けてください";
 
 export function PasswordChangeScreen() {
   const { refresh, logout, end } = useSession();
@@ -89,9 +88,9 @@ export function PasswordChangeScreen() {
             onChange={setNext}
             required
             showErrors={showErrors}
-            error={wrong === "policy" ? POLICY : undefined}
+            error={wrong === "policy" ? PASSWORD_POLICY : undefined}
             autoComplete="new-password"
-            hint="12〜64 文字"
+            hint={PASSWORD_HINT}
           />
           <PasswordField
             label="新しいパスワード（確認用）"
@@ -99,7 +98,7 @@ export function PasswordChangeScreen() {
             onChange={setConfirm}
             required
             showErrors={showErrors}
-            error={wrong === "mismatch" ? MISMATCH : undefined}
+            error={wrong === "mismatch" ? PASSWORD_MISMATCH : undefined}
             autoComplete="new-password"
           />
         </EntryForm>

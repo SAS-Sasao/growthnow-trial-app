@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..common import UnitOfWorkFactory
+from .ports import AccessUnitOfWorkFactory
 from .screens import screens_for
 
 HELP_HOURS = "平日 7〜22 時・土曜 8〜17 時"
@@ -17,7 +17,7 @@ class HelpContact:
 
 
 class GetMe:
-    def __init__(self, uow_factory: UnitOfWorkFactory):
+    def __init__(self, uow_factory: AccessUnitOfWorkFactory):
         self.uow_factory = uow_factory
 
     def run(self, user_id: str) -> dict:
@@ -37,7 +37,7 @@ class GetMe:
 
 
 class GetHelp:
-    def __init__(self, uow_factory: UnitOfWorkFactory, contact: HelpContact):
+    def __init__(self, uow_factory: AccessUnitOfWorkFactory, contact: HelpContact):
         self.uow_factory = uow_factory
         self.contact = contact
 

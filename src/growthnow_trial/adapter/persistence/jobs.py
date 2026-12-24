@@ -6,7 +6,7 @@ import contextlib
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-WRITER = "BATCH"
+from ...domain.access import BATCH_USER_ID as WRITER
 
 
 class AdvisoryJobLock:

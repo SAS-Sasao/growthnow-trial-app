@@ -14,7 +14,7 @@ def _translate(exc: BaseException) -> Exception | None:
     if not isinstance(exc, DBAPIError):
         return None
     state = getattr(exc.orig, "sqlstate", None)
-    if state == "55P03":
+    if state in ("55P03", "40P01"):  # 待ちの上限・行き詰まり(もう一度の操作で通る)
         return LockTimeout()
     if state == "23505":
         return DuplicateKey()

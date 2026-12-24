@@ -1,5 +1,5 @@
 // SC-23 操作記録照会。条件で探し、行を開くと操作内容の全部を出す。条件に合う記録を CSV で出す
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import {
   CodeField,
@@ -11,20 +11,28 @@ import {
   SearchListPage,
   SearchPanel,
   SelectField,
+  OPERATION_RESULTS,
   StatusMark,
   TextField,
+  USER_STATUSES,
+  USER_TYPES,
+  choicesOf,
+  dayEndJst,
+  dayStartJst,
   formatDate,
   formatDateTime,
+  todayJst,
   userPicker,
-  useRetainedState,
+  yearsBefore,
   type CodeMatch,
   type CodePicker,
   type DateRange,
   type RemoteColumn,
 } from "../../../shared";
-import { ApiError, request, send, type Query } from "../../../shared/app/api";
+import { request, send, type Query } from "../../../shared/app/api";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure } from "../../../shared/app/failure";
+import { useListSearch } from "../../../shared/app/listSearch";
 import { useMe } from "../../../shared/app/session";
 import type { OperationLog, Page, UserRow } from "../../../shared/app/types";
 import { FUNCTION_NAMES, TABLE_NAMES } from "./logNames";
@@ -44,8 +52,7 @@ interface Conditions {
 
 const PAGE_SIZE = 50;
 const TYPES = ["登録", "変更", "取り消し", "出力", "参照", "ログイン", "ログアウト"];
-const todayJst = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
-const fiveYearsAgo = () => `${Number(todayJst().slice(0, 4)) - 5}${todayJst().slice(4)}`;
+const fiveYearsAgo = () => yearsBefore(todayJst(), 5);
 const defaults = (): Conditions => ({
   range: { from: todayJst(), to: todayJst() },
   login: "",
@@ -79,8 +86,8 @@ const picker: CodePicker<Picker["conditions"][number]["key"], Picker["columns"][
   definition: userPicker,
   codeOf: (row) => String(row.login_id),
   options: {
-    user_type: ["社員", "医療機関担当者"].map((v) => ({ value: v, label: v })),
-    user_status: ["利用中", "停止"].map((v) => ({ value: v, label: v })),
+    user_type: choicesOf(USER_TYPES),
+    user_status: choicesOf(USER_STATUSES.map((s) => s.value)),
   },
   search: async (conditions, page) => {
     const found = await request<Page<UserRow>>("/api/internal/users", { query: { ...conditions, page, size: 50 } });
@@ -99,8 +106,8 @@ const picker: CodePicker<Picker["conditions"][number]["key"], Picker["columns"][
 
 function paramsOf(c: Conditions): Query {
   return {
-    operated_at_from: `${c.range.from}T00:00:00+09:00`,
-    operated_at_to: `${c.range.to}T23:59:59+09:00`,
+    operated_at_from: dayStartJst(c.range.from),
+    operated_at_to: dayEndJst(c.range.to),
     user_id: c.user?.id,
     operation_type: c.types,
     result: c.result,
@@ -122,43 +129,19 @@ export function OperationLogsScreen() {
   const navigate = useNavigate();
   const failure = useFailure();
   const me = useMe();
-  const [cond, setCond] = useRetainedState<Conditions>("logs-conditions", defaults());
-  const [query, setQuery] = useRetainedState("logs-query", { cond: defaults(), page: 1 });
-  const [list, setList] = useState<{ rows: OperationLog[]; total: number; over: boolean } | null>(null);
-  const [loading, setLoading] = useState(false);
   const [invalid, setInvalid] = useState<string | undefined>(undefined);
   const [opened, setOpened] = useState<OperationLog | null>(null);
-  const turn = useRef(0);
-  const started = useRef(false);
-
-  const search = async (next: { cond: Conditions; page: number }) => {
-    const current = ++turn.current;
-    setQuery(next);
-    setLoading(true);
-    setOpened(null);
-    try {
-      const found = await request<Page<OperationLog>>("/api/internal/operation-logs", {
-        query: { ...paramsOf(next.cond), page: next.page, size: PAGE_SIZE, sort: "-operated_at,-log_no" },
-      });
-      if (current === turn.current) setList({ rows: found.items, total: found.total, over: false });
-    } catch (error) {
-      if (current !== turn.current) return;
-      if (error instanceof ApiError && error.code === "RESULT_LIMIT_OVER") setList({ rows: [], total: 0, over: true });
-      else {
-        setList({ rows: [], total: 0, over: false });
-        failure.report(error, { load: true });
-      }
-    } finally {
-      if (current === turn.current) setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void search(query);
-    // 画面を開いたときの 1 回だけ
-  }, []);
+  const logs = useListSearch<Conditions, OperationLog>({
+    key: "logs",
+    defaults,
+    fetch: (c, page) =>
+      request<Page<OperationLog>>("/api/internal/operation-logs", {
+        query: { ...paramsOf(c), page, size: PAGE_SIZE, sort: "-operated_at,-log_no" },
+      }),
+    onError: (error) => failure.report(error, { load: true }),
+    onStart: () => setOpened(null),
+  });
+  const { cond, setCond, query } = logs;
 
   const submit = () => {
     const error = rangeError(cond.range);
@@ -170,7 +153,7 @@ export function OperationLogsScreen() {
       failure.show({ kind: "エラー", text: "利用者が決まっていません。候補から選ぶか、欄を空にしてください。" });
       return;
     }
-    void search({ cond, page: 1 });
+    logs.search(cond);
   };
 
   const exportCsv = async (_format: string, signal: AbortSignal) => {
@@ -211,7 +194,7 @@ export function OperationLogsScreen() {
   return (
     <SearchListPage
       title="操作記録照会"
-      alerts={failure.notice(() => void search(query))}
+      alerts={failure.notice(() => void logs.reload())}
       actions={[{ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") }]}
       tools={
         <ExportButtons
@@ -219,7 +202,7 @@ export function OperationLogsScreen() {
           doneSubject="操作記録の CSV"
           formats={["csv"]}
           labels={{ csv: "操作記録の CSV を出す" }}
-          total={list && !list.over ? list.total : undefined}
+          total={logs.found && !logs.over ? logs.total : undefined}
           csvMax={100000}
           limitText="操作記録の CSV は 100,000 行までです。条件を絞ってください"
           onExport={exportCsv}
@@ -228,10 +211,10 @@ export function OperationLogsScreen() {
       search={
         <SearchPanel
           primary
-          searching={loading}
+          searching={logs.searching}
           onSearch={submit}
           onClear={() => {
-            setCond(defaults());
+            logs.clear();
             setInvalid(undefined);
           }}
           dateRanges={[{ label: "操作日時", value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
@@ -259,7 +242,7 @@ export function OperationLogsScreen() {
           <SelectField
             label="結果"
             placeholder="指定なし"
-            options={["成功", "拒否"].map((v) => ({ value: v, label: v }))}
+            options={choicesOf(OPERATION_RESULTS.map((r) => r.value))}
             value={cond.result}
             onChange={(result) => setCond({ ...cond, result })}
           />
@@ -286,13 +269,13 @@ export function OperationLogsScreen() {
           caption="操作記録の一覧"
           subject="操作記録"
           columns={columns}
-          rows={list?.rows ?? []}
-          total={list?.total ?? 0}
+          rows={logs.rows}
+          total={logs.total}
           page={query.page}
           pageSize={PAGE_SIZE}
-          onPageChange={(page) => void search({ cond: query.cond, page })}
-          loading={loading || list === null}
-          overLimit={list?.over}
+          onPageChange={logs.goPage}
+          loading={logs.loading}
+          overLimit={logs.over}
           rowKey={(r) => String(r.log_no)}
           onActivate={setOpened}
         />

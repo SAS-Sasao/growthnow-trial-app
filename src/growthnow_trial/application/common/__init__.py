@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Callable
-from typing import Any, Protocol
+from dataclasses import dataclass
+from typing import Protocol
 
 JST = dt.timezone(dt.timedelta(hours=9))
 Clock = Callable[[], dt.datetime]
@@ -72,16 +73,20 @@ class DuplicateKey(Exception):
     """一意の制約に当たった(同時の登録)。"""
 
 
-class UnitOfWork(Protocol):
-    """1 つのユースケースで 1 つ開き、成功でコミット・例外でロールバックする(DP-01)。"""
+@dataclass(frozen=True)
+class Actor:
+    """行を書く利用者とプログラム(共通カラム)。"""
 
-    users: Any
-    sessions: Any
-    operation_logs: Any
+    user_id: str
+    program: str
+
+
+class UnitOfWork(Protocol):
+    """1 つのユースケースで 1 つ開き、成功でコミット・例外でロールバックする(DP-01)。
+
+    持つリポジトリは、使う側のモジュールの型で足す(AuditUnitOfWork・AccessUnitOfWork)。
+    """
 
     def __enter__(self) -> "UnitOfWork": ...
 
     def __exit__(self, exc_type, exc, tb) -> None: ...
-
-
-UnitOfWorkFactory = Callable[[], UnitOfWork]

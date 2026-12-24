@@ -10,6 +10,8 @@ import {
   SelectField,
   StatusMark,
   TextField,
+  USER_TYPES,
+  choicesOf,
   formatCode,
   formatDate,
   formatDateTime,
@@ -34,8 +36,6 @@ export interface UserPaneProps {
   onSuspendedOn: (value: string) => void;
   today: string;
 }
-
-const choices = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
 
 export function UserPane({ detail, form, onChange, roles, offices, showErrors, errors, suspendedOn, onSuspendedOn, today }: UserPaneProps) {
   const isNew = detail === null;
@@ -70,7 +70,7 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
               required
               value={form.userType}
               onChange={(v) => onChange({ userType: v as UserType, roles: [] })}
-              options={choices(["社員", "医療機関担当者"])}
+              options={choicesOf(USER_TYPES)}
             />
           )}
           <TextField
@@ -150,7 +150,7 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
             {!isNew && (
               <SelectField
                 label="在籍状態"
-                options={choices(["在籍", "退職"])}
+                options={choicesOf(["在籍", "退職"])}
                 value={form.employmentStatus}
                 onChange={(v) =>
                   onChange({ employmentStatus: v as UserForm["employmentStatus"], retiredOn: v === "在籍" ? "" : form.retiredOn })
@@ -226,7 +226,7 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
             {!isNew && (
               <SelectField
                 label="担当状態"
-                options={choices(["担当中", "担当外"])}
+                options={choicesOf(["担当中", "担当外"])}
                 value={form.contactStatus}
                 onChange={(v) => onChange({ contactStatus: v as UserForm["contactStatus"] })}
               />

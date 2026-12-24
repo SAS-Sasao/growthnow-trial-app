@@ -5,7 +5,8 @@ import datetime as dt
 
 from sqlalchemy import text
 
-from ...application.access_app.ports import Actor, UserCriteria
+from ...application.access_app.ports import UserCriteria
+from ...application.common import Actor
 from ...domain.access import Role, User
 from .rows import delete_row, insert_row, update_row
 
@@ -15,8 +16,10 @@ _SEARCH_FROM = (" FROM app_user u LEFT JOIN employee e ON e.employee_no = u.empl
                 "LEFT JOIN medical_institution_contact c ON c.contact_no = u.contact_no ")
 _SORTS = {"user_type": "u.user_type", "login_id": "u.login_id", "user_status": "u.user_status",
           "last_login_at": "u.last_login_at", "display_name": "coalesce(c.contact_name, e.employee_name)",
-          "user_id": "u.user_id"}
-SEARCH_SORT_KEYS = frozenset(_SORTS)
+          "user_id": "u.user_id"}  # キーは application の USER_SORT_KEYS
+# 利用者の行を先に取るときのロック。主キーを参照する行(操作記録・セッション)の追加は待たせない
+# (管理の操作どうしで、相手の行を参照して行き詰まらないようにする)
+_ROW_LOCK = " FOR NO KEY UPDATE"
 
 
 class SqlUserRepository:
@@ -35,12 +38,13 @@ class SqlUserRepository:
 
     # ---------------------------------------------------------------- 利用者
     def get(self, user_id: str, *, for_update: bool = False) -> User | None:
-        lock = " FOR UPDATE" if for_update else ""
+        lock = _ROW_LOCK if for_update else ""
         row = self._one(f"SELECT {_USER_COLUMNS} FROM app_user WHERE user_id = :id{lock}", {"id": user_id})
         return User(**row) if row else None
 
-    def find_by_login(self, login_id: str) -> User | None:
-        row = self._one(f"SELECT {_USER_COLUMNS} FROM app_user WHERE login_id = :login", {"login": login_id})
+    def find_by_login(self, login_id: str, *, for_update: bool = False) -> User | None:
+        lock = _ROW_LOCK if for_update else ""
+        row = self._one(f"SELECT {_USER_COLUMNS} FROM app_user WHERE login_id = :login{lock}", {"login": login_id})
         return User(**row) if row else None
 
     def insert_user(self, values: dict, actor: Actor) -> None:

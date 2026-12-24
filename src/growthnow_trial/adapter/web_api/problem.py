@@ -1,4 +1,4 @@
-"""エラーの応答(MD-29 の ProblemDetailsHandler。openapi の Problem の形)。"""
+"""エラーの応答(MD-28 の ProblemDetailsHandler。openapi の Problem の形)。"""
 from __future__ import annotations
 
 import logging

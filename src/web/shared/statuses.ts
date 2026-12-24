@@ -32,6 +32,9 @@ export const USER_STATUSES = [
   { value: "停止", tone: "取り消し" },
 ] as const satisfies readonly { value: string; tone: StatusTone }[];
 
+// 利用者.利用者区分のうち、画面で選ぶ値（specs/design/sales/entities/EN-004.yaml。バッチは選べない。DC-189）
+export const USER_TYPES = ["社員", "医療機関担当者"] as const;
+
 // 操作記録.結果（specs/design/sales/entities/EN-007.yaml の enum の順）
 export const OPERATION_RESULTS = [
   { value: "成功", tone: "完了" },

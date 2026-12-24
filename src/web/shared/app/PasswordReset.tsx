@@ -1,5 +1,5 @@
 // SC-31 パスワード再設定。申込と、メールのリンク（token）から新しいパスワードを決めるのを 1 つの画面で行う
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { message } from "../messages";
 import { useSubmitOnce } from "../parts/Concurrency";
@@ -9,6 +9,7 @@ import { Message } from "../parts/Message";
 import { SelfEntryPage } from "../patterns/forms";
 import { ApiError, request } from "./api";
 import type { ScreenText } from "./failure";
+import { PASSWORD_HINT, PASSWORD_MISMATCH, PASSWORD_POLICY } from "./passwordTexts";
 
 const SENT: ScreenText = {
   kind: "情報",
@@ -16,13 +17,17 @@ const SENT: ScreenText = {
 };
 const DONE: ScreenText = { kind: "完了", text: "新しいパスワードを設定しました。ログインし直してください" };
 const EXPIRED: ScreenText = { kind: "エラー", text: "このリンクは期限が切れたか、もう使われています。もう一度申し込んでください" };
-const POLICY = "このパスワードは使えません。12〜64 文字で、よく使われるもの・ログイン ID を含むもの・今と同じものを避けてください";
-const MISMATCH = "2 つのパスワードが違います。同じものを入れてください";
 
 export function PasswordResetScreen({ audience }: { audience: string }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const token = params.get("token");
+  // リンクの token は画面の状態に移し、アドレスの欄と履歴には残さない
+  const linked = params.get("token");
+  const [token, setToken] = useState(linked);
+  if (linked && linked !== token) setToken(linked);
+  useEffect(() => {
+    if (linked) setParams({}, { replace: true });
+  }, [linked, setParams]);
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -40,7 +45,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
       setPassword("");
       setConfirm("");
       setShowErrors(false);
-      setParams({}, { replace: true });
+      setToken(null);
     } else if (code === "VALIDATION_ERROR") setResult(message("MSG-C09"));
     else if (code === "OPERATION_LOG_FAILED") setResult(message("MSG-C07"));
     else setResult(message("MSG-C17"));
@@ -109,9 +114,9 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
                   onChange={setPassword}
                   required
                   showErrors={showErrors}
-                  error={policyError ? POLICY : undefined}
+                  error={policyError ? PASSWORD_POLICY : undefined}
                   autoComplete="new-password"
-                  hint="12〜64 文字"
+                  hint={PASSWORD_HINT}
                 />
                 <PasswordField
                   label="新しいパスワード（確認用）"
@@ -119,7 +124,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
                   onChange={setConfirm}
                   required
                   showErrors={showErrors}
-                  error={mismatch ? MISMATCH : undefined}
+                  error={mismatch ? PASSWORD_MISMATCH : undefined}
                   autoComplete="new-password"
                 />
               </>

@@ -16,12 +16,18 @@ RESET_ACCEPTED = "登録のあるログイン ID には、再設定の案内を�
 _SIDES = (("internal", EMPLOYEE), ("portal", CONTACT))
 
 
+def _previous_sessions(request: Request) -> dict[str, str | None]:
+    """同じブラウザに残っている Cookie のセッション ID(ログインし直しで前の行を消す)。"""
+    return {user_type: request.cookies.get(name) for user_type, name in SessionCookie.NAMES.items()}
+
+
 def build_router(cases, *, local_login: bool) -> APIRouter:
     router = APIRouter()
 
     def callback(request: Request):
         try:
-            result = cases.login.by_callback(dict(request.query_params), request.state.client_address)
+            result = cases.login.by_callback(dict(request.query_params), request.state.client_address,
+                                             _previous_sessions(request))
         except BusinessError as error:
             if error.code == "OPERATION_LOG_FAILED":
                 log.error("操作の記録を残せないためログインを取り消した")
@@ -65,7 +71,8 @@ def build_router(cases, *, local_login: bool) -> APIRouter:
     if local_login:
         @router.post("/api/auth/local/login")
         def login(body: schemas.LocalLogin, request: Request):
-            result = cases.login.by_password(body.login_id, body.password, request.state.client_address)
+            result = cases.login.by_password(body.login_id, body.password, request.state.client_address,
+                                             _previous_sessions(request))
             response = JSONResponse({"redirect_to": result.redirect_to})
             SessionCookie.set(response, result.user_type, result.session_id)
             return response

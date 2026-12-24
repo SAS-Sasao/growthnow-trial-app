@@ -42,6 +42,7 @@ export function LoginScreen({ audience }: { audience: string }) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [showErrors, setShowErrors] = useState(false);
+  const [failures, setFailures] = useState(0);
   const [result, setResult] = useState<ScreenText | null>(null);
 
   const { submit, busy } = useSubmitOnce(async () => {
@@ -65,6 +66,7 @@ export function LoginScreen({ audience }: { audience: string }) {
       const code = error instanceof ApiError ? error.code : "";
       setPassword("");
       setShowErrors(false);
+      setFailures((n) => n + 1);
       setResult(REASONS[code] ?? (code === "VALIDATION_ERROR" ? message("MSG-C09") : message("MSG-C17")));
     }
   });
@@ -105,6 +107,7 @@ export function LoginScreen({ audience }: { audience: string }) {
                 onChange={setPassword}
                 required
                 showErrors={showErrors}
+                resetKey={failures}
                 autoComplete="current-password"
                 hint="案内された認証コードか、決めたパスワード"
               />

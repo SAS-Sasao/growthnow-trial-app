@@ -5,8 +5,11 @@ import datetime as dt
 from dataclasses import dataclass
 
 from ...domain import audit
-from ..common import BusinessError, Clock, UnitOfWorkFactory
-from .record import RecordOperation
+from ..common import BusinessError, Clock
+from .record import AuditUnitOfWorkFactory, RecordOperation
+
+# 並び順に使えるキー(列の名前)
+LOG_SORT_KEYS = ("log_no", "operated_at", "user_id", "operation_type", "function_id", "result")
 
 SCREEN_LIMIT = 1000
 CSV_LIMIT = 100_000
@@ -28,7 +31,7 @@ class LogCriteria:
 
 
 class SearchOperationLogs:
-    def __init__(self, uow_factory: UnitOfWorkFactory, clock: Clock):
+    def __init__(self, uow_factory: AuditUnitOfWorkFactory, clock: Clock):
         self.uow_factory = uow_factory
         self.clock = clock
 

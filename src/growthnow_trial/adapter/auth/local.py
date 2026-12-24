@@ -15,6 +15,7 @@ import hmac
 import json
 import os
 import pathlib
+import re
 import secrets
 import tempfile
 import threading
@@ -22,27 +23,36 @@ import threading
 from ...application.access_app.ports import AuthResult
 from ...application.common import BusinessError
 from ...domain.access import LoginLockPolicy, generate_temporary_password
+from ...domain.access.limits import RESET_LIFETIME, may_send_reset, recent_reset_requests, temporary_expired
 from ..errors import StartupError
 from ..mail import LocalFileMailSender
 
-TEMPORARY_LIFETIME = dt.timedelta(days=7)
-RESET_LIFETIME = dt.timedelta(minutes=30)
-RESET_WINDOW = dt.timedelta(hours=1)
-RESET_LIMIT = 5
 RESET_PATH = "/password-reset"
+_CODE = re.compile(r"[0-9]{6}")  # 利用者の一覧の code
 _UNUSABLE = "!"  # どの値も合わない
-_SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
+_SCRYPT = (2 ** 14, 8, 5)  # 新しく作る値の n・r・p
+_SCRYPT_OLD = (2 ** 14, 8, 1)  # 値に n・r・p を書いていない(前に作った)値
 _PROCESS_LOCK = threading.RLock()
 _HELD = threading.local()  # このスレッドが状態のロックを持っているか
 
 
-def _scrypt(password: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(password.encode(), salt=salt, dklen=32, **_SCRYPT)
+def _scrypt(password: str, salt: bytes, params: tuple[int, int, int] = _SCRYPT) -> bytes:
+    n, r, p = params
+    return hashlib.scrypt(password.encode(), salt=salt, dklen=32, n=n, r=r, p=p)
 
 
 def _hash(password: str) -> str:
+    """scrypt$n$r$p$salt$値。照合は、値と一緒に残した n・r・p で行う。"""
     salt = secrets.token_bytes(16)
-    return f"scrypt${salt.hex()}${_scrypt(password, salt).hex()}"
+    n, r, p = _SCRYPT
+    return f"scrypt${n}${r}${p}${salt.hex()}${_scrypt(password, salt).hex()}"
+
+
+def _verify(password: str, stored: str) -> bool:
+    parts = stored.split("$")[1:]
+    params = tuple(int(v) for v in parts[:-2]) or _SCRYPT_OLD
+    salt, digest = parts[-2:]
+    return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt), params), bytes.fromhex(digest))
 
 
 def _digest(token: str) -> str:
@@ -66,15 +76,18 @@ class LocalIdentityProvider:
     # ---------------------------------------------------------------- 一覧と状態
     def load_users(self) -> None:
         codes: dict[str, str] = {}
-        if self.users_file.exists():
-            with self.users_file.open(encoding="utf-8-sig", newline="") as stream:
-                for row in csv.DictReader(stream):
-                    login_id, code = row.get("login_id"), row.get("code")
-                    if not login_id or not code:
-                        raise StartupError("利用者の一覧の形が違う（見出し login_id,code で 1 行 1 人）")
-                    if login_id in codes:
-                        raise StartupError(f"利用者の一覧に同じ login_id がある: {login_id}")
-                    codes[login_id] = code
+        if not self.users_file.is_file():
+            raise StartupError("利用者の一覧のファイルが無い（LOCAL_USERS_FILE）")
+        with self.users_file.open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                login_id, code = row.get("login_id"), row.get("code")
+                if not login_id or not code:
+                    raise StartupError("利用者の一覧の形が違う（見出し login_id,code で 1 行 1 人）")
+                if not _CODE.fullmatch(code):
+                    raise StartupError(f"利用者の一覧の code は 6 桁の数字: {login_id}")
+                if login_id in codes:
+                    raise StartupError(f"利用者の一覧に同じ login_id がある: {login_id}")
+                codes[login_id] = code
         with self._locked():
             state = self._read()
         duplicated = sorted(k for k, v in state.items() if v.get("account") and k in codes)
@@ -141,15 +154,13 @@ class LocalIdentityProvider:
         """どの場合も scrypt の計算を 1 回する(登録の有無で時間を変えない)。"""
         stored = entry.get("password")
         if stored and stored != _UNUSABLE:
-            _, salt, digest = stored.split("$")
-            return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)), bytes.fromhex(digest))
+            return _verify(password, stored)
         _scrypt(password, b"0" * 16)
         code = None if stored or entry.get("removed") else self._codes.get(login_id)
         return code is not None and hmac.compare_digest(code.encode(), password.encode())
 
     def _expired_temporary(self, entry: dict, now: dt.datetime) -> bool:
-        issued = _time(entry.get("temporary_issued_at"))
-        return bool(entry.get("temporary")) and issued is not None and now >= issued + TEMPORARY_LIFETIME
+        return bool(entry.get("temporary")) and temporary_expired(_time(entry.get("temporary_issued_at")), now)
 
     @staticmethod
     def _locked_now(entry: dict, now: dt.datetime) -> bool:
@@ -311,21 +322,26 @@ class LocalIdentityProvider:
         now = self.clock()
         with self._locked():
             state = self._read()
-            if not self._exists(state, login_id) or state.get(login_id, {}).get("disabled"):
+            usable = self._exists(state, login_id) and not state.get(login_id, {}).get("disabled")
+            sent = recent_reset_requests(map(_time, state.get(login_id, {}).get("reset_sent", [])), now)
+            if not usable or not may_send_reset(sent):
+                self._write(state)  # 送らない申込でも同じだけ書く
                 return
             before = json.loads(json.dumps(state))
             entry = state.setdefault(login_id, {})
-            sent = [t for t in entry.get("reset_sent", []) if now - _time(t) < RESET_WINDOW]
-            if len(sent) >= RESET_LIMIT:
-                return
             token = secrets.token_urlsafe(32)
             entry["reset"] = {"token_hash": _digest(token), "expires_at": (now + RESET_LIFETIME).isoformat()}
-            entry["reset_sent"] = [*sent, now.isoformat()]
+            entry["reset_sent"] = [*(t.isoformat() for t in sent), now.isoformat()]
             link = f"{self.public_urls[user_type]}{RESET_PATH}?token={token}"
             self._write_and_mail(
                 state, before, email, "パスワードの再設定のご案内",
                 "パスワードの再設定の申込を受け付けました。次のリンクは 30 分以内に 1 回だけ使えます。\n"
                 f"{link}\nログイン ID: {login_id}\n心当たりが無いときは、このメールを破棄してください。\n")
+
+    def note_reset_request(self, login_id: str) -> None:
+        """案内を送らない申込。状態は変えずに、送る申込と同じ 1 回だけ書く。"""
+        with self._state():
+            pass
 
     def find_reset_token(self, token: str) -> str | None:
         with self._locked():

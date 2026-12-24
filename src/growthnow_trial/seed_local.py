@@ -26,8 +26,8 @@ ORDER = (
     "role",
     "employee", "billing_party", "medical_institution", "delivery_destination", "medical_institution_contact",
     "app_user", "user_role",
-    "credit_limit", "sales_license", "product", "standard_price", "contract_price", "lot", "stock",
-    "business_calendar", "center_operating_day", "invoice_issuer_setting",
+    "credit_limit", "sales_license", "product", "standard_price", "contract_price", "lot", "center_stock",
+    "business_calendar", "center_operating_day", "invoice_issuer",
 )
 
 

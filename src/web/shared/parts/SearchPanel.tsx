@@ -1,5 +1,6 @@
 // PA-03 検索条件
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { todayJst } from "../format";
 import { FieldError } from "./FieldError";
 import { isComposing } from "./ime";
 import styles from "./SearchPanel.module.css";
@@ -50,10 +51,6 @@ export interface SearchPanelProps {
   today?: string;
 }
 
-function japanToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-}
-
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 
 export function todayRange(today: string): DateRange {
@@ -79,7 +76,7 @@ export { clearRetainedState, useRetainedState } from "./retained";
 
 export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [] }: SearchPanelProps) {
   const id = useId();
-  const base = today ?? japanToday();
+  const base = today ?? todayJst();
   const search = () => {
     if (!searching) onSearch();
   };

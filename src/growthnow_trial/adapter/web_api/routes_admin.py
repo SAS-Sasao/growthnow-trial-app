@@ -7,13 +7,14 @@ import io
 
 from fastapi import APIRouter, Query, Request, Response
 
-from ...application.access_app import UserCriteria
-from ...application.audit_app import LogCriteria
+from ...application.access_app import USER_SORT_KEYS, UserCriteria
+from ...application.audit_app import LOG_SORT_KEYS, LogCriteria
 from ...application.common import JST, invalid
+from ...domain.access.role import CONTACT, EMPLOYEE
+from ...domain.access.user import ACTIVE, SUSPENDED
+from ...domain.audit import OPERATION_KINDS, RESULTS
 from . import schemas
 
-USER_SORT_KEYS = ("user_type", "login_id", "user_status", "last_login_at", "display_name", "user_id")
-LOG_SORT_KEYS = ("log_no", "operated_at", "user_id", "operation_type", "function_id", "result")
 # CSV の見出しは画面(SC-23)の項目の名前
 LOG_CSV = (("操作日時", "operated_at"), ("利用者", "user_id"), ("入力ログイン ID", "login_id_input"),
            ("操作種別", "operation_type"), ("結果", "result"), ("機能 ID", "function_id"),
@@ -32,6 +33,12 @@ def _sort(value: str | None, allowed: tuple[str, ...], default):
             raise invalid("sort", "使えない並び順です")
         result.append((name, part.strip().startswith("-")))
     return tuple(result)
+
+
+def _choice(field: str, value: str | None, allowed: tuple[str, ...]) -> None:
+    """区分の検索条件。指定が無い(空を含む)か、決まった値のどれか。"""
+    if value and value not in allowed:
+        raise invalid(field, "使えない値です")
 
 
 def _aware(value: dt.datetime | None) -> dt.datetime | None:
@@ -64,6 +71,8 @@ def build_router(cases) -> APIRouter:
         start, end = _aware(last_login_at_from), _aware(last_login_at_to)
         if start and end and start > end:
             raise invalid("last_login_at_to", "開始より後の日時を入れてください")
+        _choice("user_type", user_type, (EMPLOYEE, CONTACT))
+        _choice("user_status", user_status, (ACTIVE, SUSPENDED))
         criteria = UserCriteria(
             user_type=user_type, keyword=keyword, role_code=role_code, user_status=user_status,
             institution_code=institution_code, office_code=office_code, last_login_at_from=start,
@@ -84,7 +93,7 @@ def build_router(cases) -> APIRouter:
 
     @router.put("/api/internal/users/{user_id}")
     def update_user(user_id: str, body: schemas.UserUpdate, request: Request):
-        return cases.users.update(user_id, body.model_dump(exclude_none=True), **actor(request))
+        return cases.users.update(user_id, body.model_dump(exclude_unset=True), **actor(request))
 
     @router.put("/api/internal/users/{user_id}/roles")
     def assign_roles(user_id: str, body: schemas.RoleAssign, request: Request):
@@ -123,6 +132,9 @@ def build_router(cases) -> APIRouter:
         if start and end and start > end:
             raise invalid("operated_at_to", "開始より後の日時を入れてください")
         types = tuple(t for value in request.query_params.getlist("operation_type") for t in value.split(",") if t)
+        for value in types:
+            _choice("operation_type", value, OPERATION_KINDS)
+        _choice("result", result, RESULTS)
         criteria = LogCriteria(
             operated_at_from=start, operated_at_to=end, user_id=user_id, operation_types=types,
             function_id=function_id, target_table=target_table, target_key=target_key,

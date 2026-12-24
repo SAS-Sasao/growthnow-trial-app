@@ -1,10 +1,11 @@
 """操作記録を 1 行足す(FN-043)。業務の更新と同じ取引の中で呼び、書けなければその操作を止める。"""
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Protocol
 
-from ...domain.audit import OperationLog
-from ..common import BusinessError, Clock
+from ...domain.audit import SUCCESS, OperationLog
+from ..common import BusinessError, Clock, UnitOfWork
 
 
 class OperationLogRepository(Protocol):
@@ -15,13 +16,22 @@ class OperationLogRepository(Protocol):
     def count(self, criteria) -> int: ...
 
 
+class AuditUnitOfWork(UnitOfWork, Protocol):
+    operation_logs: OperationLogRepository
+
+    def __enter__(self) -> "AuditUnitOfWork": ...
+
+
+AuditUnitOfWorkFactory = Callable[[], AuditUnitOfWork]
+
+
 class RecordOperation:
     def __init__(self, repository: OperationLogRepository, clock: Clock):
         self.repository = repository
         self.clock = clock
 
     def record(self, *, user_id, login_id_input=None, operation_type, function_id, target_table=None,
-               target_key=None, institution_code=None, result="成功", operation_detail=None,
+               target_key=None, institution_code=None, result=SUCCESS, operation_detail=None,
                client_address=None) -> None:
         log = OperationLog(
             user_id=user_id, login_id_input=login_id_input, operated_at=self.clock(),

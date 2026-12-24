@@ -10,22 +10,41 @@ import {
   SelectField,
   StatusMark,
   TextField,
+  USER_STATUSES,
+  USER_TYPES,
+  choicesOf,
+  dayEndJst,
+  dayStartJst,
   formatDateTime,
   message,
-  useRetainedState,
+  todayJst,
   useSubmitOnce,
   type Action,
   type DateRange,
   type RemoteColumn,
+  type StatusValue,
 } from "../../../shared";
-import { ApiError, request, type Query } from "../../../shared/app/api";
+import { request, type Query } from "../../../shared/app/api";
 import { useDirty } from "../../../shared/app/dirty";
+import { useDiscardConfirm } from "../../../shared/app/discard";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
+import { useListSearch } from "../../../shared/app/listSearch";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
 import { institutionCodePicker, lookupInstitution, useOffices } from "./institutions";
-import { EMPTY_FORM, changeCautions, createBody, formOf, isDirtyForm, missingFields, updateBody, type UserForm } from "./userForm";
+import {
+  CHANGE_FIELDS,
+  EMPTY_FORM,
+  changeCautions,
+  createBody,
+  formOf,
+  isDirtyForm,
+  keepEdits,
+  missingFields,
+  updateBody,
+  type UserForm,
+} from "./userForm";
 import { UserPane } from "./UserPane";
 
 interface Conditions {
@@ -42,15 +61,32 @@ const DEFAULTS: Conditions = {
   userType: "",
   keyword: "",
   role: "",
-  status: "利用中",
+  status: "利用中" satisfies StatusValue<"利用状態">,
   institution: "",
   office: "",
   login: { from: "", to: "" },
 };
 
 const PAGE_SIZE = 50;
-const CHOICES = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
-const todayJst = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
+
+function fetchUsers(c: Conditions, page: number) {
+  const params: Query = {
+    user_type: c.userType,
+    keyword: c.keyword,
+    role_code: c.role,
+    user_status: c.status,
+    institution_code: c.institution,
+    office_code: c.office,
+    last_login_at_from: c.login.from && dayStartJst(c.login.from),
+    last_login_at_to: c.login.to && dayEndJst(c.login.to),
+    page,
+    size: PAGE_SIZE,
+    sort: "user_type,login_id",
+  };
+  return request<Page<UserRow>>("/api/internal/users", { query: params });
+}
+
+const readUser = (userId: string) => request<UserDetail>(`/api/internal/users/${encodeURIComponent(userId)}`);
 
 const NOT_ALLOWED: ScreenText = { kind: "エラー", text: "この利用者には付けられない役割です。利用者区分に合う役割を選び直してください" };
 const DUPLICATE = message("MSG-C16", { 対象: "ログイン ID か社員番号" });
@@ -75,56 +111,28 @@ export function UsersScreen() {
   const notify = useNotify();
   const failure = useFailure();
   const offices = useOffices();
-  const [cond, setCond] = useRetainedState<Conditions>("users-conditions", DEFAULTS);
-  const [query, setQuery] = useRetainedState("users-query", { cond: DEFAULTS, page: 1 });
-  const [list, setList] = useState<{ rows: UserRow[]; total: number; over: boolean } | null>(null);
-  const [loading, setLoading] = useState(false);
+  const users = useListSearch<Conditions, UserRow>({
+    key: "users",
+    defaults: () => DEFAULTS,
+    fetch: fetchUsers,
+    onError: (error) => failure.report(error, { load: true }),
+  });
+  const { cond, setCond } = users;
   const [roles, setRoles] = useState<readonly RoleRow[]>([]);
   const [selected, setSelected] = useState<Selected>({ isNew: true, atOpen: true });
-  const [form, setForm] = useState<UserForm>(EMPTY_FORM);
-  const [saved, setSaved] = useState<UserForm>(EMPTY_FORM);
+  // form は区画に入れている値、saved は読んだ値
+  const [{ form, saved }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM });
   const [showErrors, setShowErrors] = useState(false);
   const [suspendedOn, setSuspendedOn] = useState(todayJst);
-  const turn = useRef(0);
+  /** 区画を替えた回数。遅れて届いた応答で、別の利用者の区画を書き換えない */
+  const pane = useRef(0);
   const started = useRef(false);
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
   const detail = selected && !selected.isNew ? selected.detail : null;
   const dirty = selected !== null && isDirtyForm(form, saved);
   useDirty(dirty);
-
-  const search = async (next: { cond: Conditions; page: number }) => {
-    const current = ++turn.current;
-    setQuery(next);
-    setLoading(true);
-    const c = next.cond;
-    const params: Query = {
-      user_type: c.userType,
-      keyword: c.keyword,
-      role_code: c.role,
-      user_status: c.status,
-      institution_code: c.institution,
-      office_code: c.office,
-      last_login_at_from: c.login.from && `${c.login.from}T00:00:00+09:00`,
-      last_login_at_to: c.login.to && `${c.login.to}T23:59:59+09:00`,
-      page: next.page,
-      size: PAGE_SIZE,
-      sort: "user_type,login_id",
-    };
-    try {
-      const found = await request<Page<UserRow>>("/api/internal/users", { query: params });
-      if (current === turn.current) setList({ rows: found.items, total: found.total, over: false });
-    } catch (error) {
-      if (current !== turn.current) return;
-      if (error instanceof ApiError && error.code === "RESULT_LIMIT_OVER") setList({ rows: [], total: 0, over: true });
-      else {
-        setList(null);
-        failure.report(error, { load: true });
-      }
-    } finally {
-      if (current === turn.current) setLoading(false);
-    }
-  };
+  const discard = useDiscardConfirm(dirty);
 
   useEffect(() => {
     if (started.current) return;
@@ -133,23 +141,38 @@ export function UsersScreen() {
       (found) => setRoles(found.items),
       (error: unknown) => failure.report(error, { load: true }),
     );
-    void search(query);
     // 画面を開いたときの 1 回だけ
   }, []);
 
   const show = (next: Selected, values: UserForm) => {
+    pane.current += 1;
     setSelected(next);
-    setForm(values);
-    setSaved(values);
+    setValues({ form: values, saved: values });
     setShowErrors(false);
     setSuspendedOn(todayJst());
   };
 
   const open = async (userId: string) => {
     failure.clear();
+    const asked = ++pane.current;
     try {
-      const found = await request<UserDetail>(`/api/internal/users/${encodeURIComponent(userId)}`);
-      show({ isNew: false, detail: found }, formOf(found));
+      const found = await readUser(userId);
+      if (asked === pane.current) show({ isNew: false, detail: found }, formOf(found));
+    } catch (error) {
+      failure.report(error, { load: true });
+    }
+  };
+
+  /** 開いている利用者を読み直す。sent のほかの入れかけは残す */
+  const reload = async (userId: string, sent: readonly (keyof UserForm)[]) => {
+    const asked = pane.current;
+    try {
+      const found = await readUser(userId);
+      if (asked !== pane.current) return;
+      const loaded = formOf(found);
+      setSelected({ isNew: false, detail: found });
+      setValues((now) => ({ form: keepEdits(now.form, now.saved, loaded, sent), saved: loaded }));
+      setShowErrors(false);
     } catch (error) {
       failure.report(error, { load: true });
     }
@@ -160,19 +183,27 @@ export function UsersScreen() {
     show({ isNew: true }, EMPTY_FORM);
   };
 
-  /** 操作を 1 回呼び、できたら知らせて、区画と一覧を読み直す */
+  const close = () => {
+    pane.current += 1;
+    setSelected(null);
+  };
+
+  /** 操作を 1 回呼び、できたら知らせて、区画と一覧を読み直す。sent は区画の値のうち送った項目 */
   const operate = (
     call: () => Promise<string>,
     done: string,
     texts: Readonly<Record<string, ScreenText>> = {},
+    sent: readonly (keyof UserForm)[] = [],
   ) =>
     void act.submit(async () => {
       failure.clear();
+      const asked = pane.current;
       try {
         const userId = await call();
         notify({ kind: "完了", text: done });
-        await open(userId);
-        await search(query);
+        // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
+        if (asked === pane.current) await (detail ? reload(userId, sent) : open(userId));
+        await users.reload();
       } catch (error) {
         failure.report(error, { texts });
       }
@@ -206,6 +237,7 @@ export function UsersScreen() {
       () => post(user.user_id, "", updateBody(form, user.version), "PUT"),
       message("MSG-C14", { 対象: "利用者" }).text,
       { DUPLICATE_KEY: DUPLICATE, MASTER_NOT_FOUND: NO_MASTER },
+      CHANGE_FIELDS,
     );
   };
 
@@ -216,7 +248,12 @@ export function UsersScreen() {
   if (selected?.isNew) {
     actions.push({ id: "create", kind: "primary", label: "利用者を登録", onClick: create, busy });
   }
-  actions.push({ id: "new", kind: "normal", label: "新しい利用者を入れる", onClick: openNew });
+  actions.push({
+    id: "new",
+    kind: "normal",
+    label: "新しい利用者を入れる",
+    onClick: () => discard.guard({ confirmLabel: "捨てて入れる", cancelLabel: "入れない" }, openNew),
+  });
   if (detail) {
     const { user_id: id, version } = detail;
     const active = detail.user_status === "利用中";
@@ -250,6 +287,7 @@ export function UsersScreen() {
           () => post(id, "/roles", { version, role_codes: form.roles }, "PUT"),
           "役割を割り当てました。本人がログインし直すと、新しい役割で使えます",
           { ROLE_NOT_ALLOWED: NOT_ALLOWED },
+          ["roles"],
         ),
     });
     if (active && detail.password_managed) {
@@ -328,107 +366,110 @@ export function UsersScreen() {
   ];
 
   return (
-    <SearchDetailPage
-      title="利用者・権限管理"
-      alerts={failure.notice(() => {
-        if (detail) void open(detail.user_id);
-      })}
-      actions={actions}
-      search={
-        <SearchPanel
-          searching={loading}
-          onSearch={() => {
-            failure.clear();
-            void search({ cond, page: 1 });
-          }}
-          onClear={() => setCond(DEFAULTS)}
-          dateRanges={[{ label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) }]}
-        >
-          <SelectField
-            label="利用者区分"
-            placeholder="指定なし"
-            options={CHOICES(["社員", "医療機関担当者"])}
-            value={cond.userType}
-            onChange={(userType) => setCond({ ...cond, userType })}
-          />
-          <TextField label="氏名" hint="氏名かログイン ID の一部" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
-          <SelectField
-            label="役割"
-            placeholder="指定なし"
-            options={roles.map((r) => ({ value: r.role_code, label: r.role_name }))}
-            value={cond.role}
-            onChange={(role) => setCond({ ...cond, role })}
-          />
-          <SelectField
-            label="利用状態"
-            placeholder="指定なし"
-            options={CHOICES(["利用中", "停止"])}
-            value={cond.status}
-            onChange={(status) => setCond({ ...cond, status })}
-          />
-          <CodeField
-            label="所属の医療機関"
-            subject="医療機関"
-            value={cond.institution}
-            onChange={(institution) => setCond({ ...cond, institution })}
-            lookup={lookupInstitution}
-            picker={institutionCodePicker(offices ?? [])}
-          />
-          {offices ? (
-            <SelectField
-              label="所属営業所"
-              placeholder="指定なし"
-              options={offices}
-              value={cond.office}
-              onChange={(office) => setCond({ ...cond, office })}
-            />
-          ) : (
-            <TextField label="所属営業所" code hint="営業所コード" maxLength={4} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
-          )}
-        </SearchPanel>
-      }
-      list={
-        <DataTable
-          caption="利用者の一覧"
-          subject="利用者"
-          columns={columns}
-          rows={list?.rows ?? []}
-          total={list?.total ?? 0}
-          page={query.page}
-          pageSize={PAGE_SIZE}
-          onPageChange={(page) => void search({ cond: query.cond, page })}
-          loading={loading || list === null}
-          overLimit={list?.over}
-          rowKey={(r) => r.user_id}
-          selection="single"
-          selectedKeys={detail ? [detail.user_id] : []}
-          onSelectionChange={() => {}}
-          onActivate={(r) => void open(r.user_id)}
-        />
-      }
-      detail={
-        selected ? (
-          <DetailPane
-            selectedNo={selected.isNew ? "新規" : selected.detail.login_id}
-            title="利用者"
-            keepFocus={selected.isNew && selected.atOpen}
-            onClose={() => setSelected(null)}
+    <>
+      <SearchDetailPage
+        title="利用者・権限管理"
+        alerts={failure.notice(() => {
+          if (detail) void reload(detail.user_id, []);
+        })}
+        actions={actions}
+        search={
+          <SearchPanel
+            searching={users.searching}
+            onSearch={() => {
+              failure.clear();
+              users.search(cond);
+            }}
+            onClear={users.clear}
+            dateRanges={[{ label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) }]}
           >
-            <UserPane
-              detail={detail}
-              form={form}
-              onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
-              roles={roles}
-              offices={offices}
-              showErrors={showErrors}
-              errors={failure.fields}
-              suspendedOn={suspendedOn}
-              onSuspendedOn={setSuspendedOn}
-              today={todayJst()}
+            <SelectField
+              label="利用者区分"
+              placeholder="指定なし"
+              options={choicesOf(USER_TYPES)}
+              value={cond.userType}
+              onChange={(userType) => setCond({ ...cond, userType })}
             />
-          </DetailPane>
-        ) : undefined
-      }
-    />
+            <TextField label="氏名" hint="氏名かログイン ID の一部" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
+            <SelectField
+              label="役割"
+              placeholder="指定なし"
+              options={roles.map((r) => ({ value: r.role_code, label: r.role_name }))}
+              value={cond.role}
+              onChange={(role) => setCond({ ...cond, role })}
+            />
+            <SelectField
+              label="利用状態"
+              placeholder="指定なし"
+              options={choicesOf(USER_STATUSES.map((s) => s.value))}
+              value={cond.status}
+              onChange={(status) => setCond({ ...cond, status })}
+            />
+            <CodeField
+              label="所属の医療機関"
+              subject="医療機関"
+              value={cond.institution}
+              onChange={(institution) => setCond({ ...cond, institution })}
+              lookup={lookupInstitution}
+              picker={institutionCodePicker(offices ?? [])}
+            />
+            {offices ? (
+              <SelectField
+                label="所属営業所"
+                placeholder="指定なし"
+                options={offices}
+                value={cond.office}
+                onChange={(office) => setCond({ ...cond, office })}
+              />
+            ) : (
+              <TextField label="所属営業所" code hint="営業所コード" maxLength={4} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
+            )}
+          </SearchPanel>
+        }
+        list={
+          <DataTable
+            caption="利用者の一覧"
+            subject="利用者"
+            columns={columns}
+            rows={users.rows}
+            total={users.total}
+            page={users.query.page}
+            pageSize={PAGE_SIZE}
+            onPageChange={users.goPage}
+            loading={users.loading}
+            overLimit={users.over}
+            rowKey={(r) => r.user_id}
+            selection="single"
+            selectedKeys={detail ? [detail.user_id] : []}
+            onSelectionChange={() => {}}
+            onActivate={(r) => discard.guard({ confirmLabel: "捨てて開く", cancelLabel: "開かない" }, () => void open(r.user_id))}
+          />
+        }
+        detail={
+          selected ? (
+            <DetailPane
+              selectedNo={selected.isNew ? "新規" : selected.detail.login_id}
+              title="利用者"
+              keepFocus={selected.isNew && selected.atOpen}
+              onClose={() => discard.guard({ confirmLabel: "捨てて閉じる", cancelLabel: "閉じない" }, close)}
+            >
+              <UserPane
+                detail={detail}
+                form={form}
+                onChange={(patch) => setValues((now) => ({ ...now, form: { ...now.form, ...patch } }))}
+                roles={roles}
+                offices={offices}
+                showErrors={showErrors}
+                errors={failure.fields}
+                suspendedOn={suspendedOn}
+                onSuspendedOn={setSuspendedOn}
+                today={todayJst()}
+              />
+            </DetailPane>
+          ) : undefined
+        }
+      />
+      {discard.dialog}
+    </>
   );
 }

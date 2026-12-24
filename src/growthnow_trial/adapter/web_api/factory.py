@@ -1,33 +1,30 @@
-"""FastAPI の組み立て(MD-29)。ユースケースは adapter.bootstrap が渡す。"""
+"""FastAPI の組み立て(MD-28)。ユースケースは adapter.bootstrap が組み立てる。"""
 from __future__ import annotations
 
 import logging
+import weakref
 from collections.abc import Callable
-from dataclasses import dataclass
-from typing import Any
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from ...domain.access import API_PERMISSIONS
+from ..bootstrap import Composition, UseCases
 from . import routes_admin, routes_auth
 from .gate import DropQueryString, Gate
 from .problem import register_handlers
 
 
-@dataclass(frozen=True)
-class UseCases:
-    login: Any
-    logout: Any
-    me: Any
-    help: Any
-    users: Any
-    logs: Any
-    request_reset: Any
-    set_password: Any
-    change_password: Any
-    temporary_password: Any
-    unlock: Any
+def create_app(parts: Composition) -> FastAPI:
+    """組み立てた部品を載せた FastAPI。"""
+    settings = parts.settings
+    app = build_app(parts.cases, public_urls=settings.public_urls, local=settings.local,
+                    local_login=settings.auth_mode == "stub", db_ok=settings.db_ok)
+    app.state.authorize_request = parts.authorize
+    app.state.identity_provider = parts.identity_provider
+    app.state.clock = parts.clock
+    weakref.finalize(app, parts.engine.dispose)
+    return app
 
 
 def build_app(cases: UseCases, *, public_urls: dict[str, str], local: bool, local_login: bool,

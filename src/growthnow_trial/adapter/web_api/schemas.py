@@ -63,29 +63,33 @@ class NewContact(_Blank):
 class UserRegister(_Blank):
     user_type: Literal["社員", "医療機関担当者"]
     login_id: _text(254)
-    employee_no: _text(20) | None = None
+    employee_no: _text(10) | None = None
     employee: NewEmployee | None = None
     contact: NewContact | None = None
     role_codes: RoleCodes
 
 
-class EmployeeChange(_Blank):
+# 変更(API-089)は「送らない」と「空文字」を分ける。空文字を受けるのは空にできる項目だけで、
+# 必須の項目の空文字は形の誤り(400)になる。
+
+
+class EmployeeChange(BaseModel):
     employment_status: Literal["在籍", "退職"] | None = None
-    retired_on: dt.date | None = None
+    retired_on: dt.date | Literal[""] | None = None
     employee_name: _text(60) | None = None
     office_code: _text(4) | None = None
-    email: Email | None = None
+    email: Email | Literal[""] | None = None
 
 
-class ContactChange(_Blank):
+class ContactChange(BaseModel):
     contact_status: Literal["担当中", "担当外"] | None = None
     contact_name: _text(60) | None = None
-    department_name: _text(60) | None = None
-    email: Email | None = None
+    department_name: _text(60, 0) | None = None
+    email: Email | None = None  # 医療機関担当者のメールアドレスは必須(SC-22)
     invoice_recipient: bool | None = None
 
 
-class UserUpdate(_Blank):
+class UserUpdate(BaseModel):
     version: Version
     login_id: _text(254) | None = None
     contact: ContactChange | None = None

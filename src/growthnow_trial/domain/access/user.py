@@ -9,6 +9,13 @@ from .role import CONTACT, EMPLOYEE
 BATCH_USER_ID = "BATCH"
 ACTIVE = "利用中"
 SUSPENDED = "停止"
+RETIRED = "退職"
+NOT_IN_CHARGE = "担当外"
+
+
+def is_no_longer_working(profile: dict) -> bool:
+    """退職の社員と担当外の医療機関担当者は、利用を止めて再開もしない(DC-193)。"""
+    return profile.get("employment_status") == RETIRED or profile.get("contact_status") == NOT_IN_CHARGE
 
 
 @dataclass(frozen=True)

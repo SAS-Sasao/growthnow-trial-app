@@ -1,23 +1,25 @@
-"""起動の設定と組み立て(MD-30 の AdapterSettings・LocalOnlyGuard・AdapterAssembler)。"""
+"""起動の設定と組み立て(MD-30 の AdapterSettings・LocalOnlyGuard・AdapterAssembler)。
+
+ここはポートの実装とユースケースを組み立てる。FastAPI の組み立ては MD-28(web_api)が持つ。
+"""
 from __future__ import annotations
 
 import logging
-import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import psycopg
+from sqlalchemy.engine import Engine
 
 from ...application.access_app import (AuthorizeRequest, ChangePassword, GetHelp, GetMe, HelpContact,
-                                       IssueTemporaryPassword, Login, Logout, ManageUsersAndRoles,
-                                       RequestPasswordReset, SetNewPassword, UnlockAccount)
+                                       IdentityProvider, IssueTemporaryPassword, Login, Logout,
+                                       ManageUsersAndRoles, RequestPasswordReset, SetNewPassword, UnlockAccount)
 from ...application.audit_app import SearchOperationLogs
-from ...application.common import system_clock
+from ...application.common import Clock, system_clock
 from ...domain.access.role import CONTACT, EMPLOYEE
 from ..auth import LocalIdentityProvider, SessionCookie
 from ..errors import StartupError
 from ..persistence import SqlAlchemyUnitOfWork, make_engine
-from ..web_api.factory import UseCases, build_app
 
 log = logging.getLogger("growthnow_trial.bootstrap")
 
@@ -115,8 +117,35 @@ class AdapterSettings:
             return False
 
 
+@dataclass(frozen=True)
+class UseCases:
+    login: Login
+    logout: Logout
+    me: GetMe
+    help: GetHelp
+    users: ManageUsersAndRoles
+    logs: SearchOperationLogs
+    request_reset: RequestPasswordReset
+    set_password: SetNewPassword
+    change_password: ChangePassword
+    temporary_password: IssueTemporaryPassword
+    unlock: UnlockAccount
+
+
+@dataclass(frozen=True)
+class Composition:
+    """起動の口に渡す、組み立てた部品。"""
+
+    settings: AdapterSettings
+    cases: UseCases
+    authorize: AuthorizeRequest
+    identity_provider: IdentityProvider
+    clock: Clock
+    engine: Engine
+
+
 class AdapterAssembler:
-    """設定に合わせてポートに実装を渡し、FastAPI を組み立てる。"""
+    """設定に合わせてポートに実装を渡し、ユースケースを組み立てる。"""
 
     def __init__(self, settings: AdapterSettings, *, clock=None, identity_provider=None):
         self.settings = settings
@@ -135,7 +164,7 @@ class AdapterAssembler:
         provider.load_users()
         return provider
 
-    def assemble(self):
+    def compose(self) -> Composition:
         settings, clock = self.settings, self.clock
         for name in ("FILE_STORE_MODE", "MAIL_MODE", "EXTERNAL_IF_MODE"):
             # 本番の認証を渡した組み立て(試験)の外では、本番の実装が無いので起動しない
@@ -148,7 +177,6 @@ class AdapterAssembler:
             return SqlAlchemyUnitOfWork(engine)
 
         help_desk = settings.help_desk
-        authorize = AuthorizeRequest(uow_factory, clock)
         cases = UseCases(
             login=Login(uow_factory, provider, clock, SessionCookie.new_id),
             logout=Logout(uow_factory, clock),
@@ -162,13 +190,15 @@ class AdapterAssembler:
             change_password=ChangePassword(uow_factory, provider, clock),
             temporary_password=IssueTemporaryPassword(uow_factory, provider, clock),
             unlock=UnlockAccount(uow_factory, provider, clock))
-        app = build_app(cases, public_urls=settings.public_urls, local=settings.local,
-                        local_login=settings.auth_mode == "stub", db_ok=settings.db_ok)
-        app.state.authorize_request = authorize
-        app.state.identity_provider = provider
-        app.state.clock = clock
-        weakref.finalize(app, engine.dispose)
-        return app
+        return Composition(settings, cases, AuthorizeRequest(uow_factory, clock), provider, clock, engine)
+
+    def assemble(self):
+        """組み立てた部品を載せた FastAPI を返す(試験が使う呼び口)。"""
+        # MD-28 がこのモジュールを読むので、読み込みの輪を作らないようにここで読む
+        from ..web_api.factory import create_app
+
+        return create_app(self.compose())
 
 
-__all__ = ["AdapterAssembler", "AdapterSettings", "DbSettings", "HelpDeskSettings", "StartupError"]
+__all__ = ["AdapterAssembler", "AdapterSettings", "Composition", "DbSettings", "HelpDeskSettings", "StartupError",
+           "UseCases"]

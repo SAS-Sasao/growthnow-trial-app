@@ -1,4 +1,4 @@
-"""要求の入口(MD-29)。OriginGuard・ログインと権限の確認・ResponseHeaders・ClientAddress・想定外の例外。
+"""要求の入口(MD-28)。OriginGuard・ログインと権限の確認・ResponseHeaders・ClientAddress・想定外の例外。
 
 /api/ の下は権限の表(domain.access.API_PERMISSIONS)の全部の API をここで確かめる。
 """
@@ -62,10 +62,13 @@ class Gate:
         return (EMPLOYEE, CONTACT)
 
     def _ordered(self, request: Request, sides: tuple[str, ...]) -> list[str]:
-        """両方の口で使う道は、要求の来た画面の口の Cookie を先に見る。"""
+        """両方の口で使う道は、要求の来た画面の口の Cookie だけを見る。
+
+        送り元の分からない読み取り(Origin も Referer も無い)は、両方を見る。
+        """
         source = request.headers.get("origin") or request.headers.get("referer") or ""
         came_from = _origin(source) if source else ""
-        return sorted(sides, key=lambda s: self.origins.get(s) != came_from)
+        return [s for s in sides if self.origins.get(s) == came_from] or list(sides)
 
     def _principal(self, request: Request, sides: tuple[str, ...], *, extend: bool):
         authorize = request.app.state.authorize_request

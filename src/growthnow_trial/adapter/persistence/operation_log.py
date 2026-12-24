@@ -5,12 +5,12 @@ import dataclasses
 
 from sqlalchemy import text
 
-from ...application.audit_app.search import LogCriteria
+from ...application.audit_app.search import LOG_SORT_KEYS, LogCriteria
+from ...domain.access import BATCH_USER_ID
 from ...domain.audit import OperationLog
 
 _ITEMS = ("log_no, operated_at, user_id, login_id_input, operation_type, result, function_id, target_table, "
           "target_key, operation_detail, client_address")
-SORT_KEYS = frozenset({"log_no", "operated_at", "user_id", "operation_type", "function_id", "result"})
 
 
 class SqlOperationLogRepository:
@@ -19,7 +19,7 @@ class SqlOperationLogRepository:
 
     def add(self, log: OperationLog) -> None:
         values = dataclasses.asdict(log)
-        writer = log.user_id or "BATCH"
+        writer = log.user_id or BATCH_USER_ID
         values.update(created_by=writer, created_program=log.function_id, updated_by=writer,
                       updated_program=log.function_id)
         names = ", ".join(values)
@@ -33,7 +33,7 @@ class SqlOperationLogRepository:
     def search(self, criteria: LogCriteria, *, limit: int | None, offset: int) -> list[dict]:
         where, params = self._conditions(criteria)
         order = ", ".join(f"{name} {'DESC' if desc else 'ASC'}" for name, desc in criteria.sort
-                          if name in SORT_KEYS) or "operated_at DESC"
+                          if name in LOG_SORT_KEYS) or "operated_at DESC"
         sql = f"SELECT {_ITEMS} FROM operation_log{where} ORDER BY {order}, log_no DESC"
         if limit is not None:
             sql += " LIMIT :limit OFFSET :offset"
