@@ -1123,7 +1123,7 @@ management:
       - {target: "要件定義書・設計書", how: "内部レビュー（作成者と別の人）の後に客先レビュー。指摘は文書の依頼に返す", who: [SH-17, SH-06], when: "文書ごとに 1 回以上", record: "レビューの依頼（文書管理の置き場所）"}
       - {target: "ソースとテスト", how: "プルリクエストで 1 人以上のレビュー。自動の検査が通ってから", who: [SH-18], when: "変更ごと", record: "プルリクエスト"}
     standards:
-      - {target: "文書", standard: "自前の様式（PJ 計画書・要件定義書・設計書）と体裁の決め事", where: "ハーネスの様式（templates）"}
+      - {target: "文書", standard: "自前の様式（PJ 計画書・要件定義書・設計書）と体裁の決め事", where: "リポジトリの様式（templates）"}
       - {target: "コード", standard: "コーディング規約と自動の検査", where: "リポジトリの規約"}
       - {target: "運用保守", standard: "障害の対応の手順・問い合わせの記録の書き方", where: "保守の引き継ぎの資料"}
   incident:
