@@ -112,13 +112,33 @@ def test_区分の値と順はエンティティのenumと同じ(constant, entit
     assert re.findall(pattern, body) == enum_values(entity, attribute)
 
 
+def pa02_default(key):
+    return next(p for p in ui_parts()["parts"] if p["id"] == "PA-02")["defaults"][key]
+
+
+def code(file):
+    """注釈を除いた中身。"""
+    return re.sub(r"/\*.*?\*/|//[^\n]*", "", read(SHARED / file), flags=re.S)
+
+
 @pytest.mark.parametrize("key,file,prop", [
     ("size", "parts/DataTable.tsx", "pageSize"),
-    ("max", "parts/DataTable.tsx", "max"),
     ("csv_max", "parts/ExportButtons.tsx", "csvMax"),
 ])
 def test_PA02の既定値は原本のdefaultsと同じ(key, file, prop):
-    expected = next(p for p in ui_parts()["parts"] if p["id"] == "PA-02")["defaults"][key]
     # 引数の分割代入の「名前 = 数」
-    found = re.findall(rf"(?<![\w.]){prop}\s*=\s*(\d[\d_]*)\b", read(SHARED / file))
-    assert found and {int(v.replace("_", "")) for v in found} == {expected}
+    found = re.findall(rf"(?<![\w.]){prop}\s*=\s*(\d[\d_]*)\b", code(file))
+    assert found and {int(v.replace("_", "")) for v in found} == {pa02_default(key)}
+
+
+def test_PA02の上限は原本と同じ定数1つを表と小窓が使う():
+    table, picker = code("parts/DataTable.tsx"), code("parts/PickerDialog.tsx")
+    defined = re.findall(r"\bexport\s+const\s+LIST_LIMIT\s*=\s*(\d[\d_]*)\s*;", table)
+    assert [int(v.replace("_", "")) for v in defined] == [pa02_default("max")]
+    # 表の既定値は定数。数を直に書いた既定値を残さない
+    assert re.findall(r"(?<![\w.])max\s*=\s*([\w]+)", table) == ["LIST_LIMIT"]
+    # 小窓は同じ定数を読み込んで、上限の知らせに使う。自分の数や別の定数を持たない
+    assert re.search(r"""import\s*\{[^}]*\bLIST_LIMIT\b[^}]*\}\s*from\s*["']\./DataTable["']""", picker)
+    assert re.findall(r"上限\s*:\s*([\w]+)", picker) == ["LIST_LIMIT"]
+    assert re.findall(r"(?<![\w.])max\s*=\s*\{?\s*(?!LIST_LIMIT\b)\w+", picker) == []
+    assert not re.search(r"\b(const|let|var)\s+LIST_LIMIT\b|(?<![\w.])1[_,]?000(?![\w.])", picker)
