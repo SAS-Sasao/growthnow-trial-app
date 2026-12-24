@@ -26,8 +26,22 @@ export const ORDER_LINE_STATUSES = [
 // 消費報告明細.読取方法（specs/design/sales/entities/EN-036.yaml の enum の順）
 export const CAPTURE_METHODS = ["バーコード", "手入力"] as const;
 
+// 利用者.利用状態（specs/design/sales/entities/EN-004.yaml の enum の順）
+export const USER_STATUSES = [
+  { value: "利用中", tone: "完了" },
+  { value: "停止", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 操作記録.結果（specs/design/sales/entities/EN-007.yaml の enum の順）
+export const OPERATION_RESULTS = [
+  { value: "成功", tone: "完了" },
+  { value: "拒否", tone: "エラー" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
 export const STATUS_TABLE = {
   受注明細: ORDER_LINE_STATUSES,
+  利用状態: USER_STATUSES,
+  操作結果: OPERATION_RESULTS,
   読取方法: CAPTURE_METHODS.map((value) => ({ value })),
 } as const satisfies Readonly<Record<string, readonly { value: string; tone?: StatusTone }[]>>;
 

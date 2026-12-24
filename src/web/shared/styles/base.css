@@ -1,8 +1,14 @@
-/* 地・字・焦点の枠・ボタンと欄の素の形。暗い配色は設計に値が無いので持たない */
+/* 地・字・焦点の枠・ボタンと欄の素の形。暗い配色の値は tokens.css */
 @import "./tokens.css";
 
 :root {
   color-scheme: light;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
 }
 
 *,

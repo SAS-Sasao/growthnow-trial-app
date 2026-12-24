@@ -1,28 +1,13 @@
-"""起動の確認用の仮の API。GET /health だけを返す。実装チームが業務の API に置き換える前提。
+"""API の起動の口(uvicorn growthnow_trial.adapter.web_api.app:app)。
 
-接続先は libpq の環境変数（PGHOST・PGPORT・PGUSER・PGPASSWORD・PGDATABASE）で渡す。
+設定は環境の変数から読み、組み立ては adapter.bootstrap が行う。DB の接続は PGHOST などで渡す。
 """
 from __future__ import annotations
 
-import psycopg
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+import logging
+import os
 
-# API の定義の原本は specs/design/sales/openapi.yaml。仮の段では自動の画面と定義を出さない
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+from ..bootstrap import AdapterAssembler, AdapterSettings
 
-
-def db_ok() -> bool:
-    """DB に select 1 を投げて答えが返るか。"""
-    try:
-        with psycopg.connect(connect_timeout=3) as conn:
-            return conn.execute("select 1").fetchone() == (1,)
-    except psycopg.Error:
-        return False
-
-
-@app.get("/health")
-def health() -> JSONResponse:
-    ok = db_ok()
-    state = "ok" if ok else "ng"
-    return JSONResponse({"status": state, "db": state}, status_code=200 if ok else 503)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+app = AdapterAssembler(AdapterSettings.from_env(os.environ)).assemble()

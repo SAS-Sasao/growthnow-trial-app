@@ -1,0 +1,35 @@
+/* 伝票の見出しのように、上と下を罫線で区切る */
+.form {
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.heading {
+  padding: var(--space-標準) var(--space-広い);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-広い);
+  padding: var(--space-広い);
+}
+/* 欄は区画の幅いっぱいにする */
+.fields input:not([type="checkbox"]) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-標準) var(--space-広い);
+  padding: 0 var(--space-広い) var(--space-広い);
+}
+.note {
+  padding: var(--space-標準) var(--space-広い);
+  border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
+  color: var(--color-補足の文字);
+}

@@ -61,6 +61,13 @@
   background: color-mix(in srgb, var(--color-文字) 45%, transparent);
 }
 
+/* 暗い配色では文字の色が明るいので、後ろは地の色で沈める */
+@media screen and (prefers-color-scheme: dark) {
+  .dialog::backdrop {
+    background: color-mix(in srgb, var(--color-地) 70%, transparent);
+  }
+}
+
 .title {
   padding-bottom: var(--space-標準);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);

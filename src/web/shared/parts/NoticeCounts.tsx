@@ -9,6 +9,8 @@ export interface NoticeCount {
   count: number;
   to: string;
   kind?: "情報" | "注意" | "エラー";
+  /** 画面の文言をそのまま出すとき（件数は文に差し込んである）。省くと「名前 3件」 */
+  text?: string;
 }
 
 export function NoticeCounts({ items }: { items: readonly NoticeCount[] }) {
@@ -21,7 +23,11 @@ export function NoticeCounts({ items }: { items: readonly NoticeCount[] }) {
             <li key={item.label} data-kind={item.kind ?? "情報"}>
               <span aria-hidden="true">{SYMBOLS[item.kind ?? "情報"]}</span>
               <Link to={item.to}>
-                {item.label} <span className={styles.count}>{formatQuantity(item.count, "件")}</span>
+                {item.text ?? (
+                  <>
+                    {item.label} <span className={styles.count}>{formatQuantity(item.count, "件")}</span>
+                  </>
+                )}
               </Link>
             </li>
           ))}
