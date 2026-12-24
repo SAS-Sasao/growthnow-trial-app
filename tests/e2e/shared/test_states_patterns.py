@@ -1,12 +1,10 @@
 """状態の見本（state-*）・画面の型（PT）・部品の見本の一覧・幅と配色。"""
-import pathlib
 import re
 
 import pytest
-import yaml
+from e2e_shared_kit import UI, button, described_text
 from playwright.sync_api import expect
 
-UI = yaml.safe_load((pathlib.Path(__file__).resolve().parents[3] / "docs/02-design/02-screens/ui-parts.yaml").read_text(encoding="utf-8"))
 PARTS = [p["id"].lower() for p in UI["parts"] if p.get("status") != "廃止"]
 PATTERNS = [p["id"].lower() for p in UI["patterns"] if p.get("status") != "廃止"]
 STATES = [f"state-{n}" for n in ("empty", "limit", "loading", "error", "confirm", "conflict", "disabled")]
@@ -79,15 +77,39 @@ def test_state_disabled(open_screen):
     expect(target).to_be_visible()
     target.focus()
     expect(target).to_be_focused()
-    reason = target.evaluate(
-        "e => (e.getAttribute('aria-describedby') || '').split(/\\s+/)"
-        ".map(i => document.getElementById(i)?.innerText || '').join('').trim()")
+    reason = described_text(target)
     assert reason, "押せない理由の文が結ばれていない"
     expect(page.get_by_test_id("submit-count")).to_have_text("0")
     target.click(force=True)
     target.press("Enter")
     target.press("Space")
     expect(page.get_by_test_id("submit-count")).to_have_text("0")
+
+
+def test_仮のパスワードの画面_題とC19とヘルプ(open_screen, msg):
+    page = open_screen("state-first-password")
+    expect(page.locator("h1")).to_have_text("パスワード変更")
+    expect(page.get_by_text(msg("MSG-C19")).first).to_be_visible()
+    entry = page.get_by_role("link", name="ヘルプ・問合せ窓口").or_(button(page, "ヘルプ・問合せ窓口")).first
+    expect(entry).to_be_visible()
+    entry.click()
+    expect(page).to_have_url(re.compile(r"/catalog/state-first-password-help$"))
+    expect(page.locator("h1")).to_have_count(1)
+    expect(page.locator("h1")).not_to_have_text("パスワード変更")
+
+
+def test_仮のパスワードの間はほかの画面を開くと変更の画面へ移る(page, urls):
+    page.goto(urls["internal"] + "/catalog/state-first-password-other")
+    expect(page).to_have_url(re.compile(r"/catalog/state-first-password$"))
+    expect(page.locator("h1")).to_have_text("パスワード変更")
+
+
+def test_上限を超えた一覧は注意と表の両方を出す(open_screen, ui):
+    page = open_screen("state-limit-rows")
+    text = next(m["text"] for m in ui["messages"] if m["id"] == "MSG-C08")
+    pattern = re.escape(text).replace(re.escape("{対象}"), ".+").replace(re.escape("{上限}"), "1,000")
+    expect(page.get_by_text(re.compile(pattern)).first).to_be_visible()
+    expect(page.get_by_role("table").first.locator("tbody tr").first).to_be_visible()
 
 
 # ---- 入口と一覧

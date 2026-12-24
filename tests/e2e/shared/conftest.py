@@ -5,6 +5,8 @@
 """
 import os
 import pathlib
+import re
+import sys
 
 import pytest
 import yaml
@@ -16,11 +18,59 @@ URLS = {
     "portal": os.environ.get("WEB_PORTAL_URL", "http://127.0.0.1:15174").rstrip("/"),
 }
 expect.set_options(timeout=5000)
+UI = yaml.safe_load((ROOT / "docs/02-design/02-screens/ui-parts.yaml").read_text(encoding="utf-8"))
+# このファイルの補助を、テストから import できる名前にする（conftest の名前は tests/conftest.py と重なる）
+sys.modules["e2e_shared_kit"] = sys.modules[__name__]
+
+
+def button(scope, name, exact=True, **kw):
+    return scope.get_by_role("button", name=name, exact=exact, **kw)
+
+
+def described_text(field):
+    """欄の aria-describedby が指す、出ている文。"""
+    return field.evaluate(
+        "e => (e.getAttribute('aria-describedby') || '').split(/\\s+/)"
+        ".map(i => document.getElementById(i)?.innerText || '').join(' ').trim()")
+
+
+def expect_field_error(page, field, text=None):
+    """欄が aria-invalid で、aria-describedby が誤りの文を指す。指した文を返す。
+
+    text を渡すと、その文を指し、欄の下に出ることも見る。
+    """
+    expect(field).to_have_attribute("aria-invalid", "true")
+    expect(field).to_have_attribute("aria-describedby", re.compile(r"\S"))
+    found = []
+    for i in field.get_attribute("aria-describedby").split():
+        element = page.locator(f'[id="{i}"]')
+        shown = element.inner_text().strip() if element.count() else ""
+        if shown and (text is None or text in shown):
+            found.append((element, shown))
+    assert found, f"aria-describedby の先に期待の文が無い: {described_text(field)!r}"
+    element, shown = found[-1]
+    if text is not None:
+        assert element.bounding_box()["y"] >= field.bounding_box()["y"] + field.bounding_box()["height"] - 1
+    return shown
+
+
+def order_list(page):
+    """PA-02 の 1 つ目の見本（1 件を選ぶ一覧）の表と、件数と頁送りを含む区画。"""
+    table = page.get_by_role("table", name="受注の一覧", exact=True)
+    return table, table.locator("xpath=ancestor::*[.//button[normalize-space()='次へ']][1]")
+
+
+def tab_until(page, script, limit=60):
+    for _ in range(limit):
+        page.keyboard.press("Tab")
+        if page.evaluate(script):
+            return True
+    return False
 
 
 @pytest.fixture(scope="session")
 def ui():
-    return yaml.safe_load((ROOT / "docs/02-design/02-screens/ui-parts.yaml").read_text(encoding="utf-8"))
+    return UI
 
 
 @pytest.fixture(scope="session")
