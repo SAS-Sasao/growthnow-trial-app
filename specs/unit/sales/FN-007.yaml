@@ -123,9 +123,10 @@ items:
   fn: [FN-007]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: POST /api/internal/order-price-checks}
-  expected: 403 FORBIDDEN を返し、単価を返さない
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、単価を返さない
 - id: UT-096
   target: {module: MD-19, function: MaintainProduct.register_standard_price}
   fn: [FN-007, FN-034]

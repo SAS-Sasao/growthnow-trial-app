@@ -52,9 +52,10 @@ items:
   fn: [FN-020]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: tablet01（SH-09）, 要求: GET /api/internal/center-stocks}
-  expected: 403 FORBIDDEN を返し、センター在庫を返さない
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、センター在庫を返さない
 - id: UT-249
   target: {module: MD-15, function: QueryStock.execute}
   fn: [FN-020]

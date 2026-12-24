@@ -102,9 +102,10 @@ items:
   fn: [FN-012]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments}
-  expected: 403 FORBIDDEN を返し、出荷指示を返さない
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、出荷指示を返さない
 - id: UT-329
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]

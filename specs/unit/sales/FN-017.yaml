@@ -52,9 +52,10 @@ items:
   fn: [FN-017]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments（ロット番号 LOT-Z001 で探す）}
-  expected: 403 FORBIDDEN を返し、出荷実績を返さない。qa01（品質保証・薬事）なら 200
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、出荷実績を返さない。qa01（品質保証・薬事）なら 200
 # ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
 - id: UT-1069
   target: {module: MD-14, function: ImportShipments.archive}

@@ -167,9 +167,10 @@ items:
   fn: [FN-010]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/orders}
-  expected: 403 FORBIDDEN を返し、一覧を返さない。jimu01（営業事務）なら 200
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、一覧を返さない。jimu01（営業事務）なら 200
 - id: UT-307
   target: {module: MD-01, function: Order.decide_lines}
   fn: [FN-010]
@@ -290,3 +291,23 @@ items:
   decided_by: [DC-192]
   input: {利用者: jimu01, 受注番号: 'J00000000031（与信超過を kacho01 が承認して確定・確定日時 2027-04-05T10:30:00+09:00・与信承認者 kacho01・版 2・明細 1 は数量 100・単価 1,200）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 100 から 75, 変更の日時: '2027-04-05T14:00:00+09:00', 版: 2}
   expected: '税込 99,000 は与信の残りの内なので明細 1 は確定のまま。確定日時は 2027-04-05T10:30:00+09:00 から変えない。与信承認者・与信承認日時は空になり、与信判定は限度内。版 3'
+# ---- 2026-12-24 改訂の 5 回目（採り直し 3 回目の決め DC-193・DC-194）
+- id: UT-1079
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-010, FN-001, FN-008]
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  from: RL-06#R8
+  decided_by: [DC-193]
+  input: {受注番号: 'J00000000043（受注区分 預託補充・明細は PRD-0000000000000002 を数量 2・状態 確定・版 1）', 変える数量: 2 から 3, 医療機関の販売許可: 有効期限 2027-04-04, 変更の日: 2027-04-05}
+  expected: 200 を返し、R15 の確定にはせず、明細は保留・保留理由 販売許可再確認になる。単価と金額は 0 のまま・版 2
+- id: UT-1080
+  target: {module: MD-13, function: ListOrders.export_csv}
+  fn: [FN-010]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: OPERATION_LOG_FAILED
+  from: API-003#OPERATION_LOG_FAILED
+  decided_by: [DC-194]
+  input: {利用者: jimu01, 要求: GET /api/internal/orders（format=csv）, 合う受注: 120 件, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、CSV は返さない

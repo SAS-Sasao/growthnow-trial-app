@@ -110,9 +110,10 @@ items:
   fn: [FN-014]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/orders/J00000000002}
-  expected: 403 FORBIDDEN を返し、出荷の状態を返さない。butsuryu01（物流）なら 200 で明細の状態 出荷確定を返す
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、出荷の状態を返さない。butsuryu01（物流）なら 200 で明細の状態 出荷確定を返す
 # ---- 2026-12-21 改訂（DC-070・DC-071。独立レビュー R1-02・R1-03 と U1・TC2 の抜け）
 - id: UT-897
   target: {module: MD-14, function: ImportShipments.execute}

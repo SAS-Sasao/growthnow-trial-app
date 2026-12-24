@@ -60,9 +60,10 @@ items:
   fn: [FN-003]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: jimu01（営業事務 SH-02）, 要求: POST /api/portal/orders に 1000000001-001・PRD-0000000000000001・数量 1}
-  expected: 403 FORBIDDEN を返し、受注は 0 件のまま
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、受注は 0 件のまま
 - id: UT-038
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
@@ -295,8 +296,8 @@ items:
   technique: 同値分割
   aspect: 権限
   decided_by: [DC-180]
-  input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過・打ち切り数量 0）', 要求: GET /api/portal/orders/J00000000006}
-  expected: 200 を返し、明細の状態は 確認中・打ち切り数量 0。与信判定・承認者・保留理由の項目は応答に無い
+  input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過・打ち切り数量 空）', 要求: GET /api/portal/orders/J00000000006}
+  expected: 200 を返し、明細の状態は 確認中・打ち切り数量 空。与信判定・承認者・保留理由の項目は応答に無い
 - id: UT-1040
   target: {module: MD-28, function: PortalRouter.get_order}
   fn: [FN-003]
@@ -362,3 +363,21 @@ items:
   decided_by: [DC-191]
   input: {利用者: hosp01（医療機関 1000000001）, 受注番号: 'J00000000030（医療機関 1000000002 の受注。明細は保留・数量 3・版 1）', 取消理由: 注文の取り消し, 版: 1}
   expected: 404 NOT_FOUND を返し、受注 J00000000030 は保留・取消理由 空・版 1 のまま
+# ---- 2026-12-24 改訂の 5 回目（採り直し 3 回目の決め DC-193・DC-194）
+- id: UT-1075
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003, FN-010]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#保留->保留
+  decided_by: [DC-193]
+  input: {利用者: hosp01, 受注番号: 'J00000000023（保留 与信超過・PRD-0000000000000001 を数量 100・単価 1,200・版 1）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 100 から 90, 版: 1}
+  expected: '200 を返し、税込 118,800 はまだ超えるので明細は保留・保留理由 与信超過のまま。税抜合計金額 108,000・版 2'
+- id: UT-1076
+  target: {module: MD-13, function: PlaceWebOrder.cancel}
+  fn: [FN-003]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-193]
+  input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留・税抜合計金額 3,600・版 1）', 取り消す明細: 全部, 取消理由: 注文の取り消し}
+  expected: 200 を返し、明細が取り消しになり、税抜合計金額は 0・版 2
