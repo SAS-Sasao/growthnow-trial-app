@@ -1226,7 +1226,7 @@ screens:
   functions: [FN-050]
   bp: [BP-09]
   status: 想定
-  to: [SC-14, SC-15]
+  to: []   # 変えた後はメニューへ戻る（戻る遷移は、ほかの画面と同じく書かない）
   source: []
   inquiry: [INQ-116, INQ-117, INQ-119]
   decided_by: [DC-104, DC-105, DC-107, DC-175]

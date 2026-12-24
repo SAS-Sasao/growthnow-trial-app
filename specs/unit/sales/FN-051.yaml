@@ -79,7 +79,7 @@ items:
   input:
     対象: ロックしていない byoin01（版 2）
     版: 2
-  expected: 200（locked は偽）を返し、ロックと失敗の回数は変わらない
+  expected: 200（locked は偽・版 3）を返し、ロックと失敗の回数は変わらない。操作記録 1 件
 - id: UT-1400
   target:
     module: MD-21
