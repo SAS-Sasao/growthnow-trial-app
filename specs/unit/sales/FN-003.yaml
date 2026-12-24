@@ -343,3 +343,22 @@ items:
   decided_by: [DC-187]
   input: {利用者: hosp01, 要求: GET /api/portal/destinations, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、納品先の名前と住所は返さない
+# ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
+- id: UT-1062
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003]
+  technique: 権限
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by: [DC-191]
+  input: {利用者: hosp01（医療機関 1000000001）, 受注番号: 'J00000000030（医療機関 1000000002 の受注。明細は保留・数量 3・版 1）', 変える数量: 3 から 2, 版: 1}
+  expected: 404 NOT_FOUND を返し、受注 J00000000030 は数量 3・保留・版 1 のまま。操作記録に変更の成功は増えない
+- id: UT-1063
+  target: {module: MD-13, function: PlaceWebOrder.cancel}
+  fn: [FN-003]
+  technique: 権限
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by: [DC-191]
+  input: {利用者: hosp01（医療機関 1000000001）, 受注番号: 'J00000000030（医療機関 1000000002 の受注。明細は保留・数量 3・版 1）', 取消理由: 注文の取り消し, 版: 1}
+  expected: 404 NOT_FOUND を返し、受注 J00000000030 は保留・取消理由 空・版 1 のまま

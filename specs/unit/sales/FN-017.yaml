@@ -55,3 +55,12 @@ items:
   error: FORBIDDEN
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments（ロット番号 LOT-Z001 で探す）}
   expected: 403 FORBIDDEN を返し、出荷実績を返さない。qa01（品質保証・薬事）なら 200
+# ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
+- id: UT-1069
+  target: {module: MD-14, function: ImportShipments.archive}
+  fn: [FN-017]
+  technique: 同値分割
+  aspect: 二重登録
+  decided_by: [DC-192]
+  input: {基準日: 2027-04-05, 保管出荷実績: '移行で入れた行が 2 件（元出荷実績明細 ID は空）', 出荷実績明細: SD-1001（bigint の ID 1001・出荷日 2021-03-15）}
+  expected: 保管出荷実績は 3 行になり、足した行の元出荷実績明細 ID は 1001。空の ID の行どうしは二重と見ない。流し直しても 3 行のまま
