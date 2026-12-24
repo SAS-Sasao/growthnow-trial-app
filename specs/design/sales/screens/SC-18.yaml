@@ -26,7 +26,7 @@ layout:
 search:
   - {name: 注文日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date, default: 今日の 1 か月前〜今日}
   - {name: 納品先, kind: 選択, maps_to: 受注ヘッダ.納品先, type: string(14), note: 選択肢は自分の医療機関の納品先（API-016）}
-  - {name: 商品, kind: 一致, maps_to: 受注明細.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-015）から選ぶ}
+  - {name: 商品, kind: 一致, maps_to: 受注明細.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（PA-06。API-015）から選ぶ}
   - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: enum, default: 指定なし, note: 社内の「保留」は「確認中」と出す（DC-180）}
   - {name: 受注番号, kind: 一致, maps_to: 受注ヘッダ.受注番号, type: string(12)}
 list:
@@ -72,8 +72,9 @@ events:
   - {trigger: 注文を取り消すのボタン（確定した後）, action: 取り消さず、営業事務へ連絡するよう出す, api: API-014, message: MSG-04}
   - {trigger: 注文を取り消すのボタン（他の人が先に更新した）, action: 取り消さず、読み直すよう出す, api: API-014, message: MSG-C01}
   - {trigger: 注文を取り消すのボタン（混み合って医療機関の行を取れない）, action: 取り消さず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: API-014, fn: [FN-003], message: MSG-C02}
-  - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-15}
+  - {trigger: メニューに戻るのボタン, action: 取消理由の入力が残っていれば捨ててよいかを確認して、メニューへ戻る, next: SC-15, message: MSG-C12}
 messages:
+  - {ref: MSG-C12}
   - {ref: MSG-C10, vars: {対象: ご注文}}
   - {ref: MSG-C08, vars: {対象: ご注文, 上限: '1,000'}, when: '1,000 件を超えた（RESULT_LIMIT_OVER）'}
   - {ref: MSG-C23, vars: {対象: ご注文, 明細番号: 取り消した明細の番号}, when: 取り消せた}

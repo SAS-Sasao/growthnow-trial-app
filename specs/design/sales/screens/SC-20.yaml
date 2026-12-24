@@ -28,7 +28,7 @@ search:
   - {name: 締め日, kind: 範囲, maps_to: 締め.締め日, type: date, default: 前の月の 1 日〜今日}
   - {name: 請求日, kind: 範囲, maps_to: 請求ヘッダ.請求日, type: date}
   - {name: 請求先名, kind: 部分一致, maps_to: 請求先.請求先名, type: string(100), note: 請求先名と振込名義カナのどちらにも当てる（API-063 の keyword）}
-  - {name: 医療機関, kind: 一致, maps_to: 請求明細.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ。法人一括の請求先でも、その医療機関の明細を含む請求書が出る}
+  - {name: 医療機関, kind: 一致, maps_to: 請求明細.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（PA-06。API-038）から選ぶ。法人一括の請求先でも、その医療機関の明細を含む請求書が出る}
   - {name: 請求書番号, kind: 一致, maps_to: 請求ヘッダ.請求書番号, type: string(12)}
   - {name: 入金状態, kind: 複数選択, maps_to: 請求ヘッダ.入金状態, type: enum, default: 指定なし}
   - {name: 状態, kind: 複数選択, maps_to: 請求ヘッダ.状態, type: enum, default: 締め確定・発行確定}

@@ -25,7 +25,7 @@ layout:
   - {name: 操作, items: [承認して確定, 受注照会を開く, 承認しないで止める, メニューに戻る]}
 search:
 - {name: 受注日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date}
-- {name: 医療機関, kind: 一致, maps_to: 受注ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（API-038）から選ぶ}
+- {name: 医療機関, kind: 一致, maps_to: 受注ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038）から選ぶ}
 - {name: 保留理由, kind: 複数選択, maps_to: 受注明細.保留理由, default: 与信超過}
 - {name: 受付者, kind: 選択, maps_to: 受注ヘッダ.受付者, note: 社員の一覧（API-062）から選び、利用者 ID を送る（DC-189）}
 list:

@@ -28,7 +28,7 @@ layout:
 search:
 - {name: 報告日時, kind: 範囲, maps_to: 消費報告ヘッダ.報告日時, type: timestamp}
 - {name: 使用日, kind: 範囲, maps_to: 消費報告明細.使用日, type: date}
-- {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ}
+- {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
 - {name: 状態, kind: 複数選択, maps_to: 消費報告明細.状態, default: 入力}
 - {name: 報告区分, kind: 選択, maps_to: 消費報告ヘッダ.報告区分}

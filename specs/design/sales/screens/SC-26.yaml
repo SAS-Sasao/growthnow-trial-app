@@ -21,7 +21,7 @@ layout:
   - {name: 引き上げ, items: [商品, ロット番号, 引き上げ日, 引き上げ数量, 戻し先物流センター, 引き上げ理由]}
   - {name: 操作, items: [引き上げを登録, メニューに戻る]}
 search:
-- {name: 病院, kind: 一致, maps_to: 預託在庫.医療機関, note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ}
+- {name: 病院, kind: 一致, maps_to: 預託在庫.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
 - {name: ロット番号, kind: 一致, maps_to: ロット.ロット番号}
 - {name: 使用期限, kind: 範囲, maps_to: ロット.使用期限, type: date}

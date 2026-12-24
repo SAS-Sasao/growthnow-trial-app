@@ -47,7 +47,7 @@ search:
   - {name: 氏名, kind: 部分一致, maps_to: 社員.氏名, type: string(60), note: 社員の氏名・医療機関担当者の氏名・ログイン ID のどれにも当てる（API-086 の keyword）}
   - {name: 役割, kind: 選択, maps_to: 利用者役割.役割コード, type: string(20), note: 選択肢は役割の一覧（API-093）}
   - {name: 利用状態, kind: 選択, maps_to: 利用者.利用状態, type: enum, default: 利用中, note: 値は利用中・停止の 2 つだけなので、どちらか 1 つか指定なしで選ぶ}
-  - {name: 所属の医療機関, kind: 一致, maps_to: 医療機関担当者.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ}
+  - {name: 所属の医療機関, kind: 一致, maps_to: 医療機関担当者.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（PA-06。API-038）から選ぶ}
   - {name: 所属営業所, kind: 選択, maps_to: 社員.所属営業所, type: string(4)}
   - {name: 最終ログイン日時, kind: 範囲, maps_to: 利用者.最終ログイン日時, type: timestamp}
 list:
@@ -90,6 +90,7 @@ events:
   - {trigger: 画面を開く, action: 役割の一覧を取り、既定の条件（利用中）で利用者を探す, api: API-093}
   - {trigger: 画面を開く（一覧）, action: 既定の条件で利用者を探す, api: API-086}
   - {trigger: 探すのボタン, action: 条件で利用者を探す, api: API-086, message: MSG-C10}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-086, message: MSG-C08}
   - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: 一覧の行を選ぶ, action: 利用者と役割を右の区画に出す。版を覚える, api: API-087}
   - {trigger: 新しい利用者を入れるのボタン, action: 右の区画を空にする}

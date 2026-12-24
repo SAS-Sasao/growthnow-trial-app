@@ -8,7 +8,9 @@ purpose: >-
   販売許可（種別・有効期限）は品質保証・薬事の部署。新規の登録は営業事務が 1 人でできる（請求の設定も登録のときだけ営業事務が入れる）。マスタ一覧から開く。営業は担当の医療機関、営業所長は自分の営業所の医療機関を見るだけ。
   情報システム部は Web 注文可否・EDI 接続有無・EDI 取引先コードの 3 項目だけを直す（DC-193）
 roles: [SH-01, SH-02, SH-04, SH-05, SH-06, 営業所長]
-decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179, DC-186, DC-189, DC-192, DC-193]
+decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179, DC-186, DC-189, DC-192, DC-193, DC-195]
+basis:
+  - 主な操作は、営業事務の新規では「医療機関を登録」、選んで開いたときは「医療機関を変更」。経理は「請求の設定を変更」、品質保証・薬事は「販売許可を登録」、情報システム部は「医療機関を変更」。見るだけの役割には主な操作が無い（PA-01）
 pattern: PT-08
 slots: {sections: [基本（営業事務）, Web 注文と EDI（営業事務・情報システム部）, 請求の設定（経理）, 与信限度（経理）, 販売許可（品質保証・薬事）, 90 日未満の了承（営業事務）, 納品先（営業事務）]}
 actions:
@@ -58,7 +60,7 @@ fields:
 - {name: 設定者, area: 与信限度（経理）, io: 表示, maps_to: 与信限度.設定者, type: string(36), format: 社員の氏名で出す}
 - {name: 許可種別, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.許可種別, type: string(4), required: true, check: 販売許可種別の表から選ぶ（API-062）}
 - {name: 有効開始日, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効開始日, type: date, required: true}
-- {name: 有効期限, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効期限, type: date, required: true, check: 有効開始日より後。許可種別ごとに一番先の有効期限の許可だけを見て、60 日以内に切れるか切れていれば注意の印を付ける。更新した後の古い許可には付けない（DC-192）}
+- {name: 有効期限, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効期限, type: date, required: true, check: 有効開始日より後。許可種別ごとに一番遅い有効期限の許可だけを見て、60 日以内に切れるか切れていれば注意の印を付ける。更新した後の古い許可には付けない（DC-192・DC-195）}
 - {name: 許可番号, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.許可番号, type: string(40), required: true}
 - {name: 確認日, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.確認日, type: date, required: true, default: 今日, check: 今日以前}
 - {name: 確認者, area: 販売許可（品質保証・薬事）, io: 表示, maps_to: 販売許可.確認者, type: string(36), format: 社員の氏名で出す, check: ログインした人}
@@ -77,10 +79,12 @@ events:
 - {trigger: 画面を開いた（マスタ一覧で選んだ）, action: 医療機関の全部の項目と納品先・販売許可・与信限度・了承を出す。役割で直せない区画は表示だけにする, api: API-039, fn: [FN-032]}
 - {trigger: 医療機関を登録のボタン（新規）, action: 医療機関を登録する, api: API-040, fn: [FN-032], message: MSG-C13}
 - {trigger: 医療機関を変更のボタン・請求の設定を変更のボタン, action: 医療機関の項目を直す（請求の設定は経理だけ。情報システム部は Web 注文と EDI の 3 項目だけ。DC-193）, api: API-041, fn: [FN-032], message: MSG-C14}
-- {trigger: 与信限度を設定のボタン（経理）, action: 与信限度額を設定する, api: API-046, fn: [FN-032, FN-009], message: MSG-C14}
+- {trigger: 与信限度を設定のボタン（経理。初めて設定する）, action: 与信限度額を登録する, api: API-046, fn: [FN-032, FN-009], message: MSG-C13}
+- {trigger: 与信限度を設定のボタン（経理。設定してある額を直す）, action: 与信限度額を直す, api: API-046, fn: [FN-032, FN-009], message: MSG-C14}
 - {trigger: 販売許可を登録のボタン（品質保証・薬事）, action: 販売許可を登録する。確認者はログインした人, api: API-044, fn: [FN-032, FN-008], message: MSG-C13}
 - {trigger: 販売許可を変更のボタン（品質保証・薬事）, action: 有効期限・許可番号・確認日を直す, api: API-045, fn: [FN-032, FN-008], message: MSG-C14}
-- {trigger: 了承を登録のボタン（営業事務）, action: 90 日未満の了承を登録・取り下げる, api: API-047, fn: [FN-016], message: MSG-C14}
+- {trigger: 了承を登録のボタン（営業事務。初めて登録する）, action: 90 日未満の了承を登録する, api: API-047, fn: [FN-016], message: MSG-C13}
+- {trigger: 了承を登録のボタン（営業事務。登録してある了承を直す・取り下げる）, action: 90 日未満の了承を直す・取り下げる, api: API-047, fn: [FN-016], message: MSG-C14}
 - {trigger: 納品先を足すのボタン（営業事務）, action: 納品先を足す, api: API-042, fn: [FN-032], message: MSG-C13}
 - {trigger: 納品先を変更のボタン（営業事務）, action: 納品先を直す・停止にする, api: API-043, fn: [FN-032], message: MSG-C14}
 - {trigger: 登録・変更でコードが重なった, action: 保存しない, api: [API-040, API-041, API-042, API-043, API-044], message: MSG-C16}
@@ -97,9 +101,11 @@ messages:
 - {ref: MSG-C13, vars: {対象: 納品先}, when: 納品先を足すのボタン}
 - {ref: MSG-C14, vars: {対象: 医療機関}, when: 医療機関を変更のボタン}
 - {ref: MSG-C14, vars: {対象: 請求の設定}, when: 請求の設定を変更のボタン}
-- {ref: MSG-C14, vars: {対象: 与信限度}, when: 与信限度を設定のボタン}
+- {ref: MSG-C13, vars: {対象: 与信限度}, when: 与信限度を設定のボタン（初めて設定した）}
+- {ref: MSG-C14, vars: {対象: 与信限度}, when: 与信限度を設定のボタン（額を直した）}
 - {ref: MSG-C14, vars: {対象: 販売許可}, when: 販売許可を変更のボタン}
-- {ref: MSG-C14, vars: {対象: 90 日未満の了承}, when: 了承を登録のボタン}
+- {ref: MSG-C13, vars: {対象: 90 日未満の了承}, when: 了承を登録のボタン（初めて登録した）}
+- {ref: MSG-C14, vars: {対象: 90 日未満の了承}, when: 了承を登録のボタン（直した・取り下げた）}
 - {ref: MSG-C14, vars: {対象: 納品先}, when: 納品先を変更のボタン}
 - {ref: MSG-C16, vars: {対象: 医療機関コード}, when: 医療機関の登録で DUPLICATE_KEY}
 - {ref: MSG-C16, vars: {対象: EDI 取引先コード}, when: 医療機関の登録・変更で EDI 取引先コードの DUPLICATE_KEY（DC-193）}

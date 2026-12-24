@@ -7,26 +7,34 @@ purpose: >-
 roles: [SH-08]
 inquiry: [INQ-178, INQ-121]
 decided_by: [DC-079, DC-091, DC-109, DC-157, DC-180, DC-189, DC-193]
+basis:
+  - 主な操作は、新しい注文では「注文を出す」、注文履歴から開いたときは「注文を変更」（PA-01）
 pattern: PT-06
-slots: {header: [商品を探す, 届け先と日付], lines: [注文の明細], summary: [合計]}
+slots: {header: [商品を探す, 商品の検索結果, 届け先と日付], lines: [注文の明細], summary: [合計]}
 actions:
   - {label: 注文を出す, kind: 主}
   - {label: 商品を探す, kind: 通常}
   - {label: 注文を変更, kind: 通常}
-  - {label: 注文の照会へ, kind: 通常}
+  - {label: 注文履歴へ, kind: 通常}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, 医療機関名, ログインした人]}
   - {name: 商品を探す, items: [商品のキーワード, GS1 バーコード番号, 商品を探すのボタン]}
+  - {name: 商品の検索結果, items: [商品名, 規格, メーカー名, 販売単位, 単価]}
   - {name: 注文の明細, items: [商品, 商品名, 規格, 数量, 販売単位, 単価, 金額]}
   - {name: 届け先と日付, items: [納品先, 希望納品日, 緊急受注, 備考]}
   - {name: 合計, items: [税抜合計金額]}
-  - {name: 操作, items: [注文を出す, 注文を変更, 注文の照会へ, メニューに戻る]}
+  - {name: 操作, items: [注文を出す, 注文を変更, 注文履歴へ, メニューに戻る]}
 fields:
 - {name: 医療機関名, area: 見出し, io: 表示, maps_to: 医療機関.医療機関名, type: string(100), check: ログインした人の所属の医療機関}
 - {name: 商品のキーワード, area: 商品を探す, io: 入力, type: string(100), check: 商品名・規格・メーカー名の一部。販売終了の商品は出ない（API-015）}
 - {name: GS1 バーコード番号, area: 商品を探す, io: 入力, maps_to: 商品.GS1 バーコード番号, type: string(14), check: 数字 14 桁まで}
+- {name: 商品名, area: 商品の検索結果, io: 表示, maps_to: 商品.商品名, type: string(200)}
+- {name: 規格, area: 商品の検索結果, io: 表示, maps_to: 商品.規格, type: string(200)}
+- {name: メーカー名, area: 商品の検索結果, io: 表示, maps_to: 商品.メーカー名, type: string(100)}
+- {name: 販売単位, area: 商品の検索結果, io: 表示, maps_to: 商品.販売単位, type: string(10)}
+- {name: 単価, area: 商品の検索結果, io: 表示, maps_to: 契約単価.契約単価, type: "decimal(12,2)", check: 自分の医療機関に当たる契約単価。無ければ標準単価（API-015）。どちらも無ければ「確認中」と出す}
 - {name: 商品, area: 注文の明細, io: 入力, maps_to: 受注明細.商品, type: string(20), required: true, check: 探した結果から選ぶ。明細は 1〜99 行（API-010。DC-079・DC-157）。99 行のときは足さない（MSG-10）。0 行では注文を出すのボタンを押せない}
 - {name: 商品名, area: 注文の明細, io: 表示, maps_to: 商品.商品名, type: string(200)}
 - {name: 規格, area: 注文の明細, io: 表示, maps_to: 商品.規格, type: string(200)}
@@ -42,13 +50,15 @@ fields:
 - {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12), check: 注文履歴から開いたときだけ出す}
 events:
 - {trigger: 画面を開いた, action: 自分の医療機関の納品先を出す, api: API-016}
-- {trigger: 商品を探すのボタン, action: 商品と当たる単価を探して出す, api: API-015, fn: [FN-007]}
+- {trigger: 商品を探すのボタン, action: 商品と当たる単価を探して、商品の検索結果に出す, api: API-015, fn: [FN-007], message: MSG-C10}
+- {trigger: '商品を探すのボタン（1,000 件を超える）', action: 検索結果を出さず、条件を絞るよう出す, api: API-015, message: MSG-C08}
+- {trigger: 商品の検索結果の行を選んだ, action: 選んだ商品を注文の明細に 1 行足す}
 - {trigger: 注文を出すのボタン・確認を通った, action: 注文を受注として登録し、システムが確定する, api: API-010, fn: [FN-003, FN-010, FN-011], next: SC-18, message: MSG-01}
 - {trigger: 注文を出すのボタン・保留になった, action: 注文を受け付け、卸の確認を待つ, api: API-010, fn: [FN-009], next: SC-18, message: MSG-02}
 - {trigger: 注文を出すのボタン・販売許可で受けない明細がある, action: その明細を作らずに返し、ほかの明細を受け付ける, api: API-010, fn: [FN-008], next: SC-18, message: MSG-03}
 - {trigger: 注文を出すのボタン・取引停止, action: 受け付けない, api: API-010, message: MSG-04}
 - {trigger: 注文を変更のボタン（注文履歴から開いたとき）, action: 確定の前の注文を直す。与信超過で確認中の注文は、与信の内に収まれば確定する（DC-189）。納品先か希望納品日を変えたら当日出荷対象を判定し直す（DC-193）, api: [API-012, API-013], next: SC-18, message: MSG-05}
-- {trigger: 注文の照会へのボタン, action: 入力が残っていれば捨ててよいかを確認して、注文履歴へ移る（注文の取消は、取り消す明細と理由を入れる注文履歴だけで行う。DC-180）, next: SC-18, message: MSG-C12}
+- {trigger: 注文履歴へのボタン, action: 入力が残っていれば捨ててよいかを確認して、注文履歴へ移る（注文の取消は、取り消す明細と理由を入れる注文履歴だけで行う。DC-180）, next: SC-18, message: MSG-C12}
 - {trigger: Web 注文を使えない医療機関だった, action: 注文を受けず、理由を出す, api: [API-010, API-013], message: MSG-20}
 - {trigger: 変更で確定の後だった, action: 保存しない, api: API-013, message: MSG-07}
 - {trigger: 納品先か商品がマスタに無い（使えなくなったものを含む）, action: 保存しない, api: [API-010, API-013], message: MSG-C22}
@@ -58,6 +68,7 @@ events:
 - {trigger: 明細が 99 行のときに商品を足そうとした, action: 足さない。超える分は注文を分けて出すよう出す（DC-157）, message: MSG-10}
 - {trigger: '数量の欄を離れた・1〜9,999 の外', action: その欄に印を付け、注文を出すのボタンを押せなくする, message: MSG-11}
 messages:
+- {ref: MSG-C10, vars: {対象: 商品}, when: 商品を探した結果が 0 件}
 - {ref: MSG-C08, vars: {対象: 商品, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
 - {id: MSG-01, kind: 完了, text: "ご注文を受け付けました（受注番号 {受注番号}）", when: 確定した}
 - {id: MSG-02, kind: 注意, text: ご注文を受け付けました。卸の確認の後に確定します, when: 保留になった（与信超過・単価なし など。理由は医療機関に出さない）}

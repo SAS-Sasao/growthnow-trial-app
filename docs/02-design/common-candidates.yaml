@@ -21,7 +21,7 @@ items:
   where: [SC-01, SC-02, SC-17, SC-18]
   decision: 採らない
   to: ''
-  reason: 社内と医療機関で次にすることが違う（社内は残りの打ち切り、医療機関は営業事務への連絡）。医療機関の 2 画面（SC-02・SC-18）の文は 1 つにそろえた
+  reason: 社内と医療機関で次にすることが違う（社内は残りの打ち切り、医療機関は営業事務への連絡）。医療機関の 2 画面（SC-02・SC-18）の文は 1 つにそろえた。社内の 2 画面は、打ち切りの操作が別の画面にある SC-01 は受注照会へ案内し、同じ画面にある SC-17 はその操作の名前を示す。SC-01 の納品先と希望納品日の文は、直す欄を戻せばほかの変更ができるので分ける
   owner: ux-designer
 - id: CC-047
   key: message:INVOICE_NOT_ISSUED
@@ -191,7 +191,7 @@ items:
   where: [API-003, API-008, API-011, API-015, API-016, API-017, API-021, API-022, API-023, API-024, API-026, API-028, API-036, API-038, API-048, API-052, API-057, API-062, API-063, API-068, API-070, API-073, API-086, API-093, API-094, API-096]
   decision: 採る
   to: openapi.yaml
-  reason: 件数の多い一覧は items・page・size・total、件数の少ない一覧は items だけ、の 2 つの形にする。画面の一覧の部品はこの 2 つだけを受ける
+  reason: 件数の多い一覧は items・page・size・total、件数の少ない一覧は items だけ、の 2 つの形にする。例外は、受け取った日時（last_received_at）を添えるセンター在庫照会と、検索の状況と預託在庫の残り（status・consignments）を添える回収対象検索結果（API-036）の 2 つ。一覧の部分は同じ形なので、画面の一覧の部品は items・page・size・total だけを受け、添えた項目は画面の別の区画が受ける
   owner: interface-designer
 - id: CC-032
   key: api:no-maps-to

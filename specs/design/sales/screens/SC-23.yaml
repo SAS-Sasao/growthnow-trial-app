@@ -21,7 +21,7 @@ layout:
     - {name: 操作, items: [操作記録の CSV を出す, メニューに戻る]}
 search:
   - {name: 操作日時, kind: 範囲, maps_to: 操作記録.操作日時, type: timestamp, default: 今日の 0 時〜今}
-  - {name: 利用者, kind: 一致, maps_to: 操作記録.利用者 ID, type: string(36), note: 氏名・ログイン ID で利用者を探す小窓（API-086）から選ぶ}
+  - {name: 利用者, kind: 一致, maps_to: 操作記録.利用者 ID, type: string(36), note: 氏名・ログイン ID で利用者を探す小窓（PA-06。API-086）から選ぶ}
   - {name: 操作種別, kind: 複数選択, maps_to: 操作記録.操作種別, type: enum}
   - {name: 結果, kind: 選択, maps_to: 操作記録.結果, type: enum, default: 指定なし, note: 値は成功・拒否の 2 つだけなので、どちらか 1 つか指定なしで選ぶ（DC-187）}
   - {name: 機能, kind: 選択, maps_to: 操作記録.機能 ID, type: string(16), note: 選択肢は機能・画面の名前（ID を添える）}

@@ -31,18 +31,18 @@ common_codes:
 
 # 画面の型（PT-NN）。areas は型が持つ区画、slots は業務ごとの区画を差し込む口の名前
 patterns:
-  - {id: PT-01, name: 検索と一覧, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [extra], parts: [PA-01, PA-02, PA-03, PA-07, PA-09, PA-10, PA-11, PA-12, PA-13, PA-14, PA-21], use: "条件で探し、一覧で見る"}
-  - {id: PT-02, name: 検索と一覧と選んだ 1 件, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail], parts: [PA-01, PA-02, PA-03, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-13, PA-14, PA-15, PA-16, PA-20, PA-22], use: "一覧で選んだ 1 件の中身を、下か右の区画で見て直す"}
-  - {id: PT-03, name: 検索と一覧と一括の操作, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [bulk], parts: [PA-01, PA-02, PA-03, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15], use: "一覧で行を選び、まとめて操作する"}
+  - {id: PT-01, name: 検索と一覧, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [extra], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-09, PA-10, PA-11, PA-12, PA-13, PA-14, PA-21], use: "条件で探し、一覧で見る"}
+  - {id: PT-02, name: 検索と一覧と選んだ 1 件, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-13, PA-14, PA-15, PA-16, PA-20, PA-22], use: "一覧で選んだ 1 件の中身を、下か右の区画で見て直す"}
+  - {id: PT-03, name: 検索と一覧と一括の操作, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [bulk], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15], use: "一覧で行を選び、まとめて操作する"}
   - {id: PT-04, name: 対象を切り替える一覧, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [tabs], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-09, PA-10, PA-11, PA-12, PA-14], use: "タブで対象を切り替え、条件と列が替わる"}
-  - {id: PT-05, name: 帳票の出力, areas: ["見出し", "検索条件", "操作"], slots: [report, preview], parts: [PA-01, PA-02, PA-03, PA-07, PA-09, PA-11, PA-12, PA-13, PA-14], use: "帳票を選び、条件を指定して、見本を確認して出す"}
+  - {id: PT-05, name: 帳票の出力, areas: ["見出し", "検索条件", "操作"], slots: [report, preview], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-09, PA-11, PA-12, PA-13, PA-14], use: "帳票を選び、条件を指定して、見本を確認して出す"}
   - {id: PT-06, name: 伝票型の登録, areas: ["見出し", "操作"], slots: [header, lines, summary], parts: [PA-01, PA-04, PA-05, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16, PA-18], use: "伝票の見出しと明細の表を入れて登録する"}
   - {id: PT-07, name: 照会, areas: ["見出し", "操作"], slots: [header, lines], parts: [PA-01, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-16], use: "伝票の形で表示し、取消などの操作を持つ"}
   - {id: PT-08, name: マスタの登録, areas: ["見出し", "操作"], slots: [sections], parts: [PA-01, PA-04, PA-05, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16], use: "区画ごとに入力して保存する"}
   - {id: PT-09, name: メニュー, areas: ["見出し"], slots: [notices, menu], parts: [PA-07, PA-11, PA-12, PA-14, PA-17], use: "知らせの件数と、業務ごとの入口"}
   - {id: PT-10, name: ログイン, areas: [], slots: [entry, result], parts: [PA-07, PA-11, PA-14, PA-15, PA-19], use: "利用者を確認して入る（ログインの前の画面）"}
   - {id: PT-11, name: 取込エラーの再処理, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail, reason], parts: [PA-01, PA-02, PA-03, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-16, PA-22], use: "取り込めなかった行の理由を見て、直す・取り消す・送り直す"}
-  - {id: PT-12, name: 承認, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail], parts: [PA-01, PA-02, PA-03, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16, PA-22], use: "一覧から 1 件を選び、承認か差し戻しを決める"}
+  - {id: PT-12, name: 承認, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16, PA-22], use: "一覧から 1 件を選び、承認か差し戻しを決める"}
   - {id: PT-13, name: 本人の入力, areas: ["見出し", "操作"], slots: [sections, result], parts: [PA-01, PA-07, PA-08, PA-11, PA-14, PA-15, PA-19], use: "利用者が自分の情報（パスワード）を入れて変える"}
   - {id: PT-14, name: 案内, areas: ["見出し", "操作"], slots: [guide], parts: [PA-07, PA-11, PA-14, PA-19], use: "何が起きたか・使い方・窓口を読み、戻る"}
 
@@ -60,7 +60,8 @@ parts:
     rules:
       - {rule: "位置は一覧や明細の下に固定する", checked_by: 目視}
       - {rule: "並びは、主な操作・通常の操作・取り返せない操作・戻るの順", checked_by: 目視}
-      - {rule: "主な操作は 1 つだけにする", checked_by: UI5}
+      - {rule: "主な操作は、役割と開き方ごとに 1 つだけにする", checked_by: UI5}
+      - {rule: "役割や開き方で主な操作が替わる画面は、操作の種類の「主」に新しく入れるときの操作を書き、替わる先を画面の決め事（basis）に書く。色と Ctrl と Enter は、そのとき主になる操作に付ける", checked_by: 目視}
       - {rule: "主な操作は色で区別する", checked_by: 目視}
       - {rule: "取り返せない操作は、必ず確認の窓を通す", checked_by: UI5}
       - {rule: "取り返せない操作は、別の見た目にする", checked_by: 目視}
@@ -121,7 +122,13 @@ parts:
       - {sc: "2.1.2", rule: "キーボードで閉じて元の欄へ戻れる", checked_by: 目視}
       - {sc: "2.4.3", rule: "開くと小窓の中へ、閉じると元の欄へ移る", checked_by: 目視}
     rules:
-      - {rule: "何を探すかごとに、条件と一覧の列を決める", checked_by: 目視}
+      - {rule: "条件と一覧の列は、何を探すかごとに次のとおりにし、画面ごとに変えない", checked_by: 目視}
+      - {rule: "医療機関の小窓（API-038）: 条件は医療機関コード（一致）・医療機関名かカナの一部・医療機関種別・担当営業所。列は医療機関コード・医療機関名・医療機関種別・担当営業所・取引状態", checked_by: 目視}
+      - {rule: "商品の小窓（社内。API-052）: 条件は商品コード（一致）・商品名かカナか規格の一部・メーカー名の一部・GS1 バーコード番号（一致）。列は商品コード・商品名・規格・メーカー名・販売単位・販売状態", checked_by: 目視}
+      - {rule: "商品の小窓（医療機関向け。API-015）: 条件は商品名か規格かメーカー名の一部・GS1 バーコード番号（一致）。列は商品名・規格・メーカー名・販売単位・単価", checked_by: 目視}
+      - {rule: "請求先の小窓（API-048）: 条件は請求先コード（一致）・請求先名か振込名義カナの一部・請求区分。列は請求先コード・請求先名・請求区分・締め日区分", checked_by: 目視}
+      - {rule: "利用者の小窓（API-086）: 条件は氏名かログイン ID の一部・利用者区分・利用状態。列は氏名・ログイン ID・利用者区分・利用状態", checked_by: 目視}
+      - {rule: "小窓の中でも、0 件のときは MSG-C10、1,000 件を超えたときは MSG-C08 を、探す物の名前を差し込んで出す", checked_by: 目視}
       - {rule: "選ぶと元の欄に戻す", checked_by: 目視}
       - {rule: "キーボードで閉じられる", checked_by: 目視}
   - id: PA-07

@@ -33,7 +33,7 @@ layout:
 search:
 - {name: 入金日, kind: 範囲, maps_to: 入金.入金日, type: date}
 - {name: 振込依頼人名, kind: 部分一致, maps_to: 入金.振込依頼人名}
-- {name: 請求先, kind: 一致, maps_to: 入金.請求先, note: 請求先名・振込名義カナで探す小窓（API-048）から選ぶ}
+- {name: 請求先, kind: 一致, maps_to: 入金.請求先, note: 請求先名・振込名義カナで探す小窓（PA-06。API-048）から選ぶ}
 - {name: 入金額, kind: 範囲, maps_to: 入金.入金額}
 - {name: 消込状態, kind: 複数選択, maps_to: 入金.消込状態, default: 未消込・一部消込}
 list:

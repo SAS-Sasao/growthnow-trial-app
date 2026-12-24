@@ -26,10 +26,10 @@ search:
 - {name: 受注日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date}
 - {name: 出荷日, kind: 範囲, maps_to: 出荷実績ヘッダ.出荷日, type: date}
 - {name: 使用日, kind: 範囲, maps_to: 消費報告明細.使用日, type: date}
-- {name: 医療機関, kind: 一致, maps_to: 受注ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（API-038）から選ぶ}
+- {name: 医療機関, kind: 一致, maps_to: 受注ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038）から選ぶ}
 - {name: 受注の状態, kind: 複数選択, maps_to: 受注明細.状態}
 - {name: 物流センター, kind: 選択, maps_to: 出荷指示ヘッダ.物流センター}
-- {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ}
+- {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 消費報告の状態, kind: 複数選択, maps_to: 消費報告明細.状態}
 list:
   columns: [帳票ごとの項目（reports.yaml）]
