@@ -3,6 +3,14 @@
 id: SC-07
 purpose: 本社の商品部が商品マスタを登録・変更する。医療機器分類・GS1 バーコード番号・単位と入数・ロット番号/シリアル番号/使用期限の管理の要否と、標準単価（適用の開始日つき）を持つ
 roles: [SH-20]
+decided_by: [DC-109]
+pattern: PT-08
+slots: {sections: [商品, 単位, 管理の要否, 標準単価の履歴]}
+actions:
+  - {label: 商品を登録, kind: 主}
+  - {label: 商品を変更, kind: 通常}
+  - {label: 標準単価を足す, kind: 通常}
+  - {label: 一覧へ戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 商品コード, 商品名]}
@@ -20,7 +28,7 @@ fields:
 - {name: 医療機器分類, area: 商品, io: 入力, maps_to: 商品.医療機器分類, type: string(2), required: true, check: 医療機器分類の表（一般・管理・高度管理・医療機器でない）から選ぶ}
 - {name: GS1 バーコード番号, area: 商品, io: 入力, maps_to: 商品.GS1 バーコード番号, type: string(14), check: 数字 14 桁まで。重ならないこと。医療機器分類が高度管理医療機器なら必須（無ければ登録しない）}
 - {name: 税区分, area: 商品, io: 入力, maps_to: 商品.税区分, type: string(4), required: true, check: 税区分の表から選ぶ}
-- {name: 販売状態, area: 商品, io: 入力, maps_to: 商品.販売状態, type: "enum(販売中,販売終了)", required: true, default: 販売中}
+- {name: 販売状態, area: 商品, io: 入力, maps_to: 商品.販売状態, type: enum, required: true, default: 販売中}
 - {name: 販売終了日, area: 商品, io: 入力, maps_to: 商品.販売終了日, type: date, check: 販売状態が販売終了のとき必須}
 - {name: 販売単位, area: 単位, io: 入力, maps_to: 商品.販売単位, type: string(10), required: true}
 - {name: 最小単位, area: 単位, io: 入力, maps_to: 商品.最小単位, type: string(10), required: true}
@@ -33,17 +41,17 @@ fields:
 - {name: 標準単価, area: 標準単価の履歴, io: 入力, maps_to: 標準単価.標準単価, type: "decimal(12,2)", required: true, min: 0, check: 販売単位あたり・税抜・小数 2 桁}
 events:
 - {trigger: 画面を開いた（マスタ一覧で選んだ）, action: 商品の全部の項目と標準単価の履歴を出す, api: API-053, fn: [FN-034]}
-- {trigger: 商品を登録のボタン, action: 商品を登録する, api: API-054, fn: [FN-034], message: MSG-01}
-- {trigger: 商品を変更のボタン, action: 商品を直す, api: API-055, fn: [FN-034], message: MSG-02}
-- {trigger: 標準単価を足すのボタン, action: 標準単価を適用開始日つきで足し、前の行を閉じる, api: API-056, fn: [FN-034, FN-007], message: MSG-01}
+- {trigger: 商品を登録のボタン, action: 商品を登録する, api: API-054, fn: [FN-034], message: MSG-C13}
+- {trigger: 商品を変更のボタン, action: 商品を直す, api: API-055, fn: [FN-034], message: MSG-C14}
+- {trigger: 標準単価を足すのボタン, action: 標準単価を適用開始日つきで足し、前の行を閉じる, api: API-056, fn: [FN-034, FN-007], message: MSG-C13}
 - {trigger: 高度管理医療機器で GS1 バーコード番号が無い, action: 登録・変更しない, api: [API-054, API-055], message: MSG-03}
-- {trigger: 登録でコードが重なった, action: 登録しない, api: [API-054, API-056], message: MSG-04}
-- {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-055, message: MSG-05}
-- {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-21, message: MSG-06}
+- {trigger: 登録でコードが重なった, action: 登録しない, api: [API-054, API-056], message: MSG-C16}
+- {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-055, message: MSG-C01}
+- {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-21, message: MSG-C12}
 messages:
-- {id: MSG-01, kind: 完了, text: 登録しました, when: 登録できた}
-- {id: MSG-02, kind: 完了, text: 変更しました, when: 変更できた}
+- {ref: MSG-C13, vars: {対象: 入力した内容}}
+- {ref: MSG-C14, vars: {対象: 入力した内容}}
 - {id: MSG-03, kind: エラー, text: 高度管理医療機器は GS1 バーコード番号が無いと登録できません, when: GTIN_REQUIRED}
-- {id: MSG-04, kind: エラー, text: 同じコード・同じ適用開始日がもう登録されています, when: DUPLICATE_KEY}
-- {id: MSG-05, kind: エラー, text: ほかの人が先にこの商品を変えました。最新の内容を読み直してから直してください, when: VERSION_CONFLICT}
-- {id: MSG-06, kind: 確認, text: 保存していない入力があります。捨てて戻りますか, when: 入力が残っている}
+- {ref: MSG-C16, vars: {対象: コードか適用開始日}, when: DUPLICATE_KEY}
+- {ref: MSG-C01, when: VERSION_CONFLICT}
+- {ref: MSG-C12}

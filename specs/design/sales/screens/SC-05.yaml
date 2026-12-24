@@ -8,6 +8,13 @@ purpose: >-
   預託在庫の残りの一覧を出す（10 分以内）。一覧は画面と CSV で出す。回収の対象のロットは、この画面から出荷停止にする
 roles: [SH-05, SH-01]
 inquiry: [INQ-177]
+decided_by: [DC-156, DC-158]
+pattern: PT-01
+slots: {extra: [回収の対象, 検索の状況, 出荷先の一覧, 預託在庫の残り, 出荷停止]}
+actions:
+  - {label: 回収の対象を探す, kind: 主}
+  - {label: 一覧を CSV で出す, kind: 通常}
+  - {label: このロットを出荷停止, kind: 取り返せない, confirm: MSG-04}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
@@ -25,7 +32,7 @@ search:
 list:
   columns: [医療機関, 医療機関名, 納品先名, 出荷日, 商品, ロット番号, シリアル番号, 使用期限, 出荷数量, 預託在庫の残り]
   sort: [{by: 医療機関, order: 昇順}, {by: 出荷日, order: 降順}]
-  page: {size: 50, max: 1000, over: 画面には 1000 件まで出し、全件は CSV で出す}
+  page: {size: 50, max: 1000, over: 画面には 1000 件まで出し、全件は CSV で出す（CSV に上限は置かない。DC-156・DC-158）}
 fields:
 - {name: 商品, area: 回収の対象, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: 商品マスタにあること（API-052。名前・GS1 バーコード番号でも引ける）}
 - {name: 商品名, area: 回収の対象, io: 表示, maps_to: 商品.商品名, type: string(200)}
@@ -48,14 +55,16 @@ fields:
 events:
 - {trigger: 回収の対象を探すのボタン, action: 検索を受け付けて検索の番号を出し、結果が出るまで状況を出す, api: API-035, fn: [FN-030], message: MSG-01}
 - {trigger: 検索の結果が出た（状況を見に行く）, action: 出荷先の一覧と預託在庫の残りを出す, api: API-036, fn: [FN-031], message: MSG-02}
-- {trigger: 一覧を CSV で出すのボタン, action: 回収対象一覧の CSV を出す（出力として操作記録に残る）, api: API-036, fn: [FN-031], message: MSG-03}
-- {trigger: ロットを出荷停止にするのボタン（SH-05 だけに出す）, action: 出荷停止理由を入れさせ、確かめてからロットを出荷停止にし、倉庫管理システムへ知らせる送信待ちに入れる, api: API-037, fn: [FN-030, FN-013], message: MSG-04}
+- {trigger: 一覧を CSV で出すのボタン, action: 回収対象一覧の CSV を出す（出力として操作記録に残る）, api: API-036, fn: [FN-031], message: MSG-C15}
+- {trigger: ロットを出荷停止にするのボタン（SH-05 だけに出す）, action: 出荷停止理由を入れさせ、確認してからロットを出荷停止にし、倉庫管理システムへ知らせる送信待ちに入れる, api: API-037, fn: [FN-030, FN-013], message: MSG-04}
 - {trigger: 出荷停止にしたロットがもう出荷停止だった, action: 何もしない, api: API-037, message: MSG-05}
-- {trigger: 出荷停止で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-037, message: MSG-06}
+- {trigger: 出荷停止で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-037, message: MSG-C01}
 messages:
 - {id: MSG-01, kind: 案内, text: 回収の対象を探しています（検索の番号 ＜検索の番号＞）。結果は 10 分以内に出ます, when: 受付確定}
-- {id: MSG-02, kind: 案内, text: 指定した商品・ロット番号の出荷はありません, when: 0 件}
-- {id: MSG-03, kind: エラー, text: 一覧を出せませんでした。情報システム部へ知らせました。急ぐときは毎晩作る控えのファイルを使ってください, when: REPORT_OUTPUT_FAILED}
+- {id: MSG-02, kind: 案内, text: 指定した商品・ロット番号の出荷はありません, when: 0 件, own: 検索の対象（商品・ロット番号）を示して、出荷が無いことを伝える}
+- {ref: MSG-C15, vars: {対象: 回収対象の一覧}, when: REPORT_OUTPUT_FAILED}
 - {id: MSG-04, kind: 確認, text: ロット ＜ロット番号＞ を出荷停止にします。倉庫管理システムへ 15 分以内に知らせます。よいですか, when: 出荷停止の前}
 - {id: MSG-05, kind: 注意, text: このロットはもう出荷停止です, when: LOT_ALREADY_STOPPED}
-- {id: MSG-06, kind: エラー, text: ほかの人が先にこのロットを変えました。読み直してください, when: VERSION_CONFLICT}
+- {ref: MSG-C01, when: VERSION_CONFLICT}
+- {ref: MSG-C03, when: DUPLICATE_REQUEST}
+- {ref: MSG-C04, when: IDEMPOTENCY_KEY_MISMATCH}

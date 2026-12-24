@@ -19,20 +19,20 @@ items:
   paper: なし（CSV）
   api: [API-003]
   rows: 1 行 = 受注の明細 1 つ（状態は明細ごとに持つため。DC-030）
-  max_rows: 10,000 行（API-003。要件に値が無い。INQ-179）
+  max_rows: 60,000 明細（1 か月分。API-003。DC-158）
   sort: [{by: 受注日, order: 昇順}, {by: 受注番号, order: 昇順}, {by: 明細番号, order: 昇順}]
   when_empty: 条件に合う受注が無いことを画面に出し、ファイルは出さない（FN-038 の exceptions）
   fields:
   - {name: 受注番号, maps_to: 受注ヘッダ.受注番号}
-  - {name: 受注日, maps_to: 受注ヘッダ.受注日, format: YYYY-MM-DD}
-  - {name: 受付日時, maps_to: 受注ヘッダ.受付日時, format: YYYY-MM-DD HH:MM}
+  - {name: 受注日, maps_to: 受注ヘッダ.受注日, format: yyyy/m/d}
+  - {name: 受付日時, maps_to: 受注ヘッダ.受付日時, format: yyyy/m/d HH:mm}
   - {name: 受け方, maps_to: 受注ヘッダ.受け方}
   - {name: 受注区分, maps_to: 受注ヘッダ.受注区分}
   - {name: 医療機関コード, maps_to: 受注ヘッダ.医療機関}
   - {name: 医療機関名, maps_to: 医療機関.医療機関名}
   - {name: 納品先コード, maps_to: 受注ヘッダ.納品先}
   - {name: 納品先名, maps_to: 納品先.納品先名}
-  - {name: 希望納品日, maps_to: 受注ヘッダ.希望納品日, format: YYYY-MM-DD}
+  - {name: 希望納品日, maps_to: 受注ヘッダ.希望納品日, format: yyyy/m/d}
   - {name: 緊急受注, maps_to: 受注ヘッダ.緊急受注, format: 緊急 / 空}
   - {name: 明細番号, maps_to: 受注明細.明細番号}
   - {name: 商品コード, maps_to: 受注明細.商品}
@@ -48,13 +48,14 @@ items:
   - {name: 保留理由, maps_to: 受注明細.保留理由}
   - {name: 打ち切り理由, maps_to: 受注明細.打ち切り理由, format: 打ち切っていなければ空（DC-071）}
   - {name: 受付者, maps_to: 受注ヘッダ.受付者, format: 利用者の氏名}
-  decided_by: [DC-071]
+  decided_by: [DC-071, DC-158]
   layout:
     areas:
     - {name: 見出しの行, items: [受注番号, 受注日, 受付日時, 受け方, 受注区分, 医療機関コード, 医療機関名, 納品先コード, 納品先名, 希望納品日, 緊急受注, 明細番号, 商品コード, 商品名, 数量, 販売単位, 単価, 単価種別, 金額, 出荷済数量, 打ち切り数量, 状態, 保留理由, 打ち切り理由, 受付者]}
     - {name: 明細, items: [受注の明細 1 つを 1 行]}
 - id: RP-02
   name: 請求書
+  decided_by: [DC-159]
   fn: [FN-027]
   trigger: 締めの後の請求書発行（FN-026）でシステムが作る。医療機関は請求書ダウンロード（SC-13）、経理は請求書検索・一覧（SC-20）から取り出す。郵送の分は締めごとに 1 本にまとめた印刷用の PDF（API-069）
   format: PDF
@@ -70,8 +71,8 @@ items:
   - 返品の明細はマイナスで載せる（FN-025）
   fields:
   - {name: 請求書番号, maps_to: 請求ヘッダ.請求書番号}
-  - {name: 請求日, maps_to: 請求ヘッダ.請求日, format: YYYY 年 M 月 D 日}
-  - {name: 締め日, maps_to: 締め.締め日, format: YYYY 年 M 月 D 日}
+  - {name: 請求日, maps_to: 請求ヘッダ.請求日, format: yyyy/m/d}
+  - {name: 締め日, maps_to: 締め.締め日, format: yyyy/m/d}
   - {name: 対象期間開始日, maps_to: 締め.対象期間開始日}
   - {name: 対象期間終了日, maps_to: 締め.対象期間終了日}
   - {name: 請求区分, maps_to: 請求ヘッダ.請求区分, format: 出し直しのときだけ「出し直し」と出す}
@@ -80,10 +81,10 @@ items:
   - {name: 宛名部署, maps_to: 請求先.宛名部署}
   - {name: 郵便番号, maps_to: 請求先.郵便番号}
   - {name: 住所, maps_to: 請求先.住所}
-  - {name: 発注元の名前・住所・電話番号, note: 出どころのエンティティが無い（INQ-181）}
-  - {name: 発注元の登録番号, note: 適格請求書の登録番号。出どころのエンティティが無い（INQ-181）}
-  - {name: 支払期限, note: 要件に無い（INQ-181）}
-  - {name: 振込先, note: 要件に無い（INQ-181）}
+  - {name: 発注元の名前・郵便番号・住所・電話番号, maps_to: 請求ヘッダ.発行元名, note: 発行のときに請求書発行元設定から写した値（DC-159）}
+  - {name: 発注元の登録番号, maps_to: 請求ヘッダ.適格請求書登録番号, note: 適格請求書の登録番号。発行のときに写した値（DC-159）}
+  - {name: 支払期限, maps_to: 請求ヘッダ.支払期限, format: yyyy/m/d, note: 締め日の翌月の末日（DC-159）}
+  - {name: 振込先, maps_to: 請求ヘッダ.口座番号, note: 銀行名・支店名・預金種別・口座番号・口座名義。発行のときに写した値（DC-159）}
   - {name: 請求金額, maps_to: 請求ヘッダ.請求金額, format: 3 桁ごとにカンマ・円}
   - {name: 税抜金額, maps_to: 請求ヘッダ.税抜金額, format: 3 桁ごとにカンマ}
   - {name: 消費税額, maps_to: 請求ヘッダ.消費税額, format: 3 桁ごとにカンマ}
@@ -194,7 +195,7 @@ items:
   paper: なし（CSV）
   api: [API-036]
   rows: 出荷した先の行（出荷実績の明細と保管出荷実績の 1 つずつ）と、預託在庫の残りの行（病院 × ロット）を、行の種類の列で分けて 1 本に並べる
-  max_rows: 上限を置かない（回収の対象を漏らさないため。件数の見込みは要件に無い。INQ-179）
+  max_rows: 上限を置かない（回収の対象を漏らさないため。件数の見込みは要件に無い。DC-158）
   sort: [{by: 行の種類, order: 昇順}, {by: 医療機関, order: 昇順}, {by: 出荷日, order: 昇順}]
   when_empty: 指定した商品・ロット番号の出荷の実績が無いことを画面に出す（FN-030・FN-031 の exceptions）
   fields:

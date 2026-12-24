@@ -1,0 +1,44 @@
+# 画面の詳細（ux-designer・2026-12-24 の改訂）。画面詳細設計書 DOC-D23 の元
+# 根拠: FN-050・NF-45・DC-104・DC-105・DC-107・DC-174・API-104
+id: SC-32
+purpose: ログインした本人が今のパスワードと新しいパスワードを入れて変える。仮のパスワードで最初にログインした人は、変えてから使い始める
+roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
+inquiry: [INQ-116, INQ-117, INQ-119]
+decided_by: [DC-104, DC-105, DC-107, DC-174, DC-175]
+basis:
+  - 変えたら、本人のほかのセッションを切る（DC-104）
+  - 仮のパスワードで使っている間は、この画面とログアウトのほかは使えない（DC-105）
+  - 本番の社内の利用者は社内の認証の仕組みで変える。手元の代わりの部品ではこの画面を使う（DC-174）
+pattern: PT-13
+slots: {sections: [パスワード], result: [結果]}
+actions:
+  - {label: パスワードを変更, kind: 主}
+  - {label: メニューに戻る, kind: 戻る}
+  - {label: ログインに戻る, kind: 戻る}
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, ログインした人, ヘルプ・問合せ窓口の入口]}
+  - {name: パスワード, items: [今のパスワード, 新しいパスワード, 新しいパスワード（確認用）]}
+  - {name: 結果, items: [案内]}
+  - {name: 操作, items: [パスワードを変更, メニューに戻る, ログインに戻る]}
+fields:
+- {name: 今のパスワード, area: パスワード, io: 入力, type: string(64), required: true}
+- {name: 新しいパスワード, area: パスワード, io: 入力, type: string(64), required: true, min: 12, max: 64, check: 字数は 12〜64 文字。よく使われるパスワード・ログイン ID を含むもの・今と同じものは登録させない}
+- {name: 新しいパスワード（確認用）, area: パスワード, io: 入力, type: string(64), required: true, check: 新しいパスワードと同じであること}
+- {name: 案内, area: 結果, io: 表示, type: string(200), check: 仮のパスワードのときは、変えるまでほかの画面を使えないことを出す}
+events:
+- {trigger: 画面を開く（仮のパスワードでログインした後）, action: 仮のパスワードの案内を出し、メニューに戻る操作を出さない。ログインに戻る（ログアウト）だけを出す, message: MSG-C19}
+- {trigger: パスワードを変更のボタン, action: 今のパスワードと新しいパスワードを送って変える。本人のほかのセッションを切る。仮のパスワードの扱いを外して、役割のメニューへ進む, api: API-104, fn: [FN-050], next: SC-14, message: MSG-01}
+- {trigger: パスワードを変更のボタン（医療機関の担当者）, action: 変えた後は医療機関のメニューへ進む, api: API-104, fn: [FN-050], next: SC-15}
+- {trigger: 今のパスワードが違う（CURRENT_PASSWORD_MISMATCH）, action: 変えず、欄の下に出す, api: API-104, message: MSG-02}
+- {trigger: 新しいパスワードが決まりに合わない（PASSWORD_POLICY_VIOLATION）, action: 変えず、合わない理由を欄の下に出す, api: API-104, message: MSG-03}
+- {trigger: 確認用のパスワードが違う, action: 送らず、欄の下に出す, message: MSG-04}
+- {trigger: メニューに戻るのボタン（社内の利用者）, action: 入れた値を捨てて戻る, next: SC-14}
+- {trigger: メニューに戻るのボタン（医療機関の担当者）, action: 入れた値を捨てて戻る, next: SC-15}
+- {trigger: ログインに戻るのボタン（仮のパスワードのとき）, action: ログアウトしてログインの画面へ戻る, api: [API-079, API-083], next: SC-11}
+messages:
+- {id: MSG-01, kind: 完了, text: パスワードを変更しました。ほかの端末のログインは切れます, when: 変えられた, own: 本人のほかのセッションが切れることを伝える}
+- {id: MSG-02, kind: エラー, text: 今のパスワードが違います, when: CURRENT_PASSWORD_MISMATCH}
+- {id: MSG-03, kind: エラー, text: このパスワードは使えません。12〜64 文字で、よく使われるもの・ログイン ID を含むもの・今と同じものを避けてください, when: PASSWORD_POLICY_VIOLATION}
+- {id: MSG-04, kind: エラー, text: 2 つのパスワードが違います。同じものを入れてください, when: 確認用の欄が新しいパスワードと違う}
+- {ref: MSG-C19}

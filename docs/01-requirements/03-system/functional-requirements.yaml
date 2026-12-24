@@ -1259,7 +1259,7 @@ screens:
   name: 営業日カレンダー登録
   users: [SH-06, SH-03]
   purpose: 祝日・卸の休みの日と、物流センターの稼働日を登録・変更する
-  type: マスタの保守
+  type: 設定
   device: [PC]
   functions: [FN-049]
   bp: [BP-09]

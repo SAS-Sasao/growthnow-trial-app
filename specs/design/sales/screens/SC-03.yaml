@@ -5,10 +5,15 @@ id: SC-03
 purpose: 物流センターの在庫と病院の預託在庫を、商品・ロット番号・使用期限・場所で絞って見る（照会だけ）。最後に倉庫管理システムから受け取った時刻を必ず出す
 roles: [SH-01, SH-02, SH-03]
 inquiry: [INQ-177]
+decided_by: [DC-156]
+pattern: PT-01
+actions:
+  - {label: 在庫を探す, kind: 主}
+  - {label: 条件を消す, kind: 通常}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 最後に受け取った時刻]}
-  - {name: 条件, items: [在庫の場所, 商品のキーワード, 商品, ロット番号, 使用期限, 物流センター, 病院, 出荷停止]}
+  - {name: 検索条件, items: [在庫の場所, 商品のキーワード, 商品, ロット番号, 使用期限, 物流センター, 病院, 出荷停止]}
   - {name: 一覧, items: [場所, 商品, 商品名, 規格, ロット番号, 使用期限, 数量, 単位, 出荷停止, 在庫基準日時]}
   - {name: 操作, items: [在庫を探す, 条件を消す]}
 search:
@@ -23,29 +28,29 @@ search:
 list:
   columns: [場所, 商品, 商品名, 規格, ロット番号, 使用期限, 数量, 単位, 出荷停止, 在庫基準日時]
   sort: [{by: 商品, order: 昇順}, {by: 使用期限, order: 昇順}, {by: ロット番号, order: 昇順}]
-  page: {size: 50, max: 1000, over: 条件を絞るよう出す}
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す。画面を開いただけでは出さず、条件を入れて探すと出す（DC-156）}
 fields:
 - {name: 最後に受け取った時刻, area: 見出し, io: 表示, maps_to: センター在庫.受信日時, type: timestamp, check: 15 分ごとに受け取る。1 時間を超えて受け取れていなければ琥珀の印で出す}
-- {name: 商品のキーワード, area: 条件, io: 入力, type: string(100), check: 商品名・カナ・規格の一部}
-- {name: 商品, area: 条件, io: 入力, maps_to: ロット.商品, type: string(20)}
-- {name: ロット番号, area: 条件, io: 入力, maps_to: ロット.ロット番号, type: string(40)}
-- {name: 使用期限（から）, area: 条件, io: 入力, maps_to: ロット.使用期限, type: date}
-- {name: 使用期限（まで）, area: 条件, io: 入力, maps_to: ロット.使用期限, type: date, check: 使用期限（から）以後}
-- {name: 物流センター, area: 条件, io: 入力, maps_to: センター在庫.物流センター, type: string(4), check: 物流センターの表から選ぶ（API-062）}
-- {name: 病院, area: 条件, io: 入力, maps_to: 預託在庫.医療機関, type: string(10), check: 在庫の場所が預託在庫のときだけ。預託在庫を置く病院（85 か所）から名前で選ぶ。営業は担当の医療機関だけ出る}
-- {name: 出荷停止, area: 条件, io: 入力, maps_to: ロット.出荷停止, type: boolean}
+- {name: 商品のキーワード, area: 検索条件, io: 入力, type: string(100), check: 商品名・カナ・規格の一部}
+- {name: 商品, area: 検索条件, io: 入力, maps_to: ロット.商品, type: string(20)}
+- {name: ロット番号, area: 検索条件, io: 入力, maps_to: ロット.ロット番号, type: string(40)}
+- {name: 使用期限（から）, area: 検索条件, io: 入力, maps_to: ロット.使用期限, type: date}
+- {name: 使用期限（まで）, area: 検索条件, io: 入力, maps_to: ロット.使用期限, type: date, check: 使用期限（から）以後}
+- {name: 物流センター, area: 検索条件, io: 入力, maps_to: センター在庫.物流センター, type: string(4), check: 物流センターの表から選ぶ（API-062）}
+- {name: 病院, area: 検索条件, io: 入力, maps_to: 預託在庫.医療機関, type: string(10), check: 在庫の場所が預託在庫のときだけ。預託在庫を置く病院（85 か所）から名前で選ぶ。営業は担当の医療機関だけ出る}
+- {name: 出荷停止, area: 検索条件, io: 入力, maps_to: ロット.出荷停止, type: boolean}
 - {name: 数量（物流センター）, area: 一覧, io: 表示, maps_to: センター在庫.在庫数量, type: integer}
 - {name: 数量（預託在庫）, area: 一覧, io: 表示, maps_to: 預託在庫.預託数量, type: integer, check: 最小単位}
 - {name: 使用期限, area: 一覧, io: 表示, maps_to: ロット.使用期限, type: date, check: 90 日を切ったものは琥珀の印}
 - {name: 出荷停止（一覧）, area: 一覧, io: 表示, maps_to: ロット.出荷停止, type: boolean, check: 出荷停止は煉瓦の印と「出荷停止」の文字}
 - {name: 在庫基準日時, area: 一覧, io: 表示, maps_to: センター在庫.在庫基準日時, type: timestamp}
 events:
-- {trigger: 在庫を探すのボタン（在庫の場所が物流センター）, action: 物流センターの在庫を探して出す, api: API-022, fn: [FN-020], message: MSG-01}
-- {trigger: 在庫を探すのボタン（在庫の場所が預託在庫）, action: 病院の預託在庫を探して出す, api: API-023, fn: [FN-020], message: MSG-01}
-- {trigger: 1000 件を超えた, action: 一覧を出さない, api: [API-022, API-023], message: MSG-02}
+- {trigger: 在庫を探すのボタン（在庫の場所が物流センター）, action: 物流センターの在庫を探して出す, api: API-022, fn: [FN-020], message: MSG-C10}
+- {trigger: 在庫を探すのボタン（在庫の場所が預託在庫）, action: 病院の預託在庫を探して出す, api: API-023, fn: [FN-020], message: MSG-C10}
+- {trigger: 1000 件を超えた, action: 一覧を出さない, api: [API-022, API-023], message: MSG-C08}
 - {trigger: 最後に受け取った時刻から 1 時間を超えた, action: 見出しに知らせを出す, message: MSG-03}
 - {trigger: 条件を消すのボタン, action: 条件を初めの値に戻す}
 messages:
-- {id: MSG-01, kind: 案内, text: 条件に合う在庫はありません, when: 0 件}
-- {id: MSG-02, kind: 注意, text: 1000 件を超えました。条件を絞ってください, when: RESULT_LIMIT_OVER}
+- {ref: MSG-C10, vars: {対象: 在庫}}
+- {ref: MSG-C08, vars: {対象: 在庫, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
 - {id: MSG-03, kind: 注意, text: 倉庫管理システムから在庫を受け取れていません。最後に受け取った時刻の在庫です, when: 受信日時が 1 時間より前}
