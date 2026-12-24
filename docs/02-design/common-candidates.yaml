@@ -113,22 +113,22 @@ items:
   to: ui-parts.yaml#PT-11
   reason: ''
   owner: ux-designer
-- id: CC-026
-  key: api:codes:OPERATION_LOG_FAILED+VERSION_CONFLICT
-  layer: API
-  kind: エラーのコードの組
-  found: 同じエラーの組を 8 API に書いている
-  where: [API-045, API-046, API-047, API-091, API-092, API-106, API-108, API-111]
-  decision: 採らない
-  to: ''
-  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
-  owner: interface-designer
 - id: CC-027
   key: api:codes:NOT_SEND_ERROR+OPERATION_LOG_FAILED+VERSION_CONFLICT
   layer: API
   kind: エラーのコードの組
   found: 同じエラーの組を 5 API に書いている
   where: [API-097, API-098, API-099, API-100, API-101]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-026
+  key: api:codes:OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 4 API に書いている
+  where: [API-045, API-046, API-108, API-111]
   decision: 採らない
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
@@ -153,6 +153,16 @@ items:
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
+- id: CC-046
+  key: api:codes:INTERNAL_ERROR+OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 3 API に書いている
+  where: [API-091, API-092, API-106]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
 - id: CC-031
   key: api:shape
   layer: API
@@ -167,7 +177,7 @@ items:
   key: api:no-maps-to
   layer: API
   kind: 対応の無い問い合わせの引数
-  found: x-maps-to の無い問い合わせの引数が 156 個
+  found: x-maps-to の無い問い合わせの引数が 157 個
   where: [API-003, API-008, API-011, API-015, API-017, API-021, API-022, API-023, API-024, API-026, API-027, API-028, API-038, API-048, API-052, API-057, API-063, API-068, API-070, API-073, API-077, API-078, API-081, API-082, API-086, API-094, API-096, API-107]
   decision: 保留
   to: ''
