@@ -423,7 +423,7 @@ items:
   volume: 医療機関 約 1,200。締め日ごとに月末 960・20 日 180・25 日 60 機関
   roles: [経理]
   exceptions: [締めた後に見つかった請求の誤りは、請求書を取り消して出し直し、取り消しの売上の仕訳を送る]
-  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150, INQ-185, INQ-193]
+  inquiry: [INQ-015, INQ-047, INQ-006, INQ-077, INQ-078, INQ-075, INQ-081, INQ-082, INQ-084, INQ-087, INQ-130, INQ-133, INQ-135, INQ-146, INQ-150, INQ-185, INQ-193, INQ-197]
   question: [Q-03]
   source: [RFP-047, RFP-048, RFP-024]
   decided_by: [DC-006, DC-023, DC-027, DC-029, DC-030, DC-036, DC-040, DC-041, DC-042, DC-043, DC-118, DC-121, DC-123, DC-132, DC-136, DC-163, DC-170]
@@ -470,7 +470,7 @@ items:
   volume: 締めのたびに作る（締め日は月 3 回）
   roles: [経理]
   exceptions: [送った売上の仕訳の誤りは、取り消しの売上の仕訳を送って直す]
-  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163, INQ-185, INQ-193]
+  inquiry: [INQ-017, INQ-077, INQ-078, INQ-082, INQ-087, INQ-056, INQ-155, INQ-163, INQ-185, INQ-193, INQ-197]
   source: [RFP-051, RFP-027]
   decided_by: [DC-036, DC-042, DC-043, DC-044, DC-051, DC-163, DC-170]
 - id: FN-029

@@ -80,7 +80,7 @@ items:
   error: VERSION_CONFLICT
   decided_by: [DC-092]
   input: {受注: 'J00000000002（版 1。jimu01 が画面で版 1 を読んだ）', 起こすこと: 11:00 の回が受注の行を FOR UPDATE で取り、明細を読み直して出荷指示済にし、受注の版を 1 足して 2 でコミットした後、jimu01 が画面の版 1 で明細 1 の数量を 10 から 12 に変える}
-  expected: 営業事務の変更は 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）になり、明細 1 は出荷指示済・数量 10、受注は版 2 のまま。出荷指示明細の指示数量も 10 のまま
+  expected: 営業事務の変更は 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）になり、明細 1 は出荷指示済・数量 10、受注は版 2 のまま。出荷指示明細の指示数量も 10 のまま
 - id: UT-175
   target: {module: MD-25, function: OutboxWorker.send}
   fn: [FN-012]
@@ -96,7 +96,7 @@ items:
   aspect: 境界値
   from: API-021#RESULT_LIMIT_OVER
   input: {要求: GET /api/internal/shipments（出荷一覧の CSV）, 合う出荷: 3001 件, 上限: 3000 件}
-  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件を絞ってください」）を返す。3,000 件なら 200 で CSV に 3,000 行
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う出荷が 3,000 件を超えました。条件を絞ってください」）を返す。3,000 件なら 200 で CSV に 3,000 行
 - id: UT-177
   target: {module: MD-28, function: InternalRouter.get_shipments}
   fn: [FN-012]

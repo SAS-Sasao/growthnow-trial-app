@@ -52,8 +52,9 @@ items:
   error: PRICE_NOT_FOUND
   from: RL-01#R4
   pending: INQ-141
+  decided_by: [DC-127]
   input: {医療機関: '1000000001', 商品: PRD-0000000000000003, 判定日（使用日）: 2027-04-05, 数量（最小単位）: 4, 使う側: 預託在庫の消費報告}
-  expected: （INQ-141 の回答待ち。推す案の値）消費報告明細を状態 入力・単価 空・単価種別 空で受け付け、営業事務の確認の画面に「単価なし」を出して確認を止める
+  expected: 消費報告明細を状態 入力・単価 空・単価種別 空・金額 空で受け付ける。営業事務の確認ではその行を確認せずに「単価なし」を返し、状態は入力のまま
 - id: UT-087
   target: {module: MD-01, function: PriceApplication.apply}
   fn: [FN-007]
@@ -140,3 +141,13 @@ items:
   from: API-056#VERSION_CONFLICT
   input: {商品: PRD-0000000000000001（今の版 4）, 画面の版: 3, 適用開始日: 2027-10-01, 標準単価: 1600}
   expected: 409 VERSION_CONFLICT を返し、標準単価は 1 行（1,500）・商品は版 4 のまま
+# ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
+- id: UT-1012
+  target: {module: MD-01, function: PriceApplication.apply}
+  fn: [FN-007, FN-023]
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-150
+  decided_by: [DC-136]
+  input: {医療機関: '1000000001', 商品: PRD-0000000000000001（入数 10）, 販売単位の単価: 1234.50, 判定日（使用日）: 2027-04-05, 消費数量（最小単位）: 7, 使う側: 預託在庫の消費報告}
+  expected: '金額 864（1,234.50 × 7 ÷ 10 = 864.15 の円未満を切り捨て。1 個の単価を先に丸めない）'

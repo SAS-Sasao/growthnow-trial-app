@@ -180,7 +180,7 @@ items:
     古いファイルは在庫基準日時で読み飛ばすので、新しい在庫を古い在庫で上書きしない
   decided_by: [DC-073, DC-122, DC-168]
 - id: BT-06
-  inquiry: [INQ-135]
+  inquiry: [INQ-135, INQ-197]
   name: 締め
   fn: [FN-025]
   rules: [RL-07]
@@ -233,7 +233,7 @@ items:
     郵送の印刷用の PDF は毎回作り直して同じ名前で置き直す。いつ流し直してもよい（発行の知らせは印を付けたときに 1 回だけ足すので 2 度送らない）。出し直した請求は読まないので、流し直しても出し直しの請求書を作り直さない
   decided_by: [DC-073, DC-086, DC-145, DC-159]
 - id: BT-08
-  inquiry: [INQ-185]
+  inquiry: [INQ-185, INQ-197]
   name: 売上仕訳作成
   fn: [FN-028, FN-029]
   interfaces: [IF-07]

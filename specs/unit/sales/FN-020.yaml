@@ -39,7 +39,7 @@ items:
   aspect: 権限
   error: FORBIDDEN
   input: {利用者: tablet01（医療機関 1000000001）, 要求: GET /api/portal/consignment-stocks, 病院: '1000000002'}
-  expected: 403 FORBIDDEN（メッセージ「この操作はできません」）を返し、1000000002 の預託在庫を返さない
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、1000000002 の預託在庫を返さない
 - id: UT-247
   target: {module: MD-15, function: QueryStock.execute}
   fn: [FN-020, FN-023]
@@ -69,3 +69,34 @@ items:
   aspect: 境界値
   input: {利用者: tablet01, 画面: SC-04 消費報告, ロット: LOT-A001（預託在庫 25）, 消費数量: 1}
   expected: 201 を返し、預託在庫は 24 になる。消費数量 0 なら 400 VALIDATION_ERROR で 25 のまま
+# ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
+- id: UT-1022
+  target: {module: MD-28, function: InternalRouter.get_center_stocks}
+  fn: [FN-020]
+  technique: 境界値
+  aspect: 境界値
+  error: RESULT_LIMIT_OVER
+  from: API-022#RESULT_LIMIT_OVER
+  decided_by: [DC-156]
+  input: {要求: GET /api/internal/center-stocks（jimu01。商品を指定）, 合う行: 1001 件と 1000 件の 2 とおり}
+  expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う在庫が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
+- id: UT-1023
+  target: {module: MD-28, function: InternalRouter.get_consignment_stocks}
+  fn: [FN-020]
+  technique: 境界値
+  aspect: 境界値
+  error: RESULT_LIMIT_OVER
+  from: API-023#RESULT_LIMIT_OVER
+  decided_by: [DC-156]
+  input: {要求: GET /api/internal/consignment-stocks（jimu01。病院を指定）, 合う行: 1001 件と 1000 件の 2 とおり}
+  expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う在庫が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
+- id: UT-1024
+  target: {module: MD-28, function: PortalRouter.get_consignment_stocks}
+  fn: [FN-020]
+  technique: 境界値
+  aspect: 境界値
+  error: RESULT_LIMIT_OVER
+  from: API-024#RESULT_LIMIT_OVER
+  decided_by: [DC-156]
+  input: {要求: GET /api/portal/consignment-stocks（tablet01）, 合う行: 1001 件と 1000 件の 2 とおり}
+  expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う在庫が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'

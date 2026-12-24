@@ -44,6 +44,7 @@ style:
 
 items:
 - id: SC-01
+  inquiry: [INQ-121, INQ-178]
   name: 受注登録（営業事務）
   fn: [FN-001, FN-007, FN-008, FN-009, FN-010, FN-011]
   next: [SC-17, SC-16, SC-14]
@@ -54,17 +55,20 @@ items:
     取消は明細ごと・保留と確定の判定は受注の単位・取消で与信を比べ直さない（DC-078）。明細は 1〜99 行・数量は 1〜9,999（DC-079・DC-157）。
     取込エラーの注文を直して登録すると病院へ次の返信で受付を返す（DC-083）
 - id: SC-02
+  inquiry: [INQ-121, INQ-178]
   name: Web 注文（医療機関向け）
   fn: [FN-003, FN-007, FN-008, FN-009, FN-010, FN-011]
   next: [SC-18, SC-15]
   roles: [SH-08]
   decided_by: [DC-079, DC-091]
 - id: SC-03
+  inquiry: [INQ-177]
   name: 在庫照会
   fn: [FN-020]
   next: [SC-14]
   roles: [SH-01, SH-02, SH-03]
 - id: SC-04
+  inquiry: [INQ-121, INQ-168, INQ-178]
   name: 消費報告（タブレット）
   fn: [FN-023, FN-022, FN-007]
   next: [SC-15]
@@ -72,12 +76,14 @@ items:
   decided_by: [DC-079, DC-091]
   note: 1 回の消費報告は 1〜50 行（DC-079・DC-157）
 - id: SC-05
+  inquiry: [INQ-177]
   name: 回収対象検索
   fn: [FN-030, FN-031, FN-013]
   next: [SC-14]
   roles: [SH-05, SH-01]
   note: 出荷停止ロット番号登録（API-037）はこの画面の動き（回収の対象のロットを出荷停止にする）にした。回収の対象を決めるのは品質保証・薬事の部署（SH-05 の decides・BP-06-S02）なので、出荷停止の操作は SH-05 だけ
 - id: SC-06
+  inquiry: [INQ-121]
   name: 医療機関マスタ登録
   fn: [FN-032, FN-016, FN-047]
   next: [SC-21]
@@ -86,23 +92,27 @@ items:
     区画ごとに直せる役割が違う（INQ-112・FN-032）: 医療機関・納品先・90 日未満の了承は営業事務、与信限度・締め日・郵送の要否・ロット番号の記載の要否・請求先は経理、
     販売許可は品質保証・薬事の部署。要件の想定の画面の users は SH-02・SH-04 で、販売許可を登録する SH-05 が無い（直す案を設計のリードへ渡す）
 - id: SC-07
+  inquiry: [INQ-121]
   name: 商品マスタ登録
   fn: [FN-034]
   next: [SC-21]
   roles: [SH-20]
 - id: SC-08
+  inquiry: [INQ-121, INQ-172, INQ-177]
   name: 契約単価登録
   fn: [FN-036]
   next: [SC-21]
   roles: [SH-02, SH-01]
   note: 入力は営業事務、承認・差し戻しは営業所長（営業 SH-01 の中の役職。ステークホルダーに別の行は無く、API-060・061 も「役割の一覧で決める」。役割の一覧は INQ-025 で確定）
 - id: SC-09
+  inquiry: [INQ-165, INQ-177]
   name: 保留受注承認
   fn: [FN-009, FN-010]
   next: [SC-17, SC-14]
   roles: [SH-19]
   decided_by: [DC-091]
 - id: SC-10
+  inquiry: [INQ-177]
   name: 帳票出力
   fn: [FN-038, FN-039, FN-040]
   next: [SC-14]
@@ -110,6 +120,7 @@ items:
   decided_by: [DC-071]
   note: 受注の状態の条件に打ち切りを足した（DC-071）
 - id: SC-11
+  inquiry: [INQ-116, INQ-117, INQ-118, INQ-119, INQ-166, INQ-169]
   name: ログイン
   fn: [FN-042, FN-043, FN-050, FN-051]
   decided_by: [DC-101, DC-103, DC-105, DC-106, DC-174]
@@ -117,6 +128,7 @@ items:
   roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
   note: 要件の想定の画面の users に経理（SH-04）・情報システム部（SH-06）・請求書の受け手（SH-10）・SH-21・SH-22 が無いが、どれもログインして使う画面を持つ（直す案を設計のリードへ渡す）
 - id: SC-12
+  inquiry: [INQ-121, INQ-164, INQ-177]
   name: 入金消込
   fn: [FN-045, FN-046]
   next: [SC-20, SC-14]
@@ -150,6 +162,7 @@ items:
   decided_by: [DC-071]
   note: 状態の条件に打ち切りを、条件に打ち切りありを足した（一部出荷の残りを打ち切った明細は状態が出荷確定になるため。DC-071）
 - id: SC-17
+  inquiry: [INQ-183, INQ-192, INQ-194]
   name: 受注照会
   fn: [FN-010, FN-014, FN-001]
   next: [SC-01, SC-09, SC-25, SC-16]
@@ -178,6 +191,7 @@ items:
   roles: [SH-04, SH-22]
   note: 郵送用の印刷のファイル（API-069）を取るのは封入・発送をする経理（SH-22）。要件の想定の画面の users は SH-04 だけ（直す案を設計のリードへ渡す）
 - id: SC-21
+  inquiry: [INQ-121]
   name: マスタ一覧
   fn: [FN-032, FN-034, FN-036, FN-047]
   next: [SC-06, SC-07, SC-08, SC-29, SC-14]
@@ -213,18 +227,21 @@ items:
   decided_by: [DC-071, DC-091]
   note: 返品できるのは出荷確定・請求確定・返品確定の明細だけ（一部出荷は受けない。INQ-194・DC-091）。根拠 INQ-087（返品はある。月 200 明細。元の受注に結び付けて登録し、次の締めでマイナスの請求の明細）・INQ-112（返品の登録は営業事務）・DC-036・BP-01 の状態の遷移（出荷確定・請求確定 → 返品確定、by SH-02）。API-033
 - id: SC-26
+  inquiry: [INQ-175, INQ-177]
   name: 引き上げ登録
   fn: [FN-022]
   next: [SC-14]
   roles: [SH-02, SH-21]
   note: 根拠 INQ-087（預託在庫の引き上げはある。月 50 明細。ロット番号ごとに記録して預託在庫を直す）・DC-036・TM-041・FN-022。API-034。登録する役割は要件に無い（API-034 の x-roles の仮置きに合わせた）。INQ-175 で確認する
 - id: SC-27
+  inquiry: [INQ-176]
   name: 棚卸差登録
   fn: [FN-022, FN-023, FN-007]
   next: [SC-28, SC-14]
   roles: [SH-02]
   note: 根拠 INQ-088（棚卸の差は営業事務が確認してから消費報告として登録して請求する）・DC-039・TM-039・FN-022 の例外。API-032
 - id: SC-28
+  inquiry: [INQ-177]
   name: 消費報告確認
   fn: [FN-023, FN-022]
   next: [SC-27, SC-14]

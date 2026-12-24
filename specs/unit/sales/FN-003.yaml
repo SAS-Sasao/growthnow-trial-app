@@ -82,6 +82,7 @@ items:
   aspect: 入力の誤り
   from: API-010#MASTER_NOT_FOUND
   pending: INQ-154
+  decided_by: [DC-138]
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000009999, 数量: 1}
   expected: 422 MASTER_NOT_FOUND を返し、受注は 0 件のまま
 - id: UT-041
@@ -123,6 +124,7 @@ items:
   aspect: 入力の誤り
   from: API-013#MASTER_NOT_FOUND
   pending: INQ-154
+  decided_by: [DC-138]
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過）', 変える商品: PRD-0000000000009999, 版: 1}
   expected: 422 MASTER_NOT_FOUND を返し、明細は商品 PRD-0000000000000001・版 1 のまま
 - id: UT-046
@@ -181,7 +183,7 @@ items:
   from: API-010#IDEMPOTENCY_KEY_MISMATCH
   decided_by: [DC-084]
   input: {利用者: hosp01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000868, 1 回目: 1000000001-001 に PRD-0000000000000001 を数量 3（201 で済）, 2 回目: 同じ受付の番号で数量 4}
-  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、受注は 1 件で数量 3 のまま
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、受注は 1 件で数量 3 のまま
 - id: UT-869
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
@@ -190,7 +192,7 @@ items:
   from: API-010#DUPLICATE_REQUEST
   decided_by: [DC-084]
   input: {利用者: hosp01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000869, 受付記録: 同じ受付の番号・hosp01・API-010 の行が受付状態 処理中（受付日時は 10 秒前）, 2 回目の中身: 1 回目と同じ}
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。2 回目で受注は増えず、受付記録は処理中の 1 行のまま
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。2 回目で受注は増えず、受付記録は処理中の 1 行のまま
 - id: UT-870
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
@@ -225,6 +227,27 @@ items:
   aspect: 排他の衝突
   error: LOCK_TIMEOUT
   from: API-014#LOCK_TIMEOUT
-  decided_by: [DC-076]
-  input: {利用者: hosp01, 受注番号: 'J00000000006（明細は確定）', 版: 1, 医療機関 1000000001 の行: 締めのトランザクションが FOR UPDATE で 6 秒持つ}
+  decided_by: [DC-076, DC-134]
+  input: {利用者: hosp01, 受注番号: 'J00000000006（明細は確定）', 版: 1, 医療機関 1000000001 の請求先の行: 締めのトランザクションが FOR UPDATE で 6 秒持つ}
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細は確定・受注は版 1 のまま
+# ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
+- id: UT-1004
+  target: {module: MD-28, function: PortalRouter.get_orders}
+  fn: [FN-003]
+  technique: 境界値
+  aspect: 境界値
+  error: RESULT_LIMIT_OVER
+  from: API-011#RESULT_LIMIT_OVER
+  decided_by: [DC-156]
+  input: {要求: GET /api/portal/orders（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり}
+  expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
+- id: UT-1005
+  target: {module: MD-28, function: PortalRouter.get_products}
+  fn: [FN-003]
+  technique: 境界値
+  aspect: 境界値
+  error: RESULT_LIMIT_OVER
+  from: API-015#RESULT_LIMIT_OVER
+  decided_by: [DC-156]
+  input: {要求: GET /api/portal/products（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり, 販売終了の商品: 数えない}
+  expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'

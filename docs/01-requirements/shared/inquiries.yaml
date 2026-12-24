@@ -808,6 +808,7 @@ items:
     blocks:
     - FN-042
     - TS-07
+    - FN-050
     stage: 要件
     due: TBD
     from_check:
@@ -818,7 +819,7 @@ items:
       text: "はい。ログインの画面に「パスワードを忘れた方」を置き、メールのリンクから新しいパスワードを決める「パスワード再設定」の画面を用意する。リンクは 1 回だけ使え、30 分で切れる。登録の無いログイン ID でも同じ案内を出す。社内の利用者は社内の認証の仕組みで設定し直す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-103]
+    reflected_to: [DC-103, AR-13, FN-042, FN-050, SC-11, SC-31]
     from_candidate: C-CC-01
   - id: INQ-116
     kind: 提案
@@ -831,6 +832,7 @@ items:
     blocks:
     - SC-11
     - TS-07
+    - FN-050
     stage: 要件
     due: TBD
     from_check:
@@ -841,7 +843,7 @@ items:
       text: "はい。ログインした後のメニューから、今のパスワードと新しいパスワードを入れて変える「パスワード変更」の画面を用意する。変えたら本人のほかのセッションを切る。社内の利用者は社内の認証の仕組みで変える"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-104]
+    reflected_to: [DC-104, FN-050, SC-11, SC-14, SC-15, SC-32]
     from_candidate: C-CC-02
   - id: INQ-117
     kind: 提案
@@ -853,6 +855,7 @@ items:
     blocks:
     - SC-11
     - TS-07
+    - FN-050
     stage: 要件
     due: TBD
     from_check:
@@ -863,7 +866,7 @@ items:
       text: "はい。情報システム部が発行した仮のパスワードで最初にログインしたら「パスワード変更」の画面へ進ませ、変えるまでほかの画面と操作を使わせない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-105]
+    reflected_to: [DC-105, FN-050, SC-11, SC-15, SC-22, SC-32]
     from_candidate: C-CC-03
   - id: INQ-118
     kind: 提案
@@ -876,6 +879,9 @@ items:
     blocks:
     - SC-11
     - TS-07
+    - FN-042
+    - FN-051
+    - NF-46
     stage: 要件
     due: TBD
     from_check:
@@ -886,7 +892,7 @@ items:
       text: "はい。続けて 5 回失敗したらその利用者を 15 分止める。15 分たつか、情報システム部が利用者・権限管理の画面で解除すると戻る。本番の認証の基盤で同じ回数と時間にできるかは未確認で、本番の環境を作る前に確かめる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-106]
+    reflected_to: [DC-106, AR-13, FN-042, FN-051, NF-46, SC-11, SC-22]
     from_candidate: C-CC-04
   - id: INQ-119
     kind: 提案
@@ -898,6 +904,8 @@ items:
     blocks:
     - SC-11
     - TS-07
+    - FN-050
+    - NF-45
     stage: 要件
     due: TBD
     from_check:
@@ -908,7 +916,7 @@ items:
       text: "はい。長さは 12 文字以上 64 文字以下。よく使われるパスワードの一覧にあるもの・ログイン ID を含むもの・今と同じものは登録させない。文字の種類の組み合わせと定期の変更は求めない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-107]
+    reflected_to: [DC-107, AR-13, FN-050, NF-45, SC-11, SC-31, SC-32]
     from_candidate: C-CC-05
   - id: INQ-120
     kind: 提案
@@ -917,7 +925,7 @@ items:
     alternatives:
     - ブラウザの標準のエラーのままにする
     reason: 画面が 24 枚ある。権限の無い画面を開いた・データが見つからない・システムが止まっている、のときに使う人が何をすればよいか分からない
-    blocks: []
+    blocks: [FN-042]
     stage: 設計
     due: TBD
     from_check:
@@ -928,7 +936,7 @@ items:
       text: "はい。権限が無い・見つからない・止まっている、の 3 つの場合ごとに、何が起きたかと次にすること（戻る・問合せの窓口）を出す「エラー案内」の画面を用意する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-108]
+    reflected_to: [DC-108, FN-042, SC-33]
     from_candidate: C-CC-06
   - id: INQ-121
     kind: 提案
@@ -957,7 +965,7 @@ items:
       text: "はい。版の列で比べる楽観ロックにし、後から保存した人には「他の人が先に更新しました」と知らせ、最新の内容を見てから直させる。先に保存した人の変更は消さない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-109]
+    reflected_to: [DC-109, ADR-006, DP-03, FN-001, FN-003, FN-009, FN-016, FN-022, FN-023, FN-032, FN-034, FN-036, FN-042, FN-046, FN-047, FN-049, FN-052, SC-01, SC-02, SC-04, SC-06, SC-07, SC-08, SC-09, SC-12, SC-21, SC-22, SC-28, SC-35, SC-36]
     from_candidate: C-CC-07
   - id: INQ-122
     kind: 提案
@@ -966,7 +974,7 @@ items:
     alternatives:
     - 紙かファイルの手引きを配り、画面には置かない
     reason: 画面が 24 枚ある。使い方が分からない・おかしいと思った人が、どこを見てどこに聞けばよいか分からない
-    blocks: []
+    blocks: [FN-042]
     stage: 要件
     due: TBD
     from_check:
@@ -977,7 +985,7 @@ items:
       text: "はい。メニューから開く「ヘルプ・問合せ窓口」の画面に、画面ごとの使い方と問合せの窓口（受付は利用時間の中。平日 7〜22 時・土曜 8〜17 時）を出す。窓口の連絡先は設定で持ち、本番の値は本番の環境を作る前に客先へ確かめる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-110]
+    reflected_to: [DC-110, FN-042, SC-14, SC-15, SC-34]
     from_candidate: C-CC-08
   - id: INQ-123
     source:
@@ -1013,7 +1021,7 @@ items:
       text: "2027-06-18 までに、表の定義書（項目の名前・型・桁・必須）・区分の値の一覧・番号の桁・預託在庫の数量の単位を保守の会社から受け取る。受け取るまで、データ移行の対応表のいまの表と項目の名前は TBD のままにする（中身は未確認）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-111]
+    reflected_to: [DC-111, FN-044]
     from_candidate: C-DA-01
   - id: INQ-124
     source:
@@ -1039,7 +1047,7 @@ items:
       text: "(1) B。2028-01-08 の受注の停止の前に受けた受注は、いまのパッケージで出荷の指示まで済ませる。残るものは一覧にし、営業事務が新しいシステムで登録し直す。(2) はい。受け方は電話にする。(3) 見分けられるなら返品の記録も移す。見分けられなければ預託補充は通常の受注とし、返品は請求のマイナスの明細だけを移す（見分けられるかは未確認）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-112]
+    reflected_to: [DC-112, FN-044]
     from_candidate: C-DA-02
   - id: INQ-125
     source:
@@ -1066,7 +1074,7 @@ items:
       text: "本社の商品部が 2027-10-31 までに、商品のコードごとの一覧（医療機器の分類・GS1 の番号・3 つの管理の要否・最小の単位・入数）を出す。分類が揃わない商品は移さずに一覧に出し、商品部が新しいシステムで登録する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-113]
+    reflected_to: [DC-113, FN-044]
     from_candidate: C-DA-03
   - id: INQ-126
     source:
@@ -1098,7 +1106,7 @@ items:
       text: "いまのパッケージに無いと見て移さない。販売の許可は品質保証・薬事の部署、与信の限度・郵送の要否・ロット番号の記載の要否は経理、90 日未満の了承は営業事務、Web の注文と EDI は情報システム部が、マスタの先行移行（2027-12-25）から稼働（2028-01-11）までに登録する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-114]
+    reflected_to: [DC-114, FN-009, FN-032, FN-044]
     from_candidate: C-DA-04
   - id: INQ-127
     source:
@@ -1120,6 +1128,7 @@ items:
     - EN-013
     - EN-015
     - EN-017
+    - FN-048
     stage: 設計
     due: '2027-06-18'
     status: 仮置き
@@ -1128,7 +1137,7 @@ items:
       text: "(1) はい。移行計画に「社員と組織とコードの初めの値」の行を足し、マスタと同じ 2027-12-25 に移す。(2) 保守の画面は作らない。営業所・物流センター・医療機器分類・販売許可種別・税区分・採番の初めの値は「初期データ登録」の機能が決まった形のファイルから入れ、稼働の後に変えるときは情報システム部が保守の窓口に頼み、同じ機能で入れ替える"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-115]
+    reflected_to: [DC-115, BT-15, BT-16, EN-002, EN-003, EN-013, EN-015, EN-017, EN-050, FN-042, FN-044, FN-048]
     from_candidate: C-DA-05
   - id: INQ-128
     source:
@@ -1154,7 +1163,7 @@ items:
       text: "B。年に 1 回、期間を過ぎた出荷の実績を保管用のデータへ移す（保管出荷実績移動 BT-13）。回収の対象の検索は出荷の実績と保管用のデータの両方を引く。推す案（A）と違う答えにした理由: 要件 FN-017 が「6〜15 年前の出荷の実績は保管用のデータとして別に残す」と決めており、設計もこの形で書いてあるため。移す時期は INQ-139 で決める"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-116]
+    reflected_to: [DC-116, BT-13, EN-030, FN-017, FN-030]
     from_candidate: C-DA-06
   - id: INQ-129
     source:
@@ -1182,7 +1191,7 @@ items:
       text: "一部だけ入っていると見る。ロット番号・使用期限・シリアル番号の無い記録は、空（ロットなし）で移す。回収の対象の検索は、ロット番号の無い移行の分を商品と出荷日で探す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-117]
+    reflected_to: [DC-117, BT-15, EN-021, EN-029, EN-030, FN-030, FN-044]
     from_candidate: C-DA-07
   - id: INQ-130
     source:
@@ -1211,7 +1220,7 @@ items:
       text: "A。法人で一括の請求の請求先に属する医療機関は、請求先と同じ締め日にそろえる。経理がマスタに登録するときにシステムが確かめる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-118]
+    reflected_to: [DC-118, BR-014, BT-06, DP-02, DP-04, EN-008, EN-011, FN-025, FN-032, FN-047, RL-07, SC-06, SC-29]
     from_candidate: C-DA-08
   - id: INQ-131
     source:
@@ -1237,7 +1246,7 @@ items:
       text: "(1) 営業の Excel を正にする。重なった組は一覧にして営業所長が確かめる。(2) はい。使っている単価なので、移行の照合の承認をもって承認済とする"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-119]
+    reflected_to: [DC-119, EN-020, FN-007, FN-036, FN-044]
     from_candidate: C-DA-09
   - id: INQ-132
     source:
@@ -1264,7 +1273,7 @@ items:
       text: "ある前提で作る。1 つの注文から納品先ごとに受注を分けて作り、受注明細から元の注文明細を指す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-120]
+    reflected_to: [DC-120, BT-01, EN-022, EN-023, EN-024, FN-006, IF-05]
     from_candidate: C-DA-10
   - id: INQ-133
     source:
@@ -1282,6 +1291,7 @@ items:
     - EN-045
     - FN-013
     - FN-025
+    - FN-049
     stage: 設計
     due: '2027-06-18'
     status: 仮置き
@@ -1290,7 +1300,7 @@ items:
       text: "(1)。祝日と卸の休みは情報システム部が翌年の分を前の年の 12 月 15 日までに「営業日カレンダー登録」の画面から入れる。物流センターの土曜の稼働日は物流部が前月の末日までに同じ画面から入れる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-121]
+    reflected_to: [DC-121, EN-044, EN-045, FN-011, FN-013, FN-025, FN-049, RL-04, SC-14, SC-35]
     from_candidate: C-DA-11
   - id: INQ-134
     source:
@@ -1321,7 +1331,7 @@ items:
       text: "A。24 時間・毎日動かす（計画の停止の日曜 0〜6 時を除く）。利用時間の外に届いた注文も受注として登録し、確定したものは出荷の指示を毎時 0 分に送る"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-122]
+    reflected_to: [DC-122, BT-01, BT-02, BT-04, BT-05, FN-003, FN-012, FN-013, IF-01, NF-01]
     from_candidate: C-FE-01
   - id: INQ-135
     source:
@@ -1351,7 +1361,7 @@ items:
       text: "(1) C。締め日が土曜なら 17 時から締める。(2) A。請求先の締め日で締める（属する医療機関の締め日は請求先にそろえる。INQ-130 と同じ）。(3) 出さない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-123]
+    reflected_to: [DC-123, BR-014, BT-06, EN-008, EN-037, FN-025, FN-047, RL-07]
     from_candidate: C-FE-02
   - id: INQ-136
     source:
@@ -1401,7 +1411,7 @@ items:
       text: "(1) 7 時。(2) C。メールで送り、社内メニューにも出す。(3) 載せる（期限切れを先に並べる）。(4) 月曜が祝日でも月曜の 7 時に送る"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-124]
+    reflected_to: [DC-124, BT-10, BT-11, FN-008, FN-016, FN-022, FN-032, RL-02, SC-14]
     from_candidate: C-FE-04
   - id: INQ-138
     source:
@@ -1422,7 +1432,7 @@ items:
       text: "(1) はい。受注を受けた日の翌営業日から数えて 2 日目の朝。(2) 毎営業日の 7 時。(3) メールで送り、社内メニューにも出す。(4) 担当の営業と、その営業所の営業事務の全員。(5) はい。承認か取り消しまで毎営業日送る"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-125]
+    reflected_to: [DC-125, BT-12, FN-009, RL-03, SC-14]
     from_candidate: C-FE-05
   - id: INQ-139
     source:
@@ -1463,7 +1473,7 @@ items:
       text: "C。毎年 1 月に、保存期間を過ぎたデータの件数の一覧を情報システム部に出し、承認を受けてから消す。数え始めは受注日・請求日・入金日・操作日時・出荷日"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-126]
+    reflected_to: [DC-126, BT-14]
     from_candidate: C-FE-07
   - id: INQ-141
     source:
@@ -1487,7 +1497,7 @@ items:
       text: "A。入力は受け付け、営業事務の確認の画面で「単価なし」と出して確認を止める。営業事務が本社の商品部へ標準の単価の登録を頼み、登録の後に確認する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-127]
+    reflected_to: [DC-127, BR-013, EN-036, FN-007, FN-023, RL-01, SC-28]
     from_candidate: C-FE-08
   - id: INQ-142
     source:
@@ -1508,7 +1518,7 @@ items:
       text: "はい。有効期限の当日までは有効として受ける（2027-12-31 が期限なら 2027-12-31 の受注は受け、2028-01-01 の受注は拒否する）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-128]
+    reflected_to: [DC-128, BR-005, EN-012, FN-008, RL-02]
     from_candidate: C-FE-09
   - id: INQ-143
     source:
@@ -1531,7 +1541,7 @@ items:
       text: "A。税込で比べる。受注の金額は明細の税抜の金額の合計に税率ごとの消費税を足した見込みの額とし、与信の限度額は税込で設定する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-129]
+    reflected_to: [DC-129, BR-006, EN-014, EN-024, FN-009, FN-032, RL-03, SC-01, SC-06, SC-09]
     from_candidate: C-FE-10
   - id: INQ-144
     source:
@@ -1556,7 +1566,7 @@ items:
       text: "A。限度を超えたものと同じく保留にし、経理に与信の限度の設定を頼む（経理の課長の承認で確定もできる）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-130]
+    reflected_to: [DC-130, BR-006, EN-014, EN-025, FN-009, RL-03]
     from_candidate: C-FE-11
   - id: INQ-145
     source:
@@ -1580,7 +1590,7 @@ items:
       text: "(1) はい。15 時 00 分 00 秒までは当日、15 時 00 分 01 秒からは翌営業日。(2) 対象にする。受けた時刻で決め、出荷の指示は承認から 5 分以内に送り、当日に間に合うかは物流センターが判断する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-131]
+    reflected_to: [DC-131, EN-024, FN-011, RL-04, SC-01]
     from_candidate: C-FE-12
   - id: INQ-146
     source:
@@ -1603,7 +1613,7 @@ items:
       text: "A。今回の締めに載せる（請求の明細の日付は出荷日のまま）。0 円の請求書は出さない（INQ-135 (3) と同じ）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-132]
+    reflected_to: [DC-132, BR-014, BT-06, EN-037, EN-038, FN-025, RL-07]
     from_candidate: C-FE-13
   - id: INQ-147
     source:
@@ -1627,7 +1637,7 @@ items:
       text: "A。自動で消し込まない。まとめての入金は経理が画面で割り当てる（はい）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-133]
+    reflected_to: [DC-133, EN-042, FN-045, FN-046, IF-08, RL-08, SC-12]
     from_candidate: C-FE-14
   - id: INQ-148
     source:
@@ -1654,7 +1664,7 @@ items:
       text: "A。法人で一括の請求先は、請求先ごとに 1 つの与信の限度で、属する全部の医療機関の受注と売掛を合わせて比べる。医療機関ごとの請求先は医療機関ごとのまま"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-134]
+    reflected_to: [DC-134, ADR-006, BR-006, BT-06, DP-04, EN-011, EN-014, FN-001, FN-003, FN-006, FN-009, FN-010, FN-022, FN-023, FN-025, FN-032, FN-047, RL-03, SC-06, SC-09]
     from_candidate: C-FD-01
   - id: INQ-149
     source:
@@ -1677,6 +1687,7 @@ items:
     - FN-011
     - FN-022
     - FN-023
+    - FN-049
     stage: 設計
     due: '2027-06-30'
     status: 仮置き
@@ -1685,7 +1696,7 @@ items:
       text: "(1) 緊急の受注の出荷の日だけ土曜を営業日に数え、消費報告の確認・保留の受注の知らせ・棚卸では数えない。(2) 情報システム部が前の年の 12 月 15 日までに翌年の祝日をシステムに登録する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-135]
+    reflected_to: [DC-135, BT-12, EN-044, FN-009, FN-011, FN-022, FN-023, FN-049, RL-03, RL-04, SC-35]
     from_candidate: C-FD-02
   - id: INQ-150
     source:
@@ -1713,7 +1724,7 @@ items:
       text: "B。販売の単位の単価 × 消費数量 ÷ 入数 で求めてから円未満を切り捨てる。請求書の明細には 1 個の単価（小数 2 桁に切り捨てて見せる）と数量（最小の単位）を載せる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-136]
+    reflected_to: [DC-136, EN-036, EN-039, FN-007, FN-023, FN-025, RL-01, SC-19]
     from_candidate: C-FD-03
   - id: INQ-151
     source:
@@ -1781,7 +1792,7 @@ items:
       text: "(1) 当てない（金額は 0 円とし、請求は消費報告の使用日の単価で行う）。(2) 比べない。(3) 確認する（病院へ高度管理医療機器を置くことは販売に当たると扱う。法令に合うかは未確認）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-137]
+    reflected_to: [DC-137, BR-012, EN-024, EN-025, FN-001, FN-007, FN-008, FN-009, FN-022, RL-01, RL-03, RL-06, SC-01]
     from_candidate: C-FD-06
   - id: INQ-154
     source:
@@ -1808,7 +1819,7 @@ items:
       text: "A。画面の受注はマスタに無いコードを入れさせずに止める（登録しない）。EDI の注文は取込エラーにして営業事務が直す。保留理由「マスタ未登録」は、受けた後に商品が販売終了になり、変更で確認し直したときだけに使う"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-138]
+    reflected_to: [DC-138, EN-025, FN-001, FN-003, FN-006, IF-05, RL-06, SC-01]
     from_candidate: C-FD-07
   - id: INQ-155
     source:
@@ -1851,7 +1862,7 @@ items:
       text: "はい。発注元が組織の下に 6 つのアカウントを用意し、開発側のインフラの担当へ環境ごとの権限を渡す前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-139]
+    reflected_to: [DC-139, ENV-02, ENV-03, ENV-04, ENV-05, ENV-06, SV-23]
     from_candidate: C-IN-01
   - id: INQ-157
     source:
@@ -1876,7 +1887,7 @@ items:
       text: "発注元のドメインの下にこのシステム用のサブドメインを 1 つ作り、Route 53 へ任せる前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-140]
+    reflected_to: [DC-140, ENV-01, ENV-02, ENV-03, ENV-04, ENV-05, ENV-06, SV-10]
     from_candidate: C-IN-02
   - id: INQ-158
     source:
@@ -1896,7 +1907,7 @@ items:
       text: "情報システム部が固定の IP アドレスの一覧を出し、変わるときは 2 週間前に知らせる。受入の医療機関向けの画面は発注元の拠点からだけ使える前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-141]
+    reflected_to: [DC-141, TR-01, TR-02]
     from_candidate: C-IN-03
   - id: INQ-159
     source:
@@ -1916,7 +1927,7 @@ items:
       text: "はい。アカウントの一覧（パスワードは含まない）を毎晩大阪へ写し、再開のときに大阪で作り直して、担当者へ設定のやり直しの案内のメールを送る前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-142]
+    reflected_to: [DC-142, SV-21]
     from_candidate: C-IN-08
   - id: INQ-160
     source:
@@ -1936,7 +1947,7 @@ items:
       text: "環境ごとの月額の見積の 120% を超えそうなら、情報システム部の共有の宛先と開発側の保守へ知らせる前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-143]
+    reflected_to: [DC-143, MN-14]
     from_candidate: C-IN-09
   - id: INQ-161
     source:
@@ -1999,7 +2010,7 @@ items:
       text: "(1) A GS1 バーコード番号。(2) はい・A 営業事務が医療機関のマスタの納品先に病院の部署のコードを登録する。(3) A 販売の単位。(4) いいえ（緊急の注文は電話で受ける）。(5) いいえを既定の約束とするが、納品先が混ざって来ても受けられる作りにする（INQ-132）。(6) A 明細ごと。結果のコードは 受付・確認中・不可 の 3 つ（DC-083）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-144]
+    reflected_to: [DC-144, BT-01, EN-009, EN-023, FN-005, FN-006, FN-011, IF-05, IF-06, RL-04, SC-01, SC-24]
     from_candidate: C-IF-02
   - id: INQ-163
     source:
@@ -2043,7 +2054,7 @@ items:
       text: "(1) A 全銀協の入出金取引明細の形式。(2) はい（1 行）。(3) A 振込の依頼人名の前に請求書番号を入れてもらい、請求書にその案内を書く。番号の無い入金は、依頼人名から請求先を引き、金額が合う請求書が 1 つだけなら消し込む。文字コードと見本は未確認"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-145]
+    reflected_to: [DC-145, BR-025, BT-07, EN-042, FN-026, FN-027, FN-045, FN-046, IF-08, RL-08, SC-12, SC-29]
     from_candidate: C-IF-04
   - id: INQ-165
     source:
@@ -2068,7 +2079,7 @@ items:
       text: "A。受注の明細を取り消しにし、登録した営業事務と担当の営業へ知らせる（営業事務が医療機関へ連絡する）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-146]
+    reflected_to: [DC-146, EN-025, FN-009, FN-010, RL-06, SC-09]
     from_candidate: C-IF-05
   - id: INQ-166
     source:
@@ -2096,7 +2107,7 @@ items:
       text: "OpenID Connect でつなぎ、認証の仕組みはインターネットから届く前提で設計する。製品の名前は未確認。手元では固定の利用者の代わりの部品（AUTH_MODE=stub）を使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-147]
+    reflected_to: [DC-147, ADR-005, AR-12, FN-042, NF-34, SC-11, SK-05, SV-06, TR-12, TS-15]
     from_candidate: C-SA-01
   - id: INQ-167
     source:
@@ -2132,7 +2143,7 @@ items:
       text: "A。新しいシステムの側に SFTP の口を 1 つ置き、相手ごとに置き場と鍵を分ける。会計の置き場が社内にあるなら、会計の側が新しいシステムの口から取りに来る。手元ではローカルのフォルダを使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-148]
+    reflected_to: [DC-148, AR-09, AR-10, AR-11, AR-28, CS-04, FN-005, FN-013, FN-015, FN-019, FN-029, IF-01, IF-02, IF-03, IF-04, IF-05, IF-06, IF-07, SK-03, SK-04, SV-08, TR-09, TR-10, TR-11, TS-18]
     from_candidate: C-SA-02
   - id: INQ-168
     source:
@@ -2159,7 +2170,7 @@ items:
       text: "はい。無料の部品で 2027-07 に試し、1 回目で読める率が 95% に届かなければ、有償の部品の見積を出して発注元が決める。読み取りの率は未確認"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-149]
+    reflected_to: [DC-149, AR-04, SC-04, TS-16]
     from_candidate: C-SA-03
   - id: INQ-169
     source:
@@ -2187,7 +2198,7 @@ items:
       text: "A 認証のアプリのワンタイムのコードを既定にし、スマートフォンを持たない担当者は C メールのコードを選べる。タブレットを共有する場合も、ログインは担当者ごとに行う。手元では代わりの部品を使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-150]
+    reflected_to: [DC-150, ADR-005, AR-13, FN-042, NF-34, SC-11, SV-06, TS-07]
     from_candidate: C-SA-04
   - id: INQ-170
     source:
@@ -2212,7 +2223,7 @@ items:
       text: "はい。発注元のドメインの下に送信専用のサブドメインを作り、情報システム部が DNS の記録を足す前提で設計する。手元ではメールを送らず、手元のフォルダに書き出す。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-151]
+    reflected_to: [DC-151, AR-27, SV-07, TS-17]
     from_candidate: C-SA-05
   - id: INQ-171
     source:
@@ -2242,7 +2253,7 @@ items:
       text: "A。緊急の受注の出荷の指示だけ 1 分おきに 3 回送り直す。3 回とも失敗したら、情報システム部と開発側の保守の窓口に加えて物流センターへすぐに知らせ、物流センターは紙の出荷の依頼で出す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-152]
+    reflected_to: [DC-152, ADR-002, AR-26, BT-03, DP-06, EN-026, EN-046, FN-011, FN-012, FN-013, IF-01, NF-09]
     from_candidate: C-SA-06
   - id: INQ-172
     source:
@@ -2266,7 +2277,7 @@ items:
       text: "B。0.01 円以上だけ許す（無償の扱いは契約の単価にしない）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-153]
+    reflected_to: [DC-153, BR-019, EN-020, FN-036, SC-08]
     from_candidate: C-TD-51
   - id: INQ-173
     source:
@@ -2295,7 +2306,7 @@ items:
       text: "B。出荷の実績のファイルに数量 0 と欠品の印を足してもらい、受注明細は受注残のまま残して営業事務へメールで知らせ、受注照会にも欠品と出す。相手の仕様書で受けられるかは未確認"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-154]
+    reflected_to: [DC-154, BT-04, EN-025, EN-027, FN-014, FN-016, IF-01, IF-02, RL-05, RL-06, SC-17]
     from_candidate: C-TD-95
   - id: INQ-174
     source:
@@ -2360,7 +2371,7 @@ items:
       text: "A。足りない分だけを棚卸差の消費報告として登録して請求し、多い分は原因を調べて元の消費報告を直す。画面は多い行に印を付けて登録の対象から外す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-155]
+    reflected_to: [DC-155, BR-012, EN-035, FN-022, SC-27]
     from_candidate: C-UA-02
   - id: INQ-177
     source:
@@ -2402,7 +2413,7 @@ items:
       text: "案のとおり。(1) 1 ページ 50 件、画面で出すのは 1,000 件まで。超えたら条件を絞るよう出し、全部が要るときは CSV で出す。(2) 保留受注承認・入金消込・消費報告確認は期間の初めの値を置かず、片付いていないものを古い順に出す。(3) 在庫照会・回収対象検索・契約単価登録は条件を入れてから出す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-156]
+    reflected_to: [DC-156, FN-038, SC-03, SC-05, SC-08, SC-09, SC-10, SC-12, SC-26, SC-28]
     from_candidate: C-UA-03
   - id: INQ-178
     source:
@@ -2433,7 +2444,7 @@ items:
       text: "案のとおり。1 つの受注の明細は 99 行まで、1 明細の数量は販売の単位で 9,999 まで、1 回の消費報告は 50 行まで。超える注文は受注を分けて登録する"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-157]
+    reflected_to: [DC-157, BR-013, EN-025, EN-036, FN-001, FN-003, FN-023, SC-01, SC-02, SC-04]
     from_candidate: C-UA-04
   - id: INQ-179
     source:
@@ -2464,7 +2475,7 @@ items:
       text: "(1) A。受注一覧の CSV は 1 か月分（60,000 明細）まで。(2) はい。回収対象一覧は上限を置かない。(3) 操作記録の CSV は 100,000 行まで。(4) はい。画面の一覧は 1,000 件を超えたら条件を絞るよう出す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-158]
+    reflected_to: [DC-158, FN-031, FN-038, FN-043, RP-01, SC-05, SC-10, SC-16, SC-23]
     from_candidate: C-UB-01
   - id: INQ-180
     source:
@@ -2504,6 +2515,7 @@ items:
     - FN-026
     - FN-027
     - FN-047
+    - FN-052
     stage: 設計
     due: '2027-05-14'
     status: 仮置き
@@ -2512,7 +2524,7 @@ items:
       text: "(1) A。締め日の翌月の末日。(2) はい（1 つ）。(3) 発注元の名前・住所・電話番号・登録番号と振込先の口座は、経理が「請求書発行元設定」の画面で直せる設定として持つ。手元では架空の値を入れ、本番の値は本番の環境を作る前に客先へ確かめる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-159]
+    reflected_to: [DC-159, BR-014, BT-07, EN-038, EN-052, FN-026, FN-027, FN-047, FN-052, RP-02, SC-14, SC-36]
     from_candidate: C-UB-03
   - id: INQ-182
     source:
@@ -2538,7 +2550,7 @@ items:
       text: "A。次の回の受付結果返信で返す（15 分以内に返す決まりの例外にする）。2 回続けて取れなければ情報システム部へ知らせる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-160]
+    reflected_to: [DC-160, BT-01, EN-022, FN-005, FN-006, IF-06]
     from_candidate: C-FB-01
   - id: INQ-183
     source:
@@ -2569,7 +2581,7 @@ items:
       text: "B。出荷の実績は記録し、受注明細は打ち切りのまま、その出荷は請求の対象外にして営業事務と経理へ知らせる。請求するかは医療機関と話して経理が決める"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-161]
+    reflected_to: [DC-161, BT-04, EN-025, EN-029, FN-014, IF-02, SC-17]
     from_candidate: C-FB-02
   - id: INQ-184
     source:
@@ -2592,7 +2604,7 @@ items:
       text: "A。操作の記録と同じ 5 年。移行の取り込みの回も別に扱わない"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-162]
+    reflected_to: [DC-162, BT-14, EN-051]
     from_candidate: C-DA-01
   - id: INQ-185
     source:
@@ -2619,7 +2631,7 @@ items:
       text: "A。出し直しの売上仕訳の計上日は元の売上の日にする。売上仕訳作成の前に取り消した請求は、取り消しの売上仕訳を作らない。税の扱いに合うかは未確認"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-163]
+    reflected_to: [DC-163, BR-015, BT-08, EN-041, FN-025, FN-028, IF-07]
     from_candidate: C-FD-09
   - id: INQ-186
     source:
@@ -2646,7 +2658,7 @@ items:
       text: "A。取り込みは止めずに記録し、違反の行を連携の記録に残して、物流部と品質保証・薬事の部署へメールで知らせる。医療機関への連絡と引き取りの判断は品質保証・薬事の部署がする"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-164]
+    reflected_to: [DC-164, BR-009, BT-04, EN-047, FN-014, IF-02, RL-05]
     from_candidate: C-FD-10
   - id: INQ-187
     source:
@@ -2670,7 +2682,7 @@ items:
       text: "A。確認した後で請求の前の預託在庫の消費の金額（単価 × 数量の合計）も、与信の残りから引く"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-165]
+    reflected_to: [DC-165, BR-006, EN-014, FN-009, RL-03, SC-09]
     from_candidate: C-FD-11
   - id: INQ-188
     source:
@@ -2698,7 +2710,7 @@ items:
       text: "A。受付を、前に受けた受注番号を入れて返す（受注は増やさない）。前の注文が取り消し済なら不可、取り直しを待っているときは今回は載せず次の回に返す。前の注文が取込エラーのままなら確認中と返す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-166]
+    reflected_to: [DC-166, BT-01, EN-022, FN-005, FN-006, IF-05, IF-06]
     from_candidate: C-IF-06
   - id: INQ-189
     source:
@@ -2727,7 +2739,7 @@ items:
       text: "A。利用時間の外も画面と API を開けたままにする（計画の停止の日曜 0〜6 時だけ止める）。止まっても保証しない。利用時間の外に受けた注文は受け取った時刻で出荷日を決める。締めの夜の訂正と取消も受け、締めの処理と順にする"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-167]
+    reflected_to: [DC-167, FN-003, NF-01, SC-11]
     from_candidate: C-SA-01
   - id: INQ-190
     source:
@@ -2769,7 +2781,7 @@ items:
       text: "B。次の利用時間の始め（平日は 7 時、土曜は 8 時。日曜・祝日・年末年始の失敗は次の営業日の 7 時）に知らせる。回収の知らせだけはすぐ送る"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-168]
+    reflected_to: [DC-168, BT-01, BT-03, BT-04, BT-05, FN-005, FN-013, FN-029, IF-01, IF-02, IF-03, IF-05, IF-06, IF-07, NF-09, NF-20]
     from_candidate: C-SW-01
   - id: INQ-192
     source:
@@ -2796,7 +2808,7 @@ items:
       text: "(1) いいえ。営業事務が理由を残す。(2) A。営業事務が電話かメールで医療機関へ知らせる。(3) はい。倉庫管理システムへ取り消しの指示を送れない間は、営業事務が物流センターへ電話で知らせる"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-169]
+    reflected_to: [DC-169, EN-025, FN-001, SC-17]
     from_candidate: C-DL-01
   - id: INQ-193
     source:
@@ -2821,7 +2833,7 @@ items:
       text: "A。抜けてよい（仕訳は取り消しの仕訳を足して直し、番号の並びは保つ）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-170]
+    reflected_to: [DC-170, BR-015, BT-08, EN-041, FN-025, FN-028, IF-07]
     from_candidate: C-DA-12
   - id: INQ-194
     source:
@@ -2848,7 +2860,7 @@ items:
       text: "いいえ。残りの出荷か打ち切りで明細が出荷確定になってから返品を受ける"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-171]
+    reflected_to: [DC-171, EN-025, EN-031, FN-001, FN-022, SC-17, SC-25]
     from_candidate: C-DL-02
   - id: INQ-195
     source:
@@ -2873,7 +2885,7 @@ items:
       text: "はい。保留理由がマスタ未登録・単価なしと同じく、営業事務が直して登録し直すと判定をやり直す。両方に当たるときは販売許可の再確認を先にする"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-172]
+    reflected_to: [DC-172, EN-025, FN-001, FN-010, FN-022, RL-06]
     from_candidate: C-DL-03
   - id: INQ-196
     source:
@@ -2897,7 +2909,7 @@ items:
       text: "認証は A（本番と同じ認証の基盤に PoC 用の架空の利用者を作る）、メールは A（送らずに送信待ちの行の状態で確かめる）。今は手元（localhost）だけで動かすので使わない。PoC に入る前に決め直す"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-173]
+    reflected_to: [DC-173, ADR-008]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-197
@@ -2926,6 +2938,6 @@ items:
       text: "A。明細の売上の日の税率を使う。出荷は出荷実績の日、預託在庫は使用日。返品は、元の出荷の日（同じ受注明細・同じロットの出荷実績が 2 つ以上あるときは後の日）の税率を使う。税の扱いに合うかは経理の確認が要る（未確認）"
       answered_on: "2026-12-24"
       by: 開発側
-    reflected_to: [DC-176]
+    reflected_to: [DC-176, EN-039, FN-025, FN-028]
     needed_by: 設計
     answer_by: 顧客

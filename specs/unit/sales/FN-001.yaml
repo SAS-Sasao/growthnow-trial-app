@@ -71,6 +71,7 @@ items:
   aspect: 入力の誤り
   from: API-001#MASTER_NOT_FOUND
   pending: INQ-154
+  decided_by: [DC-138]
   input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000009999, 数量: 1}
   expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）を返し、受注・受注明細は 0 件のまま
 - id: UT-009
@@ -112,7 +113,7 @@ items:
   error: IDEMPOTENCY_KEY_MISMATCH
   from: API-001#IDEMPOTENCY_KEY_MISMATCH
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000001, 1 回目: 数量 5, 2 回目: 数量 6}
-  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、受注は 1 件で数量 5 のまま
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、受注は 1 件で数量 5 のまま
 - id: UT-014
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
   fn: [FN-001]
@@ -128,6 +129,7 @@ items:
   aspect: 入力の誤り
   from: API-005#MASTER_NOT_FOUND
   pending: INQ-154
+  decided_by: [DC-138]
   input: {受注番号: 'J00000000002', 明細 1 の状態: 確定, 変える商品: PRD-0000000000009999, 版: 1}
   expected: 422 MASTER_NOT_FOUND を返し、明細 1 は商品 PRD-0000000000000001・版 1 のまま
 - id: UT-016
@@ -145,7 +147,7 @@ items:
   aspect: 排他の衝突
   from: API-005#VERSION_CONFLICT
   input: {受注番号: 'J00000000002', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
-  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、受注は版 3・数量 10 のまま
+  expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、受注は版 3・数量 10 のまま
 - id: UT-018
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
   fn: [FN-001, FN-009]
@@ -185,14 +187,14 @@ items:
   aspect: 権限
   error: FORBIDDEN
   input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/internal/orders に 1000000001・PRD-0000000000000001・数量 1}
-  expected: 403 FORBIDDEN（メッセージ「この操作はできません」）を返し、受注は 0 件のまま。jimu01（営業事務）なら 201
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、受注は 0 件のまま。jimu01（営業事務）なら 201
 - id: UT-023
   target: {module: MD-01, function: OrderLine.reopen}
   fn: [FN-001]
   technique: 状態遷移
   aspect: 正常
   from: EN-025#保留->登録
-  input: {明細の状態: 保留, 保留理由: 単価なし, 明細の商品: PRD-0000000000000003（直す前は 1000000001 との契約単価も標準単価も無い）, 直したこと: '営業事務が契約単価 1,500 を登録して明細を登録し直す', 与信: 限度内}
+  input: {明細の状態: 保留, 保留理由: 単価なし, 明細の商品: PRD-0000000000000003（直す前は 1000000001 との契約単価も標準単価も無い）, 直したこと: '商品部が標準単価 1,500 を登録した後、営業事務が受注を開いて登録し直す', 与信: 限度内}
   expected: 明細の状態が登録になり保留理由が空になる。続けて受注確定の判定をやり直し、単価 1,500 で確定になる
 - id: UT-024
   target: {module: MD-01, function: OrderLine.cancel}
@@ -265,7 +267,7 @@ items:
   from: API-001#DUPLICATE_REQUEST
   decided_by: [DC-084]
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000001, 受付記録: 同じ受付の番号・利用者 jimu01・API-001 の行が受付状態 処理中（受付日時は 30 秒前）, 2 回目の中身: 1 回目と同じ（1000000001 に PRD-0000000000000001 を数量 5）}
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。受注は 2 回目で増えず（0 件のまま）、受付記録は処理中の 1 行のまま
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。受注は 2 回目で増えず（0 件のまま）、受付記録は処理中の 1 行のまま
 - id: UT-849
   target: {module: MD-13, function: RegisterOrder.execute}
   fn: [FN-001]
@@ -310,15 +312,15 @@ items:
   from: API-095#VERSION_CONFLICT
   decided_by: [DC-071]
   input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 今の版: 3, 画面の版: 2, 打ち切り理由: 欠品で出せない}
-  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、明細 1 は出荷指示済・打ち切り数量 0・受注は版 3 のまま
+  expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、明細 1 は出荷指示済・打ち切り数量 0・受注は版 3 のまま
 - id: UT-854
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
   fn: [FN-001]
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-095#LOCK_TIMEOUT
-  decided_by: [DC-071, DC-076]
-  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 版: 2, 医療機関 1000000001 の行: 締めのジョブが FOR UPDATE で 6 秒持つ}
+  decided_by: [DC-071, DC-076, DC-134]
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 版: 2, 医療機関 1000000001 の請求先の行: 締めのジョブが FOR UPDATE で 6 秒持つ}
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細 1 は出荷指示済・打ち切り数量 0・打ち切り理由 空・受注は版 2 のまま
 - id: UT-855
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
@@ -495,4 +497,15 @@ items:
   error: DUPLICATE_REQUEST
   decided_by: [DC-084, DC-088, DC-092]
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000332, 1 回目: '10:00:00 に処理中の行（受付日時 10:00:00）を作って業務を進めたが、終わるのが遅れた', 2 回目: '10:01:01（61 秒後）に同じ受付の番号・同じ中身で来て、古い行を消して処理中の行（受付日時 10:01:01）を作り直し、業務を進めた', 起こすこと: 2 回目が済にする前に 1 回目の業務が終わり、受付記録を済にする UPDATE（条件 受付日時 10:00:00）を出す}
-  expected: 1 回目の済にする UPDATE は 0 件になり、1 回目の業務（受注・受注明細・操作記録）を全部戻して 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返す。2 回目は 201 で受注 1 件ができ、行（受付日時 10:01:01）は済になる。受注はこの受付の番号で 1 件だけ
+  expected: 1 回目の済にする UPDATE は 0 件になり、1 回目の業務（受注・受注明細・操作記録）を全部戻して 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返す。2 回目は 201 で受注 1 件ができ、行（受付日時 10:01:01）は済になる。受注はこの受付の番号で 1 件だけ
+# ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
+- id: UT-1011
+  target: {module: MD-13, function: RegisterOrder.execute}
+  fn: [FN-001, FN-010]
+  technique: エラー
+  aspect: 入力の誤り
+  error: MASTER_NOT_FOUND
+  pending: INQ-154
+  decided_by: [DC-138]
+  input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000005（販売状態 販売終了）, 数量: 1, 受け方: 電話}
+  expected: 422 MASTER_NOT_FOUND を返し、受注・受注明細は 0 件のまま（新しい受注はマスタ未登録の保留にしない）

@@ -170,9 +170,9 @@ items:
   aspect: 途中で止まったときの戻し
   error: LOCK_TIMEOUT
   pending: INQ-182
-  decided_by: [DC-075, DC-083]
+  decided_by: [DC-075, DC-083, DC-160]
   input: {注文: E00000000007 と E00000000008（どちらも受付・同じ医療機関 1000000001）, 起こすこと: E00000000007 の与信の確かめで医療機関の行を 5 秒待って取れない}
-  expected: （INQ-182 の回答待ち。推す案の値）今回の受付結果返信の送信待ちには E00000000008（受付）だけを載せ、E00000000007 は載せない。次の回（15 分後）に取り直した E00000000007 をその回の返信に載せる
+  expected: 今回の受付結果返信の送信待ちには E00000000008（受付）だけを載せ、E00000000007 は載せない。次の回（15 分後）に取り直した E00000000007 をその回の返信に載せる（15 分以内に返す決まりの例外）。1 回だけの失敗では情報システム部へのメールの送信待ちは作らない
 - id: UT-078
   target: {module: MD-13, function: ImportEdiOrders.execute}
   fn: [FN-006]
@@ -204,7 +204,7 @@ items:
   from: API-019#IDEMPOTENCY_KEY_MISMATCH
   decided_by: [DC-084]
   input: {注文: E00000000002（1 回目で修正済・版 2）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000876, 1 回目: 直した納品先 1000000001-001, 2 回目: 同じ受付の番号で直した納品先 1000000001-002}
-  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、注文は修正済・版 2、受注は 1 件で納品先 1000000001-001 のまま
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、注文は修正済・版 2、受注は 1 件で納品先 1000000001-001 のまま
 - id: UT-877
   target: {module: MD-13, function: ImportEdiOrders.correct}
   fn: [FN-006]
@@ -213,7 +213,7 @@ items:
   from: API-019#DUPLICATE_REQUEST
   decided_by: [DC-084]
   input: {注文: E00000000002（取込エラー・版 1）, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000877, 受付記録: 同じ受付の番号・jimu01・API-019 の行が受付状態 処理中（受付日時は 15 秒前）, 2 回目の中身: 1 回目と同じ}
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。2 回目で受注・受付結果返信の送信待ちは増えない
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。2 回目で受注・受付結果返信の送信待ちは増えない
 - id: UT-878
   target: {module: MD-13, function: ImportEdiOrders.correct}
   fn: [FN-006]
@@ -232,3 +232,42 @@ items:
   decided_by: [DC-082]
   input: {注文: E00000000002（取込エラー・版 1）, 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで注文は取込エラー・版 1 のまま、受付結果返信の送信待ち 0 行
+# ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
+- id: UT-1007
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: LOCK_TIMEOUT
+  pending: INQ-182
+  decided_by: [DC-160]
+  input: {注文: E00000000007（受付。前の回に請求先の行を 5 秒待って取れず受付のまま）, 起こすこと: 次の回でも請求先の行を 5 秒待って取れない}
+  expected: E00000000007 は受付のまま・受注 0 件（取込エラーにしない）。今回の受付結果返信に載せず、情報システム部へのメール 1 通を送信待ちに入れる
+- id: UT-1008
+  target: {module: MD-28, function: InternalRouter.get_order_requests}
+  fn: [FN-006]
+  technique: 境界値
+  aspect: 境界値
+  error: RESULT_LIMIT_OVER
+  from: API-017#RESULT_LIMIT_OVER
+  decided_by: [DC-156]
+  input: {要求: GET /api/internal/order-requests（jimu01）, 合う行: 1001 件と 1000 件の 2 とおり}
+  expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う取込エラーの注文が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
+- id: UT-1009
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006]
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-132
+  decided_by: [DC-120]
+  input: {注文: E00000000009（受付。明細 1 は納品先コード D-001・明細 2 は D-002。どちらもマスタで引ける・確認は通る）}
+  expected: 納品先ごとに受注を 2 件作り（各 1 明細。状態 確定）、受注明細はそれぞれ元の注文明細を指す。注文の取込状態は取込済
+- id: UT-1010
+  target: {module: MD-13, function: ImportEdiOrders.execute}
+  fn: [FN-006, FN-011]
+  technique: デシジョンテーブル
+  aspect: 正常
+  pending: INQ-162
+  decided_by: [DC-144]
+  input: {注文: E00000000010（受付。明細 1 行 4900000000011 を数量 10）, 受信日時: '2027-04-05T10:00:00+09:00', 納品先の出荷物流センター: '0001'}
+  expected: 受注は緊急受注 無し・当日出荷対象 偽・状態 確定。取込のトランザクションでは出荷指示を作らない（毎時 0 分の出荷指示作成が作る）
