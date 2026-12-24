@@ -318,60 +318,6 @@ wbs:
     - {key: 'dd:SC-21', from: 設計, phase: '3', area: アプリ, scope: マスタ管理, task: マスタ一覧（画面）, deliverable: 画面詳細設計書（マスタ一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'bd:SC-29', from: 設計, phase: '3', area: アプリ, scope: 請求先マスタ登録, task: 請求先マスタ登録の基本設計, deliverable: 基本設計書（請求先マスタ登録）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
     - {key: 'dd:SC-29', from: 設計, phase: '3', area: アプリ, scope: 請求先マスタ登録, task: 請求先マスタ登録（画面）, deliverable: 画面詳細設計書（請求先マスタ登録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {phase: "3", area: アプリ, scope: 受注, task: 受注の画面と機能の設計, deliverable: 基本設計書（受注の章）, by: SH-18, approver: SH-02, start: 2027-06-01, end: 2027-07-30,
-       steps: [作成, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正, 客先レビュー（2 回目）, 客先指摘の修正（2 回目）]}
-    - {key: 'bd:BP-01', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注の基本設計, deliverable: 基本設計書（受注）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
-    - {key: 'dd:SC-16', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注検索・一覧（画面）, deliverable: 画面詳細設計書（受注検索・一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-17', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 画面詳細設計書（受注照会）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-01', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 画面詳細設計書（受注登録（営業事務））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-001', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（受注登録（営業事務））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-001', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（受注登録（営業事務））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-007', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（単価適用（契約単価・標準単価））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-007', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（単価適用（契約単価・標準単価））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-009', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（与信限度確認）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-009', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（与信限度確認）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-09', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 画面詳細設計書（保留受注承認）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-010', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 機能詳細設計書（受注確定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-010', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 単体テスト仕様書（受注確定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:RP-01', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注一覧（帳票）, deliverable: 帳票詳細設計書（受注一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-008', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（販売許可確認（高度管理医療機器））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-008', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（販売許可確認（高度管理医療機器））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-011', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（緊急受注判定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-011', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（緊急受注判定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-02', from: 設計, phase: '3', area: アプリ, scope: 受注, task: Web 注文（医療機関向け）（画面）, deliverable: 画面詳細設計書（Web 注文（医療機関向け））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-003', from: 設計, phase: '3', area: アプリ, scope: 受注, task: Web 注文（医療機関向け）（画面）, deliverable: 機能詳細設計書（Web 注文（医療機関担当者））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-003', from: 設計, phase: '3', area: アプリ, scope: 受注, task: Web 注文（医療機関向け）（画面）, deliverable: 単体テスト仕様書（Web 注文（医療機関担当者））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-10', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 画面詳細設計書（帳票出力）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-038', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 機能詳細設計書（受注一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-038', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 単体テスト仕様書（受注一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-039', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 機能詳細設計書（出荷一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-039', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 単体テスト仕様書（出荷一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-040', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 機能詳細設計書（預託在庫消費一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-040', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 単体テスト仕様書（預託在庫消費一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-014', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 機能詳細設計書（出荷実績記録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-014', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 単体テスト仕様書（出荷実績記録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-041', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 機能詳細設計書（取引追跡データ（受注〜請求））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-041', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 単体テスト仕様書（取引追跡データ（受注〜請求））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-18', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 注文履歴（医療機関）（画面）, deliverable: 画面詳細設計書（注文履歴（医療機関））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-24', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 取込エラー注文一覧（画面）, deliverable: 画面詳細設計書（取込エラー注文一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-006', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 取込エラー注文一覧（画面）, deliverable: 機能詳細設計書（EDI 注文取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-006', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 取込エラー注文一覧（画面）, deliverable: 単体テスト仕様書（EDI 注文取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:SC-25', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 返品登録（画面）, deliverable: 画面詳細設計書（返品登録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-005', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI注文取込（バッチ）, deliverable: 機能詳細設計書（EDI 注文受信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-005', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI注文取込（バッチ）, deliverable: 単体テスト仕様書（EDI 注文受信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:BT-10', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 販売許可期限通知（バッチ）, deliverable: バッチ詳細設計書（販売許可期限通知）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:BT-12', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注通知（バッチ）, deliverable: バッチ詳細設計書（保留受注通知）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:IF-05', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI 注文受信（外部 IF）, deliverable: IF 詳細設計書（EDI 注文受信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:IF-06', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI 受付結果返信（外部 IF）, deliverable: IF 詳細設計書（EDI 受付結果返信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {phase: "3", area: アプリ, scope: 回収, task: 回収の画面と機能の設計, deliverable: 基本設計書（回収の章）, by: SH-18, approver: SH-05, start: 2027-06-01, end: 2027-07-16}
-    - {key: 'bd:BP-06', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収の基本設計, deliverable: 基本設計書（回収）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
-    - {key: 'dd:SC-05', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 画面詳細設計書（回収対象検索）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-030', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 機能詳細設計書（回収対象検索）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-030', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 単体テスト仕様書（回収対象検索）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-031', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 機能詳細設計書（回収対象一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-031', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 単体テスト仕様書（回収対象一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:RP-05', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象一覧（帳票）, deliverable: 帳票詳細設計書（回収対象一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:BT-09', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 帳票控え作成（バッチ）, deliverable: バッチ詳細設計書（帳票控え作成）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'bd:BP-02', from: 設計, phase: '3', area: アプリ, scope: 出荷指示・出荷実績, task: 出荷指示・出荷実績の基本設計, deliverable: 基本設計書（出荷指示・出荷実績）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
     - {key: 'dd:BT-01', from: 設計, phase: '3', area: アプリ, scope: 出荷指示・出荷実績, task: 倉庫連携（バッチ）, deliverable: バッチ詳細設計書（倉庫連携）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:FD:FN-013', from: 設計, phase: '3', area: アプリ, scope: 出荷指示・出荷実績, task: 倉庫連携（バッチ）, deliverable: 機能詳細設計書（出荷指示連携（倉庫管理システム））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
@@ -459,6 +405,55 @@ wbs:
     - {key: 'dd:FN-036', from: 設計, phase: '3', area: アプリ, scope: 契約単価登録, task: 契約単価登録（画面）, deliverable: 単体テスト仕様書（契約単価マスタ管理）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:FD:FN-037', from: 設計, phase: '3', area: アプリ, scope: 契約単価登録, task: 契約単価登録（画面）, deliverable: 機能詳細設計書（契約単価マスタ）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:FN-037', from: 設計, phase: '3', area: アプリ, scope: 契約単価登録, task: 契約単価登録（画面）, deliverable: 単体テスト仕様書（契約単価マスタ）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'bd:BP-08', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行・切替の基本設計, deliverable: 基本設計書（移行・切替）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
+    - {key: 'dd:BT-15', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行データ取込（バッチ）, deliverable: バッチ詳細設計書（移行データ取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-044', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行データ取込（バッチ）, deliverable: 機能詳細設計書（移行データ取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-044', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行データ取込（バッチ）, deliverable: 単体テスト仕様書（移行データ取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "3", area: アプリ, scope: 受注, task: 受注の画面と機能の設計, deliverable: 基本設計書（受注の章）, by: SH-18, approver: SH-02, start: 2027-06-01, end: 2027-07-30,
+       steps: [作成, 内部レビュー, 内部指摘の修正, 客先レビュー, 客先指摘の修正, 客先レビュー（2 回目）, 客先指摘の修正（2 回目）]}
+    - {key: 'bd:BP-01', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注の基本設計, deliverable: 基本設計書（受注）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
+    - {key: 'dd:SC-16', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注検索・一覧（画面）, deliverable: 画面詳細設計書（受注検索・一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-17', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 画面詳細設計書（受注照会）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-01', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 画面詳細設計書（受注登録（営業事務））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-001', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（受注登録（営業事務））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-001', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（受注登録（営業事務））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-007', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（単価適用（契約単価・標準単価））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-007', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（単価適用（契約単価・標準単価））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-009', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（与信限度確認）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-009', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（与信限度確認）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-09', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 画面詳細設計書（保留受注承認）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-010', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 機能詳細設計書（受注確定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-010', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注承認（画面）, deliverable: 単体テスト仕様書（受注確定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:RP-01', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注一覧（帳票）, deliverable: 帳票詳細設計書（受注一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-008', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（販売許可確認（高度管理医療機器））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-008', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（販売許可確認（高度管理医療機器））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-011', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 機能詳細設計書（緊急受注判定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-011', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注登録（営業事務）（画面）, deliverable: 単体テスト仕様書（緊急受注判定）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-02', from: 設計, phase: '3', area: アプリ, scope: 受注, task: Web 注文（医療機関向け）（画面）, deliverable: 画面詳細設計書（Web 注文（医療機関向け））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-003', from: 設計, phase: '3', area: アプリ, scope: 受注, task: Web 注文（医療機関向け）（画面）, deliverable: 機能詳細設計書（Web 注文（医療機関担当者））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-003', from: 設計, phase: '3', area: アプリ, scope: 受注, task: Web 注文（医療機関向け）（画面）, deliverable: 単体テスト仕様書（Web 注文（医療機関担当者））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-10', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 画面詳細設計書（帳票出力）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-038', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 機能詳細設計書（受注一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-038', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 単体テスト仕様書（受注一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-039', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 機能詳細設計書（出荷一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-039', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 単体テスト仕様書（出荷一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-040', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 機能詳細設計書（預託在庫消費一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-040', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 帳票出力（画面）, deliverable: 単体テスト仕様書（預託在庫消費一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-014', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 機能詳細設計書（出荷実績記録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-014', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 単体テスト仕様書（出荷実績記録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-041', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 機能詳細設計書（取引追跡データ（受注〜請求））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-041', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 受注照会（画面）, deliverable: 単体テスト仕様書（取引追跡データ（受注〜請求））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-18', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 注文履歴（医療機関）（画面）, deliverable: 画面詳細設計書（注文履歴（医療機関））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-24', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 取込エラー注文一覧（画面）, deliverable: 画面詳細設計書（取込エラー注文一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-006', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 取込エラー注文一覧（画面）, deliverable: 機能詳細設計書（EDI 注文取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-006', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 取込エラー注文一覧（画面）, deliverable: 単体テスト仕様書（EDI 注文取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:SC-25', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 返品登録（画面）, deliverable: 画面詳細設計書（返品登録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-005', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI注文取込（バッチ）, deliverable: 機能詳細設計書（EDI 注文受信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-005', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI注文取込（バッチ）, deliverable: 単体テスト仕様書（EDI 注文受信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:BT-10', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 販売許可期限通知（バッチ）, deliverable: バッチ詳細設計書（販売許可期限通知）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:BT-12', from: 設計, phase: '3', area: アプリ, scope: 受注, task: 保留受注通知（バッチ）, deliverable: バッチ詳細設計書（保留受注通知）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:IF-05', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI 注文受信（外部 IF）, deliverable: IF 詳細設計書（EDI 注文受信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:IF-06', from: 設計, phase: '3', area: アプリ, scope: 受注, task: EDI 受付結果返信（外部 IF）, deliverable: IF 詳細設計書（EDI 受付結果返信）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'bd:共通', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 共通の基本設計, deliverable: 基本設計書（共通）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
     - {key: 'bd:DOC-D11', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 一覧, deliverable: DOC-D11, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
     - {key: 'bd:DOC-D12', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 一覧, deliverable: DOC-D12, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
@@ -620,10 +615,15 @@ wbs:
     - {key: 'dd:BT-16', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 初期データ登録（バッチ）, deliverable: バッチ詳細設計書（初期データ登録）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:FD:FN-048', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 初期データ登録（バッチ）, deliverable: 機能詳細設計書（初期データ登録（組織・コード・採番））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {key: 'dd:FN-048', from: 設計, phase: '3', area: アプリ, scope: 共通, task: 初期データ登録（バッチ）, deliverable: 単体テスト仕様書（初期データ登録（組織・コード・採番））, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'bd:BP-08', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行・切替の基本設計, deliverable: 基本設計書（移行・切替）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
-    - {key: 'dd:BT-15', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行データ取込（バッチ）, deliverable: バッチ詳細設計書（移行データ取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FD:FN-044', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行データ取込（バッチ）, deliverable: 機能詳細設計書（移行データ取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
-    - {key: 'dd:FN-044', from: 設計, phase: '3', area: アプリ, scope: 移行・切替, task: 移行データ取込（バッチ）, deliverable: 単体テスト仕様書（移行データ取込）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {phase: "3", area: アプリ, scope: 回収, task: 回収の画面と機能の設計, deliverable: 基本設計書（回収の章）, by: SH-18, approver: SH-05, start: 2027-06-01, end: 2027-07-16}
+    - {key: 'bd:BP-06', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収の基本設計, deliverable: 基本設計書（回収）, by: SH-18, start: '2027-06-01', end: '2027-07-14'}
+    - {key: 'dd:SC-05', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 画面詳細設計書（回収対象検索）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-030', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 機能詳細設計書（回収対象検索）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-030', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 単体テスト仕様書（回収対象検索）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FD:FN-031', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 機能詳細設計書（回収対象一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:FN-031', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象検索（画面）, deliverable: 単体テスト仕様書（回収対象一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:RP-05', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 回収対象一覧（帳票）, deliverable: 帳票詳細設計書（回収対象一覧）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'dd:BT-09', from: 設計, phase: '3', area: アプリ, scope: 回収, task: 帳票控え作成（バッチ）, deliverable: バッチ詳細設計書（帳票控え作成）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
     - {phase: "3", area: アプリ, scope: 出荷, task: 出荷の画面と機能の設計, deliverable: 基本設計書（出荷の章）, by: SH-18, approver: SH-03, start: 2027-06-01, end: 2027-07-16}
     - {phase: "3", area: アプリ, scope: 在庫と預託在庫, task: 在庫と預託在庫の画面と機能の設計, deliverable: 基本設計書（在庫と預託在庫の章）, by: SH-18, approver: SH-21, start: 2027-06-14, end: 2027-08-13}
     - {phase: "3", area: アプリ, scope: 請求, task: 請求の画面と機能の設計, deliverable: 基本設計書（請求の章）, by: SH-18, approver: SH-04, start: 2027-06-14, end: 2027-08-13}
@@ -1278,6 +1278,10 @@ wbs:
     - {key: 'it:IT-16:P26', from: 設計, phase: '5', area: アプリ, scope: 医療機関マスタ登録, task: 医療機関マスタと請求先マスタの保守から販売許可期限通知まで, deliverable: 情報システム部が直せるのは Web 注文可否と EDI の 2 項目だけ, by: SH-18, start: '2027-11-01', end: '2027-11-09', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
     - {key: 'it:IT-16:P27', from: 設計, phase: '5', area: アプリ, scope: 医療機関マスタ登録, task: 医療機関マスタと請求先マスタの保守から販売許可期限通知まで, deliverable: ほかの医療機関と同じ EDI 取引先コードは登録できない, by: SH-18, start: '2027-11-01', end: '2027-11-09', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
     - {key: 'it:IT-18:P22', from: 設計, phase: '5', area: アプリ, scope: 共通, task: 利用者と権限の管理・ログインと操作記録の照会, deliverable: 社員を退職にすると利用者も止まり、その日のうちにログインできない, by: SH-18, start: '2027-11-01', end: '2027-11-08', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
+    - {key: 'it:IT-03:P21', from: 設計, phase: '5', area: アプリ, scope: 受注, task: 受注の変更と取消（出荷指示の前と後）, deliverable: 確定して出荷指示の前の受注に緊急の印を後から付けると、その場で出荷指示を作る, by: SH-18, start: '2027-11-01', end: '2027-11-09', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
+    - {key: 'it:IT-16:P28', from: 設計, phase: '5', area: アプリ, scope: 医療機関マスタ登録, task: 医療機関マスタと請求先マスタの保守から販売許可期限通知まで, deliverable: 販売許可を直すと操作記録の操作内容に変えた項目の前後の値が残る, by: SH-18, start: '2027-11-01', end: '2027-11-09', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
+    - {key: 'it:IT-18:P23', from: 設計, phase: '5', area: アプリ, scope: 共通, task: 利用者と権限の管理・ログインと操作記録の照会, deliverable: 社内向けの画面は登録した固定の IP アドレスからだけ開ける（検証の環境で確かめる）, by: SH-18, start: '2027-11-01', end: '2027-11-08', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
+    - {key: 'st:NF-38', from: 設計, phase: '5', area: 共通, scope: 非機能, task: NF-38, deliverable: 拠点からのつなぎ方, note: 社内向けの画面が、本社・営業所・物流センターの固定の IP アドレスからだけ開けるか, by: SH-18, start: '2027-11-10', end: '2027-12-20', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 内部レビュー, 客先レビュー]}
 
 deliverables:
   - {what: "要件定義書一式", wbs: "2", gate: req/v1}
