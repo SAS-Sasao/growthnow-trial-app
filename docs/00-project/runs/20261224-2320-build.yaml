@@ -23,7 +23,7 @@ escalations: []
 changed_ids: []
 decisions: []
 result: 完了
-pr: null
+pr: https://github.com/SAS-Sasao/growthnow-trial-app/pull/25
 notes:
   - "spec/v1 の本文の feature は sales/access・sales/master・sales/order・sales/order_rules。specs/ と 02-screens は spec/v1 と差が無い"
   - "手元の環境のファイルは、見本の複写が権限の決まりで止まったので、必須の 1 項目だけを新しく書いた（ほかは compose.yaml の既定値）"
