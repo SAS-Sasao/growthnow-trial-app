@@ -1,0 +1,2 @@
+setting_no,issuer_name,postal_code,address,phone_no,registration_no,bank_name,bank_branch_name,deposit_type,account_no,account_holder,payment_due_months
+1,架空の発行元（手元の開発用）,000-0000,架空の住所,000-0000-0000,T0000000000000,架空銀行,架空支店,普通,0000000,カクウノハツコウモト,1

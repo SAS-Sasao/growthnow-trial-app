@@ -1,0 +1,3 @@
+destination_code,institution_code,destination_name,postal_code,address,phone_no,hospital_department_code,center_code,destination_status
+LOCAL001-01,LOCAL001,架空の病院 手術部,000-0000,架空の住所 1,,OPE,0001,利用中
+LOCAL001-02,LOCAL001,架空の病院 薬剤部,000-0000,架空の住所 2,,PHA,0001,利用中

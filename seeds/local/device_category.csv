@@ -1,0 +1,5 @@
+class_code,class_name,class_rank,license_check_required
+00,医療機器でない,0,false
+01,一般医療機器,1,false
+02,管理医療機器,2,false
+03,高度管理医療機器,3,true
