@@ -3,7 +3,7 @@
 # 2026-12-21: 初回の設計で作り直した（要件定義の段の仮の値を捨てた）
 # 2026-12-21 改訂（独立レビュー R2-01・R2-02 と検査 D18。DC-073・DC-074）: 受付記録（EN-049）・採番（EN-050）・ジョブ記録（EN-051）を足し、
 #   方式・機能・バッチの文に出る表でエンティティにしないものを not_tables に理由つきで書いた
-# - 1 行 = 機能 × エンティティ。ops は C（作る）・R（読む）・U（直す）・D（消す）。消す（D）は利用者役割の外しと期限切れのセッションの削除だけで、ほかは状態の列で取り消す
+# - 1 行 = 機能 × エンティティ。ops は C（作る）・R（読む）・U（直す）・D（消す）。消す（D）は、利用者役割の外し・セッションの削除（ログアウト・停止・役割の割り当て・パスワードの再設定と変更・ロック・期限切れ）・営業日カレンダーとセンター稼働日を既定に戻すとき・受付記録の行の削除・保存期間を過ぎたデータの削除だけで、業務の取消は状態の列で持つ
 # - 営業所・物流センター・医療機器分類・販売許可種別・税区分・採番は、初期データ登録（FN-048・BT-16。画面なし。決まった形のファイルから入れる）が作り、稼働の後の変更も同じ機能で入れ替える（DC-115）。
 #   移行のデータの取り込み（FN-044）を作り手にすると、作業の前後関係（W5）がこれらを読む全部の機能の実装を移行の実装の後に並べてしまうので、ここには書かない
 # - 営業日カレンダー・センター稼働日は営業日カレンダー登録（FN-049）が作る（DC-121）
@@ -43,6 +43,7 @@ items:
 - {fn: FN-001, entity: 販売許可, ops: R}
 - {fn: FN-001, entity: 医療機器分類, ops: R}
 - {fn: FN-001, entity: 利用者, ops: R}
+- {fn: FN-001, entity: 税区分, ops: R, decided_by: [DC-189]}   # 与信は税込で比べる
 - {fn: FN-003, entity: 受注ヘッダ, ops: CRU}
 - {fn: FN-003, entity: 受注明細, ops: CRU}
 - {fn: FN-003, entity: 医療機関, ops: R}
@@ -52,6 +53,7 @@ items:
 - {fn: FN-003, entity: 標準単価, ops: R}
 - {fn: FN-003, entity: 販売許可, ops: R}
 - {fn: FN-003, entity: 利用者, ops: R}
+- {fn: FN-003, entity: 税区分, ops: R, decided_by: [DC-189]}
 - {fn: FN-005, entity: 注文ヘッダ, ops: CR, decided_by: [DC-166]}   # 同じ相手伝票番号の前の注文を引く
 - {fn: FN-005, entity: 受注ヘッダ, ops: R, decided_by: [DC-166]}   # 二重の注文には前の受注番号を入れて返す
 - {fn: FN-005, entity: 注文明細, ops: C}
@@ -83,6 +85,9 @@ items:
 - {fn: FN-009, entity: 利用者, ops: R, decided_by: [DC-181]}   # 却下を知らせる営業事務と担当の営業
 - {fn: FN-009, entity: 社員, ops: R, decided_by: [DC-181]}
 - {fn: FN-009, entity: 営業日カレンダー, ops: R, decided_by: [DC-183]}   # 保留受注通知の営業日の数え方
+- {fn: FN-009, entity: 税区分, ops: R, decided_by: [DC-189]}
+- {fn: FN-009, entity: 商品, ops: R, decided_by: [DC-189]}
+- {fn: FN-009, entity: 利用者役割, ops: R, decided_by: [DC-189]}   # 知らせる先（BT-12）
 - {fn: FN-010, entity: 受注ヘッダ, ops: RU}
 - {fn: FN-010, entity: 受注明細, ops: RU}
 - {fn: FN-011, entity: 受注ヘッダ, ops: RU}
@@ -267,6 +272,7 @@ items:
 # 移行（営業所・物流センター・医療機器分類・販売許可種別・税区分・採番は初期データ登録 FN-048 で入れる。上の注）
 - {fn: FN-044, entity: 社員, ops: C}
 - {fn: FN-044, entity: 利用者, ops: C}
+- {fn: FN-044, entity: 利用者役割, ops: C, decided_by: [DC-189]}
 - {fn: FN-044, entity: 請求先, ops: C}
 - {fn: FN-044, entity: 医療機関, ops: C}
 - {fn: FN-044, entity: 納品先, ops: C}
@@ -323,6 +329,7 @@ items:
 - {fn: FN-045, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 入金明細取込
 - {fn: FN-046, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 入金消込
 - {fn: FN-043, entity: 受付記録, ops: D, decided_by: [DC-073]}   # BT-14 が期限の 24 時間を過ぎた行を消す
+- {fn: FN-043, entity: セッション, ops: D, decided_by: [DC-189]}   # BT-14 が期限を過ぎた行を消す
 - {fn: FN-025, entity: 採番, ops: RU, decided_by: [DC-074]}
 - {fn: FN-025, entity: 売上仕訳, ops: C, decided_by: [DC-069]}   # 取消の売上仕訳（マイナス）と出し直しの売上仕訳（プラス）
 - {fn: FN-025, entity: 送信待ち, ops: C, decided_by: [DC-086, DC-089]}   # 出し直した請求書の請求書発行の行（1 件分）
@@ -358,6 +365,7 @@ items:
 - {fn: FN-048, entity: 税区分, ops: CU, decided_by: [DC-100, DC-115, DC-175]}
 - {fn: FN-048, entity: 採番, ops: CU, decided_by: [DC-115, DC-175]}
 - {fn: FN-048, entity: 役割, ops: CU, decided_by: [DC-177]}   # 役割コードの一覧（15 個）を入れる
+- {fn: FN-048, entity: 利用者, ops: CU, decided_by: [DC-189]}   # バッチ用の利用者（BATCH）の 1 行
 - {fn: FN-048, entity: ジョブ記録, ops: CU, decided_by: [DC-073, DC-175]}
 # 営業日カレンダー登録
 - {fn: FN-049, entity: 営業日カレンダー, ops: CRUD, decided_by: [DC-121, DC-175, DC-183]}   # 既定に戻す日は行を消す
@@ -369,5 +377,6 @@ items:
 - {fn: FN-050, entity: 操作記録, ops: C, decided_by: [DC-175]}
 - {fn: FN-051, entity: 利用者, ops: RU, decided_by: [DC-106, DC-174, DC-175]}
 - {fn: FN-051, entity: 操作記録, ops: C, decided_by: [DC-175]}
+- {fn: FN-051, entity: セッション, ops: D, decided_by: [DC-188]}   # ロックのときに本人のセッションを消す
 # 請求書発行元設定
 - {fn: FN-052, entity: 請求書発行元設定, ops: CRU, decided_by: [DC-159, DC-175]}

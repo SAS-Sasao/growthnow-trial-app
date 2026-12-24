@@ -12,5 +12,5 @@ history: {way: 版の行, columns: [valid_from, valid_to]}
 attributes:
   - {name: 商品, column: product_code, type: string(20), pk: true, fk: EN-018.product_code}
   - {name: 適用開始日, column: valid_from, type: date, pk: true}
-  - {name: 適用終了日, column: valid_to, decided_by: [DC-182], type: date, required: true, description: "終わりの決まっていない版は 9999-12-31。新しい版を足すときは、前に始まった版の終了日を新しい開始日の前日にする。新しい開始日と同じ日かそれより後に始まる版があれば受けない（PRICE_PERIOD_OVERLAP）。入力が空なら 9999-12-31 で保存し、応答では空で返す"}
+  - {name: 適用終了日, column: valid_to, decided_by: [DC-182], type: date, required: true, description: "終わりの決まっていない版は 9999-12-31。新しい版を足すときは、新しい開始日より前に始まり終了日が新しい開始日以後の版だけ、終了日を新しい開始日の前日にする（すでに終わった版は変えない）。期間の重なりは商品の行を取ってから確認する（LOCK_TIMEOUT）。新しい開始日と同じ日かそれより後に始まる版があれば受けない（PRICE_PERIOD_OVERLAP）。入力が空なら 9999-12-31 で保存し、応答では空で返す"}
   - {name: 標準単価, column: standard_price, decided_by: [DC-182], type: "decimal(12,2)", required: true, description: "0.01 円以上"}

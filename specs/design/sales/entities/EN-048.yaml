@@ -4,10 +4,10 @@ id: EN-048
 name: セッション
 concept: CE-024
 table: session
-decided_by: [DC-097, DC-178]
+decided_by: [DC-097, DC-178, DC-189]
 kind: トランザクション
 tenant: false
-description: ログインしている利用者のセッション（ADR-005）。セッションの ID はそのまま持たずハッシュで持つ。期限を過ぎた行は消す
+description: ログインしている利用者のセッション（ADR-005）。セッションの ID はそのまま持たずハッシュで持つ。期限を過ぎた行は保存期間超過データ削除（BT-14）で消す
 history: {way: 持たない, reason: ログインの間だけの行で、ログインとログアウトは操作記録に残す}
 attributes:
   - {name: セッション ID ハッシュ, column: session_hash, type: string(64), pk: true, description: セッションの ID の SHA-256。ID そのものは持たない}

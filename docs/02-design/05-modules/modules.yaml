@@ -12,7 +12,7 @@
 # - 外部 IF の送受信（ファイル・メール）は MD-25 が持ち、トランザクションの外でコミットの後に送信待ちから送る（DP-01・DP-06）。送り直しも MD-25
 # - 外とのつなぎ（認証・ファイルの置き場・メール・ファイルの受け渡し）は、application のポートに本番の実装と手元の代わりの 2 つを置き、起動のときの設定で選ぶ（MD-30。方式の ADR-008・DC-095）。手元の代わりは APP_ENV=local のときだけ選べる
 # - fn は受け持つ機能。functions.yaml の各機能の module には application のモジュール（下の対応）を書く。domain・adapter の fn はその機能の段を受け持つことを示す
-# - 2026-12-24 の 2 回目の改訂: 認証の口と段の順・手元の見本データの道具・行を取る順（DC-177・DC-178・DC-181・DC-183）
+# - 2026-12-24 の 2 回目の改訂: 認証の口と段の順・手元の見本データの道具・行を取る順（DC-177・DC-178・DC-181・DC-183）。レビューの指摘の反映（権限・操作記録・バッチ用の利用者。DC-186〜189）
 # - 2026-12-24 の改訂: FN-048〜052（初期データ登録・営業日カレンダー・パスワード・ロック・請求書発行元設定）を足した（DC-115・DC-159・DC-174・DC-175）
 meta:
   title: モジュール構成
@@ -118,7 +118,7 @@ items:
   - {name: MedicalInstitution, kind: 集約, term: TM-020, note: 医療機関。納品先（TM-032・最大 40）・医療機関担当者（TM-021）・販売許可（TM-017）・与信限度（TM-019）を持つ}
   - {name: BillingParty, kind: 集約, term: TM-033}
   - {name: Product, kind: 集約, note: 商品。医療機器分類（TM-015）・販売単位（TM-036）・入数（TM-038）・税区分を持つ}
-  - {name: StandardPrice, kind: 集約, term: TM-010}
+  - {name: StandardPrice, kind: 集約, term: TM-010, note: "追加のときは商品の行を先に取ってから期間の重なりを見て、新しい開始日より前に始まり終了日が新しい開始日以後の版だけを前日で閉じる（DC-182）"}
   - {name: ContractPrice, kind: 集約, term: TM-009, note: 医療機関 × 商品 × 期間。期間の重なりを許さない}
   - {name: Lot, kind: エンティティ, term: TM-012, note: ロット（EN-021）}
   - {name: ValidityPeriod, kind: 値オブジェクト, note: 有効期間（始め・終わり）}
@@ -146,8 +146,8 @@ items:
   classes:
   - {name: User, kind: 集約, note: 社内の利用者と医療機関担当者（TM-021）。停止の状態を持つ}
   - {name: Role, kind: 集約}
-  - {name: Permission, kind: 値オブジェクト, note: 役割ごとに使える API}
-  - {name: DataScope, kind: 値オブジェクト, note: 見られる医療機関の範囲（自分の医療機関・担当・営業所・全部）}
+  - {name: Permission, kind: 値オブジェクト, note: "役割ごとに使える API。1 人に役割が 2 つ以上あるときは広い方（和）。単価の承認と差し戻しは医療機関の担当営業所の所長だけ（DC-186）"}
+  - {name: DataScope, kind: 値オブジェクト, note: "見られる医療機関の範囲（自分の医療機関・担当・営業所・全部）。営業と預託営業は担当の医療機関、営業所長は自分の営業所。役割が 2 つ以上なら広い方。セッションに持たず要求のたびに DB から読む（DC-186）"}
   - {name: PasswordPolicy, kind: ドメインサービス, note: "新しいパスワードの決まり（12〜64 文字・よく使われる一覧・ログイン ID を含まない・今と違う。NF-45・DC-107）"}
   - {name: LoginLockPolicy, kind: ドメインサービス, note: "続けて 5 回の失敗で 15 分ロックする（NF-46・DC-106）。回数と時刻の保存は IdentityProvider の実装が持つ"}
 - id: MD-10
@@ -199,7 +199,7 @@ items:
   protection: [DP-01, DP-02, DP-03, DP-04, DP-09, DP-10]
   note: >-
     受注登録・Web 注文は API の 1 回で 1 トランザクション（DP-01）。確定で与信を確かめるときは医療機関の与信の行を先に取る（DP-04。取る処理は MD-24）。
-    受注の変更・取消は読んだ版で更新する（DP-03）。保留受注の承認・却下は、請求先 → 医療機関 → 受注 の順に行を取ってから版を比べる（DC-181）。受注の変更で与信を比べるときは、その受注の分を残りの計算から除く（DC-180）。EDI は 1 本のファイルの注文 1 件ずつコミット（DP-02）。確定の後の出荷指示の作成（MD-14）は送信待ちを通して後で行う
+    受注の変更・取消は読んだ版で更新する（DP-03）。保留受注の承認・却下は、請求先 → 医療機関 → 受注 の順に行を取ってから版を比べる（DC-181）。受注の変更で与信を比べるときは、その受注の分を残りの計算から除く（DC-180）。EDI の受注の受付者はバッチ用の利用者 BATCH。確定日時は受注明細に確定にした時刻を入れる（自動の確定も同じ）。与信超過の保留は、変更で判定をやり直して与信の内なら確定にする（DC-189）。EDI は 1 本のファイルの注文 1 件ずつコミット（DP-02）。確定の後の出荷指示の作成（MD-14）は送信待ちを通して後で行う
   classes:
   - {name: RegisterOrder, kind: ユースケース, term: TM-044, note: FN-001。マスタを読み、PriceApplication・SalesLicenseCheck を通して受注を作る}
   - {name: ChangeOrCancelOrder, kind: ユースケース, note: FN-001。出荷指示を送る前まで。確かめをやり直し、通らなければ保留に戻す}
@@ -304,16 +304,16 @@ items:
   protection: [DP-01, DP-03, DP-04, DP-05]
   note: "マスタの保守は API の 1 回で 1 トランザクション（DP-01）、読んだ版で更新する（DP-03）。請求先の締め日区分をまとめて変えるときは、請求先の行、続けて属する医療機関の行を取る（DP-04）。初期データ登録（BT-16）はファイル 1 本で 1 トランザクションで、ジョブの二重の起動を止める（DP-05）"
   classes:
-  - {name: MaintainMedicalInstitution, kind: ユースケース, term: TM-020, note: "FN-032・FN-033。版は直す行の版で比べる（医療機関・納品先・販売許可・請求先の与信限度）。請求先・締め日区分を変えるときと登録のときは、請求先の行、続けて医療機関の行を取る。登録の後に請求先・締め日区分・請求書郵送要否・ロット番号記載要否を直せるのは経理だけ（DC-179）"}
+  - {name: MaintainMedicalInstitution, kind: ユースケース, term: TM-020, note: "FN-032・FN-033。版は直す行の版で比べる（医療機関・納品先・販売許可・請求先の与信限度）。請求先・締め日区分を変えるときと登録のときは、請求先の行、続けて医療機関の行を取る。登録の後に請求先・締め日区分・請求書郵送要否・ロット番号記載要否を直せるのは経理だけ（DC-179）。納品先の登録と変更は、医療機関の行を取ってから病院部署コードの重なりと 40 件の上限を見る（DC-189）"}
   - {name: MaintainProduct, kind: ユースケース, note: FN-034・FN-035}
-  - {name: MaintainContractPrice, kind: ユースケース, term: TM-009, note: "FN-036・FN-037。承認のときに、前に始まった版の終了日を新しい開始日の前日にする。同じ日かその後に始まる版があれば PRICE_PERIOD_OVERLAP（DC-182）"}
+  - {name: MaintainContractPrice, kind: ユースケース, term: TM-009, note: "FN-036・FN-037。承認のときに、前に始まった版の終了日を新しい開始日の前日にする。同じ日かその後に始まる版があれば PRICE_PERIOD_OVERLAP。閉じるのは新しい開始日より前に始まり終了日が新しい開始日以後の版だけ。商品の行を先に取ってから重なりを見る（LOCK_TIMEOUT。DC-182）"}
   - {name: MaintainBillingParty, kind: ユースケース, term: TM-033, note: FN-047}
   - {name: MasterReader, kind: ポート, note: ほかの業務の処理がマスタを読む口（単価・販売許可・入数）}
   - {name: MedicalInstitutionRepository, kind: ポート}
   - {name: ProductRepository, kind: ポート}
   - {name: ContractPriceRepository, kind: ポート}
   - {name: MaintainBusinessCalendar, kind: ユースケース, note: "FN-049。API-107〜109。変えた日の分を日ごとの版で守ってまとめて保存する"}
-  - {name: RegisterInitialData, kind: ユースケース, note: "FN-048（BT-16）。営業所・物流センター・医療機器分類・販売許可種別・税区分・採番・役割の 7 つのファイルを、キーで突き合わせて作るか直す（役割は DC-177）。形に合わない行が 1 行でもあればそのファイルは入れない。税区分の期間の重なりは、いまの表にファイルを当てた後の全部の行で確認する（DC-177）"}
+  - {name: RegisterInitialData, kind: ユースケース, note: "FN-048（BT-16）。営業所・物流センター・医療機器分類・販売許可種別・税区分・採番・役割の 7 つのファイルを、キーで突き合わせて作るか直す（役割は DC-177）。形に合わない行が 1 行でもあればそのファイルは入れない。税区分の期間の重なりは、いまの表にファイルを当てた後の全部の行で確認する（DC-177）。あわせてバッチ用の利用者（BATCH）の 1 行を置く（DC-189）"}
   - {name: BusinessCalendarRepository, kind: ポート, note: "営業日カレンダーとセンター稼働日の読み書き。ほかの処理は営業日と稼働日をここから読む"}
   - {name: OrganizationCodeRepository, kind: ポート, note: "営業所・物流センター・医療機器分類・販売許可種別・税区分・採番・役割の読み書き"}
   - {name: InitialDataReader, kind: ポート, note: "初期データの CSV を行で読む。実装は InitialDataCsvReader（MD-25）"}
@@ -335,19 +335,19 @@ items:
   depends_on: [MD-09, MD-12, MD-22]
   fn: [FN-042, FN-050, FN-051]
   protection: [DP-01, DP-03]
-  note: "ログインとセッション、役割の確認と見られるデータの絞り込み。利用者と権限の管理は読んだ版で更新する（DP-03）。認証の仕組みに頼む処理の段の順は、検査 → 利用者の行を読み版を比べて更新 → 操作記録 → セッションの削除 → 認証の仕組みに頼む → コミット。頼んで失敗したら全部ロールバックする。頼んだ後のコミットの失敗は、作成なら delete_account で戻し、ほかは認証の側の変更を残してログにエラーを出し、画面に INTERNAL_ERROR を返す（DC-178）"
+  note: "ログインとセッション、役割の確認と見られるデータの絞り込み。利用者と権限の管理は読んだ版で更新する（DP-03）。認証の仕組みに頼む処理の段の順は、検査 → 利用者の行を読み版を比べて更新 → 操作記録 → セッションの削除 → 認証の仕組みに頼む → コミット。頼んで失敗したら全部ロールバックする。頼んだ後のコミットの失敗は、作成なら delete_account で戻し、ほかは認証の側の変更を残してログにエラーを出し、画面に INTERNAL_ERROR を返す（DC-178）。認証の仕組みへの依頼が失敗したら 500 INTERNAL_ERROR（DC-189）。停止・役割の割り当て・パスワードの再設定・ロックでは本人のセッションを全部消し、パスワードの変更では使っているもののほかを消す。ログアウトは使っているセッションだけを消す（DC-186・DC-188）"
   classes:
   - {name: Login, kind: ユースケース, note: "認証の仕組み（MD-26）の結果からセッションを作る。仮のパスワードの印はセッションの仮パスワード変更要否に入れる。登録の無いログイン ID の失敗は、利用者 ID を空にして入力ログイン ID を操作記録に残す（DC-178）"}
   - {name: Logout, kind: ユースケース}
-  - {name: AuthorizeRequest, kind: ユースケース, note: 役割で API を許すかと DataScope を決める。セッションの仮パスワード変更要否が真の間は、API-104（パスワード変更）・API-080・084（自分の情報）・ログアウト・API-112（ヘルプ）のほかを 403 PASSWORD_CHANGE_REQUIRED にする（DC-105・DC-178）}
-  - {name: ManageUsersAndRoles, kind: ユースケース, note: SC-22。停止でその人のセッションをすべて消す}
+  - {name: AuthorizeRequest, kind: ユースケース, note: 役割と見られる範囲を要求のたびに DB から読み、API を許すかと DataScope を決める（DC-186）。セッションの仮パスワード変更要否が真の間は、API-104（パスワード変更）・API-080・084（自分の情報）・ログアウト・API-112（ヘルプ）のほかを 403 PASSWORD_CHANGE_REQUIRED にする（DC-105・DC-178）}
+  - {name: ManageUsersAndRoles, kind: ユースケース, note: "SC-22。停止と役割の割り当てでその人のセッションをすべて消す（DC-186）。認証の仕組みがパスワードを持つ利用者の登録ではアカウントと仮のパスワードを作ってメールで案内し、メールアドレスが無ければ MAIL_NOT_REGISTERED で登録しない。本番の社内の利用者はアカウントを作らない。多要素認証の要否は要求で受けず、医療機関担当者はいつも はい。バッチ用の利用者は停止と役割の割り当ての対象にしない（DC-188・DC-189）"}
   - {name: UserRepository, kind: ポート}
   - {name: SessionStore, kind: ポート}
   - {name: IdentityProvider, kind: ポート, note: "本人の確認と、再設定の申込・新しいパスワードの設定・変更・仮のパスワードの発行・ロックの解除・利用者ごとの状態（ロック中・解ける時刻・仮のパスワード・パスワードを持つか）の取得を頼む口。アカウントの create_account（ログイン ID・メール・仮のパスワード）・change_login_id・disable_account・enable_account・delete_account（作成の戻しだけに使う）も持つ。パスワードと失敗の回数は業務の DB に持たない（DC-174・DC-178）"}
-  - {name: RequestPasswordReset, kind: ユースケース, note: "FN-050。API-102。登録の無いログイン ID でも同じ結果を返す（DC-103）"}
+  - {name: RequestPasswordReset, kind: ユースケース, note: "FN-050。API-102。登録の無いログイン ID でも同じ結果を返す（DC-103）。利用者の版は変えない。同じログイン ID への案内は 1 時間に 5 通までで、超えても同じ 202 を返して送らない（DC-188）"}
   - {name: SetNewPassword, kind: ユースケース, note: "FN-050。API-103。受付の値と PasswordPolicy を確認し、本人のセッションを消す"}
-  - {name: ChangePassword, kind: ユースケース, note: "FN-050。API-104。今のセッションを残して本人のほかのセッションを消す（DC-104）"}
-  - {name: IssueTemporaryPassword, kind: ユースケース, note: "FN-050。API-105。利用者の版で守り、本人のセッションを消す（DC-105）"}
+  - {name: ChangePassword, kind: ユースケース, note: "FN-050。API-104。今のセッションを残して本人のほかのセッションを消す（DC-104）。今のパスワードの誤りはログインの失敗と同じ回数に数え、5 回目でロックして本人のセッションを全部消し 423 ACCOUNT_LOCKED（DC-188）"}
+  - {name: IssueTemporaryPassword, kind: ユースケース, note: "FN-050。API-105。利用者の版で守り、本人のセッションを消す（DC-105）。仮のパスワードは発行から 7 日で使えなくなる（DC-188）"}
   - {name: UnlockAccount, kind: ユースケース, note: "FN-051。API-106。利用者の版で守る（DC-106）"}
   - {name: GetHelp, kind: ユースケース, note: "FN-042。API-112。窓口の連絡先（設定の値）と、役割で使える画面の使い方を返す（DC-110）"}
 - id: MD-22
@@ -358,8 +358,8 @@ items:
   fn: [FN-043]
   note: ほかの処理が同じトランザクションの中で呼ぶ。書けなければその操作を止める
   classes:
-  - {name: RecordOperation, kind: ユースケース, term: TM-053, note: ほかのユースケースから呼ぶ}
-  - {name: SearchOperationLogs, kind: ユースケース, note: SC-23}
+  - {name: RecordOperation, kind: ユースケース, term: TM-053, note: "ほかのユースケースから呼ぶ。個人情報の参照は記録を書けなければ中身を返さない。権限が無くて止めた操作（403 FORBIDDEN）は、業務の更新の無い短いトランザクションで結果 拒否の 1 件を残し、書けなくても 403 を返してログに ERROR を出す（DC-187）"}
+  - {name: SearchOperationLogs, kind: ユースケース, note: "SC-23。結果（成功・拒否）で探せて、結果と入力ログイン ID を出す（DC-187）"}
   - {name: OperationLogRepository, kind: ポート}
 - id: MD-23
   name: migration_app
@@ -387,7 +387,7 @@ items:
   classes:
   - {name: SqlAlchemyUnitOfWork, kind: アダプタ, note: UnitOfWork の実装。セッションを 1 つ持ち、READ COMMITTED}
   - {name: OptimisticVersionGuard, kind: アダプタ, note: "DP-03。UPDATE … WHERE id = :id AND version = :読んだ版 で 1 を足す。ヘッダと明細はヘッダの版で守る"}
-  - {name: RowLocker, kind: アダプタ, note: "DP-04・DP-05。FOR UPDATE。表をまたぐときは 請求先 → 医療機関 → 受注 の順に取り、同じ表の中は主キーの昇順。与信は請求先の行と医療機関の行・預託在庫の行・請求の行・締めの医療機関の行（DC-181）"}
+  - {name: RowLocker, kind: アダプタ, note: "DP-04・DP-05。FOR UPDATE。表をまたぐときは 請求先 → 医療機関 → 受注 の順に取り、同じ表の中は主キーの昇順。与信は請求先の行と医療機関の行・預託在庫の行・請求の行・締めの医療機関の行（DC-181）。単価の版の追加は商品の行、納品先の登録と変更は医療機関の行（DC-182・DC-189）"}
   - {name: AdvisoryJobLock, kind: アダプタ, note: DP-05。pg_try_advisory_lock。JobLockPort の実装}
   - {name: InvoiceNumberTable, kind: アダプタ, note: DP-04。採番の表の行を取って足す。InvoiceNumberIssuer の実装}
   - {name: OutboxTable, kind: アダプタ, note: DP-06。送信待ちの表（待ち・送信中・済・失敗）。OutboxPort の実装}
@@ -436,8 +436,8 @@ items:
   note: "Cognito（社内の利用者の集まり・医療機関担当者の集まり）と OIDC でつなぎ、トークンはサーバの側に置く（BFF）。セッションの Cookie は社内向けと医療機関向けで分ける。本番のログインは API-077・081 が認証の仕組みへ 302 で送り、戻りの API-078・082 が 302 で返す（失敗は SC-11 へ理由の印を付けて 302。DC-178）"
   classes:
   - {name: CognitoIdentityProvider, kind: アダプタ, note: "IdentityProvider の本番の実装。医療機関担当者のパスワード・多要素認証・失敗の回数は認証の基盤が持つ。社内の利用者のパスワードは社内の認証の仕組みが持つので、設定し直し・変更・仮のパスワードの発行の対象にしない（DC-174）。5 回・15 分を認証の基盤で同じにできるかは未確認（DC-106）"}
-  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり（stub）。利用者の一覧（環境の変数 LOCAL_USERS_FILE の CSV。見出し login_id,code で 1 行 1 人。形は DC-101 のまま）の code を初めのパスワードとして受け、仮の扱いにしない。画面で作ったアカウントは LOCAL_FILE_DIR の下の auth/state.json に持ち、一覧と合わせて読む（同じ login_id が両方にあれば起動を止める）。create_account の初めのパスワードは仮の扱いで、最初のログインで変えさせる。state.json には、変えた後のパスワードのハッシュ・仮のパスワードの印・続けて失敗した回数・ロックが解ける時刻・再設定の受付の値のハッシュと期限・停止の状態も持ち（DC-174・DC-178）、一時のファイルに書いてから置き換える。再設定の申込・変更・解除が済んだら失敗の回数とロックを戻す。再設定と仮のパスワードの案内は MailSender で LOCAL_MAIL_DIR に書き出す。6 桁の code は初めの値だけの例外で、利用者が決めるパスワードには NF-45 を当てる。一覧にも state.json にも無い利用者・DB に無い利用者・停止の利用者はログインさせない。ログインは SC-11 が受け、AUTH_MODE=stub のときだけ登録する API-113（POST /api/auth/local/login）へ送る（本番の構成では 404）。成功は 200 で行き先を返して Cookie を付け、失敗は 401 LOGIN_FAILED・423 ACCOUNT_LOCKED。AUTH_MODE=stub のときだけ使う（DC-095・DC-178）"}
-  - {name: SessionCookie, kind: アダプタ, note: HttpOnly・Secure・SameSite=Lax。30 分で切る}
+  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり（stub）。利用者の一覧（環境の変数 LOCAL_USERS_FILE の CSV。見出し login_id,code で 1 行 1 人。形は DC-101 のまま）の code を初めのパスワードとして受け、仮の扱いにしない。画面で作ったアカウントは LOCAL_FILE_DIR の下の auth/state.json に持ち、一覧と合わせて読む（同じ login_id が両方にあれば起動を止める）。create_account の初めのパスワードは仮の扱いで、最初のログインで変えさせる。state.json には、変えた後のパスワードのハッシュ・仮のパスワードの印・続けて失敗した回数・ロックが解ける時刻・再設定の受付の値のハッシュと期限・停止の状態も持ち（DC-174・DC-178）、一時のファイルに書いてから置き換える。再設定の申込・変更・解除が済んだら失敗の回数とロックを戻す。再設定と仮のパスワードの案内は MailSender で LOCAL_MAIL_DIR に書き出す。仮のパスワードは発行から 7 日で使えなくなり、切れたら LOGIN_FAILED にする。今のパスワードの誤りもログインの失敗の回数に数える。6 桁の code は初めの値だけの例外で、利用者が決めるパスワードには NF-45 を当てる。一覧にも state.json にも無い利用者・DB に無い利用者・停止の利用者はログインさせない。ログインは SC-11 が受け、ロック中か、確認コード、停止か、セッションの順に確認する（停止の案内は確認コードが合ったときだけ。ロックの案内は登録のある利用者だけに出るが、手元だけの口なので受ける）。AUTH_MODE=stub のときだけ登録する API-113（POST /api/auth/local/login）へ送る（本番の構成では 404）。成功は 200 で行き先を返して Cookie を付け、失敗は 401 LOGIN_FAILED・423 ACCOUNT_LOCKED。AUTH_MODE=stub のときだけ使う（DC-095・DC-178）"}
+  - {name: SessionCookie, kind: アダプタ, note: "HttpOnly・Secure・SameSite=Lax。30 分で切る。ログアウトは使っているセッションだけを消す（DC-188）"}
 - id: MD-27
   name: reports
   label: 帳票とファイルの置き場
@@ -460,6 +460,7 @@ items:
   - {name: InternalRouter, kind: アダプタ, note: 社内向けの API}
   - {name: PortalRouter, kind: アダプタ, note: 医療機関向けの API}
   - {name: IdempotencyKeyHeader, kind: アダプタ, note: Idempotency-Key の見出しを受けてユースケースへ渡す（DP-09）}
+  - {name: OriginGuard, kind: アダプタ, note: "更新の API で、Origin の見出しが自分のホスト名と違えば 403 FORBIDDEN にする（DC-188）"}
   - {name: ProblemDetailsHandler, kind: アダプタ, note: 業務のエラーと ConcurrencyConflict（409）・LockTimeout（503）を RFC 9457 の形にする}
   - {name: CommonRouter, kind: アダプタ, note: "社内と医療機関の両方の API（パスワード再設定・パスワード変更・ヘルプ）。どちらのセッションでも受け、再設定の 2 つはログインの前に受ける"}
 - id: MD-29
@@ -471,7 +472,7 @@ items:
   protection: [DP-02, DP-05, DP-08]
   note: EventBridge Scheduler が起こす ECS のタスクの入口（初期データ登録 BT-16 は人が起動する）。始めにジョブのロック（DP-05）を取り、処理の単位ごとにユースケースを呼ぶ（DP-02）。再開は印の無いものから（DP-08）
   classes:
-  - {name: JobRunner, kind: アダプタ, note: ジョブの名前でユースケースを選んで動かす}
+  - {name: JobRunner, kind: アダプタ, note: "ジョブの名前でユースケースを選んで動かす。ジョブが書く行の作成者と更新者はバッチ用の利用者 BATCH（DC-189）"}
 - id: MD-30
   name: bootstrap
   label: 起動と組み立て
@@ -486,4 +487,4 @@ items:
   - {name: LocalOnlyGuard, kind: アダプタ, note: APP_ENV が local でないのに stub の指定があれば、どの指定かをログに出して起動を止める}
   - {name: AdapterAssembler, kind: アダプタ, note: 設定に合わせてポートに実装を渡す。手元だけの道（手元のログイン API-113・期限つきの URL の道）は stub のときだけ登録する。seed-local は APP_ENV=local のときだけ起動できる}
   - {name: HelpDeskSettings, kind: 値オブジェクト, note: "問合せの窓口の連絡先。環境の変数 HELP_DESK_PHONE・HELP_DESK_EMAIL で持ち、手元は架空の値（DC-110）"}
-  - {name: LocalSeedData, kind: アダプタ, note: "手元で動かすときの架空の見本データを入れる道具 seed-local。APP_ENV=local のときだけ動き、ほかの環境では起動を止める。CSV はリポジトリの seeds/local/{テーブルの物理名}.csv（架空の値だけ。Git に入れる。形は BT-16 と同じ UTF-8・1 行目は列の物理名・真偽は true/false・日付は YYYY-MM-DD・区分は設計の値のまま・空は空文字）。入れる順は、初期データ登録（FN-048 と同じ処理）→ 社員 → 利用者と利用者役割（15 の役割の全部に 1 人以上）→ 請求先 → 与信限度 → 医療機関 → 納品先 → 医療機関担当者 → 販売許可 → 商品 → 標準単価 → 契約単価 → ロットと在庫 → 営業日カレンダーとセンター稼働日 → 請求書発行元設定。主キーで足すか更新するので、何度流しても同じ結果になる。利用者の一覧（local-users.csv）の login_id は利用者とそろえ、local-users.csv は Git に入れずに見本の local-users.example.csv を置く（DC-101・DC-177）"}
+  - {name: LocalSeedData, kind: アダプタ, note: "手元で動かすときの架空の見本データを入れる道具 seed-local。APP_ENV=local のときだけ動き、ほかの環境では起動を止める。CSV はリポジトリの seeds/local/{テーブルの物理名}.csv（架空の値だけ。Git に入れる。形は BT-16 と同じ UTF-8・1 行目は列の物理名・真偽は true/false・日付は YYYY-MM-DD・区分は設計の値のまま・空は空文字）。入れる順は、初期データ登録（FN-048 と同じ処理）→ 社員 → 請求先 → 医療機関 → 納品先 → 医療機関担当者 → 利用者と利用者役割（15 の役割の全部に 1 人以上）→ 与信限度 → 販売許可 → 商品 → 標準単価 → 契約単価 → ロットと在庫 → 営業日カレンダーとセンター稼働日 → 請求書発行元設定。主キーで足すか更新するので、何度流しても同じ結果になる。利用者の一覧（local-users.csv）の login_id は利用者とそろえ、local-users.csv は Git に入れずに見本の local-users.example.csv を置く（DC-101・DC-177・DC-189）"}

@@ -11,7 +11,7 @@ description: >-
   出荷の指示を送った後に出せなくなった明細は営業事務が打ち切る（DC-071）。打ち切った数量は与信の「確定した受注の未出荷」から外し、締めは出荷した数量だけを請求する。
   打ち切りの後に出荷実績を受けたときは、出荷実績は記録し、受注明細は打ち切りのまま、その出荷は請求の対象外にして営業事務と経理へ知らせる（DC-161）。
   欠品の知らせを受けた明細は受注残のまま残し、受注照会では出荷指示明細の引当結果から欠品と出す（DC-154）
-decided_by: [DC-071, DC-074, DC-096, DC-097, DC-137, DC-146, DC-154, DC-157, DC-161, DC-169, DC-171, DC-172, DC-180, DC-181]
+decided_by: [DC-071, DC-074, DC-096, DC-097, DC-137, DC-146, DC-154, DC-157, DC-161, DC-169, DC-171, DC-172, DC-180, DC-181, DC-189]
 inquiry: [INQ-154, INQ-161, INQ-173, INQ-183, INQ-192, INQ-194, INQ-195]
 history: {way: 履歴テーブル}
 attributes:
@@ -26,7 +26,7 @@ attributes:
   - {name: 出荷済数量, column: shipped_quantity, type: integer, required: true, description: 出荷実績で足す。数量との差が受注残}
   - {name: 返品数量, column: returned_quantity, type: integer, required: true}
   - {name: 注文明細, column: request_line_id, type: bigint, fk: EN-023.request_line_id, unique: true, description: EDI の注文から作ったときの元の注文明細（1 つの注文明細から受注明細は 1 つ）}
-  - {name: 確定日時, column: confirmed_at, type: timestamp, description: 確定にした時刻。緊急受注の出荷の指示（確定から 5 分以内）の起点}
+  - {name: 確定日時, column: confirmed_at, type: timestamp, decided_by: [DC-189], description: 確定にした時刻（自動の確定も同じ。受付日時は使わない）。緊急受注の出荷の指示（確定から 5 分以内）の起点}
   - {name: 状態, column: status, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)", required: true, decided_by: [DC-071]}
   - {name: 保留理由, column: hold_reason, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)"}
   - {name: 取消理由, column: cancel_reason, decided_by: [DC-180, DC-181], type: string(200), description: "取り消すときは必須（200 字まで）"}
@@ -40,6 +40,7 @@ states:
     - {from: 登録, to: 確定, by: システム, when: 販売の許可・与信・マスタの確認を通る（RL-06 R6）}
     - {from: 登録, to: 保留, by: システム, decided_by: [DC-071, DC-130, DC-172], when: "受注の全部の明細を保留にし、保留理由に入れる。マスタ未登録（医療機関・納品先・商品がマスタに無いか販売終了。RL-06 R3）・単価なし（RL-01 R3・RL-06 R4）・与信超過（与信限度の行が無いときも同じ。RL-03 R2・RL-06 R5）のどれか。登録し直しの判定では販売許可再確認も入る。理由が 2 つ以上なら 販売許可再確認 → マスタ未登録 → 単価なし → 与信超過 の順の先の 1 つ"}
     - {from: 保留, to: 確定, by: SH-19, when: 保留理由が与信超過の受注を経理の課長が承認した（RL-06 R7）}
+    - {from: 保留, to: 確定, by: SH-02・SH-08, decided_by: [DC-189], when: 保留理由が与信超過の受注を営業事務か医療機関担当者が変更し、判定をやり直して与信の内になった（RL-06 R8）}
     - {from: 保留, to: 登録, by: SH-02, decided_by: [DC-071, DC-138, DC-172], when: "保留理由がマスタ未登録・単価なし・販売許可再確認の明細を、営業事務がマスタ・単価・商品を直して登録し直した（受注確定の判定をやり直す）。マスタ未登録は、受けた後に商品が販売終了になり、変更で確認し直したときだけに使う"}
     - {from: 保留, to: 取り消し, by: SH-02・SH-08, when: 確定の前に取り消した}
     - {from: 保留, to: 取り消し, by: SH-19, decided_by: [DC-077, DC-146], when: 保留理由が与信超過の受注を経理の課長が却下した（拒否。受注の全部の明細を取り消しにし、取消理由に却下の理由を入れる。登録した営業事務と担当の営業へ知らせる。FN-009）}

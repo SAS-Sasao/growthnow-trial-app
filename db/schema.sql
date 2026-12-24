@@ -521,7 +521,7 @@ CREATE TABLE app_user (
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT app_user_pk PRIMARY KEY (user_id),
-  CONSTRAINT app_user_user_type_ck CHECK (user_type IN ('社員', '医療機関担当者')),
+  CONSTRAINT app_user_user_type_ck CHECK (user_type IN ('社員', '医療機関担当者', 'バッチ')),
   CONSTRAINT app_user_employee_no_fk FOREIGN KEY (employee_no) REFERENCES employee (employee_no),
   CONSTRAINT app_user_contact_no_fk FOREIGN KEY (contact_no) REFERENCES medical_institution_contact (contact_no),
   CONSTRAINT app_user_login_id_uq UNIQUE (login_id),
@@ -569,7 +569,7 @@ CREATE TABLE app_user_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT app_user_history_pk PRIMARY KEY (history_no),
   CONSTRAINT app_user_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT app_user_history_user_type_ck CHECK (user_type IN ('社員', '医療機関担当者')),
+  CONSTRAINT app_user_history_user_type_ck CHECK (user_type IN ('社員', '医療機関担当者', 'バッチ')),
   CONSTRAINT app_user_history_user_status_ck CHECK (user_status IN ('利用中', '停止'))
 );
 COMMENT ON TABLE app_user_history IS '利用者履歴';

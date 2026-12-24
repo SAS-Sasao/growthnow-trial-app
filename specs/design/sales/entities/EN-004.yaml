@@ -4,14 +4,14 @@ id: EN-004
 name: 利用者
 concept: CE-024
 table: app_user
-decided_by: [DC-097, DC-174, DC-179]
+decided_by: [DC-097, DC-174, DC-179, DC-189]
 kind: マスタ
 tenant: false
-description: ログインする人の口（社員と医療機関担当者）。共通カラムの作成者・更新者はこの利用者 ID を入れる。認証の仕組み（社内の認証・多要素認証）は方式設計で決める。パスワード・失敗の回数・ロックは業務の DB に持たない（本番は認証の基盤、手元は代わりの部品が持つ。DC-174）
+description: ログインする人の口（社員と医療機関担当者）。定時のジョブと EDI の取り込みが書く行の利用者として、初期データ登録でバッチ用の利用者（利用者 ID BATCH・利用者区分 バッチ・ログイン ID BATCH）を 1 行置く。バッチ用の利用者はログインできず、利用者照会の停止と役割の割り当ての対象にしない（DC-189）。共通カラムの作成者・更新者はこの利用者 ID を入れる。認証の仕組み（社内の認証・多要素認証）は方式設計で決める。パスワード・失敗の回数・ロックは業務の DB に持たない（本番は認証の基盤、手元は代わりの部品が持つ。DC-174）
 history: {way: 履歴テーブル}
 attributes:
   - {name: 利用者 ID, column: user_id, type: string(36), pk: true}
-  - {name: 利用者区分, column: user_type, type: "enum(社員,医療機関担当者)", required: true}
+  - {name: 利用者区分, column: user_type, type: "enum(社員,医療機関担当者,バッチ)", required: true, decided_by: [DC-189], description: バッチは初期データ登録で置く BATCH の 1 行だけ}
   - {name: 社員番号, column: employee_no, type: string(10), fk: EN-001.employee_no, description: 利用者区分が社員のとき必須}
   - {name: 医療機関担当者番号, column: contact_no, type: string(12), fk: EN-010.contact_no, description: 利用者区分が医療機関担当者のとき必須}
   - {name: ログイン ID, column: login_id, type: string(254), required: true, unique: true}
