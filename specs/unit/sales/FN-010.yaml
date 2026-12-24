@@ -51,8 +51,9 @@ items:
   technique: デシジョンテーブル
   aspect: 正常
   from: RL-06#R6
+  decided_by: [DC-196]
   input: {明細: 2 行（マスタ・単価・販売許可は通る）, 与信: 限度内, 緊急受注: 印あり（当日出荷対象）}
-  expected: 2 行とも確定になる。同じトランザクションで出荷指示 1 件（送信状態 未送信）を作り、明細は出荷指示済になる
+  expected: 2 行とも確定になる。同じトランザクションで出荷指示 1 件（送信状態 未送信）を作り、明細は出荷指示済（確定日時あり）になる
 - id: UT-139
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-010, FN-009]
