@@ -1,0 +1,45 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  min-width: 0;
+}
+.label {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: var(--space-標準);
+  font-weight: 700;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準);
+}
+.code {
+  font-family: var(--family-番号の書体);
+}
+input.code {
+  width: 12em;
+  max-width: 100%;
+}
+.name {
+  min-width: 0;
+}
+.hint {
+  color: var(--color-補足の文字);
+}
+.candidates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.candidates li {
+  margin-block-end: var(--space-狭い);
+}
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

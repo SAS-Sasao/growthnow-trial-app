@@ -1,0 +1,33 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-狭い) var(--space-広い);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-狭い);
+}
+
+.list li[data-kind="注意"] {
+  color: var(--color-注意);
+}
+
+.list li[data-kind="エラー"] {
+  color: var(--color-エラー);
+}
+
+.list a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-狭い);
+  min-height: var(--ui-押す所);
+}
+
+.count {
+  font-family: var(--family-番号の書体);
+}

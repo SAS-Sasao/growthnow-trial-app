@@ -1,0 +1,39 @@
+.panel {
+  max-width: 40em;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.title {
+  padding: var(--space-標準) var(--space-広い);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.block,
+.actions,
+.contact {
+  padding: var(--space-標準) var(--space-広い);
+}
+
+.steps {
+  margin: 0;
+  padding: 0 var(--space-広い) var(--space-標準) var(--space-区画の間);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-広い);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-押す所);
+}
+
+.contact {
+  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
+  color: var(--color-補足の文字);
+}

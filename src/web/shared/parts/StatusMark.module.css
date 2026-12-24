@@ -1,0 +1,31 @@
+.mark {
+  display: inline-flex;
+  justify-content: center;
+  gap: var(--space-狭い);
+  min-width: 8em;
+  padding: 0 var(--space-狭い);
+  border: var(--size-罫線の太さ) solid currentcolor;
+  border-radius: var(--size-角の丸み);
+  background: var(--color-面);
+  white-space: nowrap;
+}
+
+.mark[data-tone="完了"] {
+  color: var(--color-完了);
+}
+
+.mark[data-tone="注意"] {
+  color: var(--color-注意);
+}
+
+.mark[data-tone="エラー"] {
+  color: var(--color-エラー);
+}
+
+.mark[data-tone="取り消し"] {
+  color: var(--color-取り消し);
+}
+
+.mark[data-tone="操作"] {
+  color: var(--color-操作);
+}

@@ -1,0 +1,70 @@
+.field,
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-狭い);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  display: inline-flex;
+  gap: var(--space-標準);
+  padding: 0;
+  font-weight: 700;
+}
+
+.required {
+  padding: 0 var(--space-狭い);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-radius: var(--size-角の丸み);
+  color: var(--color-文字);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準);
+  max-width: 100%;
+}
+
+.code,
+.number {
+  font-family: var(--family-番号の書体);
+}
+
+.number {
+  text-align: right;
+}
+
+.number:not([size]) {
+  width: 10em;
+}
+
+.unit,
+.hint {
+  color: var(--color-補足の文字);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-広い);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-狭い);
+  min-height: var(--ui-押す所);
+}

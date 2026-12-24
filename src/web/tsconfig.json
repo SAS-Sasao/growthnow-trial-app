@@ -8,7 +8,8 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
+    "resolveJsonModule": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["internal/src", "portal/src", "vite.config.ts"]
+  "include": ["internal/src", "portal/src", "shared", "vite.config.ts"]
 }

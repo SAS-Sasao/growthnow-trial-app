@@ -1,0 +1,34 @@
+.frame {
+  max-width: 48em;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-面);
+}
+
+.table th,
+.table td {
+  padding: var(--space-狭い) var(--space-標準);
+  border: var(--size-罫線の太さ) solid var(--color-細い罫線);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  white-space: nowrap;
+}
+
+.entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-広い);
+}
+
+.entries a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-押す所);
+}

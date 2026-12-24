@@ -1,0 +1,8 @@
+.figure {
+  font-family: var(--family-番号の書体);
+  white-space: nowrap;
+}
+
+.date {
+  white-space: nowrap;
+}

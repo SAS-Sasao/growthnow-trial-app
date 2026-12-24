@@ -1,0 +1,53 @@
+.panel {
+  min-width: 0;
+  padding: var(--space-広い);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.conditions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-広い) var(--space-区画の間);
+}
+.range {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.range legend {
+  padding: 0;
+  font-weight: bold;
+}
+.dates,
+.shortcuts,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-標準);
+}
+.shortcuts {
+  margin-block: var(--space-狭い);
+}
+.date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-狭い);
+}
+.number {
+  font-family: var(--family-番号の書体);
+  text-align: end;
+}
+.hint {
+  display: block;
+  color: var(--color-補足の文字);
+}
+.error {
+  display: block;
+}
+.actions {
+  justify-content: flex-end;
+  margin-top: var(--space-広い);
+}

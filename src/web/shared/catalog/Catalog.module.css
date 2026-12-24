@@ -1,0 +1,93 @@
+.frame {
+  max-width: 48em;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-面);
+}
+
+.table th,
+.table td {
+  padding: var(--space-狭い) var(--space-標準);
+  border: var(--size-罫線の太さ) solid var(--color-細い罫線);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  background: var(--color-見出しの面);
+}
+
+.table tbody {
+  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+/* 狭い幅でも字を折らず、枠の中で送る */
+.keep th,
+.keep td {
+  white-space: nowrap;
+}
+
+.entry {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-押す所);
+}
+
+.group {
+  white-space: nowrap;
+}
+
+.number {
+  color: var(--color-補足の文字);
+  font-family: var(--family-番号の書体);
+  white-space: nowrap;
+}
+
+.back {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-広い);
+}
+
+/* 見本の頁の中の区切り */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-標準);
+  min-width: 0;
+}
+
+.section > .frame,
+.section > .wide {
+  align-self: stretch;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-広い);
+}
+
+.swatch {
+  display: block;
+  width: 4em;
+  height: var(--size-押す所の最小);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.bar {
+  display: block;
+  height: var(--space-標準);
+  background: var(--color-操作);
+}
+
+.note {
+  color: var(--color-補足の文字);
+}

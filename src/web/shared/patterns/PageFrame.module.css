@@ -1,0 +1,11 @@
+.alerts,
+.zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-標準);
+  min-width: 0;
+}
+
+.narrow {
+  width: min(32em, 100%);
+}

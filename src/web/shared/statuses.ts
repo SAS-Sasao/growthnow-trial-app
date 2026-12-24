@@ -1,0 +1,43 @@
+// 区分の値の並びと色の役割を決める 1 か所（PA-10）。画面はこの順で出し、色と記号を自分で決めない
+import { SYMBOLS } from "./symbols";
+
+export type StatusTone = "完了" | "注意" | "エラー" | "取り消し" | "操作";
+
+/** 色の役割ごとの記号（symbols.ts の表）。「操作」は処理の途中 */
+export const STATUS_SYMBOLS: Readonly<Record<StatusTone, string>> = SYMBOLS;
+
+// 区分を足すとき: 原本（specs/design/{業務}/entities の enum）の順に { value, tone } の並びを書き、
+// STATUS_TABLE に区分の名前で 1 行足す（StatusMark の kind と status の型がそのまま付く）。状態でない区分は tone を書かない
+
+// 受注明細.状態（specs/design/sales/entities/EN-025.yaml の enum の順）
+export const ORDER_LINE_STATUSES = [
+  { value: "登録", tone: "操作" },
+  { value: "保留", tone: "注意" },
+  { value: "確定", tone: "完了" },
+  { value: "出荷指示済", tone: "操作" },
+  { value: "一部出荷", tone: "操作" },
+  { value: "出荷確定", tone: "完了" },
+  { value: "請求確定", tone: "完了" },
+  { value: "返品確定", tone: "完了" },
+  { value: "取り消し", tone: "取り消し" },
+  { value: "打ち切り", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 消費報告明細.読取方法（specs/design/sales/entities/EN-036.yaml の enum の順）
+export const CAPTURE_METHODS = ["バーコード", "手入力"] as const;
+
+export const STATUS_TABLE = {
+  受注明細: ORDER_LINE_STATUSES,
+  読取方法: CAPTURE_METHODS.map((value) => ({ value })),
+} as const satisfies Readonly<Record<string, readonly { value: string; tone?: StatusTone }[]>>;
+
+export type StatusKind = keyof typeof STATUS_TABLE;
+export type StatusValue<K extends StatusKind> = (typeof STATUS_TABLE)[K][number]["value"];
+
+export type OrderLineStatus = StatusValue<"受注明細">;
+export type CaptureMethod = (typeof CAPTURE_METHODS)[number];
+
+export function statusTone(kind: StatusKind, value: string): StatusTone | undefined {
+  const entries: readonly { value: string; tone?: StatusTone }[] = STATUS_TABLE[kind];
+  return entries.find((entry) => entry.value === value)?.tone;
+}

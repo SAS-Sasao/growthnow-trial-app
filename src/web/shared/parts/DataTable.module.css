@@ -1,0 +1,129 @@
+.root {
+  min-width: 0;
+  max-width: 100%;
+}
+/* 表は枠の中で縦横に送る。固定した見出しの下に、選んでいる行が隠れないようにする */
+.frame {
+  position: relative;
+  max-width: 100%;
+  max-height: 65vh;
+  overflow: auto;
+  scroll-padding-top: calc(var(--size-行の高さ) + var(--space-標準));
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.table {
+  table-layout: fixed;
+  min-width: 100%;
+  width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table th,
+.table td {
+  height: var(--size-行の高さ);
+  padding: var(--space-狭い) var(--space-標準);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-inline-end: calc(var(--ui-押す所) + var(--space-狭い));
+  background: var(--color-見出しの面);
+  border-bottom-color: var(--color-罫線);
+}
+/* 選ぶ欄の列は幅が狭いので、幅のつまみの分の余白を取らない */
+.table th.checkCell {
+  padding-inline: var(--space-標準);
+}
+.table .end {
+  text-align: end;
+  font-family: var(--family-番号の書体);
+}
+.mono {
+  font-family: var(--family-番号の書体);
+}
+.actionable {
+  cursor: pointer;
+}
+.table tr[aria-selected="true"] td {
+  background: var(--color-見出しの面);
+}
+/* 選んだ行は面の色のほかに、行の頭の罫線で分かる。選ぶ前も同じ幅を取り、字を動かさない */
+.table tr[aria-selected] td:first-child {
+  border-inline-start: var(--space-狭い) solid transparent;
+}
+.table tr[aria-selected="true"] td:first-child {
+  border-inline-start-color: var(--color-文字);
+}
+.count {
+  text-align: end;
+  padding-block-end: var(--space-狭い);
+}
+.empty {
+  margin-block-end: var(--space-標準);
+  padding: var(--space-広い);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.caution {
+  margin-block-end: var(--space-標準);
+}
+.table tbody tr:focus-visible {
+  outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
+}
+.sort {
+  min-height: var(--ui-押す所);
+  padding: 0;
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--ui-押す所);
+  cursor: col-resize;
+  touch-action: none;
+}
+.handle::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-狭い);
+  inset-inline-end: var(--space-狭い);
+  border-inline-end: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.checkColumn {
+  width: calc(var(--ui-押す所) + var(--space-広い));
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ui-押す所);
+  min-height: var(--ui-押す所);
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-標準) var(--space-広い);
+  padding-block: var(--space-標準);
+}
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

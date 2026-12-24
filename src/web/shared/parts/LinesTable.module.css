@@ -1,0 +1,72 @@
+.root {
+  min-width: 0;
+  max-width: 100%;
+}
+.frame {
+  /* 画面に出さない名前（絶対配置）を枠の中に収める */
+  position: relative;
+  max-width: 100%;
+  overflow: auto;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--space-狭い) var(--space-標準);
+  text-align: start;
+  /* 番号・単価・印・欄・ボタンの字を 1 本の線にそろえる。誤りの文で行が高くなっても線は変わらない */
+  vertical-align: baseline;
+  white-space: nowrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.table thead th {
+  background: var(--color-見出しの面);
+  border-bottom-color: var(--color-罫線);
+}
+.table tbody tr:nth-child(even) {
+  background: var(--color-縞の面);
+}
+.table .number,
+.table .end {
+  text-align: end;
+  font-family: var(--family-番号の書体);
+}
+.end input {
+  text-align: end;
+  font-family: var(--family-番号の書体);
+}
+/* 欄の部品（Fields）を入れた数の列も、欄の右端を見出しの右端にそろえる */
+.table td.end > div {
+  align-items: flex-end;
+}
+/* 帳簿の合計線 */
+.table tfoot th,
+.table tfoot td {
+  border-top: calc(3 * var(--size-罫線の太さ)) double var(--color-罫線);
+  border-bottom: 0;
+  font-weight: bold;
+}
+.error {
+  display: block;
+  white-space: normal;
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準);
+  padding-block: var(--space-標準);
+}
+.limit {
+  color: var(--color-補足の文字);
+}
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

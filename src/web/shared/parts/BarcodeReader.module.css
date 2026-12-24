@@ -1,0 +1,55 @@
+.root {
+  min-width: 0;
+}
+.frame {
+  padding: var(--space-広い);
+  background: var(--color-面);
+  border: calc(2 * var(--size-罫線の太さ)) solid var(--color-罫線);
+}
+.frame video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+}
+.description {
+  margin-block: 0 var(--space-標準);
+}
+.manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準);
+  margin-top: var(--space-広い);
+}
+.manual input,
+.code {
+  font-family: var(--family-番号の書体);
+}
+.notice {
+  min-height: 1.5em;
+}
+.result {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-面);
+}
+.table caption {
+  text-align: start;
+  font-weight: bold;
+  padding-block: var(--space-狭い);
+}
+.table th,
+.table td {
+  padding: var(--space-狭い) var(--space-標準);
+  text-align: start;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.table th {
+  background: var(--color-見出しの面);
+  border-bottom-color: var(--color-罫線);
+  white-space: nowrap;
+}

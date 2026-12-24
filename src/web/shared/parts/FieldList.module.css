@@ -1,0 +1,43 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18em, 100%), 1fr));
+  /* 罫線は組の外側に引き、すき間で重ねる。段の余りは面も線も持たない */
+  gap: var(--size-罫線の太さ);
+  margin: 0;
+  padding: var(--size-罫線の太さ);
+}
+
+.pair {
+  display: flex;
+  min-width: 0;
+  background: var(--color-面);
+  outline: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.pair dt {
+  flex: 0 0 8em;
+  padding: var(--space-狭い) var(--space-標準);
+  background: var(--color-見出しの面);
+}
+
+.pair dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-狭い) var(--space-標準);
+  overflow-wrap: anywhere;
+}
+
+.pair[data-kind="code"] dd,
+.pair[data-kind="number"] dd {
+  font-family: var(--family-番号の書体);
+}
+
+.pair[data-kind="number"] dd {
+  text-align: right;
+}
+
+.pair[data-total] {
+  border-top: calc(var(--size-罫線の太さ) * 3) double var(--color-罫線);
+  font-weight: 700;
+}
