@@ -23,5 +23,5 @@ before_counts:
   spec_check_release_spec_features: "エラー 92（R6 65・V4 7・D2 7・P2 3・G3 2・D1 2・V3 1・UI1 1・UI11 1・TC1 1・TC5 1・D25 1）"
 stages:
   - name: 1 問合せの仮置き
-    ended: "20:05"
+    ended: "19:56"
     result: "検査で止まる 65 件と、共通の機能の点検（V3・V4）に当たる要件の問合せ 6 件（INQ-115〜119・122）を仮置きにし、DC-103〜173 を起こした。DC-174（手元のパスワード）・DC-175（足す機能と画面）も書いた"
