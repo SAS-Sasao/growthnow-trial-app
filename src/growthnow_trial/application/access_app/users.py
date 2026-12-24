@@ -214,7 +214,8 @@ class ManageUsersAndRoles:
                          registration.institution_code)
             if needs_account:
                 ask(self.provider.create_account, login_id, email, generate_temporary_password(login_id),
-                    user_type=user_type, undo=lambda: self.provider.delete_account(login_id))
+                    user_type=user_type, undo=lambda: self.provider.delete_account(login_id),
+                    undo_on_commit=True)
             result = {"user_id": user_id, "version": 1}
             if owner["contact_no"]:
                 result["contact_no"] = owner["contact_no"]
@@ -282,7 +283,7 @@ class ManageUsersAndRoles:
 
     def _tell_provider(self, ask, old_login_id: str, login_id: str, suspend: bool, changes: dict,
                        old_email: str | None) -> None:
-        """戻せる依頼を先に、知らせのメールを送るメールアドレスの変更を最後に頼む。"""
+        """後の依頼の失敗で戻せる依頼を先に、知らせのメールを送るメールアドレスの変更を最後に頼む。"""
         provider = self.provider
         if login_id != old_login_id:
             ask(provider.change_login_id, old_login_id, login_id,

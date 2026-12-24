@@ -22,8 +22,10 @@ class LocalFileMailSender:
         message["Subject"] = subject
         message["Date"] = formatdate(localtime=True)
         message.set_content(body, cte="8bit")
-        self.mail_dir.mkdir(parents=True, exist_ok=True)
+        # 本文に仮のパスワードと再設定のリンクが入るので、持ち主だけが読めるように作る
+        self.mail_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         name = f"{time.time_ns():020d}-{uuid.uuid4().hex}.eml"
         temporary = self.mail_dir / f".{name}.tmp"
-        temporary.write_bytes(message.as_bytes())
+        with os.fdopen(os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+            stream.write(message.as_bytes())
         os.replace(temporary, self.mail_dir / name)

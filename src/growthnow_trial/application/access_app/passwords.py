@@ -6,7 +6,7 @@ import time
 from ...domain import audit
 from ...domain.access import PasswordPolicy
 from ..audit_app import RecordOperation
-from ..common import Actor, BusinessError, Clock
+from ..common import Actor, BusinessError, Clock, LockTimeout
 from .common import log, run_with_provider
 from .ports import AccessUnitOfWorkFactory, IdentityProvider
 from .users import require_version, target_user
@@ -22,7 +22,7 @@ def _record(uow, clock, user_id, function_id, client_address, detail, login_id_i
         client_address=client_address)
 
 
-def _check_policy(provider, new_password: str, login_id: str, is_current: bool) -> None:
+def _check_policy(new_password: str, login_id: str, is_current: bool) -> None:
     reasons = PasswordPolicy.violations(new_password, login_id)
     if is_current:
         reasons.append("今と同じパスワードは使えません")
@@ -39,13 +39,29 @@ class RequestPasswordReset:
 
     def run(self, login_id: str, client_address: str | None) -> None:
         started = time.monotonic()
+        try:
+            self._accept(login_id, client_address, send=True)
+        except LockTimeout:
+            # 利用者の行を待ち切れない。案内は送らず申込だけを残して、同じ応答を返す(登録の有無を分からせない)
+            log.error("再設定の申込で利用者の行を待ち切れず、案内を送らなかった")
+            self._accept(login_id, client_address, send=False)
+        remaining = RESET_REQUEST_FLOOR_SECONDS - (time.monotonic() - started)
+        if remaining > 0:
+            time.sleep(remaining)
+
+    def _accept(self, login_id: str, client_address: str | None, *, send: bool) -> None:
+        """申込を記録して案内を頼む。送るときは、利用者の行を取ってから宛先を読み、依頼が済むまで持つ。
+
+        メールアドレスの変更と停止は同じ行を取るので、読んだ宛先が依頼の前に古くならない(DC-191)。
+        ロックの順は DB の行 → 認証の仕組みの状態。
+        """
         with self.uow_factory() as uow:
-            user = uow.users.find_by_login(login_id)
+            user = uow.users.find_by_login(login_id, for_update=send)
             if user is not None and user.is_batch:
                 user = None
             _record(uow, self.clock, user.user_id if user else None, "FN-050", client_address,
                     "パスワード再設定の申込", None if user else login_id)
-            email = uow.users.profile(user).get("email") if user and not user.is_suspended else None
+            email = uow.users.profile(user).get("email") if send and user and not user.is_suspended else None
             try:
                 if email:
                     self.provider.request_password_reset(login_id, email=email, user_type=user.user_type)
@@ -53,9 +69,6 @@ class RequestPasswordReset:
                     self.provider.note_reset_request(login_id)
             except Exception as exc:  # noqa: BLE001  失敗しても同じ応答を返す(DC-188)
                 log.error("再設定の案内の依頼が失敗した（%s）", type(exc).__name__)
-        remaining = RESET_REQUEST_FLOOR_SECONDS - (time.monotonic() - started)
-        if remaining > 0:
-            time.sleep(remaining)
 
 
 class SetNewPassword:
@@ -73,7 +86,7 @@ class SetNewPassword:
             user = uow.users.get(found.user_id, for_update=True)
             if user.is_suspended:
                 raise BusinessError("RESET_TOKEN_INVALID")
-            _check_policy(self.provider, new_password, user.login_id,
+            _check_policy(new_password, user.login_id,
                           self.provider.is_current_password(user.login_id, new_password))
             uow.users.update_user(user.user_id, {}, user.version, Actor(user.user_id, "FN-050"))
             _record(uow, self.clock, user.user_id, "FN-050", client_address, "パスワードの再設定")
@@ -100,7 +113,7 @@ class ChangePassword:
             if error.code == "ACCOUNT_LOCKED":
                 self._end_locked_sessions(user_id, client_address)
             raise
-        _check_policy(self.provider, new, user.login_id, new == current)
+        _check_policy(new, user.login_id, new == current)
 
         def work(uow, ask):
             locked = uow.users.get(user_id, for_update=True)

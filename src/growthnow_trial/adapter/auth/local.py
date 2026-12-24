@@ -271,8 +271,12 @@ class LocalIdentityProvider:
         return "\n".join(lines) + "\n"
 
     def change_login_id(self, login_id: str, new_login_id: str) -> None:
+        """コミットの失敗の後のやり直し(この ID から変えた先がもう新しい ID)は、何も変えずに成功にする。"""
         with self._state() as state:
             if self._exists(state, new_login_id):
+                renamed = state.get(new_login_id, {}).get("renamed_from") == login_id
+                if renamed and not self._exists(state, login_id):
+                    return
                 raise ValueError("account already exists")
             if not self._exists(state, login_id):
                 return
@@ -283,6 +287,7 @@ class LocalIdentityProvider:
                 state[login_id] = {"removed": True}
             entry["account"] = new_login_id not in self._codes
             entry.pop("reset", None)
+            entry["renamed_from"] = login_id
             state[new_login_id] = entry
 
     def change_email(self, login_id: str, email: str, *, old_email: str | None = None) -> None:
