@@ -12441,7 +12441,7 @@ paths:
       - OPERATION_LOG_FAILED
       - ACCOUNT_LOCKED
       - PASSWORD_CHANGE_REQUIRED
-  /auth/local/login:
+  /api/auth/local/login:
     post:
       x-id: API-113
       x-fn:

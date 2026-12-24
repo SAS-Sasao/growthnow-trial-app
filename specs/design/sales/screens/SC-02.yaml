@@ -48,7 +48,7 @@ events:
 - {trigger: 注文を出すのボタン・取引停止, action: 受け付けない, api: API-010, message: MSG-04}
 - {trigger: 注文を変更のボタン（注文履歴から開いたとき）, action: 確定の前の注文を直す, api: [API-012, API-013], next: SC-18, message: MSG-05}
 - {trigger: 注文を取り消すのボタン（注文履歴から開いたとき）, action: 確定の前の注文を取り消す, api: API-014, next: SC-18, message: MSG-06}
-- {trigger: Web 注文を使えない医療機関だった, action: 注文を受けず、理由を出す, api: [API-009, API-010, API-013], message: MSG-20}
+- {trigger: Web 注文を使えない医療機関だった, action: 注文を受けず、理由を出す, api: [API-010, API-013], message: MSG-20}
 - {trigger: 変更・取消で確定の後だった, action: 保存しない, api: [API-013, API-014], message: MSG-07}
 - {trigger: 変更・取消で版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-013, API-014], message: MSG-C01}
 - {trigger: 変更・取消で混み合って医療機関の行を取れない, action: 保存せず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: [API-013, API-014], fn: [FN-003], message: MSG-C02}
