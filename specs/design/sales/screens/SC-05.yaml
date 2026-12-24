@@ -55,6 +55,7 @@ fields:
 - {name: 倉庫通知日時, area: 出荷停止, io: 表示, maps_to: ロット.倉庫通知日時, type: timestamp, check: 登録から 15 分を過ぎて空なら注意の印}
 events:
 - {trigger: 回収の対象を探すのボタン, action: 検索を受け付けて検索の番号を出し、結果が出るまで状況を出す, api: API-035, fn: [FN-030], message: MSG-01}
+- {trigger: "出荷先が 1,000 件を超えた", action: "画面には 1,000 件まで出し、全件は CSV で出すよう案内する（DC-156・DC-158）", api: API-036, message: MSG-08}
 - {trigger: 検索の結果が出た（状況を見に行く）, action: 出荷先の一覧と預託在庫の残りを出す, api: API-036, fn: [FN-031], message: MSG-02}
 - {trigger: 一覧を CSV で出すのボタン, action: 回収対象一覧の CSV を出す（出力として操作記録に残る）, api: API-036, fn: [FN-031], message: MSG-C15}
 - {trigger: このロットを出荷停止のボタン（SH-05 だけに出す）, action: 出荷停止理由を入れさせ、確認してからロットを出荷停止にし、倉庫管理システムへ知らせる送信待ちに入れる, api: API-037, fn: [FN-030, FN-013], message: MSG-04}
@@ -71,3 +72,4 @@ messages:
 - {ref: MSG-C03, when: DUPLICATE_REQUEST}
 - {ref: MSG-C04, when: IDEMPOTENCY_KEY_MISMATCH}
 - {ref: MSG-C12}
+- {id: MSG-08, kind: 注意, text: "出荷先が 1,000 件を超えました。画面には 1,000 件まで出します。全件は「一覧を CSV で出す」で出してください", when: RESULT_LIMIT_OVER, own: 条件を絞らせず全件を CSV で渡す（回収の対象は漏らせないため）}

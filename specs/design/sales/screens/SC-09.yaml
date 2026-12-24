@@ -12,13 +12,14 @@ slots: {detail: [選んだ受注]}
 actions:
   - {label: 承認して確定, kind: 主}
   - {label: 探す, kind: 通常}
+  - {label: 条件を消す, kind: 通常}
   - {label: 受注照会を開く, kind: 通常}
   - {label: 承認しないで止める, kind: 取り返せない, confirm: MSG-05}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 承認待ちの件数]}
-  - {name: 検索条件, items: [受注日, 医療機関, 保留理由, 受付者, 探すのボタン]}
+  - {name: 検索条件, items: [受注日, 医療機関, 保留理由, 受付者, 探すのボタン, 条件を消すのボタン]}
   - {name: 一覧, items: [受注番号, 受注日, 医療機関, 医療機関名, 税抜合計金額, 与信限度額, 与信の残り, 超える額, 保留理由, 受付者, 保留からの営業日]}
   - {name: 選んだ受注, items: [受注の明細, 承認のコメント, 取消理由]}
   - {name: 操作, items: [承認して確定, 受注照会を開く, 承認しないで止める, メニューに戻る]}
@@ -47,6 +48,8 @@ fields:
 - {name: 取消理由, area: 選んだ受注, io: 入力, maps_to: 受注明細.取消理由, type: string(200), check: 承認しないで止めるときは必須}
 events:
 - {trigger: 画面を開いた・探すのボタン, action: 受注日の初めの値を置かず、保留の受注を古い順に出す（DC-156）, api: API-008, fn: [FN-009], message: MSG-C10}
+- {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
+- {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-008, message: MSG-C08}
 - {trigger: 一覧の行を選んだ, action: 受注の明細を下に出す, api: API-004}
 - {trigger: 承認して確定のボタン, action: 与信の超過を承認し、システムが受注を確定する, api: API-002, fn: [FN-009, FN-010], message: MSG-01}
 - {trigger: 承認しないで止めるのボタン, action: 取消理由を入れさせ、確認の窓（MSG-05）を出してから止める。受注の明細を取り消しにし、登録した営業事務と担当の営業へ知らせる。医療機関へは営業事務が連絡する（DC-146）, api: API-007, fn: [FN-009], message: MSG-02}
@@ -66,3 +69,4 @@ messages:
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {id: MSG-05, kind: 確認, text: "受注 {受注番号} を承認しないで止めます。明細はすべて取り消しになり、戻せません。止めますか", when: 承認しないで止めるのボタンを押した（DC-146・DC-181）}
 - {ref: MSG-C12}
+- {ref: MSG-C08, vars: {対象: 承認待ちの受注, 上限: '1,000'}, when: RESULT_LIMIT_OVER}

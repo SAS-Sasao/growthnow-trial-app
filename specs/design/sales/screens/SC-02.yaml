@@ -51,6 +51,7 @@ events:
 - {trigger: 注文の照会へのボタン, action: 入力が残っていれば捨ててよいかを確認して、注文履歴へ移る（注文の取消は、取り消す明細と理由を入れる注文履歴だけで行う。DC-180）, next: SC-18, message: MSG-C12}
 - {trigger: Web 注文を使えない医療機関だった, action: 注文を受けず、理由を出す, api: [API-010, API-013], message: MSG-20}
 - {trigger: 変更で確定の後だった, action: 保存しない, api: API-013, message: MSG-07}
+- {trigger: 納品先か商品がマスタに無い（使えなくなったものを含む）, action: 保存しない, api: [API-010, API-013], message: MSG-C22}
 - {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-013, message: MSG-C01}
 - {trigger: 変更で混み合って医療機関の行を取れない, action: 保存せず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: API-013, fn: [FN-003], message: MSG-C02}
 - {trigger: メニューに戻るのボタン, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-15, message: MSG-C12}
@@ -64,9 +65,11 @@ messages:
 - {id: MSG-04, kind: エラー, text: ご注文をお受けできません。担当の営業へご連絡ください, when: INSTITUTION_SUSPENDED}
 - {id: MSG-05, kind: 完了, text: ご注文を変更しました, when: 変更できた, own: 医療機関の担当者に向けた丁寧な言い方にする}
 - {id: MSG-20, kind: エラー, text: この医療機関は Web 注文を使えません。ご注文は営業事務へご連絡ください, when: WEB_ORDER_NOT_ALLOWED（DC-179）}
-- {id: MSG-07, kind: エラー, text: 確定した注文は直せません。営業事務へご連絡ください, when: ORDER_NOT_CHANGEABLE}
+- {id: MSG-07, kind: エラー, text: 確定した注文は、変更も取り消しもできません。営業事務へご連絡ください, when: ORDER_NOT_CHANGEABLE}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}
 - {id: MSG-10, kind: 注意, text: 1 回のご注文は 99 品目までです。超える分はご注文を分けてお出しください, when: 99 行のときに足そうとした（DC-157）}
 - {ref: MSG-C02, when: LOCK_TIMEOUT（503。DC-091 の共通の文）}
 - {id: MSG-11, kind: エラー, text: '数量は 1〜9,999 でお入れください', when: 数量が範囲の外（VALIDATION_ERROR。上限は DC-157）}
+- {ref: MSG-C22, vars: {対象: 納品先}, when: 納品先を引けない（MASTER_NOT_FOUND）}
+- {ref: MSG-C22, vars: {対象: 商品}, when: 商品を引けない（MASTER_NOT_FOUND）}

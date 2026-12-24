@@ -37,6 +37,7 @@ events:
 - {trigger: 請求先を変更のボタン, action: '請求先を直す。締め日区分を変えたときは、結び付いた医療機関の締め日区分をまとめて変え、変わった医療機関を一覧に出す', api: API-051, fn: [FN-047], message: MSG-C14}
 - {trigger: 変更で請求先の行を取れない, action: 保存せず、少し待ってからのやり直しを案内する, api: API-051, message: MSG-C02}
 - {trigger: 登録でコードが重なった, action: 登録しない, api: API-050, message: MSG-C16}
+- {trigger: 結び付いた医療機関が 2 つ以上あるまま、請求区分を医療機関ごとに変えようとした, action: 保存しない（DC-179）, api: API-051, message: MSG-07}
 - {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-051, message: MSG-C01}
 - {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-21, message: MSG-C12}
 messages:
@@ -46,3 +47,4 @@ messages:
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {ref: MSG-C12}
+- {id: MSG-07, kind: エラー, text: 結び付いた医療機関が 2 つ以上あるため、請求区分を医療機関ごとに変えられません。先に医療機関マスタで、ほかの医療機関の請求先を変えてください, when: BILLING_TYPE_MISMATCH}

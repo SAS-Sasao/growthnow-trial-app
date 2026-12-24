@@ -133,22 +133,22 @@ items:
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
+- id: CC-048
+  key: api:codes:OPERATION_LOG_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 4 API に書いている
+  where: [API-048, API-073, API-086, API-094]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない（ほかのエラーの組と同じ扱い）
+  owner: interface-designer
 - id: CC-026
   key: api:codes:OPERATION_LOG_FAILED+VERSION_CONFLICT
   layer: API
   kind: エラーのコードの組
   found: 同じエラーの組を 4 API に書いている
   where: [API-045, API-046, API-108, API-111]
-  decision: 採らない
-  to: ''
-  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
-  owner: interface-designer
-- id: CC-030
-  key: api:codes:REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
-  layer: API
-  kind: エラーのコードの組
-  found: 同じエラーの組を 4 API に書いている
-  where: [API-003, API-021, API-028, API-036]
   decision: 採らない
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
@@ -173,15 +173,15 @@ items:
   to: ''
   reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
-- id: CC-048
-  key: api:codes:OPERATION_LOG_FAILED+RESULT_LIMIT_OVER
+- id: CC-049
+  key: api:codes:OPERATION_LOG_FAILED+REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
   layer: API
   kind: エラーのコードの組
   found: 同じエラーの組を 3 API に書いている
-  where: [API-048, API-086, API-094]
+  where: [API-003, API-021, API-028]
   decision: 採らない
   to: ''
-  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない（ほかのエラーの組と同じ扱い）
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
   owner: interface-designer
 - id: CC-031
   key: api:shape
@@ -313,6 +313,16 @@ items:
   to: architecture.yaml
   reason: ''
   owner: system-architect
+- id: CC-030
+  key: api:codes:REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
 - id: CC-045
   key: api:codes:DUPLICATE_KEY+OPERATION_LOG_FAILED+VERSION_CONFLICT
   layer: API
@@ -453,13 +463,3 @@ items:
   to: ui-parts.yaml#MSG-C18
   reason: 部品の原本にある
   owner: common_scan
-- id: CC-049
-  key: api:codes:OPERATION_LOG_FAILED+REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
-  layer: API
-  kind: エラーのコードの組
-  found: 一覧の CSV を返す API が同じ組を持つ
-  where: [API-003, API-021, API-028]
-  decision: 採らない
-  to: ''
-  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
-  owner: interface-designer

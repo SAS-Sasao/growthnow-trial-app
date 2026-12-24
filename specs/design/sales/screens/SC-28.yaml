@@ -13,6 +13,7 @@ slots: {bulk: [訂正]}
 actions:
   - {label: 確認して請求対象に確定, kind: 主}
   - {label: 探す, kind: 通常}
+  - {label: 条件を消す, kind: 通常}
   - {label: 明細を訂正, kind: 通常}
   - {label: 棚卸差登録へ, kind: 通常}
   - {label: 報告を取り消す, kind: 取り返せない, confirm: MSG-C21}
@@ -20,7 +21,7 @@ actions:
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 確認待ちの件数]}
-  - {name: 検索条件, items: [報告日時, 使用日, 病院, 商品, 状態, 報告区分, 読取方法, 探すのボタン]}
+  - {name: 検索条件, items: [報告日時, 使用日, 病院, 商品, 状態, 報告区分, 読取方法, 探すのボタン, 条件を消すのボタン]}
   - {name: 一覧, items: [消費報告番号, 明細番号, 病院名, 報告日時, 報告者, 使用日, 商品, 商品名, ロット番号, シリアル番号, 消費数量, 単価, 金額, 読取方法, 報告区分, 状態]}
   - {name: 訂正, items: [商品, ロット番号, シリアル番号, 使用日, 消費数量, 取消の理由]}
   - {name: 操作, items: [確認して請求対象に確定, 明細を訂正, 棚卸差登録へ, 報告を取り消す, メニューに戻る]}
@@ -55,6 +56,8 @@ fields:
 - {name: 取消の理由, area: 訂正, io: 入力, type: string(200), check: 報告を取り消すときは必須}
 events:
 - {trigger: 画面を開いた・探すのボタン, action: 条件に合う消費報告を出す（初めは状態が入力のもの）, api: API-028, fn: [FN-023], message: MSG-06}
+- {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
+- {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-028, message: MSG-C08}
 - {trigger: 確認して請求対象に確定のボタン, action: 選んだ報告（明細）を確認にし、システムが請求対象にする, api: API-029, fn: [FN-023], message: MSG-01}
 - {trigger: 単価が無い行を確認しようとした, action: その行は確認せず「単価なし」と出す。営業事務が本社の商品部へ標準単価の登録を頼み、登録の後に確認する（DC-127）, api: API-029, fn: [FN-023], message: MSG-07}
 - {trigger: 明細を訂正のボタン（締めの前）, action: 明細を直し、預託在庫の残りを差し引きで直す。単価は使用日で当て直す, api: API-030, fn: [FN-023, FN-022, FN-007], message: MSG-02}
@@ -78,3 +81,4 @@ messages:
 - {ref: MSG-C12}
 - {ref: MSG-C21, vars: {対象: 消費報告の明細, 明細番号: 選んだ行の消費報告番号と明細番号}, when: 報告を取り消すのボタンを押した}
 - {ref: MSG-C15, vars: {対象: 消費報告の一覧}, when: REPORT_OUTPUT_FAILED}
+- {ref: MSG-C08, vars: {対象: 消費報告, 上限: '1,000'}, when: RESULT_LIMIT_OVER}

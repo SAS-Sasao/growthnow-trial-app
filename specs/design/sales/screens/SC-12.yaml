@@ -16,6 +16,7 @@ actions:
   - {label: 消し込む, kind: 主}
   - {label: 明細を取り込む, kind: 通常}
   - {label: 探す, kind: 通常}
+  - {label: 条件を消す, kind: 通常}
   - {label: 請求書を探す, kind: 通常}
   - {label: 請求書の一覧へ, kind: 通常}
   - {label: 消込を取り消す, kind: 取り返せない, confirm: MSG-C11}
@@ -24,7 +25,7 @@ layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
   - {name: 取り込み, items: [入金の明細のファイル, 取り込んだ件数, 自動で消し込んだ件数, 残った件数]}
-  - {name: 検索条件, items: [入金日, 振込依頼人名, 請求先, 入金額, 消込状態, 探すのボタン]}
+  - {name: 検索条件, items: [入金日, 振込依頼人名, 請求先, 入金額, 消込状態, 探すのボタン, 条件を消すのボタン]}
   - {name: 一覧, items: [入金番号, 入金日, 振込依頼人名, 摘要, 入金額, 消込済金額, 残り, 請求先, 消込状態]}
   - {name: 割り当て, items: [請求書番号, 請求先名, 請求日, 請求金額, 入金済金額, 請求の残り, 消込額]}
   - {name: これまでの消込, items: [消込番号, 請求書番号, 消込額, 消込日, 消込方法, 状態]}
@@ -63,6 +64,8 @@ events:
 - {trigger: 取り込みに失敗した, action: 取り込まない（銀行から明細を取り直して取り込み直す）, api: API-072, message: MSG-02}
 - {trigger: 同じファイルを取り込もうとした, action: 取り込まない, api: API-072, message: MSG-03}
 - {trigger: 探すのボタン, action: 消し込めていない入金を出す, api: API-073, fn: [FN-046], message: MSG-C10}
+- {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
+- {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: [API-063, API-073], message: MSG-C08}
 - {trigger: 入金の行を選んだ, action: 入金とこれまでの消込を出す, api: API-074}
 - {trigger: 請求書を探すのボタン, action: 入金の請求先の、入金済でない請求書を出す, api: API-063, fn: [FN-046]}
 - {trigger: 消し込むのボタン（Ctrl+Enter）, action: 割り当てた請求書に消し込む。足りない分は売掛に残る, api: API-075, fn: [FN-046], message: MSG-04}
@@ -88,3 +91,4 @@ messages:
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}
 - {ref: MSG-C11, vars: {対象: 消込, 番号: 消込番号}, when: 消込を取り消すのボタンを押した}
+- {ref: MSG-C08, vars: {対象: 入金か請求書, 上限: '1,000'}, when: RESULT_LIMIT_OVER}

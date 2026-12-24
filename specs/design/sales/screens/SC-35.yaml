@@ -38,9 +38,11 @@ events:
 - {trigger: 営業日カレンダーを保存のボタン（情報システム部だけに出す）, action: 変えた日の分をまとめて保存する。既定に戻した日は登録を消す。操作の記録に残る, api: API-108, fn: [FN-049], message: MSG-C14}
 - {trigger: センター稼働日を保存のボタン（物流センターの事務だけに出す）, action: 変えた日の分をまとめて保存する。既定に戻した日は登録を消す。操作の記録に残る, api: API-109, fn: [FN-049], message: MSG-C14}
 - {trigger: 他の人が先に更新した（版が違う）, action: 保存せず、暦を出し直す操作を出す。入れた値は残す, api: [API-108, API-109], message: MSG-C01}
+- {trigger: 物流センターがマスタに無い, action: 出さない・保存しない, api: [API-107, API-109], message: MSG-C22}
 - {trigger: メニューに戻るのボタン（Esc）, action: 保存していない変更があれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
 - {id: MSG-01, kind: 案内, text: この年の暦はまだ登録されていません。既定の営業日を出しています。違う日を直して保存してください, when: 対象の年の行が無い}
 - {ref: MSG-C14, vars: {対象: 暦}}
 - {ref: MSG-C01}
 - {ref: MSG-C12}
+- {ref: MSG-C22, vars: {対象: 物流センター}, when: 物流センターを引けない（MASTER_NOT_FOUND）}

@@ -7,12 +7,13 @@ basis:
 pattern: PT-01
 actions:
   - {label: 探す, kind: 主}
+  - {label: 条件を消す, kind: 通常}
   - {label: PDF をダウンロード, kind: 通常}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
     - {name: 見出し, items: [画面の名前, ログインした人, 所属の医療機関]}
-    - {name: 検索条件, items: [請求日, 請求書番号, 探すのボタン]}
+    - {name: 検索条件, items: [請求日, 請求書番号, 探すのボタン, 条件を消すのボタン]}
     - {name: 一覧, items: [請求書番号, 請求日, 請求金額, 状態, 発行日時, PDF をダウンロードのボタン]}
     - {name: 操作, items: [メニューに戻る]}
 search:
@@ -35,6 +36,7 @@ fields:
 events:
   - {trigger: 画面を開く, action: 既定の条件で請求書を探す, api: API-070}
   - {trigger: 探すのボタン, action: 条件で請求書を探す, api: API-070, message: MSG-C10}
+  - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: PDF をダウンロードのボタン（行ごと。状態が発行確定のときだけ押せる）, action: 請求書の PDF の期限つきの URL（15 分）を取り、PDF をダウンロードする。出力として操作記録に残る, api: API-071, fn: FN-027, message: MSG-02}
   - {trigger: PDF をダウンロードのボタン（取り消した請求書）, action: ダウンロードさせない, api: API-071, message: MSG-03}
   - {trigger: PDF をダウンロードのボタン（PDF を作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-071, message: MSG-05}

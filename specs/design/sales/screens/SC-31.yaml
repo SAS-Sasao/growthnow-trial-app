@@ -36,6 +36,7 @@ events:
 - {trigger: 確認用のパスワードが違う, action: 送らず、欄の下に出す, message: MSG-05}
 - {trigger: パスワードが決まりに合わない（PASSWORD_POLICY_VIOLATION）, action: 登録せず、合わない理由を欄の下に出す, api: API-103, fn: [FN-050], message: MSG-04}
 - {trigger: リンクの期限が切れた・もう使った（RESET_TOKEN_INVALID）, action: 変えず、申し込み直すよう出して申込の区画へ戻す, api: API-103, fn: [FN-050], message: MSG-03}
+- {trigger: 認証の仕組みへの依頼が失敗した（INTERNAL_ERROR）, action: 変えない, api: API-103, fn: [FN-050], message: MSG-C17}
 - {trigger: ログインに戻るのボタン（Esc）, action: ログインの画面へ戻る, next: SC-11}
 messages:
 - {id: MSG-01, kind: 案内, text: 登録のあるログイン ID には、再設定の案内をメールで送りました。メールのリンクは 30 分以内に 1 回だけ使えます, when: 申込を受け付けた（登録の有無にかかわらず同じ）}
@@ -43,3 +44,4 @@ messages:
 - {id: MSG-03, kind: エラー, text: このリンクは期限が切れたか、もう使われています。もう一度申し込んでください, when: RESET_TOKEN_INVALID}
 - {id: MSG-04, kind: エラー, text: このパスワードは使えません。12〜64 文字で、よく使われるもの・ログイン ID を含むもの・今と同じものを避けてください, when: PASSWORD_POLICY_VIOLATION}
 - {id: MSG-05, kind: エラー, text: 2 つのパスワードが違います。同じものを入れてください, when: 確認用の欄が新しいパスワードと違う}
+- {ref: MSG-C17, when: INTERNAL_ERROR}

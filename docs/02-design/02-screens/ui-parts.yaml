@@ -106,6 +106,7 @@ parts:
       - {rule: "合計の行を出し、合計の上は二重の罫線（帳簿の合計線）にする", checked_by: 目視}
   - id: PA-05
     name: コードで名前を引く欄
+    handles: [MASTER_NOT_FOUND]
     a11y:
       - {sc: "4.1.3", rule: "引いた名前と、引けないことを読み上げに伝える", checked_by: 目視}
       - {sc: "3.3.7", rule: "一度入れた値を入れ直させない", checked_by: 目視}
@@ -126,7 +127,7 @@ parts:
   - id: PA-07
     name: メッセージ
     wraps: ["antd#message", "antd#notification", "antd#Alert", "@mui/material#Snackbar", "@mui/material#Alert", "react-toastify", "sonner", "react-hot-toast"]
-    handles: [VALIDATION_ERROR, OPERATION_LOG_FAILED, DUPLICATE_KEY]
+    handles: [VALIDATION_ERROR, OPERATION_LOG_FAILED, DUPLICATE_KEY, INTERNAL_ERROR]
     a11y:
       - {sc: "1.4.1", rule: "色だけで種類を伝えない", checked_by: 目視}
       - {sc: "3.3.1", rule: "誤りを文字で示す", checked_by: 目視}
@@ -380,8 +381,11 @@ messages:
   - {id: MSG-C14, kind: 完了, words: ["変更できた"], when: "変更できた", text: "{対象}を変更しました。"}
   - {id: MSG-C15, kind: エラー, code: REPORT_OUTPUT_FAILED, words: [], when: "一覧・帳票を作れない", text: "{対象}を出せませんでした。急ぐときは控えのファイルを使ってください。"}
   - {id: MSG-C16, kind: エラー, code: DUPLICATE_KEY, words: [], when: "同じコードがもうある", text: "同じ{対象}がもう登録されています。"}
-  - {id: MSG-C17, kind: エラー, words: ["想定外の失敗"], when: "想定外の失敗（システムのエラー）", text: "システムの中で誤りが起きました。時間をおいてもう一度操作してください。続くときは問合せ窓口へご連絡ください。"}
+  - {id: MSG-C17, kind: エラー, code: INTERNAL_ERROR, words: ["想定外の失敗"], when: "想定外の失敗（システムのエラー）", text: "システムの中で誤りが起きました。時間をおいてもう一度操作してください。続くときは問合せ窓口へご連絡ください。"}
   - {id: MSG-C18, kind: 完了, words: ["出せた"], when: "一覧・帳票を出せた", text: "{対象}を出しました。"}
   - {id: MSG-C19, kind: 注意, code: PASSWORD_CHANGE_REQUIRED, words: [], when: "仮のパスワードのまま使おうとした", text: "仮のパスワードを使っています。パスワードを変更してから使ってください。"}
   - {id: MSG-C20, kind: 完了, words: ["取り消せた"], when: "取り消せた", text: "{対象}を取り消しました。"}
   - {id: MSG-C21, kind: 確認, words: [], when: "明細を選んで取り消す前", text: "{対象} {明細番号} を取り消します。取り消した明細は戻せません。取り消しますか。"}
+  - {id: MSG-C22, kind: エラー, code: MASTER_NOT_FOUND, words: [], when: "入れたコードがマスタに無い", text: "{対象}がマスタにありません。探して選び直してください。"}
+  - {id: MSG-C23, kind: 完了, words: [], when: "明細を選んで取り消せた", text: "{対象}を取り消しました（明細 {明細番号}）。"}
+  - {id: MSG-C24, kind: 情報, words: [], when: "保留の受注の一部の明細を取り消した", text: "この受注は保留のままです。残りの明細は経理の承認か、受注の変更で進みます。"}

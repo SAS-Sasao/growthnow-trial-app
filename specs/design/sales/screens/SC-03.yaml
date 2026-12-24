@@ -46,6 +46,7 @@ fields:
 - {name: 出荷停止（一覧）, area: 一覧, io: 表示, maps_to: ロット.出荷停止, type: boolean, check: 出荷停止はエラーの印と「出荷停止」の文字}
 - {name: 在庫基準日時, area: 一覧, io: 表示, maps_to: センター在庫.在庫基準日時, type: timestamp}
 events:
+- {trigger: 画面を開いた（メニューの使用期限が近い預託在庫の件数から）, action: 在庫の場所を預託在庫、使用期限を今日の 90 日後までにして探す, api: API-023, fn: [FN-020]}
 - {trigger: 在庫を探すのボタン（在庫の場所が物流センター）, action: 物流センターの在庫を探して出す, api: API-022, fn: [FN-020], message: MSG-C10}
 - {trigger: 在庫を探すのボタン（在庫の場所が預託在庫）, action: 病院の預託在庫を探して出す, api: API-023, fn: [FN-020], message: MSG-C10}
 - {trigger: 1000 件を超えた, action: 一覧を出さない, api: [API-022, API-023], message: MSG-C08}

@@ -11,13 +11,14 @@ pattern: PT-02
 slots: {detail: [注文の中身]}
 actions:
   - {label: 探す, kind: 主}
+  - {label: 条件を消す, kind: 通常}
   - {label: 注文を直す, kind: 通常}
   - {label: 注文を取り消す, kind: 取り返せない, confirm: MSG-C21}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
     - {name: 見出し, items: [画面の名前, 所属の医療機関]}
-    - {name: 検索条件, items: [注文日, 納品先, 商品, 状態, 受注番号, 探すのボタン]}
+    - {name: 検索条件, items: [注文日, 納品先, 商品, 状態, 受注番号, 探すのボタン, 条件を消すのボタン]}
     - {name: 一覧, items: [受注番号, 注文日, 受け方, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳]}
     - {name: 注文の中身, items: [受注番号, 受付日時, 納品先, 希望納品日, 緊急受注, 取り消す明細の選択, 明細番号, 商品, 数量, 単価, 単価種別, 金額, 出荷済数量, 打ち切り数量, 状態, 出荷日, ロット番号, 使用期限, 取消理由]}
     - {name: 操作, items: [注文を直す, 注文を取り消す, メニューに戻る]}
@@ -52,7 +53,7 @@ fields:
   - {name: 単価種別, io: 表示, area: 注文の中身, maps_to: 受注明細.単価種別, type: enum}
   - {name: 金額, io: 表示, area: 注文の中身, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ, check: 単価なしで確認中の間は空（DC-193）}
   - {name: 出荷済数量, io: 表示, area: 注文の中身, maps_to: 受注明細.出荷済数量, type: integer}
-  - {name: 打ち切り数量, io: 表示, area: 注文の中身, maps_to: 受注明細.打ち切り数量, type: integer, format: 0 のときは空。打ち切った分は届かず請求もしないと分かるように出す（打ち切り理由は社内の記録なので出さない。DC-071）}
+  - {name: 打ち切り数量, io: 表示, area: 注文の中身, maps_to: 受注明細.打ち切り数量, type: integer, format: 打ち切っていなければ「－」で出す（DC-193）。打ち切った分は届かず請求もしないと分かるように出す（打ち切り理由は社内の記録なので出さない。DC-071）}
   - {name: 状態, io: 表示, area: 注文の中身, maps_to: 受注明細.状態, type: enum, format: 社内の「保留」は「確認中」と出す（DC-180）}
   - {name: 出荷日, io: 表示, area: 注文の中身, maps_to: 出荷実績ヘッダ.出荷日, type: date}
   - {name: ロット番号, io: 表示, area: 注文の中身, maps_to: ロット.ロット番号, type: string(40)}
@@ -63,10 +64,11 @@ events:
   - {trigger: 画面を開く, action: 既定の条件（注文日が今日の 1 か月前〜今日）で注文を探す。納品先の選択肢を取る, api: API-011}
   - {trigger: 画面を開く（納品先の選択肢）, action: 自分の医療機関の納品先を取る, api: API-016}
   - {trigger: 探すのボタン, action: 条件で注文を探す, api: API-011, message: MSG-C10}
+  - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-011, message: MSG-C08}
   - {trigger: 一覧の行を選ぶ, action: 注文の中身（明細・契約の単価・状態・出荷）を出す。版を覚える, api: API-012}
   - {trigger: 注文を直すのボタン（すべての明細が確定の前のときだけ出す）, action: Web 注文の画面でこの注文を開き直す（直すのは API-013）, next: SC-02}
-  - {trigger: 注文を取り消すのボタン（確定の前の明細を 1 つ以上選んだときに押せる）, action: 選んだ明細の取消理由を入れて確認の窓（MSG-C21）を出し、選んだ明細を取り消す（全部を選べば注文の全部）, api: API-014, message: MSG-C20}
+  - {trigger: 注文を取り消すのボタン（確定の前の明細を 1 つ以上選んだときに押せる）, action: 選んだ明細の取消理由を入れて確認の窓（MSG-C21）を出し、選んだ明細を取り消す（全部を選べば注文の全部）, api: API-014, message: MSG-C23}
   - {trigger: 注文を取り消すのボタン（確定した後）, action: 取り消さず、営業事務へ連絡するよう出す, api: API-014, message: MSG-04}
   - {trigger: 注文を取り消すのボタン（他の人が先に更新した）, action: 取り消さず、読み直すよう出す, api: API-014, message: MSG-C01}
   - {trigger: 注文を取り消すのボタン（混み合って医療機関の行を取れない）, action: 取り消さず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: API-014, fn: [FN-003], message: MSG-C02}
@@ -74,8 +76,8 @@ events:
 messages:
   - {ref: MSG-C10, vars: {対象: ご注文}}
   - {ref: MSG-C08, vars: {対象: ご注文, 上限: '1,000'}, when: '1,000 件を超えた（RESULT_LIMIT_OVER）'}
-  - {ref: MSG-C20, vars: {対象: ご注文}, when: 取り消せた}
-  - {id: MSG-04, kind: エラー, text: 確定した注文は直せません。営業事務へご連絡ください, when: 確定の後（ORDER_NOT_CHANGEABLE）}
+  - {ref: MSG-C23, vars: {対象: ご注文, 明細番号: 取り消した明細の番号}, when: 取り消せた}
+  - {id: MSG-04, kind: エラー, text: 確定した注文は、変更も取り消しもできません。営業事務へご連絡ください, when: 確定の後（ORDER_NOT_CHANGEABLE）}
   - {ref: MSG-C01, when: 版が違う（VERSION_CONFLICT）}
   - {ref: MSG-C02, when: LOCK_TIMEOUT（503。DC-091 の共通の文）}
   - {ref: MSG-C21, vars: {対象: ご注文の明細, 明細番号: 取り消す明細の番号}, when: 注文を取り消すのボタンを押した}

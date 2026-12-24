@@ -34,10 +34,10 @@ fields:
 events:
   - {trigger: 画面を開く, action: ログインしている人・役割・使える画面を取る, api: API-080}
   - {trigger: 画面を開く（知らせ）, action: 知らせの件数を取る（SH-01・SH-02・SH-19・SH-06・営業所長 のときだけ。営業所長は自分の営業所の分。DC-194）, api: API-085}
-  - {trigger: 送信エラーの連携の件数を押す, action: 送信エラーの一覧へ進む（DC-085）, next: SC-30}
+  - {trigger: 送信エラーの連携の件数を押す, action: 送信エラーの一覧へ進む（DC-085）, next: SC-30, message: MSG-05}
   - {trigger: 送信エラー一覧を押す, action: 送信エラーの連携を探す画面へ進む（DC-085）, next: SC-30}
-  - {trigger: 承認待ちの保留の受注の件数を押す, action: 保留の受注の承認へ進む, next: SC-09}
-  - {trigger: 取込エラーの注文の件数を押す, action: 取り込めなかった注文の一覧へ進む, next: SC-24}
+  - {trigger: 承認待ちの保留の受注の件数を押す, action: 保留の受注の承認へ進む, next: SC-09, message: MSG-03}
+  - {trigger: 取込エラーの注文の件数を押す, action: 取り込めなかった注文の一覧へ進む, next: SC-24, message: MSG-04}
   - {trigger: 受注検索・一覧を押す, action: 受注を探す画面へ進む, next: SC-16}
   - {trigger: 受注登録を押す, action: 受注を登録する画面へ進む, next: SC-01}
   - {trigger: 保留受注承認を押す, action: 保留の受注の承認へ進む, next: SC-09}
@@ -55,9 +55,9 @@ events:
   - {trigger: マスタ一覧を押す, action: マスタを探す画面へ進む, next: SC-21}
   - {trigger: 利用者・権限管理を押す, action: 利用者と役割の画面へ進む, next: SC-22}
   - {trigger: 操作記録照会を押す, action: 操作の記録を探す画面へ進む, next: SC-23}
-  - {trigger: 2 営業日たった保留の受注の件数を押す, action: 状態を保留にして受注を探す, next: SC-16, message: MSG-06}
-  - {trigger: 販売許可の期限が近い医療機関の件数を押す, action: マスタ一覧の医療機関のタブを期限が近い条件で開く, next: SC-21}
-  - {trigger: 使用期限が近い預託在庫の件数を押す, action: 在庫照会を預託在庫の条件で開く, next: SC-03}
+  - {trigger: 2 営業日たった保留の受注の件数を押す, action: 受注日の範囲を外し、状態を保留にして受注を探す, next: SC-16, message: MSG-06}
+  - {trigger: 販売許可の期限が近い医療機関の件数を押す, action: マスタ一覧の医療機関のタブを期限が近い条件で開く, next: SC-21, message: MSG-07}
+  - {trigger: 使用期限が近い預託在庫の件数を押す, action: 在庫照会を預託在庫の条件で開く, next: SC-03, message: MSG-08}
   - {trigger: 営業日カレンダー登録を押す, action: 営業日と稼働日を登録する画面へ進む（SH-06・SH-03）, next: SC-35}
   - {trigger: 請求書発行元設定を押す, action: 請求書の発行元を直す画面へ進む（SH-04）, next: SC-36}
   - {trigger: パスワード変更を押す, action: 自分のパスワードを変える画面へ進む, next: SC-32}
@@ -71,3 +71,5 @@ messages:
   - {id: MSG-04, kind: 注意, text: "取り込めなかった注文が {件数} 件あります", when: 取込エラーの注文が 1 件以上（SH-02）}
   - {id: MSG-05, kind: 注意, text: "送れなかった連携が {件数} 件あります", when: 送信エラーの連携（出荷指示・出荷停止・EDI の受付結果・メール・請求書発行・売上仕訳）が 1 件以上（SH-06。DC-085・DC-087）}
   - {id: MSG-06, kind: 注意, text: "承認されないまま 2 営業日たった保留の受注が {件数} 件あります", when: 2 営業日たった保留の受注が 1 件以上（SH-02・SH-01・営業所長。DC-125・DC-194）}
+  - {id: MSG-07, kind: 注意, text: "販売許可の期限が近いか切れた医療機関が {件数} 件あります", when: 販売許可の期限が近い医療機関が 1 件以上（SH-02・SH-01・営業所長。DC-124）}
+  - {id: MSG-08, kind: 注意, text: "使用期限まで 90 日を切った預託在庫が {件数} 件あります", when: 使用期限が近い預託在庫が 1 件以上（SH-01・営業所長。DC-124）}

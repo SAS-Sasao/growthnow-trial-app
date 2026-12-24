@@ -43,6 +43,7 @@ fields:
 - {name: 引き上げ理由, area: 引き上げ, io: 入力, maps_to: 引き上げ.引き上げ理由, type: string(200)}
 events:
 - {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を出す, api: API-023, fn: [FN-022], message: MSG-04}
+- {trigger: '預託在庫を出すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-023, message: MSG-C08}
 - {trigger: 引き上げを登録のボタン（Ctrl+Enter）, action: 引き上げをロット番号ごとに記録し、預託在庫を減らす, api: API-034, fn: [FN-022], message: MSG-01}
 - {trigger: 預託在庫に無い・預託数量を超えた, action: 登録しない, api: API-034, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-034, message: MSG-C02}
@@ -53,3 +54,4 @@ messages:
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}
 - {ref: MSG-C12}
+- {ref: MSG-C08, vars: {対象: 預託在庫, 上限: '1,000'}, when: RESULT_LIMIT_OVER}

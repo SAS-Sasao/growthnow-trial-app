@@ -88,7 +88,7 @@ fields:
   - {name: 販売状態, io: 表示, area: 一覧, maps_to: 商品.販売状態, type: enum}
   - {name: 標準単価, io: 表示, area: 一覧, maps_to: 標準単価.標準単価, type: "decimal(12,2)", format: 今日に当たる版}
   - {name: 適用開始日, io: 表示, area: 一覧, maps_to: 契約単価.適用開始日, type: date}
-  - {name: 適用終了日, io: 表示, area: 一覧, maps_to: 契約単価.適用終了日, type: date, format: 9999-12-31 は空で出す}
+  - {name: 適用終了日, io: 表示, area: 一覧, maps_to: 契約単価.適用終了日, type: date, format: 終わりが無いとき（9999-12-31）は「－」で出す}
   - {name: 契約単価, io: 表示, area: 一覧, maps_to: 契約単価.契約単価, type: "decimal(12,2)"}
   - {name: 承認状態, io: 表示, area: 一覧, maps_to: 契約単価.承認状態, type: enum}
   - {name: 入力者, io: 表示, area: 一覧, maps_to: 契約単価.入力者, type: string(36), format: 社員の氏名で出す}
@@ -101,17 +101,26 @@ events:
   - {trigger: 探すのボタン（請求先のタブ）, action: 条件で請求先を探す, api: API-048, message: MSG-C10}
   - {trigger: 探すのボタン（商品のタブ）, action: 条件で商品を探す, api: API-052, message: MSG-C10}
   - {trigger: 探すのボタン（契約単価のタブ）, action: 条件で契約単価を探す, api: API-057, message: MSG-C10}
-  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-038, message: MSG-C08}
+  - {trigger: '探すのボタン（医療機関のタブ・1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-038, message: MSG-C08}
+  - {trigger: '探すのボタン（契約単価のタブ・1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-057, message: MSG-C08}
+  - {trigger: '探すのボタン（商品のタブ・1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-052, message: MSG-C08}
+  - {trigger: '探すのボタン（請求先のタブ・1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-048, message: MSG-C08}
   - {trigger: 条件を消すのボタン, action: 今のタブの条件を既定に戻す}
   - {trigger: 一覧の行を選ぶ（医療機関のタブ）, action: 選んだ医療機関を医療機関マスタ登録の画面で開く, next: SC-06}
   - {trigger: 一覧の行を選ぶ（請求先のタブ）, action: 選んだ請求先を請求先マスタ登録の画面で開く, next: SC-29}
   - {trigger: 一覧の行を選ぶ（商品のタブ）, action: 選んだ商品を商品マスタ登録の画面で開く, next: SC-07}
   - {trigger: 一覧の行を選ぶ（契約単価のタブ）, action: 選んだ契約単価を契約単価登録の画面で開く（営業所長は承認・差し戻し）, next: SC-08}
-  - {trigger: 新しく登録のボタン（医療機関のタブ）, action: 医療機関マスタ登録の画面を空で開く, next: SC-06}
-  - {trigger: 新しく登録のボタン（請求先のタブ）, action: 請求先マスタ登録の画面を空で開く, next: SC-29}
-  - {trigger: 新しく登録のボタン（商品のタブ）, action: 商品マスタ登録の画面を空で開く, next: SC-07}
-  - {trigger: 新しく登録のボタン（契約単価のタブ）, action: 契約単価登録の画面を空で開く, next: SC-08}
+  - {trigger: 新しく登録のボタン（医療機関のタブ。SH-02 のときだけ出す）, action: 医療機関マスタ登録の画面を空で開く, next: SC-06}
+  - {trigger: 新しく登録のボタン（請求先のタブ。SH-04 のときだけ出す）, action: 請求先マスタ登録の画面を空で開く, next: SC-29}
+  - {trigger: 新しく登録のボタン（商品のタブ。SH-20 のときだけ出す）, action: 商品マスタ登録の画面を空で開く, next: SC-07}
+  - {trigger: 新しく登録のボタン（契約単価のタブ。SH-02 のときだけ出す）, action: 契約単価登録の画面を空で開く, next: SC-08}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
-  - {ref: MSG-C10, vars: {対象: マスタ}}
-  - {ref: MSG-C08, vars: {対象: マスタ, 上限: '1,000'}, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {ref: MSG-C10, vars: {対象: 医療機関}, when: 医療機関のタブで 0 件}
+  - {ref: MSG-C10, vars: {対象: 請求先}, when: 請求先のタブで 0 件}
+  - {ref: MSG-C10, vars: {対象: 商品}, when: 商品のタブで 0 件}
+  - {ref: MSG-C10, vars: {対象: 契約単価}, when: 契約単価のタブで 0 件}
+  - {ref: MSG-C08, vars: {対象: 医療機関, 上限: '1,000'}, when: 医療機関のタブで画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {ref: MSG-C08, vars: {対象: 請求先, 上限: '1,000'}, when: 請求先のタブで画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {ref: MSG-C08, vars: {対象: 商品, 上限: '1,000'}, when: 商品のタブで画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {ref: MSG-C08, vars: {対象: 契約単価, 上限: '1,000'}, when: 契約単価のタブで画面の上限を超えた（RESULT_LIMIT_OVER）}
