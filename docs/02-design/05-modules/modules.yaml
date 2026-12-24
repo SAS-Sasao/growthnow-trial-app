@@ -148,7 +148,7 @@ items:
   - {name: Role, kind: 集約}
   - {name: Permission, kind: 値オブジェクト, note: "役割ごとに使える API。1 人に役割が 2 つ以上あるときは広い方（和）。単価の承認と差し戻しは医療機関の担当営業所の所長だけ（DC-186）"}
   - {name: DataScope, kind: 値オブジェクト, note: "見られる医療機関の範囲（自分の医療機関・担当・営業所・全部）。営業は担当の医療機関、預託営業は担当の医療機関（受注は見ない）、営業所長は自分の営業所。役割が 2 つ以上なら、その API を呼べる役割だけの中で広い方（DC-191）。セッションに持たず要求のたびに DB から読む（DC-186）"}
-  - {name: PasswordPolicy, kind: ドメインサービス, note: "新しいパスワードの決まり（12〜64 文字・よく使われる一覧・ログイン ID を含まない・今と違う。NF-45・DC-107）。よく使われる一覧はリポジトリの中のテキストファイル 1 つ src/growthnow_trial/domain/access/common_passwords.txt（1 行 1 語）。件数と出どころは実装の環境を作るときに公開の一覧から選ぶ（未確認。DC-190）"}
+  - {name: PasswordPolicy, kind: ドメインサービス, note: "新しいパスワードの決まり（12〜64 文字・よく使われる一覧・ログイン ID を含まない・今と違う。NF-45・DC-107）。よく使われる一覧はリポジトリの中のテキストファイル 1 つ src/growthnow_trial/domain/access/common_passwords.txt（1 行 1 語）。件数と出どころは環境を作る段で公開の一覧から選び、利用の条件を確かめて置く（未確認）。どれを選んでも password1234 を必ず含める（DC-190・DC-197）"}
   - {name: LoginLockPolicy, kind: ドメインサービス, note: "続けて 5 回の失敗で 15 分ロックする（NF-46・DC-106）。回数と時刻の保存は IdentityProvider の実装が持つ"}
 - id: MD-10
   name: audit
@@ -381,6 +381,7 @@ items:
   depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-23, MD-01, MD-02, MD-03, MD-04, MD-05, MD-06, MD-07, MD-08, MD-09, MD-10, MD-11]
   protection: [DP-01, DP-02, DP-03, DP-04, DP-05, DP-08, DP-09, DP-10, DP-12]
   note: >-
+    DB の接続の利用者は 3 つに分ける。ふだんの読み書きは app、表の作成と変更の文と権限の文を流すのは app_owner、BT-14 が 5 年を過ぎた操作記録を消すときだけ app_purge でつなぐ（環境の変数の名前は MD-30 の AdapterSettings。DC-197）。
     SQLAlchemy 2.0 で application のポートを実装する。版の比べ方（楽観ロック）は共通カラム version を更新の条件に入れ、0 件なら ConcurrencyConflict。
     行を先に取る処理（悲観ロック）は SELECT … FOR UPDATE を主キーの昇順で取り、lock_timeout 5 秒で LockTimeout。
     手元でも DB の利用者を 3 つに分け、アプリは操作記録の表の UPDATE・DELETE ができないアプリ用の利用者でつなぐ。表を作る用の利用者と、操作記録の削除だけの利用者（保存期間超過データ削除が使う）は別にし、権限の文は DDL の後に流す初期化の SQL（手元は docker/db/20-grants.sql）に置く（DC-190・DC-191）。
@@ -487,7 +488,7 @@ items:
     起動のときに環境の変数を読み、ポートごとに本番の実装か手元の代わりかを選んで組み立てる。API の入口（MD-28）・定時のジョブの入口（MD-29）・連携のワーカーが同じ組み立てを使う。
     手元の代わりは APP_ENV=local のときだけ選べる。それ以外の環境（APP_ENV が空のときを含む）で stub が指定されていたら、起動を止める（ADR-008・DC-095）
   classes:
-  - {name: AdapterSettings, kind: 値オブジェクト, note: "APP_ENV・AUTH_MODE（cognito か stub）・FILE_STORE_MODE（s3 か stub）・MAIL_MODE（ses か stub）・EXTERNAL_IF_MODE（sftp か stub）。指定が無いときは本番の実装。本番の実装はまだ無いので、stub 以外の指定（指定なしを含む）は起動を止める。公開の URL は PUBLIC_URL_INTERNAL（手元は http://127.0.0.1:15173）・PUBLIC_URL_PORTAL（手元は http://127.0.0.1:15174）で、未設定なら起動を止める（DC-190）。手元の代わりの置き場は LOCAL_FILE_DIR・LOCAL_EXCHANGE_DIR・LOCAL_MAIL_DIR・LOCAL_USERS_FILE で、stub のときだけ読む"}
+  - {name: AdapterSettings, kind: 値オブジェクト, note: "APP_ENV・AUTH_MODE（cognito か stub）・FILE_STORE_MODE（s3 か stub）・MAIL_MODE（ses か stub）・EXTERNAL_IF_MODE（sftp か stub）。指定が無いときは本番の実装。本番の実装はまだ無いので、stub 以外の指定（指定なしを含む）は起動を止める。公開の URL は PUBLIC_URL_INTERNAL（手元は http://127.0.0.1:15173）・PUBLIC_URL_PORTAL（手元は http://127.0.0.1:15174）で、未設定なら起動を止める（DC-190）。DB の接続は、アプリ用の利用者 app が PGHOST・PGPORT・PGUSER・PGPASSWORD・PGDATABASE、表を作る用の利用者 app_owner が PGUSER_OWNER・PGPASSWORD_OWNER、操作記録の削除だけの利用者 app_purge が PGUSER_PURGE・PGPASSWORD_PURGE（接続先とデータベースの名前は共通。DC-197）。手元の代わりの置き場は LOCAL_FILE_DIR・LOCAL_EXCHANGE_DIR・LOCAL_MAIL_DIR・LOCAL_USERS_FILE で、stub のときだけ読む"}
   - {name: LocalOnlyGuard, kind: アダプタ, note: APP_ENV が local でないのに stub の指定があれば、どの指定かをログに出して起動を止める}
   - {name: AdapterAssembler, kind: アダプタ, note: 設定に合わせてポートに実装を渡す。手元だけの道（手元のログイン API-113・期限つきの URL の道）は stub のときだけ登録する。seed-local は APP_ENV=local のときだけ起動できる}
   - {name: HelpDeskSettings, kind: 値オブジェクト, note: "問合せの窓口の連絡先。環境の変数 HELP_DESK_PHONE・HELP_DESK_EMAIL で持ち、手元は架空の値（DC-110）"}

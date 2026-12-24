@@ -48,7 +48,7 @@ traffic:
   - {id: TR-01, env: [ENV-04, ENV-05], flow: FL-02, from: 医療機関の担当者（インターネット）, to: WAF と医療機関向けのロードバランサー, port: "443", protocol: HTTPS, purpose: "医療機関の注文の画面と消費の報告の画面（受入は発注元の拠点の固定の IP アドレスだけに絞る。DC-141）", nf: [NF-35, NF-38], inquiry: [INQ-158], decided_by: [DC-141]}
   - {id: TR-02, env: [ENV-04, ENV-05], flow: FL-01, from: 本社・営業所・物流センターの固定の IP アドレス, to: WAF と社内向けのロードバランサー, port: "443", protocol: HTTPS, purpose: "社内向けの画面。ほかのアドレスは WAF で拒む（アドレスの一覧は DC-141）", nf: [NF-38, NF-35], inquiry: [INQ-158], decided_by: [DC-141]}
   - {id: TR-03, env: [ENV-02, ENV-03], from: "開発側の拠点の固定の IP アドレス・発注元の拠点の固定の IP アドレス", to: WAF と 2 つのロードバランサー, port: "443", protocol: HTTPS, purpose: "開発と検証の画面。インターネットの全体には開けない", nf: [NF-38, NF-33]}
-  - {id: TR-04, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-04, from: ロードバランサー, to: 画面と API のコンテナ, port: "8080", protocol: HTTP（VPC の中）, purpose: "画面と API。ロードバランサーのセキュリティグループからだけ受ける", nf: [NF-35]}
+  - {id: TR-04, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-04, from: ロードバランサー, to: 画面と API のコンテナ, port: "8000", protocol: HTTP（VPC の中）, purpose: "画面と API。ロードバランサーのセキュリティグループからだけ受ける", nf: [NF-35]}
   - {id: TR-05, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-05, from: 画面と API のコンテナ, to: DB, port: "5432", protocol: PostgreSQL（TLS を必須）, purpose: "業務のデータ。DB は画面と API・定時のジョブ・連携のワーカーの 3 つのセキュリティグループからだけ受ける", nf: [NF-35]}
   - {id: TR-06, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-06, from: 定時のジョブ, to: DB, port: "5432", protocol: PostgreSQL（TLS を必須）, purpose: "取り込み・締め・送信待ちへの登録", nf: [NF-35, NF-17]}
   - {id: TR-07, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-07, from: 連携のワーカー, to: DB, port: "5432", protocol: PostgreSQL（TLS を必須）, purpose: "送信待ちを 1 分ごとに読み、送った結果を書く（AR-26）", nf: [NF-16, NF-09]}
@@ -76,7 +76,7 @@ services:
   - {id: SV-03, env: [ENV-04, ENV-05], component: CP-09, name: DB, service: "Aurora PostgreSQL（版は技術スタックの TS-02）", size: "db.r7g.large（仮。性能のテストで直す）", units: "2（書き込み 1・読み取り 1。ゾーン 1a・1c）", settings: "自動の切り替え。ある時点への復元を有効。rds.force_ssl を有効。ストレージは自動で広がる。本番は大阪へグローバルデータベースで写す。画面と API の接続は transaction_timeout を 55 秒、statement_timeout を 50 秒にする（接続のときに設定。定時のジョブの接続には付けない。受付記録の 60 秒の取り直しと重ならないため。DP-09）", nf: [NF-02, NF-04, NF-05, NF-13], decided_by: [DC-091, DC-092]}
   - {id: SV-04, env: [ENV-04, ENV-05], component: CP-10, name: ファイルの置き場, service: S3, size: "—", units: "2（請求書・連携のファイル）", settings: "公開を止める。版の管理を有効。請求書は 10 年、連携のファイルは 1 年で消す。本番は大阪へ写す", nf: [NF-22, NF-06]}
   - {id: SV-05, env: [ENV-02, ENV-03, ENV-04, ENV-05], component: CP-04, name: 入り口, service: "ALB ＋ WAF", size: "—", units: "2（社内向け・医療機関向け）", settings: "TLS 1.2 以上の方針（ELBSecurityPolicy-TLS13-1-2-2021-06）。社内向けは拠点の IP アドレスの一覧だけを通す。AWS の管理のルールの基本のセットを当てる。接続元ごとの回数の制限（ログインと再設定の申込）も置く。値は未確認で、本番の環境を作る前に決める（DC-191）。アクセスログを S3 へ。idle timeout は 60 秒（受付記録の処理中の行を 60 秒で取り直す決めと合わせる。DP-09）", nf: [NF-35, NF-38], decided_by: [DC-091]}
-  - {id: SV-06, env: [ENV-02, ENV-03, ENV-04, ENV-05], component: CP-12, name: 認証, service: Cognito のユーザープール, size: "—", units: "2（社内の利用者・医療機関の担当者の集まり）", settings: "社内の利用者は社内の認証の仕組みへ渡す（AR-12。DC-147）。医療機関の担当者は個人ごとのアカウントと多要素認証（認証アプリを既定、メールのコードも選べる。DC-150）。パスワードは 12〜64 文字、続けて 5 回の失敗で 15 分のロック（同じ値にできるかは未確認）。操作が無いまま 30 分でログアウト（アプリの側）", nf: [NF-34, NF-45, NF-46], inquiry: [INQ-166, INQ-169], decided_by: [DC-147, DC-150]}
+  - {id: SV-06, env: [ENV-02, ENV-03, ENV-04, ENV-05], component: CP-12, name: 認証, service: Cognito のユーザープール, size: "—", units: "2（社内の利用者・医療機関の担当者の集まり）", settings: "機能の段は Essentials 以上（TS-07）。社内の利用者は社内の認証の仕組みへ渡す（AR-12。DC-147）。医療機関の担当者は個人ごとのアカウントと多要素認証（認証アプリを既定、メールのコードも選べる。DC-150）。パスワードは 12〜64 文字、続けて 5 回の失敗で 15 分のロック（同じ値にできるかは未確認）。操作が無いまま 30 分でログアウト（アプリの側）", nf: [NF-34, NF-45, NF-46], inquiry: [INQ-166, INQ-169], decided_by: [DC-147, DC-150]}
   - {id: SV-07, env: [ENV-02, ENV-03, ENV-04, ENV-05], component: CP-13, name: メールの送信, service: SES, size: "—", units: "1", settings: "請求書の発行の知らせ・連携の失敗の知らせ・パスワードの再設定（AR-27）。送り元のドメインと SPF・DKIM は DC-151", nf: [NF-09, NF-34], inquiry: [INQ-170], decided_by: [DC-151]}
   - {id: SV-08, env: [ENV-03, ENV-04, ENV-05], component: CP-11, name: ファイルの受け渡しの口, service: "Transfer Family の SFTP（中身は S3。AR-28）", size: "—", units: "1（相手ごとに置き場と利用者を分ける）", settings: "倉庫管理システム・EDI の 18 病院・会計システムごとに利用者と鍵を分け、送り元の IP アドレスで絞る（DC-148）", nf: [NF-42, NF-35], inquiry: [INQ-167], decided_by: [DC-148]}
   - {id: SV-24, env: [ENV-04, ENV-05], component: CP-08, name: 連携のワーカー, service: ECS on Fargate（サービス）, size: "0.25 vCPU・0.5 GB", units: "1（常駐。止まったら ECS が立て直す）", settings: "送信待ちの表を 1 分ごとに読み、出荷指示のファイル・売上仕訳の CSV・EDI の結果・メールを送る。失敗は 5 分おきに 3 回まで（緊急の受注の出荷の指示は 1 分おきに 3 回まで）送り直す（AR-26・AR-14・DC-152）", nf: [NF-16, NF-09, NF-42]}
@@ -105,15 +105,17 @@ iam:
   - {id: IM-04, env: [ENV-04, ENV-05, ENV-06], name: 読むだけのロール, who: "開発側の保守とインフラの担当（IAM Identity Center・多要素認証）", allows: "設定・ログ・メトリクスを読む。変更・秘密情報の値の読み取り・データの持ち出しはできない", nf: [NF-31]}
   - {id: IM-05, env: [ENV-02, ENV-03], name: 開発者のロール, who: "開発側の開発者（IAM Identity Center・多要素認証）", allows: "読む・ログを見る・ECS のタスクの起動と停止・コンテナに入って調べる（ECS Exec）。ネットワークと権限は変えられない"}
   - {id: IM-06, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 画面と API の実行のロール, who: 画面と API のコンテナ, allows: "自分の環境の S3 のバケットの読み書き・自分の秘密情報の読み取り・KMS の鍵の利用・SES での送信・Cognito の利用者の管理（招待）"}
-  - {id: IM-07, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 定時のジョブの実行のロール, who: 定時のジョブのタスク, allows: "連携のファイルと請求書のバケットの読み書き・連携の鍵と DB の秘密情報の読み取り・KMS の鍵の利用・SES での送信・DB のスナップショットの作成（月末）"}
-  - {id: IM-10, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 連携のワーカーの実行のロール, who: 連携のワーカーのタスク, allows: "連携のファイルのバケットの読み書き・DB の秘密情報と相手の口の鍵（SK-04）の読み取り・KMS の鍵の利用・SES での送信"}
+  - {id: IM-07, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 定時のジョブの実行のロール, who: 定時のジョブのタスク, allows: "連携のファイルと請求書のバケットの読み書き・連携の鍵とアプリの DB の接続のパスワード（SK-02）の読み取り（SK-11・SK-12 は読めない）・KMS の鍵の利用・SES での送信・DB のスナップショットの作成（月末）"}
+  - {id: IM-10, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 連携のワーカーの実行のロール, who: 連携のワーカーのタスク, allows: "連携のファイルのバケットの読み書き・アプリの DB の接続のパスワード（SK-02）と相手の口の鍵（SK-04）の読み取り・KMS の鍵の利用・SES での送信"}
+  - {id: IM-11, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 表の作成と変更の反映のロール, who: 表の作成と変更の文を流すタスク, allows: "表を作る用の DB の利用者のパスワード（SK-11）の読み取り・KMS の鍵の利用・ログの書き込み", decided_by: [DC-197]}
+  - {id: IM-12, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: 保存期間超過データ削除の実行のロール, who: 保存期間超過データ削除（BT-14）のタスク, allows: "アプリの DB の接続のパスワード（SK-02）と操作記録の削除だけの利用者のパスワード（SK-12）の読み取り・KMS の鍵の利用・ログの書き込み", decided_by: [DC-197]}
   - {id: IM-08, env: [ENV-02, ENV-03, ENV-04, ENV-05, ENV-06], name: タスクの起動のロール, who: "ECS と EventBridge Scheduler", allows: "ECR からイメージを取る・ログを書く・定時のジョブのタスクを起動する"}
   - {id: IM-09, env: 共通, name: 監査の読み取りのロール, who: "発注元の情報システム部（IAM Identity Center・多要素認証）", allows: "ログの保管のアカウントの操作の記録と、本番の設定を読む", nf: [NF-31, NF-32]}
 
 # 値は書かない。置き場所と名前だけ。環境ごとに別の秘密情報を作る（同じ値を使い回さない）
 secrets:
   - {id: SK-01, name: DB の管理者のパスワード, place: "Secrets Manager（環境ごと。RDS が持つ）", who: "IaC の反映のロールだけ（人は読めない）", rotation: "7 日ごとに自動で入れ替え（RDS の管理）"}
-  - {id: SK-02, name: アプリの DB の接続のパスワード, place: "Secrets Manager（環境ごと）", who: "画面と API・定時のジョブの実行のロール", rotation: "30 日ごとに自動で入れ替え"}
+  - {id: SK-02, name: アプリの DB の接続のパスワード, place: "Secrets Manager（環境ごと）", who: "画面と API・定時のジョブ・保存期間超過データ削除・連携のワーカーの実行のロール", rotation: "30 日ごとに自動で入れ替え"}
   - {id: SK-03, name: ファイルの受け渡しの口の相手ごとの公開鍵, place: "Transfer Family の利用者の設定（検証・受入・本番。公開鍵なので秘密ではない）", who: "ファイルの受け渡しの口（倉庫管理システム・EDI の 18 病院・会計システムが秘密鍵を持つ）", rotation: "年 1 回（相手の側と合わせる。DC-148）", inquiry: [INQ-167], decided_by: [DC-148]}
   - {id: SK-04, name: 相手の口へつなぐ鍵（相手が口を持つことに変わったときだけ）, place: "Secrets Manager（検証・受入・本番）", who: "連携のワーカー・定時のジョブの実行のロール", rotation: "使わない（こちらの側に口を置くため。DC-148）", inquiry: [INQ-167], decided_by: [DC-148]}
   - {id: SK-05, name: 社内の認証の仕組みのクライアントの秘密, place: "Secrets Manager（環境ごと）から IaC が Cognito の ID プロバイダーの設定へ渡す", who: "Cognito（社内の利用者の集まり）・IaC の反映のロール", rotation: "年 1 回（社内の認証の仕組みの側の期限に合わせる。DC-147）", inquiry: [INQ-166], decided_by: [DC-147]}
@@ -127,7 +129,7 @@ secrets:
 encryption:
   - {id: EC-01, of: 利用者とロードバランサーの間の通信, method: "TLS 1.2 以上（ELBSecurityPolicy-TLS13-1-2-2021-06）。HTTP は HTTPS へ寄せる", key: "ACM の証明書（自動で更新。ドメインは DC-140）"}
   - {id: EC-02, of: アプリと DB の間の通信, method: "TLS を必須（rds.force_ssl）", key: "RDS の証明書（認証局の入れ替えを年 1 回確かめる）"}
-  - {id: EC-03, of: 外の仕組みとのファイルの受け渡し, method: "SFTP（SSH の暗号）の案。平文の FTP は使わない", key: "相手ごとの鍵の組（SK-03）"}
+  - {id: EC-03, of: 外の仕組みとのファイルの受け渡し, method: "SFTP（SSH の暗号）。平文の FTP は使わない", key: "相手ごとの鍵の組（SK-03）", decided_by: [DC-148]}
   - {id: EC-04, of: DB と自動のバックアップとスナップショット, method: 保存の暗号化, key: "KMS の顧客管理の鍵（環境ごと・年 1 回の自動の入れ替え）。大阪の写しは大阪の鍵"}
   - {id: EC-05, of: S3（請求書・連携のファイル・ログ）, method: "保存の暗号化（SSE-KMS・バケットキー）", key: "KMS の顧客管理の鍵（環境ごと）。大阪の写しは大阪の鍵"}
   - {id: EC-06, of: "秘密情報・ログ（CloudWatch Logs）・コンテナのイメージ", method: 保存の暗号化, key: "KMS の顧客管理の鍵（環境ごと）"}
@@ -167,6 +169,7 @@ backup:
 deploy_flow:
   - {id: DF-01, step: ローカル, action: "実装チームのループが手元でテストとエビデンスを作る（デプロイのモード local）", approval: なし, env: —}
   - {id: DF-02, step: PoC へ, action: "workflow deploy（target poc）で Vercel に出し、疎通を確かめる。設計の承認の後は出さず、PoC を消す（IP-03）", approval: なし, env: ENV-01}
+  - {id: DF-10, step: 表の作成と変更の反映, action: "DF-03〜DF-06 でアプリを出す前に、表の作成と変更の反映のロール（IM-11）のタスクで、db/ の表の作成と変更の文と権限の文を流す。流す手順は本番の環境を作る段で決める（未確認）", approval: DF-03〜DF-06 と同じ, env: [ENV-02, ENV-03, ENV-04, ENV-05], decided_by: [DC-197]}
   - {id: DF-03, step: 開発へ, action: "workflow deploy（target aws）でコンテナのイメージを作って ECR に登録し、ECS へ出して /health の疎通を確かめる", approval: "GitHub の environment の承認（開発側）", env: ENV-02}
   - {id: DF-04, step: 検証へ, action: "リリースのタグを打ち、開発で確かめたイメージ（同じダイジェスト）を検証へ写して出す", approval: 開発側の PM, env: ENV-03}
   - {id: DF-05, step: 受入へ, action: "検証で確かめたイメージを受入へ写して出す", approval: 発注元の情報システム部, env: ENV-04}
@@ -181,7 +184,7 @@ costs:
   - {id: CS-02, env: ENV-05, item: "DB（Aurora 2 台）", monthly: "約 8 万円", basis: "db.r7g.large 2 台・ストレージ 200 GB・月末のスナップショット 13 世代", status: 仮}
   - {id: CS-03, env: ENV-05, item: "入り口（ALB 2 つ ＋ WAF）と NAT ゲートウェイ 2 つ", monthly: "約 3 万円", basis: "ALB 2 つの時間と処理の量・WAF の 2 つのルールの集まり・NAT ゲートウェイ 2 つの時間とデータ", status: 仮}
   - {id: CS-04, env: ENV-05, item: "ファイルの受け渡しの口（Transfer Family の SFTP）", monthly: "約 3 万円", basis: "SFTP の口 1 つを常時（DC-148 で方式が変われば変わる）", status: 仮, inquiry: [INQ-167], decided_by: [DC-148]}
-  - {id: CS-05, env: ENV-05, item: "そのほか（S3・ログ・監視・Cognito・SES・KMS・Route 53・ECR）", monthly: "約 2 万円", basis: "ログ 月 30 GB・外からの確かめ 1 分ごと・医療機関の担当者 3,000 名（多要素認証は TOTP の案）", status: 仮}
+  - {id: CS-05, env: ENV-05, item: "そのほか（S3・ログ・監視・Cognito・SES・KMS・Route 53・ECR）", monthly: "約 2 万円", basis: "ログ 月 30 GB・外からの確かめ 1 分ごと・医療機関の担当者 3,000 名（多要素認証は認証アプリのコードかメールのコード。DC-150）", status: 仮}
   - {id: CS-06, env: ENV-04, item: "受入（本番と同じ構成と大きさ）", monthly: "約 18 万円", basis: "CS-01〜CS-05 と同じ（大阪への写しは無い）。稼働の後に小さくするかは方針の見直しで決める", status: 仮}
   - {id: CS-07, env: ENV-03, item: 検証（夜間と休日は止める）, monthly: "約 3 万円（性能のテストの月は約 10 万円を足す）", basis: "Fargate 1 台・Serverless v2 0〜4 ACU・ALB 2 つ・NAT 1 つ・SFTP の口は結合テストの間だけ", status: 仮}
   - {id: CS-08, env: ENV-02, item: 開発（夜間と休日は止める）, monthly: "約 2 万円", basis: "Fargate 1 台・Serverless v2 0〜2 ACU・ALB 2 つ・NAT 1 つ", status: 仮}

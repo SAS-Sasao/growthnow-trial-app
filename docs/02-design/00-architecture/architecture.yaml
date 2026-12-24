@@ -251,10 +251,10 @@ crosscutting:
   decided_by: [DC-187]
 - topic: 操作記録（手元の DB の利用者）
   decision: >-
-    手元でも、アプリ用の DB の利用者・表を作る用の DB の利用者・操作記録の削除だけの DB の利用者を分ける。権限の文は表を作る文（DDL）の後に流す初期化の SQL に置き、表の作成の文の生成物（db/）には入れない（DC-190）
+    手元でも、アプリ用の DB の利用者・表を作る用の DB の利用者・操作記録の削除だけの DB の利用者を分ける（利用者の名前は app・app_owner・app_purge。接続の設定の名前はモジュール構成の MD-30。DC-197）。権限の文は表を作る文（DDL）の後に流す初期化の SQL に置き、表の作成の文の生成物（db/）には入れない（DC-190）
   nf: [NF-32, NF-22, NF-31]
   ar: [AR-16]
-  decided_by: [DC-190]
+  decided_by: [DC-190, DC-197]
 - topic: 応答の見出しと出力の守り
   decision: >-
     応答に Content-Security-Policy（自分のホストからの読み込みだけ・ほかの画面への埋め込みは禁止）と X-Content-Type-Options nosniff を付け、本番は HTTP Strict Transport Security も付ける。
