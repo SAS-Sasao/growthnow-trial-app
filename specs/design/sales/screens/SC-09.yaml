@@ -6,7 +6,7 @@ id: SC-09
 purpose: 与信の限度を超えて保留になった受注を、経理の課長が与信の限度・残りと並べて見て、承認して確定するか止める
 roles: [SH-19]
 inquiry: [INQ-177, INQ-165]
-decided_by: [DC-091, DC-109, DC-129, DC-134, DC-146, DC-156, DC-165, DC-181, DC-189]
+decided_by: [DC-091, DC-109, DC-129, DC-134, DC-146, DC-156, DC-165, DC-181, DC-189, DC-193, DC-194]
 pattern: PT-12
 slots: {detail: [選んだ受注]}
 actions:
@@ -36,12 +36,12 @@ fields:
 - {name: 受注番号, area: 一覧, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12)}
 - {name: 受注日, area: 一覧, io: 表示, maps_to: 受注ヘッダ.受注日, type: date}
 - {name: 医療機関名, area: 一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 税抜合計金額, area: 一覧, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)"}
+- {name: 税抜合計金額, area: 一覧, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", check: 単価なしの明細は 0 として足した額（DC-193）}
 - {name: 与信限度額, area: 一覧, io: 表示, maps_to: 与信限度.与信限度額, type: "decimal(12,0)"}
 - {name: 与信の残り, area: 一覧, io: 表示, type: "decimal(12,0)", check: 与信限度額（税込）から、売掛の残り・未請求の出荷・確定した受注の未出荷の分・確認した後で請求の前の預託在庫の消費を引いた額。法人で一括の請求先は属する医療機関の全部を合わせる（DC-129・DC-134・DC-165。FN-009。API-008 が添える）}
 - {name: 超える額, area: 一覧, io: 表示, type: "decimal(12,0)", check: 受注の税込の見込み額（明細の税抜の合計に税率ごとの消費税を足した額）− 与信の残り（DC-129。API-008 が添える）}
 - {name: 保留理由, area: 一覧, io: 表示, maps_to: 受注明細.保留理由, type: enum, check: 承認できるのは与信超過だけ。ほかは表示だけ}
-- {name: 受付者, area: 一覧, io: 表示, maps_to: 受注ヘッダ.受付者, type: string(36)}
+- {name: 受付者, area: 一覧, io: 表示, maps_to: 受注ヘッダ.受付者, type: string(36), format: 社員は氏名（API の received_by_name）、医療機関担当者は「Web 注文」、EDI の受注は「EDI 注文」と出す。担当者の氏名は出さない（DC-194）}
 - {name: 保留からの営業日, area: 一覧, io: 表示, type: integer, check: 2 営業日以上は注意の印（営業事務と担当の営業へ知らせが出ている）}
 - {name: 承認のコメント, area: 選んだ受注, io: 入力, type: string(200)}
 - {name: 取消理由, area: 選んだ受注, io: 入力, maps_to: 受注明細.取消理由, type: string(200), check: 承認しないで止めるときは必須}

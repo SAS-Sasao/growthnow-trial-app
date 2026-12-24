@@ -1,6 +1,6 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-16
-decided_by: [DC-071, DC-158, DC-186, DC-189]
+decided_by: [DC-071, DC-158, DC-186, DC-189, DC-193, DC-194]
 purpose: 営業・営業事務・物流が受注を受注日・医療機関・商品・状態などで探し、選んで中身（受注照会）を見る。条件に合う受注を受注一覧の CSV で出す
 basis:
   - 営業事務は医療機関から電話で「先週頼んだ○○はいつ届くか・出たか」と聞かれる。手がかりは医療機関・受注日・商品で、受注番号は相手が知らないことが多い（BP-01・FN-001 の受け方の電話・FAX・メール）
@@ -51,9 +51,9 @@ fields:
   - {name: 納品先名, io: 表示, area: 一覧, maps_to: 納品先.納品先名, type: string(100)}
   - {name: 希望納品日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.希望納品日, type: date}
   - {name: 緊急受注, io: 表示, area: 一覧, maps_to: 受注ヘッダ.緊急受注, type: boolean, format: 緊急のときだけ「緊急」と出す（色だけに頼らない）}
-  - {name: 税抜合計金額, io: 表示, area: 一覧, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 税抜合計金額, io: 表示, area: 一覧, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ, check: 単価なしの明細は 0 として足した額（DC-193）}
   - {name: 明細の状態の内訳, io: 表示, area: 一覧, maps_to: 受注明細.状態, type: string(200), format: 状態ごとの明細の件数（例 確定 3・保留 1・打ち切り 1）。一部出荷の残りを打ち切った明細は「出荷確定（打ち切りあり）」と添える（DC-071）}
-  - {name: 受付者, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受付者, type: string(36), format: 利用者の氏名で出す}
+  - {name: 受付者, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受付者, type: string(36), format: 社員は氏名（API の received_by_name）、医療機関担当者は「Web 注文」、EDI の受注は「EDI 注文」と出す。担当者の氏名は出さない（DC-194）}
 events:
   - {trigger: 画面を開く, action: 既定の条件（受注日が今日の 7 日前〜今日・取り消しと打ち切りを除く）で受注を探す, api: API-003}
   - {trigger: 探すのボタン（Enter のキーでも）, action: 条件で受注を探す, api: API-003, message: MSG-C10}

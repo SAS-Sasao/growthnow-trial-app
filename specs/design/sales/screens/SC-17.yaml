@@ -4,7 +4,7 @@ purpose: >-
   受注の見出し・明細・明細ごとの状態・出荷の実績（ロット番号・使用期限）を見る。出荷の指示を送る前なら直し（受注登録）と取り消しへ、与信超過の保留なら承認（保留受注承認）へ、
   出荷確定の明細なら返品登録へ進む。出荷指示済・一部出荷のまま出せない明細は、営業事務がこの画面で打ち切る
 inquiry: [INQ-161, INQ-183, INQ-192, INQ-194]
-decided_by: [DC-071, DC-078, DC-091, DC-154, DC-161, DC-169, DC-171, DC-186]
+decided_by: [DC-071, DC-078, DC-091, DC-154, DC-161, DC-169, DC-171, DC-186, DC-193, DC-194]
 basis:
   - 状態は明細ごとに持つ（DC-030）。確定した受注は出荷の指示を送る前まで営業事務が変更・取り消しできる（FN-010 の exceptions・API-005・API-006）
   - 取消は明細ごと。保留と確定の判定は受注の単位のまま。取消で残りの明細の与信を比べ直さず、保留の受注は保留のまま（DC-078）
@@ -42,8 +42,8 @@ fields:
   - {name: 緊急受注, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.緊急受注, type: boolean}
   - {name: 当日出荷対象, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.当日出荷対象, type: boolean}
   - {name: 注文, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.注文, type: string(20), check: EDI の注文から作った受注だけ出す}
-  - {name: 受付者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受付者, type: string(36), format: 利用者の氏名で出す}
-  - {name: 税抜合計金額, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 受付者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受付者, type: string(36), format: 社員は氏名（API の received_by_name）、医療機関担当者は「Web 注文」、EDI の受注は「EDI 注文」と出す。担当者の氏名は出さない（DC-194）}
+  - {name: 税抜合計金額, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ, check: 単価なしの明細は 0 として足した額（DC-193）}
   - {name: 与信判定, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信判定, type: enum}
   - {name: 与信承認者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認者, type: string(36), format: 社員の氏名で出す}
   - {name: 与信承認日時, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認日時, type: timestamp}
@@ -51,9 +51,9 @@ fields:
   - {name: 明細番号, io: 表示, area: 明細, maps_to: 受注明細.明細番号, type: integer}
   - {name: 商品, io: 表示, area: 明細, maps_to: 受注明細.商品, type: string(20), format: コードと商品名を並べて出す}
   - {name: 数量, io: 表示, area: 明細, maps_to: 受注明細.数量, type: integer, format: 販売単位をつけて出す}
-  - {name: 単価, io: 表示, area: 明細, maps_to: 受注明細.単価, type: "decimal(12,2)"}
+  - {name: 単価, io: 表示, area: 明細, maps_to: 受注明細.単価, type: "decimal(12,2)", check: 単価なしで保留の間は空なので「単価なし」と出す（DC-193）}
   - {name: 単価種別, io: 表示, area: 明細, maps_to: 受注明細.単価種別, type: enum}
-  - {name: 金額, io: 表示, area: 明細, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 金額, io: 表示, area: 明細, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ, check: 単価なしで保留の間は空（DC-193）}
   - {name: 出荷済数量, io: 表示, area: 明細, maps_to: 受注明細.出荷済数量, type: integer}
   - {name: 打ち切り数量, io: 表示, area: 明細, maps_to: 受注明細.打ち切り数量, type: integer, format: 0 のときは空で出す。数量 − 出荷済数量 − 打ち切り数量 が受注残（DC-071）}
   - {name: 返品数量, io: 表示, area: 明細, maps_to: 受注明細.返品数量, type: integer}
@@ -92,6 +92,7 @@ events:
   - {trigger: 保留の承認へ進むのボタン（保留理由が与信超過の明細があり、使える画面に保留受注承認があるときだけ出す）, action: 保留受注承認の画面でこの受注を開く, next: SC-09}
   - {trigger: 返品を登録のボタン（SH-02。状態が出荷確定・請求確定・返品確定の明細を選んだときだけ出す。一部出荷の明細には出さない。一部出荷の明細の返品は、残りの出荷か打ち切りで出荷確定になってから受ける。DC-091・DC-171）, action: 選んだ明細を返品登録の画面で開く, next: SC-25}
   - {trigger: 一覧へ戻るのボタン, action: 前の検索の条件のまま一覧へ戻る, next: SC-16}
+  - {trigger: 一覧へ戻るのボタン（保留受注承認から開いた）, action: 保留受注承認の一覧へ戻る（経理の課長は受注検索・一覧を使わない。DC-194）, next: SC-09}
   - {trigger: 受注が見つからない（範囲の外を含む）, action: 一覧に戻す, api: API-004, next: SC-16, message: MSG-04}
 messages:
   - {ref: MSG-C20, vars: {対象: 受注}, when: 取り消せた}

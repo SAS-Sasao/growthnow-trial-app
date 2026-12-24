@@ -40,7 +40,7 @@ fields:
   - {name: 医療機関名, io: 表示, area: 一覧, maps_to: 医療機関.医療機関名, type: string(100)}
   - {name: 報告区分, io: 表示, area: 一覧, maps_to: 消費報告ヘッダ.報告区分, type: enum}
   - {name: 報告日時, io: 表示, area: 一覧, maps_to: 消費報告ヘッダ.報告日時, type: timestamp}
-  - {name: 報告者, io: 表示, area: 一覧, maps_to: 消費報告ヘッダ.報告者, type: string(36), format: 利用者の氏名で出す}
+  - {name: 報告者, io: 表示, area: 一覧, maps_to: 消費報告ヘッダ.報告者, type: string(36), format: 社員は氏名、医療機関担当者は「病院の入力」と出す。担当者の氏名は出さない（DC-194）}
   - {name: 明細番号, io: 表示, area: 一覧, maps_to: 消費報告明細.明細番号, type: integer}
   - {name: 商品, io: 表示, area: 一覧, maps_to: ロット.商品, type: string(20)}
   - {name: 商品名, io: 表示, area: 一覧, maps_to: 商品.商品名, type: string(200)}

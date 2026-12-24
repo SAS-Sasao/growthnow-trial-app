@@ -1,6 +1,6 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-18
-decided_by: [DC-071, DC-091, DC-180]
+decided_by: [DC-071, DC-091, DC-180, DC-193]
 purpose: 医療機関の担当者が自分の医療機関の注文（受注）と明細ごとの状態・契約の単価を探して見る。確定の前なら直し（Web 注文）と取り消しへ進む（PC・スマートフォン）
 basis:
   - 医療機関の担当者が見られるのは自分の医療機関の注文だけ（FN-003・API-011 の x-data-scope）
@@ -42,15 +42,15 @@ fields:
   - {name: 納品先名, io: 表示, area: 一覧, maps_to: 納品先.納品先名, type: string(100)}
   - {name: 希望納品日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.希望納品日, type: date}
   - {name: 緊急受注, io: 表示, area: 一覧, maps_to: 受注ヘッダ.緊急受注, type: boolean, format: 緊急のときだけ「緊急」と出す}
-  - {name: 税抜合計金額, io: 表示, area: 一覧, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 税抜合計金額, io: 表示, area: 一覧, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ, check: 単価なしの明細は 0 として足した額（DC-193）}
   - {name: 明細の状態の内訳, io: 表示, area: 一覧, maps_to: 受注明細.状態, type: string(200), format: 状態ごとの明細の件数。社内の「保留」は「確認中」と出す}
   - {name: 受付日時, io: 表示, area: 注文の中身, maps_to: 受注ヘッダ.受付日時, type: timestamp}
   - {name: 明細番号, io: 表示, area: 注文の中身, maps_to: 受注明細.明細番号, type: integer}
   - {name: 商品, io: 表示, area: 注文の中身, maps_to: 受注明細.商品, type: string(20), format: コードと商品名を並べて出す}
   - {name: 数量, io: 表示, area: 注文の中身, maps_to: 受注明細.数量, type: integer, format: 販売単位をつけて出す}
-  - {name: 単価, io: 表示, area: 注文の中身, maps_to: 受注明細.単価, type: "decimal(12,2)"}
+  - {name: 単価, io: 表示, area: 注文の中身, maps_to: 受注明細.単価, type: "decimal(12,2)", check: 単価なしで確認中の間は空なので「確認中」と出す（DC-193）}
   - {name: 単価種別, io: 表示, area: 注文の中身, maps_to: 受注明細.単価種別, type: enum}
-  - {name: 金額, io: 表示, area: 注文の中身, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 金額, io: 表示, area: 注文の中身, maps_to: 受注明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ, check: 単価なしで確認中の間は空（DC-193）}
   - {name: 出荷済数量, io: 表示, area: 注文の中身, maps_to: 受注明細.出荷済数量, type: integer}
   - {name: 打ち切り数量, io: 表示, area: 注文の中身, maps_to: 受注明細.打ち切り数量, type: integer, format: 0 のときは空。打ち切った分は届かず請求もしないと分かるように出す（打ち切り理由は社内の記録なので出さない。DC-071）}
   - {name: 状態, io: 表示, area: 注文の中身, maps_to: 受注明細.状態, type: enum, format: 社内の「保留」は「確認中」と出す（DC-180）}

@@ -5,11 +5,12 @@
 id: SC-06
 purpose: >-
   医療機関マスタを登録・変更する。区画ごとに直す役割が違う: 医療機関の基本の項目・納品先・90 日未満の了承は営業事務、請求の設定と与信限度は経理、
-  販売許可（種別・有効期限）は品質保証・薬事の部署。新規の登録は営業事務が 1 人でできる（請求の設定も登録のときだけ営業事務が入れる）。マスタ一覧から開く。営業所長は自分の営業所の医療機関を見るだけ
-roles: [SH-02, SH-04, SH-05, 営業所長]
-decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179, DC-186, DC-189, DC-192]
+  販売許可（種別・有効期限）は品質保証・薬事の部署。新規の登録は営業事務が 1 人でできる（請求の設定も登録のときだけ営業事務が入れる）。マスタ一覧から開く。営業は担当の医療機関、営業所長は自分の営業所の医療機関を見るだけ。
+  情報システム部は Web 注文可否・EDI 接続有無・EDI 取引先コードの 3 項目だけを直す（DC-193）
+roles: [SH-01, SH-02, SH-04, SH-05, SH-06, 営業所長]
+decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179, DC-186, DC-189, DC-192, DC-193]
 pattern: PT-08
-slots: {sections: [基本（営業事務）, 請求の設定（経理）, 与信限度（経理）, 販売許可（品質保証・薬事）, 90 日未満の了承（営業事務）, 納品先（営業事務）]}
+slots: {sections: [基本（営業事務）, Web 注文と EDI（営業事務・情報システム部）, 請求の設定（経理）, 与信限度（経理）, 販売許可（品質保証・薬事）, 90 日未満の了承（営業事務）, 納品先（営業事務）]}
 actions:
   - {label: 医療機関を登録, kind: 主}
   - {label: 医療機関を変更, kind: 通常}
@@ -24,7 +25,8 @@ actions:
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 医療機関コード, 医療機関名]}
-  - {name: 基本（営業事務）, items: [医療機関コード, 医療機関名, 医療機関名カナ, 医療機関種別, 担当営業所, 担当営業, 郵便番号, 住所, 電話番号, 預託在庫有無, Web 注文可否, EDI 接続有無, EDI 取引先コード, 取引状態, 取引停止日]}
+  - {name: 基本（営業事務）, items: [医療機関コード, 医療機関名, 医療機関名カナ, 医療機関種別, 担当営業所, 担当営業, 郵便番号, 住所, 電話番号, 預託在庫有無, 取引状態, 取引停止日]}
+  - {name: Web 注文と EDI（営業事務・情報システム部）, items: [Web 注文可否, EDI 接続有無, EDI 取引先コード]}
   - {name: 請求の設定（経理）, items: [請求先, 締め日区分, 請求書郵送要否, ロット番号記載要否]}
   - {name: 与信限度（経理）, items: [与信限度額, 設定日, 設定者]}
   - {name: 販売許可（品質保証・薬事）, items: [許可種別, 有効開始日, 有効期限, 許可番号, 確認日, 確認者]}
@@ -42,9 +44,9 @@ fields:
 - {name: 住所, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.住所, type: string(200)}
 - {name: 電話番号, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.電話番号, type: string(20), check: 数字とハイフン}
 - {name: 預託在庫有無, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.預託在庫有無, type: boolean, required: true, default: "false", check: 有にできるのは医療機関種別が病院のときだけ（預託在庫は病院だけに置く）}
-- {name: Web 注文可否, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.Web 注文可否, type: boolean, required: true, default: "false"}
-- {name: EDI 接続有無, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.EDI 接続有無, type: boolean, required: true, default: "false"}
-- {name: EDI 取引先コード, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.EDI 取引先コード, type: string(20), check: EDI 接続有無が有のとき必須}
+- {name: Web 注文可否, area: Web 注文と EDI（営業事務・情報システム部）, io: 入力, maps_to: 医療機関.Web 注文可否, type: boolean, required: true, default: "false"}
+- {name: EDI 接続有無, area: Web 注文と EDI（営業事務・情報システム部）, io: 入力, maps_to: 医療機関.EDI 接続有無, type: boolean, required: true, default: "false"}
+- {name: EDI 取引先コード, area: Web 注文と EDI（営業事務・情報システム部）, io: 入力, maps_to: 医療機関.EDI 取引先コード, type: string(20), check: EDI 接続有無が有のとき必須。ほかの医療機関と重ならないこと（空は重なってよい。DC-193）}
 - {name: 取引状態, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.取引状態, type: enum, required: true, default: 取引中}
 - {name: 取引停止日, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.取引停止日, type: date, check: 取引状態が取引停止のとき必須}
 - {name: 請求先, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.請求先, type: string(10), required: true, check: 請求先マスタから名前・振込名義カナで引いて選ぶ（API-048）。登録のときは営業事務が選び、登録の後に直せるのは経理だけ（DC-179）}
@@ -74,14 +76,14 @@ fields:
 events:
 - {trigger: 画面を開いた（マスタ一覧で選んだ）, action: 医療機関の全部の項目と納品先・販売許可・与信限度・了承を出す。役割で直せない区画は表示だけにする, api: API-039, fn: [FN-032]}
 - {trigger: 医療機関を登録のボタン（新規）, action: 医療機関を登録する, api: API-040, fn: [FN-032], message: MSG-C13}
-- {trigger: 医療機関を変更のボタン・請求の設定を変更のボタン, action: 医療機関の項目を直す（請求の設定は経理だけ）, api: API-041, fn: [FN-032], message: MSG-C14}
+- {trigger: 医療機関を変更のボタン・請求の設定を変更のボタン, action: 医療機関の項目を直す（請求の設定は経理だけ。情報システム部は Web 注文と EDI の 3 項目だけ。DC-193）, api: API-041, fn: [FN-032], message: MSG-C14}
 - {trigger: 与信限度を設定のボタン（経理）, action: 与信限度額を設定する, api: API-046, fn: [FN-032, FN-009], message: MSG-C14}
 - {trigger: 販売許可を登録のボタン（品質保証・薬事）, action: 販売許可を登録する。確認者はログインした人, api: API-044, fn: [FN-032, FN-008], message: MSG-C13}
 - {trigger: 販売許可を変更のボタン（品質保証・薬事）, action: 有効期限・許可番号・確認日を直す, api: API-045, fn: [FN-032, FN-008], message: MSG-C14}
 - {trigger: 了承を登録のボタン（営業事務）, action: 90 日未満の了承を登録・取り下げる, api: API-047, fn: [FN-016], message: MSG-C14}
 - {trigger: 納品先を足すのボタン（営業事務）, action: 納品先を足す, api: API-042, fn: [FN-032], message: MSG-C13}
 - {trigger: 納品先を変更のボタン（営業事務）, action: 納品先を直す・停止にする, api: API-043, fn: [FN-032], message: MSG-C14}
-- {trigger: 登録・変更でコードが重なった, action: 保存しない, api: [API-040, API-042, API-043, API-044], message: MSG-C16}
+- {trigger: 登録・変更でコードが重なった, action: 保存しない, api: [API-040, API-041, API-042, API-043, API-044], message: MSG-C16}
 - {trigger: 法人で一括の請求先と締め日区分が違う, action: 保存しない, api: [API-040, API-041], message: MSG-05}
 - {trigger: 医療機関ごとの請求先に 2 つ目の医療機関を結び付けようとした, action: 保存しない, api: [API-040, API-041], message: MSG-06}
 - {trigger: 締めが動いていて請求先か医療機関の行を取れない, action: 保存せず、もう一度押させる, api: [API-040, API-041], message: MSG-C02}
@@ -99,6 +101,7 @@ messages:
 - {ref: MSG-C14, vars: {対象: 90 日未満の了承}, when: 了承を登録のボタン}
 - {ref: MSG-C14, vars: {対象: 納品先}, when: 納品先を変更のボタン}
 - {ref: MSG-C16, vars: {対象: 医療機関コード}, when: 医療機関の登録で DUPLICATE_KEY}
+- {ref: MSG-C16, vars: {対象: EDI 取引先コード}, when: 医療機関の登録・変更で EDI 取引先コードの DUPLICATE_KEY（DC-193）}
 - {ref: MSG-C16, vars: {対象: 納品先コードか病院部署コード}, when: 納品先の登録・変更で DUPLICATE_KEY（病院部署コードは同じ医療機関の納品先の中。DC-189）}
 - {ref: MSG-C16, vars: {対象: 許可種別と有効開始日の販売許可}, when: 販売許可の登録で DUPLICATE_KEY}
 - {id: MSG-04, kind: エラー, text: 1 つの医療機関に置ける納品先は 40 までです。使わない納品先を停止にしてください, when: DESTINATION_LIMIT_OVER}

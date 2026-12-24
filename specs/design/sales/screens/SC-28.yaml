@@ -41,7 +41,7 @@ fields:
 - {name: 明細番号, area: 一覧, io: 表示, maps_to: 消費報告明細.明細番号, type: integer}
 - {name: 病院名, area: 一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
 - {name: 報告日時, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.報告日時, type: timestamp, check: 翌営業日を過ぎて確認していない行は注意の印}
-- {name: 報告者, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.報告者, type: string(36)}
+- {name: 報告者, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.報告者, type: string(36), format: 社員は氏名、医療機関担当者は「病院の入力」と出す。担当者の氏名は出さない（DC-194）}
 - {name: 単価, area: 一覧, io: 表示, maps_to: 消費報告明細.単価, type: "decimal(12,2)"}
 - {name: 金額, area: 一覧, io: 表示, maps_to: 消費報告明細.金額, type: "decimal(12,0)"}
 - {name: 読取方法, area: 一覧, io: 表示, maps_to: 消費報告明細.読取方法, type: enum, check: 手入力は注意の印（照らす対象）}

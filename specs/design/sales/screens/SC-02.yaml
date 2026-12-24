@@ -6,7 +6,7 @@ purpose: >-
   注文履歴から開いたときは、確定の前（登録・保留）の注文を直す。注文の取消は注文履歴で行う
 roles: [SH-08]
 inquiry: [INQ-178, INQ-121]
-decided_by: [DC-079, DC-091, DC-109, DC-157, DC-180, DC-189]
+decided_by: [DC-079, DC-091, DC-109, DC-157, DC-180, DC-189, DC-193]
 pattern: PT-06
 slots: {header: [商品を探す, 届け先と日付], lines: [注文の明細], summary: [合計]}
 actions:
@@ -32,13 +32,13 @@ fields:
 - {name: 規格, area: 注文の明細, io: 表示, maps_to: 商品.規格, type: string(200)}
 - {name: 数量, area: 注文の明細, io: 入力, maps_to: 受注明細.数量, type: integer, required: true, default: "1", min: 1, max: 9999, check: '販売単位で入れる。上限は 9,999（DC-079・DC-157）。範囲の外はその場で印を付ける（MSG-11）'}
 - {name: 販売単位, area: 注文の明細, io: 表示, maps_to: 商品.販売単位, type: string(10)}
-- {name: 単価, area: 注文の明細, io: 表示, maps_to: 受注明細.単価, type: "decimal(12,2)", check: 自分の医療機関に当たる契約単価か標準単価}
-- {name: 金額, area: 注文の明細, io: 表示, maps_to: 受注明細.金額, type: "decimal(12,0)"}
+- {name: 単価, area: 注文の明細, io: 表示, maps_to: 受注明細.単価, type: "decimal(12,2)", check: 自分の医療機関に当たる契約単価か標準単価。単価なしで確認中の間は空なので「確認中」と出す（DC-193）}
+- {name: 金額, area: 注文の明細, io: 表示, maps_to: 受注明細.金額, type: "decimal(12,0)", check: 単価なしで確認中の間は空（DC-193）}
 - {name: 納品先, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.納品先, type: string(14), required: true, check: 自分の医療機関の利用中の納品先から選ぶ（API-016。最大 40）}
 - {name: 希望納品日, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.希望納品日, type: date, check: 入れるなら今日以降}
 - {name: 緊急受注, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.緊急受注, type: boolean, required: false, default: "false", check: 付けなければ通常（DC-079）。15 時までに出した緊急の注文は当日に出荷する（画面に締めの時刻を出す）}
 - {name: 備考, area: 届け先と日付, io: 入力, maps_to: 受注ヘッダ.備考, type: string(400)}
-- {name: 税抜合計金額, area: 合計, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)"}
+- {name: 税抜合計金額, area: 合計, io: 表示, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", check: 単価なしの明細は 0 として足した額（DC-193）}
 - {name: 受注番号, area: 見出し, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12), check: 注文履歴から開いたときだけ出す}
 events:
 - {trigger: 画面を開いた, action: 自分の医療機関の納品先を出す, api: API-016}
@@ -47,7 +47,7 @@ events:
 - {trigger: 注文を出すのボタン・保留になった, action: 注文を受け付け、卸の確認を待つ, api: API-010, fn: [FN-009], next: SC-18, message: MSG-02}
 - {trigger: 注文を出すのボタン・販売許可で受けない明細がある, action: その明細を作らずに返し、ほかの明細を受け付ける, api: API-010, fn: [FN-008], next: SC-18, message: MSG-03}
 - {trigger: 注文を出すのボタン・取引停止, action: 受け付けない, api: API-010, message: MSG-04}
-- {trigger: 注文を変更のボタン（注文履歴から開いたとき）, action: 確定の前の注文を直す。与信超過で確認中の注文は、与信の内に収まれば確定する（DC-189）, api: [API-012, API-013], next: SC-18, message: MSG-05}
+- {trigger: 注文を変更のボタン（注文履歴から開いたとき）, action: 確定の前の注文を直す。与信超過で確認中の注文は、与信の内に収まれば確定する（DC-189）。納品先か希望納品日を変えたら当日出荷対象を判定し直す（DC-193）, api: [API-012, API-013], next: SC-18, message: MSG-05}
 - {trigger: 注文の照会へのボタン, action: 入力が残っていれば捨ててよいかを確認して、注文履歴へ移る（注文の取消は、取り消す明細と理由を入れる注文履歴だけで行う。DC-180）, next: SC-18, message: MSG-C12}
 - {trigger: Web 注文を使えない医療機関だった, action: 注文を受けず、理由を出す, api: [API-010, API-013], message: MSG-20}
 - {trigger: 変更で確定の後だった, action: 保存しない, api: API-013, message: MSG-07}

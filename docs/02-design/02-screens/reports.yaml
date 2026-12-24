@@ -40,16 +40,16 @@ items:
   - {name: 商品名, maps_to: 商品.商品名}
   - {name: 数量, maps_to: 受注明細.数量}
   - {name: 販売単位, maps_to: 商品.販売単位}
-  - {name: 単価, maps_to: 受注明細.単価, format: 小数 2 桁}
+  - {name: 単価, maps_to: 受注明細.単価, format: 小数 2 桁。単価なしで保留の間は空（DC-193）}
   - {name: 単価種別, maps_to: 受注明細.単価種別}
-  - {name: 金額, maps_to: 受注明細.金額, format: 整数（CSV はカンマを付けない）}
+  - {name: 金額, maps_to: 受注明細.金額, format: 整数（CSV はカンマを付けない）。単価なしで保留の間は空（DC-193）}
   - {name: 出荷済数量, maps_to: 受注明細.出荷済数量}
   - {name: 打ち切り数量, maps_to: 受注明細.打ち切り数量, format: 打ち切っていなければ空（DC-071）}
   - {name: 状態, maps_to: 受注明細.状態}
   - {name: 保留理由, maps_to: 受注明細.保留理由}
   - {name: 打ち切り理由, maps_to: 受注明細.打ち切り理由, format: 打ち切っていなければ空（DC-071）}
-  - {name: 受付者, maps_to: 受注ヘッダ.受付者, format: 利用者の氏名}
-  decided_by: [DC-071, DC-158]
+  - {name: 受付者, maps_to: 受注ヘッダ.受付者, format: 社員は氏名、医療機関担当者は「Web 注文」、EDI の受注は「EDI 注文」（DC-194）}
+  decided_by: [DC-071, DC-158, DC-193, DC-194]
   layout:
     areas:
     - {name: 見出しの行, items: [受注番号, 受注日, 受付日時, 受け方, 受注区分, 医療機関コード, 医療機関名, 納品先コード, 納品先名, 希望納品日, 緊急受注, 明細番号, 商品コード, 商品名, 数量, 販売単位, 単価, 単価種別, 金額, 出荷済数量, 打ち切り数量, 状態, 保留理由, 打ち切り理由, 受付者]}
