@@ -4401,6 +4401,7 @@ paths:
   /api/internal/shipments:
     get:
       x-id: API-021
+      x-data-scope: 営業所長は自分の営業所の医療機関の分。ほかの役割は全部（DC-186）
       x-fn:
       - FN-039
       - FN-012
@@ -4412,6 +4413,7 @@ paths:
       x-roles:
       - SH-03
       - SH-02
+      - BRANCH_MANAGER
       parameters:
       - name: ship_date_from
         in: query
@@ -4642,6 +4644,7 @@ paths:
       - SH-01
       - SH-02
       - SH-03
+      - BRANCH_MANAGER
       parameters:
       - name: product_code
         in: query
@@ -7158,9 +7161,9 @@ paths:
                           x-maps-to: 医療機関.取引状態
                         nearest_license_valid_to:
                           type: string
-                          title: 販売許可の有効期限（いちばん近いもの）
+                          title: 販売許可の有効期限（許可種別ごとに一番先の期限のうち、いちばん近いもの）
                           format: date
-                          description: 販売許可.有効期限
+                          description: 販売許可.有効期限。更新した許可は、更新した後の期限で見る（DC-192）
                           x-maps-to: 販売許可.有効期限
                   page:
                     type: integer
@@ -8641,6 +8644,15 @@ paths:
                           - 法人一括
                           description: 請求先.請求区分
                           x-maps-to: 請求先.請求区分
+                        closing_day_type:
+                          type: string
+                          title: 締め日区分
+                          enum:
+                          - 月末
+                          - 20日
+                          - 25日
+                          description: 請求先.締め日区分
+                          x-maps-to: 請求先.締め日区分
                         payer_name_kana:
                           type: string
                           title: 振込名義カナ
@@ -13375,6 +13387,18 @@ paths:
                     type: object
                     title: 医療機関担当者の項目（利用者区分が医療機関担当者のときだけ）
                     properties:
+                      institution_code:
+                        type: string
+                        title: 所属の医療機関
+                        maxLength: 10
+                        description: 医療機関担当者.医療機関
+                        x-maps-to: 医療機関担当者.医療機関
+                      institution_name:
+                        type: string
+                        title: 所属の医療機関名
+                        maxLength: 100
+                        description: 医療機関.医療機関名
+                        x-maps-to: 医療機関.医療機関名
                       contact_name:
                         type: string
                         title: 氏名
