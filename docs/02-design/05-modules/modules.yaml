@@ -307,7 +307,7 @@ items:
   - {name: MaintainMedicalInstitution, kind: ユースケース, term: TM-020, note: "FN-032・FN-033。版は直す行の版で比べる（医療機関・納品先・販売許可・請求先の与信限度）。請求先・締め日区分を変えるときと登録のときは、請求先の行、続けて医療機関の行を取る。登録の後に請求先・締め日区分・請求書郵送要否・ロット番号記載要否を直せるのは経理だけ（DC-179）。納品先の登録と変更は、医療機関の行を取ってから病院部署コードの重なりと 40 件の上限を見る（DC-189）"}
   - {name: MaintainProduct, kind: ユースケース, note: FN-034・FN-035}
   - {name: MaintainContractPrice, kind: ユースケース, term: TM-009, note: "FN-036・FN-037。承認のときに、前に始まった版の終了日を新しい開始日の前日にする。同じ日かその後に始まる版があれば PRICE_PERIOD_OVERLAP。閉じるのは新しい開始日より前に始まり終了日が新しい開始日以後の版だけ。商品の行を先に取ってから重なりを見る（LOCK_TIMEOUT。DC-182）"}
-  - {name: MaintainBillingParty, kind: ユースケース, term: TM-033, note: FN-047}
+  - {name: MaintainBillingParty, kind: ユースケース, term: TM-033, note: "FN-047。締め日区分を変えるときは、請求先の行、続けて結び付く医療機関の行を取り、同じトランザクションで医療機関の締め日区分も変える（DC-192）"}
   - {name: MasterReader, kind: ポート, note: ほかの業務の処理がマスタを読む口（単価・販売許可・入数）}
   - {name: MedicalInstitutionRepository, kind: ポート}
   - {name: ProductRepository, kind: ポート}
@@ -340,7 +340,7 @@ items:
   - {name: Login, kind: ユースケース, note: "認証の仕組み（MD-26）の結果からセッションを作る。仮のパスワードの印はセッションの仮パスワード変更要否に入れる。登録の無いログイン ID の失敗は、利用者 ID を空にして入力ログイン ID を操作記録に残す（DC-178）"}
   - {name: Logout, kind: ユースケース}
   - {name: AuthorizeRequest, kind: ユースケース, note: 役割と見られる範囲を要求のたびに DB から読み、API を許すかと DataScope を決める（DC-186）。セッションの仮パスワード変更要否が真の間は、API-104（パスワード変更）・API-080・084（自分の情報）・ログアウト・API-112（ヘルプ）のほかを 403 PASSWORD_CHANGE_REQUIRED にする（DC-105・DC-178）}
-  - {name: ManageUsersAndRoles, kind: ユースケース, note: "SC-22。停止と役割の割り当てでその人のセッションをすべて消す（DC-186）。認証の仕組みがパスワードを持つ利用者の登録ではアカウントと仮のパスワードを作ってメールで案内し、メールアドレスが無ければ MAIL_NOT_REGISTERED で登録しない。本番の社内の利用者はアカウントを作らない。多要素認証の要否は要求で受けず、医療機関担当者はいつも はい。バッチ用の利用者は停止と役割の割り当ての対象にしない（DC-188・DC-189）"}
+  - {name: ManageUsersAndRoles, kind: ユースケース, note: "SC-22。停止と役割の割り当てでその人のセッションをすべて消す（DC-186）。認証の仕組みがパスワードを持つ利用者の登録ではアカウントと仮のパスワードを作ってメールで案内し、メールアドレスが無ければ MAIL_NOT_REGISTERED で登録しない。本番の社内の利用者はアカウントを作らない。多要素認証の要否は要求で受けず、医療機関担当者はいつも はい。所属営業所を変えたときも本人のセッションを消す。社員と医療機関担当者の項目は利用者の登録と変更で一緒に入れて直す。利用者 ID は UUID を作り、医療機関担当者番号はシーケンスから採る（DC-192）。バッチ用の利用者は停止と役割の割り当ての対象にしない（DC-188・DC-189）"}
   - {name: UserRepository, kind: ポート}
   - {name: SessionStore, kind: ポート}
   - {name: IdentityProvider, kind: ポート, note: "本人の確認と、再設定の申込・新しいパスワードの設定・変更・仮のパスワードの発行・ロックの解除・利用者ごとの状態（ロック中・解ける時刻・仮のパスワード・パスワードを持つか）の取得を頼む口。アカウントの create_account（ログイン ID・メール・仮のパスワード）・change_login_id・change_email（使っていない再設定のリンクと仮のパスワードを無効にし、前のアドレスへ知らせる。DC-191）・disable_account・enable_account・delete_account（作成の戻しだけに使う）も持つ。パスワードと失敗の回数は業務の DB に持たない（DC-174・DC-178）"}
@@ -379,7 +379,7 @@ items:
   label: DB のリポジトリと排他
   layer: adapter
   depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-23, MD-01, MD-02, MD-03, MD-04, MD-05, MD-06, MD-07, MD-08, MD-09, MD-10, MD-11]
-  protection: [DP-01, DP-02, DP-03, DP-04, DP-05, DP-08, DP-09, DP-10]
+  protection: [DP-01, DP-02, DP-03, DP-04, DP-05, DP-08, DP-09, DP-10, DP-12]
   note: >-
     SQLAlchemy 2.0 で application のポートを実装する。版の比べ方（楽観ロック）は共通カラム version を更新の条件に入れ、0 件なら ConcurrencyConflict。
     行を先に取る処理（悲観ロック）は SELECT … FOR UPDATE を主キーの昇順で取り、lock_timeout 5 秒で LockTimeout。
@@ -388,6 +388,7 @@ items:
   classes:
   - {name: SqlAlchemyUnitOfWork, kind: アダプタ, note: UnitOfWork の実装。セッションを 1 つ持ち、READ COMMITTED}
   - {name: OptimisticVersionGuard, kind: アダプタ, note: "DP-03。UPDATE … WHERE id = :id AND version = :読んだ版 で 1 を足す。ヘッダと明細はヘッダの版で守る"}
+  - {name: HistoryWriter, kind: アダプタ, note: "DP-12。履歴テーブルを持つ表の登録・更新・削除と同じトランザクションで履歴の 1 行を足す。登録と更新は直した後の行、削除は消す前の行（DC-192）"}
   - {name: RowLocker, kind: アダプタ, note: "DP-04・DP-05。FOR UPDATE。表をまたぐときは 請求先 → 医療機関 → 受注 の順に取り、同じ表の中は主キーの昇順。与信は請求先の行と医療機関の行・預託在庫の行・請求の行・締めの医療機関の行（DC-181）。単価の版の追加は商品の行、納品先の登録と変更は医療機関の行（DC-182・DC-189）"}
   - {name: AdvisoryJobLock, kind: アダプタ, note: DP-05。pg_try_advisory_lock。JobLockPort の実装}
   - {name: InvoiceNumberTable, kind: アダプタ, note: DP-04。採番の表の行を取って足す。InvoiceNumberIssuer の実装}

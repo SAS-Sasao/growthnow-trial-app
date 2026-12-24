@@ -4,7 +4,7 @@ id: EN-030
 name: 保管出荷実績
 concept: CE-015
 table: archived_shipment
-decided_by: [DC-097, DC-116, DC-117]
+decided_by: [DC-097, DC-116, DC-117, DC-192]
 kind: トランザクション
 tenant: false
 description: 6〜15 年前の出荷実績（保管用。約 720 万件）。回収の対象の検索の対象に含める。稼働の後は、保管出荷実績移動（BT-13）で期間を過ぎた出荷実績を年 1 回ここへ移す（DC-116。移す時期は INQ-139 の回答待ち）。回収の対象の検索は出荷実績とこの表の両方を引く。ロット番号・使用期限・シリアル番号の無い記録は空で持ち、商品と出荷日で探す（DC-117）
@@ -23,3 +23,4 @@ attributes:
   - {name: 使用期限, column: expiry_date, type: date}
   - {name: 出荷数量, column: quantity, type: integer, required: true}
   - {name: 元受注番号, column: source_order_no, type: string(20), description: いまのパッケージの受注番号（そのままの値）}
+  - {name: 元出荷実績明細 ID, column: source_shipment_line_id, type: bigint, unique: true, decided_by: [DC-192], description: 保管出荷実績移動（BT-13）で移した元の出荷実績明細 ID。同じ明細を 2 度作らない。元の行は移した後に消えるので外部キーは付けない。移行で入れた行は空}

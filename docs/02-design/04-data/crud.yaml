@@ -74,6 +74,7 @@ items:
 - {fn: FN-008, entity: 医療機器分類, ops: R}
 - {fn: FN-008, entity: 商品, ops: R}
 - {fn: FN-008, entity: 医療機関, ops: R}
+- {fn: FN-008, entity: 社員, ops: R, decided_by: [DC-192]}
 - {fn: FN-009, entity: 与信限度, ops: R}
 - {fn: FN-009, entity: 受注ヘッダ, ops: RU}
 - {fn: FN-009, entity: 受注明細, ops: RU}
@@ -94,6 +95,7 @@ items:
 - {fn: FN-011, entity: 営業日カレンダー, ops: R, decided_by: [DC-183]}
 - {fn: FN-011, entity: センター稼働日, ops: R, decided_by: [DC-183]}
 - {fn: FN-011, entity: 物流センター, ops: R, decided_by: [DC-183]}   # 行の無い土曜の稼働
+- {fn: FN-011, entity: 納品先, ops: R, decided_by: [DC-192]}
 # 出荷と在庫
 - {fn: FN-012, entity: 出荷指示ヘッダ, ops: C}
 - {fn: FN-012, entity: 出荷指示明細, ops: C}
@@ -373,6 +375,8 @@ items:
 - {fn: FN-049, entity: 物流センター, ops: R, decided_by: [DC-175]}
 # パスワード再設定・変更とログイン失敗ロック・解除（パスワードと回数は業務の DB に持たない）
 - {fn: FN-050, entity: 利用者, ops: RU, decided_by: [DC-174, DC-175]}
+- {fn: FN-050, entity: 医療機関担当者, ops: R, decided_by: [DC-192]}   # 案内の宛先
+- {fn: FN-050, entity: 社員, ops: R, decided_by: [DC-192]}
 - {fn: FN-050, entity: セッション, ops: RD, decided_by: [DC-104, DC-175]}   # 変えたら本人のほかのセッションを切る
 - {fn: FN-050, entity: 操作記録, ops: C, decided_by: [DC-175]}
 - {fn: FN-051, entity: 利用者, ops: RU, decided_by: [DC-106, DC-174, DC-175]}

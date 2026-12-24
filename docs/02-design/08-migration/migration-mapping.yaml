@@ -36,6 +36,7 @@ items:
   - {id: MAP-026, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求先のコード（法人で一括の請求の一覧）, entity: EN-011, attr: billing_code, rule: 医療機関ごとの請求先は医療機関と同じコード。12 法人は経理の一覧のコード, rules: [MR-02]}
   - {id: MAP-027, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の宛名, entity: EN-011, attr: billing_name, rule: 医療機関ごとの請求先は医療機関の名前。12 法人は経理の一覧の名前, rules: [MR-02]}
   - {id: MAP-028, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 請求区分, entity: EN-011, attr: billing_type, rule: 12 法人は法人一括、ほかは医療機関ごと, rules: [MR-02]}
+  - {id: MAP-213, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求先の締め日（法人で一括の請求の一覧）, entity: EN-011, attr: closing_day_type, rule: "法人一括の請求先は経理の一覧の締め日を締め日区分に読み替える。医療機関ごとの請求先は空", codes: [MC-03], rules: [MR-02], decided_by: [DC-192]}
   - {id: MAP-029, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の送り先の郵便番号, entity: EN-011, attr: postal_code, rule: "請求書の送り先が無ければ医療機関の郵便番号。どちらも空の請求先は一覧に出し、経理が確認して入れる（郵便番号は必須）", decided_by: [DC-179]}
   - {id: MAP-030, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の送り先の住所, entity: EN-011, attr: address, rule: 請求書の送り先が無ければ医療機関の住所}
   - {id: MAP-031, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 請求書の通知のメールアドレス, entity: EN-011, attr: invoice_email, rule: いまは無い項目。経理が稼働の前に登録する, default: 空}
@@ -196,7 +197,7 @@ items:
   - {id: MAP-169, set: MS-10, old_table: TBD, old_field: TBD, old_name: 倉庫の名前, entity: EN-003, attr: center_name, rule: そのまま}
   - {id: MAP-170, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 土曜の稼働, entity: EN-003, attr: saturday_open, rule: 物流センターは土曜 8〜17 時に動く, rules: [MR-17], default: "true"}
   - {id: MAP-171, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 物流センターの稼働状態, entity: EN-003, attr: center_status, rule: 2 か所とも稼働, rules: [MR-17], default: 稼働}
-  - {id: MAP-172, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 社員の利用者 ID, entity: EN-004, attr: user_id, rule: 社員ごとに 1 つ振る, rules: [MR-17]}
+  - {id: MAP-172, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 社員の利用者 ID, entity: EN-004, attr: user_id, rule: 社員ごとに UUID を 1 つ作る, rules: [MR-17]}
   - {id: MAP-173, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 社員の利用者区分, entity: EN-004, attr: user_type, rule: 社員, rules: [MR-17], default: 社員}
   - {id: MAP-174, set: MS-10, old_table: TBD, old_field: TBD, old_name: 社員番号（利用者の元）, entity: EN-004, attr: employee_no, rule: 社員の社員番号と同じ, rules: [MR-17]}
   - {id: MAP-175, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: ログイン ID, entity: EN-004, attr: login_id, rule: "社内の認証の仕組みの ID（形は TBD）", rules: [MR-17]}

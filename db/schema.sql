@@ -214,6 +214,7 @@ CREATE TABLE billing_party (
   billing_code varchar(10) NOT NULL,
   billing_name varchar(100) NOT NULL,
   billing_type varchar(32) NOT NULL,
+  closing_day_type varchar(32),
   attention varchar(60),
   postal_code varchar(8) NOT NULL,
   address varchar(200) NOT NULL,
@@ -228,12 +229,14 @@ CREATE TABLE billing_party (
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT billing_party_pk PRIMARY KEY (billing_code),
-  CONSTRAINT billing_party_billing_type_ck CHECK (billing_type IN ('医療機関ごと', '法人一括'))
+  CONSTRAINT billing_party_billing_type_ck CHECK (billing_type IN ('医療機関ごと', '法人一括')),
+  CONSTRAINT billing_party_closing_day_type_ck CHECK (closing_day_type IN ('月末', '20日', '25日'))
 );
 COMMENT ON TABLE billing_party IS '請求先';
 COMMENT ON COLUMN billing_party.billing_code IS '請求先コード';
 COMMENT ON COLUMN billing_party.billing_name IS '請求先名';
 COMMENT ON COLUMN billing_party.billing_type IS '請求区分';
+COMMENT ON COLUMN billing_party.closing_day_type IS '締め日区分';
 COMMENT ON COLUMN billing_party.attention IS '宛名部署';
 COMMENT ON COLUMN billing_party.postal_code IS '郵便番号';
 COMMENT ON COLUMN billing_party.address IS '住所';
@@ -255,6 +258,7 @@ CREATE TABLE billing_party_history (
   billing_code varchar(10) NOT NULL,
   billing_name varchar(100) NOT NULL,
   billing_type varchar(32) NOT NULL,
+  closing_day_type varchar(32),
   attention varchar(60),
   postal_code varchar(8) NOT NULL,
   address varchar(200) NOT NULL,
@@ -270,7 +274,8 @@ CREATE TABLE billing_party_history (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT billing_party_history_pk PRIMARY KEY (history_no),
   CONSTRAINT billing_party_history_operation_ck CHECK (operation IN ('登録', '更新', '削除')),
-  CONSTRAINT billing_party_history_billing_type_ck CHECK (billing_type IN ('医療機関ごと', '法人一括'))
+  CONSTRAINT billing_party_history_billing_type_ck CHECK (billing_type IN ('医療機関ごと', '法人一括')),
+  CONSTRAINT billing_party_history_closing_day_type_ck CHECK (closing_day_type IN ('月末', '20日', '25日'))
 );
 COMMENT ON TABLE billing_party_history IS '請求先履歴';
 COMMENT ON COLUMN billing_party_history.history_no IS '履歴番号';
@@ -278,6 +283,7 @@ COMMENT ON COLUMN billing_party_history.operation IS '操作';
 COMMENT ON COLUMN billing_party_history.billing_code IS '請求先コード';
 COMMENT ON COLUMN billing_party_history.billing_name IS '請求先名';
 COMMENT ON COLUMN billing_party_history.billing_type IS '請求区分';
+COMMENT ON COLUMN billing_party_history.closing_day_type IS '締め日区分';
 COMMENT ON COLUMN billing_party_history.attention IS '宛名部署';
 COMMENT ON COLUMN billing_party_history.postal_code IS '郵便番号';
 COMMENT ON COLUMN billing_party_history.address IS '住所';
@@ -425,6 +431,8 @@ COMMENT ON COLUMN medical_institution_history.version IS '版';
 CREATE INDEX medical_institution_history_key ON medical_institution_history (institution_code);
 
 -- EN-010 医療機関担当者
+CREATE SEQUENCE medical_institution_contact_contact_no_seq;
+COMMENT ON SEQUENCE medical_institution_contact_contact_no_seq IS '医療機関担当者番号（P + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 P00000000001）。利用者の登録のときに採り、欠番が出てよい）';
 CREATE TABLE medical_institution_contact (
   contact_no varchar(12) NOT NULL,
   institution_code varchar(10) NOT NULL,
@@ -445,7 +453,7 @@ CREATE TABLE medical_institution_contact (
   CONSTRAINT medical_institution_contact_contact_status_ck CHECK (contact_status IN ('担当中', '担当外'))
 );
 COMMENT ON TABLE medical_institution_contact IS '医療機関担当者';
-COMMENT ON COLUMN medical_institution_contact.contact_no IS '医療機関担当者番号';
+COMMENT ON COLUMN medical_institution_contact.contact_no IS '医療機関担当者番号。シーケンス medical_institution_contact_contact_no_seq から取る（P + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 P00000000001）。利用者の登録のときに採り、欠番が出てよい）';
 COMMENT ON COLUMN medical_institution_contact.institution_code IS '医療機関';
 COMMENT ON COLUMN medical_institution_contact.contact_name IS '氏名';
 COMMENT ON COLUMN medical_institution_contact.department_name IS '部署名';
@@ -2236,6 +2244,7 @@ CREATE TABLE archived_shipment (
   expiry_date date,
   quantity integer NOT NULL,
   source_order_no varchar(20),
+  source_shipment_line_id bigint,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -2243,7 +2252,8 @@ CREATE TABLE archived_shipment (
   updated_by varchar(36) NOT NULL,
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
-  CONSTRAINT archived_shipment_pk PRIMARY KEY (archive_no)
+  CONSTRAINT archived_shipment_pk PRIMARY KEY (archive_no),
+  CONSTRAINT archived_shipment_source_shipment_line_id_uq UNIQUE (source_shipment_line_id)
 );
 COMMENT ON TABLE archived_shipment IS '保管出荷実績';
 COMMENT ON COLUMN archived_shipment.archive_no IS '保管出荷実績番号。シーケンス archived_shipment_archive_no_seq から取る';
@@ -2258,6 +2268,7 @@ COMMENT ON COLUMN archived_shipment.serial_no IS 'シリアル番号';
 COMMENT ON COLUMN archived_shipment.expiry_date IS '使用期限';
 COMMENT ON COLUMN archived_shipment.quantity IS '出荷数量';
 COMMENT ON COLUMN archived_shipment.source_order_no IS '元受注番号';
+COMMENT ON COLUMN archived_shipment.source_shipment_line_id IS '元出荷実績明細 ID';
 COMMENT ON COLUMN archived_shipment.created_at IS '作成日時';
 COMMENT ON COLUMN archived_shipment.created_by IS '作成者';
 COMMENT ON COLUMN archived_shipment.created_program IS '作成プログラム';
