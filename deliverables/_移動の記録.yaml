@@ -1,0 +1,989 @@
+meta:
+  title: 成果物の置き場所の移し替えの記録（tools/deliverable_paths.py が書く。手で直さない）
+items:
+- date: '2026-12-25'
+  version: 0.8.0
+  status: 済
+  count: 327
+  moves:
+  - from: 00-common/DOC-X02_用語集.html
+    to: 00-共通/DOC-X02_用語集/DOC-X02_用語集.html
+    sha256: 760b9114c37c04e8030ba923f928efa8e6c4ab38eca74f86f52ef9fae349aa35
+  - from: 00-common/DOC-X03_RFP対応表.html
+    to: 00-共通/DOC-X03_RFP対応表/DOC-X03_RFP対応表.html
+    sha256: 9a1bcd4b6d478decb86bac446e035e7e32689b4b76df66c05016dac154b2376d
+  - from: 10-pm/DOC-P01_PJ計画書.html
+    to: 10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.html
+    sha256: aa6ec12989b4817a16e704f6a4f2675c42b52db188072b4b98e5ebfb01557822
+  - from: 10-pm/DOC-P01_PJ計画書.pptx
+    to: 10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.pptx
+    sha256: 7b2f8ac6ea28e80911289b8a05ad3768e71d34163ad76fdf657f4f058581edbf
+  - from: 10-pm/DOC-P01_PJ計画書.xlsx
+    to: 10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.xlsx
+    sha256: d881b5248e8113b6107c4fd0d9fa3ce5111793956dcbe20e9207e92bb5c6ee3a
+  - from: 10-pm/DOC-P02_WBS.xlsx
+    to: 10-PJ管理/DOC-P02_WBS/DOC-P02_WBS.xlsx
+    sha256: 1a3c03dd21eea1df4f6711e92437f91762b6367eed1e2656dd34b74d4e89023b
+  - from: 10-pm/DOC-P03_移行計画書.html
+    to: 10-PJ管理/DOC-P03_移行計画書/DOC-P03_移行計画書.html
+    sha256: f68f2aaf2f8d3eb8efabd7559694c3f40847abd551237ad3cfd22fe1479bab58
+  - from: 10-pm/DOC-P03_移行計画書.pptx
+    to: 10-PJ管理/DOC-P03_移行計画書/DOC-P03_移行計画書.pptx
+    sha256: 8bd1e5635ca76052096f3b7ae9203066e0b303c371d6fe838cf5def99f86e339
+  - from: 10-pm/DOC-P11_問合せ一覧.html
+    to: 10-PJ管理/DOC-P11_問合せ一覧/DOC-P11_問合せ一覧.html
+    sha256: d5af7335d05b25b0e856f4beea51e8696330fc465a8e19bec37794d7e0d19dc7
+  - from: 10-pm/DOC-P11_問合せ一覧.xlsx
+    to: 10-PJ管理/DOC-P11_問合せ一覧/DOC-P11_問合せ一覧.xlsx
+    sha256: 6a048edf47185c7d16d72525643d1bc7dc73ee0ffbb812b5f3c343c59dcd6ed6
+  - from: 10-pm/DOC-P12-DS_課題管理簿.xlsx
+    to: 10-PJ管理/DOC-P12-DS_課題管理簿/DOC-P12-DS_課題管理簿.xlsx
+    sha256: 2e933f1c2028669808df6066ae7100680e3eb2ee9b9a3b27d87e2bd8053bed6a
+  - from: 10-pm/DOC-P13-DS_リスク管理簿.xlsx
+    to: 10-PJ管理/DOC-P13-DS_リスク管理簿/DOC-P13-DS_リスク管理簿.xlsx
+    sha256: 13efa0eb4f7f2cf5b1595eb9d78f4c4a7562d370627cba37bcdf98a563ad1954
+  - from: 10-pm/DOC-P14_決定の記録.html
+    to: 10-PJ管理/DOC-P14_決定の記録/DOC-P14_決定の記録.html
+    sha256: 006d5816d27b5d2fcc85f361972d43e43e61a23f51347cd70dd70fb09bac582a
+  - from: 10-pm/DOC-P14_決定の記録.xlsx
+    to: 10-PJ管理/DOC-P14_決定の記録/DOC-P14_決定の記録.xlsx
+    sha256: 7a495e507018db1188878efc3ffeec80c7d68cb65f3128c48ad2b89ca1a52cac
+  - from: 10-pm/_DOC-P11_内部問合せ一覧.xlsx
+    to: 10-PJ管理/DOC-P11_問合せ一覧/_DOC-P11_内部問合せ一覧.xlsx
+    sha256: beaa0c7da108c9e2f2e4b7a7486af9e156de5df3053508b1cf9969f80bee6ee0
+  - from: 10-pm/_DOC-P90_見積内訳_社内用.pptx
+    to: 10-PJ管理/DOC-P90_見積内訳_社内用/_DOC-P90_見積内訳_社内用.pptx
+    sha256: a5a3bcec4756db03ca5c79a0c05ed3baf23ab3823781f487383dade5c4157425
+  - from: 20-requirements/DOC-R01_業務要件定義書.html
+    to: 20-要件定義/DOC-R01_業務要件定義書/DOC-R01_業務要件定義書.html
+    sha256: 92f43771481957d179fed853e7b9c0a2a8864fc60fd5907853af663cb3f63720
+  - from: 20-requirements/DOC-R01_業務要件定義書.pptx
+    to: 20-要件定義/DOC-R01_業務要件定義書/DOC-R01_業務要件定義書.pptx
+    sha256: 0a99a870db09cfe3c7f4427876e4e88135b5534b22244edca74abc54ef3e6e3d
+  - from: 20-requirements/DOC-R01_業務要件定義書.xlsx
+    to: 20-要件定義/DOC-R01_業務要件定義書/DOC-R01_業務要件定義書.xlsx
+    sha256: 5c8176b3b0ce4baa60ae28d284a101594005e616ca713afc0ea0b0802daef018
+  - from: 20-requirements/DOC-R02_システム要件定義書.html
+    to: 20-要件定義/DOC-R02_システム要件定義書/DOC-R02_システム要件定義書.html
+    sha256: acdba9d03da21060a2273b909e3b0a2a3e6435fcfc389e0b00d7ea6922a7b309
+  - from: 20-requirements/DOC-R02_システム要件定義書.pptx
+    to: 20-要件定義/DOC-R02_システム要件定義書/DOC-R02_システム要件定義書.pptx
+    sha256: 36fad9501341a4a46ff4c8250bc0f7df332de3217eea809e45141aade110cfc4
+  - from: 20-requirements/DOC-R02_システム要件定義書.xlsx
+    to: 20-要件定義/DOC-R02_システム要件定義書/DOC-R02_システム要件定義書.xlsx
+    sha256: 8da74c0bf891acdcc86e670047f4d90e4ec6f14cc8c111136dd728469a0e2d27
+  - from: 20-requirements/DOC-R04_データモデル_概念.html
+    to: 20-要件定義/DOC-R04_データモデル_概念/DOC-R04_データモデル_概念.html
+    sha256: 2a2d659bc04cd5b276449d3df1a9f98dee84c7918bed520d8d79618330b2a511
+  - from: 20-requirements/DOC-R04_データモデル_概念.xlsx
+    to: 20-要件定義/DOC-R04_データモデル_概念/DOC-R04_データモデル_概念.xlsx
+    sha256: cfacc813c4f0abbf277c65ec9f2b2e643d4bda9af530e510ed58e29e43c4e175
+  - from: 20-requirements/DOC-R11-IPA_非機能要求グレード活用シート.xlsx
+    to: 20-要件定義/DOC-R11-IPA_非機能要求グレード活用シート/DOC-R11-IPA_非機能要求グレード活用シート.xlsx
+    sha256: c366c9e3c87af3bd6f9e1b0f82c4a8e273a1dd03e9e96f0ae4551c35155ed200
+  - from: 20-requirements/DOC-R12_ステークホルダー一覧.xlsx
+    to: 20-要件定義/DOC-R12_ステークホルダー一覧/DOC-R12_ステークホルダー一覧.xlsx
+    sha256: 34dd855b1fa1c440b80460a0448f49391b9ac594a304161216826988666ff6f8
+  - from: 20-requirements/DOC-R13_会議体一覧.xlsx
+    to: 20-要件定義/DOC-R13_会議体一覧/DOC-R13_会議体一覧.xlsx
+    sha256: 864c211eb376cdbb05b22a2395a27d056c82deb8894c18690fa3c8f469d54a1f
+  - from: 30-design/DOC-D01_方式設計書.html
+    to: 30-設計/DOC-D01_方式設計書/DOC-D01_方式設計書.html
+    sha256: 029b0b4827c977cf77875cb5033e310a25460e2b06ff63f96d78b78e6d6c74aa
+  - from: 30-design/DOC-D01_方式設計書.pptx
+    to: 30-設計/DOC-D01_方式設計書/DOC-D01_方式設計書.pptx
+    sha256: 6ef45d3433d553583c26d9361ccad316ec0f389383b6a7a9bc799baf287a418b
+  - from: 30-design/DOC-D02_モジュール設計書.html
+    to: 30-設計/DOC-D02_モジュール設計書/DOC-D02_モジュール設計書.html
+    sha256: c852603d7fbc59c155968aced4733a7d68619ab8c5eab0c1bdad0090d980cd44
+  - from: 30-design/DOC-D03_基本設計書_業務の一覧.html
+    to: 30-設計/DOC-D03_基本設計書/DOC-D03_基本設計書_業務の一覧.html
+    sha256: 75aebe1b9d226551162e9c11f30042fa446d30e683c28b988d357c6f2cd7156c
+  - from: 30-design/DOC-D04_移行設計書.html
+    to: 30-設計/DOC-D04_移行設計書/DOC-D04_移行設計書.html
+    sha256: 63ecca148b08bd0ff6c3d1f108d6dd3cdc16366a0c9f345c3e2caff745f9addd
+  - from: 30-design/DOC-D04_移行設計書.pptx
+    to: 30-設計/DOC-D04_移行設計書/DOC-D04_移行設計書.pptx
+    sha256: 358f3f8559574dbdfcec2a908a6b45ac5d454b93e98bcc4cb3df1a9bb74a4416
+  - from: 30-design/DOC-D10_データ移行の対応表.html
+    to: 30-設計/DOC-D10_データ移行の対応表/DOC-D10_データ移行の対応表.html
+    sha256: af07c5fec94e0a75b1a929e47dff64162f972c8ad0cb3e1c709fd8f25385a339
+  - from: 30-design/DOC-D10_データ移行の対応表.xlsx
+    to: 30-設計/DOC-D10_データ移行の対応表/DOC-D10_データ移行の対応表.xlsx
+    sha256: eeffbf84793adafc5c1713a542d6b7539e78923ccb857decd08b4a738b6375e8
+  - from: 30-design/DOC-D11_機能一覧.html
+    to: 30-設計/DOC-D11_機能一覧/DOC-D11_機能一覧.html
+    sha256: a571759bdd94fd439997ef5d024d6af08a7a92dca345789b6d13016de06f2066
+  - from: 30-design/DOC-D11_機能一覧.xlsx
+    to: 30-設計/DOC-D11_機能一覧/DOC-D11_機能一覧.xlsx
+    sha256: 79eca35e60f57dc398425e494bd8295261614edeb6d7e4baa82179d1fce0c284
+  - from: 30-design/DOC-D12_バッチ一覧.html
+    to: 30-設計/DOC-D12_バッチ一覧/DOC-D12_バッチ一覧.html
+    sha256: 0824aaa7e99808538ed6ff6db01a05848cf818b98f65bc7f96f64c392474b069
+  - from: 30-design/DOC-D12_バッチ一覧.xlsx
+    to: 30-設計/DOC-D12_バッチ一覧/DOC-D12_バッチ一覧.xlsx
+    sha256: b3ccec14b892d2def97f6a041e57d09c2b68576d488714ce6c65b4279d3c9ef9
+  - from: 30-design/DOC-D13_画面一覧.html
+    to: 30-設計/DOC-D13_画面一覧/DOC-D13_画面一覧.html
+    sha256: 241c52119d9877d9bc45610278207ee7e6ddf69729b07c87bfe5b96453fe3ef5
+  - from: 30-design/DOC-D13_画面一覧.xlsx
+    to: 30-設計/DOC-D13_画面一覧/DOC-D13_画面一覧.xlsx
+    sha256: cf701d839a303e9468e6e74616b724315235d17ec9e4de23e9c3f8f0bd6a4c5a
+  - from: 30-design/DOC-D14_帳票一覧.html
+    to: 30-設計/DOC-D14_帳票一覧/DOC-D14_帳票一覧.html
+    sha256: 2bc0f2c73450a2b1917b94fd0aa7551643ebc6bb100944912c55a0270154be7a
+  - from: 30-design/DOC-D14_帳票一覧.xlsx
+    to: 30-設計/DOC-D14_帳票一覧/DOC-D14_帳票一覧.xlsx
+    sha256: 0b17a5fa9fd9b40f9f5ba3b4d62c30be729e179c6683b86e63bcf7e89951ce8f
+  - from: 30-design/DOC-D15_外部IF一覧.html
+    to: 30-設計/DOC-D15_外部IF一覧/DOC-D15_外部IF一覧.html
+    sha256: 42d99ed104a9c77e6f27b3cda77d9a58109cb5cb37c76e4024043658ab3c8405
+  - from: 30-design/DOC-D15_外部IF一覧.xlsx
+    to: 30-設計/DOC-D15_外部IF一覧/DOC-D15_外部IF一覧.xlsx
+    sha256: 1ac627ed354d342ec22a884df53a8c591e790b7fc0a00acfdff70379405d325b
+  - from: 30-design/DOC-D16_API一覧.html
+    to: 30-設計/DOC-D16_API一覧/DOC-D16_API一覧.html
+    sha256: d011a1f087b4959434d2c138bdf76cb037de0318975ca3867f172c37fa0f42f7
+  - from: 30-design/DOC-D16_API一覧.xlsx
+    to: 30-設計/DOC-D16_API一覧/DOC-D16_API一覧.xlsx
+    sha256: 3bdab0c0cbacca3714214322de34e9085ea68846c9694c19f8a4fdc8302cf1c7
+  - from: 30-design/DOC-D17_エンティティ一覧.html
+    to: 30-設計/DOC-D17_エンティティ一覧/DOC-D17_エンティティ一覧.html
+    sha256: dc0dc721f98a86a442dc369dc28b06933ed627d7404d9ae25cb41e86366966f7
+  - from: 30-design/DOC-D17_エンティティ一覧.xlsx
+    to: 30-設計/DOC-D17_エンティティ一覧/DOC-D17_エンティティ一覧.xlsx
+    sha256: 95cd2a9646aa329cf54505bb05a01398aa277e4168223a398f9234a95398fcf2
+  - from: 30-design/DOC-D18_CRUDマトリックス.html
+    to: 30-設計/DOC-D18_CRUDマトリックス/DOC-D18_CRUDマトリックス.html
+    sha256: dce47def0adcf716303d9768a52d888fe275a3508f485c5d1e4c06bb32e4b07f
+  - from: 30-design/DOC-D18_CRUDマトリックス.xlsx
+    to: 30-設計/DOC-D18_CRUDマトリックス/DOC-D18_CRUDマトリックス.xlsx
+    sha256: 7b01fed00aaf06954b4b0a99636acaa7d5808ebf1ae922987e178c9a394f7f17
+  - from: 30-design/DOC-D19_テーブル一覧.html
+    to: 30-設計/DOC-D19_テーブル一覧/DOC-D19_テーブル一覧.html
+    sha256: b60fe854fd1664ed99eedb436f298239147a61fe7cdff1798fdccc3110029223
+  - from: 30-design/DOC-D19_テーブル一覧.xlsx
+    to: 30-設計/DOC-D19_テーブル一覧/DOC-D19_テーブル一覧.xlsx
+    sha256: e8a8f01e2c4c0dd6b1968d430d80743c70cf1b8c57ac585914195b1e889ad355
+  - from: 30-design/IF詳細設計書/IF-01_倉庫出荷指示.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-01_倉庫出荷指示.xlsx
+    sha256: b754db678f3c6f5ac0dc8026536584a6ad83e0127237bdf89caa44c769a5e5f7
+  - from: 30-design/IF詳細設計書/IF-02_出荷実績受信.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-02_出荷実績受信.xlsx
+    sha256: c85d5a686edadac99c5ea54c89091a694cc6cd9cafb30ca6d047f5b121f081f8
+  - from: 30-design/IF詳細設計書/IF-03_在庫受信.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-03_在庫受信.xlsx
+    sha256: 8bacfcbace9cdad798c6d015e352bd1dfbd0081dc69a29ec5d54044033b8ee9c
+  - from: 30-design/IF詳細設計書/IF-04_出荷停止ロット番号通知.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-04_出荷停止ロット番号通知.xlsx
+    sha256: de1f1663e4fd195955c09b3c5a532705589d159f7deb39558f0f5b1a684673c3
+  - from: 30-design/IF詳細設計書/IF-05_EDI注文受信.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-05_EDI注文受信.xlsx
+    sha256: f2204e85e0765030f8e102a472dfb767a6e7a598f56704e2084a9756a74f4e4f
+  - from: 30-design/IF詳細設計書/IF-06_EDI受付結果返信.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-06_EDI受付結果返信.xlsx
+    sha256: 888c5e3a671000bb23dc2b372ee9de787e474967e628d3eb980e9e746669d419
+  - from: 30-design/IF詳細設計書/IF-07_売上仕訳連携.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-07_売上仕訳連携.xlsx
+    sha256: 39daa48ce5d72d13563f8b307f2b7c2b2802baa9ef3cc59195fe14197bccd115
+  - from: 30-design/IF詳細設計書/IF-08_入金明細取込.xlsx
+    to: 30-設計/DOC-D25_IF詳細設計書/IF-08_入金明細取込.xlsx
+    sha256: a70bdab92e5a828e7f08c3a329ca060f129089b65e9c041cc515dee3efcd9801
+  - from: 30-design/テーブル定義書/EN-001_社員.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-001_社員.xlsx
+    sha256: aa666c2c3e97c9312305f9d01d05e0cda399cc0205b4c8ec4351d9010940212a
+  - from: 30-design/テーブル定義書/EN-002_営業所.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-002_営業所.xlsx
+    sha256: e3441abf8eb92b6b80e64337385f05a68ee57e7c5eba2f34cae5514bb2a9d409
+  - from: 30-design/テーブル定義書/EN-003_物流センター.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-003_物流センター.xlsx
+    sha256: 98d7f96e215d139e9a4960560d6db70f07905307fb7173247e1f8f15b46058db
+  - from: 30-design/テーブル定義書/EN-004_利用者.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-004_利用者.xlsx
+    sha256: d5e88c72443d16db546fbba69743c5c88f8d9d85d53b2e20772202b461605447
+  - from: 30-design/テーブル定義書/EN-005_役割.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-005_役割.xlsx
+    sha256: 0928aa0e3ea1152d8d2772d7f6b7b90245f02666867c9b4d1a32cbbdbe008973
+  - from: 30-design/テーブル定義書/EN-006_利用者役割.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-006_利用者役割.xlsx
+    sha256: 178e8d9c67c6a00ad76d0342fb19e66e9350dd982822ac8ab154cf75b2f6038c
+  - from: 30-design/テーブル定義書/EN-007_操作記録.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-007_操作記録.xlsx
+    sha256: d749f133b7c9fefc435b73bcdcf8188215593ea7dec5775dde8de55921ef33aa
+  - from: 30-design/テーブル定義書/EN-008_医療機関.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-008_医療機関.xlsx
+    sha256: 057977fda42e2ca289653be61828611b8603c17a125a8d64121178e2cea13d08
+  - from: 30-design/テーブル定義書/EN-009_納品先.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-009_納品先.xlsx
+    sha256: 6b898a6d2437dd35e105d13f8280f85f00242297df0359051e9cb411a0554645
+  - from: 30-design/テーブル定義書/EN-010_医療機関担当者.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-010_医療機関担当者.xlsx
+    sha256: 34260586fd1976e7e9376af91f463f3fd036c7dc33c59e3ba140050b9790c9d3
+  - from: 30-design/テーブル定義書/EN-011_請求先.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-011_請求先.xlsx
+    sha256: c66d0eed6aba8a6360c3d2b8ba4bbcda4ef4512abf886c52456f8a0725e29f81
+  - from: 30-design/テーブル定義書/EN-012_販売許可.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-012_販売許可.xlsx
+    sha256: 6b58f8a77e786938413e07adffef9a12392088b5d0f2beff80bf2e9f7a7eef71
+  - from: 30-design/テーブル定義書/EN-013_販売許可種別.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-013_販売許可種別.xlsx
+    sha256: 5a50d3032355a561abbb8ca34b9d8347d1195df0b552fae27caad2b95dd4a56f
+  - from: 30-design/テーブル定義書/EN-014_与信限度.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-014_与信限度.xlsx
+    sha256: 1558dc1c97638628360ede0724e274da153aee88c003ffd2cbb2d07fd718add5
+  - from: 30-design/テーブル定義書/EN-015_医療機器分類.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-015_医療機器分類.xlsx
+    sha256: 96de619eeb420ce69123d5b5911ec9fab4e687727b91ccd21397250d2a5f6435
+  - from: 30-design/テーブル定義書/EN-016_短期限品了承.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-016_短期限品了承.xlsx
+    sha256: dbab55a588e3226c8f1b4b9f44fc1e8b46596e09e4cabe4843e1390423ff337e
+  - from: 30-design/テーブル定義書/EN-017_税区分.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-017_税区分.xlsx
+    sha256: 3a47a4918c0a02c61234175270798a789a8bc2cff9253131ece04a076240b877
+  - from: 30-design/テーブル定義書/EN-018_商品.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-018_商品.xlsx
+    sha256: 8f54dd8ee5d4344d0e1150e514cb0f3a1990e7b145225bc409999a6c83cd15e9
+  - from: 30-design/テーブル定義書/EN-019_標準単価.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-019_標準単価.xlsx
+    sha256: fe61a888bc4ab8d3349b06601bb7056d1423273598cf1b63ed14a9ee5b0aff12
+  - from: 30-design/テーブル定義書/EN-020_契約単価.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-020_契約単価.xlsx
+    sha256: bed686713bd9df0003552b809d576db6d6f945cb68098280e3798dee9592d78f
+  - from: 30-design/テーブル定義書/EN-021_ロット.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-021_ロット.xlsx
+    sha256: 7e6f8263ad6cc16379b92d59999683eb0ddf30cfaaa8c22721e48da7954749b7
+  - from: 30-design/テーブル定義書/EN-022_注文ヘッダ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-022_注文ヘッダ.xlsx
+    sha256: 5ec55782030d60f9afbfa7b33233582b83b3c6abd2bb7cc24b17bb8342eb4d1a
+  - from: 30-design/テーブル定義書/EN-023_注文明細.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-023_注文明細.xlsx
+    sha256: 12e7293ef1e94db0594fe5b5e8748f2e0ac975acf57f3bc8b30bfba30780c30e
+  - from: 30-design/テーブル定義書/EN-024_受注ヘッダ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-024_受注ヘッダ.xlsx
+    sha256: 6f4f75a2f5a00cea1a5b075ec84f36011eab1951a9e2aa99de52b7cc18070fee
+  - from: 30-design/テーブル定義書/EN-025_受注明細.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-025_受注明細.xlsx
+    sha256: eaf00cbf5aa113a135e994ad57a614ddf7ea83feceb4708c9ff420a8fa9a6b20
+  - from: 30-design/テーブル定義書/EN-026_出荷指示ヘッダ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-026_出荷指示ヘッダ.xlsx
+    sha256: 9cbbb5f753acb5f3a180a19eb470ab177efb3dbf1b59bd16015cf93fb5fd3db3
+  - from: 30-design/テーブル定義書/EN-027_出荷指示明細.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-027_出荷指示明細.xlsx
+    sha256: f74382d4b624364eab3af84880c930434e7a0156ce042ac16cf9ac221f0f9d75
+  - from: 30-design/テーブル定義書/EN-028_出荷実績ヘッダ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-028_出荷実績ヘッダ.xlsx
+    sha256: 74f49b4cf4d1091917b3fb4abe5c75763af99adbc3586b786f028e871dce41ee
+  - from: 30-design/テーブル定義書/EN-029_出荷実績明細.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-029_出荷実績明細.xlsx
+    sha256: dfb7b040b56472a6836e88ebf5ca50d16bdd564b51ec749db284304bab30ed32
+  - from: 30-design/テーブル定義書/EN-030_保管出荷実績.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-030_保管出荷実績.xlsx
+    sha256: e0d6054d7a85b4bd51ca99e71fbf8539459145891e6bd1cd9309771eb6bc6b10
+  - from: 30-design/テーブル定義書/EN-031_返品.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-031_返品.xlsx
+    sha256: 5a06dc73d6bf260fdae902077193db3a1887c53d6f80b4da555495bf40ae9ce1
+  - from: 30-design/テーブル定義書/EN-032_センター在庫.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-032_センター在庫.xlsx
+    sha256: bfc40d6e3ea543105d52c724fb27b428f1dfb16626895f5cc9c16bffc1653199
+  - from: 30-design/テーブル定義書/EN-033_預託在庫.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-033_預託在庫.xlsx
+    sha256: 82edba884a0780e4ae8f2a47060a868c6d8675e4991adb7abc8284d334828c32
+  - from: 30-design/テーブル定義書/EN-034_引き上げ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-034_引き上げ.xlsx
+    sha256: 1f21af71694a54b1f264f9f2848d6e4d508ad5db3beb4f3b1cb547ca3dec8640
+  - from: 30-design/テーブル定義書/EN-035_消費報告ヘッダ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-035_消費報告ヘッダ.xlsx
+    sha256: d1df750375e8329180f3320ffdb1c5f405582736c6517c443eef12c2806fc2de
+  - from: 30-design/テーブル定義書/EN-036_消費報告明細.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-036_消費報告明細.xlsx
+    sha256: 9085c2b4390032395097785d0c8a90895cd90bab84f0cfa508c4f8ef3b51360a
+  - from: 30-design/テーブル定義書/EN-037_締め.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-037_締め.xlsx
+    sha256: 76f39e0a3300fc51bd8e9cfeba95cbed22283cfac5251fb665acab15ff2116e2
+  - from: 30-design/テーブル定義書/EN-038_請求ヘッダ.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-038_請求ヘッダ.xlsx
+    sha256: dfa4297dd702cb7b7e6d8828ea5c5910917b3a7f6d7bc2ece720a68b73c44fde
+  - from: 30-design/テーブル定義書/EN-039_請求明細.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-039_請求明細.xlsx
+    sha256: bb018b90323d5279bcb8ab5431a771206774a8968bab884ce60cdab2d5743814
+  - from: 30-design/テーブル定義書/EN-040_請求税額.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-040_請求税額.xlsx
+    sha256: 1bc4dd57b86c53ef3669f8a8f124a0164e773b86301c3af3b0c17bb8f6cc4ef3
+  - from: 30-design/テーブル定義書/EN-041_売上仕訳.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-041_売上仕訳.xlsx
+    sha256: 778395048a99b8a9fb8da6b11c677ff743ca35748b30bc5b1fa7bac9e8732d00
+  - from: 30-design/テーブル定義書/EN-042_入金.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-042_入金.xlsx
+    sha256: 70bf1984820018080e783e7abe706d42f7b1cb0897e0c2242a65a7b96aad6651
+  - from: 30-design/テーブル定義書/EN-043_消込.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-043_消込.xlsx
+    sha256: 480afc8ebc82bae0b5634bacdc8e65fbcd2a81adba0fd3003357d6d3338795ea
+  - from: 30-design/テーブル定義書/EN-044_営業日カレンダー.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-044_営業日カレンダー.xlsx
+    sha256: 2ac6e2c9426ad7beb00c84b8f03e1d8e5bfb06cf8b0f6abc9ec5fd2cf8abaf42
+  - from: 30-design/テーブル定義書/EN-045_センター稼働日.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-045_センター稼働日.xlsx
+    sha256: 03992110b5a9b4755334ad2307902b101975240ad6d8536a4dc604309f44ece6
+  - from: 30-design/テーブル定義書/EN-046_送信待ち.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-046_送信待ち.xlsx
+    sha256: c092d1bd599aca09afa0ddf74ee691a49d2f965ba1a1bafe06ce27c6c9297f42
+  - from: 30-design/テーブル定義書/EN-047_連携記録.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-047_連携記録.xlsx
+    sha256: ec9f082280933856b916849550318813ebeadb099f0c1747f5abe8a5de5f1885
+  - from: 30-design/テーブル定義書/EN-048_セッション.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-048_セッション.xlsx
+    sha256: 3b0a1b1118d29e48cf364be571d2c2578d06d6b733d1abaf1af5d0d9054cd71a
+  - from: 30-design/テーブル定義書/EN-049_受付記録.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-049_受付記録.xlsx
+    sha256: 9988205be9dc799f878772e75ad7f2434b083c55ee07b3b5bf89c956b9176e75
+  - from: 30-design/テーブル定義書/EN-050_採番.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-050_採番.xlsx
+    sha256: 9b7875fba9a63fd6eb44f149dbd33df9849851bf68f33f989a827ab36c8094fe
+  - from: 30-design/テーブル定義書/EN-051_ジョブ記録.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-051_ジョブ記録.xlsx
+    sha256: e087433877a5f10e87d804d61ad1e4baf0782b19c499272a19cd9621903c8ff5
+  - from: 30-design/テーブル定義書/EN-052_請求書発行元設定.xlsx
+    to: 30-設計/DOC-D26_テーブル定義書/EN-052_請求書発行元設定.xlsx
+    sha256: 35ca325fc5d2bf9e509aae996044193d50116eb53648f26cd993f0d289d4008f
+  - from: 30-design/バッチ詳細設計書/BT-01_EDI注文取込.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-01_EDI注文取込.xlsx
+    sha256: 96c73618078592eeac1831bbf4a91e16bb3fcb5a5fb0ffd8611587fed049448d
+  - from: 30-design/バッチ詳細設計書/BT-02_出荷指示作成.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-02_出荷指示作成.xlsx
+    sha256: 14910f35ff8ecdadfe6f37d5348ae925cc9145c97da2227c1c47db231b323643
+  - from: 30-design/バッチ詳細設計書/BT-03_連携送信.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-03_連携送信.xlsx
+    sha256: ea18956c1cbefadb631b7147f6b0876fbde33fa85caad282157f311feea868ee
+  - from: 30-design/バッチ詳細設計書/BT-04_出荷実績取込.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-04_出荷実績取込.xlsx
+    sha256: 417e7d38a90320af43d98f2651508a640aba139e3f617b465f111bd671d35355
+  - from: 30-design/バッチ詳細設計書/BT-05_物流センター在庫取込.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-05_物流センター在庫取込.xlsx
+    sha256: f60d2517de7061824a7c3857fc9f3cdb58bdb10bb5daba68aa9f4f07f780cb71
+  - from: 30-design/バッチ詳細設計書/BT-06_締め.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-06_締め.xlsx
+    sha256: df0af3f9878d3aa0ad88afc880967e182d9bcdc35ea3cf5f45ea9503ba8174b7
+  - from: 30-design/バッチ詳細設計書/BT-07_請求書一括発行.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-07_請求書一括発行.xlsx
+    sha256: 05c325f4054cc189e1e2dd925b2f6510c5e1a4cde3447fe68217ad0fe892b5ce
+  - from: 30-design/バッチ詳細設計書/BT-08_売上仕訳作成.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-08_売上仕訳作成.xlsx
+    sha256: cdedf42559ba361013654262367d083297afd0b5cdad84a3f479bb0b838fd03f
+  - from: 30-design/バッチ詳細設計書/BT-09_帳票控え作成.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-09_帳票控え作成.xlsx
+    sha256: 5c0b6173407e1722f2b41efcccefeb48a5f34b9c16ea584baa5bfb23af75aa2d
+  - from: 30-design/バッチ詳細設計書/BT-10_販売許可期限通知.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-10_販売許可期限通知.xlsx
+    sha256: d1e9cebe1554102437635fe98b4606498c6c2e48f89b45aa4d235adba497d6d5
+  - from: 30-design/バッチ詳細設計書/BT-11_短期限預託在庫通知.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-11_短期限預託在庫通知.xlsx
+    sha256: 88ffacc6afbc12cec4777b0388ca1c2b4d651e2221b9d7fb859ea32243732ff2
+  - from: 30-design/バッチ詳細設計書/BT-12_保留受注通知.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-12_保留受注通知.xlsx
+    sha256: f9be3c27b26263312a497f456842bd4bed7d507ae378773c3ff5a75b90bbd48e
+  - from: 30-design/バッチ詳細設計書/BT-13_保管出荷実績移動.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-13_保管出荷実績移動.xlsx
+    sha256: e9c86e007212c842c3306856091a8d8366e7ffd42ac76c0446b95810ce6dc4d4
+  - from: 30-design/バッチ詳細設計書/BT-14_保存期間超過データ削除.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-14_保存期間超過データ削除.xlsx
+    sha256: bf67f1b5f3d23d1c9b0d5b22b2c1858936f97796ba52264bd988d33dc695cc06
+  - from: 30-design/バッチ詳細設計書/BT-15_移行データ取込.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-15_移行データ取込.xlsx
+    sha256: 25a9b06bb08207e61d99faa96aa39566f53c1fcc1c3196679fd59a7e860cbf88
+  - from: 30-design/バッチ詳細設計書/BT-16_初期データ登録.xlsx
+    to: 30-設計/DOC-D22_バッチ詳細設計書/BT-16_初期データ登録.xlsx
+    sha256: c6d883a29892ba7759c097edfc370ee6ed73f7c2962846ab3e18a91f5b81605e
+  - from: 30-design/基本設計書/BP-01_受注.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-01_受注.xlsx
+    sha256: d729535909227350a771c4fd981a4074b3173d10a087ac327e95b4f9fe0c1614
+  - from: 30-design/基本設計書/BP-02_出荷指示・出荷実績.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-02_出荷指示・出荷実績.xlsx
+    sha256: 97469983b603ceaee1661dd94372e5ccb3ec8a9912d2b6e51b415ebcdabc3ed8
+  - from: 30-design/基本設計書/BP-03_物流センター在庫.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-03_物流センター在庫.xlsx
+    sha256: 146d43b5c208b2b4b583a218b14dde8d30996f8f8a94ea8792cfd5409daae0ef
+  - from: 30-design/基本設計書/BP-04_預託在庫・消費報告.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-04_預託在庫・消費報告.xlsx
+    sha256: 8f1ab054b50b46ee1362383f6ee91e26b516c18ca4d13596b8a581b8643cd290
+  - from: 30-design/基本設計書/BP-05_締め・請求.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-05_締め・請求.xlsx
+    sha256: 68f0009e2cdddbd4b4bfca42e0b4fcf3ed9a06b37ef98d2d7fc7fdbb6fa94fa2
+  - from: 30-design/基本設計書/BP-06_回収.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-06_回収.xlsx
+    sha256: 3663dccd6ce9784c565c2c8fa29961e379b1fe6c4c2b45683c91a1b8c4ffd6c1
+  - from: 30-design/基本設計書/BP-07-1_医療機関マスタ登録.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-07-1_医療機関マスタ登録.xlsx
+    sha256: 7bb3dc62f2b8a73674f9d1afca9df7eac60780c82be5d555090449a04bd3d12f
+  - from: 30-design/基本設計書/BP-07-2_商品マスタ登録.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-07-2_商品マスタ登録.xlsx
+    sha256: 95b8e5c7e624a1b8d80da0239ff4be28b9e05424fca09231a1cf3d2afe6fb4c8
+  - from: 30-design/基本設計書/BP-07-3_契約単価登録.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-07-3_契約単価登録.xlsx
+    sha256: 7ee7080d7d465abac1f29a97a2005004a480cb464c45f739a5249454839e1cbf
+  - from: 30-design/基本設計書/BP-07-4_請求先マスタ登録.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-07-4_請求先マスタ登録.xlsx
+    sha256: 5fb8afa12f7edcc32e3504ee2cf763d94b2a306b3fce8b24276d492e567100ab
+  - from: 30-design/基本設計書/BP-07_マスタ管理.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-07_マスタ管理.xlsx
+    sha256: db2c0022f256e330d7a3423c7dddd0862ab02646b64b24a8aa16be0f73d66230
+  - from: 30-design/基本設計書/BP-08_移行・切替.xlsx
+    to: 30-設計/DOC-D03_基本設計書/BP-08_移行・切替.xlsx
+    sha256: 51b29dafab990c15c2fd32bf4c34a7ef871baea8e7d329fa3db25220f69946db
+  - from: 30-design/基本設計書/共通.xlsx
+    to: 30-設計/DOC-D03_基本設計書/共通.xlsx
+    sha256: 9ebc3365f17aa90c53b1abae6622c750de62d5bdff6013bbbab0bf92cb52d932
+  - from: 30-design/帳票詳細設計書/RP-01_受注一覧.xlsx
+    to: 30-設計/DOC-D24_帳票詳細設計書/RP-01_受注一覧.xlsx
+    sha256: 76dfe19a89170f6230eb1b3eac76f1ff85231757a2e34e55d72565872c850964
+  - from: 30-design/帳票詳細設計書/RP-02_請求書.xlsx
+    to: 30-設計/DOC-D24_帳票詳細設計書/RP-02_請求書.xlsx
+    sha256: 414c0227ed69cc898ea67cec3a947d487f5707a02bffdea6e06eacca67348818
+  - from: 30-design/帳票詳細設計書/RP-03_出荷一覧.xlsx
+    to: 30-設計/DOC-D24_帳票詳細設計書/RP-03_出荷一覧.xlsx
+    sha256: b768e59dee52c1b72ed16f254ada63cdf33b9db4f94dce009df129ab52137baa
+  - from: 30-design/帳票詳細設計書/RP-04_預託在庫消費一覧.xlsx
+    to: 30-設計/DOC-D24_帳票詳細設計書/RP-04_預託在庫消費一覧.xlsx
+    sha256: 55ad8a5123cf8442585e15eb1865ff2620efc0fe3043eb206e49b492b759f280
+  - from: 30-design/帳票詳細設計書/RP-05_回収対象一覧.xlsx
+    to: 30-設計/DOC-D24_帳票詳細設計書/RP-05_回収対象一覧.xlsx
+    sha256: 471adb23e5db34861e867340c32675c18e1b1fc907233bda671fc3f0da488116
+  - from: 30-design/機能詳細設計書/FN-001_受注登録（営業事務）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-001_受注登録（営業事務）.xlsx
+    sha256: 016d6f18338a74b272cc6ba77d944182d0182c415dcbf8909a2ea5e6fb2d307c
+  - from: 30-design/機能詳細設計書/FN-003_Web注文（医療機関担当者）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-003_Web注文（医療機関担当者）.xlsx
+    sha256: 90887d89f1325d621d0e8f26d242998ff27e75fc60bdd919a4ecbd41c5580846
+  - from: 30-design/機能詳細設計書/FN-005_EDI注文受信.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-005_EDI注文受信.xlsx
+    sha256: 4811aa250a4dadeb7d1dc543992846f91dc496ad2985c97780e595af2e7a4656
+  - from: 30-design/機能詳細設計書/FN-006_EDI注文取込.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-006_EDI注文取込.xlsx
+    sha256: e764e4e0fdcf6420e5a9192f62eb17bb76534c2ccedb9629711a03010ebff30e
+  - from: 30-design/機能詳細設計書/FN-007_単価適用（契約単価・標準単価）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-007_単価適用（契約単価・標準単価）.xlsx
+    sha256: 9764350d0387907f1c37eb46c6219278ac2fbf51c2af6c1cf622418f4f34202e
+  - from: 30-design/機能詳細設計書/FN-008_販売許可確認（高度管理医療機器）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-008_販売許可確認（高度管理医療機器）.xlsx
+    sha256: 6219497488d477e07cc76744e5f970c9c39a6614bf2a680ac304588f4b853110
+  - from: 30-design/機能詳細設計書/FN-009_与信限度確認.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-009_与信限度確認.xlsx
+    sha256: 4e9d7ffd01ea3f0218f001e24d9609236bfacdae4481ffd1b5b31cde0ef1553f
+  - from: 30-design/機能詳細設計書/FN-010_受注確定.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-010_受注確定.xlsx
+    sha256: 0430bfb7b0fc5520377a99b9ca4dd0430ae8d4eed8894cec6c952e759d141b12
+  - from: 30-design/機能詳細設計書/FN-011_緊急受注判定.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-011_緊急受注判定.xlsx
+    sha256: 5201647d62dbb18e46895da273bb3a6acca8ee9a467476f21baf7a3599dbdcee
+  - from: 30-design/機能詳細設計書/FN-012_出荷指示作成.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-012_出荷指示作成.xlsx
+    sha256: 035c4c76b0bc4a239720e8e7c80c0eff40415659f25f5af0b3ffbc93d6ce3a27
+  - from: 30-design/機能詳細設計書/FN-013_出荷指示連携（倉庫管理システム）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-013_出荷指示連携（倉庫管理システム）.xlsx
+    sha256: e8ee708fbf23fdbdea8aa505b18ecee609a66653e69cd7563dad13d6f53f8f17
+  - from: 30-design/機能詳細設計書/FN-014_出荷実績記録.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-014_出荷実績記録.xlsx
+    sha256: 29f58daefed95e6b946d940a4c80c4c1967366b600f7d27908de85b9b53d3785
+  - from: 30-design/機能詳細設計書/FN-015_出荷実績連携（倉庫管理システム）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-015_出荷実績連携（倉庫管理システム）.xlsx
+    sha256: 754dad32113eecdc20984a429f573e8339c7e9b0edaa9788f8d6ad578030b17f
+  - from: 30-design/機能詳細設計書/FN-016_短期限品出荷了承.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-016_短期限品出荷了承.xlsx
+    sha256: 453de972b7c9b0ebecd011ef5a46905b254dfa405498a0b5ee066ae740a4d8d3
+  - from: 30-design/機能詳細設計書/FN-017_出荷実績データ（ロット番号・シリアル番号・使用期限）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-017_出荷実績データ（ロット番号・シリアル番号・使用期限）.xlsx
+    sha256: 797c47da8219c7d7ff9800b209715237d1be2cfa0a4cad33b481a6c04b364c06
+  - from: 30-design/機能詳細設計書/FN-018_物流センター在庫取込.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-018_物流センター在庫取込.xlsx
+    sha256: 24d933b3b68ca26865429bc51afaf417da31981d9270169be449deb60088a081
+  - from: 30-design/機能詳細設計書/FN-019_在庫連携（倉庫管理システム）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-019_在庫連携（倉庫管理システム）.xlsx
+    sha256: ecc59fc5ce40083934f61f837502481d1f5a05c8d9540c4161e7743edde52360
+  - from: 30-design/機能詳細設計書/FN-020_在庫照会.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-020_在庫照会.xlsx
+    sha256: 333e3b3c684d29e1d9a6ce126a0c07a57c20af41a2006e0591ee5ff3c8d7429c
+  - from: 30-design/機能詳細設計書/FN-022_預託在庫管理（病院ごと・ロット番号ごと）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-022_預託在庫管理（病院ごと・ロット番号ごと）.xlsx
+    sha256: c5e3935195f40fed32c150ddb9afb0a80bf2b534f6dd3a453e4b62d2895e87de
+  - from: 30-design/機能詳細設計書/FN-023_消費報告入力（預託在庫）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-023_消費報告入力（預託在庫）.xlsx
+    sha256: 7486e1a049ba22b28e12129444f5f27351c29e903e2ade428b28ac02cf72b2ab
+  - from: 30-design/機能詳細設計書/FN-025_締め.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-025_締め.xlsx
+    sha256: 75b55b155ca8e2fdeee69a52ffe4a5de1835dda68a5f07d42999b08ba9bbddd4
+  - from: 30-design/機能詳細設計書/FN-026_請求書発行.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-026_請求書発行.xlsx
+    sha256: f74ff92717f7389c0f1abf5016ca58e2530000f15368d80c6c00d2f317ff26a2
+  - from: 30-design/機能詳細設計書/FN-027_請求書.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-027_請求書.xlsx
+    sha256: 5cc442304f1675a6d5e97bf8b9061aaa414d5e749c29ecaeb8cb82a664c3ed67
+  - from: 30-design/機能詳細設計書/FN-028_売上仕訳作成.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-028_売上仕訳作成.xlsx
+    sha256: 3dc16568907d1c34c1581f68f24f7107a1b8126052241ee4b1e877d9e101a0e7
+  - from: 30-design/機能詳細設計書/FN-029_売上仕訳連携（会計システム）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-029_売上仕訳連携（会計システム）.xlsx
+    sha256: e2f5dc4de2bc82d9ee9889cecce01b4458e665461a7f5227dae5db494d19f0f1
+  - from: 30-design/機能詳細設計書/FN-030_回収対象検索.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-030_回収対象検索.xlsx
+    sha256: 2df4418d3e6931153c40edfd8735ae1c4fb561f40d072637faebf4b5e8ac7609
+  - from: 30-design/機能詳細設計書/FN-031_回収対象一覧.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-031_回収対象一覧.xlsx
+    sha256: 882af58c31cc9e8bf82c6e2bbf9dc1c6a414c9c8508a0efa69dbf11d0ce723b9
+  - from: 30-design/機能詳細設計書/FN-032_医療機関マスタ管理.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-032_医療機関マスタ管理.xlsx
+    sha256: 47908fae921cee7b833ace4483937ec92882e430e996f8625131bb37eda9b3c4
+  - from: 30-design/機能詳細設計書/FN-033_医療機関マスタ.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-033_医療機関マスタ.xlsx
+    sha256: 385b14bca53a48e319a86ef820e8ec6a13cc57e945d57508fe1767470a61daae
+  - from: 30-design/機能詳細設計書/FN-034_商品マスタ管理.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-034_商品マスタ管理.xlsx
+    sha256: 7c7abfddb9677fe54a4a11236462609d186095f617358fb7abee3bf6575cc886
+  - from: 30-design/機能詳細設計書/FN-035_商品マスタ.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-035_商品マスタ.xlsx
+    sha256: 387d7fd4b2b1849d1ffefe9cb3c364f548f7bd95f95ebdbb190c311f6c77b32e
+  - from: 30-design/機能詳細設計書/FN-036_契約単価マスタ管理.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-036_契約単価マスタ管理.xlsx
+    sha256: cf47efea1eb1fb13720bb51a73ee2ff99d728e94a6f1611d2c1824581d816d9e
+  - from: 30-design/機能詳細設計書/FN-037_契約単価マスタ.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-037_契約単価マスタ.xlsx
+    sha256: 1bbbbc1cc68066b00889406762009cb1d3816ff3c604456d2bcd72e7c9fc78e9
+  - from: 30-design/機能詳細設計書/FN-038_受注一覧.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-038_受注一覧.xlsx
+    sha256: 90845bb9490d3fdff5ac63adaadb700aaa05c0f48580984d07c27744422af92e
+  - from: 30-design/機能詳細設計書/FN-039_出荷一覧.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-039_出荷一覧.xlsx
+    sha256: d729faf2836134c6a2167d9c4cef73c87084e389b69384cd60e465582da92c50
+  - from: 30-design/機能詳細設計書/FN-040_預託在庫消費一覧.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-040_預託在庫消費一覧.xlsx
+    sha256: 7fb123143b7b299ac56c1446e5d67c15527ed1b62854889fbae1fda28c4509e1
+  - from: 30-design/機能詳細設計書/FN-041_取引追跡データ（受注〜請求）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-041_取引追跡データ（受注〜請求）.xlsx
+    sha256: 23aed04a2f512bc206fe8a4f78bb5b64e23ea0821d9c74725a00bb243025598d
+  - from: 30-design/機能詳細設計書/FN-042_ログイン・アクセス制御.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-042_ログイン・アクセス制御.xlsx
+    sha256: 5598ecff55c5e1ee592f19bb696d0a697e51d1bf524835a16b7bbf34b81a915b
+  - from: 30-design/機能詳細設計書/FN-043_操作記録.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-043_操作記録.xlsx
+    sha256: fb14275ef2fdeef8e784d39fda19cccd860eece8e83e12b2e5d98e979b721756
+  - from: 30-design/機能詳細設計書/FN-044_移行データ取込.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-044_移行データ取込.xlsx
+    sha256: 7dd509fbaa81636e0f9c2e5c016ef5d3cf893f252e5f5bdd668222bc6e8e4d07
+  - from: 30-design/機能詳細設計書/FN-045_入金明細取込・消込.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-045_入金明細取込・消込.xlsx
+    sha256: 595ab81cd0bd6911c7679329315d49a5f0f6830eee086c540eac9b006f8a2977
+  - from: 30-design/機能詳細設計書/FN-046_入金消込（経理）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-046_入金消込（経理）.xlsx
+    sha256: dd3d9e90fd936140413a77b56daec9c2954c810baeb8af1ce484a271eb64fd15
+  - from: 30-design/機能詳細設計書/FN-047_請求先マスタ.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-047_請求先マスタ.xlsx
+    sha256: 25def88b1134ff66df93239cb2deb3bdcdf15e36f3ca0c858847d6c5264cc0da
+  - from: 30-design/機能詳細設計書/FN-048_初期データ登録（組織・コード・採番）.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-048_初期データ登録（組織・コード・採番）.xlsx
+    sha256: 5b6c07c766540aad0d478ea7f8b5a03e7025e3cdab2fbcee381ab0900ebd8a74
+  - from: 30-design/機能詳細設計書/FN-049_営業日カレンダー登録.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-049_営業日カレンダー登録.xlsx
+    sha256: 60eca25b70e621bc1a088684d961d24a8aa619aedca4dbe6dd83623b8c96971f
+  - from: 30-design/機能詳細設計書/FN-050_パスワード再設定・変更.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-050_パスワード再設定・変更.xlsx
+    sha256: eecadb6035393e04f07cd282508cec7b5f222088a509839c3abdf3b27cca613b
+  - from: 30-design/機能詳細設計書/FN-051_ログイン失敗ロック・解除.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-051_ログイン失敗ロック・解除.xlsx
+    sha256: d8c22f86e8f7f711c249ace00dec1a1ff81a557871b3ea3aa5160436ec985fba
+  - from: 30-design/機能詳細設計書/FN-052_請求書発行元設定.xlsx
+    to: 30-設計/DOC-D21_機能詳細設計書/FN-052_請求書発行元設定.xlsx
+    sha256: 7a6c987e9560020250add1d6d348cf5c91a99c8a9bdf82b4e262d17981a6cb6c
+  - from: 30-design/画面詳細設計書/SC-01_受注登録（営業事務）.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-01_受注登録（営業事務）.xlsx
+    sha256: 4644a951284d61943e105040ebc4bde9cede6c807634ff2330c29631bce4d1c0
+  - from: 30-design/画面詳細設計書/SC-02_Web注文（医療機関向け）.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-02_Web注文（医療機関向け）.xlsx
+    sha256: cf4bc4fcf09d74710e16600818ad1936ed594f12a2c23765d73629c43296ddd6
+  - from: 30-design/画面詳細設計書/SC-03_在庫照会.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-03_在庫照会.xlsx
+    sha256: f841bd515976a47f16e972db2e317c6b563f70faa9c56c87ec7e3d60f01ba1fa
+  - from: 30-design/画面詳細設計書/SC-04_消費報告（タブレット）.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-04_消費報告（タブレット）.xlsx
+    sha256: 6d855db9c9b255b33476a298f27fd7430334a94ae7ba3bece870fdeaf7d5856a
+  - from: 30-design/画面詳細設計書/SC-05_回収対象検索.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-05_回収対象検索.xlsx
+    sha256: a1c61d44098f66668f2159d9ac9a6b41623dbd0c37efc07969641863d526490f
+  - from: 30-design/画面詳細設計書/SC-06_医療機関マスタ登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-06_医療機関マスタ登録.xlsx
+    sha256: 1a63da6685fb4b9d11943cbf2b4f8e974c4a5c96dc59849f3073f3652d570737
+  - from: 30-design/画面詳細設計書/SC-07_商品マスタ登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-07_商品マスタ登録.xlsx
+    sha256: c1407f0388170a4e48564041bc573be5b14b5c26c693557e1dfd6cee0932601a
+  - from: 30-design/画面詳細設計書/SC-08_契約単価登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-08_契約単価登録.xlsx
+    sha256: 967ce96a7f8e1161ca0974c8cae7c29fdfc8388ad92d76e6720db98828da3e4a
+  - from: 30-design/画面詳細設計書/SC-09_保留受注承認.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-09_保留受注承認.xlsx
+    sha256: 7edbb6ed8c4e85c957f38d1715df9ba1e4a11b2308a76f8de105825acd8abfcf
+  - from: 30-design/画面詳細設計書/SC-10_帳票出力.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-10_帳票出力.xlsx
+    sha256: af504a6f00c764182a6df873f2c04167b6b7502ddc809ca34914665d0eba57fa
+  - from: 30-design/画面詳細設計書/SC-11_ログイン.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-11_ログイン.xlsx
+    sha256: c9e1737e42fc19d256b0686d18f6ca619a71e9a8ea613a165c4bdfa5a558439d
+  - from: 30-design/画面詳細設計書/SC-12_入金消込.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-12_入金消込.xlsx
+    sha256: 001ee48ade53a42671a397300b11d0445efb5e4da42fe8f4a5fad4355fc0fc28
+  - from: 30-design/画面詳細設計書/SC-13_請求書ダウンロード.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-13_請求書ダウンロード.xlsx
+    sha256: 1eb1f206e9cce81d61551716a9c0037bea8ad9fbfaf4b44f1432e177f1ca72b7
+  - from: 30-design/画面詳細設計書/SC-14_メニュー（社内）.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-14_メニュー（社内）.xlsx
+    sha256: dcc2c0aa51aeb1fffca4bdbc8497917ed0f9094d40169f90f3d6a8a9f4752731
+  - from: 30-design/画面詳細設計書/SC-15_メニュー（医療機関向け）.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-15_メニュー（医療機関向け）.xlsx
+    sha256: 4cff3f337f859e7d558b62faa6fb4c62e77e389af9c24167c6ce4a320e7332c4
+  - from: 30-design/画面詳細設計書/SC-16_受注検索・一覧.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-16_受注検索・一覧.xlsx
+    sha256: 619e3bb4abef9622dd1eb7415ff578aca64d1d0d4f6954305798a91be6de4dea
+  - from: 30-design/画面詳細設計書/SC-17_受注照会.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-17_受注照会.xlsx
+    sha256: 19c4fada3be2ab4d0c4a6281bdfceaba29e939ba7066879f746d716ab930a786
+  - from: 30-design/画面詳細設計書/SC-18_注文履歴（医療機関）.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-18_注文履歴（医療機関）.xlsx
+    sha256: 1b5cca6c2134fb66b3e45d12c29347c3c6eb7e81969f74c9d1efac4da06a81a3
+  - from: 30-design/画面詳細設計書/SC-19_預託在庫消費一覧.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-19_預託在庫消費一覧.xlsx
+    sha256: e350bb7e7063fa9138a786cd242be1bb2df52b0932f8c41afd1ec2b232d1b19b
+  - from: 30-design/画面詳細設計書/SC-20_請求書検索・一覧.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-20_請求書検索・一覧.xlsx
+    sha256: 1552120403427a39ce9716db8621b0b97eed813b4ca39ed1e918a42c8d7dd672
+  - from: 30-design/画面詳細設計書/SC-21_マスタ一覧.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-21_マスタ一覧.xlsx
+    sha256: 5707387e2b512dffa83b43bcd023779d9765a8808cac9e8bd9b89fb742e72c2a
+  - from: 30-design/画面詳細設計書/SC-22_利用者・権限管理.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-22_利用者・権限管理.xlsx
+    sha256: e15a9f6c70a766f07c38ae652b1539ae4a8db3cad324091b345eb398fc8d53ae
+  - from: 30-design/画面詳細設計書/SC-23_操作記録照会.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-23_操作記録照会.xlsx
+    sha256: 2f4874ed47f099795375e410a6e0ed60249c91e91a3a5c2bcb60c33f231d426d
+  - from: 30-design/画面詳細設計書/SC-24_取込エラー注文一覧.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-24_取込エラー注文一覧.xlsx
+    sha256: b44f6cd70da731d310ef285d07c7b356b47ae7f3bad347472539faea94a2a6d6
+  - from: 30-design/画面詳細設計書/SC-25_返品登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-25_返品登録.xlsx
+    sha256: 4fe792b104e34459b0ce18f3987931cb5440f010e561bb65b959c21a670610a5
+  - from: 30-design/画面詳細設計書/SC-26_引き上げ登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-26_引き上げ登録.xlsx
+    sha256: 7f6d5ae48affbf021fda21c733de82042245bf6b8423bfa408549d6522aafcb6
+  - from: 30-design/画面詳細設計書/SC-27_棚卸差登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-27_棚卸差登録.xlsx
+    sha256: 4ddc3beb634186869d48a2f3e43337a5cd1bfc4e245f95d2c4241440f2bb74ef
+  - from: 30-design/画面詳細設計書/SC-28_消費報告確認.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-28_消費報告確認.xlsx
+    sha256: f7eac2627ada675ab6122e96e3b68c28d2bb05810f5ef88d71b6740f483d9ed3
+  - from: 30-design/画面詳細設計書/SC-29_請求先マスタ登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-29_請求先マスタ登録.xlsx
+    sha256: 6af8e1626baaea661a04ecabb5c1832a8116d7e0379684b9e74645a2c9bcc416
+  - from: 30-design/画面詳細設計書/SC-30_送信エラー一覧.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-30_送信エラー一覧.xlsx
+    sha256: 114485c234747645093b92828c1304f0a545c2e97b643d44ea06bf02d7146698
+  - from: 30-design/画面詳細設計書/SC-31_パスワード再設定.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-31_パスワード再設定.xlsx
+    sha256: 0f432583f4073c80a00d4e31869f5848d51f7fa2bde436d7135181c4efb61b90
+  - from: 30-design/画面詳細設計書/SC-32_パスワード変更.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-32_パスワード変更.xlsx
+    sha256: 706597f712a2d8552b4e5690d6f584d76ad876c209dfd1185fedc21d11fca1b3
+  - from: 30-design/画面詳細設計書/SC-33_エラー案内.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-33_エラー案内.xlsx
+    sha256: b60ebabe11a1482b11234554c11c1b95aa3f77198bf161f57de6024ccbe78410
+  - from: 30-design/画面詳細設計書/SC-34_ヘルプ・問合せ窓口.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-34_ヘルプ・問合せ窓口.xlsx
+    sha256: 9720790e2b7d570d1a72fba8d7d6e8ccc0b04245a7a82addb4c17a71148f01ea
+  - from: 30-design/画面詳細設計書/SC-35_営業日カレンダー登録.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-35_営業日カレンダー登録.xlsx
+    sha256: 9f21f1f9bb12130b08966b06916b6d4b5ff25f349271a6b4f923a612bcb94933
+  - from: 30-design/画面詳細設計書/SC-36_請求書発行元設定.xlsx
+    to: 30-設計/DOC-D23_画面詳細設計書/SC-36_請求書発行元設定.xlsx
+    sha256: 89058cdb6222ddb1d5fd8ca5d1b3e1658d0d15a41276e1bee0106245c696b675
+  - from: 30-design/移行ツール詳細設計書/MIG-01_取り込み用の置き場への読み込み.xlsx
+    to: 30-設計/DOC-D27_移行ツール詳細設計書/MIG-01_取り込み用の置き場への読み込み.xlsx
+    sha256: 4ac63c0e71189cb523ff9313e1617fbf2da36a6ef3cc96dbf45d1c202cba1474
+  - from: 30-design/移行ツール詳細設計書/MIG-02_マスタの変換.xlsx
+    to: 30-設計/DOC-D27_移行ツール詳細設計書/MIG-02_マスタの変換.xlsx
+    sha256: 741a6ce6f117762cbb7ed8f70811a4a5427c85c3d65325e3a958f004f5538a57
+  - from: 30-design/移行ツール詳細設計書/MIG-03_取引の変換.xlsx
+    to: 30-設計/DOC-D27_移行ツール詳細設計書/MIG-03_取引の変換.xlsx
+    sha256: 2e976c2424bbe6b6c2dffc9847640891e8ce4e460ec275e76337ad2fab58a072
+  - from: 30-design/移行ツール詳細設計書/MIG-04_本番の表への投入.xlsx
+    to: 30-設計/DOC-D27_移行ツール詳細設計書/MIG-04_本番の表への投入.xlsx
+    sha256: 411550139409f69f0f7fb2e4c9b052755c07f1ddbb2bc0687e3be107237683f4
+  - from: 30-design/移行ツール詳細設計書/MIG-05_件数と金額の照合.xlsx
+    to: 30-設計/DOC-D27_移行ツール詳細設計書/MIG-05_件数と金額の照合.xlsx
+    sha256: e005b81f0932770e65d5500b82c55157adb90d6b90b537e405fd4ebec8282c22
+  - from: 40-test/DOC-T01_全体テスト計画書.html
+    to: 40-テスト/DOC-T01_全体テスト計画書/DOC-T01_全体テスト計画書.html
+    sha256: 14a783ef8a384c5d96584498e8f955658e9423e9a8d61ef5963e3a7ab845a7e9
+  - from: 40-test/DOC-T01_全体テスト計画書.pptx
+    to: 40-テスト/DOC-T01_全体テスト計画書/DOC-T01_全体テスト計画書.pptx
+    sha256: 10358480572cb114849864c88531eb45419c2380f5b3803274be1034e7ca4f19
+  - from: 40-test/DOC-T02_総合テスト観点表.html
+    to: 40-テスト/DOC-T02_総合テスト観点表/DOC-T02_総合テスト観点表.html
+    sha256: de34448fb5c08d2d9a2e55eaffb2869784494f7a5e65ecb38f830cff10b4bf99
+  - from: 40-test/DOC-T02_総合テスト観点表.xlsx
+    to: 40-テスト/DOC-T02_総合テスト観点表/DOC-T02_総合テスト観点表.xlsx
+    sha256: eb18577a6780133d3349a0393b1c3268b92f0e63ce665e27a5cc6ed8b153fc95
+  - from: 40-test/DOC-T03_結合テスト仕様書.html
+    to: 40-テスト/DOC-T03_結合テスト仕様書/DOC-T03_結合テスト仕様書.html
+    sha256: 3789cb5917500db1fd9aa82162e1f257b1a9d36a80205102f7423540bab4a79b
+  - from: 40-test/DOC-T03_結合テスト仕様書.xlsx
+    to: 40-テスト/DOC-T03_結合テスト仕様書/DOC-T03_結合テスト仕様書.xlsx
+    sha256: 8d5ab26791aec7110598e7cfef775faa527983e5c19bf49bbee6c4af9ea2b41d
+  - from: 40-test/単体テスト仕様書/FN-001_受注登録（営業事務）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-001_受注登録（営業事務）.xlsx
+    sha256: 0d111cfdeb43d70fb523af367f64c05341d72bb817304dc20b4097b46f90fafc
+  - from: 40-test/単体テスト仕様書/FN-003_Web注文（医療機関担当者）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-003_Web注文（医療機関担当者）.xlsx
+    sha256: aa872718675a6e33468e2b89713f3bd06a9f3940bb1fe8bc216e74994c81e208
+  - from: 40-test/単体テスト仕様書/FN-005_EDI注文受信.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-005_EDI注文受信.xlsx
+    sha256: f53abe1dc48336f92a767342aa60c53c6a53825d37c033f316bc3b9ba10189d2
+  - from: 40-test/単体テスト仕様書/FN-006_EDI注文取込.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-006_EDI注文取込.xlsx
+    sha256: 2678af2a2b449c6b99fcb42634c0b9941c54c3afa0d7899347c45b7383a304dd
+  - from: 40-test/単体テスト仕様書/FN-007_単価適用（契約単価・標準単価）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-007_単価適用（契約単価・標準単価）.xlsx
+    sha256: 8dfe33290f1412f90173eef65a2cdbec9a79fb1c5aa938602722646c013818c9
+  - from: 40-test/単体テスト仕様書/FN-008_販売許可確認（高度管理医療機器）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-008_販売許可確認（高度管理医療機器）.xlsx
+    sha256: 15bc8ab6d1d7a85667434b2d62e41b51ed05de83b16c4669102017583b4107e8
+  - from: 40-test/単体テスト仕様書/FN-009_与信限度確認.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-009_与信限度確認.xlsx
+    sha256: fe8884950a9963400ee0c11ad1b9e5b2949827316fcf3d261978a44216c42bb8
+  - from: 40-test/単体テスト仕様書/FN-010_受注確定.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-010_受注確定.xlsx
+    sha256: c80155c91519e06c59b335c6ab12fcf9b96aed8a9a8768ca69a7bc9a8417aba6
+  - from: 40-test/単体テスト仕様書/FN-011_緊急受注判定.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-011_緊急受注判定.xlsx
+    sha256: a40480a4a0261b24e793e3ff5275efe738f103dd2df5c64c08b7792ff0880ae5
+  - from: 40-test/単体テスト仕様書/FN-012_出荷指示作成.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-012_出荷指示作成.xlsx
+    sha256: e659bc9c446b4ca809adee7e8c3c444f3d2c32d40447942ec05413638e7d95e3
+  - from: 40-test/単体テスト仕様書/FN-013_出荷指示連携（倉庫管理システム）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-013_出荷指示連携（倉庫管理システム）.xlsx
+    sha256: cb5c97107196886bb8ac181b1a0542d6130372bf29c74336341f7e31efb7e652
+  - from: 40-test/単体テスト仕様書/FN-014_出荷実績記録.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-014_出荷実績記録.xlsx
+    sha256: 07c37d9bf285af0af7b2e87739cc75f12a0aeca91e8504ffc2adc90bbf241639
+  - from: 40-test/単体テスト仕様書/FN-015_出荷実績連携（倉庫管理システム）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-015_出荷実績連携（倉庫管理システム）.xlsx
+    sha256: 24cc0ca8ced57c344a5bbe35770d09ec4c5a9edcab359e60495e7d0a9ce541a7
+  - from: 40-test/単体テスト仕様書/FN-016_短期限品出荷了承.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-016_短期限品出荷了承.xlsx
+    sha256: fed52fac5964f62da4c3b38c0738e46facc786fb226aea4e86992198bc68961c
+  - from: 40-test/単体テスト仕様書/FN-017_出荷実績データ（ロット番号・シリアル番号・使用期限）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-017_出荷実績データ（ロット番号・シリアル番号・使用期限）.xlsx
+    sha256: a552a71cbefa73ad2ea00bcfab26fe25da9fe758d672bc1564e42b8de9baa000
+  - from: 40-test/単体テスト仕様書/FN-018_物流センター在庫取込.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-018_物流センター在庫取込.xlsx
+    sha256: 10e9b7587260d29159e5fb69b31af06d490ac9043acfef934b003c2b01afd114
+  - from: 40-test/単体テスト仕様書/FN-019_在庫連携（倉庫管理システム）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-019_在庫連携（倉庫管理システム）.xlsx
+    sha256: 53e5c7b3532508613fb56a5b4d8526afa88664e98dc8430ee34f0bf54ee5384f
+  - from: 40-test/単体テスト仕様書/FN-020_在庫照会.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-020_在庫照会.xlsx
+    sha256: baf42d9fc04199e98f8748a236ddbb8c0bdf0f01416d383badf0287890780312
+  - from: 40-test/単体テスト仕様書/FN-022_預託在庫管理（病院ごと・ロット番号ごと）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-022_預託在庫管理（病院ごと・ロット番号ごと）.xlsx
+    sha256: 8e0059376c85ab8f2d9247d87dc099b0638c9c6372a30bdcad85d63bf0518920
+  - from: 40-test/単体テスト仕様書/FN-023_消費報告入力（預託在庫）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-023_消費報告入力（預託在庫）.xlsx
+    sha256: c030f00de52dd88a6dc9528aa313a5e52dc680c98dfdb4d3bfce87c618ef9c7f
+  - from: 40-test/単体テスト仕様書/FN-025_締め.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-025_締め.xlsx
+    sha256: 04a43bd3b9b693f10b68f3dc6a9e6ec0a1a86854ce2d469039934ed8801761cc
+  - from: 40-test/単体テスト仕様書/FN-026_請求書発行.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-026_請求書発行.xlsx
+    sha256: 27a74416f9a9bf913515c7d2aa8bdcfb83ce8149f308f3c34d998f7d2a2f3888
+  - from: 40-test/単体テスト仕様書/FN-027_請求書.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-027_請求書.xlsx
+    sha256: 4eaa61cb4deaf1c6947d67fa23800c704055667ba8c808f57d0ce5369abc1ecb
+  - from: 40-test/単体テスト仕様書/FN-028_売上仕訳作成.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-028_売上仕訳作成.xlsx
+    sha256: df270ee3db20321982c55f73bcf1645006a5550620bff9fbb6d2b1f190260262
+  - from: 40-test/単体テスト仕様書/FN-029_売上仕訳連携（会計システム）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-029_売上仕訳連携（会計システム）.xlsx
+    sha256: 046ce29e991bb8be06c8731121a7224faa91917e0ab4c8b8cd46f6ab8f2dbeac
+  - from: 40-test/単体テスト仕様書/FN-030_回収対象検索.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-030_回収対象検索.xlsx
+    sha256: 12d700b103ade1e98e41b8d914871ba7a28e61550d611b294ad05753ccaf9d11
+  - from: 40-test/単体テスト仕様書/FN-031_回収対象一覧.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-031_回収対象一覧.xlsx
+    sha256: 2a75546ccb670286c25a2acdfef7dc9079fe5a6d49cab361cbe60e5920d1b13c
+  - from: 40-test/単体テスト仕様書/FN-032_医療機関マスタ管理.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-032_医療機関マスタ管理.xlsx
+    sha256: e2732cb363d2232858e010298fb8110d3e6a7df9bd482c924f3d2dd7f9c6e2d4
+  - from: 40-test/単体テスト仕様書/FN-033_医療機関マスタ.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-033_医療機関マスタ.xlsx
+    sha256: b2ae171ae1cdd4b43d9647765f5a2da632bc1029a58da05257da80b9518eb531
+  - from: 40-test/単体テスト仕様書/FN-034_商品マスタ管理.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-034_商品マスタ管理.xlsx
+    sha256: 9dbd8776a156367a832c10753f3bec78be364d778e98d3126b5115bf34c897b0
+  - from: 40-test/単体テスト仕様書/FN-035_商品マスタ.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-035_商品マスタ.xlsx
+    sha256: d78d371ceafa6bc4a94e330bbe423076687f76a5b2c15a11fca5a375fd0ee54e
+  - from: 40-test/単体テスト仕様書/FN-036_契約単価マスタ管理.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-036_契約単価マスタ管理.xlsx
+    sha256: bc34ccfe74844e1a6624963ac437622abbd46d904e7758e02f534782d664e6ea
+  - from: 40-test/単体テスト仕様書/FN-037_契約単価マスタ.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-037_契約単価マスタ.xlsx
+    sha256: 84d638cc1dff60d8daa83bd4d09d8fe839829abf1bfc55386f0c92574a1626e2
+  - from: 40-test/単体テスト仕様書/FN-038_受注一覧.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-038_受注一覧.xlsx
+    sha256: 02e107d82ba53189f9c5a6434ca9a4fc34088040de6a3ef20d57ea6c32095136
+  - from: 40-test/単体テスト仕様書/FN-039_出荷一覧.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-039_出荷一覧.xlsx
+    sha256: 4242111fd4a8503bded983bf7acf236fb3f60728f76e7f598cae742def6a6a49
+  - from: 40-test/単体テスト仕様書/FN-040_預託在庫消費一覧.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-040_預託在庫消費一覧.xlsx
+    sha256: 5f54d5ef6e9b04c8c9250393311a460f199d9f8bbfae081d68c3569b0e08ee69
+  - from: 40-test/単体テスト仕様書/FN-041_取引追跡データ（受注〜請求）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-041_取引追跡データ（受注〜請求）.xlsx
+    sha256: 2d952f65ba5e8d90b48cba16e0780aeb015ec36814611d2e15ff58266e532ab8
+  - from: 40-test/単体テスト仕様書/FN-042_ログイン・アクセス制御.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-042_ログイン・アクセス制御.xlsx
+    sha256: c15913c75316e4e6dbc2c3107dc5095ea709a243eb8288a1534aa872c7f82b92
+  - from: 40-test/単体テスト仕様書/FN-043_操作記録.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-043_操作記録.xlsx
+    sha256: d18333bf2acec583265d837f6f0e52ef57cffd923d990d7873335f4f390a575a
+  - from: 40-test/単体テスト仕様書/FN-044_移行データ取込.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-044_移行データ取込.xlsx
+    sha256: d5be14f33cd86132baf6e9a6955d9109ce468246e132a944b98a4e8b6c363917
+  - from: 40-test/単体テスト仕様書/FN-045_入金明細取込・消込.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-045_入金明細取込・消込.xlsx
+    sha256: 566c059f3080e298c51e366459e18794a3b8d800145f5cce354eeebe8c3f1540
+  - from: 40-test/単体テスト仕様書/FN-046_入金消込（経理）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-046_入金消込（経理）.xlsx
+    sha256: 13ee84e4c263880d699f2cd66e6fbe6a93ee91558fcb4ab6d666c3c8ffedeace
+  - from: 40-test/単体テスト仕様書/FN-047_請求先マスタ.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-047_請求先マスタ.xlsx
+    sha256: f9692efcca26bdba3a0a7930071ee61c6174908807dfe177f487f6060e8906bd
+  - from: 40-test/単体テスト仕様書/FN-048_初期データ登録（組織・コード・採番）.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-048_初期データ登録（組織・コード・採番）.xlsx
+    sha256: fb02dfd2de6bdda8adb1cadc71ac9852d0dfd3c6196d0324aa041ceb9371b92e
+  - from: 40-test/単体テスト仕様書/FN-049_営業日カレンダー登録.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-049_営業日カレンダー登録.xlsx
+    sha256: 4db45367bc5053466d8e1becfb369c15558f4a760e814e37270fbc90168728da
+  - from: 40-test/単体テスト仕様書/FN-050_パスワード再設定・変更.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-050_パスワード再設定・変更.xlsx
+    sha256: 0d2a2f56a62b250025b39df13f412ef4e921909fa846b83fa331edcba3a78b30
+  - from: 40-test/単体テスト仕様書/FN-051_ログイン失敗ロック・解除.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-051_ログイン失敗ロック・解除.xlsx
+    sha256: 7d2009c3b8b231adeabd95415b5d06a7f09573fa0e864ad18876d81d66e3a1fd
+  - from: 40-test/単体テスト仕様書/FN-052_請求書発行元設定.xlsx
+    to: 40-テスト/DOC-T04_単体テスト仕様書/FN-052_請求書発行元設定.xlsx
+    sha256: f60f5bc7af33f5f3391dea9d5d4ca7db4bf59a2b83b33d0d429435b1d53ddd1b
+  - from: 60-infra/DOC-I01_インフラ方針書.html
+    to: 60-インフラ/DOC-I01_インフラ方針書/DOC-I01_インフラ方針書.html
+    sha256: acc8e962fb39f1e703375ff889a350fc2a84aad192b0636f1900f357ef25e30e
+  - from: 60-infra/DOC-I01_インフラ方針書.pptx
+    to: 60-インフラ/DOC-I01_インフラ方針書/DOC-I01_インフラ方針書.pptx
+    sha256: de351b8251c5a5ad86d02be4f243465ea2c1316e89c6a5dd76cdf80e584e9ed5
+  - from: 60-infra/DOC-I02_インフラ設計書.html
+    to: 60-インフラ/DOC-I02_インフラ設計書/DOC-I02_インフラ設計書.html
+    sha256: 9f9b212745d30303c4ef524c4ac2f2c178769cc51cba054b952e5ea1ae9bf3be
+  - from: 60-infra/DOC-I02_インフラ設計書.pptx
+    to: 60-インフラ/DOC-I02_インフラ設計書/DOC-I02_インフラ設計書.pptx
+    sha256: 63d9c79da4093e2963e464da7ed97e89c1c417d2778e1044466218d1e01cf267
+  - from: 60-infra/DOC-I11_環境一覧.xlsx
+    to: 60-インフラ/DOC-I11_環境一覧/DOC-I11_環境一覧.xlsx
+    sha256: bb42232549324dae70b56255a7febd0c9307c0232eccbca5950259f8afae1ff3
+  - from: 60-infra/DOC-I12_パラメータシート.xlsx
+    to: 60-インフラ/DOC-I12_パラメータシート/DOC-I12_パラメータシート.xlsx
+    sha256: 8cc6f5c0020165d32114a3421cc3a7307058d2df52809ae969bcf6dc7e6773e6
+  - from: 99-補足資料/DOC-P01-DS_PJ計画書.docx
+    to: 99-補足資料/DOC-P01-DS_PJ計画書/DOC-P01-DS_PJ計画書.docx
+    sha256: 7ae28df8d935903aeddf5d320149c03e248211e829645b472a06c4e66e62a83e
+  - from: 99-補足資料/DOC-P02-DS_WBS.xlsx
+    to: 99-補足資料/DOC-P02-DS_WBS/DOC-P02-DS_WBS.xlsx
+    sha256: 343683fd65587348247c09e55756bf73d1f5ea4c6c5b95d31e9a8ec4377825be
+  - from: 99-補足資料/DOC-R00-DS_要件定義書.docx
+    to: 99-補足資料/DOC-R00-DS_要件定義書/DOC-R00-DS_要件定義書.docx
+    sha256: c6fb131b6a4547bb2660bf6a83140a5288e915e457bf6ca1b2393632451189b9
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D01_方式設計書.xlsx
+    to: 30-設計/DOC-D01_方式設計書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D01_方式設計書.xlsx
+    sha256: 422440b1305fbc28bfbb39d1a521e4b5a9c1eff7c7650854452a538f01d1920c
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D03_基本設計書_業務の一覧.xlsx
+    to: 30-設計/DOC-D03_基本設計書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D03_基本設計書_業務の一覧.xlsx
+    sha256: ff61dab11be732260fcec1aedff5ac759592e31f974fe88753ca410efc57671c
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D04_移行設計書.xlsx
+    to: 30-設計/DOC-D04_移行設計書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D04_移行設計書.xlsx
+    sha256: 5808055fc73857f1560b439953ae5c3b5bdc1fb53ccd6b747c887926923c1f84
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D10_データ移行の対応表.xlsx
+    to: 30-設計/DOC-D10_データ移行の対応表/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D10_データ移行の対応表.xlsx
+    sha256: cc63b6aa09ff09442d31e9e3559c9e01ac12ca1944be135782367fa115853a7a
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D11_機能一覧.xlsx
+    to: 30-設計/DOC-D11_機能一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D11_機能一覧.xlsx
+    sha256: c17ee87b45fbd0d8b4b59d1716ea87fdc805d55d86cb22d0d5669bbd60bc2a2a
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D12_バッチ一覧.xlsx
+    to: 30-設計/DOC-D12_バッチ一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D12_バッチ一覧.xlsx
+    sha256: fd7814f35f2f78f47a03aca9285b7058b431c0a01e829bbb008d5b4b8873607c
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D13_画面一覧.xlsx
+    to: 30-設計/DOC-D13_画面一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D13_画面一覧.xlsx
+    sha256: cd8983db6aede0c5121ecc7f88ad9fb7b1322ebe80e9b3b9f70409934c2fe074
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D14_帳票一覧.xlsx
+    to: 30-設計/DOC-D14_帳票一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D14_帳票一覧.xlsx
+    sha256: 90814c6e0f8fbc47958e6f9b7449d5dfef4d162e7679b46eea8f77c6d8ec43a7
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D15_外部IF一覧.xlsx
+    to: 30-設計/DOC-D15_外部IF一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D15_外部IF一覧.xlsx
+    sha256: cbeae2fb1385db5b2a312bc7395db575d60a5700769df3bfbff193a912c1dbdc
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D16_API一覧.xlsx
+    to: 30-設計/DOC-D16_API一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D16_API一覧.xlsx
+    sha256: 934051942451dc500cf4f06967ecb80d328ba36fe824cb3cb5aeac9bd6721305
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D17_エンティティ一覧.xlsx
+    to: 30-設計/DOC-D17_エンティティ一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D17_エンティティ一覧.xlsx
+    sha256: 8c8770599a36587ad78189c47f846eeddc6675768369976017b990d995a83aeb
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-D18_CRUDマトリックス.xlsx
+    to: 30-設計/DOC-D18_CRUDマトリックス/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-D18_CRUDマトリックス.xlsx
+    sha256: fc4abef9ea95776adbf9441b2edf8e8d30c787ef90d9c7801c7c57fd25abe44f
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-I01_インフラ方針書.xlsx
+    to: 60-インフラ/DOC-I01_インフラ方針書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-I01_インフラ方針書.xlsx
+    sha256: 9e872dbee808c5a2c759830ecfb9095cfc399e003cc42b6ff89a77886ac5bd70
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-I02_インフラ設計書.xlsx
+    to: 60-インフラ/DOC-I02_インフラ設計書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-I02_インフラ設計書.xlsx
+    sha256: 0e8b6a1ed6d9e925f4c7c68829c113bb3f5625c92c889f828ff800bc1fec2e5f
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-I11_環境一覧.xlsx
+    to: 60-インフラ/DOC-I11_環境一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-I11_環境一覧.xlsx
+    sha256: 0e094a00f9c504b32379dba14df0823d876bed98881959df292b68f15aec4187
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-I12_パラメータシート.xlsx
+    to: 60-インフラ/DOC-I12_パラメータシート/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-I12_パラメータシート.xlsx
+    sha256: 2aa51a19dc260f61e044311b289776887e5cde48407558e5306b92fd5b7ee02b
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-P01_PJ計画書.xlsx
+    to: 10-PJ管理/DOC-P01_PJ計画書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-P01_PJ計画書.xlsx
+    sha256: 05c5b34590b7217b778a04b09f74eea047f4f1bc70dd3d92e8925cee00d84911
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-P03_移行計画書.xlsx
+    to: 10-PJ管理/DOC-P03_移行計画書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-P03_移行計画書.xlsx
+    sha256: 949271256a604789fba1cd44d8aeedd9506c73fbc825473dd806c54ff7d9a05d
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-R01_業務要件定義書.xlsx
+    to: 20-要件定義/DOC-R01_業務要件定義書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-R01_業務要件定義書.xlsx
+    sha256: 018a90a634cb81d982345b2d587bc620fce4126d3c7392169d6de458f315ef96
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-R02_システム要件定義書.xlsx
+    to: 20-要件定義/DOC-R02_システム要件定義書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-R02_システム要件定義書.xlsx
+    sha256: a87af75e65d7e0222ac2145f62aa5c3381987ed430531e955ed677c705abd922
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-R04_データモデル_概念.xlsx
+    to: 20-要件定義/DOC-R04_データモデル_概念/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-R04_データモデル_概念.xlsx
+    sha256: b583804beb5e2f08e34750cca1851248467ae3f8e57b9c2794f7a0eaab924a65
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-R12_ステークホルダー一覧.xlsx
+    to: 20-要件定義/DOC-R12_ステークホルダー一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-R12_ステークホルダー一覧.xlsx
+    sha256: 27b0991bca74eafe8d96a1a4e647dc6e32c4047b13e383e5c22d727626d6c19a
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-R13_会議体一覧.xlsx
+    to: 20-要件定義/DOC-R13_会議体一覧/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-R13_会議体一覧.xlsx
+    sha256: 3c9634e2efbb8f56f7bbba04da0627e66a8093dea89ee53afc65d99cc3ed4334
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-T01_全体テスト計画書.xlsx
+    to: 40-テスト/DOC-T01_全体テスト計画書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-T01_全体テスト計画書.xlsx
+    sha256: 7638d79e63eef8cffd278a784375599e057740a788f34a49f421da8f9f2dcfc4
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-T02_総合テスト観点表.xlsx
+    to: 40-テスト/DOC-T02_総合テスト観点表/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-T02_総合テスト観点表.xlsx
+    sha256: fb07146d43a17ab6c81b194eaa4dc3fa1e4033e55186d158bd7f1e1dc9e4adcc
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-T03_結合テスト仕様書.xlsx
+    to: 40-テスト/DOC-T03_結合テスト仕様書/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-T03_結合テスト仕様書.xlsx
+    sha256: 5dd06b5a64a8c1f12fb6e80777deafe8975f9ad9be0b1383b6fbb0803b792646
+  - from: 10-pm/_review/雛形/DOC-P15_レビュー指摘表_DOC-X03_RFP対応表.xlsx
+    to: 00-共通/DOC-X03_RFP対応表/_レビュー/雛形/DOC-P15_レビュー指摘表_DOC-X03_RFP対応表.xlsx
+    sha256: cc7ba36ce665741b6d78342ca791dce633769065a1ab4477944877db698be7de
+  - from: 10-pm/_review/README.md
+    to: 10-PJ管理/DOC-P15_レビュー指摘表/_集計/README.md
+    sha256: 1f1e8fbb9b835daa2d2279db199169d19756feed55df27c787be0218dfef3746
