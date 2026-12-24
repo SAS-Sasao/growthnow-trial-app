@@ -242,6 +242,7 @@ items:
 - {fn: FN-036, entity: 商品, ops: R}
 - {fn: FN-036, entity: 社員, ops: R}
 - {fn: FN-036, entity: 利用者, ops: R, decided_by: [DC-181]}   # 入力者・承認者の利用者
+- {fn: FN-036, entity: 標準単価, ops: R}
 - {fn: FN-037, entity: 契約単価, ops: CRU}
 - {fn: FN-047, entity: 請求先, ops: CRU}
 - {fn: FN-047, entity: 医療機関, ops: RU, decided_by: [DC-118]}

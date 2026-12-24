@@ -421,7 +421,7 @@ paths:
       - FN-010
       - FN-011
       summary: 受注登録
-      description: 営業事務が電話・FAX・メールの注文を受注として登録する。単価の当てはめ・販売許可の確認・与信の確認・緊急受注の見分けを通し、通れば確定（緊急受注は出荷指示の送信待ちに入れる）、与信超過・単価なしは保留。マスタに無いコードは登録しない（MASTER_NOT_FOUND。DC-138）。預託補充の受注は単価を当てず金額は 0 円で、与信を比べない（DC-137）。与信は請求先の限度と税込の見込みの額で比べ、限度の行が無ければ保留にする（DC-129・DC-130・DC-134）。緊急受注は 15 時 00 分 00 秒までに受けたものを当日出荷の対象にする（DC-131）。販売許可で受けない明細は作らずに返す。受付の番号（Idempotency-Key）で二重の登録を弾く（DP-09）。明細の行数・受け方の値・緊急受注の既定を機能の入力に揃えた（DC-079）。明細は 99 行、1 明細の数量は 9,999 まで（DC-157）。預託補充は、医療機関の預託在庫有無が はい であることもサーバで確かめる（VALIDATION_ERROR）。保留理由が 2 つ以上に当たるときは 販売許可再確認 → マスタ未登録 → 単価なし → 与信超過 の順で 1 つ付ける。他の医療機関の納品先は MASTER_NOT_FOUND（DC-180）
+      description: 営業事務が電話・FAX・メールの注文を受注として登録する。単価の当てはめ・販売許可の確認・与信の確認・緊急受注の見分けを通し、通れば確定（緊急受注は出荷指示を同じトランザクションで作り、送るのは連携のワーカー）、与信超過・単価なしは保留。マスタに無いコードは登録しない（MASTER_NOT_FOUND。DC-138）。預託補充の受注は単価を当てず金額は 0 円で、与信を比べない（DC-137）。与信は請求先の限度と税込の見込みの額で比べ、限度の行が無ければ保留にする（DC-129・DC-130・DC-134）。緊急受注は 15 時 00 分 00 秒までに受けたものを当日出荷の対象にする（DC-131）。販売許可で受けない明細は作らずに返す。受付の番号（Idempotency-Key）で二重の登録を弾く（DP-09）。明細の行数・受け方の値・緊急受注の既定を機能の入力に揃えた（DC-079）。明細は 99 行、1 明細の数量は 9,999 まで（DC-157）。預託補充は、医療機関の預託在庫有無が はい であることもサーバで確かめる（VALIDATION_ERROR）。保留理由が 2 つ以上に当たるときは 販売許可再確認 → マスタ未登録 → 単価なし → 与信超過 の順で 1 つ付ける。他の医療機関の納品先は MASTER_NOT_FOUND（DC-180）
       tags:
       - 社内向け
       x-roles:
@@ -7208,6 +7208,12 @@ paths:
           type: string
           format: date
         description: 販売許可の有効期限（まで）（範囲）。販売許可.有効期限
+      - name: consignment_enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: 預託在庫有無（真偽）。医療機関.預託在庫有無
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -10125,6 +10131,15 @@ paths:
                           multipleOf: 0.01
                           description: 契約単価.契約単価
                           x-maps-to: 契約単価.契約単価
+                        standard_price:
+                          type:
+                          - number
+                          - 'null'
+                          title: 標準単価
+                          multipleOf: 0.01
+                          readOnly: true
+                          description: その日に有効な標準単価（無ければ null）。標準単価.標準単価
+                          x-maps-to: 標準単価.標準単価
                         approval_status:
                           type: string
                           title: 承認状態
