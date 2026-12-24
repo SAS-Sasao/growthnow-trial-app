@@ -91,6 +91,14 @@ items:
 - {fn: FN-009, entity: 利用者役割, ops: R, decided_by: [DC-189]}   # 知らせる先（BT-12）
 - {fn: FN-010, entity: 受注ヘッダ, ops: RU}
 - {fn: FN-010, entity: 受注明細, ops: RU}
+- {fn: FN-010, entity: 医療機関, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 納品先, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 商品, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 利用者, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 社員, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 出荷指示明細, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 出荷実績ヘッダ, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 出荷実績明細, ops: R, decided_by: [DC-195]}
 - {fn: FN-011, entity: 受注ヘッダ, ops: RU}
 - {fn: FN-011, entity: 営業日カレンダー, ops: R, decided_by: [DC-183]}
 - {fn: FN-011, entity: センター稼働日, ops: R, decided_by: [DC-183]}
@@ -242,6 +250,9 @@ items:
 - {fn: FN-038, entity: 受注明細, ops: R}
 - {fn: FN-038, entity: 医療機関, ops: R}
 - {fn: FN-038, entity: 商品, ops: R}
+- {fn: FN-038, entity: 利用者, ops: R, decided_by: [DC-195]}
+- {fn: FN-038, entity: 社員, ops: R, decided_by: [DC-195]}
+- {fn: FN-038, entity: 納品先, ops: R, decided_by: [DC-195]}
 - {fn: FN-039, entity: 出荷指示ヘッダ, ops: R}
 - {fn: FN-039, entity: 出荷指示明細, ops: R}
 - {fn: FN-039, entity: 出荷実績ヘッダ, ops: R}
@@ -317,6 +328,7 @@ items:
 - {fn: FN-018, entity: 連携記録, ops: CRU}
 - {fn: FN-045, entity: 連携記録, ops: CRU}
 - {fn: FN-042, entity: セッション, ops: CRUD}
+- {fn: FN-042, entity: 営業所, ops: R, decided_by: [DC-195]}
 # 2026-12-21 改訂で足したエンティティ（受付記録・採番・ジョブ記録。DC-073・DC-074）
 # 受付記録は新しく作る登録の API だけで使う（DC-088）。C は処理中の行を先に足す、R は同じ受付の番号の行を読む、U は業務の中で済みにする、
 # D は業務が戻ったときと、処理中のまま 60 秒を過ぎた行を消して取り直すとき（DC-084・DC-088）

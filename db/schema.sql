@@ -2014,6 +2014,7 @@ CREATE TABLE shipping_instruction_detail (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT shipping_instruction_detail_pk PRIMARY KEY (instruction_no, line_no),
   CONSTRAINT shipping_instruction_detail_instruction_no_fk FOREIGN KEY (instruction_no) REFERENCES shipping_instruction_header (instruction_no),
+  CONSTRAINT shipping_instruction_detail_order_line_id_uq UNIQUE (order_line_id),
   CONSTRAINT shipping_instruction_detail_order_line_id_fk FOREIGN KEY (order_line_id) REFERENCES order_detail (order_line_id),
   CONSTRAINT shipping_instruction_detail_allocation_result_ck CHECK (allocation_result IN ('未連絡', '引当済', '欠品'))
 );

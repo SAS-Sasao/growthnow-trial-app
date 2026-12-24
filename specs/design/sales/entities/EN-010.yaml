@@ -16,4 +16,4 @@ attributes:
   - {name: 部署名, column: department_name, type: string(60)}
   - {name: メールアドレス, column: email, type: string(254), required: true}
   - {name: 請求書受取, column: invoice_recipient, decided_by: [DC-179], type: boolean, required: true, description: "請求書の受け手（請求書ダウンロードを使う人）か。発行の知らせのメールは請求先の請求書通知メールアドレスへ送る（DC-194）。既定は いいえ"}
-  - {name: 担当状態, column: contact_status, type: "enum(担当中,担当外)", required: true}
+  - {name: 担当状態, column: contact_status, type: "enum(担当中,担当外)", required: true, description: "利用者の変更で直す（情報システム部）。担当外にしたら同じトランザクションで利用者を停止し、請求書受取を いいえ にする。停止と再開では変わらない。担当外のままの利用者は再開できない", decided_by: [DC-193]}

@@ -7,7 +7,7 @@ table: sales_license
 decided_by: [DC-097, DC-128, DC-179, DC-192]
 kind: マスタ
 tenant: false
-description: 医療機関が持つ販売の許可の種類と有効期限（更新は 6 年ごと）。更新しても前の許可を版の行で残す。登録するのは品質保証・薬事の部署。同じ許可種別の期間の重なりは検査せず、有効な許可が 1 つあれば受ける（DC-179）。期限の知らせは、医療機関と許可種別の組ごとに有効期限が一番先の許可で見る（更新済の組は載せない。DC-192）
+description: 医療機関が持つ販売の許可の種類と有効期限（更新は 6 年ごと）。更新しても前の許可を版の行で残す。登録するのは品質保証・薬事の部署。同じ許可種別の期間の重なりは検査せず、有効な許可が 1 つあれば受ける（DC-179）。期限の知らせは、医療機関と許可種別の組ごとに有効期限が一番遅いの許可で見る（更新済の組は載せない。DC-192）
 history: {way: 版の行, columns: [valid_from, valid_to]}
 attributes:
   - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}

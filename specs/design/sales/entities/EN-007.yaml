@@ -20,5 +20,5 @@ attributes:
   - {name: 対象キー, column: target_key, type: string(100), description: 操作した行の主キーの値}
   - {name: 対象医療機関, column: institution_code, type: string(10), fk: EN-008.institution_code, description: 操作したデータの医療機関（個人情報を見た相手を医療機関ごとに追うため）。医療機関に結び付かない操作は空}
   - {name: 結果, column: result, type: "enum(成功,拒否)", required: true, description: 拒否は権限が無くて止めた操作・失敗したログイン}
-  - {name: 操作内容, column: operation_detail, type: text, description: "対象の番号と変えた項目の名前だけを入れる。氏名・メールアドレス・電話番号・住所・認証の情報の値は入れない（前後の値は履歴テーブルで見る）", decided_by: [DC-194]}
+  - {name: 操作内容, column: operation_detail, type: text, description: "対象の番号と変えた項目の名前だけを入れる。氏名・メールアドレス・電話番号・住所・認証の情報の値は入れない（前後の値は履歴テーブルで見る）。例外として、販売許可・契約単価・標準単価の行を直したときは、変えた項目の前後の値を入れる", decided_by: [DC-194, DC-195]}
   - {name: 接続元, column: client_address, type: string(45)}
