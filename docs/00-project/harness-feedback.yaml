@@ -137,3 +137,21 @@ items:
     workaround: 手元だけの包み（Git に入らない）で回し、最後に正規の spec_check.py でも確かめる
     priority: 中
     status: 未対応
+  - id: HF-015
+    date: "2026-12-24"
+    said: "画面の揃いのレビューで、操作の並び・戻るの有無と置き場所・画面の中のボタン名の一致・型の区画の不足が指摘された。どれも画面の原本を数えれば分かるが、common_scan と spec_check は見ていない"
+    target: tools/common_scan.py（UI の検査）
+    want: "actions・layout・events を突き合わせ、並び（主・通常・取り返せない・戻る）・戻るの有無・名前の一致・型の区画の不足を UI の検査に足す"
+    evidence: ["画面の揃いの点 0.76（直す前）。36 画面を使い捨ての道具で数えて直した"]
+    workaround: 使い捨ての道具で数えて 0 件にした
+    priority: 中
+    status: 未対応
+  - id: HF-016
+    date: "2026-12-24"
+    said: "DDL の生成器が複数列の一意・期間の重なり・索引を書けないので、複数列の一意をアプリの側だけで守る設計になった"
+    target: tools/gen_ddl.py
+    want: "エンティティに複数列の一意・期間の重なりの禁止・索引を書けるようにし、DDL に出す"
+    evidence: ["データの点 0.80（直す前）。DC-189 で親の行を取って守ると決めた"]
+    workaround: 親の行か処理のロックを取ってアプリが確かめる段を機能に書いた
+    priority: 高
+    status: 未対応
