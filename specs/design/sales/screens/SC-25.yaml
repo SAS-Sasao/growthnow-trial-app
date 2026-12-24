@@ -44,6 +44,6 @@ events:
 - {trigger: 開いた画面へ戻るのボタン（Esc）・メニューから開いた, action: 入力が残っていれば捨ててよいかを確認して、メニューへ戻る, next: SC-14, message: MSG-C12}
 messages:
 - {id: MSG-01, kind: 完了, text: "返品を登録しました（返品番号 {返品番号}）。次の締めでマイナスの請求の明細になります", when: 登録できた, own: 返品番号と次の締めでの扱いを伝える}
-- {id: MSG-02, kind: エラー, text: 返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています, when: RETURN_QTY_OVER}
+- {id: MSG-02, kind: エラー, text: 返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています。ロット番号と返品数量を確認して入れ直してください, when: RETURN_QTY_OVER}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {ref: MSG-C12}

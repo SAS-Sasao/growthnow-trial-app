@@ -8,7 +8,7 @@ basis:
   - 商品: 本社の商品部が商品名・規格・メーカー・GS1 バーコード番号・医療機器分類で探す（FN-034。月 1,500 件の登録・変更）
   - 契約単価: 営業事務が医療機関 × 商品 × 期間で探す。営業所長は承認状態が入力（承認待ち）のものを探して承認へ進む（FN-036）。4 月 1 日の一斉の改定は適用開始日で探す
   - タブは役割で出し分ける（API-038・API-048・API-052・API-057 の x-roles）
-decided_by: [DC-109, DC-186, DC-189]
+decided_by: [DC-109, DC-186, DC-189, DC-192]
 pattern: PT-04
 slots: {tabs: [タブ]}
 actions:
@@ -28,11 +28,11 @@ search:
   - {name: 医療機関名, tab: 医療機関, kind: 部分一致, maps_to: 医療機関.医療機関名, type: string(100), note: 医療機関名とカナのどちらにも当てる（API-038 の keyword）}
   - {name: 医療機関種別, tab: 医療機関, kind: 複数選択, maps_to: 医療機関.医療機関種別, type: enum}
   - {name: 担当営業所, tab: 医療機関, kind: 選択, maps_to: 医療機関.担当営業所, type: string(4)}
-  - {name: 担当営業, tab: 医療機関, kind: 選択, maps_to: 医療機関.担当営業, type: string(36)}
+  - {name: 担当営業, tab: 医療機関, kind: 選択, maps_to: 医療機関.担当営業, type: string(10), note: 社員の一覧（API-062）から選び、社員番号を送る（DC-192）}
   - {name: 取引状態, tab: 医療機関, kind: 選択, maps_to: 医療機関.取引状態, type: enum, default: 取引中, note: 値は取引中・取引停止の 2 つだけなので、どちらか 1 つか指定なしで選ぶ}
   - {name: 締め日区分, tab: 医療機関, kind: 選択, maps_to: 医療機関.締め日区分, type: enum}
   - {name: 請求先, tab: 医療機関, kind: 一致, maps_to: 医療機関.請求先, type: string(10)}
-  - {name: 販売許可の有効期限, tab: 医療機関, kind: 範囲, maps_to: 販売許可.有効期限, type: date, note: 「60 日以内に切れる」の速い選び（今日〜今日の 60 日後）を置く}
+  - {name: 販売許可の有効期限, tab: 医療機関, kind: 範囲, maps_to: 販売許可.有効期限, type: date, note: 「60 日以内に切れる」の速い選び（今日の 60 日後まで。切れたものも含む）を置く。許可種別ごとに一番先の有効期限の許可だけで比べ、更新した後の古い許可では当てない（DC-192）}
   - {name: 請求先コード, tab: 請求先, kind: 一致, maps_to: 請求先.請求先コード, type: string(10)}
   - {name: 請求先名, tab: 請求先, kind: 部分一致, maps_to: 請求先.請求先名, type: string(100), note: 請求先名と振込名義カナのどちらにも当てる}
   - {name: 請求区分, tab: 請求先, kind: 選択, maps_to: 請求先.請求区分, type: enum}
@@ -50,7 +50,7 @@ search:
   - {name: 入力者, tab: 契約単価, kind: 選択, maps_to: 契約単価.入力者, type: string(36), note: 社員の一覧（API-062）から選び、利用者 ID を送る（DC-189）}
 list:
   columns:
-    - "医療機関のタブ: 医療機関コード・医療機関名・医療機関種別・担当営業所・担当営業・締め日区分・取引状態・販売許可の有効期限（いちばん近いもの）"
+    - "医療機関のタブ: 医療機関コード・医療機関名・医療機関種別・担当営業所・担当営業・締め日区分・取引状態・販売許可の有効期限（許可種別ごとの一番先の有効期限のうち、いちばん近いもの）"
     - "請求先のタブ: 請求先コード・請求先名・請求区分・振込名義カナ"
     - "商品のタブ: 商品コード・商品名・規格・メーカー名・医療機器分類・GS1 バーコード番号・販売単位・入数・販売状態・標準単価"
     - "契約単価のタブ: 医療機関名・商品名・適用開始日・適用終了日・契約単価・承認状態・入力者・承認者・差し戻し理由"
@@ -69,10 +69,10 @@ fields:
   - {name: 医療機関名, io: 表示, area: 一覧, maps_to: 医療機関.医療機関名, type: string(100)}
   - {name: 医療機関種別, io: 表示, area: 一覧, maps_to: 医療機関.医療機関種別, type: enum}
   - {name: 担当営業所, io: 表示, area: 一覧, maps_to: 医療機関.担当営業所, type: string(4), format: 営業所名で出す}
-  - {name: 担当営業, io: 表示, area: 一覧, maps_to: 医療機関.担当営業, type: string(36), format: 社員の氏名で出す}
+  - {name: 担当営業, io: 表示, area: 一覧, maps_to: 医療機関.担当営業, type: string(10), format: 社員の氏名で出す}
   - {name: 締め日区分, io: 表示, area: 一覧, maps_to: 医療機関.締め日区分, type: enum}
   - {name: 取引状態, io: 表示, area: 一覧, maps_to: 医療機関.取引状態, type: enum}
-  - {name: 販売許可の有効期限, io: 表示, area: 一覧, maps_to: 販売許可.有効期限, type: date, format: 60 日以内に切れるものは「期限が近い」と文字で添える}
+  - {name: 販売許可の有効期限, io: 表示, area: 一覧, maps_to: 販売許可.有効期限, type: date, format: 60 日以内に切れるものは「期限が近い」、切れたものは「期限切れ」と文字で添える。更新した後の古い許可は見ない（DC-192）}
   - {name: 請求先コード, io: 表示, area: 一覧, maps_to: 請求先.請求先コード, type: string(10)}
   - {name: 請求先名, io: 表示, area: 一覧, maps_to: 請求先.請求先名, type: string(100)}
   - {name: 請求区分, io: 表示, area: 一覧, maps_to: 請求先.請求区分, type: enum}
@@ -96,7 +96,7 @@ fields:
   - {name: 差し戻し理由, io: 表示, area: 一覧, maps_to: 契約単価.差し戻し理由, type: string(200)}
 events:
   - {trigger: 画面を開く, action: 使える役割のタブを出し、選択肢（営業所・社員・医療機器分類）を取る, api: API-062}
-  - {trigger: 画面を開く（メニューの販売許可の期限が近い件数から）, action: 医療機関のタブを、販売許可の有効期限が今日から 60 日後までの条件で探した状態で開く, api: API-038}
+  - {trigger: 画面を開く（メニューの販売許可の期限が近い件数から）, action: 医療機関のタブを、販売許可の有効期限が今日の 60 日後まで（切れたものも含む）の条件で探した状態で開く, api: API-038}
   - {trigger: 探すのボタン（医療機関のタブ）, action: 条件で医療機関を探す, api: API-038, message: MSG-C10}
   - {trigger: 探すのボタン（請求先のタブ）, action: 条件で請求先を探す, api: API-048, message: MSG-C10}
   - {trigger: 探すのボタン（商品のタブ）, action: 条件で商品を探す, api: API-052, message: MSG-C10}

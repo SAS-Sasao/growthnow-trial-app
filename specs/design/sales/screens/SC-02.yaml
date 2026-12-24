@@ -63,7 +63,7 @@ messages:
 - {id: MSG-03, kind: 注意, text: "販売許可を確認できないため、明細 {明細番号} の高度管理医療機器はお受けできません。担当の営業へご連絡ください", when: LICENSE_INVALID}
 - {id: MSG-04, kind: エラー, text: ご注文をお受けできません。担当の営業へご連絡ください, when: INSTITUTION_SUSPENDED}
 - {id: MSG-05, kind: 完了, text: ご注文を変更しました, when: 変更できた, own: 医療機関の担当者に向けた丁寧な言い方にする}
-- {id: MSG-20, kind: エラー, text: この医療機関は Web 注文を使えません, when: WEB_ORDER_NOT_ALLOWED（DC-179）}
+- {id: MSG-20, kind: エラー, text: この医療機関は Web 注文を使えません。ご注文は営業事務へご連絡ください, when: WEB_ORDER_NOT_ALLOWED（DC-179）}
 - {id: MSG-07, kind: エラー, text: 確定した注文は直せません。営業事務へご連絡ください, when: ORDER_NOT_CHANGEABLE}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}

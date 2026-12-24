@@ -67,7 +67,8 @@ events:
 - {trigger: 請求書を探すのボタン, action: 入金の請求先の、入金済でない請求書を出す, api: API-063, fn: [FN-046]}
 - {trigger: 消し込むのボタン（Ctrl+Enter）, action: 割り当てた請求書に消し込む。足りない分は売掛に残る, api: API-075, fn: [FN-046], message: MSG-04}
 - {trigger: 消込額が入金の残り・請求の残りを超えた, action: 消し込まない, api: API-075, message: MSG-05}
-- {trigger: 消込を取り消すのボタン, action: 取消の理由を入れさせ、消込を取り消して入金と請求の残りを戻す, api: API-076, fn: [FN-046], message: MSG-C20}
+- {trigger: 割り当てた請求書が発行されていない・取り消してある, action: 消し込まない, api: API-075, message: MSG-08}
+- {trigger: 消込を取り消すのボタン, action: 取消の理由を入れさせて確認の窓（MSG-C11）を出し、消込を取り消して入金と請求の残りを戻す, api: API-076, fn: [FN-046], message: MSG-C20}
 - {trigger: もう取り消してある, action: 保存せず、読み直させる, api: [API-076], message: MSG-07}
 - {trigger: 版が合わない, action: 保存せず、読み直させる, api: [API-075, API-076], message: MSG-C01}
 - {trigger: 混み合って行を取れない, action: 保存せず、もう一度押させる, api: [API-075, API-076], message: MSG-C02}
@@ -76,13 +77,14 @@ events:
 messages:
 - {id: MSG-01, kind: 完了, text: "入金の明細を取り込みました（{取り込んだ件数} 件。自動で消し込んだもの {自動で消し込んだ件数} 件・残り {残った件数} 件）", when: 取り込めた}
 - {id: MSG-02, kind: エラー, text: 入金の明細を取り込めませんでした。銀行から明細を取り直して取り込み直してください, when: FILE_FORMAT_ERROR}
-- {id: MSG-03, kind: エラー, text: このファイルはもう取り込んであります, when: FILE_ALREADY_IMPORTED}
+- {id: MSG-03, kind: エラー, text: このファイルはもう取り込んであります。まだ取り込んでいない明細のファイルを選び直してください, when: FILE_ALREADY_IMPORTED}
 - {id: MSG-04, kind: 完了, text: "消し込みました。入金の残りは {残り} 円です", when: 消し込めた}
-- {id: MSG-05, kind: エラー, text: 消込額が入金の残りか請求の残りを超えています, when: ALLOCATION_OVER_RECEIPT・ALLOCATION_OVER_INVOICE・INVOICE_NOT_ISSUED}
+- {id: MSG-05, kind: エラー, text: 消込額が入金の残りか請求の残りを超えています。残りを確認して、消込額を入れ直してください, when: ALLOCATION_OVER_RECEIPT・ALLOCATION_OVER_INVOICE}
+- {id: MSG-08, kind: エラー, text: この請求書は発行していないか取り消してあるため、消し込めません。「請求書を探す」で請求書を選び直してください, when: INVOICE_NOT_ISSUED}
 - {ref: MSG-C20, vars: {対象: 消込}, when: 取り消せた}
 - {id: MSG-07, kind: エラー, text: この消込はもう取り消されています。読み直してください, when: ALLOCATION_ALREADY_CANCELLED}
 - {ref: MSG-C02, when: LOCK_TIMEOUT（共通のコードの文に揃えるため MSG-07 から分けた。DC-091）}
 - {ref: MSG-C10, vars: {対象: 消し込めていない入金}}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}
-- {ref: MSG-C11, vars: {操作: 消込の取り消し}}
+- {ref: MSG-C11, vars: {対象: 消込, 番号: 消込番号}, when: 消込を取り消すのボタンを押した}

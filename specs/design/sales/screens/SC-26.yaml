@@ -49,7 +49,7 @@ events:
 - {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
 - {id: MSG-01, kind: 完了, text: "引き上げを登録しました（引き上げ番号 {引き上げ番号}）。預託在庫を減らしました", when: 登録できた, own: 引き上げ番号と預託在庫が減ったことを伝える}
-- {id: MSG-02, kind: エラー, text: この病院の預託在庫に無いか、預託数量を超えています, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
+- {id: MSG-02, kind: エラー, text: この病院の預託在庫に無いか、預託数量を超えています。預託在庫を出し直して、ロット番号と引き上げ数量を確認してください, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}
 - {ref: MSG-C12}

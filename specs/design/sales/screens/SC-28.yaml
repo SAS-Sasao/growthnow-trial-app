@@ -15,7 +15,7 @@ actions:
   - {label: 探す, kind: 通常}
   - {label: 明細を訂正, kind: 通常}
   - {label: 棚卸差登録へ, kind: 通常}
-  - {label: 報告を取り消す, kind: 取り返せない, confirm: MSG-C11}
+  - {label: 報告を取り消す, kind: 取り返せない, confirm: MSG-C21}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
@@ -58,7 +58,7 @@ events:
 - {trigger: 確認して請求対象に確定のボタン, action: 選んだ報告（明細）を確認にし、システムが請求対象にする, api: API-029, fn: [FN-023], message: MSG-01}
 - {trigger: 単価が無い行を確認しようとした, action: その行は確認せず「単価なし」と出す。営業事務が本社の商品部へ標準単価の登録を頼み、登録の後に確認する（DC-127）, api: API-029, fn: [FN-023], message: MSG-07}
 - {trigger: 明細を訂正のボタン（締めの前）, action: 明細を直し、預託在庫の残りを差し引きで直す。単価は使用日で当て直す, api: API-030, fn: [FN-023, FN-022, FN-007], message: MSG-02}
-- {trigger: 報告を取り消すのボタン（締めの前）, action: 取消の理由を入れさせ、報告（選んだ明細）を取り消して預託在庫の残りを戻す, api: API-031, fn: [FN-023, FN-022], message: MSG-03}
+- {trigger: 報告を取り消すのボタン（締めの前）, action: 取消の理由を入れさせて確認の窓（MSG-C21）を出し、報告（選んだ明細）を取り消して預託在庫の残りを戻す, api: API-031, fn: [FN-023, FN-022], message: MSG-03}
 - {trigger: 締めの後・取り消し済みだった, action: 保存しない, api: [API-029, API-030, API-031], message: MSG-04}
 - {trigger: 預託在庫に無い・残りを超えた, action: 保存せず、読み直させる, api: [API-029, API-030, API-031], message: MSG-05}
 - {trigger: 版が合わない, action: 保存せず、読み直させる, api: [API-029, API-030, API-031], message: MSG-C01}
@@ -69,12 +69,12 @@ messages:
 - {id: MSG-01, kind: 完了, text: "{件数} 行を確認して請求対象にしました", when: 確認できた}
 - {id: MSG-02, kind: 完了, text: 消費報告の明細を訂正しました, when: 訂正できた}
 - {id: MSG-03, kind: 完了, text: 消費報告を取り消しました。預託在庫の残りを戻しました, when: 取り消せた, own: '預託在庫の残りを戻したことを伝える'}
-- {id: MSG-04, kind: エラー, text: 締めの後か取り消し済みのため、この報告は直せません, when: REPORT_NOT_CHANGEABLE}
+- {id: MSG-04, kind: エラー, text: 締めの後か取り消し済みのため、この報告は直せません。一覧を読み直して状態を確認してください, when: REPORT_NOT_CHANGEABLE}
 - {id: MSG-05, kind: エラー, text: 預託在庫の残りが合いません。読み直してからもう一度操作してください, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {ref: MSG-C02, when: LOCK_TIMEOUT（共通のコードの文に揃えるため MSG-05 から分けた。DC-091）}
 - {id: MSG-07, kind: エラー, text: 単価がないため確認できない行があります。商品部へ標準単価の登録を頼み、登録の後に確認してください, when: 単価が無い}
 - {id: MSG-06, kind: 案内, text: 確認待ちの消費報告はありません, when: 0 件, own: 確認待ちの一覧が空であることを伝える}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}
-- {ref: MSG-C11, vars: {操作: 消費報告の取り消し}}
+- {ref: MSG-C21, vars: {対象: 消費報告の明細, 明細番号: 選んだ行の消費報告番号と明細番号}, when: 報告を取り消すのボタンを押した}
 - {ref: MSG-C15, vars: {対象: 消費報告の一覧}, when: REPORT_OUTPUT_FAILED}

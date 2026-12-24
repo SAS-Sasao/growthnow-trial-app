@@ -75,7 +75,7 @@ messages:
 - {id: MSG-05, kind: エラー, text: 承認した契約単価は直せません。新しい適用開始日で登録してください, when: PRICE_NOT_EDITABLE}
 - {id: MSG-06, kind: エラー, text: この契約単価は承認待ちではありません。最新の内容を読み直してください, when: NOT_PENDING_APPROVAL}
 - {ref: MSG-C10, vars: {対象: 契約単価}}
-- {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります, when: DUPLICATE_KEY, own: 重なる組（医療機関・商品・適用開始日）を示して直せるようにする}
+- {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります。適用開始日を変えるか、もうある契約単価を開いて直してください, when: DUPLICATE_KEY, own: 重なる組（医療機関・商品・適用開始日）を示して直せるようにする}
 - {id: MSG-09, kind: エラー, text: 同じ期間に始まる単価がもうあります。差し戻して、新しい適用開始日で登録し直すよう伝えてください, when: PRICE_PERIOD_OVERLAP}
 - {ref: MSG-C12}
 - {ref: MSG-C01, when: VERSION_CONFLICT}

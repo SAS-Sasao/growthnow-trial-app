@@ -59,9 +59,9 @@ events:
 messages:
 - {id: MSG-01, kind: 完了, text: "承認しました。受注 {受注番号} を確定しました", when: 承認できた}
 - {id: MSG-02, kind: 完了, text: "受注 {受注番号} を承認しないで止めました", when: 止められた}
-- {id: MSG-03, kind: エラー, text: 与信超過でない保留は承認できません（営業事務が直します）, when: HOLD_NOT_APPROVABLE（この文を正とし、機能・API の message と結合テスト IT-02 P5 をこれに揃える。DC-091）}
+- {id: MSG-03, kind: エラー, text: 与信超過でない保留は承認できません（営業事務が直します）, when: HOLD_NOT_APPROVABLE（次にするのは営業事務なので、承認する人への操作は書かない。この文を正とし、機能・API の message と結合テスト IT-02 P5 をこれに揃える。DC-091）}
 - {ref: MSG-C02, when: LOCK_TIMEOUT（医療機関の行を 5 秒取れない。受注は保留のまま。DC-077・DC-091）}
-- {id: MSG-04, kind: エラー, text: この受注はもう保留ではありません。一覧を読み直しました, when: NOT_ON_HOLD}
+- {id: MSG-04, kind: エラー, text: この受注はもう保留ではありません。読み直した一覧から選び直してください, when: NOT_ON_HOLD}
 - {ref: MSG-C10, vars: {対象: 承認待ちの受注}}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {id: MSG-05, kind: 確認, text: "受注 {受注番号} を承認しないで止めます。明細はすべて取り消しになり、戻せません。止めますか", when: 承認しないで止めるのボタンを押した（DC-146・DC-181）}

@@ -7,7 +7,7 @@ purpose: >-
   医療機関マスタを登録・変更する。区画ごとに直す役割が違う: 医療機関の基本の項目・納品先・90 日未満の了承は営業事務、請求の設定と与信限度は経理、
   販売許可（種別・有効期限）は品質保証・薬事の部署。新規の登録は営業事務が 1 人でできる（請求の設定も登録のときだけ営業事務が入れる）。マスタ一覧から開く。営業所長は自分の営業所の医療機関を見るだけ
 roles: [SH-02, SH-04, SH-05, 営業所長]
-decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179, DC-186, DC-189]
+decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179, DC-186, DC-189, DC-192]
 pattern: PT-08
 slots: {sections: [基本（営業事務）, 請求の設定（経理）, 与信限度（経理）, 販売許可（品質保証・薬事）, 90 日未満の了承（営業事務）, 納品先（営業事務）]}
 actions:
@@ -37,7 +37,7 @@ fields:
 - {name: 医療機関名カナ, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.医療機関名カナ, type: string(100), check: 全角カタカナ}
 - {name: 医療機関種別, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.医療機関種別, type: enum, required: true}
 - {name: 担当営業所, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.担当営業所, type: string(4), required: true, check: 営業所の表から選ぶ（API-062）}
-- {name: 担当営業, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.担当営業, type: string(36), check: 担当営業所の在籍の社員から選ぶ}
+- {name: 担当営業, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.担当営業, type: string(10), check: 担当営業所の在籍の社員から選び、社員番号で持つ（DC-192）}
 - {name: 郵便番号, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.郵便番号, type: string(8), check: 999-9999 の形}
 - {name: 住所, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.住所, type: string(200)}
 - {name: 電話番号, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.電話番号, type: string(20), check: 数字とハイフン}
@@ -48,7 +48,7 @@ fields:
 - {name: 取引状態, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.取引状態, type: enum, required: true, default: 取引中}
 - {name: 取引停止日, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.取引停止日, type: date, check: 取引状態が取引停止のとき必須}
 - {name: 請求先, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.請求先, type: string(10), required: true, check: 請求先マスタから名前・振込名義カナで引いて選ぶ（API-048）。登録のときは営業事務が選び、登録の後に直せるのは経理だけ（DC-179）}
-- {name: 締め日区分, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.締め日区分, type: enum, required: true, default: 月末, check: 法人で一括の請求先に属する医療機関は、請求先の締め日にそろえる（DC-118）。法人で一括の請求先を選ぶと、請求先の締め日区分を写して出す。登録の後に直せるのは経理だけ（DC-179）}
+- {name: 締め日区分, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.締め日区分, type: enum, required: true, default: 月末, check: 法人一括の請求先を選んだときは、請求先の締め日区分を写して表示だけにする（変えるのは請求先マスタ登録。DC-118・DC-192）。医療機関ごとの請求先のときは入れる。登録の後に直せるのは経理だけ（DC-179）}
 - {name: 請求書郵送要否, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.請求書郵送要否, type: boolean, required: true, default: "false"}
 - {name: ロット番号記載要否, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.ロット番号記載要否, type: boolean, required: true, default: "false"}
 - {name: 与信限度額, area: 与信限度（経理）, io: 入力, maps_to: 与信限度.与信限度額, type: "decimal(12,0)", required: true, min: 0, check: 円・税込。3 桁ごとのカンマで出す。法人で一括の請求先に属する医療機関は、請求先ごとに 1 つの限度を使う（DC-129・DC-134）}
@@ -56,7 +56,7 @@ fields:
 - {name: 設定者, area: 与信限度（経理）, io: 表示, maps_to: 与信限度.設定者, type: string(36)}
 - {name: 許可種別, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.許可種別, type: string(4), required: true, check: 販売許可種別の表から選ぶ（API-062）}
 - {name: 有効開始日, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効開始日, type: date, required: true}
-- {name: 有効期限, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効期限, type: date, required: true, check: 有効開始日より後。60 日以内に切れるものは注意の印}
+- {name: 有効期限, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効期限, type: date, required: true, check: 有効開始日より後。許可種別ごとに一番先の有効期限の許可だけを見て、60 日以内に切れるか切れていれば注意の印を付ける。更新した後の古い許可には付けない（DC-192）}
 - {name: 許可番号, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.許可番号, type: string(40), required: true}
 - {name: 確認日, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.確認日, type: date, required: true, default: 今日, check: 今日以前}
 - {name: 確認者, area: 販売許可（品質保証・薬事）, io: 表示, maps_to: 販売許可.確認者, type: string(36), check: ログインした人}
@@ -102,8 +102,8 @@ messages:
 - {ref: MSG-C16, vars: {対象: 納品先コードか病院部署コード}, when: 納品先の登録・変更で DUPLICATE_KEY（病院部署コードは同じ医療機関の納品先の中。DC-189）}
 - {ref: MSG-C16, vars: {対象: 許可種別と有効開始日の販売許可}, when: 販売許可の登録で DUPLICATE_KEY}
 - {id: MSG-04, kind: エラー, text: 1 つの医療機関に置ける納品先は 40 までです。使わない納品先を停止にしてください, when: DESTINATION_LIMIT_OVER}
-- {id: MSG-05, kind: エラー, text: 同じ請求先の医療機関と締め日区分が違います。請求先の締め日にそろえてください, when: CLOSING_GROUP_MISMATCH}
-- {id: MSG-06, kind: エラー, text: 医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます, when: BILLING_TYPE_MISMATCH}
+- {id: MSG-05, kind: エラー, text: 請求先の締め日区分と違います。請求先を選び直して、締め日区分を写し直してください, when: CLOSING_GROUP_MISMATCH}
+- {id: MSG-06, kind: エラー, text: 医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます。ほかの請求先か、法人一括の請求先を選んでください, when: BILLING_TYPE_MISMATCH}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {ref: MSG-C12}

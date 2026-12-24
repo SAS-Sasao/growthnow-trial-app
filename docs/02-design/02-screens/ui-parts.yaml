@@ -374,7 +374,7 @@ messages:
   - {id: MSG-C08, kind: 注意, code: RESULT_LIMIT_OVER, words: [], when: "出せる上限を超えた", text: "条件に合う{対象}が{上限}件を超えました。条件を絞ってください。"}
   - {id: MSG-C09, kind: エラー, code: VALIDATION_ERROR, each: true, words: [], when: "入力に誤りがある", text: "入力に誤りがあります。印の付いた欄を直してください。"}
   - {id: MSG-C10, kind: 情報, words: ["0 件"], when: "探した結果が 0 件", text: "条件に合う{対象}はありません。"}
-  - {id: MSG-C11, kind: 確認, words: [], when: "取り返せない操作の前", text: "{操作}を行います。よろしいですか。"}
+  - {id: MSG-C11, kind: 確認, words: [], when: "1 件を選んで取り消す前", text: "{対象} {番号} を取り消します。取り消すと戻せません。取り消しますか。"}
   - {id: MSG-C12, kind: 確認, words: ["入力が残っている"], when: "入力が残ったまま戻る・閉じる", text: "入力した内容を捨てて戻りますか。"}
   - {id: MSG-C13, kind: 完了, words: ["登録できた"], when: "登録できた", text: "{対象}を登録しました。"}
   - {id: MSG-C14, kind: 完了, words: ["変更できた"], when: "変更できた", text: "{対象}を変更しました。"}
