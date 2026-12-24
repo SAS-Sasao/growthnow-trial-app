@@ -3,18 +3,40 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ...application.master_app.reader import CenterCalendarSource
+from ...application.billing_app import MaintainInvoiceIssuer
+from ...application.master_app.calendar import MaintainBusinessCalendar
+from ...application.master_app.initial_data import RegisterInitialData
+from ...application.order_app import CheckSalesLicense, NotifyExpiringLicenses
+from ..persistence.jobs import SqlJobLog
+from ..persistence.locking import AdvisoryJobLock
+from ..persistence.master_org import (SqlCalendarRepository, SqlInitialDataRepository, SqlIssuerRepository,
+                                      SqlLicenseNoticeRepository)
 from .shared import Shared
 
 
 @dataclass(frozen=True)
 class OrgCases:
-    """ルータと app.state に渡すユースケースと、MasterReader の稼働日の実装。"""
+    """ルータ・app.state・ジョブに渡すユースケース。"""
 
-    calendar_reader: CenterCalendarSource | None = None
-    initial_data: object | None = None  # RegisterInitialData(app.state.initial_data)
-    check_sales_license: object | None = None  # CheckSalesLicense(app.state.check_sales_license)
+    calendar: MaintainBusinessCalendar
+    issuer: MaintainInvoiceIssuer
+    initial_data: RegisterInitialData
+    check_sales_license: CheckSalesLicense
+    license_notice: NotifyExpiringLicenses
+
+    @property
+    def calendar_reader(self) -> MaintainBusinessCalendar:
+        """MasterReader の稼働日の実装。"""
+        return self.calendar
 
 
 def compose(shared: Shared) -> OrgCases:
-    return OrgCases()
+    clock = shared.clock
+    journal, lock = SqlJobLog(shared.engine), AdvisoryJobLock(shared.engine)
+    licenses = shared.uow_factory(licenses=SqlLicenseNoticeRepository)
+    return OrgCases(
+        calendar=MaintainBusinessCalendar(shared.uow_factory(calendar=SqlCalendarRepository), clock),
+        issuer=MaintainInvoiceIssuer(shared.uow_factory(issuer=SqlIssuerRepository), clock),
+        initial_data=RegisterInitialData(shared.uow_factory(initial=SqlInitialDataRepository), journal, lock, clock),
+        check_sales_license=CheckSalesLicense(licenses, clock),
+        license_notice=NotifyExpiringLicenses(licenses, journal, lock, clock))
