@@ -4,6 +4,7 @@
 # - 出し方は INQ-020 の回答どおり: 受注一覧（画面・CSV）・出荷一覧（画面・CSV）・請求書（PDF）・預託在庫消費一覧（画面・PDF・CSV）・回収対象一覧（画面・CSV）
 # - 出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う（INQ-114。API の REPORT_OUTPUT_FAILED）
 # - CSV は UTF-8（BOM つき）・見出しの行あり（openapi.yaml の format=csv の取り決め）。出力は操作記録に残す（FN-043）
+# - CSV の無害化（DC-191）: 文字の項目が = + - @ タブ 改行で始まれば頭に ' を付ける。数値と日付の項目は付けない。会計と倉庫へ送る連携のファイルには当てない
 # - ID は要件の段の仮の値（RP-01 受注一覧・RP-02 請求書）を引き継ぎ、残りを足した
 meta:
   title: 帳票一覧
@@ -15,46 +16,47 @@ items:
   name: 受注一覧
   fn: [FN-038]
   trigger: 帳票出力（SC-10）と受注検索・一覧（SC-16）から、画面の条件（受注日の範囲・医療機関・商品・状態など）で出す
-  format: CSV（画面の一覧は SC-16）
+  format: CSV（画面の一覧は SC-16）。CSV の文字の項目が = + - @ タブ 改行で始まるときは頭に ' を付ける
   paper: なし（CSV）
   api: [API-003]
   rows: 1 行 = 受注の明細 1 つ（状態は明細ごとに持つため。DC-030）
-  max_rows: 10,000 行（API-003。要件に値が無い。INQ-179）
+  max_rows: 60,000 明細（1 か月分。API-003。DC-158）
   sort: [{by: 受注日, order: 昇順}, {by: 受注番号, order: 昇順}, {by: 明細番号, order: 昇順}]
   when_empty: 条件に合う受注が無いことを画面に出し、ファイルは出さない（FN-038 の exceptions）
   fields:
   - {name: 受注番号, maps_to: 受注ヘッダ.受注番号}
-  - {name: 受注日, maps_to: 受注ヘッダ.受注日, format: YYYY-MM-DD}
-  - {name: 受付日時, maps_to: 受注ヘッダ.受付日時, format: YYYY-MM-DD HH:MM}
+  - {name: 受注日, maps_to: 受注ヘッダ.受注日, format: yyyy/m/d}
+  - {name: 受付日時, maps_to: 受注ヘッダ.受付日時, format: yyyy/m/d HH:mm}
   - {name: 受け方, maps_to: 受注ヘッダ.受け方}
   - {name: 受注区分, maps_to: 受注ヘッダ.受注区分}
   - {name: 医療機関コード, maps_to: 受注ヘッダ.医療機関}
   - {name: 医療機関名, maps_to: 医療機関.医療機関名}
   - {name: 納品先コード, maps_to: 受注ヘッダ.納品先}
   - {name: 納品先名, maps_to: 納品先.納品先名}
-  - {name: 希望納品日, maps_to: 受注ヘッダ.希望納品日, format: YYYY-MM-DD}
+  - {name: 希望納品日, maps_to: 受注ヘッダ.希望納品日, format: yyyy/m/d}
   - {name: 緊急受注, maps_to: 受注ヘッダ.緊急受注, format: 緊急 / 空}
   - {name: 明細番号, maps_to: 受注明細.明細番号}
   - {name: 商品コード, maps_to: 受注明細.商品}
   - {name: 商品名, maps_to: 商品.商品名}
   - {name: 数量, maps_to: 受注明細.数量}
   - {name: 販売単位, maps_to: 商品.販売単位}
-  - {name: 単価, maps_to: 受注明細.単価, format: 小数 2 桁}
+  - {name: 単価, maps_to: 受注明細.単価, format: 小数 2 桁。単価なしで保留の間は空（DC-193）}
   - {name: 単価種別, maps_to: 受注明細.単価種別}
-  - {name: 金額, maps_to: 受注明細.金額, format: 整数（CSV はカンマを付けない）}
+  - {name: 金額, maps_to: 受注明細.金額, format: 整数（CSV はカンマを付けない）。単価なしで保留の間は空（DC-193）}
   - {name: 出荷済数量, maps_to: 受注明細.出荷済数量}
   - {name: 打ち切り数量, maps_to: 受注明細.打ち切り数量, format: 打ち切っていなければ空（DC-071）}
   - {name: 状態, maps_to: 受注明細.状態}
   - {name: 保留理由, maps_to: 受注明細.保留理由}
   - {name: 打ち切り理由, maps_to: 受注明細.打ち切り理由, format: 打ち切っていなければ空（DC-071）}
-  - {name: 受付者, maps_to: 受注ヘッダ.受付者, format: 利用者の氏名}
-  decided_by: [DC-071]
+  - {name: 受付者, maps_to: 受注ヘッダ.受付者, format: 社員は氏名、医療機関担当者は「Web 注文」、EDI の受注は「EDI 注文」（DC-194）}
+  decided_by: [DC-071, DC-158, DC-193, DC-194]
   layout:
     areas:
     - {name: 見出しの行, items: [受注番号, 受注日, 受付日時, 受け方, 受注区分, 医療機関コード, 医療機関名, 納品先コード, 納品先名, 希望納品日, 緊急受注, 明細番号, 商品コード, 商品名, 数量, 販売単位, 単価, 単価種別, 金額, 出荷済数量, 打ち切り数量, 状態, 保留理由, 打ち切り理由, 受付者]}
     - {name: 明細, items: [受注の明細 1 つを 1 行]}
 - id: RP-02
   name: 請求書
+  decided_by: [DC-159]
   fn: [FN-027]
   trigger: 締めの後の請求書発行（FN-026）でシステムが作る。医療機関は請求書ダウンロード（SC-13）、経理は請求書検索・一覧（SC-20）から取り出す。郵送の分は締めごとに 1 本にまとめた印刷用の PDF（API-069）
   format: PDF
@@ -70,8 +72,8 @@ items:
   - 返品の明細はマイナスで載せる（FN-025）
   fields:
   - {name: 請求書番号, maps_to: 請求ヘッダ.請求書番号}
-  - {name: 請求日, maps_to: 請求ヘッダ.請求日, format: YYYY 年 M 月 D 日}
-  - {name: 締め日, maps_to: 締め.締め日, format: YYYY 年 M 月 D 日}
+  - {name: 請求日, maps_to: 請求ヘッダ.請求日, format: yyyy/m/d}
+  - {name: 締め日, maps_to: 締め.締め日, format: yyyy/m/d}
   - {name: 対象期間開始日, maps_to: 締め.対象期間開始日}
   - {name: 対象期間終了日, maps_to: 締め.対象期間終了日}
   - {name: 請求区分, maps_to: 請求ヘッダ.請求区分, format: 出し直しのときだけ「出し直し」と出す}
@@ -80,10 +82,10 @@ items:
   - {name: 宛名部署, maps_to: 請求先.宛名部署}
   - {name: 郵便番号, maps_to: 請求先.郵便番号}
   - {name: 住所, maps_to: 請求先.住所}
-  - {name: 発注元の名前・住所・電話番号, note: 出どころのエンティティが無い（INQ-181）}
-  - {name: 発注元の登録番号, note: 適格請求書の登録番号。出どころのエンティティが無い（INQ-181）}
-  - {name: 支払期限, note: 要件に無い（INQ-181）}
-  - {name: 振込先, note: 要件に無い（INQ-181）}
+  - {name: 発注元の名前・郵便番号・住所・電話番号, maps_to: 請求ヘッダ.発行元名, note: 発行のときに請求書発行元設定から写した値（DC-159）}
+  - {name: 発注元の登録番号, maps_to: 請求ヘッダ.適格請求書登録番号, note: 適格請求書の登録番号。発行のときに写した値（DC-159）}
+  - {name: 支払期限, maps_to: 請求ヘッダ.支払期限, format: yyyy/m/d, note: 締め日の翌月の末日（DC-159）}
+  - {name: 振込先, maps_to: 請求ヘッダ.口座番号, note: 銀行名・支店名・預金種別・口座番号・口座名義。発行のときに写した値（DC-159）}
   - {name: 請求金額, maps_to: 請求ヘッダ.請求金額, format: 3 桁ごとにカンマ・円}
   - {name: 税抜金額, maps_to: 請求ヘッダ.税抜金額, format: 3 桁ごとにカンマ}
   - {name: 消費税額, maps_to: 請求ヘッダ.消費税額, format: 3 桁ごとにカンマ}
@@ -115,7 +117,7 @@ items:
   name: 出荷一覧
   fn: [FN-039]
   trigger: 帳票出力（SC-10）から、出荷日の範囲・物流センター・医療機関の条件で出す。毎日出す（INQ-114）
-  format: CSV（画面の一覧は SC-10）
+  format: CSV（画面の一覧は SC-10）。CSV の文字の項目が = + - @ タブ 改行で始まるときは頭に ' を付ける
   paper: なし（CSV）
   api: [API-021]
   rows: 1 行 = 出荷指示の明細 1 つ。出荷実績があれば出荷実績の明細（ロット番号・シリアル番号ごと）の数だけ行を分ける
@@ -151,7 +153,7 @@ items:
   name: 預託在庫消費一覧
   fn: [FN-040]
   trigger: 預託在庫消費一覧（SC-19）と帳票出力（SC-10）から、使用日の範囲・病院の条件で出す。締め日ごとに出す（INQ-114）
-  format: PDF・CSV（画面の一覧は SC-19）
+  format: PDF・CSV（画面の一覧は SC-19）。CSV の文字の項目が = + - @ タブ 改行で始まるときは頭に ' を付ける
   paper: A4 横（PDF）
   api: [API-028]
   rows: 1 行 = 消費報告の明細 1 つ。PDF は病院ごとに改ページし、病院ごとの小計（金額）を出す
@@ -190,11 +192,11 @@ items:
   name: 回収対象一覧
   fn: [FN-031]
   trigger: 回収対象検索（SC-05）で商品とロット番号（かシリアル番号）を指定して探した結果から出す。回収は年 4 回
-  format: CSV（画面の一覧は SC-05）
+  format: CSV（画面の一覧は SC-05）。CSV の文字の項目が = + - @ タブ 改行で始まるときは頭に ' を付ける
   paper: なし（CSV）
   api: [API-036]
   rows: 出荷した先の行（出荷実績の明細と保管出荷実績の 1 つずつ）と、預託在庫の残りの行（病院 × ロット）を、行の種類の列で分けて 1 本に並べる
-  max_rows: 上限を置かない（回収の対象を漏らさないため。件数の見込みは要件に無い。INQ-179）
+  max_rows: 上限を置かない（回収の対象を漏らさないため。件数の見込みは要件に無い。DC-158）
   sort: [{by: 行の種類, order: 昇順}, {by: 医療機関, order: 昇順}, {by: 出荷日, order: 昇順}]
   when_empty: 指定した商品・ロット番号の出荷の実績が無いことを画面に出す（FN-030・FN-031 の exceptions）
   fields:
@@ -211,8 +213,8 @@ items:
   - {name: 出荷数量, maps_to: 出荷実績明細.出荷数量, format: 販売単位}
   - {name: 預託数量, maps_to: 預託在庫.預託数量, format: 最小単位。預託在庫の残りの行だけ}
   - {name: 保管出荷実績から, format: 6〜15 年前の保管出荷実績の行は「保管」}
-  - {name: 担当営業, maps_to: 医療機関.担当営業, format: 社員の氏名。連絡の手配に使う（API-036 の応答に無い。interface-designer へ渡す）}
-  - {name: 電話番号, maps_to: 医療機関.電話番号, note: 連絡の手配に使う（API-036 の応答に無い。interface-designer へ渡す）}
+  - {name: 担当営業, maps_to: 医療機関.担当営業, format: 社員の氏名。連絡の手配に使う（API-036 の応答には無く、帳票を作るときに読む）}
+  - {name: 電話番号, maps_to: 医療機関.電話番号, note: 連絡の手配に使う（API-036 の応答には無く、帳票を作るときに読む）}
   layout:
     areas:
     - {name: 見出しの行, items: [行の種類, 医療機関コード, 医療機関名, 納品先名, 出荷日, 商品コード, 商品名, ロット番号, 使用期限, シリアル番号, 出荷数量, 預託数量, 保管出荷実績から, 担当営業, 電話番号]}

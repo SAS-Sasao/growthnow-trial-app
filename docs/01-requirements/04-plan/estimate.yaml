@@ -11,8 +11,8 @@ meta: {title: 見積もり, renders_to: [{doc: DOC-P01, part: "3"}]}
 
 scope_basis:   # 見積の前提（何画面・何機能分の見積か）。count は estimate.py sizes --update が数える。手で決めるときは override と reason
   sizes:
-    - {unit: 画面, count: 24, from: 画面一覧}
-    - {unit: 機能, count: 26, from: 機能要件（種類が機能）}
+    - {unit: 画面, count: 35, from: 画面一覧, override: 24, reason: 見積の金額は画面 24 を前提にしている。後から足した画面は変更管理台帳で扱い、会議体で認識を合わせる}
+    - {unit: 機能, count: 31, from: 機能要件（種類が機能）, override: 26, reason: 見積の金額は機能 26 を前提にしている。後から足した機能は変更管理台帳で扱い、会議体で認識を合わせる}
     - {unit: 帳票, count: 5, from: 機能要件（種類が帳票）}
     - {unit: 外部IF, count: 6, from: 機能要件（種類が外部IF）}
     - {unit: データ, count: 6, from: 機能要件（種類がデータ）}

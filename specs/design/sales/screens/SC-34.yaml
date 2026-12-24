@@ -1,0 +1,36 @@
+# 画面の詳細（ux-designer・2026-12-24 の改訂）。画面詳細設計書 DOC-D23 の元
+# 根拠: DC-110・NF-25・INQ-059・API-112
+id: SC-34
+purpose: 画面ごとの使い方と、問合せの窓口（連絡先と受付の時間）を見る
+roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
+inquiry: [INQ-122]
+decided_by: [DC-110, DC-175, DC-186]
+basis:
+  - どの画面の見出しからも開ける。開いた元の画面の入力は残し、「開いた画面へ戻る」（Esc）で入力の途中へ戻れる
+  - 使い方は画面ごとに出し、利用者の役割で使える画面の分を出す
+  - 窓口の受付は利用時間の中（平日 7〜22 時・土曜 8〜17 時）。連絡先は設定で持ち、本番の値は本番の環境を作る前に発注元へ確認する（DC-110）
+pattern: PT-14
+slots: {guide: [画面の使い方, 問合せの窓口]}
+actions:
+  - {label: 開いた画面へ戻る, kind: 戻る}
+  - {label: メニューに戻る, kind: 戻る}
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 画面の使い方, items: [画面の一覧, 使い方]}
+  - {name: 問合せの窓口, items: [電話番号, メールアドレス, 受付の時間]}
+  - {name: 操作, items: [開いた画面へ戻る, メニューに戻る]}
+fields:
+- {name: 画面の一覧, area: 画面の使い方, io: 入力, type: string(16), check: 利用者の役割で使える画面だけを選べる。開いた元の画面を初めに選んでおく}
+- {name: 使い方, area: 画面の使い方, io: 表示, type: string(2000)}
+- {name: 電話番号, area: 問合せの窓口, io: 表示, type: string(20), check: 設定の値。手元では架空の値}
+- {name: メールアドレス, area: 問合せの窓口, io: 表示, type: string(254), check: 設定の値。手元では架空の値}
+- {name: 受付の時間, area: 問合せの窓口, io: 表示, type: string(100)}
+events:
+- {trigger: 画面を開く, action: 窓口の連絡先と画面ごとの使い方を取る, api: API-112, fn: [FN-042]}
+- {trigger: 画面の一覧で画面を選ぶ, action: 選んだ画面の使い方を出す}
+- {trigger: 開いた画面へ戻るのボタン（Esc）, action: 開いた元の画面へ、入力を残したまま戻る}
+- {trigger: メニューに戻るのボタン（社内の利用者）, action: 開いた元の画面に入力が残っていれば捨ててよいかを確認して、メニューへ戻る, next: SC-14, message: MSG-C12}
+- {trigger: メニューに戻るのボタン（医療機関の担当者）, action: 開いた元の画面に入力が残っていれば捨ててよいかを確認して、メニューへ戻る, next: SC-15, message: MSG-C12}
+messages:
+- {ref: MSG-C12}

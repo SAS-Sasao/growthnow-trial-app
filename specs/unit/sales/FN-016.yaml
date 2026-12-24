@@ -1,5 +1,5 @@
 # 単体テスト仕様 FN-016 短期限品出荷了承（test-designer 1。2026-12-21）
-# 架空のデータ: 医療機関 1000000001 架空総合病院（版 3・短期限品了承 無し）。利用者 jimu01（営業事務 SH-02）・eigyo01（営業 SH-01）
+# 架空のデータ: 医療機関 1000000001 架空総合病院（短期限品了承 無し。版は短期限品了承の行の版。DC-179）。利用者 jimu01（営業事務 SH-02）・eigyo01（営業 SH-01）
 #   預託在庫: 1000000001 × ロット LOT-A001（使用期限 2027-07-03・預託数量 5）。基準日 2027-04-05（月曜）
 items:
 - id: UT-209
@@ -7,23 +7,26 @@ items:
   fn: [FN-016]
   technique: 同値分割
   aspect: 正常
-  input: {医療機関: '1000000001', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 3, 利用者: jimu01}
-  expected: 200 を返す。短期限品了承 1 行（了承状態 了承・了承日 2027-04-01・了承者役職 薬剤部長・登録者 jimu01）ができ、医療機関の版が 4 になる。操作記録 1 件
+  decided_by: [DC-179]
+  input: {医療機関: '1000000001', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 空（初めての登録）, 利用者: jimu01}
+  expected: 200 を返す。短期限品了承 1 行（了承状態 了承・了承日 2027-04-01・了承者役職 薬剤部長・登録者 jimu01・版 1）ができ、医療機関の版は変わらない。操作記録 1 件
 - id: UT-210
   target: {module: MD-14, function: RecordShortExpiryConsent.execute}
   fn: [FN-016]
   technique: エラー
   aspect: 入力の誤り
   error: VALIDATION_ERROR
-  input: {医療機関: '1000000001', 了承: 了承, 了承日: 空, 了承者役職: 薬剤部長, 版: 3}
-  expected: 400 VALIDATION_ERROR（了承日は必須）を返し、短期限品了承は 0 行・版 3 のまま
+  decided_by: [DC-179]
+  input: {医療機関: '1000000001', 了承: 了承, 了承日: 空, 了承者役職: 薬剤部長, 版: 空}
+  expected: 400 VALIDATION_ERROR（了承日は必須）を返し、短期限品了承は 0 行のまま
 - id: UT-211
   target: {module: MD-14, function: RecordShortExpiryConsent.execute}
   fn: [FN-016]
   technique: エラー
   aspect: 入力の誤り
   error: MASTER_NOT_FOUND
-  input: {医療機関: '1000000099（マスタに無い）', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 1}
+  decided_by: [DC-179]
+  input: {医療機関: '1000000099（マスタに無い）', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 空}
   expected: 422 MASTER_NOT_FOUND を返し、短期限品了承は作らない
 - id: UT-212
   target: {module: MD-14, function: RecordShortExpiryConsent.execute}
@@ -31,22 +34,25 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-047#VERSION_CONFLICT
-  input: {医療機関: '1000000001（今の版 4）', 画面の版: 3, 了承: 取り下げ}
-  expected: 409 VERSION_CONFLICT を返し、短期限品了承は了承のまま・医療機関は版 4 のまま
+  decided_by: [DC-179]
+  input: {医療機関: '1000000001', 短期限品了承の行: '了承状態 了承・今の版 2', 画面の版: 1, 了承: 取り下げ}
+  expected: 409 VERSION_CONFLICT を返し、短期限品了承は了承のまま・版 2 のまま
 - id: UT-213
   target: {module: MD-14, function: RecordShortExpiryConsent.execute}
   fn: [FN-016]
   technique: 同値分割
   aspect: 二重登録
-  input: {医療機関: '1000000001（短期限品了承 了承が 1 行ある・版 4）', 了承: 了承, 了承日: 2027-04-02, 了承者役職: 薬剤部長, 版: 4}
-  expected: 短期限品了承は 1 行のまま（了承日が 2027-04-02 に直る）。2 行にならない。医療機関の版は 5
+  decided_by: [DC-179]
+  input: {医療機関: '1000000001（短期限品了承 了承が 1 行ある・版 1）', 了承: 了承, 了承日: 2027-04-02, 了承者役職: 薬剤部長, 版: 1}
+  expected: 短期限品了承は 1 行のまま（了承日が 2027-04-02 に直り、版 2）。2 行にならない
 - id: UT-214
   target: {module: MD-14, function: RecordShortExpiryConsent.execute}
   fn: [FN-016]
   technique: エラー
   aspect: 途中で止まったときの戻し
-  input: {医療機関: '1000000001', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 3, 起こすこと: 操作記録を書くところで DB のエラー}
-  expected: ロールバックで短期限品了承は 0 行・医療機関は版 3 のまま。500 を返す
+  decided_by: [DC-179]
+  input: {医療機関: '1000000001', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 空, 起こすこと: 操作記録を書くところで DB のエラー}
+  expected: ロールバックで短期限品了承は 0 行のまま。500 を返す
 - id: UT-215
   target: {module: MD-28, function: InternalRouter.put_short_expiry_consent}
   fn: [FN-016]
@@ -61,9 +67,10 @@ items:
   technique: エラー
   aspect: 入力の誤り
   error: STOCK_SHORTAGE_SHORT_EXPIRY
-  decided_by: [DC-071]
-  input: {出荷指示: 'S00000000002（医療機関 1000000002・短期限品出荷可否 否・明細 1 は引当結果 未連絡）', 渡す知らせ: 明細 1 が欠品（使用期限まで 90 日以上の在庫 0）。ファイルでの受け方〈INQ-173〉に依らず、読み取った後の知らせの中身だけを渡す}
-  expected: 出荷指示明細の引当結果が欠品になり、受注明細は出荷指示済のまま受注残に残る。営業事務の画面に「使用期限の条件に合う在庫がありません」を出す
+  decided_by: [DC-071, DC-154]
+  pending: INQ-173
+  input: {出荷指示: 'S00000000002（医療機関 1000000002・短期限品出荷可否 否・明細 1 は引当結果 未連絡）', 渡す知らせ: 明細 1 が欠品（使用期限まで 90 日以上の在庫 0）。ファイルの形に依らず、読み取った後の知らせの中身だけを渡す}
+  expected: 出荷指示明細の引当結果が欠品になり、受注明細は出荷指示済のまま受注残に残る。営業事務の画面に「引き当てられず欠品になりました」を出す
 - id: UT-217
   target: {module: MD-02, function: ShortExpiryConsent.list_short_expiry_consignment}
   fn: [FN-016, FN-022]
@@ -81,22 +88,24 @@ items:
   input: {預託在庫: 1000000001 × LOT-A002（使用期限 2027-07-04・預託数量 5）と LOT-A003（使用期限 2027-05-01・預託数量 0）, 基準日: 2027-04-05}
   expected: LOT-A002 は 90 日なので載せない。LOT-A003 は預託数量 0 なので載せない。一覧は 0 行で知らせを送らない
 - id: UT-219
-  target: {module: MD-19, function: MaintainMedicalInstitution.save}
+  target: {module: MD-19, function: MaintainMedicalInstitution.set_credit_limit}
   fn: [FN-016]
   technique: 境界値
   aspect: 境界値
   from: SC-06#与信限度額
-  input: {画面: SC-06 医療機関マスタ登録, 医療機関: '1000000001', 与信限度額: 0, 版: 3}
-  expected: 200 を返し、与信限度額 0 で保存する（版 4）
+  decided_by: [DC-179]
+  input: {画面: SC-06 医療機関マスタ登録, 医療機関: '1000000001', 与信限度額: 0, 与信限度の行の版: 3}
+  expected: 200 を返し、与信限度額 0 で保存する（与信限度の行の版 4。医療機関の版は変えない）
 - id: UT-220
-  target: {module: MD-19, function: MaintainMedicalInstitution.save}
+  target: {module: MD-19, function: MaintainMedicalInstitution.set_credit_limit}
   fn: [FN-016]
   technique: 境界値
   aspect: 境界値
   error: VALIDATION_ERROR
   from: SC-06#与信限度額
-  input: {画面: SC-06 医療機関マスタ登録, 医療機関: '1000000001', 与信限度額: -1, 版: 3}
-  expected: 400 VALIDATION_ERROR（与信限度額は 0 以上）を返し、与信限度額は 5,000,000・版 3 のまま
+  decided_by: [DC-179]
+  input: {画面: SC-06 医療機関マスタ登録, 医療機関: '1000000001', 与信限度額: -1, 与信限度の行の版: 3}
+  expected: 400 VALIDATION_ERROR（与信限度額は 0 以上）を返し、与信限度額は 5,000,000・与信限度の行の版 3 のまま
 # ---- 2026-12-21 改訂（DC-082。U1 の抜け）
 - id: UT-896
   target: {module: MD-14, function: RecordShortExpiryConsent.execute}
@@ -104,6 +113,6 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-047#OPERATION_LOG_FAILED
-  decided_by: [DC-082]
-  input: {医療機関: '1000000001（版 3・短期限品了承 無し）', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 3, 起こすこと: 操作記録の表への書き込みが失敗する}
-  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで短期限品了承は 0 件・医療機関は版 3 のまま
+  decided_by: [DC-082, DC-179]
+  input: {医療機関: '1000000001（短期限品了承 無し）', 了承: 了承, 了承日: 2027-04-01, 了承者役職: 薬剤部長, 版: 空, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで短期限品了承は 0 件のまま

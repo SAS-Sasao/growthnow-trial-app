@@ -4,11 +4,11 @@ id: EN-015
 name: 医療機器分類
 concept: CE-007
 table: device_category
-decided_by: [DC-097]
+decided_by: [DC-097, DC-115, DC-185]
 kind: コード
 tenant: false
-description: 医療機器の分類。商品と販売許可種別が指す
-history: {way: 持たない, reason: 法令の区分（一般・管理・高度管理・医療機器でない の 4 区分）で、画面から直さない。値を変えるときはリリースの手順で入れ替える}
+description: "医療機器の分類。商品と販売許可種別が指す。初めの値と稼働の後の変更は初期データ登録（FN-048）で入れる（保守の画面は作らない）"
+history: {way: 持たない, reason: 法令の区分（一般・管理・高度管理・医療機器でない の 4 区分）で、画面から直さない。値を変えるときは初期データ登録（FN-048）で入れ替える}
 attributes:
   - {name: 分類コード, column: class_code, type: string(2), pk: true}
   - {name: 分類名, column: class_name, type: string(40), required: true}

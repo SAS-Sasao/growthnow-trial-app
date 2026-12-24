@@ -86,27 +86,27 @@ items:
     function: MaintainProduct.add_standard_price
   fn: *id001
   technique: エラー
-  from: API-056#DUPLICATE_KEY
-  error: DUPLICATE_KEY
+  from: API-056#PRICE_PERIOD_OVERLAP
+  error: PRICE_PERIOD_OVERLAP
   input:
     商品: P0000000000000000001
     適用開始日: 2027-04-01（同じ日の標準単価がもうある）
     標準単価: 1200.0
-  expected: 409 DUPLICATE_KEY。標準単価は 1 件のまま
+  expected: 422 PRICE_PERIOD_OVERLAP（メッセージ「同じ期間に始まる単価がもうあります」）。標準単価は 1 件のまま
 - id: UT-709
   target:
     module: MD-19
     function: MaintainProduct.add_standard_price
   fn: *id001
   technique: エラー
-  from: API-056#VERSION_CONFLICT
-  error: VERSION_CONFLICT
+  aspect: 入力の誤り
+  from: API-056#PRICE_PERIOD_OVERLAP
+  error: PRICE_PERIOD_OVERLAP
   input:
-    商品: P0000000000000000001（今の版 4）
-    画面で読んだ版: 3
-    適用開始日: '2027-10-01'
+    商品: P0000000000000000001（標準単価の版は 2026-04-01 からと 2027-10-01 から）
+    適用開始日: 2027-04-01（後に始まる版がある日）
     標準単価: 1250.0
-  expected: 409 VERSION_CONFLICT。標準単価は増えない
+  expected: 422 PRICE_PERIOD_OVERLAP。標準単価の版は 2 件のまま、終了日も変えない
 - id: UT-710
   target:
     module: MD-19
@@ -152,11 +152,12 @@ items:
   fn: *id001
   technique: 境界値
   from: SC-07#標準単価
+  error: VALIDATION_ERROR
   input:
     商品: P0000000000000000001
     適用開始日: '2027-10-01'
     標準単価: 0.0
-  expected: 標準単価 1 件（0.00・適用開始日 2027-10-01）を登録する
+  expected: 400 VALIDATION_ERROR（標準単価は 0.01 円以上）。標準単価は増えない
 - id: UT-714
   target:
     module: MD-19
@@ -262,3 +263,139 @@ items:
     画面で読んだ版: 2
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで標準単価は 1 行のまま・古い行の適用終了日も変えない・商品は版 2 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1326
+  target:
+    module: MD-19
+    function: MaintainProduct.search
+  fn:
+  - FN-034
+  technique: エラー
+  from: API-052#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 名前に「架空」を含む
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1425
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: 同値分割
+  aspect: 正常
+  input:
+    商品: P0000000000000000001（標準単価の版 2026-04-01〜9999-12-31）
+    適用開始日: '2027-10-01'
+    適用終了日: 空
+    標準単価: 1300.0
+  expected: 201。いまの版の終了日を 2027-09-30 にし、新しい版を終了日 9999-12-31 で保存する。応答の適用終了日は空
+- id: UT-1426
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  input:
+    商品: P0000000000000000001
+    適用開始日: '2027-10-01'
+    標準単価: 0.01 と 0.00 の 2 とおり
+  expected: 0.01 は登録する。0.00 は 400 VALIDATION_ERROR
+- id: UT-1427
+  target:
+    module: MD-19
+    function: MaintainProduct.change
+  fn:
+  - FN-034
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-055#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    商品: P0000000000000000001（版 2）
+    GS1 バーコード番号: P0000000000000000002 が持つ番号に変える
+  expected: 409 DUPLICATE_KEY。GS1 バーコード番号は変わらず版 2 のまま
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1461
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    商品: P0000000000000000001（標準単価の版 2026-04-01〜2026-09-30（終わった版）と 2027-04-01〜9999-12-31）
+    適用開始日: '2027-10-01'
+    標準単価: 1300.0
+  expected: 201。2027-04-01 の版の適用終了日を 2027-09-30 にする。2026-04-01 の版は 2026-09-30 のまま変えない
+- id: UT-1462
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    商品: 'P0000000000000000001（標準単価の版 3 つ: 2025-04-01〜2026-03-31、2026-04-01〜2027-03-31、2027-04-01〜9999-12-31）'
+    適用開始日: '2027-10-01'
+    標準単価: 1300.0
+  expected: 201。2027-04-01 の版だけ適用終了日が 2027-09-30 になる。前の 2 つの版は変えない。版は 4 つ
+- id: UT-1463
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-056#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-182
+  input:
+    商品: P0000000000000000001
+    適用開始日: '2027-10-01'
+    起こすこと: 別のトランザクションが商品の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、標準単価の版は増えず、適用終了日も変えない
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1539
+  target:
+    module: MD-19
+    function: MaintainProduct.change
+  fn:
+  - FN-034
+  technique: 同値分割
+  aspect: 二重登録
+  decided_by:
+  - DC-192
+  input:
+    商品: P0000000000000000001（ロット番号の管理 要らない。ロットなしの行が 1 つある）
+    変える項目: 名前
+  expected: 変更し、ロットなしのロットの行は 1 つのまま（増やさない）
+# ---- 2026-12-24 改訂（DC-195。版の行を直したときは操作内容に前後の値を入れる）
+- id: UT-1085
+  target:
+    module: MD-19
+    function: MaintainProduct.add_standard_price
+  fn:
+  - FN-034
+  - FN-043
+  technique: 同値分割
+  aspect: 正常
+  decided_by:
+  - DC-195
+  input:
+    商品: P0000000000000000001（標準単価 1,500.00・適用開始日 2027-04-01・適用終了日 9999-12-31 の 1 行）
+    足す標準単価: '1,600.00'
+    適用開始日: '2027-10-01'
+  expected: 標準単価 1,600.00 の行ができ、古い行の適用終了日は 2027-09-30 になる。操作記録の操作内容に、古い行の項目 適用終了日 の前の値 9999-12-31 と後の値 2027-09-30 が入る

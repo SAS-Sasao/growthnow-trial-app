@@ -23,8 +23,10 @@ items:
   - FN-045
   technique: デシジョンテーブル
   from: RL-08#R2
+  pending: INQ-164
   input:
     摘要: カクウソウゴウビヨウイン
+    振込依頼人名: カクウフメイ（どの請求先の振込名義カナにも当たらない）
     入金額: 110000
   expected: 消し込まない。消込 0 件、入金は未消込のまま一覧に出す
 - id: UT-801
@@ -99,8 +101,10 @@ items:
   - FN-045
   technique: 組み合わせ
   from: RL-08#R5
+  pending: INQ-164
   input:
     摘要: IV9999999999（請求に無い番号）
+    振込依頼人名: カクウフメイ（どの請求先の振込名義カナにも当たらない）
     入金額: 110000
   expected: 消し込まない。消込 0 件、入金は未消込
 - id: UT-807
@@ -181,7 +185,7 @@ items:
   input:
     受付の番号: 7f1c0b0e-0000-4000-8000-000000000073（nyukin_20271104.csv で使用済み）
     ファイル: nyukin_20271105.csv
-  expected: 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）。入金 0 件
+  expected: 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）。入金 0 件
 - id: UT-813
   target:
     module: MD-18
@@ -232,7 +236,7 @@ items:
     ファイル: nyukin_20271106.csv（入金明細 12 行）
     受付の番号: 7f1c0b0e-0000-4000-8000-000000000965
     受付記録: 同じ受付の番号・経理の利用者・API-072 の行が受付状態 処理中（受付日時は 30 秒前）
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、取り込まない。2 回目で入金・消込・連携記録は増えない
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、取り込まない。2 回目で入金・消込・連携記録は増えない
 - id: UT-966
   target:
     module: MD-18
@@ -250,3 +254,67 @@ items:
     受付の番号: 7f1c0b0e-0000-4000-8000-000000000966
     起こすこと: 取り込みの操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで入金 0 件・消込 0 件・請求の入金済金額は変わらず・連携記録 0 件。受付記録の処理中の行は消え 0 件になり、同じ受付の番号で取り込み直せる。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1330
+  target:
+    module: MD-18
+    function: AllocateReceipt.search
+  fn:
+  - FN-045
+  - FN-046
+  technique: エラー
+  from: API-073#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 入金日 2027-04-01〜2027-12-31
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う入金が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1331
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: デシジョンテーブル
+  from: RL-08#R6
+  pending: INQ-164
+  input:
+    摘要: 番号なし
+    振込依頼人名: カクウソウゴウビヨウイン
+    入金額: 110000
+    請求: 請求先 B000000001（振込名義カナ「カクウソウゴウビヨウイン」）の発行確定・未入金の請求は IV0000000001（110,000）と IV0000000002（55,000）
+  expected: IV0000000001 に自動で消し込む。消込 1 件（消込方法 自動・消込額 110,000）、請求は入金済、入金は消込済
+- id: UT-1332
+  target:
+    module: MD-06
+    function: AutoMatchPolicy.decide
+  fn:
+  - FN-045
+  technique: 組み合わせ
+  aspect: 境界値
+  from: RL-08#R2
+  pending: INQ-164
+  input:
+    摘要: 番号なし
+    振込依頼人名: カクウソウゴウビヨウイン
+    入金額: 110000
+    請求: 請求先 B000000001（振込名義カナ「カクウソウゴウビヨウイン」）の発行確定・未入金の請求のうち 110,000 が 2 件
+  expected: 消し込まない。消込 0 件、入金は未消込
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1558
+  target:
+    module: MD-18
+    function: AllocateReceipt.search
+  fn:
+  - FN-045
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-073#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-194
+  input:
+    呼ぶ API: API-073 入金検索
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。入金の一覧（振込依頼人名）は返さない

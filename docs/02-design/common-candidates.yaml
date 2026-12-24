@@ -1,0 +1,465 @@
+# 共通にする候補と採否（社内向け。客先に出さない）。`uv run python tools/common_scan.py scan` が作り直す。
+# 担当が書くのは decision（採る・採らない・保留）・to（採る行き先）・reason（採らない・保留の理由）・owner だけ。ほかの欄は書いても消える。
+# threshold（同じ形が何か所で候補にするか）の 3 は仮の値。試しの案件で誤検知を数えてから決める。
+meta: {title: 共通にする候補と採否, threshold: 3}
+items:
+- id: CC-012
+  key: message:NOT_IN_CONSIGNMENT
+  layer: 画面
+  kind: メッセージ
+  found: 4 画面で文言が 4 通り
+  where: [SC-04, SC-26, SC-27, SC-28]
+  decision: 採らない
+  to: ''
+  reason: 直す所が画面で違う（SC-04 は読んだ番号の確認、SC-26 は選んだ 1 行の番号と数量、SC-27 は表に並ぶ行の数えた数、SC-28 は報告の訂正の読み直し）。SC-26 と SC-27 は同じ営業事務でも、1 行の入力と何行もの表で直し方が違う
+  owner: ux-designer
+- id: CC-011
+  key: message:ORDER_NOT_CHANGEABLE
+  layer: 画面
+  kind: メッセージ
+  found: 4 画面で文言が 4 通り
+  where: [SC-01, SC-02, SC-17, SC-18]
+  decision: 採らない
+  to: ''
+  reason: 社内と医療機関で次にすることが違う（社内は残りの打ち切り、医療機関は営業事務への連絡）。医療機関の 2 画面（SC-02・SC-18）の文は 1 つにそろえた。社内の 2 画面は、打ち切りの操作が別の画面にある SC-01 は受注照会へ案内し、同じ画面にある SC-17 はその操作の名前を示す。SC-01 の納品先と希望納品日の文は、直す欄を戻せばほかの変更ができるので分ける
+  owner: ux-designer
+- id: CC-047
+  key: message:INVOICE_NOT_ISSUED
+  layer: 画面
+  kind: メッセージ
+  found: 3 画面で文言が 3 通り
+  where: [SC-12, SC-13, SC-20]
+  decision: 採らない
+  to: ''
+  reason: 直し方が画面で違う（SC-12 は消し込む請求書を選び直す、SC-13 は病院が新しい請求書番号の行を選ぶ、SC-20 は状態が発行確定の請求書を選ぶ）
+  owner: ux-designer
+- id: CC-044
+  key: areas:見出し/検索条件/一覧/操作
+  layer: 画面
+  kind: 区画の並び
+  found: 同じ区画の並びが 5 画面
+  where: [SC-03, SC-13, SC-16, SC-19, SC-23]
+  decision: 採る
+  to: ui-parts.yaml#PT-01
+  reason: ''
+  owner: ux-designer
+- id: CC-018
+  key: search:ロット.商品
+  layer: 画面
+  kind: 検索条件
+  found: 条件「商品（一致）」が 5 画面
+  where: [SC-03, SC-05, SC-19, SC-26, SC-28]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-019
+  key: search:受注ヘッダ.受注日
+  layer: 画面
+  kind: 検索条件
+  found: 条件「受注日（範囲）」が 4 画面（名前と探し方が 2 通り）
+  where: [SC-09, SC-10, SC-16, SC-18]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-020
+  key: search:ロット.ロット番号
+  layer: 画面
+  kind: 検索条件
+  found: 条件「ロット番号（一致）」が 3 画面
+  where: [SC-03, SC-05, SC-26]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-021
+  key: search:受注明細.状態
+  layer: 画面
+  kind: 検索条件
+  found: 条件「状態（複数選択）」が 3 画面（名前と探し方が 2 通り）
+  where: [SC-10, SC-16, SC-18]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-022
+  key: search:消費報告ヘッダ.医療機関
+  layer: 画面
+  kind: 検索条件
+  found: 条件「病院（一致）」が 3 画面
+  where: [SC-10, SC-19, SC-28]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-023
+  key: search:消費報告明細.使用日
+  layer: 画面
+  kind: 検索条件
+  found: 条件「使用日（範囲）」が 3 画面
+  where: [SC-10, SC-19, SC-28]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-024
+  key: search:消費報告明細.状態
+  layer: 画面
+  kind: 検索条件
+  found: 条件「状態（複数選択）」が 3 画面（名前と探し方が 2 通り）
+  where: [SC-10, SC-19, SC-28]
+  decision: 採る
+  to: ui-parts.yaml#PA-03
+  reason: ''
+  owner: ux-designer
+- id: CC-025
+  key: list:import-retry
+  layer: 画面
+  kind: 点検表
+  found: '点検表: 取り込みとエラーの再処理（取り込みの単位・二重の取り込み・エラーの行の一覧・直すと取り消しと送り直し）'
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#PT-11
+  reason: ''
+  owner: ux-designer
+- id: CC-027
+  key: api:codes:NOT_SEND_ERROR+OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 5 API に書いている
+  where: [API-097, API-098, API-099, API-100, API-101]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-048
+  key: api:codes:OPERATION_LOG_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 4 API に書いている
+  where: [API-048, API-073, API-086, API-094]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない（ほかのエラーの組と同じ扱い）
+  owner: interface-designer
+- id: CC-026
+  key: api:codes:OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 4 API に書いている
+  where: [API-045, API-046, API-108, API-111]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-028
+  key: api:codes:CONSIGNMENT_SHORTAGE+DUPLICATE_REQUEST+IDEMPOTENCY_KEY_MISMATCH+LOCK_TIMEOUT+NOT_IN_CONSIGNMENT+OPERATION_LOG_FAILED
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 3 API に書いている
+  where: [API-025, API-032, API-034]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-046
+  key: api:codes:INTERNAL_ERROR+OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 3 API に書いている
+  where: [API-091, API-092, API-106]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-049
+  key: api:codes:OPERATION_LOG_FAILED+REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 同じエラーの組を 3 API に書いている
+  where: [API-003, API-021, API-028]
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-031
+  key: api:shape
+  layer: API
+  kind: 一覧の応答の形
+  found: 一覧の応答の形が 4 通り
+  where: [API-003, API-008, API-011, API-015, API-016, API-017, API-021, API-022, API-023, API-024, API-026, API-028, API-036, API-038, API-048, API-052, API-057, API-062, API-063, API-068, API-070, API-073, API-086, API-093, API-094, API-096]
+  decision: 採る
+  to: openapi.yaml
+  reason: 件数の多い一覧は items・page・size・total、件数の少ない一覧は items だけ、の 2 つの形にする。例外は、受け取った日時（last_received_at）を添えるセンター在庫照会と、検索の状況と預託在庫の残り（status・consignments）を添える回収対象検索結果（API-036）の 2 つ。一覧の部分は同じ形なので、画面の一覧の部品は items・page・size・total だけを受け、添えた項目は画面の別の区画が受ける
+  owner: interface-designer
+- id: CC-032
+  key: api:no-maps-to
+  layer: API
+  kind: 対応の無い問い合わせの引数
+  found: x-maps-to の無い問い合わせの引数が 157 個
+  where: [API-003, API-008, API-011, API-015, API-017, API-021, API-022, API-023, API-024, API-026, API-027, API-028, API-038, API-048, API-052, API-057, API-063, API-068, API-070, API-073, API-077, API-078, API-081, API-082, API-086, API-094, API-096, API-107]
+  decision: 保留
+  to: ''
+  reason: 引数の説明にエンティティと属性を書いてある。x-maps-to を引数の全部に足すかは詳細設計の残りにする
+  owner: interface-designer
+- id: CC-033
+  key: list:concurrency
+  layer: API
+  kind: 点検表
+  found: '点検表: 同時の操作と二重の受付（版の比べ方・受付の番号・混み合いの扱い）'
+  where: []
+  decision: 採る
+  to: architecture.yaml
+  reason: ''
+  owner: system-architect
+- id: CC-034
+  key: list:error-shape
+  layer: API
+  kind: 点検表
+  found: '点検表: エラーの形（業務のコードと、コードから画面の文言を引く表）'
+  where: []
+  decision: 採る
+  to: openapi.yaml
+  reason: ''
+  owner: interface-designer
+- id: CC-035
+  key: list:external-resend
+  layer: API
+  kind: 点検表
+  found: '点検表: 外部との送受信の再送（回数・間隔・同じ番号で送る・人が送り直す単位）'
+  where: []
+  decision: 採る
+  to: architecture.yaml
+  reason: ''
+  owner: interface-designer
+- id: CC-036
+  key: list:list-api
+  layer: API
+  kind: 点検表
+  found: '点検表: 一覧の API の形（ページ・件数・並び順・総件数・画面と CSV の上限・並べ替えてよい列）'
+  where: []
+  decision: 採る
+  to: openapi.yaml
+  reason: ''
+  owner: interface-designer
+- id: CC-037
+  key: list:batch-frame
+  layer: バッチ
+  kind: 点検表
+  found: '点検表: バッチの枠（起動・二重起動の止め方・処理の単位・再開・失敗の知らせ）'
+  where: []
+  decision: 採る
+  to: architecture.yaml
+  reason: ''
+  owner: system-architect
+- id: CC-038
+  key: list:report-frame
+  layer: 帳票
+  kind: 点検表
+  found: '点検表: 帳票の枠（用紙・余白・帳票の名前・出力日時・出力した人・条件・ページ・合計・CSV の列と文字コード）'
+  where: []
+  decision: 保留
+  to: ''
+  reason: 帳票の設計をするときに ux-designer が決める。いま実装へ渡す 4 つの機能（ログインと権限・マスタ・受注・受注の決まり）に、新しい帳票の枠は無い（受注検索・一覧から出すのは受注一覧の CSV だけ。用紙の枠を持つ請求書と預託在庫消費一覧の PDF は別の機能）
+  owner: ux-designer
+- id: CC-039
+  key: list:test-data
+  layer: テスト
+  kind: 点検表
+  found: '点検表: 見本のデータの組と、何度も使うテストの手順'
+  where: []
+  decision: 保留
+  to: ''
+  reason: 見本のデータの組はテストの担当が決める
+  owner: test-designer
+- id: CC-040
+  key: list:audit-log
+  layer: 文書
+  kind: 点検表
+  found: '点検表: 操作の記録（記録する操作の種類・画面の側から送る値）'
+  where: []
+  decision: 採る
+  to: architecture.yaml
+  reason: ''
+  owner: system-architect
+- id: CC-041
+  key: list:code-values
+  layer: 文書
+  kind: 点検表
+  found: '点検表: 区分の値の持ち方（どこを正にするか・表示の順・状態の印）'
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#PA-10
+  reason: ''
+  owner: system-architect
+- id: CC-042
+  key: list:date-tax
+  layer: 文書
+  kind: 点検表
+  found: '点検表: 日時と業務日付・端数の扱い・税の計算の単位と税率'
+  where: []
+  decision: 採る
+  to: architecture.yaml
+  reason: ''
+  owner: system-architect
+- id: CC-043
+  key: list:numbering
+  layer: 文書
+  kind: 点検表
+  found: '点検表: 採番（接頭の文字が重ならない・桁・年で戻すか・欠番）'
+  where: []
+  decision: 採る
+  to: architecture.yaml
+  reason: ''
+  owner: system-architect
+- id: CC-030
+  key: api:codes:REPORT_OUTPUT_FAILED+RESULT_LIMIT_OVER
+  layer: API
+  kind: エラーのコードの組
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-045
+  key: api:codes:DUPLICATE_KEY+OPERATION_LOG_FAILED+VERSION_CONFLICT
+  layer: API
+  kind: エラーのコードの組
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-029
+  key: api:codes:DUPLICATE_KEY+MASTER_NOT_FOUND+OPERATION_LOG_FAILED
+  layer: API
+  kind: エラーのコードの組
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採らない
+  to: ''
+  reason: x-error-codes は操作ごとに返しうるコードの表（単体テストの網羅の出どころ）なので組にまとめない。エラーの応答の形は openapi の components の responses と Problem にまとめてある
+  owner: interface-designer
+- id: CC-017
+  key: back
+  layer: 画面
+  kind: 戻るの言い方
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#wording
+  reason: ''
+  owner: ux-designer
+- id: CC-001
+  key: message:0件
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C10
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-002
+  key: message:VERSION_CONFLICT
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C01
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-003
+  key: message:RESULT_LIMIT_OVER
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C08
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-004
+  key: message:LOCK_TIMEOUT
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C02
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-006
+  key: scene:完了:登録できた
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C13
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-007
+  key: scene:確認:入力が残っている
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C12
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-008
+  key: message:REPORT_OUTPUT_FAILED
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C15
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-009
+  key: scene:完了:変更できた
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C14
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-010
+  key: message:DUPLICATE_KEY
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C16
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-013
+  key: message:UNAUTHENTICATED
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C06
+  reason: 部品の原本にある
+  owner: common_scan
+- id: CC-014
+  key: scene:完了:出せた
+  layer: 画面
+  kind: メッセージ
+  found: 今の原本の数えには出ない
+  where: []
+  decision: 採る
+  to: ui-parts.yaml#MSG-C18
+  reason: 部品の原本にある
+  owner: common_scan

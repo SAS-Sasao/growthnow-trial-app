@@ -91,7 +91,7 @@ items:
   input:
     医療機関: H000000001（納品先 39）
     納品先コード: D000000040
-  expected: 登録する。納品先 40、医療機関の版に 1 を足す
+  expected: 登録する。納品先 40。医療機関の版は変えない（納品先は直す行の版で守る）
 - id: UT-688
   target:
     module: MD-19
@@ -104,7 +104,7 @@ items:
   from: API-043#VERSION_CONFLICT
   error: VERSION_CONFLICT
   input:
-    納品先: D000000001（医療機関 H000000001 の今の版 5）
+    納品先: D000000001（今の版 5）
     画面で読んだ版: 4
     出荷物流センター: C02
   expected: 409 VERSION_CONFLICT。出荷物流センターは C01 のまま
@@ -147,7 +147,7 @@ items:
   from: API-045#VERSION_CONFLICT
   error: VERSION_CONFLICT
   input:
-    販売許可: H000000001・L01・2025-04-01（医療機関の今の版 6）
+    販売許可: H000000001・L01・2025-04-01（販売許可の今の版 6）
     画面で読んだ版: 5
     有効期限: '2030-03-31'
   expected: 409 VERSION_CONFLICT。有効期限は 2028-03-31 のまま
@@ -160,25 +160,26 @@ items:
   technique: エラー
   from: API-046#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-148
   input:
-    医療機関: H000000001（今の版 7）
+    医療機関: H000000001（与信限度は請求先 B000000001 の行・税込。その行の今の版 7）
     画面で読んだ版: 6
     与信限度額: 5000000
   expected: 409 VERSION_CONFLICT。与信限度額は 3,000,000 のまま
 - id: UT-693
   target:
-    module: MD-19
-    function: MaintainMedicalInstitution.register_short_expiry_consent
+    module: MD-14
+    function: RecordShortExpiryConsent.execute
   fn:
   - FN-032
   technique: エラー
   from: API-047#VERSION_CONFLICT
   error: VERSION_CONFLICT
   input:
-    医療機関: H000000001（今の版 8）
-    画面で読んだ版: 7
-    短期限品の了承: 了承する
-  expected: 409 VERSION_CONFLICT。短期限品了承 0 件のまま
+    医療機関: H000000001（短期限品了承の行は 1 件。今の版 3）
+    画面で読んだ了承の行の版: 2
+    短期限品の了承: 取り下げる
+  expected: 409 VERSION_CONFLICT。短期限品了承の行は版 3 のまま変わらない
 - id: UT-694
   target:
     module: MD-19
@@ -191,7 +192,7 @@ items:
   input:
     医療機関: H000000001
     与信限度額: -1
-  expected: 400 VALIDATION_ERROR（入力に誤りがあります）。与信限度は変えない
+  expected: 400 VALIDATION_ERROR（入力に誤りがあります。印の付いた欄を直してください）。与信限度は変えない
 - id: UT-695
   target:
     module: MD-19
@@ -200,11 +201,12 @@ items:
   - FN-032
   technique: 境界値
   from: SC-06#与信限度額
+  pending: INQ-148
   input:
-    医療機関: H000000001
+    医療機関: H000000001（与信限度は請求先 B000000001 の行・税込）
     与信限度額: 0
     利用者: 経理（SH-04）
-  expected: 与信限度額 0 で設定する（設定日・設定者 SH-04 の社員番号を入れる）。医療機関の版に 1 を足す
+  expected: 与信限度額 0 で設定する（設定日・設定者 U0004 を入れる）。請求先 B000000001 の与信限度の行の版に 1 を足し、医療機関の版は変えない
 - id: UT-696
   target:
     module: MD-19
@@ -233,7 +235,7 @@ items:
     医療機関: H000000001
     販売許可種別: L01
     有効開始日: '2027-04-01'
-  expected: 403 FORBIDDEN（この操作はできません）。販売許可 0 件
+  expected: 403 FORBIDDEN（この操作をする権限がありません）。販売許可 0 件
 - id: UT-698
   target:
     module: MD-19
@@ -305,7 +307,7 @@ items:
 - id: UT-947
   target:
     module: MD-19
-    function: MaintainMedicalInstitution.register_license
+    function: MaintainMedicalInstitution.add_license
   fn:
   - FN-032
   - FN-008
@@ -320,6 +322,7 @@ items:
     有効開始日: '2027-04-01'
     有効期限: '2033-03-31'
     起こすこと: 操作記録の表への書き込みが失敗する
+    許可番号: 架空許可-0001
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで H000000002 の販売許可は 0 件のまま
 - id: UT-948
   target:
@@ -350,11 +353,434 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-046#OPERATION_LOG_FAILED
+  pending: INQ-148
   decided_by:
   - DC-082
   input:
-    医療機関: H000000001（与信限度額 5,000,000・版 5）
+    医療機関: H000000001（請求先 B000000001 の与信限度の行。与信限度額 5,000,000・版 5・税込）
     変える与信限度額: 6000000
     画面で読んだ版: 5
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで与信限度額は 5,000,000・版 5 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1322
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.search
+  fn:
+  - FN-032
+  technique: エラー
+  from: API-038#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 名前に「架空」を含む
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う医療機関が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1323
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-040#CLOSING_GROUP_MISMATCH
+  error: CLOSING_GROUP_MISMATCH
+  pending: INQ-130
+  input:
+    利用者: 営業事務（SH-02）
+    操作: 請求先 B000000010（法人一括。属する H000000001 は締め日区分 月末）に、締め日区分 20 日の医療機関を登録する
+  expected: 422 CLOSING_GROUP_MISMATCH（メッセージ「同じ請求先の医療機関と締め日区分が違います」）を返し、医療機関の行は増えも変わりもしない
+- id: UT-1324
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-041#CLOSING_GROUP_MISMATCH
+  error: CLOSING_GROUP_MISMATCH
+  pending: INQ-130
+  input:
+    利用者: 経理（SH-04）
+    操作: 請求先 B000000010（法人一括。属する H000000001 と H000000003 は月末）の下の H000000003 の締め日区分を 20 日に変える
+  expected: 422 CLOSING_GROUP_MISMATCH（メッセージ「同じ請求先の医療機関と締め日区分が違います」）を返し、医療機関の行は増えも変わりもしない
+- id: UT-1325
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-043#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  input:
+    医療機関: H000000001（納品先 2 件。片方の病院部署コード OPE01）
+    操作: もう片方の納品先の病院部署コードを OPE01 に変える
+  expected: 409 DUPLICATE_KEY（メッセージ「同じコードがもう登録されています」）を返し、病院部署コードは変えない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1414
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: 同値分割
+  aspect: 正常
+  input:
+    利用者: 営業事務（SH-02）1 人
+    請求先: B000000010（法人一括・締め日区分 月末）を登録済みから選ぶ
+    請求書郵送要否・ロット番号記載要否: 変えない
+  expected: 登録する。締め日区分は請求先の値の月末、請求書郵送要否・ロット番号記載要否・預託在庫有無・Web 注文可否・EDI 接続有無は「いいえ」
+- id: UT-1415
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: 同値分割
+  aspect: 正常
+  input:
+    利用者: 営業事務
+    請求先: B000000002（医療機関ごと。医療機関はまだ 0 件）
+    締め日区分: 20 日
+  expected: 登録する。締め日区分は画面で選んだ 20 日
+- id: UT-1416
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-040#BILLING_TYPE_MISMATCH
+  error: BILLING_TYPE_MISMATCH
+  pending: INQ-130
+  input:
+    請求先: B000000001（医療機関ごと。H000000001 が結び付いている）
+    操作: 2 つ目の医療機関を登録する
+  expected: 422 BILLING_TYPE_MISMATCH（メッセージ「医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます」）。医療機関は増えない
+- id: UT-1417
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-041#BILLING_TYPE_MISMATCH
+  error: BILLING_TYPE_MISMATCH
+  input:
+    利用者: 経理（SH-04）
+    医療機関: H000000002
+    変える請求先: B000000001（医療機関ごと。H000000001 が結び付いている）
+  expected: 422 BILLING_TYPE_MISMATCH（メッセージ「医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます」）。H000000002 の請求先は変わらない
+- id: UT-1418
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-040#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  input:
+    請求先: B000000010
+    前提: 締めのジョブが B000000010 の行を持ったまま 6 秒
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。医療機関は増えない
+- id: UT-1419
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-041#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  input:
+    利用者: 経理
+    医療機関: H000000001
+    変える締め日区分: 20 日
+    前提: 別の処理が医療機関の行を持ったまま 6 秒
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。請求先の行、続けて医療機関の行の順に取り、締め日区分は変わらない
+- id: UT-1420
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  input:
+    利用者: 営業事務（SH-02）
+    医療機関: H000000001（登録済み）
+    直す項目: 請求先・締め日区分・請求書郵送要否・ロット番号記載要否の 4 とおり
+  expected: どれも 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。医療機関は変わらない
+- id: UT-1421
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_license
+  fn:
+  - FN-032
+  technique: 同値分割
+  aspect: 正常
+  input:
+    利用者: 品質保証・薬事（SH-05）
+    販売許可: 同じ種別 L01 で期間が今の許可と重なる有効開始日 2027-04-01（今の許可は 2025-04-01〜2028-03-31）
+    許可番号: 架空許可-0002
+  expected: 登録する。販売許可は 2 件（期間の重なりは見ない）
+- id: UT-1422
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_license
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    利用者: 品質保証・薬事
+    許可番号: 空
+  expected: 400 VALIDATION_ERROR。販売許可は増えない
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1464
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001（納品先 D000000001 の病院部署コード 01）
+    納品先コード: D000000002
+    病院部署コード: '01'
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。納品先は 1 件のまま
+- id: UT-1465
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001（納品先 D000000001 の部署コード 01、D000000002 は 02・版 1）
+    対象: D000000002
+    病院部署コード: 01 に変える
+    画面で読んだ版: 1
+  expected: 409 DUPLICATE_KEY。D000000002 の部署コードは 02・版 1 のまま
+- id: UT-1466
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-042#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001
+    起こすこと: 別のトランザクションが医療機関の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、納品先は増えない
+- id: UT-1467
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.add_destination
+  fn:
+  - FN-032
+  technique: 境界値
+  aspect: 排他の衝突
+  decided_by:
+  - DC-189
+  input:
+    医療機関: H000000001（納品先 39）
+    操作: D000000040 と D000000041 の登録を同時に送る
+  expected: 医療機関の行を取って順に処理し、先の 1 件だけ登録して 40 件になる。後の 1 件は 422 DESTINATION_LIMIT_OVER（納品先は 40 までです）
+- id: UT-1468
+  target:
+    module: MD-14
+    function: RecordShortExpiryConsent.execute
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-047#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  input:
+    医療機関: H999999999（無い）
+    短期限品の了承: 登録する
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。短期限品了承の行は 0 件
+- id: UT-1469
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.get
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  input:
+    利用者: 営業事務（SH-02。利用者 ID U0002）
+    医療機関: H000000001（住所・電話番号あり。納品先 2）
+  expected: 医療機関と納品先の住所・電話番号を返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1470
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.get
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-039#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-187
+  input:
+    医療機関: H000000001
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。住所・電話番号を含む本文は返さない
+- id: UT-1502
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change_destination
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-043#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-189
+  input:
+    納品先: D000000001（版 1）
+    起こすこと: 別のトランザクションが医療機関の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、D000000001 は版 1 のまま
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1529
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 営業事務（SH-02）
+    請求先: B000000010（法人一括・締め日区分 20 日）
+    締め日区分: 送らない
+  expected: 登録し、締め日区分は請求先の値の 20 日になる
+- id: UT-1530
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.register
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 営業事務（SH-02）
+    請求先: B000000010（法人一括・締め日区分 20 日）
+    締め日区分: 20 日
+  expected: 登録し、締め日区分は 20 日。CLOSING_GROUP_MISMATCH にしない
+- id: UT-1531
+  target:
+    module: MD-24
+    function: HistoryWriter.write
+  fn:
+  - FN-032
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    操作: 医療機関 H000000001（版 3）の名前を「架空総合病院」から「架空中央病院」に変える
+    前提: 医療機関は履歴テーブルを持つ
+  expected: 同じトランザクションで医療機関の履歴テーブルに 1 行足す。中身は直した後の行の写し（名前「架空中央病院」）で、操作の列は 更新
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1548
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: エラー
+  aspect: 二重登録
+  from: API-041#DUPLICATE_KEY
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-193
+  input:
+    医療機関: H000000002（版 2）
+    EDI 取引先コード: H000000001 が持つ値に変える
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。H000000002 は版 2 のまま
+- id: UT-1549
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 境界値
+  decided_by:
+  - DC-193
+  input:
+    医療機関: H000000002（版 2）。H000000001 の EDI 取引先コードは空
+    EDI 取引先コード: 空
+  expected: 200。空どうしは重なってよい
+- id: UT-1550
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-193
+  input:
+    利用者: 情報システム部（SH-06）
+    医療機関: H000000001（版 2）
+    変える項目: Web 注文可否 はい・EDI 接続有無 はい・EDI 取引先コード T0001
+    画面で読んだ版: 2
+  expected: 200。3 項目が変わり版 3
+- id: UT-1551
+  target:
+    module: MD-19
+    function: MaintainMedicalInstitution.change
+  fn:
+  - FN-032
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-193
+  input:
+    利用者: 情報システム部（SH-06）
+    医療機関: H000000001（版 2）
+    変える項目: Web 注文可否 はい と、名前
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。版 2 のまま、Web 注文可否も変えない
+# ---- 2026-12-24 改訂（DC-195。版の行を直したときは操作内容に前後の値を入れる）
+- id: UT-1083
+  target: {module: MD-19, function: MaintainMedicalInstitution.change_license}
+  fn: [FN-032, FN-043]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-195]
+  input: {医療機関: H000000001, 販売許可: 高度管理医療機器等販売業・有効開始日 2026-04-01（有効期限 2032-03-31・版 2）, 変える有効期限: 2033-03-31, 画面で読んだ版: 2}
+  expected: 販売許可は有効期限 2033-03-31・版 3。操作記録を 1 行足し、操作内容に項目 有効期限 の前の値 2032-03-31 と後の値 2033-03-31 が入る

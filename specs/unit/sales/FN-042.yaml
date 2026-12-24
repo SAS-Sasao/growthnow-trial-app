@@ -37,7 +37,7 @@ items:
   input:
     利用者: U0001（利用状態 停止）
     操作: 停止の前に作ったセッションの cookie で API-080 を呼ぶ
-  expected: 401 UNAUTHENTICATED（ログインし直してください）。利用状態は停止のまま
+  expected: 401 UNAUTHENTICATED（ログインの期限が切れました。ログインし直してください）。利用状態は停止のまま
 - id: UT-765
   target:
     module: MD-21
@@ -46,10 +46,12 @@ items:
   - FN-042
   technique: 状態遷移
   from: EN-004#利用中->禁止
+  decided_by:
+  - DC-193
   input:
     利用者: U0002（利用状態 利用中・停止日 空）
     操作: 再開（API-092）
-  expected: 利用状態は利用中のまま、停止日は空のまま（返すコードは設計の直しの案を待つ）
+  expected: 200。何も変えない（利用状態は利用中のまま、停止日は空、版も同じ）
 - id: UT-766
   target:
     module: MD-21
@@ -135,10 +137,13 @@ items:
   technique: エラー
   from: API-088#MASTER_NOT_FOUND
   error: MASTER_NOT_FOUND
+  decided_by:
+  - DC-192
   input:
     利用者区分: 社員
-    社員番号: E999999999（無い）
-  expected: 422 MASTER_NOT_FOUND。利用者 0 件
+    社員番号: E000000023（新しい社員）
+    所属営業所: S999（無い）
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。利用者 0 件・社員 0 件
 - id: UT-773
   target:
     module: MD-21
@@ -241,7 +246,7 @@ items:
   input:
     最後の操作: '10:00:00'
     次の操作: '10:30:00'
-  expected: 401 UNAUTHENTICATED（ログインし直してください）。セッションを消す
+  expected: 401 UNAUTHENTICATED（ログインの期限が切れました。ログインし直してください）。セッションを消す
 - id: UT-781
   target:
     module: MD-21
@@ -254,7 +259,7 @@ items:
     利用者: 経理（SH-04）
     呼ぶ API: API-090 役割割り当て
     利用者 ID: U0001
-  expected: 403 FORBIDDEN（この操作はできません）。利用者役割は変えない
+  expected: 403 FORBIDDEN（この操作をする権限がありません）。利用者役割は変えない
 - id: UT-782
   target:
     module: MD-21
@@ -311,7 +316,7 @@ items:
   input:
     認証の結果: 社内の認証の仕組みの有効なトークン（利用者 U0001・利用中・最終ログイン日時 2027-10-01T09:00:00+09:00）
     起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
-  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ログインさせない。セッション 0 件、最終ログイン日時は 2027-10-01T09:00:00+09:00 のまま
+  expected: 302 でログインの画面（SC-11）へ理由の印 OPERATION_LOG_FAILED を付けて戻す。セッション 0 件、最終ログイン日時は 2027-10-01T09:00:00+09:00 のまま
 - id: UT-957
   target:
     module: MD-21
@@ -343,7 +348,7 @@ items:
   input:
     認証の結果: 医療機関担当者の認証の仕組みの有効なトークン（利用者 U0103・医療機関 H000000001・利用中）
     起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
-  expected: 500 OPERATION_LOG_FAILED を返し、ログインさせない。セッション 0 件、U0103 の最終ログイン日時は変わらない
+  expected: 302 でログインの画面（SC-11）へ理由の印 OPERATION_LOG_FAILED を付けて戻す。セッション 0 件、U0103 の最終ログイン日時は変わらない
 - id: UT-959
   target:
     module: MD-21
@@ -426,3 +431,918 @@ items:
     画面で読んだ版: 3
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0010 は停止・版 3 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1337
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.search
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-086#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 利用状態 利用中
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う利用者が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1338
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 境界値
+  from: API-078#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    利用者: 利用者 sys02（社内）（続けて 5 回失敗して 14 分 59 秒たった）
+  expected: 302 でログインの画面（SC-11）へ理由の印 ACCOUNT_LOCKED を付けて戻し、画面に「続けてログインに失敗したため、15 分間ログインできません。時間をおくか、社内の方は情報システム部へ、医療機関の方は担当の営業へご連絡ください」を出す。セッションは作らない
+- id: UT-1339
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-078#PASSWORD_CHANGE_REQUIRED
+  error: PASSWORD_CHANGE_REQUIRED
+  pending: INQ-117
+  input:
+    利用者: 利用者 sys02（社内）（情報システム部が発行した仮のパスワードの印がある）
+  expected: 302 でパスワード変更の画面（SC-32）へ送る。作ったセッションは password_change_required が真で、メニューは出さない
+- id: UT-1340
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 境界値
+  from: API-082#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    利用者: 医療機関の担当者 byoin01（続けて 5 回失敗して 14 分 59 秒たった）
+  expected: 302 でログインの画面（SC-11）へ理由の印 ACCOUNT_LOCKED を付けて戻し、画面に「続けてログインに失敗したため、15 分間ログインできません。時間をおくか、社内の方は情報システム部へ、医療機関の方は担当の営業へご連絡ください」を出す。セッションは作らない
+- id: UT-1341
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-082#PASSWORD_CHANGE_REQUIRED
+  error: PASSWORD_CHANGE_REQUIRED
+  pending: INQ-117
+  input:
+    利用者: 医療機関の担当者 byoin01（情報システム部が発行した仮のパスワードの印がある）
+  expected: 302 でパスワード変更の画面（SC-32）へ送る。作ったセッションは password_change_required が真で、メニューは出さない
+- id: UT-1342
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: PASSWORD_CHANGE_REQUIRED
+  pending: INQ-117
+  input:
+    利用者: 仮のパスワードでログインした jimu01（セッションの password_change_required が真）
+    呼ぶ API: API-080（利用者情報取得）・API-104（パスワード変更）・API-079（ログアウト）・API-112（ヘルプ）・API-063（請求書検索）
+  expected: API-080・API-104・API-079・API-112 は通す。API-063 は 403 PASSWORD_CHANGE_REQUIRED にして処理しない
+- id: UT-1343
+  target:
+    module: MD-28
+    function: ProblemDetailsHandler.handle
+  fn:
+  - FN-042
+  technique: エラー
+  error: INTERNAL_ERROR
+  pending: INQ-120
+  input:
+    起こすこと: API-063 の処理の中で想定外の例外が起きる
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）を返し、本文に例外の中身を出さない
+- id: UT-1344
+  target:
+    module: MD-21
+    function: GetHelp.execute
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  pending: INQ-122
+  input:
+    利用者: 営業事務（SH-02）
+    前提: 窓口の連絡先の設定は架空の値（電話 00-0000-0000）
+  expected: 窓口の連絡先と受付の時間（平日 7〜22 時・土曜 8〜17 時）と、営業事務が使える画面の使い方だけを返す。利用者・権限管理（SC-22）の使い方は返さない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1431
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: 同値分割
+  aspect: 正常
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    ログイン ID: jimu01
+    確認コード: local-users.csv の code
+  expected: 200 で行き先（社内のメニュー）を返し、Cookie を付ける。仮のパスワードの扱いにしない
+- id: UT-1432
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-113#LOGIN_FAILED
+  error: LOGIN_FAILED
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    ログイン ID: jimu01 で確認コードが違う場合と、登録の無い nobody の 2 とおり
+  expected: どちらも 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件。nobody は操作記録の利用者 ID を空にし login_id_input に nobody を残す
+- id: UT-1433
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 境界値
+  from: API-113#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-118
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    利用者: 続けて 5 回失敗してロック中の jimu01
+    確認コード: 正しい値
+  expected: 423 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）。セッション 0 件
+- id: UT-1434
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  from: API-113#ACCOUNT_SUSPENDED
+  error: ACCOUNT_SUSPENDED
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    利用者: 停止した利用者
+    確認コード: 正しい値
+  expected: ACCOUNT_SUSPENDED（メッセージ「この利用者は止まっています」）。セッション 0 件
+- id: UT-1435
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-113#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。セッション 0 件、最終ログイン日時は変わらない
+- id: UT-1436
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    ログイン ID: 空
+  expected: 400 VALIDATION_ERROR。何もしない
+- id: UT-1437
+  target:
+    module: MD-28
+    function: AdapterAssembler.assemble
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  input:
+    AUTH_MODE: cognito（本番の構成）
+    呼ぶ API: API-113
+  expected: 手元のログインの口は登録されず、404 になる
+- id: UT-1438
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-088#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  input:
+    利用者区分: 医療機関担当者
+    ログイン ID: byoin09@example.test
+    起こすこと: 認証の仕組みの create_account の後のコミットが失敗する
+  expected: delete_account で認証のアカウントを消し、利用者 0 件。500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）
+- id: UT-1439
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  from: API-091#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  input:
+    利用者: byoin01（版 4）
+    起こすこと: 認証の仕組みの disable_account が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、利用状態は利用中・版 4・セッションも残る
+- id: UT-1440
+  target:
+    module: MD-26
+    function: LocalIdentityProvider.load_users
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  input:
+    local-users.csv: login_id jimu01
+    auth/state.json: 画面で作ったアカウントにも jimu01
+  expected: 起動を止め、同じ login_id が重なることをログに出す
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1473
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.assign_roles
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-186
+  input:
+    利用者: U0001（役割 営業事務・版 4・セッション 2 つ）
+    付ける役割: 経理
+    画面で読んだ版: 4
+  expected: 利用者役割は経理の 1 行・版 5。U0001 のセッションは 0 件になる
+- id: UT-1474
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-186
+  input:
+    前提: U0001 の役割を営業事務から経理に付け替えた
+    操作: 付け替えの前の Cookie で営業事務の API を呼び、次にログインし直して同じ API を呼ぶ
+  expected: 前の Cookie は 401 UNAUTHENTICATED。ログインし直した後は 403 FORBIDDEN（外した役割の API は使えない）
+- id: UT-1475
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-186
+  - DC-191
+  input:
+    利用者: 役割が営業と営業所長の 2 つ（担当の医療機関 H000000001、営業所 S01 の医療機関 H000000001・H000000002）
+    呼ぶ API: API-003 受注検索
+  expected: 見られる範囲は広い方で、H000000001 と H000000002 の受注を返す。営業と営業所長のどちらかで使える操作はすべて使える
+- id: UT-1476
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-186
+  - DC-191
+  input:
+    利用者: 役割が営業所長だけ（営業所 S01）
+    呼ぶ API: API-003 受注検索
+    登録: S01 の医療機関の受注 2 件と S02 の受注 1 件
+  expected: 403 にせず、S01 の 2 件だけを返す
+- id: UT-1477
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-186
+  - DC-191
+  input:
+    利用者: 預託営業（SH-21。担当の医療機関は H000000001）
+    呼ぶ API: API-028 消費報告検索
+    登録: H000000001 の消費報告 1 件と H000000002 の消費報告 1 件
+  expected: H000000001 の 1 件だけを返す
+- id: UT-1478
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  aspect: 入力の誤り
+  decided_by:
+  - DC-188
+  input:
+    呼び方: 'API-088。要求に mfa_required: false を付ける'
+    利用者区分: 医療機関担当者
+    ログイン ID: byoin10@example.test
+  expected: 利用者は登録し、多要素認証要否は はい（要求の値は使わない）
+- id: UT-1479
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-088#MAIL_NOT_REGISTERED
+  error: MAIL_NOT_REGISTERED
+  decided_by:
+  - DC-188
+  input:
+    利用者区分: 医療機関担当者
+    メールアドレス: 無し
+    ログイン ID: byoin11
+  expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、案内を送れません」）。利用者 0 件・医療機関担当者 0 件・認証のアカウント 0 件
+- id: UT-1480
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: MAIL_NOT_REGISTERED
+  decided_by:
+  - DC-188
+  input:
+    構成: AUTH_MODE=stub
+    利用者区分: 社員
+    社員番号: E000000022（メールアドレス無し）
+  expected: 422 MAIL_NOT_REGISTERED。利用者 0 件・認証のアカウント 0 件
+- id: UT-1481
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-188
+  input:
+    構成: 本番（AUTH_MODE=cognito）
+    利用者区分: 社員
+    社員番号: E000000022（メールアドレス無し）
+  expected: 利用者 1 件を登録する。認証のアカウントも仮のパスワードも作らず、メールは 0 通
+- id: UT-1482
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: デシジョンテーブル
+  error: LOGIN_FAILED
+  decided_by:
+  - DC-188
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    利用者: 停止した利用者
+    確認コード: 違う値
+  expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。停止の案内は出さない。セッション 0 件
+- id: UT-1483
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: 境界値
+  aspect: 境界値
+  decided_by:
+  - DC-188
+  input:
+    利用者: byoin01（2027-10-01T09:00:00+09:00 に仮のパスワードを発行。まだ変えていない）
+    ログインの時刻: '2027-10-08T08:59:59+09:00'
+    確認コード: 仮のパスワード
+  expected: 200。パスワード変更の画面へ送り、セッションの password_change_required は真
+- id: UT-1484
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: 境界値
+  aspect: 境界値
+  error: LOGIN_FAILED
+  decided_by:
+  - DC-188
+  input:
+    利用者: byoin01（2027-10-01T09:00:00+09:00 に仮のパスワードを発行）
+    ログインの時刻: '2027-10-08T09:00:00+09:00'
+    確認コード: 仮のパスワード
+  expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件
+- id: UT-1485
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-188
+  - DC-191
+  input:
+    呼ぶ API: API-089 利用者変更（/api/internal の更新）
+    Origin: https://evil.example.test
+    設定: PUBLIC_URL_INTERNAL と PUBLIC_URL_PORTAL は別の URL
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
+- id: UT-1486
+  target:
+    module: MD-21
+    function: Login.logout
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-188
+  input:
+    利用者: U0001（セッション A・B の 2 つ）
+    操作: A の Cookie でログアウトする
+  expected: A だけを消し、B は残る。B の Cookie は引き続き使える
+- id: UT-1487
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.search
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  input:
+    利用者: 情報システム部
+    条件: 利用状態 利用中
+    該当件数: 2 件
+  expected: 2 件を返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1488
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.get
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  - DC-192
+  input:
+    利用者: 情報システム部
+    対象: U0001
+  expected: ログイン ID・社員番号・社員の氏名とメールアドレス・最終ログイン日時を返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1489
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.get
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-087#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-187
+  input:
+    対象: U0001
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。利用者の中身は返さない
+- id: UT-1503
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.search
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-086#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-187
+  input:
+    条件: 利用状態 利用中
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。利用者の一覧は返さない
+- id: UT-1504
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-089#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  input:
+    利用者: byoin01（版 4）
+    変えるログイン ID: byoin01b@example.test
+    起こすこと: 認証の仕組みの change_login_id が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、ログイン ID は byoin01@example.test・版 4 のまま
+- id: UT-1505
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-092#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  input:
+    利用者: byoin01（停止・版 5）
+    起こすこと: 認証の仕組みの enable_account が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、利用状態は停止・版 5 のまま
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1509
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-191
+  input:
+    利用者: 預託営業（SH-21）
+    呼ぶ API: API-003 受注検索
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。受注は返さない
+- id: UT-1510
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-191
+  input:
+    利用者: 預託営業（SH-21。担当の医療機関は H000000001）
+    呼ぶ API: API-038 医療機関検索
+    登録: H000000001 と H000000002
+  expected: H000000001 だけを返す
+- id: UT-1511
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-191
+  - DC-192
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    変える項目: 氏名「架空 花子」・部署名「用度課」・請求書の受取 はい
+    画面で読んだ版: 3
+  expected: 200。担当者の 3 項目が変わり、利用者の版は 4。操作記録 1 件。認証の仕組みは呼ばず、セッションは消さない
+- id: UT-1512
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-191
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    メールアドレス: old@example.test から new@example.test に変える
+    画面で読んだ版: 3
+  expected: 200。メールアドレスは new@example.test・版 4。change_email を呼び、old@example.test へ変わったことを知らせるメールを 1 通送る
+- id: UT-1513
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-042
+  technique: 状態遷移
+  error: RESET_TOKEN_INVALID
+  decided_by:
+  - DC-191
+  input:
+    前提: byoin01 へ再設定のリンクを送った（未使用・発行から 5 分）後、情報システム部がメールアドレスを変えた
+    リンク: 前に送ったリンク
+    新しいパスワード: Kakuu-pass-2027
+  expected: RESET_TOKEN_INVALID（メッセージ「このリンクは期限が切れたか、もう使われています。もう一度申し込んでください」）。パスワードは変わらない
+- id: UT-1514
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-042
+  technique: 状態遷移
+  error: LOGIN_FAILED
+  decided_by:
+  - DC-191
+  input:
+    前提: byoin01 へ仮のパスワードを発行した（未使用）後、情報システム部がメールアドレスを変えた
+    呼び方: API-113（AUTH_MODE=stub）
+    確認コード: 変える前に送った仮のパスワード
+  expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件
+- id: UT-1515
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: INTERNAL_ERROR
+  decided_by:
+  - DC-191
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    メールアドレス: new@example.test に変える
+    起こすこと: 認証の仕組みの change_email が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、メールアドレスは前の値・版 3 のまま。前のアドレスへのメールは 0 通
+- id: UT-1516
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 社員の利用者 jimu01（所属営業所 S01・版 2・セッション 2 つ）
+    所属営業所: S02 に変える
+    画面で読んだ版: 2
+  expected: 200。社員の所属営業所は S02・版 3。jimu01 のセッションは 0 件
+- id: UT-1517
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者: 社員の利用者 jimu01（所属営業所 S01・版 2・セッション 2 つ）
+    氏名: 架空 次郎 に変える
+    画面で読んだ版: 2
+  expected: 200。社員の氏名が変わり版 3。セッションは 2 件のまま
+- id: UT-1518
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-089#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  decided_by:
+  - DC-192
+  input:
+    利用者: 社員の利用者 jimu01（版 2）
+    所属営業所: S999（無い）
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。版 2 のまま、セッションは消さない
+- id: UT-1519
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-191
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（版 3）
+    要求: employee の項目（社員の氏名）を送る
+  expected: 400 VALIDATION_ERROR。何も変えない
+- id: UT-1520
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-191
+  input:
+    利用者: 社員の利用者 jimu01（版 2）
+    要求: contact の項目（部署名）を送る
+  expected: 400 VALIDATION_ERROR。何も変えない
+- id: UT-1521
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-192
+  input:
+    利用者区分: 医療機関担当者
+    ログイン ID: byoin12@example.test
+    要求: 利用者 ID と医療機関担当者番号は送らない
+  expected: 登録し、応答に利用者 ID（36 桁の UUID）と医療機関担当者番号（P と 11 桁の数字）を返す。2 件目の登録の番号は 1 件目と重ならない
+- id: UT-1522
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 二重登録
+  error: DUPLICATE_KEY
+  decided_by:
+  - DC-192
+  input:
+    利用者区分: 社員
+    社員番号: E000000001（この社員に利用者がもうある）
+    ログイン ID: other@example.invalid
+  expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。利用者も社員も変えない
+- id: UT-1523
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-191
+  input:
+    呼ぶ API: API-089（/api/internal の更新）
+    Origin: PUBLIC_URL_PORTAL の URL
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
+- id: UT-1524
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-191
+  input:
+    呼ぶ API: API-089（/api/internal の更新）
+    Origin: 見出し無し
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
+- id: UT-1525
+  target:
+    module: MD-28
+    function: OriginGuard.check
+  fn:
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-191
+  input:
+    呼ぶ API: /api/auth の更新の口（両方の画面が使う）
+    Origin: PUBLIC_URL_INTERNAL と PUBLIC_URL_PORTAL の 2 とおり
+  expected: どちらも通す
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1540
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 社員の利用者 jimu01（在籍・利用中・版 2・セッション 2 つ）
+    在籍状態: 退職
+    退職日: '2027-10-31'
+    画面で読んだ版: 2
+  expected: 200。社員は退職（退職日 2027-10-31）。同じトランザクションで利用者を停止し、セッションは 0 件
+- id: UT-1541
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-193
+  input:
+    利用者: 社員の利用者 jimu01（版 2）
+    在籍状態: 退職
+    退職日: 空
+  expected: 400 VALIDATION_ERROR。在籍状態も利用状態も変えない
+- id: UT-1542
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.change
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 医療機関担当者の利用者 byoin01（利用中・請求書受取 はい・版 3・セッション 1 つ）
+    担当状態: 担当外
+    画面で読んだ版: 3
+  expected: 200。担当状態は担当外、請求書受取は いいえ、利用状態は停止、セッションは 0 件
+- id: UT-1543
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-193
+  input:
+    利用者: 退職した社員の利用者 jimu02（停止・版 3）
+  expected: 400 VALIDATION_ERROR。停止のまま版 3
+- id: UT-1544
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.resume
+  fn:
+  - FN-042
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-193
+  input:
+    利用者: 担当外の医療機関担当者の利用者 byoin02（停止・版 3）
+  expected: 400 VALIDATION_ERROR。停止のまま版 3
+- id: UT-1545
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 社員の利用者 jimu01（在籍・利用中・版 2）
+    操作: API-091 で停止し、API-092 で再開する
+  expected: 利用状態は停止、次に利用中。在籍状態は在籍のまま変わらない
+- id: UT-1546
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-042
+  technique: 状態遷移
+  decided_by:
+  - DC-193
+  input:
+    利用者: 停止中の利用者 jimu03（停止日 2027-10-01・版 4）
+  expected: 200。何も変えない（停止日 2027-10-01・版 4 のまま）
+- id: UT-1547
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  aspect: 排他の衝突
+  decided_by:
+  - DC-193
+  input:
+    操作: 社員番号 E000000030 の利用者の登録を、ログイン ID を変えて同時に 2 件送る
+  expected: 1 件だけ登録し、もう 1 件は 409 DUPLICATE_KEY。社員も利用者も 1 件

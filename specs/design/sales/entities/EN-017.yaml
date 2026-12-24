@@ -4,13 +4,16 @@ id: EN-017
 name: 税区分
 concept: CE-008
 table: tax_type
-decided_by: [DC-097]
+decided_by: [DC-097, DC-100, DC-115, DC-189]
 kind: コード
 tenant: false
-description: 消費税の税区分と税率（軽減税率の商品は無い）。売上仕訳の税区分のコードもここに持つ
-history: {way: 持たない, reason: 税率が変わるときは新しい税区分の行を足して商品の税区分を付け替え、行は直さない（過去の請求の税率を変えないため）}
+description: "消費税の税区分と税率（軽減税率の商品は無い）。売上仕訳の税区分のコードもここに持つ。税率が変わるときは同じ税区分コードに適用開始日の新しい版の行を足し、前の版の適用終了日を新しい版の適用開始日の前日にする（商品の税区分は付け替えない）。同じ税区分の版の期間は重ねない（期間の制約は DB に置かず、初期データ登録がファイルを当てた後の全部の行で確認する。DC-177・DC-189）。請求と仕訳がどの日の税率を使うかは客先への問合せの回答待ちで、この表は日を指定して版を引ける形だけを持つ。初めの値と改定の版は初期データ登録（FN-048）で入れる（保守の画面は作らない）"
+history: {way: 版の行, columns: [valid_from, valid_to]}
+standalone: 版の行の主キーは税区分コードと適用開始日の組なので、商品・請求明細・請求税額・売上仕訳の税区分コードは外部キーにできない（コードで指し、使う日を含む版を引く）
 attributes:
   - {name: 税区分コード, column: tax_code, type: string(4), pk: true}
+  - {name: 適用開始日, column: valid_from, type: date, pk: true, decided_by: [DC-100]}
+  - {name: 適用終了日, column: valid_to, type: date, required: true, decided_by: [DC-100], description: 終わりの決まっていない版は 9999-12-31}
   - {name: 税区分名, column: tax_name, type: string(40), required: true}
   - {name: 税率, column: tax_rate, type: "decimal(4,1)", required: true}
   - {name: 会計税区分コード, column: accounting_tax_code, type: string(10), description: 売上仕訳の CSV に載せる会計システムの税区分。項目の定義は経理が 2027-06-30 までに出す}

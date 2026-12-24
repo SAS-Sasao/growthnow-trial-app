@@ -1,0 +1,216 @@
+# 単体テスト仕様 FN-048 初期データ登録（組織・コード・採番）（2026-12-24 の改訂）
+# 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
+items:
+- id: UT-1345
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-127
+  input:
+    ファイル: device_category.csv 3 行・license_kind.csv 2 行・sales_office.csv 2 行・distribution_center.csv 2 行・tax_type.csv 1 行・number_sequence.csv 4 行・role.csv 15 行（DB は 0 件。1 行目は列の物理名）
+  expected: 7 本を医療機器分類・販売許可種別・営業所・物流センター・税区分・採番・役割の順に入れる。件数は登録 3・2・2・2・1・4・15、更新 0。ジョブ記録は正常終了
+- id: UT-1346
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 同値分割
+  aspect: 二重登録
+  pending: INQ-127
+  input:
+    前提: 上の 7 本を入れた後
+    ファイル: 同じ 7 本をもう一度流す
+  expected: 行は増えず、件数は登録 0・更新 29。採番の次番号は変わらない
+- id: UT-1347
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 入力の誤り
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    ファイル: 営業所 3 行（2 行目の営業所コードが空）と税区分 1 行（正しい）
+  expected: 営業所のファイルは INITIAL_DATA_ROW_REJECTED（メッセージ「形に合わない行があるため、このファイルは取り込みませんでした」）で 0 件のまま、行番号 2・項目 営業所コード・理由を出す。税区分の 1 行は入る。ジョブ記録は異常終了
+- id: UT-1348
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 境界値
+  aspect: 境界値
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    前提: 税区分 T010 が 2027-01-01〜2027-09-30 で登録されている
+    ファイル: 税区分 T010 の適用開始日 2027-09-30 の行
+  expected: 期間が 1 日重なるので INITIAL_DATA_ROW_REJECTED。税区分は 1 行のまま。適用開始日 2027-10-01 の行なら入り 2 行になる
+- id: UT-1349
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 境界値
+  aspect: 境界値
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    前提: 採番（請求書番号）の次番号は 45
+    ファイル: 次番号 44・45 の 2 とおり
+  expected: 44 は INITIAL_DATA_ROW_REJECTED で次番号 45 のまま。45 は更新でき次番号 45
+- id: UT-1350
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 排他の衝突
+  error: LOCK_TIMEOUT
+  pending: INQ-127
+  input:
+    前提: 前の回の取り込みがジョブのロックを持ったまま
+    ファイル: 営業所 2 行
+  expected: LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）で何もせず終わる。営業所は 0 件のまま、ジョブ記録は見送り
+- id: UT-1351
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  pending: INQ-127
+  input:
+    ファイル: 営業所 2 行と物流センター 2 行
+    起こすこと: 物流センターの 2 行目の書き込みで DB の接続が切れる
+  expected: 物流センターのトランザクションを戻して 0 件、先にコミットした営業所 2 件は残る。ジョブ記録は異常終了。流し直すと営業所は更新 2、物流センターは登録 2
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1441
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 入力の誤り
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    ファイル: role.csv 15 行のうち 3 行目の user_type が「臨時」（設計の区分に無い）
+  expected: INITIAL_DATA_ROW_REJECTED で役割は 0 件
+- id: UT-1442
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 入力の誤り
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    ファイル: distribution_center.csv の saturday_open が「はい」の場合と、1 行目が日本語の列名の場合の 2 とおり
+  expected: どちらも INITIAL_DATA_ROW_REJECTED で物流センターは 0 件（真偽は true か false、見出しは列の物理名）
+- id: UT-1443
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-127
+  input:
+    前提: 税区分 T010 が valid_from 2027-01-01・valid_to 9999-12-31
+    ファイル: tax_type.csv で同じ版の valid_to を 2027-09-30 にする行と、valid_from 2027-10-01 の行
+  expected: 当てた後の全部の行で期間が重ならないので、2 行とも入る（更新 1・登録 1）
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1494
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 状態遷移
+  aspect: 二重登録
+  decided_by:
+  - DC-189
+  input:
+    ファイル: 初期データの 7 ファイル
+    前提: 利用者の表は 0 件
+    操作: 2 回流す
+  expected: 利用者 ID BATCH・利用者区分 バッチ・ログイン ID BATCH の行が 1 件だけできる。2 回目は増やさず、直しもしない
+- id: UT-1495
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-048
+  - FN-042
+  technique: エラー
+  aspect: 権限
+  error: LOGIN_FAILED
+  decided_by:
+  - DC-189
+  input:
+    呼び方: API-113（AUTH_MODE=stub）
+    ログイン ID: BATCH
+    確認コード: 任意の値
+  expected: 401 LOGIN_FAILED。セッション 0 件
+- id: UT-1496
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.get
+  fn:
+  - FN-048
+  - FN-042
+  technique: エラー
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by:
+  - DC-189
+  input:
+    利用者: 情報システム部
+    対象: BATCH
+  expected: 404 NOT_FOUND（メッセージ「見つかりません」）
+- id: UT-1497
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.suspend
+  fn:
+  - FN-048
+  - FN-042
+  technique: エラー
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by:
+  - DC-189
+  input:
+    利用者: 情報システム部
+    対象: BATCH に停止（API-091）と役割の割り当て（API-090）の 2 とおり
+  expected: どちらも 404 NOT_FOUND。BATCH の利用状態と役割は変わらない
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1552
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 同値分割
+  aspect: 途中で止まったときの戻し
+  decided_by:
+  - DC-193
+  input:
+    ファイル: 営業所 2 行と物流センター 2 行
+    起こすこと: 物流センターの書き込みで DB の接続が切れる。その後に流し直す
+  expected: 最初の回で BATCH の行は先に確定して残り、ジョブ記録は起動者 BATCH で作る。流し直しても BATCH の行は 1 件のまま

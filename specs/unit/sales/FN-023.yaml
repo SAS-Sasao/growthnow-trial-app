@@ -106,7 +106,7 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   from: API-030#LOCK_TIMEOUT
-  input: {利用者: jimu01, 消費報告: C00000000001（版 1）, 明細 1 の消費数量: 2 から 3, 起こすこと: 締めがその医療機関の行を持ったまま 6 秒}
+  input: {利用者: jimu01, 消費報告: C00000000001（版 1）, 明細 1 の消費数量: 2 から 3, 起こすこと: 締めがその請求先の行を持ったまま 6 秒}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで明細 1 は消費数量 2・版 1、預託在庫は 23 のまま
 - id: UT-287
   target: {module: MD-16, function: CorrectConsumptionReport.cancel}
@@ -255,21 +255,36 @@ items:
   input: {利用者: tablet01, ロット番号: LOT-A001, 消費数量: 1, 使った日: 2027-04-06（今日 2027-04-05 より後）}
   expected: 400 VALIDATION_ERROR を返し、消費報告は作らず預託在庫は 25 のまま
 - id: UT-305
-  target: {module: MD-28, function: PortalRouter.post_consumption_reports}
-  fn: [FN-023]
+  target:
+    module: MD-28
+    function: PortalRouter.post_consumption_reports
+  fn:
+  - FN-023
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
-  input: {利用者: eigyo01（営業 SH-01）, 要求: POST /api/portal/consumption-reports}
-  expected: 403 FORBIDDEN を返し、消費報告は作らない
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  input:
+    利用者: eigyo01（営業 SH-01）
+    要求: POST /api/portal/consumption-reports
+  expected: 401 UNAUTHENTICATED を返し、消費報告は作らない。拒否の操作記録は残さない
 - id: UT-306
-  target: {module: MD-28, function: InternalRouter.post_consumption_confirm}
-  fn: [FN-023]
+  target:
+    module: MD-28
+    function: InternalRouter.post_consumption_confirm
+  fn:
+  - FN-023
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
-  input: {利用者: tablet01（SH-09）, 要求: POST /api/internal/consumption-reports/confirm, 消費報告: C00000000001}
-  expected: 403 FORBIDDEN を返し、明細 1 は入力のまま（確認は営業事務だけ）
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  input:
+    利用者: tablet01（SH-09）
+    要求: POST /api/internal/consumption-reports/confirm
+    消費報告: C00000000001
+  expected: 401 UNAUTHENTICATED を返し、明細 1 は入力のまま。拒否の操作記録は残さない
 # 画面の項目の範囲（SC-28 消費報告確認の訂正。2026-12-21 リードの指示で足した）。上限は check「預託在庫の残り（この行の元の数を足した数）まで」
 - id: UT-322
   target: {module: MD-16, function: CorrectConsumptionReport.correct}
@@ -304,7 +319,7 @@ items:
   error: CONSIGNMENT_SHORTAGE
   from: SC-28#消費数量
   input: {画面: SC-28 消費報告確認, 消費報告: C00000000001（明細 1 は消費数量 2・版 1）, 預託在庫: 23, 明細 1 の消費数量: 2 から 26}
-  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-05「ほかの人が先に変えたか、預託在庫の残りが合いません。読み直してからもう一度操作してください」を出す。明細 1 は消費数量 2・版 1、預託在庫は 23 のまま
+  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-05「預託在庫の残りが合いません。読み直してからもう一度操作してください」を出す。明細 1 は消費数量 2・版 1、預託在庫は 23 のまま
 # ---- 2026-12-21 改訂（DC-076・DC-082・DC-084。独立レビュー R2-04 と U1・TC2 の抜け）
 - id: UT-919
   target: {module: MD-16, function: RegisterConsumptionReport.execute}
@@ -314,7 +329,7 @@ items:
   from: API-025#DUPLICATE_REQUEST
   decided_by: [DC-084]
   input: {利用者: tablet01, ロット番号: LOT-A001, 消費数量: 2, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000919, 受付記録: 同じ受付の番号・tablet01・API-025 の行が受付状態 処理中（受付日時は 10 秒前）}
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。2 回目で消費報告は増えず、預託在庫は 2 回目で減らない
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。2 回目で消費報告は増えず、預託在庫は 2 回目で減らない
 - id: UT-920
   target: {module: MD-16, function: RegisterConsumptionReport.execute}
   fn: [FN-023]
@@ -369,7 +384,7 @@ items:
   error: REPORT_NOT_CHANGEABLE
   decided_by: [DC-076]
   input: {利用者: jimu01, 消費報告: C00000000001（明細 1 は状態 請求対象・消費数量 2・版 2）, 明細 1 の消費数量: 2 から 3, 起こすこと: 締めのジョブが医療機関 1000000001 の行を FOR UPDATE で持ち 3 秒後にコミットする。そのコミットで明細 1 は請求確定になる}
-  expected: 訂正は医療機関の行を 3 秒待って取り、更新（条件 状態が請求確定でない）が 0 件になって 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返す。明細 1 は請求確定・消費数量 2 のまま、預託在庫は変わらない
+  expected: 訂正は請求先の行と医療機関の行を 3 秒待って取り、更新（条件 状態が請求確定でない）が 0 件になって 422 REPORT_NOT_CHANGEABLE（メッセージ「締めた後の消費報告は直せません」）を返す。明細 1 は請求確定・消費数量 2 のまま、預託在庫は変わらない
 # ---- 2026-12-21 改訂の 2 回目（金額は INQ-150 の回答待ちなので UT-274 から分けた）
 - id: UT-999
   target: {module: MD-16, function: RegisterConsumptionReport.execute}
@@ -377,4 +392,62 @@ items:
   technique: 同値分割
   pending: INQ-150
   input: {利用者: tablet01, 読取方法: バーコード, ロット番号: 'LOT-A001（契約単価 1,200・入数 10）', 消費数量: 1, 使った日: 2027-04-05}
-  expected: （INQ-150 の回答待ち。推す案の値）消費報告明細の金額は 120（1,200 ÷ 入数 10 × 消費数量 1。割る順と丸めは回答で見直す）
+  expected: （DC-136 の仮置き）消費報告明細の金額は 120（1,200 ÷ 入数 10 × 消費数量 1。販売単位の単価 × 消費数量 ÷ 入数 で求めてから円未満を切り捨てる）
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1300
+  target:
+    module: MD-16
+    function: RegisterConsumptionReport.execute
+  fn:
+  - FN-023
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-141
+  input:
+    利用者: tablet01
+    商品: PRD-0000000000000009（契約単価も標準単価も無い。病院の預託在庫 LOT-N001 が 5）
+    消費数量: 1
+    使った日: '2027-04-05'
+  expected: 201 を返す。消費報告明細 1 行（状態 入力・単価 空・単価種別 空・金額 空）を作り、LOT-N001 の預託在庫は 4 になる
+- id: UT-1301
+  target:
+    module: MD-16
+    function: CorrectConsumptionReport.confirm
+  fn:
+  - FN-023
+  technique: 組み合わせ
+  pending: INQ-141
+  input:
+    利用者: jimu01
+    選んだ消費報告: C00000000001（単価あり・版 1）と C00000000009（明細 1 は契約単価も標準単価も無い・版 1）
+  expected: 200 を返す。C00000000001 は請求対象になる。C00000000009 の明細 1 は状態 入力のまま確認せず、skipped_lines に 1 件（消費報告番号 C00000000009・明細番号 1・理由 単価なし）を入れて返す。VALIDATION_ERROR などのエラーにはしない
+- id: UT-1302
+  target:
+    module: MD-16
+    function: CorrectConsumptionReport.confirm
+  fn:
+  - FN-023
+  technique: 状態遷移
+  pending:
+  - INQ-141
+  - INQ-150
+  input:
+    利用者: jimu01
+    前提: C00000000009 の明細 1 は単価なしで残り、その後に商品部が標準単価 1,200（入数 10）を登録した
+    消費数量: 1
+    版: 1
+  expected: 単価適用をやり直して明細の金額 120（1,200 ÷ 入数 10 × 1）を入れ、請求対象にする。skipped_lines は 0 件
+- id: UT-1303
+  target:
+    module: MD-16
+    function: ListConsumptionReports.execute
+  fn:
+  - FN-023
+  technique: エラー
+  from: API-026#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 使った日 2027-04-01〜2027-12-31（病院 1000000001 の消費報告履歴）
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う消費報告が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない

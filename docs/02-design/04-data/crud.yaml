@@ -1,28 +1,27 @@
 # CRUD マトリックス（data-architect。基本設計。CRUD マトリックス DOC-D18 の元）
-# 入力: 機能要件（functional-requirements.yaml の 43 機能。削除の FN-002・004・021・024 を除く）・エンティティ定義（specs/design/sales/entities/EN-001〜051）
+# 入力: 機能要件（functional-requirements.yaml の機能。削除の FN-002・004・021・024 を除く。FN-048〜052 を含む）・エンティティ定義（specs/design/sales/entities/EN-001〜052）
 # 2026-12-21: 初回の設計で作り直した（要件定義の段の仮の値を捨てた）
 # 2026-12-21 改訂（独立レビュー R2-01・R2-02 と検査 D18。DC-073・DC-074）: 受付記録（EN-049）・採番（EN-050）・ジョブ記録（EN-051）を足し、
 #   方式・機能・バッチの文に出る表でエンティティにしないものを not_tables に理由つきで書いた
-# - 1 行 = 機能 × エンティティ。ops は C（作る）・R（読む）・U（直す）・D（消す）。消す（D）は利用者役割の外しと期限切れのセッションの削除だけで、ほかは状態の列で取り消す
-# - コードの表と組織（営業所・物流センター・医療機器分類・販売許可種別・税区分）を作る・保守する機能は要件に無い。どの機能も C しない（D2 の警告 5 件）。
-#   値はリリースの初めの値として入れる（本番は移行設計の「社員と組織とコードの初めの値」のまとまり）。保守の機能を足すかは問合せの候補 INQ-127。
+# - 1 行 = 機能 × エンティティ。ops は C（作る）・R（読む）・U（直す）・D（消す）。消す（D）は、利用者役割の外し・セッションの削除（ログアウト・停止・役割の割り当て・パスワードの再設定と変更・ロック・期限切れ）・営業日カレンダーとセンター稼働日を既定に戻すとき・受付記録の行の削除・保存期間を過ぎたデータの削除だけで、業務の取消は状態の列で持つ
+# - 営業所・物流センター・医療機器分類・販売許可種別・税区分・採番は、初期データ登録（FN-048・BT-16。画面なし。決まった形のファイルから入れる）が作り、稼働の後の変更も同じ機能で入れ替える（DC-115）。
 #   移行のデータの取り込み（FN-044）を作り手にすると、作業の前後関係（W5）がこれらを読む全部の機能の実装を移行の実装の後に並べてしまうので、ここには書かない
-# - 営業日カレンダー・センター稼働日も作る機能が要件に無い（D2 の警告）。毎年の暦を誰がどう入れるかは問合せの候補 INQ-133
-# - EDI の読み替えの表（病院のコードとこちらのコードの対応）は未決（INQ-162）。推す案（商品は GS1 バーコード番号、納品先は営業事務が納品先のマスタに病院の部署のコードを登録する）では
-#   読み替えの表は要らないので表を置かない。代案（病院ごとの商品のコード）になったときだけ表が要る。推す案のときに納品先に要る病院の部署のコードの列も、回答の形で決める（INQ-162 (2)）
+# - 営業日カレンダー・センター稼働日は営業日カレンダー登録（FN-049）が作る（DC-121）
+# - パスワード・失敗の回数・ロックは業務の DB に持たない（DC-174）。FN-050・FN-051 が業務の表でするのは、利用者の確認・ほかのセッションの切断・操作の記録だけ
+# - EDI の読み替えの表（病院のコードとこちらのコードの対応）は置かない（DC-144。商品は GS1 バーコード番号、納品先は納品先のマスタの病院部署コードで引く）
 # - 会計の勘定科目の表は未決（INQ-163 (4) で勘定科目・税区分のコードの値を経理に聞いている）。値が売上と取り消しの貸借の数個で変わらないなら売上仕訳作成の決まりに持ち、表を置かない。
 #   経理が科目を保守する形の回答なら表にする。どちらかは回答で決める
 # - 受付記録（DP-09）は EN-049。使うのは新しく作る登録の API を持つ機能だけ（DC-088）で、作る・読む・済みにする・業務が戻ったら消す（CRUD）。
 #   24 時間を過ぎた行を消すのは保存期間超過データ削除（BT-14）で、BT-14 の機能のうち保存期間の決めを持つ操作記録（FN-043）の行に D を置いた
-# - 採番（EN-050）の行（請求書番号。番号種類 invoice_header.invoice_no）は機能で作らず、移行の初めの値（MS-10）で入れる。コードの表と同じく D2 の警告（作る機能が無い）が出る
-# - ジョブ記録（EN-051）は定時のジョブと移行ツールの起動ごとに作る（ADR-004）。全部のバッチ（BT-01〜15）について、バッチの名前の処理を受け持つ機能 1 つに C・U を置いた
+# - 採番（EN-050）の行（請求書番号。番号種類 invoice_header.invoice_no）は初期データ登録（FN-048）が入れる
+# - ジョブ記録（EN-051）は定時のジョブと移行ツールの起動ごとに作る（ADR-004）。全部のバッチ（BT-01〜16）について、バッチの名前の処理を受け持つ機能 1 つに C・U を置いた
 #   （バッチの fn の並びの全部に置くと、画面の機能〈マスタの保守など〉にも置くことになるため）
 meta:
   title: CRUD マトリックス
   renders_to:
   - doc: DOC-D18
     part: '1'
-concepts_excluded: []   # 23 の概念のエンティティはすべて論理のエンティティにした
+concepts_excluded: []   # 概念のエンティティはすべて論理のエンティティにした
 not_tables:   # 方式・機能・バッチの文に出る「〜の表」「〜の記録」のうち、業務の DB の表（エンティティ）にしないもの（DC-073）
   - name: 決定の記録
     reason: "決定の記録の文書（docs/00-project/decisions.yaml の DC）のこと（DP-03 の「この行を直して決定の記録に残す」）。設計の文書で、システムの表ではない"
@@ -44,6 +43,7 @@ items:
 - {fn: FN-001, entity: 販売許可, ops: R}
 - {fn: FN-001, entity: 医療機器分類, ops: R}
 - {fn: FN-001, entity: 利用者, ops: R}
+- {fn: FN-001, entity: 税区分, ops: R, decided_by: [DC-189]}   # 与信は税込で比べる
 - {fn: FN-003, entity: 受注ヘッダ, ops: CRU}
 - {fn: FN-003, entity: 受注明細, ops: CRU}
 - {fn: FN-003, entity: 医療機関, ops: R}
@@ -53,7 +53,9 @@ items:
 - {fn: FN-003, entity: 標準単価, ops: R}
 - {fn: FN-003, entity: 販売許可, ops: R}
 - {fn: FN-003, entity: 利用者, ops: R}
-- {fn: FN-005, entity: 注文ヘッダ, ops: C}
+- {fn: FN-003, entity: 税区分, ops: R, decided_by: [DC-189]}
+- {fn: FN-005, entity: 注文ヘッダ, ops: CR, decided_by: [DC-166]}   # 同じ相手伝票番号の前の注文を引く
+- {fn: FN-005, entity: 受注ヘッダ, ops: R, decided_by: [DC-166]}   # 二重の注文には前の受注番号を入れて返す
 - {fn: FN-005, entity: 注文明細, ops: C}
 - {fn: FN-005, entity: 医療機関, ops: R}
 - {fn: FN-006, entity: 注文ヘッダ, ops: RU}
@@ -72,14 +74,36 @@ items:
 - {fn: FN-008, entity: 医療機器分類, ops: R}
 - {fn: FN-008, entity: 商品, ops: R}
 - {fn: FN-008, entity: 医療機関, ops: R}
+- {fn: FN-008, entity: 社員, ops: R, decided_by: [DC-192]}
 - {fn: FN-009, entity: 与信限度, ops: R}
 - {fn: FN-009, entity: 受注ヘッダ, ops: RU}
 - {fn: FN-009, entity: 受注明細, ops: RU}
 - {fn: FN-009, entity: 出荷実績明細, ops: R}
 - {fn: FN-009, entity: 請求ヘッダ, ops: R}
+- {fn: FN-009, entity: 請求先, ops: R, decided_by: [DC-134]}   # 法人一括の請求先は請求先ごとに比べる
+- {fn: FN-009, entity: 医療機関, ops: R, decided_by: [DC-134]}
+- {fn: FN-009, entity: 消費報告明細, ops: R, decided_by: [DC-165]}   # 確認後で請求前の預託在庫の消費を引く
+- {fn: FN-009, entity: 利用者, ops: R, decided_by: [DC-181]}   # 却下を知らせる営業事務と担当の営業
+- {fn: FN-009, entity: 社員, ops: R, decided_by: [DC-181]}
+- {fn: FN-009, entity: 営業日カレンダー, ops: R, decided_by: [DC-183]}   # 保留受注通知の営業日の数え方
+- {fn: FN-009, entity: 税区分, ops: R, decided_by: [DC-189]}
+- {fn: FN-009, entity: 商品, ops: R, decided_by: [DC-189]}
+- {fn: FN-009, entity: 利用者役割, ops: R, decided_by: [DC-189]}   # 知らせる先（BT-12）
 - {fn: FN-010, entity: 受注ヘッダ, ops: RU}
 - {fn: FN-010, entity: 受注明細, ops: RU}
+- {fn: FN-010, entity: 医療機関, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 納品先, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 商品, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 利用者, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 社員, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 出荷指示明細, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 出荷実績ヘッダ, ops: R, decided_by: [DC-195]}
+- {fn: FN-010, entity: 出荷実績明細, ops: R, decided_by: [DC-195]}
 - {fn: FN-011, entity: 受注ヘッダ, ops: RU}
+- {fn: FN-011, entity: 営業日カレンダー, ops: R, decided_by: [DC-183]}
+- {fn: FN-011, entity: センター稼働日, ops: R, decided_by: [DC-183]}
+- {fn: FN-011, entity: 物流センター, ops: R, decided_by: [DC-183]}   # 行の無い土曜の稼働
+- {fn: FN-011, entity: 納品先, ops: R, decided_by: [DC-192]}
 # 出荷と在庫
 - {fn: FN-012, entity: 出荷指示ヘッダ, ops: C}
 - {fn: FN-012, entity: 出荷指示明細, ops: C}
@@ -167,6 +191,8 @@ items:
 - {fn: FN-027, entity: 請求先, ops: R}
 - {fn: FN-027, entity: 医療機関, ops: R}
 - {fn: FN-027, entity: 商品, ops: R}
+- {fn: FN-026, entity: 請求書発行元設定, ops: R, decided_by: [DC-159]}   # 発行の時点の値を請求ヘッダに写す
+- {fn: FN-027, entity: 請求書発行元設定, ops: R, decided_by: [DC-159]}
 - {fn: FN-028, entity: 売上仕訳, ops: CU, decided_by: [DC-069]}
 - {fn: FN-028, entity: 送信待ち, ops: C, decided_by: [DC-069]}
 - {fn: FN-028, entity: 請求ヘッダ, ops: R}
@@ -215,14 +241,19 @@ items:
 - {fn: FN-036, entity: 医療機関, ops: R}
 - {fn: FN-036, entity: 商品, ops: R}
 - {fn: FN-036, entity: 社員, ops: R}
+- {fn: FN-036, entity: 利用者, ops: R, decided_by: [DC-181]}   # 入力者・承認者の利用者
+- {fn: FN-036, entity: 標準単価, ops: R}
 - {fn: FN-037, entity: 契約単価, ops: CRU}
 - {fn: FN-047, entity: 請求先, ops: CRU}
-- {fn: FN-047, entity: 医療機関, ops: R}
+- {fn: FN-047, entity: 医療機関, ops: RU, decided_by: [DC-118]}
 # 帳票と一覧
 - {fn: FN-038, entity: 受注ヘッダ, ops: R}
 - {fn: FN-038, entity: 受注明細, ops: R}
 - {fn: FN-038, entity: 医療機関, ops: R}
 - {fn: FN-038, entity: 商品, ops: R}
+- {fn: FN-038, entity: 利用者, ops: R, decided_by: [DC-195]}
+- {fn: FN-038, entity: 社員, ops: R, decided_by: [DC-195]}
+- {fn: FN-038, entity: 納品先, ops: R, decided_by: [DC-195]}
 - {fn: FN-039, entity: 出荷指示ヘッダ, ops: R}
 - {fn: FN-039, entity: 出荷指示明細, ops: R}
 - {fn: FN-039, entity: 出荷実績ヘッダ, ops: R}
@@ -244,16 +275,18 @@ items:
 - {fn: FN-041, entity: 売上仕訳, ops: R}
 # 共通（ログイン・操作記録）
 - {fn: FN-042, entity: 利用者, ops: CRU}
-- {fn: FN-042, entity: 役割, ops: CRU}
+- {fn: FN-042, entity: 役割, ops: R, decided_by: [DC-177]}
 - {fn: FN-042, entity: 利用者役割, ops: CRUD}
 - {fn: FN-042, entity: 社員, ops: CRU}
 - {fn: FN-042, entity: 医療機関担当者, ops: CRU}
 - {fn: FN-042, entity: 医療機関, ops: R}
-- {fn: FN-043, entity: 操作記録, ops: CR}
+- {fn: FN-042, entity: 操作記録, ops: C, decided_by: [DC-178]}
+- {fn: FN-043, entity: 操作記録, ops: CRD, decided_by: [DC-193]}
 - {fn: FN-043, entity: 利用者, ops: R}
-# 移行（営業所・物流センター・医療機器分類・販売許可種別・税区分は機能で作らず、初めの値として入れる。下の注）
+# 移行（営業所・物流センター・医療機器分類・販売許可種別・税区分・採番は初期データ登録 FN-048 で入れる。上の注）
 - {fn: FN-044, entity: 社員, ops: C}
 - {fn: FN-044, entity: 利用者, ops: C}
+- {fn: FN-044, entity: 利用者役割, ops: C, decided_by: [DC-189]}
 - {fn: FN-044, entity: 請求先, ops: C}
 - {fn: FN-044, entity: 医療機関, ops: C}
 - {fn: FN-044, entity: 納品先, ops: C}
@@ -296,6 +329,7 @@ items:
 - {fn: FN-018, entity: 連携記録, ops: CRU}
 - {fn: FN-045, entity: 連携記録, ops: CRU}
 - {fn: FN-042, entity: セッション, ops: CRUD}
+- {fn: FN-042, entity: 営業所, ops: R, decided_by: [DC-195]}
 # 2026-12-21 改訂で足したエンティティ（受付記録・採番・ジョブ記録。DC-073・DC-074）
 # 受付記録は新しく作る登録の API だけで使う（DC-088）。C は処理中の行を先に足す、R は同じ受付の番号の行を読む、U は業務の中で済みにする、
 # D は業務が戻ったときと、処理中のまま 60 秒を過ぎた行を消して取り直すとき（DC-084・DC-088）
@@ -310,6 +344,7 @@ items:
 - {fn: FN-045, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 入金明細取込
 - {fn: FN-046, entity: 受付記録, ops: CRUD, decided_by: [DC-073, DC-084, DC-088]}   # 入金消込
 - {fn: FN-043, entity: 受付記録, ops: D, decided_by: [DC-073]}   # BT-14 が期限の 24 時間を過ぎた行を消す
+- {fn: FN-043, entity: セッション, ops: D, decided_by: [DC-189]}   # BT-14 が期限を過ぎた行を消す
 - {fn: FN-025, entity: 採番, ops: RU, decided_by: [DC-074]}
 - {fn: FN-025, entity: 売上仕訳, ops: C, decided_by: [DC-069]}   # 取消の売上仕訳（マイナス）と出し直しの売上仕訳（プラス）
 - {fn: FN-025, entity: 送信待ち, ops: C, decided_by: [DC-086, DC-089]}   # 出し直した請求書の請求書発行の行（1 件分）
@@ -336,3 +371,29 @@ items:
 - {fn: FN-017, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-13 保管出荷実績移動
 - {fn: FN-043, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-14 保存期間超過データ削除
 - {fn: FN-044, entity: ジョブ記録, ops: CU, decided_by: [DC-073]}   # BT-15 移行データ取込
+# 2026-12-24 に足した機能（DC-175）
+# 初期データ登録（BT-16）。流し直しはキーで突き合わせて直すので U がある
+- {fn: FN-048, entity: 営業所, ops: CU, decided_by: [DC-115, DC-175]}
+- {fn: FN-048, entity: 物流センター, ops: CU, decided_by: [DC-115, DC-175]}
+- {fn: FN-048, entity: 販売許可種別, ops: CU, decided_by: [DC-115, DC-175]}
+- {fn: FN-048, entity: 医療機器分類, ops: CU, decided_by: [DC-115, DC-175]}
+- {fn: FN-048, entity: 税区分, ops: CU, decided_by: [DC-100, DC-115, DC-175]}
+- {fn: FN-048, entity: 採番, ops: CU, decided_by: [DC-115, DC-175]}
+- {fn: FN-048, entity: 役割, ops: CU, decided_by: [DC-177]}   # 役割コードの一覧（15 個）を入れる
+- {fn: FN-048, entity: 利用者, ops: CU, decided_by: [DC-189]}   # バッチ用の利用者（BATCH）の 1 行
+- {fn: FN-048, entity: ジョブ記録, ops: CU, decided_by: [DC-073, DC-175]}
+# 営業日カレンダー登録
+- {fn: FN-049, entity: 営業日カレンダー, ops: CRUD, decided_by: [DC-121, DC-175, DC-183]}   # 既定に戻す日は行を消す
+- {fn: FN-049, entity: センター稼働日, ops: CRUD, decided_by: [DC-121, DC-175, DC-183]}   # 既定に戻す日は行を消す
+- {fn: FN-049, entity: 物流センター, ops: R, decided_by: [DC-175]}
+# パスワード再設定・変更とログイン失敗ロック・解除（パスワードと回数は業務の DB に持たない）
+- {fn: FN-050, entity: 利用者, ops: RU, decided_by: [DC-174, DC-175]}
+- {fn: FN-050, entity: 医療機関担当者, ops: R, decided_by: [DC-192]}   # 案内の宛先
+- {fn: FN-050, entity: 社員, ops: R, decided_by: [DC-192]}
+- {fn: FN-050, entity: セッション, ops: RD, decided_by: [DC-104, DC-175]}   # 変えたら本人のほかのセッションを切る
+- {fn: FN-050, entity: 操作記録, ops: C, decided_by: [DC-175]}
+- {fn: FN-051, entity: 利用者, ops: RU, decided_by: [DC-106, DC-174, DC-175]}
+- {fn: FN-051, entity: 操作記録, ops: C, decided_by: [DC-175]}
+- {fn: FN-051, entity: セッション, ops: D, decided_by: [DC-188]}   # ロックのときに本人のセッションを消す
+# 請求書発行元設定
+- {fn: FN-052, entity: 請求書発行元設定, ops: CRU, decided_by: [DC-159, DC-175]}

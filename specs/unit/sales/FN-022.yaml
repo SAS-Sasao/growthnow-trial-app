@@ -178,13 +178,20 @@ items:
   input: {受注番号: 'J00000000001', 明細番号: 1, 返品数量: 空, 返品日: 2027-04-05}
   expected: 400 VALIDATION_ERROR（返品数量は必須）を返し、返品は作らない
 - id: UT-273
-  target: {module: MD-28, function: InternalRouter.post_returns}
-  fn: [FN-022]
+  target:
+    module: MD-28
+    function: InternalRouter.post_returns
+  fn:
+  - FN-022
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
-  input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: POST /api/internal/returns}
-  expected: 403 FORBIDDEN を返し、返品は作らない
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  input:
+    利用者: hosp01（医療機関担当者 SH-08）
+    要求: POST /api/internal/returns
+  expected: 401 UNAUTHENTICATED を返し、返品は作らない。拒否の操作記録は残さない
 # 画面の項目の範囲（SC-25 返品登録・SC-26 引き上げ登録・SC-27 棚卸差登録。2026-12-21 リードの指示で足した）
 # 上限は画面の項目の check（出荷数量 − これまでの返品・預託数量まで）で決まる
 - id: UT-310
@@ -220,7 +227,7 @@ items:
   error: RETURN_QTY_OVER
   from: SC-25#返品数量
   input: {画面: SC-25 返品登録, 受注番号: 'J00000000001', 明細番号: 1, ロット番号: LOT-A001（出荷数量 3・これまでの返品 1）, 返品数量: 3}
-  expected: 422 RETURN_QTY_OVER を返し、画面に MSG-02「返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています」を出す。返品は作らず、受注明細の返品数量は 1 のまま
+  expected: 422 RETURN_QTY_OVER を返し、画面に MSG-02「返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています。ロット番号と返品数量を確認して入れ直してください」を出す。返品は作らず、受注明細の返品数量は 1 のまま
 - id: UT-314
   target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
   fn: [FN-022]
@@ -254,7 +261,7 @@ items:
   error: CONSIGNMENT_SHORTAGE
   from: SC-26#引き上げ数量
   input: {画面: SC-26 引き上げ登録, 病院: '1000000001', ロット番号: LOT-A001（預託数量 25）, 引き上げ数量: 26, 戻し先物流センター: '0001'}
-  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-02「この病院の預託在庫に無いか、預託数量を超えています」を出す。引き上げは作らず預託在庫は 25 のまま
+  expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-02「この病院の預託在庫に無いか、預託数量を超えています。預託在庫を出し直して、ロット番号と引き上げ数量を確認してください」を出す。引き上げは作らず預託在庫は 25 のまま
 - id: UT-318
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
   fn: [FN-022, FN-023]
@@ -288,7 +295,7 @@ items:
   from: SC-27#数えた数
   pending: INQ-176
   input: {画面: SC-27 棚卸差登録, 病院: '1000000001', 棚卸日: 2027-04-30, ロット番号: LOT-A001（預託数量 25）, 数えた数: 26}
-  expected: （数えた数が多い〔負の差〕ときの扱いは INQ-176 の回答待ち。画面の詳細の今の決めの値）その行を登録の対象から外して印を付け、画面に MSG-05「数えた数がシステムの残りより多い行があります。この行は登録しません（扱いは確かめ中）」を出す。消費報告明細は 0 行・預託在庫は 25 のまま
+  expected: （数えた数が多い〔負の差〕ときの扱いは DC-155 の仮置き）その行を登録の対象から外して印を付け、画面に MSG-05「数えた数がシステムの残りより多い行があります。この行は登録しません。原因を調べて、元の消費報告を直してください」を出す。消費報告明細は 0 行・預託在庫は 25 のまま
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-911
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
@@ -298,7 +305,7 @@ items:
   from: API-032#DUPLICATE_REQUEST
   decided_by: [DC-084]
   input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001, 差の数量: 2, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000911, 受付記録: 同じ受付の番号・jimu01・API-032 の行が受付状態 処理中（受付日時は 10 秒前）}
-  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けて処理しています。しばらくしてから結果を確かめてください」）を返し、業務の処理をしない。2 回目で消費報告は増えず、預託在庫は 2 回目で減らない
+  expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。2 回目で消費報告は増えず、預託在庫は 2 回目で減らない
 - id: UT-912
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
   fn: [FN-022]
@@ -307,7 +314,7 @@ items:
   from: API-032#IDEMPOTENCY_KEY_MISMATCH
   decided_by: [DC-084]
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000912, 1 回目: LOT-A001 の差の数量 2（201 で済）, 2 回目: 同じ受付の番号で差の数量 3}
-  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「前と違う内容で同じ操作が送られました。画面を開き直してから操作してください」）を返し、棚卸差の消費報告は 1 件・差の数量 2・預託在庫 23 のまま
+  expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、棚卸差の消費報告は 1 件・差の数量 2・預託在庫 23 のまま
 - id: UT-913
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
   fn: [FN-022]
@@ -386,4 +393,34 @@ items:
   technique: 同値分割
   pending: INQ-150
   input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 2, 契約単価: 1200（販売単位あたり・入数 10）}
-  expected: （INQ-150 の回答待ち。推す案の値）消費報告明細の金額は 240（1,200 ÷ 入数 10 × 数量 2。割る順と丸めは回答で見直す）
+  expected: （DC-136 の仮置き）消費報告明細の金額は 240（1,200 ÷ 入数 10 × 数量 2。販売単位の単価 × 数量 ÷ 入数 で求めてから円未満を切り捨てる）
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1557
+  target:
+    module: MD-16
+    function: ListConsumptionReports.export_csv
+  fn:
+  - FN-022
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-028#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-194
+  input:
+    要求: GET /api/internal/consumption-reports（CSV）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。CSV は返さない
+- id: UT-1561
+  target:
+    module: MD-16
+    function: ListConsumptionReports.execute
+  fn:
+  - FN-022
+  technique: 同値分割
+  decided_by:
+  - DC-194
+  input:
+    利用者: 営業事務（SH-02）
+    消費報告: 報告者が医療機関担当者（架空 花子）の 1 件
+  expected: 応答に医療機関担当者の氏名を含めない

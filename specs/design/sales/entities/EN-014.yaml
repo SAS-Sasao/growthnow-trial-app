@@ -4,13 +4,13 @@ id: EN-014
 name: 与信限度
 concept: CE-006
 table: credit_limit
-decided_by: [DC-097]
+decided_by: [DC-097, DC-129, DC-130, DC-134, DC-165]
 kind: マスタ
 tenant: false
-description: 医療機関ごとに経理が設定する売掛の上限の金額。与信の残り（限度から売掛の残り・未請求の出荷・確定した受注の未出荷の分を引く）は持たず、受注の時点で計算する
+description: "売掛の上限の金額（税込）。請求先ごとに 1 行で、経理が設定する。法人一括の請求先は属する全部の医療機関の受注と売掛を合わせて比べ、医療機関ごとの請求先は医療機関ごとになる。与信の残り（限度から売掛の残り・未請求の出荷・確定した受注の未出荷・確認後で請求前の預託在庫の消費の金額を引く）は持たず、受注の時点で計算する。行の無い請求先の受注は保留にする"
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
-  - {name: 与信限度額, column: credit_limit, type: "decimal(12,0)", required: true}
+  - {name: 請求先, column: billing_code, type: string(10), pk: true, fk: EN-011.billing_code, decided_by: [DC-134], description: 医療機関の画面で設定するときは、その医療機関の請求先の行を作るか直す}
+  - {name: 与信限度額, column: credit_limit, type: "decimal(12,0)", required: true, decided_by: [DC-129], description: 税込の金額}
   - {name: 設定日, column: set_on, type: date, required: true}
   - {name: 設定者, column: set_by, type: string(36), required: true, fk: EN-004.user_id, decided_by: [DC-080], description: 与信限度を設定した経理の利用者（社員は利用者の社員番号から引く）}

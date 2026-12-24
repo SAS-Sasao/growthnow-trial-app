@@ -202,7 +202,8 @@ items:
   input:
     契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）
     単価: 0.01
-  expected: 契約単価 1 件（単価 0.01・承認状態 入力・入力者 SH-02 の社員番号）を作る
+    利用者: 営業事務（利用者 ID U0002）
+  expected: 契約単価 1 件（単価 0.01・承認状態 入力・入力者 U0002）を作る
 - id: UT-737
   target:
     module: MD-19
@@ -284,3 +285,195 @@ items:
     差し戻し理由: 単価の根拠が無い
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで承認状態は入力・差し戻し理由 空・版 1 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1327
+  target:
+    module: MD-19
+    function: MaintainContractPrice.search
+  fn:
+  - FN-036
+  technique: エラー
+  from: API-057#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 医療機関 H000000001 の全部の商品
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う契約単価が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1428
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-060#PRICE_PERIOD_OVERLAP
+  error: PRICE_PERIOD_OVERLAP
+  input:
+    承認する契約単価: H000000001 × P0000000000000000001 × 2027-04-01（入力・版 1）
+    承認済みの版: 2027-10-01 から
+  expected: 422 PRICE_PERIOD_OVERLAP（メッセージ「同じ期間に始まる単価がもうあります」）。入力のまま、承認済みの版は変わらない
+- id: UT-1429
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-060#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    契約単価: 差し戻しの行（今の版 2）
+    画面で読んだ版: 1
+  expected: 版を先に確認して 409 VERSION_CONFLICT（NOT_PENDING_APPROVAL にしない）
+- id: UT-1430
+  target:
+    module: MD-19
+    function: MaintainContractPrice.register
+  fn:
+  - FN-036
+  technique: 同値分割
+  aspect: 正常
+  input:
+    契約単価: H000000001 × P0000000000000000001 × 2027-10-01
+    適用終了日: 空
+    単価: 1100.0
+  expected: 適用終了日 9999-12-31 で保存し、応答の適用終了日は空
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1454
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    承認済みの版: 2026-04-01〜2026-09-30（終わった版）と 2027-04-01〜9999-12-31
+    承認する契約単価: H000000001 × P0000000000000000001 × 2027-10-01（入力・版 1）
+    利用者: その医療機関の担当営業所 S01 の営業所長
+  expected: 承認する。2027-04-01 の版の適用終了日は 2027-09-30。2026-04-01 の版は 2026-09-30 のまま変えない
+- id: UT-1455
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    承認済みの版: 2027-04-01〜2027-09-30（終わる版。続きの版は無い）
+    承認する契約単価: H000000001 × P0000000000000000001 × 2028-04-01（入力・版 1）
+    利用者: 担当営業所 S01 の営業所長
+  expected: 承認する。2027-04-01 の版は 2027-09-30 のまま（2027-10-01〜2028-03-31 の受注は標準単価になる）
+- id: UT-1456
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: 境界値
+  decided_by:
+  - DC-182
+  input:
+    承認済みの版: '3 つ: 2025-04-01〜2026-03-31、2026-04-01〜2027-03-31、2027-04-01〜9999-12-31'
+    承認する契約単価: 同じ組の 2027-10-01（入力・版 1）
+    利用者: 担当営業所 S01 の営業所長
+  expected: 2027-04-01 の版だけ適用終了日が 2027-09-30 になる。2025-04-01 と 2026-04-01 の版は変えない。4 つの期間は重ならない
+- id: UT-1457
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-060#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  decided_by:
+  - DC-182
+  input:
+    承認する契約単価: H000000001 × P0000000000000000001 × 2027-10-01（入力・版 1）
+    起こすこと: 別のトランザクションが商品 P0000000000000000001 の行を持ったまま 5 秒を超える
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、承認状態は入力・版 1、古い版の適用終了日は変えない
+- id: UT-1458
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-036
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-186
+  input:
+    利用者: 営業所 S02 の営業所長
+    契約単価: 医療機関 H000000001（担当営業所 S01）の入力の行（版 1）
+    呼ぶ API: API-060 契約単価承認
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。承認状態は入力・版 1 のまま
+- id: UT-1459
+  target:
+    module: MD-21
+    function: AuthorizeRequest.check
+  fn:
+  - FN-036
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  decided_by:
+  - DC-186
+  input:
+    利用者: 営業所 S02 の営業所長
+    契約単価: 医療機関 H000000001（担当営業所 S01）の入力の行（版 1）
+    呼ぶ API: API-061 契約単価差し戻し
+  expected: 403 FORBIDDEN。承認状態は入力・差し戻し理由 空・版 1 のまま
+- id: UT-1460
+  target:
+    module: MD-19
+    function: MaintainContractPrice.search
+  fn:
+  - FN-036
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-186
+  input:
+    利用者: 役割が営業所長だけの利用者（営業所 S01）
+    登録: S01 の医療機関の契約単価 2 件と S02 の医療機関の契約単価 3 件
+    条件: 指定なし
+  expected: S01 の 2 件だけを返す。S02 の 3 件は返さない
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1526
+  target:
+    module: MD-19
+    function: MaintainContractPrice.search
+  fn:
+  - FN-036
+  - FN-042
+  technique: 権限
+  aspect: 権限
+  decided_by:
+  - DC-191
+  input:
+    利用者: 役割が営業と物流の 2 つ（担当の医療機関は H000000001）
+    呼ぶ API: API-057 契約単価検索（物流の役割は呼べない）
+    登録: H000000001 と H000000002 の契約単価 1 件ずつ
+  expected: 営業の範囲だけで、H000000001 の 1 件を返す
+# ---- 2026-12-24 改訂（DC-195。版の行を直したときは操作内容に前後の値を入れる）
+- id: UT-1084
+  target: {module: MD-19, function: MaintainContractPrice.change}
+  fn: [FN-036, FN-043]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-195]
+  input: {契約単価: 'H000000001 × P0000000000000000001 × 2027-10-01（承認状態 入力・単価 1,100.00・版 1）', 直す単価: '1,050.00', 画面で読んだ版: 1}
+  expected: 単価 1,050.00・版 2。操作記録を 1 行足し、操作内容に項目 単価 の前の値 1,100.00 と後の値 1,050.00 が入る

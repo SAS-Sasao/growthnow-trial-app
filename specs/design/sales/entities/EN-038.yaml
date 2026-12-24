@@ -4,10 +4,10 @@ id: EN-038
 name: 請求ヘッダ
 concept: CE-017
 table: invoice_header
-decided_by: [DC-096, DC-097]
+decided_by: [DC-096, DC-097, DC-132, DC-159]
 kind: トランザクション
 tenant: false
-description: 締めで作る請求先ごとの請求（請求書 1 枚）。出し直しは新しい請求として作り、元は取り消しで残す。移行した売掛の残りは請求区分「移行残高」の請求として持ち、入金の消込の相手にする
+description: 締めで作る請求先ごとの請求（請求書 1 枚。0 円の請求書は出さない〈DC-132〉）。発行元の名前・住所・登録番号・振込先と支払期限は、発行の時点の値を写して持つ（発行の前は空）。出し直しは新しい請求として作り、元は取り消しで残す。移行した売掛の残りは請求区分「移行残高」の請求として持ち、入金の消込の相手にする
 history: {way: 履歴テーブル}
 attributes:
   - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, decided_by: [DC-074], numbering: {way: 採番の表, table: EN-050, format: "IV + 10 桁の数字（採番 EN-050 の番号種類 invoice_header.invoice_no の次の値を前ゼロで埋める。例 IV0000000001）。年を含まず、年で 1 に戻さない。欠番を許さない（請求を作るトランザクションの中で採番の行を FOR UPDATE で取って 1 足す。DP-04）。取り消した請求書の番号は残し、出し直しは新しい番号を採る。移した過去の請求書番号と移行残高の請求の番号の形（MR-07 の移行の印）は INQ-123 の回答で見直す"}}
@@ -23,6 +23,17 @@ attributes:
   - {name: 入金状態, column: payment_status, type: "enum(未入金,一部入金,入金済)", required: true}
   - {name: 状態, column: status, type: "enum(締め確定,発行確定,取り消し)", required: true}
   - {name: 発行日時, column: issued_at, type: timestamp}
+  - {name: 発行元名, column: issuer_name, type: string(100), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 発行元郵便番号, column: issuer_postal_code, type: string(8), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 発行元住所, column: issuer_address, type: string(200), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 発行元電話番号, column: issuer_phone_no, type: string(20), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 適格請求書登録番号, column: registration_no, type: string(14), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 振込先銀行名, column: bank_name, type: string(60), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 振込先支店名, column: bank_branch_name, type: string(60), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 預金種別, column: deposit_type, type: "enum(普通,当座)", decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 口座番号, column: account_no, type: string(8), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 口座名義, column: account_holder, type: string(100), decided_by: [DC-159], snapshot: 発行の時点の請求書発行元設定（EN-052）の値を残す（設定を後で直しても、出した請求書は変わらない）}
+  - {name: 支払期限, column: due_date, type: date, decided_by: [DC-159], description: 発行のときに締め日と請求書発行元設定の支払期限月数から求めて入れる（締め日の翌月の末日）。移行残高の請求は空}
   - {name: 請求書ファイル, column: pdf_path, type: string(400)}
   - {name: 取消日, column: cancelled_on, type: date}
   - {name: 取消理由, column: cancel_reason, type: string(200)}

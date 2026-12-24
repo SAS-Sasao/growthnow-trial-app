@@ -57,8 +57,9 @@ items:
   technique: デシジョンテーブル
   aspect: 入力の誤り
   from: RL-02#R6
+  decided_by: [DC-180]
   input: {受注番号: 'J00000000002（明細 1 は PRD-0000000000000002 を数量 2・状態 確定）', 変える数量: 2 から 3, 医療機関の販売許可: L-02（有効期限 2027-04-04）, 変更の日: 2027-04-05, 版: 1}
-  expected: 200 を返し、明細 1 は数量 3・状態 保留・保留理由 販売許可再確認になる。受注の版は 2
+  expected: 200 を返し、明細 1 は数量 3 になる。受注の全部の明細が保留・保留理由 販売許可再確認になる。受注の版は 2
 - id: UT-105
   target: {module: MD-13, function: RegisterOrder.execute}
   fn: [FN-008, FN-001]
@@ -104,7 +105,8 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   error: SEND_FAILED
-  input: {送信待ちの行: 販売許可期限通知のメール 1 通（期限が 60 日以内の医療機関 2 件の一覧）, メールの送り: 4 回とも失敗}
+  decided_by: [DC-196]
+  input: {送信待ちの行: 販売許可期限通知のメールの送信待ち 1 行（営業事務 jimu01 宛て。期限が 60 日以内の医療機関 2 件の一覧）, メールの送り: 4 回とも失敗}
   expected: 5 分おきに 3 回まで送り直し、送信待ちの行を失敗（回数 3）にする。情報システム部へ「販売許可の期限の知らせを送れませんでした」を 1 通知らせる
 - id: UT-111
   target: {module: MD-28, function: InternalRouter.post_order_price_checks}
@@ -115,7 +117,7 @@ items:
   input: {利用者: butsuryu01（物流 SH-03）, 要求: POST /api/internal/order-price-checks}
   expected: 403 FORBIDDEN を返し、販売許可の結果を返さない
 - id: UT-112
-  target: {module: MD-19, function: MaintainMedicalInstitution.register_license}
+  target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
   fn: [FN-008]
   technique: エラー
   aspect: 二重登録
@@ -123,7 +125,7 @@ items:
   input: {医療機関: '1000000001', 許可種別: 高度管理医療機器等販売業, 有効開始日: 2026-04-01（同じ組の販売許可 L-01 がある）}
   expected: 409 DUPLICATE_KEY を返し、医療機関 1000000001 の販売許可は 1 件のまま
 - id: UT-113
-  target: {module: MD-19, function: MaintainMedicalInstitution.register_license}
+  target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
   fn: [FN-008]
   technique: エラー
   aspect: 入力の誤り
@@ -145,8 +147,9 @@ items:
   technique: 境界値
   aspect: 境界値
   from: RL-02#R7
-  input: {知らせる日: 2027-04-05 月曜, 医療機関 1000000001 の販売許可: 有効期限 2027-06-04（知らせる日 ＋ 60 日）, 医療機関 1000000002 の販売許可: 有効期限 2027-04-05（知らせる日と同じ日）}
-  expected: 販売許可の期限が近い医療機関の一覧に 1000000001 と 1000000002 の 2 行を載せ、営業事務と担当の営業へのメール 1 通を送信待ちに入れる。受注は止めない（医療機関の取引状態は変えない）
+  decided_by: [DC-196]
+  input: {知らせる日: 2027-04-05 月曜, 医療機関 1000000001 の販売許可: 有効期限 2027-06-04（知らせる日 ＋ 60 日）, 医療機関 1000000002 の販売許可: 有効期限 2027-04-05（知らせる日と同じ日）, 宛先: 営業事務 jimu01 の 1 人と 2 件の担当の営業 eigyo01}
+  expected: 販売許可の期限が近い医療機関の一覧に 1000000001 と 1000000002 の 2 行を載せ、メールの送信待ちを宛先ごとに 1 行で 2 行（jimu01 宛ては全部の一覧、eigyo01 宛ては担当の医療機関の一覧）作る。受注は止めない（医療機関の取引状態は変えない）
 - id: UT-895
   target: {module: MD-13, function: CheckSalesLicense.list_expiring}
   fn: [FN-008, FN-032]
@@ -155,3 +158,43 @@ items:
   from: RL-02#R8
   input: {知らせる日: 2027-04-05 月曜, 医療機関 1000000001 の販売許可: 有効期限 2027-06-05（知らせる日 ＋ 61 日）}
   expected: 販売許可の期限が近い医療機関の一覧に 1000000001 を載せない（一覧は 0 行）。医療機関の取引状態は変えない
+# ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
+- id: UT-1013
+  target: {module: MD-13, function: CheckSalesLicense.list_expiring}
+  fn: [FN-008, FN-032]
+  technique: デシジョンテーブル
+  aspect: 正常
+  from: RL-02#R7
+  pending: INQ-137
+  decided_by: [DC-124]
+  input: {知らせる日: 2027-04-05 月曜, 医療機関 1000000001 の販売許可: 有効期限 2027-05-31, 医療機関 1000000002 の販売許可: 有効期限 2027-03-31（切れている）}
+  expected: 一覧は 2 行で、期限切れの 1000000002 を先、1000000001 を後に並べる。営業事務と担当の営業へのメールを送信待ちに入れ、社内メニューにも出す。受注は止めない
+# ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
+- id: UT-1066
+  target: {module: MD-13, function: CheckSalesLicense.list_expiring}
+  fn: [FN-008, FN-032]
+  technique: 同値分割
+  aspect: 正常
+  from: RL-02#R8
+  decided_by: [DC-192]
+  input: {知らせる日: 2027-04-05 月曜, 医療機関 1000000001 の高度管理の販売許可: '有効期限 2027-03-31 の古い許可と、同じ許可種別の 2032-03-31 の新しい許可'}
+  expected: 1000000001 は更新済なので一覧に載せない（0 行）。メールの送信待ちも作らない
+- id: UT-1067
+  target: {module: MD-13, function: CheckSalesLicense.list_expiring}
+  fn: [FN-008, FN-032]
+  technique: 組み合わせ
+  aspect: 正常
+  from: RL-02#R7
+  decided_by: [DC-192, DC-195]
+  input: {知らせる日: 2027-04-05 月曜, 医療機関 1000000001 の販売許可: '許可種別 A は 2027-03-31 と 2032-03-31 の 2 件、許可種別 B は 2027-05-31 の 1 件'}
+  expected: 許可種別ごとの一番遅い有効期限で見るので、許可種別 B が 60 日以内の 1000000001 を一覧に載せる（許可種別 A の切れた古い許可では載せる理由にしない）
+# ---- 2026-12-24 改訂の 5 回目（採り直し 3 回目の決め DC-193・DC-194）
+- id: UT-1078
+  target: {module: MD-01, function: SalesLicenseCheck.check}
+  fn: [FN-008]
+  technique: 境界値
+  aspect: 境界値
+  from: RL-02#R4
+  decided_by: [DC-193]
+  input: {商品: PRD-0000000000000002, 医療機関の販売許可: '2027-04-04 に期限が切れた許可と、2027-04-06 から有効な許可', 受注日: 2027-04-05}
+  expected: 受けない。拒否の理由は「販売許可の期限切れ」（有効な許可が無く期限切れがあるので R4）

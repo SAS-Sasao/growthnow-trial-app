@@ -11,10 +11,11 @@ items:
   technique: エラー
   from: API-094#RESULT_LIMIT_OVER
   error: RESULT_LIMIT_OVER
+  pending: INQ-177
   input:
     操作日時の範囲: 2027-10-01〜2027-10-31
     前提: 条件に合う記録 1,001
-  expected: RESULT_LIMIT_OVER（条件に合う記録が 1,000 件を超えました。条件を絞ってください）。一覧を出さない
+  expected: RESULT_LIMIT_OVER（条件に合う操作記録が 1,000 件（CSV は 100,000 行）を超えました。条件を絞ってください）。一覧を出さない
 - id: UT-786
   target:
     module: MD-22
@@ -50,7 +51,7 @@ items:
   input:
     利用者: 経理（SH-04）
     呼ぶ API: API-094 操作記録検索
-  expected: 403 FORBIDDEN（この操作はできません）。一覧を出さない
+  expected: 403 FORBIDDEN（この操作をする権限がありません）。一覧を出さない
 - id: UT-789
   target:
     module: MD-22
@@ -121,3 +122,107 @@ items:
     起動: 2027-04-06T03:00:00+09:00 の BT-14 の回
     受付記録: 3 行とも受付状態 済。A は受付日時 2027-04-05T02:59:00+09:00（24 時間 1 分前）、B は 2027-04-05T03:00:00+09:00（ちょうど 24 時間前）、C は 2027-04-05T03:01:00+09:00（23 時間 59 分前）
   expected: 期限の 24 時間を過ぎた A だけを消す（受付記録は B・C の 2 行が済のまま残る）。ジョブ記録は正常終了・受付記録の消した件数 1。同じ日に流し直しても B・C は消さない
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1329
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-179
+  input:
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    形: CSV
+    前提: 条件に合う記録 100,000 と 100,001 の 2 とおり
+  expected: 100,000 行は CSV 1 本を返す。100,001 行は RESULT_LIMIT_OVER を返し CSV 0 本
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1490
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  - FN-042
+  technique: 同値分割
+  aspect: 権限
+  decided_by:
+  - DC-187
+  input:
+    利用者: 経理（SH-04。利用者 ID U0004）
+    呼ぶ API: API-094 操作記録検索（使う権限が無い）
+  expected: 403 FORBIDDEN を返し、業務の更新の無い短いトランザクションで結果「拒否」の操作記録を 1 件（利用者 U0004）残す
+- id: UT-1491
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  - FN-042
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  decided_by:
+  - DC-187
+  input:
+    利用者: 経理（SH-04）
+    呼ぶ API: API-094（使う権限が無い）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 403 FORBIDDEN を返す（500 にしない）。操作記録は 0 件で、アプリのログに ERROR を 1 件出す
+- id: UT-1492
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  input:
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    結果: 拒否
+    前提: 成功の行 5 件と、拒否の行 2 件（1 件は登録の無いログイン ID nobody の失敗したログイン）
+  expected: 拒否の 2 件だけを返し、各行に結果「拒否」と入力ログイン ID（該当の行は nobody、ほかは空）を出す。CSV にも同じ 2 列がある
+- id: UT-1493
+  target:
+    module: MD-22
+    function: PurgeExpiredData.purge_sessions
+  fn:
+  - FN-043
+  - FN-042
+  technique: 境界値
+  aspect: 境界値
+  decided_by:
+  - DC-189
+  input:
+    起動: 2027-04-06T03:00:00+09:00 の BT-14 の回
+    セッション: A は期限 2027-04-06T02:59:59、B は期限 2027-04-06T03:00:01
+  expected: 期限を過ぎた A だけを消し、B は残る。ジョブ記録は正常終了
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1527
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: 同値分割
+  aspect: 入力の誤り
+  decided_by:
+  - DC-191
+  input:
+    形: CSV
+    前提: 入力ログイン ID が =1+1 の失敗したログインの行、+a の行、-a の行、@a の行、先頭がタブの行、先頭が改行の行が各 1 件
+  expected: CSV の入力ログイン ID の値はどれも頭に ' が付く（例 '=1+1）。日時と番号の項目には付けない
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1554
+  target:
+    module: MD-22
+    function: RecordOperation.record
+  fn:
+  - FN-043
+  technique: 同値分割
+  decided_by:
+  - DC-194
+  input:
+    操作: 利用者 byoin01 の氏名・メールアドレス・部署名を「架空 花子」「new@example.test」「用度課」に変える
+  expected: 操作記録の操作内容は対象の番号と変えた項目の名前（氏名・部署名・メールアドレス）だけで、「架空 花子」「new@example.test」「用度課」の値を含まない

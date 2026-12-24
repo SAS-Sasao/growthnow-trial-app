@@ -11,11 +11,12 @@ items:
   technique: エラー
   from: API-021#RESULT_LIMIT_OVER
   error: RESULT_LIMIT_OVER
+  pending: INQ-177
   input:
     出荷日の範囲: 2027-10-01〜2027-10-31
     物流センター: C01
     前提: 条件に合う行 3,001
-  expected: RESULT_LIMIT_OVER（条件を絞ってください）。一覧も CSV も出さない
+  expected: RESULT_LIMIT_OVER（条件に合う出荷が 1,000 件（CSV は 3,000 行）を超えました。条件を絞ってください）。一覧も CSV も出さない
 - id: UT-748
   target:
     module: MD-14
@@ -67,3 +68,20 @@ items:
     利用者: 経理（SH-04）
     呼ぶ API: API-021 出荷検索
   expected: 403 FORBIDDEN。一覧を出さない
+# ---- 2026-12-24 改訂の 5 回目（DC-193・194）
+- id: UT-1556
+  target:
+    module: MD-14
+    function: ListShipments.export_csv
+  fn:
+  - FN-039
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-021#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-194
+  input:
+    要求: GET /api/internal/shipments（CSV）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。CSV は返さない

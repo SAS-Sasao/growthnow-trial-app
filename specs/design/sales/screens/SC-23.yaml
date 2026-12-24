@@ -3,33 +3,44 @@ id: SC-23
 purpose: 情報システム部と内部監査の担当が、誰がいつ何をしたかの記録を条件で探して見る。条件に合う記録を CSV で出す（この参照と出力も操作記録に残る）
 basis:
   - 記録するのは登録・変更・取り消し・出力と、個人情報を含む画面の参照。5 年残し、見るのは情報システム部と内部監査の担当（FN-043・INQ-114）
-  - 探す手がかりは「この受注（請求書・医療機関）を誰が変えたか」（対象データ・対象キー）、「退職した人がいつまで使ったか」（利用者・操作日時）、「個人情報の画面を誰が見たか・何を出したか」（操作種別）、「どこから入ったか」（接続元）
-  - 内部監査の担当の役割は役割の一覧で決める（API-094 の x-roles。INQ-025）
+  - 探す手がかりは「この受注（請求書・医療機関）を誰が変えたか」（対象データ・対象キー）、「退職した人がいつまで使ったか」（利用者・操作日時）、「個人情報の画面を誰が見たか・何を出したか」（操作種別）、「どこから入ったか」（接続元）、「権限が無くて止めた操作・失敗したログインはどれか」（結果）
+  - 登録の無いログイン ID の操作は利用者が空になるので、入力されたログイン ID を出す（DC-187）
+  - 内部監査の担当の役割は INTERNAL_AUDIT（API-094 の x-roles。DC-177）
+decided_by: [DC-158, DC-186, DC-187]
+pattern: PT-01
+actions:
+  - {label: 探す, kind: 主}
+  - {label: 条件を消す, kind: 通常}
+  - {label: 操作記録の CSV を出す, kind: 通常}
+  - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
-    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
-    - {name: 検索条件, items: [操作日時, 利用者, 操作種別, 機能, 対象データ, 対象キー, 接続元, 探すのボタン]}
-    - {name: 一覧, items: [操作日時, 利用者, 操作種別, 機能 ID, 対象データ, 対象キー, 操作内容, 接続元]}
-    - {name: ボタン, items: [操作記録の CSV を出す]}
+    - {name: 見出し, items: [画面の名前, ログインした人]}
+    - {name: 検索条件, items: [操作日時, 利用者, 操作種別, 結果, 機能, 対象データ, 対象キー, 接続元, 探すのボタン, 条件を消すのボタン]}
+    - {name: 一覧, items: [操作日時, 利用者, 入力ログイン ID, 操作種別, 結果, 機能 ID, 対象データ, 対象キー, 操作内容, 接続元]}
+    - {name: 操作, items: [操作記録の CSV を出す, メニューに戻る]}
 search:
   - {name: 操作日時, kind: 範囲, maps_to: 操作記録.操作日時, type: timestamp, default: 今日の 0 時〜今}
-  - {name: 利用者, kind: 一致, maps_to: 操作記録.利用者 ID, type: string(36), note: 氏名・ログイン ID で利用者を探す小窓（API-086）から選ぶ}
-  - {name: 操作種別, kind: 複数選択, maps_to: 操作記録.操作種別, type: "enum(登録,変更,取り消し,出力,参照,ログイン,ログアウト)"}
+  - {name: 利用者, kind: 一致, maps_to: 操作記録.利用者 ID, type: string(36), note: 氏名・ログイン ID で利用者を探す小窓（PA-06。API-086）から選ぶ}
+  - {name: 操作種別, kind: 複数選択, maps_to: 操作記録.操作種別, type: enum}
+  - {name: 結果, kind: 選択, maps_to: 操作記録.結果, type: enum, default: 指定なし, note: 値は成功・拒否の 2 つだけなので、どちらか 1 つか指定なしで選ぶ（DC-187）}
   - {name: 機能, kind: 選択, maps_to: 操作記録.機能 ID, type: string(16), note: 選択肢は機能・画面の名前（ID を添える）}
   - {name: 対象データ, kind: 選択, maps_to: 操作記録.対象データ, type: string(64), note: 選択肢はエンティティの名前（受注・請求・医療機関 など）}
   - {name: 対象キー, kind: 一致, maps_to: 操作記録.対象キー, type: string(100), note: 受注番号・請求書番号・医療機関コードなど}
   - {name: 接続元, kind: 一致, maps_to: 操作記録.接続元, type: string(45)}
 list:
-  columns: [操作日時, 利用者, 操作種別, 機能 ID, 対象データ, 対象キー, 操作内容, 接続元]
+  columns: [操作日時, 利用者, 入力ログイン ID, 操作種別, 結果, 機能 ID, 対象データ, 対象キー, 操作内容, 接続元]
   sort: [{by: 操作日時, order: 降順}, {by: 操作記録番号, order: 降順}]
-  page: {size: 50, max: 1000, over: 条件を絞るよう出す（MSG-02）}
+  page: {size: 50, max: 1000, over: 条件を絞るよう出す（MSG-C08）}
   note: 操作内容の長い行は一覧では先頭だけ出し、行を開くと全部を出す
 fields:
   - {name: 操作日時（から）, io: 入力, area: 検索条件, maps_to: 操作記録.操作日時, type: timestamp, required: true, check: 操作日時（まで）以前で、5 年前より後であること}
   - {name: 操作日時（まで）, io: 入力, area: 検索条件, maps_to: 操作記録.操作日時, type: timestamp, required: true, check: 操作日時（から）以後であること}
   - {name: 操作日時, io: 表示, area: 一覧, maps_to: 操作記録.操作日時, type: timestamp}
   - {name: 利用者, io: 表示, area: 一覧, maps_to: 操作記録.利用者 ID, type: string(36), format: 利用者の氏名とログイン ID で出す}
-  - {name: 操作種別, io: 表示, area: 一覧, maps_to: 操作記録.操作種別, type: "enum(登録,変更,取り消し,出力,参照,ログイン,ログアウト)"}
+  - {name: 入力ログイン ID, io: 表示, area: 一覧, maps_to: 操作記録.入力ログイン ID, type: string(254), check: 利用者が空の行（登録の無いログイン ID の操作）だけ出す（DC-187）}
+  - {name: 操作種別, io: 表示, area: 一覧, maps_to: 操作記録.操作種別, type: enum}
+  - {name: 結果, io: 表示, area: 一覧, maps_to: 操作記録.結果, type: enum, format: 拒否はエラーの印と文字で出す}
   - {name: 機能 ID, io: 表示, area: 一覧, maps_to: 操作記録.機能 ID, type: string(16), format: 機能・画面の名前を添える}
   - {name: 対象データ, io: 表示, area: 一覧, maps_to: 操作記録.対象データ, type: string(64)}
   - {name: 対象キー, io: 表示, area: 一覧, maps_to: 操作記録.対象キー, type: string(100)}
@@ -37,14 +48,15 @@ fields:
   - {name: 接続元, io: 表示, area: 一覧, maps_to: 操作記録.接続元, type: string(45)}
 events:
   - {trigger: 画面を開く, action: 既定の条件（今日）で操作の記録を探す。この参照も操作記録に残る, api: API-094}
-  - {trigger: 探すのボタン, action: 条件で操作の記録を探す, api: API-094, message: MSG-01}
-  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-094, message: MSG-02}
+  - {trigger: 探すのボタン, action: 条件で操作の記録を探す, api: API-094, message: MSG-C10}
+  - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-094, message: MSG-C08}
   - {trigger: 一覧の行を開く, action: 操作内容の全部を出す}
-  - {trigger: 操作記録の CSV を出すのボタン, action: 今の条件で CSV を出す。出力として操作記録に残る, api: API-094, fn: FN-043, message: MSG-03}
+  - {trigger: 操作記録の CSV を出すのボタン, action: 今の条件で CSV を出す。出力として操作記録に残る, api: API-094, fn: FN-043, message: MSG-C18}
   - {trigger: 操作記録の CSV を出すのボタン（上限を超える）, action: 出さず、条件を絞るよう出す, api: API-094, message: MSG-04}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
-  - {id: MSG-01, kind: 情報, text: 条件に合う操作の記録はありません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: '条件に合う記録が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
-  - {id: MSG-03, kind: 完了, text: 操作記録の CSV を出しました, when: 出せた}
-  - {id: MSG-04, kind: 注意, text: 条件を絞ってください, when: CSV の上限を超えた（RESULT_LIMIT_OVER。上限の行数は INQ-179）}
+  - {ref: MSG-C10, vars: {対象: 操作記録}}
+  - {ref: MSG-C08, vars: {対象: 操作記録, 上限: '1,000'}, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {ref: MSG-C18, vars: {対象: 操作記録の CSV}, when: 出せた}
+  - {id: MSG-04, kind: 注意, text: '操作記録の CSV は 100,000 行までです。条件を絞ってください', when: CSV の上限を超えた（RESULT_LIMIT_OVER）, own: CSV の上限（画面の上限と違う行数。DC-158）を伝える}

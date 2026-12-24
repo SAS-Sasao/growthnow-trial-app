@@ -1,0 +1,587 @@
+# 単体テスト仕様 FN-050 パスワード再設定・変更（2026-12-24 の改訂）
+# 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
+items:
+- id: UT-1364
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-115
+  input:
+    ログイン ID: byoin01@example.test
+    利用者: 利用者 byoin01（ログイン ID byoin01@example.test・利用中）
+  expected: 202 を返し、30 分で切れる 1 回だけのリンクのメールを 1 通送る。操作記録 1 件。パスワードの値は残さない
+- id: UT-1365
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 権限
+  pending: INQ-115
+  input:
+    ログイン ID: 登録の無い nobody@example.test と、停止した利用者のログイン ID の 2 とおり
+  expected: どちらも登録があるときと同じ 202 と同じ本文を返し、メールは 0 通
+- id: UT-1366
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  pending: INQ-115
+  input:
+    ログイン ID: 254 文字と 255 文字と空の 3 とおり
+  expected: 254 文字は 202。255 文字と空は 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）
+- id: UT-1367
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-102#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-115
+  input:
+    ログイン ID: byoin01@example.test
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まず、メールは 0 通
+- id: UT-1368
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 二重登録
+  pending: INQ-115
+  input:
+    操作: 同じログイン ID で続けて 2 回申し込む
+  expected: 2 回とも同じ 202 を返す。利用者は 1 件のままで版は変わらず、操作記録は 2 件。セッションは消さない
+- id: UT-1369
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-115
+  input:
+    リンク: 発行から 29 分 59 秒
+    新しいパスワード: Kakuu-pass-2027
+  expected: 204 を返し、新しいパスワードになる。本人の全部のセッションが消える
+- id: UT-1370
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: API-103#RESET_TOKEN_INVALID
+  error: RESET_TOKEN_INVALID
+  pending: INQ-115
+  input:
+    リンク: 発行から 30 分 0 秒
+    新しいパスワード: Kakuu-pass-2027
+  expected: RESET_TOKEN_INVALID（メッセージ「このリンクは期限が切れたか、もう使われています。もう一度申し込んでください」）。パスワードは変わらない
+- id: UT-1371
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 二重登録
+  error: RESET_TOKEN_INVALID
+  pending: INQ-115
+  input:
+    リンク: 1 回使って設定した後の同じリンク（発行から 5 分）
+  expected: RESET_TOKEN_INVALID。パスワードは 1 回目の値のまま
+- id: UT-1372
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-31#新しいパスワード
+  error: PASSWORD_POLICY_VIOLATION
+  pending: INQ-119
+  input:
+    新しいパスワード: 11 文字（一覧に無く、ログイン ID を含まない）
+    リンク: 有効
+  expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらず、リンクの有効期限内は使える
+- id: UT-1373
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-31#新しいパスワード
+  pending: INQ-119
+  input:
+    新しいパスワード: 12 文字（一覧に無く、ログイン ID を含まない）
+    リンク: 有効
+  expected: 204 を返し設定する
+- id: UT-1374
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-31#新しいパスワード
+  pending: INQ-119
+  input:
+    新しいパスワード: 64 文字（一覧に無く、ログイン ID を含まない）
+    リンク: 有効
+  expected: 204 を返し設定する
+- id: UT-1375
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-31#新しいパスワード
+  error: PASSWORD_POLICY_VIOLATION
+  pending: INQ-119
+  input:
+    新しいパスワード: 65 文字（一覧に無く、ログイン ID を含まない）
+    リンク: 有効
+  expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらず、リンクの有効期限内は使える
+- id: UT-1376
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-103#PASSWORD_POLICY_VIOLATION
+  error: PASSWORD_POLICY_VIOLATION
+  pending: INQ-119
+  input:
+    新しいパスワード: よく使われる一覧にある password1234・ログイン ID を含む xx-byoin01@example.test・今と同じ値の 3 とおり
+    リンク: 有効
+  expected: どれも PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。パスワードは変わらない
+- id: UT-1377
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-103#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-115
+  input:
+    リンク: 有効
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まずパスワードは変わらない
+- id: UT-1378
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 状態遷移
+  aspect: 正常
+  pending: INQ-116
+  input:
+    利用者: jimu01（セッション 3 つ。いま使っているのは 1 つ）
+    今のパスワード: 正しい値
+    新しいパスワード: Kakuu-pass-2028
+  expected: 204 を返し変える。いまのセッションは残し、ほかの 2 つは消える
+- id: UT-1379
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-104#CURRENT_PASSWORD_MISMATCH
+  error: CURRENT_PASSWORD_MISMATCH
+  pending: INQ-116
+  input:
+    今のパスワード: 違う値
+    新しいパスワード: Kakuu-pass-2028
+  expected: CURRENT_PASSWORD_MISMATCH（メッセージ「今のパスワードが違います」）。パスワードもセッションも変わらない
+- id: UT-1380
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-32#新しいパスワード
+  error: PASSWORD_POLICY_VIOLATION
+  pending: INQ-119
+  input:
+    今のパスワード: 正しい値
+    新しいパスワード: 11 文字（一覧に無く、ログイン ID を含まない）
+  expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらない
+- id: UT-1381
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-32#新しいパスワード
+  pending: INQ-119
+  input:
+    今のパスワード: 正しい値
+    新しいパスワード: 12 文字（一覧に無く、ログイン ID を含まない）
+  expected: 204 を返し変える
+- id: UT-1382
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-32#新しいパスワード
+  pending: INQ-119
+  input:
+    今のパスワード: 正しい値
+    新しいパスワード: 64 文字（一覧に無く、ログイン ID を含まない）
+  expected: 204 を返し変える
+- id: UT-1383
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  aspect: 境界値
+  from: SC-32#新しいパスワード
+  error: PASSWORD_POLICY_VIOLATION
+  pending: INQ-119
+  input:
+    今のパスワード: 正しい値
+    新しいパスワード: 65 文字（一覧に無く、ログイン ID を含まない）
+  expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらない
+- id: UT-1384
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-104#PASSWORD_POLICY_VIOLATION
+  error: PASSWORD_POLICY_VIOLATION
+  pending: INQ-119
+  input:
+    今のパスワード: 正しい値
+    新しいパスワード: 今と同じ値
+  expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらない
+- id: UT-1385
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 権限
+  aspect: 権限
+  error: UNAUTHENTICATED
+  pending: INQ-116
+  input:
+    利用者: ログインしていない（セッションなし）
+  expected: 401 UNAUTHENTICATED（メッセージ「ログインの期限が切れました。ログインし直してください」）。何も変えない
+- id: UT-1386
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-104#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-116
+  input:
+    今のパスワード: 正しい値
+    新しいパスワード: Kakuu-pass-2028
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まずパスワードは変わらない
+- id: UT-1387
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-104#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  pending: INQ-116
+  input:
+    今のパスワード: 正しい値
+    起こすこと: 認証の仕組みの呼び出しが失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。操作記録もセッションの削除も戻し、パスワードは変わらない
+- id: UT-1388
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-117
+  input:
+    利用者: 情報システム部（SH-06）
+    対象: byoin01（版 3・セッション 1 つ）
+    版: 3
+  expected: 200 を返し版 4。仮のパスワードの案内メール 1 通、本人のセッションは 0。印がある間は PASSWORD_CHANGE_REQUIRED
+- id: UT-1389
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-105#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  pending: INQ-117
+  input:
+    利用者: 情報システム部
+    対象: byoin01（今の版 4）
+    版: 3
+  expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、仮のパスワードは発行せずセッションも消さない
+- id: UT-1390
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 二重登録
+  pending: INQ-117
+  input:
+    操作: 版 3 で発行のボタンを 2 回続けて送る
+  expected: 1 回目は版 4、2 回目は VERSION_CONFLICT。案内メールは 1 通
+- id: UT-1391
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: 権限
+  aspect: 権限
+  error: FORBIDDEN
+  pending: INQ-117
+  input:
+    利用者: 営業事務（SH-02）と、本番の認証の基盤がパスワードを持たない社内の利用者を対象にした情報システム部の 2 とおり
+  expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、発行しない
+- id: UT-1392
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  error: NOT_FOUND
+  pending: INQ-117
+  input:
+    対象: 停止した利用者と、無い利用者 ID の 2 とおり
+  expected: 404 NOT_FOUND（メッセージ「見つかりません」）。発行しない
+- id: UT-1393
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-105#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  pending: INQ-117
+  input:
+    対象: byoin01（版 3）
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、版 3 のまま、仮のパスワードは発行しない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1449
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-105#MAIL_NOT_REGISTERED
+  error: MAIL_NOT_REGISTERED
+  pending: INQ-117
+  input:
+    対象: メールアドレスの無い利用者（版 3）
+    版: 3
+  expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、案内を送れません」）。仮のパスワードは発行せず、版 3 のまま
+- id: UT-1450
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 入力の誤り
+  pending: INQ-115
+  input:
+    ログイン ID: メールアドレスの無い利用者と、登録の無い nobody の 2 とおり
+  expected: どちらも 202 と同じ案内を返し、メールは 0 通。操作記録を残す（nobody は利用者 ID が空で login_id_input に nobody）
+- id: UT-1451
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 正常
+  pending:
+  - INQ-115
+  - INQ-118
+  input:
+    前提: ロック中の byoin01（失敗 5 回）
+    リンク: 有効
+    新しいパスワード: Kakuu-pass-2029
+  expected: 設定でき、失敗の回数は 0・ロックは解け、すぐにログインできる
+- id: UT-1452
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: INTERNAL_ERROR
+  pending: INQ-116
+  input:
+    利用者: jimu01
+    起こすこと: 認証の仕組みの変更の後のコミットが失敗する
+  expected: 認証の側の新しいパスワードは残り、アプリのログに誤りを 1 件出し、500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）を返す。新しいパスワードでログインできる
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1498
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  pending: INQ-115
+  decided_by:
+  - DC-188
+  input:
+    ログイン ID: byoin01@example.test
+    前提: 直前の 1 時間に 4 通送っている
+    操作: 5 回目を申し込む
+  expected: 202。案内メールを 1 通送る（1 時間の 5 通目）。利用者の版は変わらない
+- id: UT-1499
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  pending: INQ-115
+  decided_by:
+  - DC-188
+  input:
+    ログイン ID: byoin01@example.test
+    前提: 直前の 1 時間に 5 通送っている
+    操作: 6 回目を申し込む
+  expected: 5 回目までと同じ 202 と本文を返し、メールは送らない。操作記録は残し、利用者の版は変わらない
+- id: UT-1500
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  pending: INQ-116
+  decided_by:
+  - DC-188
+  input:
+    利用者: jimu01（失敗の回数 3。ログインの失敗の分）
+    今のパスワード: 違う値
+  expected: 4 回目として数え、CURRENT_PASSWORD_MISMATCH。ロックせず、セッションは残る
+- id: UT-1501
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: 境界値
+  from: API-104#ACCOUNT_LOCKED
+  error: ACCOUNT_LOCKED
+  pending: INQ-116
+  decided_by:
+  - DC-188
+  input:
+    利用者: jimu01（失敗の回数 4。セッション 2 つ）
+    今のパスワード: 違う値
+  expected: 423 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）。ロックし、jimu01 のセッションは全部消える。パスワードは変わらない
+- id: UT-1506
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-103#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  pending: INQ-115
+  decided_by:
+  - DC-188
+  input:
+    リンク: 有効
+    新しいパスワード: Kakuu-pass-2027
+    起こすこと: 認証の仕組みの依頼が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、パスワードは変わらず、リンクは期限内なら使える。セッションも残る
+- id: UT-1507
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-105#INTERNAL_ERROR
+  error: INTERNAL_ERROR
+  input:
+    対象: byoin01（版 3・セッション 1 つ）
+    起こすこと: 認証の仕組みの依頼が失敗する
+  expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、版 3 のまま、セッションは 1 つ残り、案内メールは 0 通
+# ---- 2026-12-24 改訂（DC-188。再設定の申込は認証の仕組みの失敗を応答に出さない）
+- id: UT-1086
+  target: {module: MD-21, function: RequestPasswordReset.execute}
+  fn: [FN-050]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  pending: INQ-115
+  decided_by: [DC-188]
+  input: {ログイン ID: byoin01@example.test, 利用者: '利用者 byoin01（利用中）', 起こすこと: 認証の仕組み（IdentityProvider）への再設定の依頼が失敗する}
+  expected: 失敗のときも 202 を返し、応答の本文は依頼が通ったときと同じ文。案内のメールは 0 通。アプリのログに誤りを 1 件出し、利用者の版は変えない

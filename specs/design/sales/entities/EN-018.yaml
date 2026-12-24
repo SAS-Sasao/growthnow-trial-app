@@ -23,6 +23,6 @@ attributes:
   - {name: ロット番号管理要否, column: lot_managed, type: boolean, required: true}
   - {name: シリアル番号管理要否, column: serial_managed, type: boolean, required: true}
   - {name: 使用期限管理要否, column: expiry_managed, type: boolean, required: true}
-  - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code}
+  - {name: 税区分, column: tax_code, type: string(4), required: true, decided_by: [DC-100], description: "税区分コード（EN-017）。税区分は版の行なので DB の外部キーは張らず、登録・作成のときに使う日の版があることをアプリが確認する。税率が変わっても付け替えない"}
   - {name: 販売状態, column: sales_status, type: "enum(販売中,販売終了)", required: true}
   - {name: 販売終了日, column: discontinued_on, type: date}

@@ -4,7 +4,7 @@ id: EN-027
 name: 出荷指示明細
 concept: CE-014
 table: shipping_instruction_detail
-decided_by: [DC-097]
+decided_by: [DC-097, DC-154]
 kind: トランザクション
 tenant: false
 description: 出荷指示の行。受注明細 1 つに 1 行
@@ -12,15 +12,15 @@ history: {way: 履歴テーブル}
 attributes:
   - {name: 出荷指示番号, column: instruction_no, type: string(12), pk: true, fk: EN-026.instruction_no}
   - {name: 明細番号, column: line_no, type: integer, pk: true}
-  - {name: 受注明細, column: order_line_id, type: bigint, required: true, fk: EN-025.order_line_id}
+  - {name: 受注明細, column: order_line_id, type: bigint, required: true, unique: true, fk: EN-025.order_line_id, decided_by: [DC-195]}
   - {name: 指示数量, column: quantity, type: integer, required: true, description: 販売単位。受注残も指示に載せる}
-  - {name: 引当結果, column: allocation_result, type: "enum(未連絡,引当済,欠品)", required: true, decided_by: [DC-071], description: "出荷指示を作るときは未連絡で入れる。倉庫管理システムの応答を運ぶ IF が無いので出荷指示連携（FN-013）では変えない。引当済は出荷実績の取込（FN-014）でその明細の出荷実績を受け取ったときに入れる。欠品は倉庫管理システムから欠品の知らせを受けたときに入れる（受け方は INQ-173 の回答待ち。決まるまでは欠品にならない）"}
+  - {name: 引当結果, column: allocation_result, type: "enum(未連絡,引当済,欠品)", required: true, decided_by: [DC-071, DC-154], description: "出荷指示を作るときは未連絡で入れる。倉庫管理システムの応答を運ぶ IF が無いので出荷指示連携（FN-013）では変えない。引当済は出荷実績の取込（FN-014）でその明細の出荷実績を受け取ったときに入れる。欠品は出荷実績のファイルの数量 0 と欠品の印の行を受けたときに入れる（相手の仕様書で受けられるかは未確認）"}
 states:
   field: 引当結果
   initial: 未連絡
   transitions:
     - {from: 未連絡, to: 引当済, by: システム, decided_by: [DC-071], when: 出荷実績の取込（FN-014）でこの明細の出荷実績を受け取った}
-    - {from: 未連絡, to: 欠品, by: システム, decided_by: [DC-071], when: 出荷実績の取込（FN-014）で倉庫管理システムから欠品の知らせを受けた（受け方は INQ-173 の回答待ち）}
+    - {from: 未連絡, to: 欠品, by: システム, decided_by: [DC-071, DC-154], when: 出荷実績の取込（FN-014）で数量 0 と欠品の印の行を受けた（営業事務へメールで知らせ、受注明細は受注残のまま残す）}
     - {from: 欠品, to: 引当済, by: システム, decided_by: [DC-071], when: 欠品の後に入荷して、この明細の出荷実績を受け取った（受注明細は受注残のまま待っていた）}
   no_manual_end:
     - {state: 欠品, reason: 出荷しないと決めたときに人が終わらせるのは受注明細の打ち切り（EN-025。営業事務 SH-02）で、出荷指示明細の引当結果は倉庫管理システムの知らせの記録なので欠品のまま残す}

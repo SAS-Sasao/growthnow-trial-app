@@ -1,0 +1,398 @@
+# 画面の型と共通部品（この案件の原本。汎用版の雛形 templates/standards/ui-parts.yaml を写して業務の言葉に直した）。
+# 読むもの: tools/common_scan.py（spec_check の UI1〜UI15・繰り返しの数え方）・tools/design_books.py（画面一覧 DOC-D13 の 3・4 章）。
+# 繰り返しの候補の採否は docs/02-design/common-candidates.yaml に書く。
+# 色・書体・字の大きさ・余白・罫線の値はこのファイルの tokens が原本。考え方（なぜそうするか）は画面一覧（screens.yaml）の style に書き、値は二重に書かない。
+# 実装は tokens の role の名前を CSS の変数にして引く（例 color.role.文字 → --color-文字）。
+# やめるときは行を消さず、status: 廃止 と replaced_by（置き換え先の ID）を書く。
+meta: {title: 画面の型と共通部品, renders_to: [{doc: DOC-D13, part: "3"}, {doc: DOC-D13, part: "4"}]}
+
+# 文言の中の差し込みは、この書き方の 1 つに決める
+placeholder: "{項目名}"
+
+# 言い方の決め
+wording:
+  back: ["一覧へ戻る", "メニューに戻る", "開いた画面へ戻る", "入力を捨てて戻る", "ログインに戻る"]
+  suru: 付けない          # ボタンの文言の語尾の「する」は付けない（受注を登録）
+
+# 画面に扱いが要る、方式の共通のエラーのコード
+common_codes:
+  - VERSION_CONFLICT
+  - LOCK_TIMEOUT
+  - DUPLICATE_REQUEST
+  - IDEMPOTENCY_KEY_MISMATCH
+  - FORBIDDEN
+  - UNAUTHENTICATED
+  - PASSWORD_CHANGE_REQUIRED
+  - OPERATION_LOG_FAILED
+  - RESULT_LIMIT_OVER
+  - REPORT_OUTPUT_FAILED
+  - DUPLICATE_KEY
+  - VALIDATION_ERROR
+
+# 画面の型（PT-NN）。areas は型が持つ区画、slots は業務ごとの区画を差し込む口の名前
+patterns:
+  - {id: PT-01, name: 検索と一覧, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [extra], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-09, PA-10, PA-11, PA-12, PA-13, PA-14, PA-21], use: "条件で探し、一覧で見る"}
+  - {id: PT-02, name: 検索と一覧と選んだ 1 件, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-13, PA-14, PA-15, PA-16, PA-20, PA-22], use: "一覧で選んだ 1 件の中身を、下か右の区画で見て直す"}
+  - {id: PT-03, name: 検索と一覧と一括の操作, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [bulk], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15], use: "一覧で行を選び、まとめて操作する"}
+  - {id: PT-04, name: 対象を切り替える一覧, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [tabs], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-09, PA-10, PA-11, PA-12, PA-14], use: "タブで対象を切り替え、条件と列が替わる"}
+  - {id: PT-05, name: 帳票の出力, areas: ["見出し", "検索条件", "操作"], slots: [report, preview], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-09, PA-11, PA-12, PA-13, PA-14], use: "帳票を選び、条件を指定して、見本を確認して出す"}
+  - {id: PT-06, name: 伝票型の登録, areas: ["見出し", "操作"], slots: [header, lines, summary], parts: [PA-01, PA-04, PA-05, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16, PA-18], use: "伝票の見出しと明細の表を入れて登録する"}
+  - {id: PT-07, name: 照会, areas: ["見出し", "操作"], slots: [header, lines], parts: [PA-01, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-16], use: "伝票の形で表示し、取消などの操作を持つ"}
+  - {id: PT-08, name: マスタの登録, areas: ["見出し", "操作"], slots: [sections], parts: [PA-01, PA-04, PA-05, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16], use: "区画ごとに入力して保存する"}
+  - {id: PT-09, name: メニュー, areas: ["見出し"], slots: [notices, menu], parts: [PA-07, PA-11, PA-12, PA-14, PA-17], use: "知らせの件数と、業務ごとの入口"}
+  - {id: PT-10, name: ログイン, areas: [], slots: [entry, result], parts: [PA-07, PA-11, PA-14, PA-15, PA-19], use: "利用者を確認して入る（ログインの前の画面）"}
+  - {id: PT-11, name: 取込エラーの再処理, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail, reason], parts: [PA-01, PA-02, PA-03, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-16, PA-22], use: "取り込めなかった行の理由を見て、直す・取り消す・送り直す"}
+  - {id: PT-12, name: 承認, areas: ["見出し", "検索条件", "一覧", "操作"], slots: [detail], parts: [PA-01, PA-02, PA-03, PA-06, PA-07, PA-08, PA-09, PA-10, PA-11, PA-12, PA-14, PA-15, PA-16, PA-22], use: "一覧から 1 件を選び、承認か差し戻しを決める"}
+  - {id: PT-13, name: 本人の入力, areas: ["見出し", "操作"], slots: [sections, result], parts: [PA-01, PA-07, PA-08, PA-11, PA-14, PA-15, PA-19], use: "利用者が自分の情報（パスワード）を入れて変える"}
+  - {id: PT-14, name: 案内, areas: ["見出し", "操作"], slots: [guide], parts: [PA-07, PA-11, PA-14, PA-19], use: "何が起きたか・使い方・窓口を読み、戻る"}
+
+# 共通部品（PA-NN）。rules は決め事、defaults は画面が書かなければ使う値、handles はその部品が扱う共通のエラーのコード
+# checked_by は、その決め事を機械で確認する検査の番号。無ければ 目視（レビューで見る。件数は UI15）
+# wraps は部品の元の道具（module か module#名前）。業務の画面が直接読み込むと UI11。案件の技術スタックに合わせて直す
+parts:
+  - id: PA-01
+    name: 操作の帯
+    a11y:
+      - {sc: "2.1.1", rule: "すべての操作をキーボードでも動かせる", checked_by: 目視}
+      - {sc: "2.4.7", rule: "選んでいる操作に枠を出す", checked_by: 目視}
+      - {sc: "2.5.8", rule: "押す所は縦と横が 24px 以上", checked_by: 目視}
+      - {sc: "3.3.4", rule: "取り返せない操作は、送る前に内容を見直してやめられる", checked_by: UI5}
+    rules:
+      - {rule: "位置は一覧や明細の下に固定する", checked_by: 目視}
+      - {rule: "並びは、主な操作・通常の操作・取り返せない操作・戻るの順", checked_by: 目視}
+      - {rule: "主な操作は、役割と開き方ごとに 1 つだけにする", checked_by: UI5}
+      - {rule: "役割や開き方で主な操作が替わる画面は、操作の種類の「主」に新しく入れるときの操作を書き、替わる先を画面の決め事（basis）に書く。色と Ctrl と Enter は、そのとき主になる操作に付ける", checked_by: 目視}
+      - {rule: "主な操作は色で区別する", checked_by: 目視}
+      - {rule: "取り返せない操作は、必ず確認の窓を通す", checked_by: UI5}
+      - {rule: "取り返せない操作は、別の見た目にする", checked_by: 目視}
+      - {rule: "押せないときは、理由を添えて見せる", checked_by: 目視}
+      - {rule: "主な操作は Ctrl と Enter、戻るは Esc のキーでも動かせる", checked_by: 目視}
+      - {rule: "探す・条件を消すのボタンは検索条件の区画に、1 つの区画だけに使うボタンはその区画に置き、残りを帯に置く", checked_by: 目視}
+  - id: PA-02
+    name: 一覧の表
+    wraps: ["antd#Table", "@mui/material#Table", "@mui/x-data-grid", "@tanstack/react-table", "ag-grid-react", "react-data-grid"]
+    defaults: {size: 50, max: 1000, csv_max: 60000}
+    handles: [RESULT_LIMIT_OVER]
+    a11y:
+      - {sc: "1.3.1", rule: "見出しの行と列を表の作りで示す", checked_by: 目視}
+      - {sc: "2.1.1", rule: "行の選択と並べ替えをキーボードでも行える", checked_by: 目視}
+      - {sc: "2.4.11", rule: "固定した見出しや操作の帯に、選んでいる行が隠れない", checked_by: 目視}
+    rules:
+      - {rule: "見出しの行を固定し、列の幅を変えられる", checked_by: 目視}
+      - {rule: "数値と金額は右に寄せる", checked_by: 目視}
+      - {rule: "0 件のときと上限を超えたときは、共通のメッセージを出す", checked_by: UI2}
+      - {rule: "ページ送りは、件数・今のページ・前と次を出す", checked_by: 目視}
+      - {rule: "列の見出しで並べ替えるのは、並べ替えてよいと決めた列だけ", checked_by: UI3}
+      - {rule: "行は Enter のキーでも選べる", checked_by: 目視}
+  - id: PA-03
+    name: 検索条件
+    a11y:
+      - {sc: "3.3.2", rule: "欄に名前を付け、入れ方の例を示す", checked_by: 目視}
+      - {sc: "2.4.3", rule: "左から右、上から下の順に移る", checked_by: 目視}
+    rules:
+      - {rule: "範囲は「から」と「まで」で入れ、今日・今週・今月を 1 押しで選べる", checked_by: 目視}
+      - {rule: "既定の条件を画面ごとに決め、「条件を消す」で既定に戻す", checked_by: 目視}
+      - {rule: "Enter のキーで探す", checked_by: 目視}
+      - {rule: "同じ対象の条件は名前と探し方をそろえる。商品・医療機関・病院は小窓で探して選びコードで一致、番号は一致、日付は範囲、状態は複数選択にする。違えるときは、その画面の検索条件に業務の理由を書く", checked_by: 目視}
+      - {rule: "画面を戻ったときも条件を残す", checked_by: 目視}
+  - id: PA-04
+    name: 明細の入力の表
+    a11y:
+      - {sc: "2.1.2", rule: "キーボードで表の外へ抜けられる", checked_by: 目視}
+      - {sc: "3.3.1", rule: "誤りのある行と欄を文字で示す", checked_by: 目視}
+    rules:
+      - {rule: "矢印のキーで動き、最後の行で Enter を押すと行を足す", checked_by: 目視}
+      - {rule: "行を消せる。行の上限を画面ごとに決める", checked_by: 目視}
+      - {rule: "行ごとの確認の結果と印を出す", checked_by: 目視}
+      - {rule: "合計の行を出し、合計の上は二重の罫線（帳簿の合計線）にする", checked_by: 目視}
+  - id: PA-05
+    name: コードで名前を引く欄
+    handles: [MASTER_NOT_FOUND]
+    a11y:
+      - {sc: "4.1.3", rule: "引いた名前と、引けないことを読み上げに伝える", checked_by: 目視}
+      - {sc: "3.3.7", rule: "一度入れた値を入れ直させない", checked_by: 目視}
+    rules:
+      - {rule: "コードを入れて Enter を押すと名前を引き、隣に出す", checked_by: 目視}
+      - {rule: "引けないときは、その場で印を付ける", checked_by: 目視}
+      - {rule: "名前とカナの一部でも引ける", checked_by: 目視}
+  - id: PA-06
+    name: 探して選ぶ小窓
+    wraps: ["antd#Modal", "antd#Drawer", "@mui/material#Dialog", "react-modal"]
+    a11y:
+      - {sc: "2.1.2", rule: "キーボードで閉じて元の欄へ戻れる", checked_by: 目視}
+      - {sc: "2.4.3", rule: "開くと小窓の中へ、閉じると元の欄へ移る", checked_by: 目視}
+    rules:
+      - {rule: "条件と一覧の列は、何を探すかごとに次のとおりにし、画面ごとに変えない", checked_by: 目視}
+      - {rule: "医療機関の小窓（API-038）: 条件は医療機関コード（一致）・医療機関名かカナの一部・医療機関種別・担当営業所。列は医療機関コード・医療機関名・医療機関種別・担当営業所・取引状態", checked_by: 目視}
+      - {rule: "商品の小窓（社内。API-052）: 条件は商品コード（一致）・商品名かカナか規格の一部・メーカー名の一部・GS1 バーコード番号（一致）。列は商品コード・商品名・規格・メーカー名・販売単位・販売状態", checked_by: 目視}
+      - {rule: "商品の小窓（医療機関向け。API-015）: 条件は商品名か規格かメーカー名の一部・GS1 バーコード番号（一致）。列は商品名・規格・メーカー名・販売単位・単価", checked_by: 目視}
+      - {rule: "請求先の小窓（API-048）: 条件は請求先コード（一致）・請求先名か振込名義カナの一部・請求区分。列は請求先コード・請求先名・請求区分・締め日区分", checked_by: 目視}
+      - {rule: "利用者の小窓（API-086）: 条件は氏名かログイン ID の一部・利用者区分・利用状態。列は氏名・ログイン ID・利用者区分・利用状態", checked_by: 目視}
+      - {rule: "小窓の中でも、0 件のときは MSG-C10、1,000 件を超えたときは MSG-C08 を、探す物の名前を差し込んで出す", checked_by: 目視}
+      - {rule: "選ぶと元の欄に戻す", checked_by: 目視}
+      - {rule: "キーボードで閉じられる", checked_by: 目視}
+  - id: PA-07
+    name: メッセージ
+    wraps: ["antd#message", "antd#notification", "antd#Alert", "@mui/material#Snackbar", "@mui/material#Alert", "react-toastify", "sonner", "react-hot-toast"]
+    handles: [VALIDATION_ERROR, OPERATION_LOG_FAILED, DUPLICATE_KEY, INTERNAL_ERROR]
+    a11y:
+      - {sc: "1.4.1", rule: "色だけで種類を伝えない", checked_by: 目視}
+      - {sc: "3.3.1", rule: "誤りを文字で示す", checked_by: 目視}
+      - {sc: "3.3.3", rule: "直し方が分かるときは書く", checked_by: 目視}
+      - {sc: "4.1.3", rule: "操作の位置を動かさずに読み上げに伝える", checked_by: 目視}
+    rules:
+      - {rule: "完了は短い時間だけ出し、注意とエラーは消すまで残す", checked_by: 目視}
+      - {rule: "確認は窓で出し、欄の誤りは欄の下に出す", checked_by: 目視}
+      - {rule: "色だけに頼らず、記号と文字を並べる", checked_by: 目視}
+      - {rule: "エラーの文言は、何が起きたかと次にすることを書く", checked_by: 目視}
+  - id: PA-08
+    name: 同時に操作したときの扱い
+    handles: [VERSION_CONFLICT, LOCK_TIMEOUT, DUPLICATE_REQUEST, IDEMPOTENCY_KEY_MISMATCH]
+    a11y:
+      - {sc: "3.3.7", rule: "保存できなかったときも入力を残す", checked_by: 目視}
+      - {sc: "4.1.3", rule: "保存できなかった理由を読み上げに伝える", checked_by: 目視}
+    rules:
+      - {rule: "他の人が先に更新したときは保存せず、読み直す操作を出し、入力は残す", checked_by: 目視}
+      - {rule: "混み合っているときは、もう一度操作できる", checked_by: 目視}
+      - {rule: "同じボタンを続けて押しても、1 回だけ受け付ける", checked_by: 目視}
+  - id: PA-09
+    name: 書式
+    a11y:
+      - {sc: "1.4.1", rule: "増減や状態は記号と文字でも分かるようにする", checked_by: 目視}
+    rules:
+      - {rule: "項目の型ごとの表し方は、書式の表のとおりにそろえる", checked_by: 目視}
+  - id: PA-10
+    name: 区分の値
+    a11y:
+      - {sc: "1.4.1", rule: "状態の色には文字を並べる", checked_by: 目視}
+      - {sc: "3.2.4", rule: "同じ状態は、すべての画面で同じ名前と印にする", checked_by: 目視}
+    rules:
+      - {rule: "区分の値の並びは 1 か所で決め、どの画面でも同じ順に出す", checked_by: UI7}
+      - {rule: "状態の印は、色・記号・文字をそろえる", checked_by: 目視}
+      - {rule: "記号は、確定と完了が ●（完了の色）、保留と要確認が ▲（注意の色）、拒否とエラーが ✕（エラーの色）、取り消しと打ち切りが －（取り消しの色）、処理の途中が ○（操作の色）。印は細い枠で囲み、はんこの欄のように同じ幅にする", checked_by: 目視}
+  - id: PA-11
+    name: 読み込み中
+    a11y:
+      - {sc: "4.1.3", rule: "読み込み中と終わったことを伝える", checked_by: 目視}
+    rules:
+      - {rule: "読み込みの間は、表の形の骨組みを出す", checked_by: 目視}
+      - {rule: "処理の途中は、ボタンを二度押せないようにする", checked_by: 目視}
+      - {rule: "時間のかかる出力は、進み具合を出し、取り消せる", checked_by: 目視}
+  - id: PA-12
+    name: 権限での出し分け
+    handles: [FORBIDDEN]
+    a11y:
+      - {sc: "3.2.3", rule: "権限で項目が減っても、残る項目の並び順を変えない", checked_by: 目視}
+    rules:
+      - {rule: "使えない操作は出さない", checked_by: 目視}
+      - {rule: "画面に出さないだけでなく、操作を受けたときにも権限を確認する", checked_by: 目視}
+  - id: PA-13
+    name: CSV と PDF の出力
+    handles: [REPORT_OUTPUT_FAILED]
+    a11y:
+      - {sc: "3.2.4", rule: "出力の操作の名前を、すべての画面でそろえる", checked_by: 目視}
+      - {sc: "4.1.3", rule: "出力の途中と終わりを伝える", checked_by: 目視}
+    rules:
+      - {rule: "今の条件で出す。画面の上限と CSV の上限は分ける", checked_by: 目視}
+      - {rule: "出力は操作の記録に残す", checked_by: 目視}
+      - {rule: "作れなかったときは、共通のメッセージを出す", checked_by: 目視}
+  - id: PA-14
+    name: 見出しとメニュー
+    handles: [UNAUTHENTICATED, PASSWORD_CHANGE_REQUIRED]
+    a11y:
+      - {sc: "2.4.2", rule: "画面ごとに内容の分かる題を付ける", checked_by: 目視}
+      - {sc: "3.2.3", rule: "メニューは、どの画面でも同じ順に並べる", checked_by: 目視}
+      - {sc: "3.2.6", rule: "困ったときの連絡先の入口は、同じ位置に置く", checked_by: 目視}
+    rules:
+      - {rule: "画面の名前・ログインした人・役割・知らせを出す", checked_by: 目視}
+      - {rule: "戻る先は、決めた言い方で出す", checked_by: UI8}
+      - {rule: "戻るは、どの画面でも操作の帯の最後に置く（見出しには置かない）", checked_by: 目視}
+      - {rule: "見出しの右に、ヘルプ・問合せ窓口への入口を置く", checked_by: 目視}
+      - {rule: "仮のパスワードで使っている間は、パスワード変更の画面へ進ませ、ほかの画面を開かせない", checked_by: 目視}
+  - id: PA-15
+    name: 入力の欄
+    a11y:
+      - {sc: "3.3.2", rule: "欄に名前を付け、必須は文字で示し、入れ方の例を添える", checked_by: 目視}
+      - {sc: "3.3.1", rule: "誤りは欄の下に文字で示す", checked_by: 目視}
+      - {sc: "1.3.5", rule: "ログイン ID とパスワードの欄は、用途を示して保管の道具が入れられるようにする", checked_by: 目視}
+    rules:
+      - {rule: "文字・数・日付・選択・チェックの欄は、同じ部品で組む", checked_by: 目視}
+      - {rule: "必須と範囲の誤りは、その場で確認して欄の下に出す", checked_by: 目視}
+      - {rule: "パスワードの欄は、伏せ字と表示の切り替えを持ち、貼り付けを止めない", checked_by: 目視}
+  - id: PA-16
+    name: 項目の表示
+    a11y:
+      - {sc: "1.3.1", rule: "名前と値の組を、作りで示す", checked_by: 目視}
+    rules:
+      - {rule: "照会と伝票の見出しは、名前と値の組を罫線で区切って並べる", checked_by: 目視}
+      - {rule: "番号とコードは等幅の字で左に、金額と数量は右に寄せる", checked_by: 目視}
+      - {rule: "合計の値の上は二重の罫線にする", checked_by: 目視}
+  - id: PA-17
+    name: 知らせの件数
+    a11y:
+      - {sc: "1.4.1", rule: "件数は色でなく、記号と文字と数で示す", checked_by: 目視}
+      - {sc: "4.1.3", rule: "件数の知らせを読み上げに伝える", checked_by: 目視}
+    rules:
+      - {rule: "0 件は出さず、件数を押すと一覧へ進む", checked_by: 目視}
+  - id: PA-18
+    name: バーコードの読み取り
+    a11y:
+      - {sc: "1.1.1", rule: "読み取りの枠に、何を読むかの説明を付ける", checked_by: 目視}
+      - {sc: "2.1.1", rule: "カメラを使わず、番号を手で入れて確認できる", checked_by: 目視}
+    rules:
+      - {rule: "読めたら結果を下の表に積み、読めないときは手で入れる欄を出す", checked_by: 目視}
+      - {rule: "手で入れた行は、読取方法を手入力として残す", checked_by: 目視}
+  - id: PA-19
+    name: 案内の区画
+    a11y:
+      - {sc: "1.3.1", rule: "見出しと段落と箇条を、作りで示す", checked_by: 目視}
+      - {sc: "4.1.3", rule: "結果の案内は、読み上げに伝える", checked_by: 目視}
+    rules:
+      - {rule: "何が起きたか、次にすること、問合せの窓口の順に並べる", checked_by: 目視}
+      - {rule: "次にすることは、押せる入口（戻る・ログイン・ヘルプ）にする", checked_by: 目視}
+  - id: PA-20
+    name: ファイルの取り込み
+    a11y:
+      - {sc: "2.1.1", rule: "ファイルの選択と取り込みを、キーボードで行える", checked_by: 目視}
+      - {sc: "4.1.3", rule: "取り込んだ件数と残った件数を読み上げに伝える", checked_by: 目視}
+    rules:
+      - {rule: "ファイルを選び、名前を確認してから取り込む", checked_by: 目視}
+      - {rule: "取り込んだ件数・処理した件数・残った件数を出す", checked_by: 目視}
+  - id: PA-21
+    name: 処理の状況
+    a11y:
+      - {sc: "4.1.3", rule: "状況が変わったことを読み上げに伝える", checked_by: 目視}
+    rules:
+      - {rule: "受け付けた番号・受け付けた時刻・状況を出し、自動で見に行く間は止める操作を出す", checked_by: 目視}
+  - id: PA-22
+    name: 選んだ 1 件の区画
+    a11y:
+      - {sc: "2.4.3", rule: "行を選ぶと、区画の見出しへ移り、閉じると元の行へ戻る", checked_by: 目視}
+      - {sc: "3.3.7", rule: "一覧の条件と選んだ行を残す", checked_by: 目視}
+    rules:
+      - {rule: "一覧の下か右に置き、選んだ行と区画の番号を見比べられるようにする", checked_by: 目視}
+
+# 色・書体・字の大きさ・余白・罫線（デザイントークン）。形は W3C Design Tokens Community Group の下書きの $type・$value・{道} の参照に合わせる。
+# base は素の値、role は意味の名前（base を指す）。画面と実装は role の名前で引き、色や px の値を直に書かない。
+# 考え方は「伝票と台帳」（screens.yaml の style）。地は帳簿の紙に寄せた冷たい薄い灰緑、区画は罫線で分け、合計は二重の罫線にする。
+tokens:
+  color:
+    $type: color
+    base:
+      墨: {$value: "#17211F"}
+      薄墨: {$value: "#46524F"}
+      台紙: {$value: "#EDF0EE"}
+      白紙: {$value: "#FFFFFF"}
+      帳面: {$value: "#E0E8E4"}
+      縞: {$value: "#F5F8F6"}
+      罫緑: {$value: "#6F807A"}
+      細罫: {$value: "#C5D0CB"}
+      藍: {$value: "#1C4A7E"}
+      煉瓦: {$value: "#9E2F1F"}
+      琥珀: {$value: "#7F4E00"}
+      常磐: {$value: "#1F5C37"}
+      鼠: {$value: "#555E5B"}
+    role:
+      文字: {$value: "{color.base.墨}", $description: "本文と見出し"}
+      補足の文字: {$value: "{color.base.薄墨}", $description: "説明・単位・入れ方の例"}
+      地: {$value: "{color.base.台紙}", $description: "画面の地"}
+      面: {$value: "{color.base.白紙}", $description: "表と区画の面・入力の欄"}
+      見出しの面: {$value: "{color.base.帳面}", $description: "表の見出しの行・区画の見出し・番号の欄"}
+      縞の面: {$value: "{color.base.縞}", $description: "明細の表の偶数の行"}
+      操作: {$value: "{color.base.藍}", $description: "主な操作のボタン 1 つ・リンク・処理の途中の印"}
+      操作の文字: {$value: "{color.base.白紙}", $description: "主な操作のボタンの文字"}
+      罫線: {$value: "{color.base.罫緑}", $description: "入力の欄の枠・区画の区切り・合計の二重線"}
+      細い罫線: {$value: "{color.base.細罫}", $description: "表の行の区切り（飾りで、情報を持たせない）"}
+      焦点の枠: {$value: "{color.base.藍}", $description: "キーボードで選んでいる所の枠"}
+      エラー: {$value: "{color.base.煉瓦}", $description: "エラーと拒否。取り返せない操作の文字と枠"}
+      注意: {$value: "{color.base.琥珀}", $description: "保留と要確認"}
+      完了: {$value: "{color.base.常磐}", $description: "確定と完了"}
+      取り消し: {$value: "{color.base.鼠}", $description: "取り消しと打ち切り"}
+  family:
+    $type: fontFamily
+    base:
+      本文の書体: {$value: "'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif", $description: "本文と見出し"}
+      番号の書体: {$value: "'BIZ UDGothic', 'MS Gothic', monospace", $description: "番号・コード・ロット番号・金額・数量（桁をそろえる）"}
+  font:
+    $type: dimension
+    base:
+      大: {$value: {value: 20, unit: px}, $description: "画面の名前"}
+      中: {$value: {value: 15, unit: px}, $description: "区画の見出し"}
+      小: {$value: {value: 13, unit: px}, $description: "社内の画面（PC）の本文と表"}
+      携帯: {$value: {value: 16, unit: px}, $description: "医療機関向けのスマートフォン・タブレットの本文と入力の欄"}
+  space:
+    $type: dimension
+    base:
+      狭い: {$value: {value: 4, unit: px}}
+      標準: {$value: {value: 8, unit: px}}
+      広い: {$value: {value: 16, unit: px}}
+      区画の間: {$value: {value: 24, unit: px}}
+  size:
+    $type: dimension
+    base:
+      行の高さ: {$value: {value: 32, unit: px}, $description: "社内の表の行"}
+      押す所の最小: {$value: {value: 24, unit: px}, $description: "社内の画面の下限"}
+      指で押す所: {$value: {value: 44, unit: px}, $description: "医療機関向けのスマートフォン・タブレット"}
+      角の丸み: {$value: {value: 2, unit: px}}
+      罫線の太さ: {$value: {value: 1, unit: px}}
+      焦点の枠の太さ: {$value: {value: 2, unit: px}, $description: "面から 2px 離して描く"}
+
+# 使いやすさの基準と、色の対比を確認する組。kind は 文字（4.5 対 1 以上）・大きい文字（3 対 1 以上）・部品（枠や線。3 対 1 以上）
+accessibility:
+  target: "WCAG 2.2 の適合の水準 AA"
+  basis: "国内の規格 JIS X 8341-3:2016 は WCAG 2.0 と一致する（WCAG 2.2 に対応する改正は作業中）。客先の求める水準があれば合わせる"
+contrast:
+  - {fg: color.role.文字, bg: color.role.地, kind: 文字, use: 本文}
+  - {fg: color.role.文字, bg: color.role.面, kind: 文字, use: 表の中の文字}
+  - {fg: color.role.文字, bg: color.role.見出しの面, kind: 文字, use: 表の見出し}
+  - {fg: color.role.文字, bg: color.role.縞の面, kind: 文字, use: 明細の偶数の行}
+  - {fg: color.role.補足の文字, bg: color.role.面, kind: 文字, use: 説明と単位}
+  - {fg: color.role.補足の文字, bg: color.role.地, kind: 文字, use: 地の上の説明}
+  - {fg: color.role.操作の文字, bg: color.role.操作, kind: 文字, use: 主な操作のボタン}
+  - {fg: color.role.操作, bg: color.role.面, kind: 文字, use: リンクと処理の途中の印}
+  - {fg: color.role.エラー, bg: color.role.面, kind: 文字, use: エラーの文言}
+  - {fg: color.role.注意, bg: color.role.面, kind: 文字, use: 注意の文言}
+  - {fg: color.role.完了, bg: color.role.面, kind: 文字, use: 完了の文言}
+  - {fg: color.role.取り消し, bg: color.role.面, kind: 文字, use: 取り消しの印}
+  - {fg: color.role.罫線, bg: color.role.面, kind: 部品, use: 入力の欄の枠}
+  - {fg: color.role.罫線, bg: color.role.地, kind: 部品, use: 区画の区切り}
+  - {fg: color.role.焦点の枠, bg: color.role.地, kind: 部品, use: 選んでいる所の枠}
+
+# 書式（項目の型ごとの表し方）
+formats:
+  - {name: 金額, match: "decimal", format: "3 桁ごとのカンマと「円」を付け、番号の書体で右に寄せる。小数を持つ単価は小数 2 桁で出す"}
+  - {name: 数量, match: "integer", format: "3 桁ごとのカンマを付け、単位を添えて右に寄せる"}
+  - {name: 日付, match: "date", format: "yyyy/m/d（西暦。月と日は 0 で埋めない）"}
+  - {name: 日時, match: "timestamp", format: "日本時間の yyyy/m/d HH:mm（24 時間）"}
+  - {name: 番号とコード, match: "string", format: "受注番号・コード・ロット番号・シリアル番号は、番号の書体でそのまま出す（0 で埋めた桁を落とさない）"}
+  - {name: 状態の印, match: "enum", format: "記号と文字を細い枠に入れ、色は意味で固定する"}
+  - {name: 真偽, match: "boolean", format: "当てはまるときだけ、意味の言葉（緊急・出荷停止など）で出す"}
+  - {name: 空の値, match: "none", format: "値が無い欄は「－」で出し、0 は 0 と出す"}
+
+# 共通メッセージ（MSG-CNN）。code は API のエラーのコード、words は画面の「出る場面」に含まれると当たる言葉。
+# each: true は、欄ごと・場面ごとの文言を画面が持ってよいコード（共通の文言はまとめの知らせに使う）
+messages:
+  - {id: MSG-C01, kind: エラー, code: VERSION_CONFLICT, words: ["版が合わない", "版が違う"], when: "他の人が先に更新した（版の食い違い）", text: "他の人が先に更新しました。読み直してから、もう一度操作してください。"}
+  - {id: MSG-C02, kind: エラー, code: LOCK_TIMEOUT, words: ["混み合"], when: "混み合っていて処理できない", text: "混み合っています。もう一度操作してください。"}
+  - {id: MSG-C03, kind: 注意, code: DUPLICATE_REQUEST, words: [], when: "同じ操作を 2 回受け付けた", text: "同じ操作を受け付けています。結果を一覧で確認してください。"}
+  - {id: MSG-C04, kind: エラー, code: IDEMPOTENCY_KEY_MISMATCH, words: [], when: "受付の番号と中身が合わない", text: "操作をやり直してください。画面を開き直してから、もう一度入力してください。"}
+  - {id: MSG-C05, kind: エラー, code: FORBIDDEN, words: [], when: "使う権限が無い", text: "この操作をする権限がありません。"}
+  - {id: MSG-C06, kind: 注意, code: UNAUTHENTICATED, words: ["セッションが切れた", "ログインの期限"], when: "ログインの期限が切れた", text: "ログインの期限が切れました。ログインし直してください。"}
+  - {id: MSG-C07, kind: エラー, code: OPERATION_LOG_FAILED, words: [], when: "操作の記録を残せない", text: "操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください。"}
+  - {id: MSG-C08, kind: 注意, code: RESULT_LIMIT_OVER, words: [], when: "出せる上限を超えた", text: "条件に合う{対象}が{上限}件を超えました。条件を絞ってください。"}
+  - {id: MSG-C09, kind: エラー, code: VALIDATION_ERROR, each: true, words: [], when: "入力に誤りがある", text: "入力に誤りがあります。印の付いた欄を直してください。"}
+  - {id: MSG-C10, kind: 情報, words: ["0 件"], when: "探した結果が 0 件", text: "条件に合う{対象}はありません。"}
+  - {id: MSG-C11, kind: 確認, words: [], when: "1 件を選んで取り消す前", text: "{対象} {番号} を取り消します。取り消すと戻せません。取り消しますか。"}
+  - {id: MSG-C12, kind: 確認, words: ["入力が残っている"], when: "入力が残ったまま戻る・閉じる", text: "入力した内容を捨てて戻りますか。"}
+  - {id: MSG-C13, kind: 完了, words: ["登録できた"], when: "登録できた", text: "{対象}を登録しました。"}
+  - {id: MSG-C14, kind: 完了, words: ["変更できた"], when: "変更できた", text: "{対象}を変更しました。"}
+  - {id: MSG-C15, kind: エラー, code: REPORT_OUTPUT_FAILED, words: [], when: "一覧・帳票を作れない", text: "{対象}を出せませんでした。急ぐときは控えのファイルを使ってください。"}
+  - {id: MSG-C16, kind: エラー, code: DUPLICATE_KEY, words: [], when: "同じコードがもうある", text: "同じ{対象}がもう登録されています。"}
+  - {id: MSG-C17, kind: エラー, code: INTERNAL_ERROR, words: ["想定外の失敗"], when: "想定外の失敗（システムのエラー）", text: "システムの中で誤りが起きました。時間をおいてもう一度操作してください。続くときは問合せ窓口へご連絡ください。"}
+  - {id: MSG-C18, kind: 完了, words: ["出せた"], when: "一覧・帳票を出せた", text: "{対象}を出しました。"}
+  - {id: MSG-C19, kind: 注意, code: PASSWORD_CHANGE_REQUIRED, words: [], when: "仮のパスワードのまま使おうとした", text: "仮のパスワードを使っています。パスワードを変更してから使ってください。"}
+  - {id: MSG-C20, kind: 完了, words: ["取り消せた"], when: "取り消せた", text: "{対象}を取り消しました。"}
+  - {id: MSG-C21, kind: 確認, words: [], when: "明細を選んで取り消す前", text: "{対象} {明細番号} を取り消します。取り消した明細は戻せません。取り消しますか。"}
+  - {id: MSG-C22, kind: エラー, code: MASTER_NOT_FOUND, words: [], when: "入れたコードがマスタに無い", text: "{対象}がマスタにありません。探して選び直してください。"}
+  - {id: MSG-C23, kind: 完了, words: [], when: "明細を選んで取り消せた", text: "{対象}を取り消しました（明細 {明細番号}）。"}
+  - {id: MSG-C24, kind: 情報, words: [], when: "保留の受注の一部の明細を取り消した", text: "この受注は保留のままです。残りの明細は経理の承認か、受注の変更で進みます。"}

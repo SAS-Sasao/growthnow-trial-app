@@ -4,7 +4,7 @@ id: EN-039
 name: 請求明細
 concept: CE-017
 table: invoice_detail
-decided_by: [DC-097]
+decided_by: [DC-097, DC-100, DC-136, DC-176]
 kind: トランザクション
 tenant: false
 description: 請求の行。元は出荷実績明細・消費報告明細・返品のどれか 1 つ（明細区分で分ける）。請求書に載せた値をその時点の値で持つ
@@ -20,7 +20,8 @@ attributes:
   - {name: 売上日, column: sales_date, type: date, required: true, snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）}
   - {name: 商品, column: product_code, type: string(20), required: true, fk: EN-018.product_code, snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）}
   - {name: ロット番号, column: lot_no, type: string(40), snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）}
-  - {name: 数量, column: quantity, type: "decimal(12,3)", required: true, snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）, description: 販売単位（消費は最小単位を入数で換算するので小数 3 桁まで）。返品はマイナス}
-  - {name: 単価, column: unit_price, type: "decimal(12,2)", required: true, snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）}
-  - {name: 金額, column: amount, type: "decimal(12,0)", required: true, snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）}
-  - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code, snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）}
+  - {name: 数量, column: quantity, type: "decimal(12,3)", required: true, decided_by: [DC-136], snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）, description: 出荷と返品は販売単位、消費は最小単位。返品はマイナス}
+  - {name: 単価, column: unit_price, type: "decimal(12,2)", required: true, decided_by: [DC-136], snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）, description: "出荷と返品は販売単位あたり。消費は 1 個（最小単位）あたりで、販売単位の単価 ÷ 入数を小数 2 桁に切り捨てて見せる値"}
+  - {name: 金額, column: amount, type: "decimal(12,0)", required: true, decided_by: [DC-136], snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）, description: 消費は販売単位の単価 × 消費数量 ÷ 入数 を切り捨てた値（見せる単価 × 数量とは一致しないことがある）}
+  - {name: 税区分, column: tax_code, type: string(4), required: true, decided_by: [DC-100], snapshot: 請求書に載せた値を残す（元の明細やマスタを後で直しても、発行した請求書の中身は変えない。適格請求書の写しとして残す）, description: "税区分コード（EN-017）。税区分は版の行なので DB の外部キーは張らず、登録・作成のときに使う日の版があることをアプリが確認する"}
+  - {name: 税率, column: tax_rate, type: "decimal(4,1)", required: true, decided_by: [DC-100], snapshot: 請求書の明細に当てた版の税率を残す（出荷は出荷実績の日、預託在庫は使用日、返品は元の出荷の日に有効な版）}

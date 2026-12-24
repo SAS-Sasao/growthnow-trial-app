@@ -4,31 +4,31 @@ id: EN-036
 name: 消費報告明細
 concept: CE-019
 table: consumption_report_detail
-decided_by: [DC-096, DC-097]
+decided_by: [DC-096, DC-097, DC-127, DC-136, DC-157]
 kind: トランザクション
 tenant: false
-description: 消費報告の行（病院 × 商品 × ロット）。状態は明細ごとに持つ。使った日の単価を当てる
+description: 消費報告の行（病院 × 商品 × ロット）。状態は明細ごとに持つ。使った日の単価を当てる。単価が無い行は入力を受け付けて単価・単価種別・金額を空で持ち、確認の画面で「単価なし」と出して確認を止める（DC-127）
 history: {way: 履歴テーブル}
 attributes:
   - {name: 消費報告番号, column: report_no, type: string(12), pk: true, fk: EN-035.report_no}
-  - {name: 明細番号, column: line_no, type: integer, pk: true}
+  - {name: 明細番号, column: line_no, type: integer, pk: true, decided_by: [DC-157], description: 1 回の消費報告は 50 行まで}
   - {name: 消費報告明細 ID, column: report_line_id, type: bigint, required: true, unique: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス）}
   - {name: ロット, column: lot_id, type: bigint, required: true, fk: EN-021.lot_id}
   - {name: シリアル番号, column: serial_no, type: string(40)}
   - {name: 使用日, column: used_on, type: date, required: true, description: 契約単価の期間に当てる日・売上の日}
   - {name: 消費数量, column: quantity, type: integer, required: true, description: 最小単位}
   - {name: 読取方法, column: capture_method, type: "enum(バーコード,手入力)", required: true}
-  - {name: 単価, column: unit_price, type: "decimal(12,2)", required: true, snapshot: 使った日に当てた契約単価か標準単価を残す（後で単価のマスタが変わっても請求の金額は変えない）}
-  - {name: 単価種別, column: price_type, type: "enum(契約単価,標準単価)", required: true}
-  - {name: 金額, column: amount, type: "decimal(12,0)", required: true, description: 最小単位の数量を入数で販売単位に換算して単価を掛け、円未満を切り捨てる}
+  - {name: 単価, column: unit_price, type: "decimal(12,2)", decided_by: [DC-127, DC-136], snapshot: 使った日に当てた契約単価か標準単価を残す（後で単価のマスタが変わっても請求の金額は変えない）, description: 販売単位あたり。単価が無い間は空}
+  - {name: 単価種別, column: price_type, type: "enum(契約単価,標準単価)", decided_by: [DC-127], description: 単価が無い間は空}
+  - {name: 金額, column: amount, type: "decimal(12,0)", decided_by: [DC-127, DC-136], description: 販売単位の単価 × 消費数量 ÷ 入数 で求めてから円未満を切り捨てる。単価が無い間は空}
   - {name: 状態, column: status, type: "enum(入力,確認,請求対象,請求確定,取り消し)", required: true}
-  - {name: 確認者, column: confirmed_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-080], description: 消費報告を確かめた営業事務の利用者（社員は利用者の社員番号から引く）}
+  - {name: 確認者, column: confirmed_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-080], description: 消費報告を確認した営業事務の利用者（社員は利用者の社員番号から引く）}
   - {name: 確認日時, column: confirmed_at, type: timestamp}
 states:
   field: 状態
   transitions:
-    - {from: 入力, to: 確認, by: SH-02, when: 営業事務が入力の翌営業日までに確かめた}
-    - {from: 確認, to: 請求対象, by: システム, when: 確かめた消費報告を請求対象にした}
+    - {from: 入力, to: 確認, by: SH-02, decided_by: [DC-127], when: 営業事務が入力の翌営業日までに確認した（単価が無い行は確認できない）}
+    - {from: 確認, to: 請求対象, by: システム, when: 確認した消費報告を請求対象にした}
     - {from: 請求対象, to: 請求対象, by: SH-02, when: 数量・ロット番号を締めの前に訂正した}
     - {from: 入力, to: 取り消し, by: SH-02, when: 誤った消費報告を締めの前に取り消した}
     - {from: 確認, to: 取り消し, by: SH-02, when: 誤った消費報告を締めの前に取り消した}

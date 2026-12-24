@@ -61,23 +61,31 @@ items:
   fn:
   - FN-047
   technique: 境界値
+  decided_by:
+  - DC-192
   input:
     請求先コード: B000000061（10 桁）
     名前: 架空医療法人
     請求区分: 法人一括
     請求書通知メールアドレス: keiri@example.invalid
+    郵便番号: 000-0000
+    締め日区分: 月末
   expected: 請求先 1 件を登録する（版 1）
 - id: UT-842
   target:
     module: MD-19
-    function: MaintainBillingParty.register
+    function: MaintainMedicalInstitution.change
   fn:
   - FN-047
+  - FN-032
   technique: 同値分割
+  decided_by:
+  - DC-192
   input:
-    請求先: B000000061（請求区分 法人一括）
-    医療機関: H000000011・H000000012・H000000013 の請求先を B000000061 にする
-  expected: 3 件の医療機関が B000000061 を指す。請求先は 1 件
+    利用者: 経理（SH-04）
+    請求先: B000000061（請求区分 法人一括・締め日区分 月末）
+    操作: 締め日区分 20 日の H000000011・H000000012・H000000013 の請求先を 1 件ずつ B000000061 に変える（締め日区分は送らない。結び付けは医療機関の側だけ）
+  expected: 3 件の医療機関が B000000061 を指し、締め日区分は請求先の値（月末）になる。請求先は 1 件のまま
 - id: UT-843
   target:
     module: MD-21
@@ -138,3 +146,202 @@ items:
     画面で読んだ版: 3
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで B000000001 は宛名部署 経理課・版 3 のまま
+# ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
+- id: UT-1333
+  target:
+    module: MD-19
+    function: MaintainBillingParty.search
+  fn:
+  - FN-047
+  technique: エラー
+  from: API-048#RESULT_LIMIT_OVER
+  error: RESULT_LIMIT_OVER
+  pending: INQ-177
+  input:
+    条件: 名前に「架空」を含む
+    該当件数: 1,001 件
+  expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う請求先が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+- id: UT-1334
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: 同値分割
+  aspect: 正常
+  pending:
+  - INQ-130
+  - INQ-135
+  input:
+    請求先: B000000010（法人一括・締め日区分 月末・版 2。属する医療機関 H000000001 と H000000003 はどちらも月末・版 4）
+    締め日区分: 20 日
+    画面で読んだ版: 2
+    利用者: 経理（SH-04）
+  expected: 200 を返す。属する 2 件の医療機関の締め日区分を 20 日にして版 5 にし、変えた医療機関の一覧（2 件）を返す。操作記録 1 件
+- id: UT-1335
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-051#LOCK_TIMEOUT
+  error: LOCK_TIMEOUT
+  pending: INQ-130
+  input:
+    請求先: B000000010（法人一括・締め日区分 月末・版 2。属する医療機関 H000000001 と H000000003 はどちらも月末・版 4）
+    締め日区分: 20 日
+    前提: 締めのジョブが B000000010 の行を持ったまま 6 秒
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、医療機関 2 件は締め日区分 月末・版 4 のまま
+- id: UT-1336
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  pending: INQ-130
+  input:
+    請求先: B000000001（医療機関ごとの請求先）
+    締め日区分: 20 日
+  expected: 400 VALIDATION_ERROR。請求先も医療機関も変えない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1423
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-051#BILLING_TYPE_MISMATCH
+  error: BILLING_TYPE_MISMATCH
+  input:
+    請求先: B000000010（法人一括。属する医療機関 2 件）
+    請求区分: 医療機関ごと に戻す
+  expected: 422 BILLING_TYPE_MISMATCH（メッセージ「医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます」）。請求区分は法人一括のまま
+- id: UT-1424
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  input:
+    請求先コード: B000000063
+    郵便番号: 空と abc の 2 とおり
+  expected: どちらも 400 VALIDATION_ERROR。請求先 0 件
+# ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
+- id: UT-1471
+  target:
+    module: MD-19
+    function: MaintainBillingParty.get
+  fn:
+  - FN-047
+  technique: 同値分割
+  decided_by:
+  - DC-187
+  input:
+    利用者: 経理（SH-04）
+    請求先: B000000001
+  expected: 住所・電話番号・請求書通知メールアドレス・振込名義カナを返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1472
+  target:
+    module: MD-19
+    function: MaintainBillingParty.get
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-049#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-187
+  input:
+    請求先: B000000001
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。住所などを含む本文は返さない
+# ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
+- id: UT-1532
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-192
+  input:
+    利用者: 経理（SH-04）
+    請求区分: 法人一括
+    締め日区分: 空
+  expected: 400 VALIDATION_ERROR。請求先 0 件
+- id: UT-1533
+  target:
+    module: MD-19
+    function: MaintainBillingParty.register
+  fn:
+  - FN-047
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-192
+  input:
+    利用者: 経理（SH-04）
+    請求区分: 医療機関ごと
+    締め日区分: 月末
+  expected: 400 VALIDATION_ERROR。請求先 0 件
+- id: UT-1534
+  target:
+    module: MD-19
+    function: MaintainBillingParty.change
+  fn:
+  - FN-047
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by:
+  - DC-192
+  input:
+    請求先: B000000001（医療機関ごと・版 2）
+    請求区分: 法人一括に変える
+    締め日区分: 送らない
+  expected: 400 VALIDATION_ERROR。請求区分は医療機関ごとのまま版 2
+- id: UT-1535
+  target:
+    module: MD-19
+    function: MaintainBillingParty.search
+  fn:
+  - FN-047
+  technique: 同値分割
+  decided_by:
+  - DC-191
+  input:
+    利用者: 営業事務（SH-02）
+    条件: 名前に「架空」を含む
+    該当件数: 2 件
+  expected: 2 件（振込名義カナを含む）を返し、操作記録に種別「参照」の行を 1 件残す
+- id: UT-1536
+  target:
+    module: MD-19
+    function: MaintainBillingParty.search
+  fn:
+  - FN-047
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  from: API-048#OPERATION_LOG_FAILED
+  error: OPERATION_LOG_FAILED
+  decided_by:
+  - DC-191
+  input:
+    条件: 名前に「架空」を含む
+    起こすこと: 操作記録の表への書き込みが失敗する
+  expected: 500 OPERATION_LOG_FAILED。一覧は返さない

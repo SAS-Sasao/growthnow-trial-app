@@ -1,0 +1,38 @@
+# 画面の詳細（ux-designer・2026-12-24 の改訂）。画面詳細設計書 DOC-D23 の元
+# 根拠: DC-108（権限が無い・見つからない・止まっている の 3 つの場合ごとに、何が起きたかと次にすることを出す）・NF-25・方式のエラーの扱い
+id: SC-33
+purpose: 権限が無い・見つからない・システムが止まっている場合に、何が起きたかと次にすることを出して、行き止まりにしない
+roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
+inquiry: [INQ-120]
+decided_by: [DC-108, DC-175, DC-186]
+basis:
+  - 3 つの場合を同じ画面の文言で出し分ける（DC-108）
+  - 止まっているときは呼べる API が無いことがあるので、画面は文言を持ったまま表示する。窓口の連絡先は、前に開いたときの値が無ければ「ヘルプ・問合せ窓口」への案内だけを出す
+  - 理由の細かい中身（権限の名前・対象の有無）は出さない
+pattern: PT-14
+slots: {guide: [案内]}
+actions:
+  - {label: ヘルプ・問合せ窓口, kind: 通常}
+  - {label: メニューに戻る, kind: 戻る}
+  - {label: ログインに戻る, kind: 戻る}
+layout:
+  areas:
+  - {name: 見出し, items: [画面の名前, システムの名前]}
+  - {name: 案内, items: [何が起きたか, 次にすること, 問合せの窓口]}
+  - {name: 操作, items: [ヘルプ・問合せ窓口, メニューに戻る, ログインに戻る]}
+fields:
+- {name: 何が起きたか, area: 案内, io: 表示, type: string(200), check: 権限が無い・見つからない・止まっている の 3 つから 1 つ}
+- {name: 次にすること, area: 案内, io: 表示, type: string(200)}
+- {name: 問合せの窓口, area: 案内, io: 表示, type: string(200), check: ヘルプ・問合せ窓口と同じ窓口}
+events:
+- {trigger: 画面を使う権限が無い（FORBIDDEN）, action: 権限が無い場合の文言を出す, fn: [FN-042], message: MSG-C05}
+- {trigger: 対象の画面やデータが見つからない, action: 見つからない場合の文言を出す, message: MSG-01}
+- {trigger: システムが止まっている・想定外の失敗, action: 止まっている場合の文言を出す, message: MSG-C17}
+- {trigger: メニューに戻るのボタン（社内の利用者）, action: メニューへ戻る, next: SC-14}
+- {trigger: メニューに戻るのボタン（医療機関の担当者）, action: メニューへ戻る, next: SC-15}
+- {trigger: ヘルプ・問合せ窓口を押す（ログインしているとき）, action: 使い方と窓口の画面を開く, next: SC-34}
+- {trigger: ログインに戻るのボタン（ログインしていないとき）, action: ログインの画面へ戻る, next: SC-11}
+messages:
+- {ref: MSG-C05}
+- {id: MSG-01, kind: エラー, text: お探しの画面やデータは見つかりません。メニューに戻ってやり直してください, when: 対象が無いか、見られる範囲の外（NOT_FOUND）}
+- {ref: MSG-C17, when: システムが止まっている・想定外の失敗}

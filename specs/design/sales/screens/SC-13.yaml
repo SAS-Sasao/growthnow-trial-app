@@ -4,19 +4,25 @@ purpose: 医療機関の請求書の受け手が、発行の知らせのメー�
 basis:
   - 請求書は PDF で出し、医療機関が画面からダウンロードする。発行したら登録したメールアドレスへ知らせを送る（FN-026・BP-05-S06）
   - 受け手が探す手がかりは、知らせのメールに載る請求書番号と、何月の請求か（請求日）。請求先は自分の医療機関の請求先に API が絞る（API-070 の x-data-scope）
+pattern: PT-01
+actions:
+  - {label: 探す, kind: 主}
+  - {label: 条件を消す, kind: 通常}
+  - {label: PDF をダウンロード, kind: 通常}
+  - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
     - {name: 見出し, items: [画面の名前, ログインした人, 所属の医療機関]}
-    - {name: 検索条件, items: [請求日, 請求書番号, 探すのボタン]}
+    - {name: 検索条件, items: [請求日, 請求書番号, 探すのボタン, 条件を消すのボタン]}
     - {name: 一覧, items: [請求書番号, 請求日, 請求金額, 状態, 発行日時, PDF をダウンロードのボタン]}
-    - {name: ボタン, items: [メニューに戻る]}
+    - {name: 操作, items: [メニューに戻る]}
 search:
   - {name: 請求日, kind: 範囲, maps_to: 請求ヘッダ.請求日, type: date, default: 今日の 12 か月前の月の 1 日〜今日}
   - {name: 請求書番号, kind: 一致, maps_to: 請求ヘッダ.請求書番号, type: string(12)}
 list:
   columns: [請求書番号, 請求日, 請求金額, 状態, 発行日時]
   sort: [{by: 請求日, order: 降順}, {by: 請求書番号, order: 降順}]
-  page: {size: 20, max: 1000, over: 条件を絞るよう出す（MSG-04）}
+  page: {size: 20, max: 1000, over: 条件を絞るよう出す（MSG-C08）}
   note: 取り消した請求書も状態「取り消し」で出す（ダウンロードはできない）。出し直した請求書は新しい請求書番号の行で出る
 fields:
   - {name: 請求日（から）, io: 入力, area: 検索条件, maps_to: 請求ヘッダ.請求日, type: date, check: 請求日（まで）以前であること}
@@ -25,20 +31,21 @@ fields:
   - {name: 請求書番号, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求書番号, type: string(12)}
   - {name: 請求日, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求日, type: date}
   - {name: 請求金額, io: 表示, area: 一覧, maps_to: 請求ヘッダ.請求金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ・円}
-  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求ヘッダ.状態, type: "enum(締め確定,発行確定,取り消し)", check: 受け手に出るのは発行確定・取り消しだけ}
+  - {name: 状態, io: 表示, area: 一覧, maps_to: 請求ヘッダ.状態, type: enum, check: 受け手に出るのは発行確定・取り消しだけ}
   - {name: 発行日時, io: 表示, area: 一覧, maps_to: 請求ヘッダ.発行日時, type: timestamp}
 events:
   - {trigger: 画面を開く, action: 既定の条件で請求書を探す, api: API-070}
-  - {trigger: 探すのボタン, action: 条件で請求書を探す, api: API-070, message: MSG-01}
+  - {trigger: 探すのボタン, action: 条件で請求書を探す, api: API-070, message: MSG-C10}
+  - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: PDF をダウンロードのボタン（行ごと。状態が発行確定のときだけ押せる）, action: 請求書の PDF の期限つきの URL（15 分）を取り、PDF をダウンロードする。出力として操作記録に残る, api: API-071, fn: FN-027, message: MSG-02}
   - {trigger: PDF をダウンロードのボタン（取り消した請求書）, action: ダウンロードさせない, api: API-071, message: MSG-03}
   - {trigger: PDF をダウンロードのボタン（PDF を作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-071, message: MSG-05}
   - {trigger: メニューに戻るのボタン, action: 一覧を閉じる, next: SC-15}
-  - {trigger: セッションが切れた（30 分操作が無い）, action: ログインの画面へ戻す, next: SC-11, message: MSG-06}
+  - {trigger: セッションが切れた（30 分操作が無い）, action: ログインの画面へ戻す, next: SC-11, message: MSG-C06}
 messages:
-  - {id: MSG-01, kind: 情報, text: 条件に合う請求書はありません, when: 探した結果が 0 件}
+  - {ref: MSG-C10, vars: {対象: 請求書}}
   - {id: MSG-02, kind: 情報, text: 請求書の PDF をダウンロードしました, when: ダウンロードできた}
-  - {id: MSG-03, kind: エラー, text: 発行していない請求書です, when: 取り消した請求書（INVOICE_NOT_ISSUED）}
-  - {id: MSG-04, kind: 注意, text: 条件を絞ってください, when: '条件に合う請求書が 1,000 件を超えた（RESULT_LIMIT_OVER）'}
-  - {id: MSG-05, kind: エラー, text: 請求書を出せませんでした。時間をおいてもう一度操作してください, when: PDF を作れなかった（REPORT_OUTPUT_FAILED）}
-  - {id: MSG-06, kind: 注意, text: ログインし直してください, when: セッションが切れた（UNAUTHENTICATED）}
+  - {id: MSG-03, kind: エラー, text: 取り消された請求書は取り出せません。新しい請求書番号の行を選んでください, when: 取り消した請求書（INVOICE_NOT_ISSUED）}
+  - {ref: MSG-C08, vars: {対象: 請求書, 上限: '1,000'}, when: '条件に合う請求書が 1,000 件を超えた（RESULT_LIMIT_OVER）'}
+  - {id: MSG-05, kind: エラー, text: 請求書を出せませんでした。時間をおいてもう一度操作してください, when: PDF を作れなかった（REPORT_OUTPUT_FAILED）, own: 医療機関の担当者は控えのファイルを使えないので、時間をおく案内にする}
+  - {ref: MSG-C06, when: セッションが切れた（UNAUTHENTICATED）}

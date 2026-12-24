@@ -6,16 +6,17 @@ concept: CE-021
 table: sales_journal
 kind: トランザクション
 tenant: false
-description: 請求から作り、会計システムへ CSV（12 項目・Shift_JIS）で送る仕訳。請求 × 税区分 × 仕訳区分 × 計上日（売上の日）ごとに 1 行（取り消しの仕訳は取り消した日を計上日にするので、同じ請求の売上と取り消しが別の行になる）。この 4 つの組は一意（gen_ddl は 1 列の一意しか書けないので、複合の一意の制約は詳細設計の索引の設計で足す）。誤りは取り消しの仕訳を足して直す。CSV の項目の定義は経理が 2027-06-30 までに出す
-decided_by: [DC-069, DC-072, DC-090, DC-097]
+description: 請求から作り、会計システムへ CSV（12 項目・Shift_JIS）で送る仕訳。請求 × 税区分 × 税率 × 仕訳区分 × 計上日（売上の日）ごとに 1 行（取り消しの仕訳は取り消した日を計上日にするので、同じ請求の売上と取り消しが別の行になる）。この 5 つの組は一意（複合の一意の制約は DB に置かず、仕訳のジョブのロックを取って順に作り、アプリが確認する。DC-189）。誤りは取り消しの仕訳を足して直す。売上仕訳作成の前に取り消した請求は、取り消しの仕訳を作らない（DC-163。税の扱いに合うかは未確認）。CSV の項目の定義は経理が 2027-06-30 までに出す
+decided_by: [DC-069, DC-072, DC-090, DC-097, DC-100, DC-163, DC-170, DC-189]
 inquiry: [INQ-155, INQ-185, INQ-193]
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 仕訳番号, column: journal_no, type: string(14), pk: true, decided_by: [DC-088], numbering: {way: シーケンス, format: "SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい。会計システムの伝票番号（IF-07）に入るので、会計の側が欠番を許さないなら採番の表に替える（INQ-193）"}}
+  - {name: 仕訳番号, column: journal_no, type: string(14), pk: true, decided_by: [DC-088], numbering: {way: シーケンス, format: "SJ + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 SJ00000000001）。年を含まず、年で 1 に戻さない。欠番が出てよい（DC-170。会計システムの伝票番号〈IF-07〉に入る。誤りは取り消しの仕訳を足して直し、番号の並びは保つ）"}}
   - {name: 請求, column: invoice_no, type: string(12), required: true, fk: EN-038.invoice_no}
   - {name: 仕訳区分, column: journal_type, type: "enum(売上,取り消し)", required: true}
-  - {name: 計上日, column: posting_date, type: date, required: true, decided_by: [DC-069], description: "売上の日（請求明細の売上日。出荷は出荷実績の日、預託在庫は使用日、返品は返品日）。1 通の請求を計上日ごとに分けて行にし、計上日ごとの消費税額の分け方は INQ-155 の回答待ち（推す案は税抜金額の割合で分け、端数は最後の計上日で合わせる）。取り消しの仕訳は取り消した日。出し直しの請求の売上仕訳は推す案で元の売上の日（DC-069。INQ-185 の回答待ち）。まとめる単位の 1 つ"}
-  - {name: 税区分, column: tax_code, type: string(4), required: true, fk: EN-017.tax_code}
+  - {name: 計上日, column: posting_date, type: date, required: true, decided_by: [DC-069, DC-163], description: "売上の日（請求明細の売上日。出荷は出荷実績の日、預託在庫は使用日、返品は返品日）。1 通の請求を計上日ごとに分けて行にし、計上日ごとの消費税額の分け方は INQ-155 の回答待ち（推す案は税抜金額の割合で分け、端数は最後の計上日で合わせる）。取り消しの仕訳は取り消した日。出し直しの請求の売上仕訳は元の売上の日（DC-069・DC-163）。まとめる単位の 1 つ"}
+  - {name: 税区分, column: tax_code, type: string(4), required: true, decided_by: [DC-100], description: "税区分コード（EN-017）。税区分は版の行なので DB の外部キーは張らず、登録・作成のときに使う日の版があることをアプリが確認する"}
+  - {name: 税率, column: tax_rate, type: "decimal(4,1)", required: true, decided_by: [DC-100], snapshot: 仕訳の元の請求税額の税率を残す（会計システムへ送った値を後で同じに引くため）}
   - {name: 税抜金額, column: subtotal, type: "decimal(12,0)", required: true, description: 取り消しはマイナス}
   - {name: 消費税額, column: tax_amount, type: "decimal(12,0)", required: true}
   - {name: 送信状態, column: send_status, type: "enum(未送信,送信済,送信エラー,送信中止)", required: true, decided_by: [DC-072]}

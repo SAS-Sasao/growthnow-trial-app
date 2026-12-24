@@ -561,3 +561,84 @@ items:
     source: []
     status: 候補
     note: "指摘 102・107 の改名で足した名前（画面 取込エラー注文一覧（FN の取込の画面））。試しのために作った架空の定義"
+  - id: TM-057
+    term: パスワード再設定
+    definition: "パスワードを忘れた本人が、メールのリンクから新しいパスワードを決めること"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-103]
+  - id: TM-058
+    term: パスワード変更
+    definition: "ログインした本人が、今のパスワードと新しいパスワードを入れて変えること"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-104]
+  - id: TM-059
+    term: ログイン失敗ロック
+    definition: "ログインに続けて失敗した利用者を一時的に止めること"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-106]
+  - id: TM-060
+    term: エラー案内
+    definition: "権限が無い・見つからない・システムが止まっている場合に、起きたことと次にすることを示す画面"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-108]
+  - id: TM-061
+    term: 問合せ窓口
+    definition: "使い方が分からない・おかしいと思った利用者が連絡する先"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-110]
+  - id: TM-062
+    term: 初期データ登録
+    definition: "組織・コード・採番の初めの値を、決まった形のファイルから入れること"
+    context: 移行・切替の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-115]
+  - id: TM-063
+    term: 営業日カレンダー
+    definition: "祝日と卸の休みの日を持ち、営業日の数え方に使うもの"
+    context: 共通
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-121]
+  - id: TM-064
+    term: センター稼働日
+    definition: "物流センターが動く日（土曜の稼働日を含む）"
+    context: 出荷の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-121]
+  - id: TM-065
+    term: 請求書発行元設定
+    definition: "請求書に載せる発注元の名称・住所・電話番号・登録番号と振込先の口座の設定"
+    context: 請求の業務
+    customer_terms: []
+    avoid: []
+    source: []
+    status: 候補
+    decided_by: [DC-159]

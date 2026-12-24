@@ -15,5 +15,5 @@ attributes:
   - {name: 所属営業所, column: office_code, type: string(4), required: true, fk: EN-002.office_code}
   - {name: 役職, column: job_title, type: string(40)}
   - {name: メールアドレス, column: email, type: string(254)}
-  - {name: 在籍状態, column: employment_status, type: "enum(在籍,退職)", required: true}
-  - {name: 退職日, column: retired_on, type: date}
+  - {name: 在籍状態, column: employment_status, type: "enum(在籍,退職)", required: true, description: "利用者の変更で直す（情報システム部）。退職にしたら同じトランザクションで利用者を停止する。停止と再開では変わらない。退職のままの利用者は再開できない", decided_by: [DC-193]}
+  - {name: 退職日, column: retired_on, type: date, description: "在籍状態が退職なら必須", decided_by: [DC-193]}

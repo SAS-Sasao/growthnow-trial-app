@@ -1,17 +1,25 @@
 # 画面の詳細（ux-designer A・2026-12-21 に足した画面）。画面詳細設計書 DOC-D23 の元
-# 根拠: INQ-088・DC-039（病院の預託在庫の棚卸は月 1 回、月末の前の 5 営業日のうちに営業が行う。差は営業事務が確かめてから消費報告として登録して請求する）・
-#       TM-039・FN-022 の例外・FN-023（消費報告にも単価の当てはめを通し、期間に当てる日は使った日）・API-032/023
+# 根拠: INQ-088・DC-039（病院の預託在庫の棚卸は月 1 回、月末の前の 5 営業日のうちに営業が行う。差は営業事務が確認してから消費報告として登録して請求する）・
+#       TM-039・FN-022 の例外・FN-023（消費報告にも単価確定を通し、期間に当てる日は使った日）・API-032/023
 # 流れ: 営業が数えた数（紙か表）を営業事務が受け取り、病院の預託在庫の一覧に数えた数を入れて差を見て、差のある行を棚卸差として登録する
 id: SC-27
-purpose: 営業が棚卸で数えた病院の預託在庫の数を営業事務が入れ、システムの残りとの差を見て確かめ、差を消費報告（報告区分 棚卸差）として登録して請求対象にする
+purpose: 営業が棚卸で数えた病院の預託在庫の数を営業事務が入れ、システムの残りとの差を見て確認、差を消費報告（報告区分 棚卸差）として登録して請求対象にする
 roles: [SH-02]
 inquiry: [INQ-176]
+decided_by: [DC-155]
+pattern: PT-06
+slots: {header: [病院と棚卸の日], lines: [数えた数]}
+actions:
+  - {label: 棚卸差を登録, kind: 主}
+  - {label: 預託在庫を出す, kind: 通常}
+  - {label: 消費報告確認へ, kind: 通常}
+  - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
   - {name: 病院と棚卸の日, items: [病院, 病院名, 棚卸日, 前回の棚卸日]}
   - {name: 数えた数, items: [商品, 商品名, ロット番号, 使用期限, 預託数量, 数えた数, 差]}
-  - {name: 操作, items: [預託在庫を出す, 棚卸差を登録, 消費報告確認へ, メニューへ戻る]}
+  - {name: 操作, items: [棚卸差を登録, 預託在庫を出す, 消費報告確認へ, メニューに戻る]}
 fields:
 - {name: 病院, area: 病院と棚卸の日, io: 入力, maps_to: 消費報告ヘッダ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院（85 か所）から名前で選ぶ}
 - {name: 病院名, area: 病院と棚卸の日, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
@@ -23,19 +31,20 @@ fields:
 - {name: 使用期限, area: 数えた数, io: 表示, maps_to: ロット.使用期限, type: date}
 - {name: 預託数量, area: 数えた数, io: 表示, maps_to: 預託在庫.預託数量, type: integer, check: 最小単位。システムの残り}
 - {name: 数えた数, area: 数えた数, io: 入力, type: integer, min: 0, check: 最小単位。空の行は差なしとして扱う}
-- {name: 差, area: 数えた数, io: 表示, maps_to: 消費報告明細.消費数量, type: integer, check: 預託数量 − 数えた数。正の差（足りない分）を消費として登録する。数えた数が多いとき（負の差）は登録できず印を付ける（INQ-176）}
+- {name: 差, area: 数えた数, io: 表示, maps_to: 消費報告明細.消費数量, type: integer, check: 預託数量 − 数えた数。正の差（足りない分）を消費として登録する。数えた数が多いとき（負の差）は印を付けて登録の対象から外し、原因を調べて元の消費報告を直す（DC-155）}
 events:
 - {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を全部のロットで出す, api: API-023, fn: [FN-022], message: MSG-04}
 - {trigger: 棚卸差を登録のボタン（Ctrl+Enter）, action: 差のある行を消費報告（報告区分 棚卸差）として登録し、預託在庫を減らし、最終棚卸日を入れる。単価は棚卸日で当てる, api: API-032, fn: [FN-022, FN-023, FN-007], message: MSG-01}
 - {trigger: 預託在庫に無い・残りを超えた, action: 登録しない, api: API-032, message: MSG-02}
-- {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-032, message: MSG-03}
+- {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-032, message: MSG-C02}
 - {trigger: 数えた数が預託数量より多い行がある, action: その行を登録の対象から外し、印を付ける, message: MSG-05}
-- {trigger: 消費報告確認へのボタン, action: 登録した棚卸差の消費報告を確かめる画面へ移る, next: SC-28}
-- {trigger: メニューへ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-14, message: MSG-06}
+- {trigger: 消費報告確認へのボタン, action: 登録した棚卸差の消費報告を確認する画面へ移る, next: SC-28}
+- {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
-- {id: MSG-01, kind: 完了, text: 棚卸差を消費報告として登録しました（＜件数＞ 行）。請求対象になります, when: 登録できた}
-- {id: MSG-02, kind: エラー, text: 預託在庫に無いロットか、残りを超える差があります, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
-- {id: MSG-03, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT}
-- {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件}
-- {id: MSG-05, kind: 注意, text: 数えた数がシステムの残りより多い行があります。この行は登録しません（扱いは確かめ中）, when: 負の差がある}
-- {id: MSG-06, kind: 確認, text: 入力した内容を捨てて戻りますか, when: 入力が残っている}
+- {ref: MSG-C08, vars: {対象: 預託在庫, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
+- {id: MSG-01, kind: 完了, text: "棚卸差を消費報告として登録しました（{件数} 行）。請求対象になります", when: 登録できた, own: 登録した行数と請求対象になることを伝える}
+- {id: MSG-02, kind: エラー, text: 預託在庫に無いロットか、残りを超える差があります。預託在庫を出し直して、数えた数を確認してください, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
+- {ref: MSG-C02, when: LOCK_TIMEOUT}
+- {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}
+- {id: MSG-05, kind: 注意, text: 数えた数がシステムの残りより多い行があります。この行は登録しません。原因を調べて、元の消費報告を直してください, when: 負の差がある}
+- {ref: MSG-C12}

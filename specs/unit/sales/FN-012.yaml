@@ -80,7 +80,7 @@ items:
   error: VERSION_CONFLICT
   decided_by: [DC-092]
   input: {受注: 'J00000000002（版 1。jimu01 が画面で版 1 を読んだ）', 起こすこと: 11:00 の回が受注の行を FOR UPDATE で取り、明細を読み直して出荷指示済にし、受注の版を 1 足して 2 でコミットした後、jimu01 が画面の版 1 で明細 1 の数量を 10 から 12 に変える}
-  expected: 営業事務の変更は 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）になり、明細 1 は出荷指示済・数量 10、受注は版 2 のまま。出荷指示明細の指示数量も 10 のまま
+  expected: 営業事務の変更は 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）になり、明細 1 は出荷指示済・数量 10、受注は版 2 のまま。出荷指示明細の指示数量も 10 のまま
 - id: UT-175
   target: {module: MD-25, function: OutboxWorker.send}
   fn: [FN-012]
@@ -102,9 +102,10 @@ items:
   fn: [FN-012]
   technique: 権限
   aspect: 権限
-  error: FORBIDDEN
+  error: UNAUTHENTICATED
+  decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments}
-  expected: 403 FORBIDDEN を返し、出荷指示を返さない
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、出荷指示を返さない
 - id: UT-329
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
