@@ -65,7 +65,7 @@ items:
   pending: INQ-115
   input:
     操作: 同じログイン ID で続けて 2 回申し込む
-  expected: 2 回とも同じ 202 を返す。利用者の行は増えも変わりもせず、操作記録は 2 件
+  expected: 2 回とも同じ 202 を返す。利用者は 1 件のままで版が 2 増え、操作記録は 2 件。セッションは消さない
 - id: UT-1369
   target:
     module: MD-21
@@ -422,3 +422,61 @@ items:
     対象: byoin01（版 3）
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、版 3 のまま、仮のパスワードは発行しない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1449
+  target:
+    module: MD-21
+    function: IssueTemporaryPassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-105#MAIL_NOT_REGISTERED
+  error: MAIL_NOT_REGISTERED
+  pending: INQ-117
+  input:
+    対象: メールアドレスの無い利用者（版 3）
+    版: 3
+  expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、発行できません」）。仮のパスワードは発行せず、版 3 のまま
+- id: UT-1450
+  target:
+    module: MD-21
+    function: RequestPasswordReset.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 入力の誤り
+  pending: INQ-115
+  input:
+    ログイン ID: メールアドレスの無い利用者と、登録の無い nobody の 2 とおり
+  expected: どちらも 202 と同じ案内を返し、メールは 0 通。操作記録を残す（nobody は利用者 ID が空で login_id_input に nobody）
+- id: UT-1451
+  target:
+    module: MD-21
+    function: SetNewPassword.execute
+  fn:
+  - FN-050
+  technique: 同値分割
+  aspect: 正常
+  pending:
+  - INQ-115
+  - INQ-118
+  input:
+    前提: ロック中の byoin01（失敗 5 回）
+    リンク: 有効
+    新しいパスワード: Kakuu-pass-2029
+  expected: 設定でき、失敗の回数は 0・ロックは解け、すぐにログインできる
+- id: UT-1452
+  target:
+    module: MD-21
+    function: ChangePassword.execute
+  fn:
+  - FN-050
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: INTERNAL_ERROR
+  pending: INQ-116
+  input:
+    利用者: jimu01
+    起こすこと: 認証の仕組みの変更の後のコミットが失敗する
+  expected: 認証の側の新しいパスワードは残り、アプリのログに誤りを 1 件出し、500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）を返す。新しいパスワードでログインできる

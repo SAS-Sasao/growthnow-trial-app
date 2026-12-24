@@ -148,3 +148,18 @@ items:
     対象: byoin01（ロック中・版 2）
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まず、ロックは解けない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1453
+  target:
+    module: MD-21
+    function: Login.complete
+  fn:
+  - FN-051
+  - FN-042
+  technique: 同値分割
+  aspect: 入力の誤り
+  pending: INQ-118
+  input:
+    呼び方: API-113
+    ログイン ID: 登録の無い nobody で 5 回続けて失敗する
+  expected: 登録のある利用者と同じ案内を返し、操作記録は利用者 ID が空で login_id_input に nobody。利用者の行は増えない

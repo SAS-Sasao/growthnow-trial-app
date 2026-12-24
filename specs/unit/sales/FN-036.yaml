@@ -299,3 +299,45 @@ items:
     条件: 医療機関 H000000001 の全部の商品
     該当件数: 1,001 件
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う契約単価が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1428
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-060#PRICE_PERIOD_OVERLAP
+  error: PRICE_PERIOD_OVERLAP
+  input:
+    承認する契約単価: H000000001 × P0000000000000000001 × 2027-04-01（入力・版 1）
+    承認済みの版: 2027-10-01 から
+  expected: 422 PRICE_PERIOD_OVERLAP（メッセージ「同じ期間に始まる単価がもうあります」）。入力のまま、承認済みの版は変わらない
+- id: UT-1429
+  target:
+    module: MD-19
+    function: MaintainContractPrice.approve
+  fn:
+  - FN-036
+  technique: エラー
+  aspect: 排他の衝突
+  from: API-060#VERSION_CONFLICT
+  error: VERSION_CONFLICT
+  input:
+    契約単価: 差し戻しの行（今の版 2）
+    画面で読んだ版: 1
+  expected: 版を先に確認して 409 VERSION_CONFLICT（NOT_PENDING_APPROVAL にしない）
+- id: UT-1430
+  target:
+    module: MD-19
+    function: MaintainContractPrice.register
+  fn:
+  - FN-036
+  technique: 同値分割
+  aspect: 正常
+  input:
+    契約単価: H000000001 × P0000000000000000001 × 2027-10-01
+    適用終了日: 空
+    単価: 1100.0
+  expected: 適用終了日 9999-12-31 で保存し、応答の適用終了日は空

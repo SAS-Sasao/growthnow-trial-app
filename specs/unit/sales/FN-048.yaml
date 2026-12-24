@@ -11,8 +11,8 @@ items:
   aspect: 正常
   pending: INQ-127
   input:
-    ファイル: 医療機器分類 3 行・販売許可種別 2 行・営業所 2 行・物流センター 2 行・税区分 1 行・採番 4 行（DB は 0 件）
-  expected: 6 本を医療機器分類・販売許可種別・営業所・物流センター・税区分・採番の順に入れる。件数は登録 3・2・2・2・1・4、更新 0。ジョブ記録は正常終了
+    ファイル: device_category.csv 3 行・license_kind.csv 2 行・sales_office.csv 2 行・distribution_center.csv 2 行・tax_type.csv 1 行・number_sequence.csv 4 行・role.csv 15 行（DB は 0 件。1 行目は列の物理名）
+  expected: 7 本を医療機器分類・販売許可種別・営業所・物流センター・税区分・採番・役割の順に入れる。件数は登録 3・2・2・2・1・4・15、更新 0。ジョブ記録は正常終了
 - id: UT-1346
   target:
     module: MD-19
@@ -23,9 +23,9 @@ items:
   aspect: 二重登録
   pending: INQ-127
   input:
-    前提: 上の 6 本を入れた後
-    ファイル: 同じ 6 本をもう一度流す
-  expected: 行は増えず、件数は登録 0・更新 14。採番の次番号は変わらない
+    前提: 上の 7 本を入れた後
+    ファイル: 同じ 7 本をもう一度流す
+  expected: 行は増えず、件数は登録 0・更新 29。採番の次番号は変わらない
 - id: UT-1347
   target:
     module: MD-19
@@ -80,7 +80,7 @@ items:
   input:
     前提: 前の回の取り込みがジョブのロックを持ったまま
     ファイル: 営業所 2 行
-  expected: LOCK_TIMEOUT（メッセージ「前の取り込みが実行中です」）で何もせず終わる。営業所は 0 件のまま、ジョブ記録は見送り
+  expected: LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）で何もせず終わる。営業所は 0 件のまま、ジョブ記録は見送り
 - id: UT-1351
   target:
     module: MD-19
@@ -94,3 +94,43 @@ items:
     ファイル: 営業所 2 行と物流センター 2 行
     起こすこと: 物流センターの 2 行目の書き込みで DB の接続が切れる
   expected: 物流センターのトランザクションを戻して 0 件、先にコミットした営業所 2 件は残る。ジョブ記録は異常終了。流し直すと営業所は更新 2、物流センターは登録 2
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1441
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 入力の誤り
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    ファイル: role.csv 15 行のうち 3 行目の user_type が「臨時」（設計の区分に無い）
+  expected: INITIAL_DATA_ROW_REJECTED で役割は 0 件
+- id: UT-1442
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: エラー
+  aspect: 入力の誤り
+  error: INITIAL_DATA_ROW_REJECTED
+  pending: INQ-127
+  input:
+    ファイル: distribution_center.csv の saturday_open が「はい」の場合と、1 行目が日本語の列名の場合の 2 とおり
+  expected: どちらも INITIAL_DATA_ROW_REJECTED で物流センターは 0 件（真偽は true か false、見出しは列の物理名）
+- id: UT-1443
+  target:
+    module: MD-19
+    function: RegisterInitialData.execute
+  fn:
+  - FN-048
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-127
+  input:
+    前提: 税区分 T010 が valid_from 2027-01-01・valid_to 9999-12-31
+    ファイル: tax_type.csv で同じ版の valid_to を 2027-09-30 にする行と、valid_from 2027-10-01 の行
+  expected: 当てた後の全部の行で期間が重ならないので、2 行とも入る（更新 1・登録 1）

@@ -14,7 +14,7 @@ items:
     利用者: 情報システム部（SH-06）
     年: 2030
     物流センター: '0001'
-  expected: days は空、center_operating_days は空で返す（画面は「この年の暦はまだ登録されていません」を出す）
+  expected: 物流センター 0001 の 2030 年の全部の日（365 日）を返す。どの日も版なしで is_default が真。営業日は月〜金が真・土日が偽。画面は「この年の暦はまだ登録されていません。既定の営業日を出しています。違う日を直して保存してください」を出す
 - id: UT-1353
   target:
     module: MD-19
@@ -173,3 +173,72 @@ items:
     日: '2028-01-08'
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、センター稼働日は変えない
+# ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
+- id: UT-1444
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-133
+  input:
+    delete_dates: 2028-01-01（登録がある）と 2028-01-04（行が無い）
+    利用者: 情報システム部（SH-06）
+  expected: 2028-01-01 の行を消し、次の取得は版なし・is_default 真で返す。行の無い日は何もしない
+- id: UT-1445
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_center_days
+  fn:
+  - FN-049
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-133
+  input:
+    delete_dates: '2028-01-08'
+    利用者: 物流部（SH-03）
+  expected: センター稼働日の行を消し、既定（土曜は物流センターの土曜稼働）に戻る
+- id: UT-1446
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.get
+  fn:
+  - FN-049
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-133
+  input:
+    年: 2028
+    物流センター: 0001（土曜稼働 真）
+    前提: 行が無い
+  expected: 2028-01-08（土）は稼働、2028-01-09（日）は稼働しない。営業日カレンダーはどちらも休み
+- id: UT-1447
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.get
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 入力の誤り
+  from: API-107#MASTER_NOT_FOUND
+  error: MASTER_NOT_FOUND
+  pending: INQ-133
+  input:
+    物流センター: 9999（無い）
+  expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）
+- id: UT-1448
+  target:
+    module: MD-19
+    function: MaintainBusinessCalendar.save_calendar
+  fn:
+  - FN-049
+  technique: エラー
+  aspect: 排他の衝突
+  error: VERSION_CONFLICT
+  pending: INQ-133
+  input:
+    前提: 行の無い 2028-01-01 の画面を 2 人が開いた後、1 人目が保存した
+    操作: 2 人目が版なしで保存する
+  expected: 409 VERSION_CONFLICT。1 人目の値のまま
