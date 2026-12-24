@@ -12,8 +12,10 @@ trigger: 初回（sales/access。Issue は無い。人は手元にいない）
 feature: sales/access
 read_versions: {req: null, req_tag: null, spec: spec/v1}
 ready: null
-stages: []
-red_allow: []
+stages:
+  - {stage: "1 周目 段 1 テストを先に", ended: "2026-12-25T01:25:00+09:00", red: "単体 166 件・シナリオ 77 件が全部未実装で落ちた（テストの誤り 0）。画面の部品はダークの 8 件と配色の照合 1 件が正しい理由で落ちた"}
+red_allow:
+  - {test: "test_UT_787・test_UT_791（操作記録を業務の更新と一緒に戻す）", reason: "未確認の印は application.common の名前が設計のモジュールの一覧に無いため。呼び口は周の約束で決めた名前で、打ち間違いではないことを確かめた"}
 escalations: []
 changed_ids: []
 decisions: []
@@ -21,3 +23,6 @@ result: 実行中
 pr: null
 notes:
   - "spec/v1 の本文の feature に sales/access がある。specs/ は spec/v1 と差が無い"
+  - "単体とシナリオの赤は、どれも組み立ての部品が無いことによる。テストの中の期待まで進んで落ちたのではない"
+  - "390px の固定列のテスト 4 件は、流した時点で画面の実装が並行して入っていて 2 件が通った（赤を確かめていない）"
+  - "tests/e2e/access は画面ができてから直す前提なので、確定の一覧に入れていない"
