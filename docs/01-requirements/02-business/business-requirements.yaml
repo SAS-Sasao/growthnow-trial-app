@@ -11,6 +11,16 @@
 
 # - 2026-12-19 改訂: 問合せ 101 件の回答（試しのために作った架空の回答）と決定の記録（docs/00-project/decisions.yaml）で TBD を埋めた。直した行は decided_by で決定を指す。文には ID を書かず、つながりは項目で持つ
 meta: {title: 業務要件, renders_to: [{doc: DOC-R01, part: "3"}]}
+overview:   # 業務全体図（DOC-R01 の 3 章の最初の図）に要る分だけ。業務・担当・拠点・外部の連携は下の原本から組み立てる。行末は根拠
+  system: 販売管理システム                                        # 方式設計の AR の呼び名・移行計画の to
+  parties:
+  - {name: 銀行, kind: org}                                       # FN-045（取引銀行から明細が届く）
+  links:
+  - {from: SH-08, to: BP-01, what: 注文}                          # BP-01-S01・S03〜S05（電話・FAX・メール・Web・EDI。手段は 1 つに決めない）
+  - {from: BP-02, to: SH-08, what: 商品, by: goods}               # BP-02-S06
+  - {from: SH-09, to: BP-04, what: 消費報告, by: data}            # BP-04-S02（タブレットで入力）
+  - {from: BP-05, to: SH-10, what: 請求書（PDF・郵送）}           # DC-041（PDF をダウンロード。郵送の 240 機関は印刷）
+  - {from: BP-06, to: 倉庫管理システム, what: 回収対象ロット番号, by: data}   # FN-012・FN-013（登録から 15 分以内に知らせる）
 processes:
 - id: BP-01
   inquiry: [INQ-015, INQ-075, INQ-077, INQ-081, INQ-105, INQ-112]
@@ -255,6 +265,7 @@ processes:
     source: [RFP-036]
   - {id: BP-01-S11, kind: end, outcome: OC-1}
 - id: BP-02
+  places: [物流センター]   # BP-02-S06
   inquiry: [INQ-072, INQ-081, INQ-105]
   name: 出荷指示・出荷実績
   source: [RFP-015, RFP-022, RFP-028, RFP-037, RFP-038, RFP-039, RFP-040, RFP-041]
@@ -384,6 +395,7 @@ processes:
     decided_by: [DC-027, DC-034]
   - {id: BP-02-S08, kind: end, outcome: OC-1}
 - id: BP-03
+  places: [物流センター]   # BP-03-S01
   inquiry: [INQ-106]
   name: 物流センター在庫
   source: [RFP-023, RFP-028, RFP-042, RFP-046]
@@ -808,6 +820,8 @@ processes:
     decided_by: [DC-029]
     next: S06
 - id: BP-08
+  on_overview: false
+  on_overview_note: 移行の作業で、日々の業務ではない
   inquiry: [INQ-112]
   name: 移行・切替
   source: [RFP-011, RFP-012, RFP-063, RFP-065, RFP-070, RFP-071]
@@ -861,6 +875,8 @@ processes:
     decided_by: [DC-001, DC-003, DC-004, DC-005, DC-006]
   - {id: BP-08-S05, kind: end, outcome: OC-1}
 - id: BP-09
+  on_overview: false
+  on_overview_note: 受注から請求までを通して見る流れで、ほかの業務の繰り返し
   inquiry: [INQ-108]
   name: 全体（受注から請求までのつなぎ）   # 2026-12-20: 「・システムを使う条件」を外して短くした（使う条件は to_be にある。業務で絞り込むの選択の幅がスマホの幅を超えたため）
   source: [RFP-018, RFP-059, RFP-060, RFP-061, RFP-062, RFP-064, RFP-066, RFP-068]

@@ -186,6 +186,7 @@ items:
     decided_by: [DC-026, DC-028, DC-048, DC-052]
 
   - id: SH-09
+    org: 医療機関
     role: 病院の預託在庫の消費を入力する担当者（タブレット）
     label: 病院の消費の報告の担当者
     dept: 病院（預託在庫を置いている病院）
@@ -222,6 +223,7 @@ items:
     decided_by: [DC-029, DC-040, DC-041]
 
   - id: SH-11
+    org: 医療機関
     role: 医療機関の EDI の持ち主
     label: 病院の EDI の持ち主
     dept: 病院（EDI で注文を出す病院）

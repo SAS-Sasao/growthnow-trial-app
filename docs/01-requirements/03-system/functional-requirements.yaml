@@ -86,6 +86,8 @@ items:
   source: [RFP-030, RFP-073]
   decided_by: [DC-017, DC-019, DC-021, DC-022, DC-027, DC-028, DC-029, DC-030, DC-048, DC-052]
 - id: FN-005
+  counterpart: 医療機関の EDI
+  direction: in
   name: EDI 注文受信
   label: EDI の注文の受け取り
   kind: 外部IF
@@ -213,6 +215,7 @@ items:
   source: [RFP-022, RFP-037, RFP-038]
   decided_by: [DC-024, DC-027, DC-029, DC-030, DC-031, DC-035, DC-037, DC-051, DC-054, DC-056]
 - id: FN-013
+  direction: out
   name: 出荷指示連携（倉庫管理システム）
   label: 出荷の指示の連携
   kind: 外部IF
@@ -245,6 +248,7 @@ items:
   source: [RFP-039, RFP-063]
   decided_by: [DC-016, DC-027, DC-030, DC-031, DC-034, DC-054]
 - id: FN-015
+  direction: in
   name: 出荷実績連携（倉庫管理システム）
   label: 出荷の実績の連携
   kind: 外部IF
@@ -308,6 +312,7 @@ items:
   source: [RFP-042, RFP-046, RFP-023]
   decided_by: [DC-031, DC-032, DC-034, DC-046, DC-051, DC-054]
 - id: FN-019
+  direction: in
   name: 在庫連携（倉庫管理システム）
   label: 在庫の連携
   kind: 外部IF
@@ -469,6 +474,7 @@ items:
   source: [RFP-051, RFP-027]
   decided_by: [DC-036, DC-042, DC-043, DC-044, DC-051]
 - id: FN-029
+  direction: out
   name: 売上仕訳連携（会計システム）
   label: 売上の仕訳の CSV の連携
   kind: 外部IF
@@ -715,6 +721,8 @@ items:
   source: [RFP-065, RFP-070, RFP-071]
   decided_by: [DC-001, DC-003, DC-004, DC-005, DC-006, DC-008, DC-009]
 - id: FN-045
+  counterpart: 銀行
+  direction: in
   name: 入金明細取込・消込
   label: 入金の明細の取り込み
   kind: 外部IF
