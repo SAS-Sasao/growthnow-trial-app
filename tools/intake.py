@@ -44,12 +44,13 @@ import sys
 import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import deliverable_paths as DP  # noqa: E402
 import impact  # noqa: E402
 import inquiries as INQ  # noqa: E402
 from spec_check import LABEL_MAX, items_of  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-INCOMING = "deliverables/_incoming"
+INCOMING = f"{DP.OUT}/{DP.INCOMING}"
 DONE = "done"
 KINDS = {"minutes": (".md", ".txt", ".docx", ".pdf"), "inquiries": (".xlsx",)}
 PLAN_DIR = "out/intake"
@@ -865,7 +866,13 @@ def _drop(refs, dropped: set[str]):
 
 
 def apply_plan(root: pathlib.Path, plan: dict, stamp: str) -> dict:
-    """status が ok の行を原本に書く。返す: {原本: 書いた件数}。"""
+    """status が ok の行を原本に書く。返す: {原本: 書いた件数}。
+
+    案（plan.json は人が手で直せる）の files は後で done/ に移すので、受け口の中でなければ ValueError（何も書かない）。"""
+    for f in plan["files"]:
+        if not DP.in_inbox(root, str(f["file"]), tuple(KINDS)):
+            raise ValueError(f"案の files が受け口（{INCOMING}/ の {'・'.join(KINDS)}）の外を指す: {f['file']}"
+                             "（案を作り直す: uv run python tools/intake.py）")
     done_dir = f"{INCOMING}/{DONE}/{stamp}"
     dropped = {x["key"] for k in ("candidates", "decisions", "issues", "records") for x in plan[k] if x["status"] != "ok"}
     wrote: dict[str, int] = {}
@@ -1040,7 +1047,7 @@ def main(argv=None) -> int:
     if not a.keep:
         dd = root / INCOMING / DONE / stamp
         for f in files:
-            if f.exists() and f.is_relative_to(root / INCOMING):
+            if f.exists() and DP.in_inbox(root, str(f), tuple(KINDS)):
                 (dd / f.parent.name).mkdir(parents=True, exist_ok=True)
                 shutil.move(str(f), str(dd / f.parent.name / f.name))
         dd.mkdir(parents=True, exist_ok=True)

@@ -26,6 +26,7 @@ import urllib.parse
 import yaml
 
 import data_std  # データ設計の標準（共通カラム・履歴テーブル。オーナー指摘 2026-12-21）
+import deliverable_paths as DP
 import doc_layout as DL
 import doc_map
 import doc_style as ST
@@ -35,8 +36,6 @@ import tailor
 import people
 
 DESIGN = "docs/02-design"
-STAGE_DIRS = {"X": "00-common", "P": "10-pm", "R": "20-requirements", "D": "30-design", "T": "40-test",
-              "B": "50-build", "I": "60-infra"}   # render.STAGE_DIRS と同じ（render が setup で渡す）
 EMPTY = "（原本にまだ無い）"
 TOC_SHEET = "表紙"
 NUM_RE = re.compile(r"-(?:[A-Z]{0,3})?(\d+)$")
@@ -127,7 +126,7 @@ class Model:
         self.catalog = catalog or {}
         self.project = project or {}
         self.biz = str(self.project.get("business") or "main")
-        self.place = place or (lambda d: STAGE_DIRS.get(str(d.get("id", ""))[4:5], "90-other"))
+        self.place = place or DP.doc_dir   # render は自分の place を渡す（雛形の道具が差し替える）
         self.y: dict[str, dict] = {}        # 原本のファイル名（拡張子なし）→ 中身（docs/02-design と要件の一部）
         self.paths: dict[str, str] = {}     # 同じ → 相対パス
         self.entities: list[dict] = []
@@ -162,6 +161,10 @@ class Model:
                 if isinstance(d, dict):
                     self.y.setdefault("req:" + stem, d)
                     self.paths.setdefault("req:" + stem, p.relative_to(root).as_posix())
+        d = self._yaml(root / MIG.DECISIONS)
+        if isinstance(d, dict):   # 決定の名前を出す表（トレーサビリティマトリックス）が使う
+            self.y["pj:decisions"] = d
+            self.paths["pj:decisions"] = MIG.DECISIONS
         sd = root / "specs/design" / self.biz
         for kind in ("entities", "screens", "rules"):
             files = sorted((sd / kind).glob("*.yaml")) if (sd / kind).is_dir() else []
@@ -363,11 +366,12 @@ class Model:
         it = next((x for x in self.kind_items(kind) if s(x.get("id")) == rid), None)
         if it is None:
             return None
-        folder = str((d.get("each") or {}).get("folder") or d.get("file_name") or d.get("name"))
         if rid == s(it.get("name")):   # 行に書いた業務・共通（ID の無い業務）は名前だけ
-            return f"{self.place(d)}/{folder}/{safe_file(rid)}.xlsx"
-        head = s(it.get("code")) or rid   # 業務は業務の ID（○○マスタは親の業務の ID の枝番）
-        return f"{self.place(d)}/{folder}/{safe_file(head, 20)}_{safe_file(it.get('name'))}.xlsx"
+            name = safe_file(rid)
+        else:
+            head = s(it.get("code")) or rid   # 業務は業務の ID（○○マスタは親の業務の ID の枝番）
+            name = f"{safe_file(head, 20)}_{safe_file(it.get('name'))}"
+        return DP.item_file(d, name, base=self.place(d))
 
     def set_name(self, kind: str, default: str) -> str:
         """個別の設計書の種類 → 目録の文書の名前（列の見出し・リンクの先の名前。目録が変わっても合う）。"""
@@ -557,6 +561,7 @@ class Model:
         for v in views + ([f"each:{ea.get('of')}"] if ea else []):
             stems |= set(VIEW_SOURCES.get(v, ((), ()))[0])
             spec |= set(VIEW_SOURCES.get(v, ((), ()))[1])
+        stems |= {a for k, aux in MIG.AUX_SOURCES.items() if k in stems and k in self.paths for a in aux}
         out = [self.paths[x] for x in sorted(stems) if x in self.paths]
         for k in sorted(spec):
             out += self.spec_files.get(k, [])
@@ -642,8 +647,8 @@ def _fk(a: dict) -> tuple[str, str]:
 
 
 def view_rows(m: Model, view: str) -> tuple[list[tuple[str, float, str]], list[list], str]:
-    """(列 [(見出し, Excel の幅, 種類 text/id/short/link/mark)], 行, 表の後ろの注記)。行が無ければ空の並び。"""
-    if view.startswith("legacy_"):
+    """(列 [(見出し, Excel の幅, 種類 text/id/short/link/mark/num)], 行, 表の後ろの注記)。行が無ければ空の並び。"""
+    if view in MIG.VIEWS:
         return MIG.view_rows(m, view)
     note = ""
     if view == "functions":
@@ -931,7 +936,7 @@ def view_html(m: Model, view: str, at: str) -> str:
     esc = html.escape
     if not rows:
         return '<p class="empty">この章はまだ書いていない</p>'
-    kinds = {"text": "c-text", "id": "c-id", "short": "c-short", "link": "c-mid", "mark": "c-short"}
+    kinds = {"text": "c-text", "id": "c-id", "short": "c-short", "link": "c-mid", "mark": "c-short", "num": "c-num"}
     head = "".join(f'<th class="{kinds.get(k, "c-text")}" scope="col">{esc(h)}</th>' for h, _, k in cols)
     body = []
     for r in rows:
@@ -1011,6 +1016,10 @@ class Book:
         last = 4 + len(rows)
         id_col = next((j for j, c in enumerate(cols, 1) if c[2] == "id"), None)
         ST.excel_table(ws, 4, 1, last, len(cols), id_col=id_col)
+        for j, (_, _, kind) in enumerate(cols, 1):   # 数の列は、見出しも値（右寄せ）に揃える
+            if kind == "num":
+                c = ws.cell(row=4, column=j)
+                c.alignment = Alignment(wrap_text=True, vertical=c.alignment.vertical, horizontal="right")
         for i in range(5, last + 1):   # リンクは藍の下線（表の体裁の後で）
             for j, v in enumerate(rows[i - 5], 1):
                 if isinstance(v, Link) and v.target:
