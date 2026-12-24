@@ -88,7 +88,7 @@ backup:
   - {id: IP-33, name: ファイルのバックアップ, policy: "S3 は版の管理を有効にし、大阪の地域へ写す", nf: [NF-06, NF-22], source: [AR-19], status: 決定}
 
 security:
-  - {id: IP-41, name: 認証, policy: "社内の利用者は社内の認証の仕組みとシングルサインオン、医療機関の担当者は Cognito で個人ごとのアカウントと多要素認証。AWS の管理画面は IAM Identity Center で多要素認証", nf: [NF-34], source: [AR-12, AR-13], status: 決定}
+  - {id: IP-41, name: 認証, policy: "社内の利用者は社内の認証の仕組みとシングルサインオン、医療機関の担当者は Cognito で個人ごとのアカウントと多要素認証。AWS の管理画面は IAM Identity Center で多要素認証。パスワードの決まりとログイン失敗のロックは認証の基盤の設定で当てる（本番の基盤で同じ値にできるかは未確認）", nf: [NF-34, NF-45, NF-46], source: [AR-12, AR-13], status: 決定}
   - {id: IP-42, name: 権限, policy: "人と仕組みに最小の権限だけを与える。本番の変更はデプロイのロール（GitHub の OIDC）だけが行い、人は読むだけ", nf: [NF-31], status: 決定}
   - {id: IP-43, name: 暗号, policy: "通信は TLS 1.2 以上、DB・S3・バックアップは KMS の鍵で暗号化する", nf: [NF-35], source: [AR-22], status: 決定}
   - {id: IP-44, name: ネットワークの分離, policy: "アプリと DB は外から入れないサブネットに置き、入り口はロードバランサーと WAF だけ。社内向けの画面は拠点の固定の IP アドレスで絞る。環境ごとにアカウントを分ける", nf: [NF-38, NF-35], source: [AR-21], status: 決定}
@@ -96,7 +96,7 @@ security:
 
 operations:
   - {id: IP-51, name: 監視, policy: "死活・応答の時間・ジョブと連携の失敗を CloudWatch で見て、開発側の保守へメールとチャットで知らせる", nf: [NF-20, NF-10, NF-09], source: [AR-15], status: 決定}
-  - {id: IP-52, name: 障害のときの対応, policy: "利用時間の中は開発側の保守が対応する。利用時間の外の障害は記録して翌朝 7 時から対応する", nf: [NF-20, NF-25], status: 決定}
+  - {id: IP-52, name: 障害のときの対応, policy: "利用時間の中は開発側の保守が対応する。利用時間の外の障害は記録して次の利用時間の始め（平日は 7 時、土曜は 8 時）から対応する。回収の知らせだけはすぐ送る", nf: [NF-20, NF-25], status: 決定}
   - {id: IP-53, name: 修正の適用, policy: "セキュリティの修正は月 1 回、緊急のものは 7 日以内に当てる。コンテナの元のイメージを作り直して開発から順に上げる", nf: [NF-36], status: 決定}
 
 cost:
