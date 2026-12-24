@@ -168,8 +168,8 @@ items:
   expected: 409 VERSION_CONFLICT。与信限度額は 3,000,000 のまま
 - id: UT-693
   target:
-    module: MD-19
-    function: MaintainMedicalInstitution.register_short_expiry_consent
+    module: MD-14
+    function: RecordShortExpiryConsent.execute
   fn:
   - FN-032
   technique: エラー
@@ -307,7 +307,7 @@ items:
 - id: UT-947
   target:
     module: MD-19
-    function: MaintainMedicalInstitution.register_license
+    function: MaintainMedicalInstitution.add_license
   fn:
   - FN-032
   - FN-008
@@ -389,7 +389,7 @@ items:
   error: CLOSING_GROUP_MISMATCH
   pending: INQ-130
   input:
-    利用者: 経理（SH-04）
+    利用者: 営業事務（SH-02）
     操作: 請求先 B000000010（法人一括。属する H000000001 は締め日区分 月末）に、締め日区分 20 日の医療機関を登録する
   expected: 422 CLOSING_GROUP_MISMATCH（メッセージ「同じ請求先の医療機関と締め日区分が違います」）を返し、医療機関の行は増えも変わりもしない
 - id: UT-1324
@@ -614,8 +614,8 @@ items:
   expected: 医療機関の行を取って順に処理し、先の 1 件だけ登録して 40 件になる。後の 1 件は 422 DESTINATION_LIMIT_OVER（納品先は 40 までです）
 - id: UT-1468
   target:
-    module: MD-19
-    function: MaintainMedicalInstitution.register_short_expiry_consent
+    module: MD-14
+    function: RecordShortExpiryConsent.execute
   fn:
   - FN-032
   technique: エラー
@@ -682,7 +682,7 @@ items:
   decided_by:
   - DC-192
   input:
-    利用者: 経理（SH-04）
+    利用者: 営業事務（SH-02）
     請求先: B000000010（法人一括・締め日区分 20 日）
     締め日区分: 送らない
   expected: 登録し、締め日区分は請求先の値の 20 日になる
@@ -696,7 +696,7 @@ items:
   decided_by:
   - DC-192
   input:
-    利用者: 経理（SH-04）
+    利用者: 営業事務（SH-02）
     請求先: B000000010（法人一括・締め日区分 20 日）
     締め日区分: 20 日
   expected: 登録し、締め日区分は 20 日。CLOSING_GROUP_MISMATCH にしない

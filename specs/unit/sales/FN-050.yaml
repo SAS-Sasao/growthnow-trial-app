@@ -575,3 +575,13 @@ items:
     対象: byoin01（版 3・セッション 1 つ）
     起こすこと: 認証の仕組みの依頼が失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、版 3 のまま、セッションは 1 つ残り、案内メールは 0 通
+# ---- 2026-12-24 改訂（DC-188。再設定の申込は認証の仕組みの失敗を応答に出さない）
+- id: UT-1086
+  target: {module: MD-21, function: RequestPasswordReset.execute}
+  fn: [FN-050]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  pending: INQ-115
+  decided_by: [DC-188]
+  input: {ログイン ID: byoin01@example.test, 利用者: '利用者 byoin01（利用中）', 起こすこと: 認証の仕組み（IdentityProvider）への再設定の依頼が失敗する}
+  expected: 失敗のときも 202 を返し、応答の本文は依頼が通ったときと同じ文。案内のメールは 0 通。アプリのログに誤りを 1 件出し、利用者の版は変えない

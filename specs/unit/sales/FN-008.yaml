@@ -117,7 +117,7 @@ items:
   input: {利用者: butsuryu01（物流 SH-03）, 要求: POST /api/internal/order-price-checks}
   expected: 403 FORBIDDEN を返し、販売許可の結果を返さない
 - id: UT-112
-  target: {module: MD-19, function: MaintainMedicalInstitution.register_license}
+  target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
   fn: [FN-008]
   technique: エラー
   aspect: 二重登録
@@ -125,7 +125,7 @@ items:
   input: {医療機関: '1000000001', 許可種別: 高度管理医療機器等販売業, 有効開始日: 2026-04-01（同じ組の販売許可 L-01 がある）}
   expected: 409 DUPLICATE_KEY を返し、医療機関 1000000001 の販売許可は 1 件のまま
 - id: UT-113
-  target: {module: MD-19, function: MaintainMedicalInstitution.register_license}
+  target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
   fn: [FN-008]
   technique: エラー
   aspect: 入力の誤り

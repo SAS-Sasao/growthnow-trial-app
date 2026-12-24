@@ -88,7 +88,7 @@ items:
   input: {預託在庫: 1000000001 × LOT-A002（使用期限 2027-07-04・預託数量 5）と LOT-A003（使用期限 2027-05-01・預託数量 0）, 基準日: 2027-04-05}
   expected: LOT-A002 は 90 日なので載せない。LOT-A003 は預託数量 0 なので載せない。一覧は 0 行で知らせを送らない
 - id: UT-219
-  target: {module: MD-19, function: MaintainMedicalInstitution.save}
+  target: {module: MD-19, function: MaintainMedicalInstitution.set_credit_limit}
   fn: [FN-016]
   technique: 境界値
   aspect: 境界値
@@ -97,7 +97,7 @@ items:
   input: {画面: SC-06 医療機関マスタ登録, 医療機関: '1000000001', 与信限度額: 0, 与信限度の行の版: 3}
   expected: 200 を返し、与信限度額 0 で保存する（与信限度の行の版 4。医療機関の版は変えない）
 - id: UT-220
-  target: {module: MD-19, function: MaintainMedicalInstitution.save}
+  target: {module: MD-19, function: MaintainMedicalInstitution.set_credit_limit}
   fn: [FN-016]
   technique: 境界値
   aspect: 境界値

@@ -70,8 +70,8 @@ items:
   expected: 422 LOT_ALREADY_STOPPED（このロットはもう出荷停止です）。出荷停止日時は 2027-10-01 10:00 のまま、送信待ち 0 件
 - id: UT-672
   target:
-    module: MD-20
-    function: SearchRecallTargets.stop_lot
+    module: MD-14
+    function: SendShippingInstructions.stop_lot
   fn:
   - FN-030
   technique: エラー
@@ -97,8 +97,8 @@ items:
   expected: REPORT_OUTPUT_FAILED（回収対象一覧を出せませんでした。急ぐときは控えのファイルを使ってください）。画面に失敗を出し、情報システム部へ知らせ 1 件
 - id: UT-674
   target:
-    module: MD-20
-    function: SearchRecallTargets.stop_lot
+    module: MD-14
+    function: SendShippingInstructions.stop_lot
   fn:
   - FN-030
   technique: 同値分割
@@ -124,8 +124,8 @@ items:
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-940
   target:
-    module: MD-20
-    function: SearchRecallTargets.stop_lot
+    module: MD-14
+    function: SendShippingInstructions.stop_lot
   fn:
   - FN-030
   - FN-013
@@ -144,8 +144,8 @@ items:
   expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、2 回目では出荷停止の登録をしない。2 回目でロットの版は進まず、出荷停止ロット番号通知（IF-04）の送信待ちの行は増えない。受付記録は処理中の 1 行のまま
 - id: UT-941
   target:
-    module: MD-20
-    function: SearchRecallTargets.stop_lot
+    module: MD-14
+    function: SendShippingInstructions.stop_lot
   fn:
   - FN-030
   - FN-013
@@ -180,8 +180,8 @@ items:
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで検索の番号・検索のジョブとも 0 件（受付記録は使わないので受付記録の行も 0 件）。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
 - id: UT-943
   target:
-    module: MD-20
-    function: SearchRecallTargets.stop_lot
+    module: MD-14
+    function: SendShippingInstructions.stop_lot
   fn:
   - FN-030
   - FN-013

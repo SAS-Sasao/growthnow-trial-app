@@ -128,7 +128,7 @@ items:
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: POST /api/internal/order-price-checks}
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、単価を返さない
 - id: UT-096
-  target: {module: MD-19, function: MaintainProduct.register_standard_price}
+  target: {module: MD-19, function: MaintainProduct.add_standard_price}
   fn: [FN-007, FN-034]
   technique: 境界値
   aspect: 境界値
@@ -137,7 +137,7 @@ items:
   input: {商品: PRD-0000000000000001, 適用開始日: 2026-04-01（同じ商品・同じ適用開始日の標準単価が 1 行ある）, 標準単価: 1600}
   expected: 422 PRICE_PERIOD_OVERLAP（メッセージ「同じ期間に始まる単価がもうあります」）を返し、標準単価は 1,500 の 1 行のまま
 - id: UT-097
-  target: {module: MD-19, function: MaintainProduct.register_standard_price}
+  target: {module: MD-19, function: MaintainProduct.add_standard_price}
   fn: [FN-007, FN-034]
   technique: エラー
   aspect: 入力の誤り
@@ -165,7 +165,7 @@ items:
   input: {要求: POST /api/internal/order-price-checks, 受注区分: 預託補充, 医療機関: '1000000001（預託在庫有無 はい）', 明細: PRD-0000000000000001 を数量 10}
   expected: 200 を返し、明細 1 の単価・単価種別・金額は返さない（販売許可の結果は返す）。受注は 0 件のまま
 - id: UT-1046
-  target: {module: MD-19, function: MaintainProduct.register_standard_price}
+  target: {module: MD-19, function: MaintainProduct.add_standard_price}
   fn: [FN-007]
   technique: 同値分割
   aspect: 正常
@@ -183,7 +183,7 @@ items:
   input: {医療機関: '1000000001（契約単価なし）', 商品: PRD-0000000000000001, 標準単価の版: '2025-04-01〜2026-03-31 が 1400、2026-04-01〜9999-12-31 が 1500', 判定日: 2027-04-05, 数量: 10}
   expected: 単価 1,500・単価種別 標準単価・金額 15,000（終わった版の 1,400 は当てない）
 - id: UT-1055
-  target: {module: MD-19, function: MaintainProduct.register_standard_price}
+  target: {module: MD-19, function: MaintainProduct.add_standard_price}
   fn: [FN-007, FN-034]
   technique: 同値分割
   aspect: 正常
