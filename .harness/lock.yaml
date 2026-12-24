@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
-harness_version: 0.8.0
-harness_commit: 954325ea1b5f548070b8bb418b0e61263d6325bc
+harness_version: 0.8.2
+harness_commit: 94a886b704d0313ac68e6b88c047b1589ddcebae
 payload: app
 created: '2026-12-19'
 synced: '2026-12-25'
@@ -69,7 +69,7 @@ files:
   .claude/rules/testing.md: 110b0b745a005dd4c52acaed6eb103e61b033963b925f1dc18a99e5fa362cf99
   .claude/rules/ui.md: ff1101c986cf4fa0d8be7cb0dfffe379ca2e96272c2e157c62c1aad4fd76d95d
   .claude/settings.json: cca7e23afa8c93f4217d61eba47e302964d352b9a6ab99d6974948db4897150c
-  .claude/skills/build-loop/SKILL.md: 117a4fefbd212d3999c19e6da2e26ea2e2ccf1c37ec5958d2d12079d0d23578f
+  .claude/skills/build-loop/SKILL.md: 0bf05222d9d2e45211058d0a9fd4d02e1c2a8ae937851a26d510fcb8d63217e5
   .claude/skills/design-docs/SKILL.md: 450ed7e00b130fd2ee80bc7c67c506f77cae5d34e8bf6fed7c85aac65278c805
   .claude/skills/design-docs/references/schemas.md: 4b9f8df460a92517f2e9a34262a5b0a6677b5402d133b7b79954da8d4243ac4d
   .claude/skills/design-team/SKILL.md: 543bee5c14d517c3edb35616e24f401c69ff7df057dc333f1e226c8261a13348
@@ -285,14 +285,14 @@ files:
   templates/slides/t01.yaml: e4dcb597cd38c4db3638b85a72ccb41949b37b1f083e04dfa5f3cd531a93b2f5
   templates/slides/x04.yaml: fc7e65bbae2e7935e62699ac2ecb88277ad78c77fa1e91e6924860eb2f8ccb9d
   templates/standards/agent-models.yaml: 1309857693802115e08261726ddb562bbf55990e8e9e49588718ea4c8403867b
-  templates/standards/check-levels.yaml: 9ee083e4d0b57d7d0b877ee58ec424bd33d969430ea56ab77144b8a82296a446
+  templates/standards/check-levels.yaml: d2a05e2b58ac7b0fd286706df0824110aaf2a193cc0816df1bf7d8776642e2ca
   templates/standards/common-parts.yaml: bf2621844907715e48f2f4a56398338efbf5cd35258512348c5bca7052eb014b
   templates/standards/customer-words.yaml: 985fc002543e18a3fe0f8fb82c50578bd8b64b512f94f4963f1d83c9ad668297
   templates/standards/data.yaml: bb14bff061d65202bf5954e17ee6f89b89e82ce66c6c5a736288461df377bcfe
   templates/standards/deliverable-definitions.yaml: 95b0664d9c4bc4208d1f6a7ec4b1ee10d7eb81edbecd1573c1870fb4556dedcf
   templates/standards/lead-authority.yaml: ade17d6194a9955b3fb9a47bcd0e366f3b38aca493d775397934c3bbb19ea5c4
   templates/standards/methods-baseline.yaml: a82e8dd915c7e0e8aebf5eb46531c22f55e0a26da47d7c513f9dc51bd45fab8c
-  templates/standards/methods.yaml: 79cfa1312a46c970839d1028923274b1ec23bfe35d2ef2e71e2d8ade67b80935
+  templates/standards/methods.yaml: a3d4e55bd8a82b923b2e9e57e62ae8e63eeffa55c179fe8d596d36e63454e3fb
   templates/standards/naming.yaml: de35f4506219a2804c87ace3c9e19a6f9bd0be7607eeda059f711315751fa27a
   templates/standards/tailoring-defaults.yaml: 566c03378aa445d46938eeba2640ae1571f29a444acfcf31515b66a61671eec0
   templates/standards/ui-parts.yaml: 15f62eaa1fef5feb4acae8b9fc16619c4f9409ff6c611d666a60c549088b60d4
@@ -414,6 +414,7 @@ files:
   tests/tools/test_tailor.py: 6a774c92acac5479e9ae29d1993f78a39407cd01af9c9b67663ae1e06b1c6644
   tests/tools/test_test_lock.py: a6ab3a7443c0e413d78523d360d5ab51e6a3a75255099ae7565d46a89c8b2222
   tests/tools/test_test_trace.py: e4e100f7a107ed4c825efd1007c52e521a2b8518c1540d89ccbcdf5aded4e36f
+  tests/tools/test_u3_scope.py: fcca1b4ab0bc02f5e574c7f7061d7a0d488f16584ecb6a0bdc308e229268ffc4
   tests/tools/test_usage_report.py: ee224eb510361648c9c28a2de7f04d20e95f70bd7ed1ad03cf9f31ccbd5dc852
   tests/tools/test_visual_check.py: 8a2033b51ca02eb39a8963e728249e969c30f3df848348d20efa98945d7cd281
   tests/tools/test_wbs_catalog.py: 870afd2320037459146c31d89f82c6105b0c4c24db1b7fb03beb82dfe5315793
@@ -457,7 +458,7 @@ files:
   tools/func_design.py: 4dc96f40afc961da22b91fab5b5b27fbb1364e6b382800ec0d5a86dc8e8101b3
   tools/gen_ddl.py: 20d4ec76201049122f9e8ebcdef5e12e1113aaf5be3d3cabd2fc5cb6e18609d2
   tools/gen_fingerprint.py: f697245ba7bf251ef3afa1e033d15c8455052ab3ee3e5c285bc0f36920943e91
-  tools/id_shapes.py: 85fbd008bfe5357ad83cec1ee57a9e0a598f32e6b62d592c94b7effa35998fa2
+  tools/id_shapes.py: 65d8ee2e776dfe713477f8d8c73ee74b7ddfa349443f36237a56ec7c3e0e7c21
   tools/impact.py: 14ec4b97f685a4d4ce708067a7cd2f5dae62be563d4c0e95221d3bad0dc76c64
   tools/import_base.py: 60848356f69a9f7faf0a206b6ec363602490da30ec46e03122cc0a5b250ea546
   tools/infra_docs.py: 83b66640b0bc45894984e9eb7a11bcaa157083f0d68addc81e0fa4bbaba3933e
@@ -499,7 +500,7 @@ files:
   tools/revisions.py: 4503dbd5d4481f94b6048a35f9617e247f9a2dac175de371897ca2eb3447c409
   tools/runbook_sheet.py: fc86dad14abb8b0c074038ec30b0f371ffb48f15bf351c6f2292350f91be8231
   tools/site_links.py: fe9a8c8375361be608767cdd03b702d1fbf070b506489e15e024ff0fe1eca7da
-  tools/spec_check.py: bcc5c687cc630951c15a0d3f650f7af82f7b737bf77c3ef0f0de0293bf2b122a
+  tools/spec_check.py: c5290453c06575d06457e9cdc2361b17f58f42dc5f18421205f841f7b75d60ab
   tools/subsystems.py: 79811859531130f17ec7ad595a1f81851a6dd63abd08caa40841af53305cff61
   tools/system_flow.py: 0b92912424596ae8fde1434af1c5d9e6ff067e98d228bed0f24ad1493ddd97b6
   tools/tailor.py: 3a6ac9e03c5fb7670db99fd6169cafed30e61ee86945cf2e30cea423cb61f378
