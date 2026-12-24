@@ -1,6 +1,7 @@
 // 部品の見本（PA-02〜06・13・18・20〜22）。値はすべて架空
 import { useState } from "react";
-import { formatMoney } from "../../format";
+import { formatMoney, formatQuantity } from "../../format";
+import { numberError, requiredError } from "../../validation";
 import { BarcodeReader, type BarcodeRead, type ReadMethod } from "../../parts/BarcodeReader";
 import { CodeField, type CodeMatch } from "../../parts/CodeField";
 import { DataTable, type Column } from "../../parts/DataTable";
@@ -67,6 +68,7 @@ export function DataTableSample() {
   const [selected, setSelected] = useState<string[]>([]);
   const [checked, setChecked] = useState<string[]>([]);
   const [searched, setSearched] = useState(0);
+  const [copied, setCopied] = useState<string[]>([]);
   return (
     <>
       <h2>1 件を選ぶ一覧（1 頁 50 件）</h2>
@@ -101,6 +103,18 @@ export function DataTableSample() {
       <p role="status">
         <span data-testid="selected-count">{checked.length}</span>件を選んでいます。
       </p>
+      <h2>同じ行を持つ 2 つ目の表</h2>
+      <DataTable
+        caption="まとめて操作する受注（控え）"
+        subject="受注"
+        columns={ORDER_COLUMNS}
+        rows={ORDERS.slice(0, 3)}
+        rowKey={(o) => o.no}
+        selection="multiple"
+        selectedKeys={copied}
+        onSelectionChange={setCopied}
+        isRowSelectable={(o) => (o.status === "保留" ? "保留は選べません" : true)}
+      />
     </>
   );
 }
@@ -140,6 +154,7 @@ export function SearchPanelSample() {
           {
             label: "入金額",
             unit: "円",
+            hint: "例: 10000",
             value: conditions.amount,
             onChange: (amount) => setConditions({ ...conditions, amount }),
           },
@@ -184,7 +199,9 @@ interface Line {
   price: number;
 }
 
-const amountOf = (line: Line) => (/^\d+$/.test(line.quantity) ? Number(line.quantity) * line.price : 0);
+const QUANTITY_RULE = { min: 1, max: 9999 };
+
+const amountOf = (line: Line) => (numberError(line.quantity, QUANTITY_RULE) ? 0 : Number(line.quantity) * line.price);
 
 export function LinesTableSample() {
   const [lines, setLines] = useState<Line[]>([
@@ -220,6 +237,7 @@ export function LinesTableSample() {
           hideLabel
           inputProps={inputProps}
           size={6}
+          {...QUANTITY_RULE}
           value={line.quantity}
           onChange={(quantity) => change(line.id, { quantity })}
         />
@@ -241,11 +259,12 @@ export function LinesTableSample() {
           setLines((list) => [...list, { id: Math.max(0, ...list.map((l) => l.id)) + 1, code: "", quantity: "", price: 0 }])
         }
         onRemoveRow={(index) => setLines((list) => list.filter((_, i) => i !== index))}
-        rowResult={(line) =>
-          /^[1-9]\d{0,3}$/.test(line.quantity)
-            ? { tone: "ok", text: "確認済" }
-            : { tone: "error", text: "要修正", errors: { quantity: "1〜9,999の数で入れてください。" } }
-        }
+        rowResult={(line) => {
+          // 打った字の誤りは欄が出す。空だけは行の結果で欄に結ぶ（同じ欄に誤りの文を 2 つ並べない）
+          const missing = requiredError("数量", line.quantity);
+          if (missing) return { tone: "error", text: "要修正", errors: { quantity: missing } };
+          return numberError(line.quantity, QUANTITY_RULE) ? { tone: "error", text: "要修正" } : { tone: "ok", text: "確認済" };
+        }}
         totals={{ amount: <Money value={lines.reduce((sum, l) => sum + amountOf(l), 0)} /> }}
       />
     </>
@@ -279,19 +298,33 @@ async function lookupInstitution(input: string): Promise<CodeMatch | CodeMatch[]
     : null;
 }
 
-/** 入れた条件のすべてに当たる行を返す（見本の探し方） */
+/** 入れた条件のすべてに当たる行を、50 件ずつ返す（見本の探し方） */
 async function searchRows<R extends string>(
   rows: readonly PickerRow<R>[],
   conditions: object,
+  page = 1,
 ): Promise<PickerSearchResult<R>> {
   await wait(100);
   const words = Object.values(conditions).filter(Boolean).map(String);
-  return { rows: rows.filter((row) => words.every((word) => Object.values<unknown>(row).some((v) => String(v).includes(word)))) };
+  const matched = rows.filter((row) => words.every((word) => Object.values<unknown>(row).some((v) => String(v).includes(word))));
+  return { rows: matched.slice((page - 1) * 50, page * 50), total: matched.length };
 }
+
+/** ページ送りを試すための 53 件の請求先 */
+const BILLINGS = Array.from({ length: 53 }, (_, i) => {
+  const code = `B${String(i + 1).padStart(4, "0")}`;
+  return {
+    id: code,
+    billing_code: code,
+    billing_name: i === 0 ? "架空医療法人" : `架空医療法人 ${i + 1}`,
+    billing_type: "法人一括",
+    closing_day_type: "月末",
+  };
+});
 
 const institutionCodePicker = {
   definition: institutionPicker,
-  search: (conditions: Partial<Record<InstitutionCondition, string>>) => searchRows(INSTITUTIONS, conditions),
+  search: (conditions: Partial<Record<InstitutionCondition, string>>, page?: number) => searchRows(INSTITUTIONS, conditions, page),
   codeOf: (row: PickerRow<InstitutionColumn>) => String(row.institution_code),
   options: {
     institution_type: ["病院", "診療所", "調剤薬局"].map((v) => ({ value: v, label: v })),
@@ -318,19 +351,32 @@ async function lookupWithCases(input: string): Promise<CodeMatch | CodeMatch[] |
 export function CodeFieldSample() {
   const [code, setCode] = useState("");
   const [resolved, setResolved] = useState<CodeMatch | null>(null);
+  const [shown, setShown] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
   return (
     <>
       <p>コードを入れて Enter を押すと名前を引きます。名前の一部でも引けます。</p>
-      <CodeField
-        label="医療機関コード"
-        subject="医療機関"
-        value={code}
-        onChange={setCode}
-        lookup={lookupWithCases}
-        onResolved={setResolved}
-        hint="例: H0001（H0009 は返事が遅い。E0001 はログインの期限切れ）"
-        required
-      />
+      {shown && (
+        <CodeField
+          label="医療機関コード"
+          subject="医療機関"
+          value={code}
+          onChange={setCode}
+          lookup={lookupWithCases}
+          onResolved={setResolved}
+          hint="例: H0001（H0009 は返事が遅い。E0001 はログインの期限切れ）"
+          required
+          showErrors={submitted}
+        />
+      )}
+      <div className={styles.row}>
+        <button type="button" onClick={() => setSubmitted(true)}>
+          登録を押したとき
+        </button>
+        <button type="button" onClick={() => setShown(false)}>
+          欄を消す
+        </button>
+      </div>
       <p>
         いま引けている医療機関のコード: <span data-testid="resolved">{resolved?.code ?? "なし"}</span>
       </p>
@@ -358,7 +404,7 @@ function PickerDemo<C extends string, R extends string>({
       <PickerDialog
         open={open}
         definition={definition}
-        search={(conditions) => searchRows(rows, conditions)}
+        search={(conditions, page) => searchRows(rows, conditions, page)}
         onClose={() => setOpen(false)}
         onSelect={(row) => setPicked(String(row[definition.columns[0].key]))}
       />
@@ -395,7 +441,7 @@ export function PickerSample() {
       <PickerDemo
         label="請求先の小窓を開く"
         definition={billingPicker}
-        rows={[{ id: "1", billing_code: "B0001", billing_name: "架空医療法人", billing_type: "法人一括", closing_day_type: "月末" }]}
+        rows={BILLINGS}
       />
       <PickerDemo
         label="利用者の小窓を開く"
@@ -464,6 +510,7 @@ export function BarcodeSample() {
     return true;
   };
   return (
+    <>
     <BarcodeReader
       description="商品の箱の GS1 バーコードを読みます。この見本はカメラを使いません。9999999999999 は預託在庫に無い番号です。"
       items={items}
@@ -480,6 +527,36 @@ export function BarcodeSample() {
         </div>
       )}
     />
+    <CustomBarcodeSample />
+    </>
+  );
+}
+
+interface CountedRead extends BarcodeRead {
+  remaining: number;
+}
+
+/** ボタンの文言・追加できないときの知らせ・列の寄せを替える */
+function CustomBarcodeSample() {
+  const [items, setItems] = useState<CountedRead[]>([]);
+  const add = async (code: string, method: ReadMethod) => {
+    if (code === "1111111111111") return { kind: "注意" as const, text: "50 行まで読み取れます。" };
+    if (code === "2222222222222") throw { code: "UNAUTHENTICATED" };
+    setItems((list) => [...list, { id: `${list.length}-${Date.now()}`, code, method, remaining: 50 - list.length - 1 }]);
+    return true;
+  };
+  return (
+    <section role="group" aria-labelledby="custom-barcode">
+      <h2 id="custom-barcode">文言と知らせを替える</h2>
+      <BarcodeReader
+        description="1111111111111 は行の上限、2222222222222 はログインの期限切れになります。"
+        items={items}
+        onAdd={add}
+        addLabel="番号を確認"
+        manualLabel="確認する番号"
+        columns={[{ key: "remaining", header: "残り", align: "end", render: (item) => formatQuantity(item.remaining, "行") }]}
+      />
+    </section>
   );
 }
 

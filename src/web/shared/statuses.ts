@@ -37,6 +37,12 @@ export type StatusValue<K extends StatusKind> = (typeof STATUS_TABLE)[K][number]
 export type OrderLineStatus = StatusValue<"受注明細">;
 export type CaptureMethod = (typeof CAPTURE_METHODS)[number];
 
+/** 文字列（API の値など）を区分の値に絞る。区分に無ければ undefined */
+export function statusValue<K extends StatusKind>(kind: K, value: string): StatusValue<K> | undefined {
+  const entries: readonly { value: StatusValue<StatusKind> }[] = STATUS_TABLE[kind];
+  return entries.find((entry) => entry.value === value)?.value as StatusValue<K> | undefined;
+}
+
 export function statusTone(kind: StatusKind, value: string): StatusTone | undefined {
   const entries: readonly { value: string; tone?: StatusTone }[] = STATUS_TABLE[kind];
   return entries.find((entry) => entry.value === value)?.tone;

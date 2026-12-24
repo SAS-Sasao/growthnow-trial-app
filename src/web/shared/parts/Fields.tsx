@@ -321,7 +321,7 @@ export function PasswordField({ label, required, error, showErrors, hint, hideLa
       error={error ?? requiredError}
       after={
         <button type="button" onClick={() => setShown(!shown)}>
-          {shown ? "隠す" : "表示する"}
+          {shown ? "隠す" : "表示"}
         </button>
       }
     >
@@ -370,7 +370,7 @@ export function MultiSelectField({ label, required, error, showErrors, hint, hid
     >
       <legend className={hideLabel ? "ui-visually-hidden" : styles.label}>
         {label}
-        {required && <span className={styles.required}>必須</span>}
+        {required && <RequiredMark />}
       </legend>
       <div className={styles.choices}>
         {options.map((o) => (

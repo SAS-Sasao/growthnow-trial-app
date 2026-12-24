@@ -1,7 +1,7 @@
 // PA-14 の土台。利用者・メニュー・仮のパスワードの制限・期限切れ・メニューの開閉を、画面より上で 1 回だけ持つ。
-// 画面と型はここから読むので、渡し忘れで制限が外れることがない
+// 画面と型はここから読む。仮のパスワードの制限が効くのは AppShell を通る画面だけで、守るのは API
 import { createContext, Fragment, useContext, useState, type ReactNode } from "react";
-import { clearRetainedState } from "./SearchPanel";
+import { claimRetainedState, clearRetainedState } from "./retained";
 
 export interface MenuGroup {
   label: string;
@@ -53,10 +53,15 @@ export function ShellProvider({ children, menu = [], helpTo = "/help", ...settin
   // 子を描く前に消すので描画の中で行い、交代のときは子を作り直して画面の中の状態も残さない
   const userId = settings.user?.id ?? null;
   const expired = settings.sessionExpired === true;
-  const [seen, setSeen] = useState({ userId, expired, generation: 0 });
+  // 付け直したときも、前の持ち主と違えば子を描く前に捨てる
+  const [seen, setSeen] = useState(() => {
+    claimRetainedState(userId);
+    return { userId, expired, generation: 0 };
+  });
   if (seen.userId !== userId || seen.expired !== expired) {
     const replaced = seen.userId !== null && seen.userId !== userId;
-    if (replaced || (expired && !seen.expired)) clearRetainedState();
+    if (seen.userId !== userId) claimRetainedState(userId);
+    if (expired && !seen.expired) clearRetainedState();
     setSeen({ userId, expired, generation: seen.generation + (replaced ? 1 : 0) });
   }
   const groups = menu
@@ -71,7 +76,7 @@ export function ShellProvider({ children, menu = [], helpTo = "/help", ...settin
 
 export function useShell(): Shell {
   const shell = useContext(ShellContext);
-  // 制限が効かないまま画面を出さない
+  // 利用者を読めないまま画面の枠を出さない
   if (!shell) throw new Error("ShellProvider の外では画面の枠を出せない");
   return shell;
 }

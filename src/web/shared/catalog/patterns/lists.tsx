@@ -5,13 +5,12 @@ import { DataTable, type Column } from "../../parts/DataTable";
 import { DetailPane } from "../../parts/DetailPane";
 import { FieldList } from "../../parts/FieldList";
 import { DateField, MultiSelectField, NumberField, SelectField, TextField } from "../../parts/Fields";
-import { DateText, DateTimeText, Money } from "../../parts/Formats";
+import { DateText, DateTimeText, Money, Quantity } from "../../parts/Formats";
 import { ExportButtons } from "../../parts/ExportButtons";
 import { SearchPanel, useRetainedState, type DateRange } from "../../parts/SearchPanel";
-import { StatusMark } from "../../parts/StatusMark";
 import { ApprovalPage, BulkListPage, ReportPage, ReprocessPage, SearchDetailPage, SearchListPage, TabbedListPage } from "../../patterns/lists";
-import { ORDER_LINE_STATUSES, type OrderLineStatus } from "../../statuses";
-import { noop } from "./common";
+import { ORDER_LINE_STATUSES } from "../../statuses";
+import { noop, OrderLineMark } from "./common";
 import styles from "../Catalog.module.css";
 
 type Row = Record<string, string> & { id: string };
@@ -91,7 +90,7 @@ export function OrderListSample() {
             text("place", "納品先名", 120),
             { ...date("due", "希望納品日"), width: 106 },
             { ...money("total", "税抜合計金額"), width: 118 },
-            { key: "status", header: "明細の状態", width: 148, render: (row) => <StatusMark kind="受注明細" status={row.status as OrderLineStatus} /> },
+            { key: "status", header: "明細の状態", width: 148, render: (row) => <OrderLineMark value={row.status} /> },
             text("clerk", "受付者", 92),
           ]}
         />
@@ -396,7 +395,7 @@ export function ImportErrorSample() {
               subject="注文の明細"
               rows={[{ id: "1", code: "X-4471", quantity: "20", reason: "受信商品コードがマスタに無い" }]}
               rowKey={rowKey}
-              columns={[text("id", "明細番号", 90, true), text("code", "受信商品コード", 160, true), text("quantity", "数量", 80, true), text("reason", "明細の取込エラー理由", 260)]}
+              columns={[text("id", "明細番号", 90, true), text("code", "受信商品コード", 160, true), { key: "quantity", header: "数量", align: "end", width: 80, render: (row) => <Quantity value={row.quantity} /> },text("reason", "明細の取込エラー理由", 260)]}
             />
           </DetailPane>
         )

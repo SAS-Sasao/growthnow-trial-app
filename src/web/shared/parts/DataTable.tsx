@@ -1,5 +1,5 @@
 // PA-02 一覧の表
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { EMPTY, formatQuantity } from "../format";
 import { message } from "../messages";
 import { SYMBOLS } from "../symbols";
@@ -57,7 +57,21 @@ type Mode<Row> =
   | (PagedRows & Sorting<Row>)
   | (PagedRows & { columns: readonly (ColumnBase<Row> & { sortable?: false })[]; sort?: never; onSortChange?: never });
 
-export type DataTableProps<Row> = Mode<Row> & {
+/** 一覧が出せる件数の上限（これを超えたら条件を絞る） */
+export const LIST_LIMIT = 1000;
+
+/** 行を選ぶ指定は組で渡す */
+type Selection<Row> =
+  | {
+      selection: "single" | "multiple";
+      selectedKeys: readonly string[];
+      onSelectionChange: (keys: string[]) => void;
+      /** 選べない行は false か、理由の文を返す */
+      isRowSelectable?: (row: Row) => boolean | string;
+    }
+  | { selection?: never; selectedKeys?: never; onSelectionChange?: never; isRowSelectable?: never };
+
+export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
   /** 表の名前（読み上げに使う） */
   caption: string;
   /** 共通メッセージに差し込む対象の名前（受注など） */
@@ -66,11 +80,6 @@ export type DataTableProps<Row> = Mode<Row> & {
   rowKey: (row: Row) => string;
   pageSize?: number;
   max?: number;
-  selection?: "single" | "multiple";
-  selectedKeys?: readonly string[];
-  onSelectionChange?: (keys: string[]) => void;
-  /** 選べない行は false か、理由の文を返す */
-  isRowSelectable?: (row: Row) => boolean | string;
   /** 行を押したとき・Enter を押したとき（選ぶ欄を押したときは呼ばない） */
   onActivate?: (row: Row) => void;
   loading?: boolean;
@@ -91,11 +100,12 @@ const SORT_MARKS = { ascending: ` ${SYMBOLS.昇順}`, descending: ` ${SYMBOLS.�
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
-    caption, subject, rows, rowKey, pageSize = 50, max = 1000, total, page, onPageChange, resetKey, sort, onSortChange,
+    caption, subject, rows, rowKey, pageSize = 50, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
     overLimitMode = "hide", limitText,
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
+  const uid = useId();
   const [widths, setWidths] = useState<Record<string, number>>({});
   const [paging, setPaging] = useState({ resetKey, page: 1 });
   const [ownSort, setOwnSort] = useState<SortState | null>(null);
@@ -290,7 +300,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   const key = rowKey(row);
                   const selected = selectedKeys.includes(key);
                   const reason = selection ? blockedReason(row) : null;
-                  const reasonId = reason ? `reason-${key}` : undefined;
+                  const reasonId = reason ? `${uid}-reason-${key}` : undefined;
                   return (
                     <tr
                       key={key}

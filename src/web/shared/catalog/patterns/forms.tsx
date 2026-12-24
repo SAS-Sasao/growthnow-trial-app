@@ -11,10 +11,8 @@ import { GuidePanel } from "../../parts/GuidePanel";
 import { LinesTable } from "../../parts/LinesTable";
 import { Message } from "../../parts/Message";
 import { NoticeCounts } from "../../parts/NoticeCounts";
-import { StatusMark } from "../../parts/StatusMark";
 import { GuidePage, LoginPage, MasterEntryPage, MenuPage, SelfEntryPage, SlipEntryPage, SlipViewPage } from "../../patterns/forms";
-import type { OrderLineStatus } from "../../statuses";
-import { noop } from "./common";
+import { noop, OrderLineMark } from "./common";
 import styles from "../Catalog.module.css";
 
 const options = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
@@ -156,7 +154,7 @@ export function OrderViewSample() {
               { key: "price", header: "単価", align: "end", width: 110, render: (r) => <Money value={r.price} decimals={2} /> },
               { key: "amount", header: "金額", align: "end", width: 110, render: (r) => <Money value={r.amount} /> },
               { key: "shipped", header: "出荷済数量", align: "end", width: 110, render: (r) => <Quantity value={r.shipped} /> },
-              { key: "state", header: "状態", width: 140, render: (r) => <StatusMark kind="受注明細" status={r.state as OrderLineStatus} /> },
+              { key: "state", header: "状態", width: 140, render: (r) => <OrderLineMark value={r.state} /> },
             ]}
           />
           <h2>出荷実績</h2>

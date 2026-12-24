@@ -1,11 +1,12 @@
 // PA-05 コードで名前を引く欄
 import { useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { message, messageFromError } from "../messages";
+import { requiredError } from "../validation";
 import styles from "./CodeField.module.css";
 import { FieldError } from "./FieldError";
 import { RequiredMark } from "./Fields";
 import { isComposing } from "./ime";
-import { PickerDialog, type PickerOptions, type PickerSearchResult } from "./PickerDialog";
+import { PickerDialog, type PickerDialogProps, type PickerOptions } from "./PickerDialog";
 import type { PickerDefinition, PickerRow } from "./pickers";
 
 export interface CodeMatch {
@@ -15,7 +16,7 @@ export interface CodeMatch {
 
 export interface CodePicker<C extends string, R extends string> {
   definition: PickerDefinition<C, R>;
-  search: (conditions: Partial<Record<C, string>>) => Promise<PickerSearchResult<R>>;
+  search: PickerDialogProps<C, R>["search"];
   codeOf: (row: PickerRow<R>) => string;
   options?: PickerOptions<C>;
 }
@@ -35,6 +36,10 @@ export interface CodeFieldProps<C extends string, R extends string> {
   required?: boolean;
   /** 画面の確認で出た誤り */
   error?: string;
+  /** 登録を押したときに true。触っていない空の欄にも必須の文を出す */
+  showErrors?: boolean;
+  /** 名前を画面に出さない（読み上げには残す）。表の中で列の見出しが名前になるとき */
+  hideLabel?: boolean;
   /** 欄に足す属性（明細の表の中で使うときの LineInputProps） */
   inputProps?: Pick<InputHTMLAttributes<HTMLInputElement>, "aria-label" | "aria-invalid" | "aria-describedby">;
 }
@@ -46,7 +51,7 @@ type State =
   | { kind: "error"; text: string };
 
 export function CodeField<C extends string = never, R extends string = never>({
-  label, subject, value, onChange, lookup, onResolved, picker, hint, required = false, error, inputProps,
+  label, subject, value, onChange, lookup, onResolved, picker, hint, required = false, error, showErrors, hideLabel, inputProps,
 }: CodeFieldProps<C, R>) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -87,6 +92,14 @@ export function CodeField<C extends string = never, R extends string = never>({
     }
   }, []);
 
+  // 欄が消えた後に返った返事は捨てる
+  useEffect(
+    () => () => {
+      sequence.current += 1;
+    },
+    [],
+  );
+
   // 打ち込み以外で値が変わったとき（初めの値・小窓で選んだ値・条件を消した）は引き直す
   const shown = useRef<string | null>(null);
   shown.current = state.kind === "found" ? state.match.code : null;
@@ -96,16 +109,15 @@ export function CodeField<C extends string = never, R extends string = never>({
 
   // 一度入って出た後は、必須の欄が空なら知らせる（PA-15 の欄と同じ）
   const [left, setLeft] = useState(false);
-  const requiredError = left && required && value === "" ? `${label}を入れてください。` : undefined;
-  const errorText = state.kind === "error" ? state.text : (error ?? requiredError);
+  const emptyText = (left || showErrors) && required ? requiredError(label, value) : undefined;
+  const errorText = state.kind === "error" ? state.text : (error ?? emptyText);
   const described = [inputProps?.["aria-describedby"], hint && `${id}-hint`, errorText && `${id}-error`, `${id}-name`]
     .filter(Boolean)
     .join(" ");
 
   return (
     <div className={styles.root}>
-      {/* 明細の表の中では、列の見出しが欄の名前になる */}
-      <label htmlFor={id} className={inputProps?.["aria-label"] ? styles.hidden : styles.label}>
+      <label htmlFor={id} className={hideLabel ? "ui-visually-hidden" : styles.label}>
         {label}
         {required && <RequiredMark />}
       </label>

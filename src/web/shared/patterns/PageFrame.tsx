@@ -28,7 +28,7 @@ export function PageFrame({ pattern, alerts, toasts, actions, tools, children, .
       <AppShell {...shell}>
         {alerts && <div className={styles.alerts}>{alerts}</div>}
         {children}
-        {actions && <ActionBar actions={actions} tools={tools} />}
+        {(actions || tools) && <ActionBar actions={actions ?? []} tools={tools} />}
         {toasts && <ToastRegion toasts={toasts.items} onDismiss={toasts.onDismiss} />}
       </AppShell>
     </div>

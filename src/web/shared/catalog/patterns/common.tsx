@@ -1,5 +1,7 @@
 // 型の見本で共通に使う架空の値とメニュー（社内のメニューの区切りは SC-14。どの見本も同じ並び）
 import type { MenuGroup, ShellSettings, ShellUser } from "../../parts/ShellProvider";
+import { StatusMark } from "../../parts/StatusMark";
+import { statusValue } from "../../statuses";
 
 // 見本の無い画面は目次へ。end を付けるので、見本の頁で「今の画面」にならない
 const item = (label: string, path = "") => ({ label, to: path ? `/catalog/${path}` : "/catalog", end: true });
@@ -43,3 +45,9 @@ export const ACCOUNTING = signedIn("経理 B", "経理");
 export const APPROVER = signedIn("経理の課長 C", "経理の課長");
 
 export const noop = () => {};
+
+/** 見本の行の文字列を区分の値に絞って、状態の印で出す（区分に無ければ文字のまま） */
+export function OrderLineMark({ value }: { value: string }) {
+  const status = statusValue("受注明細", value);
+  return status ? <StatusMark kind="受注明細" status={status} /> : value;
+}

@@ -1,7 +1,7 @@
 // PA-18 バーコードの読み取り。カメラは持たず、読み取りの口（scanner）を業務の画面が差し込む
 import { useId, useRef, useState, type ReactNode } from "react";
 import { EMPTY, formatQuantity } from "../format";
-import { messageFromError } from "../messages";
+import { messageFromError, type MessageKind } from "../messages";
 import { CAPTURE_METHODS, type CaptureMethod } from "../statuses";
 import styles from "./BarcodeReader.module.css";
 import { isComposing } from "./ime";
@@ -24,6 +24,16 @@ export interface BarcodeColumn<Item> {
   key: string;
   header: string;
   render: (item: Item) => ReactNode;
+  /** 数値は "end"（右に寄せ、番号の書体になる） */
+  align?: "end";
+  /** 番号とコードの列（番号の書体） */
+  mono?: boolean;
+}
+
+/** 追加できなかった理由。この種類と文のまま知らせる */
+export interface AddFailure {
+  kind: "注意" | "エラー";
+  text: string;
 }
 
 export interface ScannerHandlers {
@@ -36,8 +46,12 @@ export interface BarcodeReaderProps<Item extends BarcodeRead = BarcodeRead> {
   /** 何を読むかの説明 */
   description: string;
   items: readonly Item[];
-  /** 追加できたら true。false や失敗のときは「追加しました」と伝えず、手で入れた字を残す */
-  onAdd: (code: string, method: ReadMethod) => Promise<boolean>;
+  /** 追加できたら true。false・理由・例外のときは「追加しました」と伝えず、手で入れた字を残す */
+  onAdd: (code: string, method: ReadMethod) => Promise<boolean | AddFailure>;
+  /** 手で入れるボタンの文言 */
+  addLabel?: string;
+  /** 手で入れる欄の名前（1 つの画面に読み取りが 2 つあるときは区別する） */
+  manualLabel?: string;
   onRemove?: (id: string) => void;
   /** 読み取りの枠の中身（カメラの映像や開始のボタン） */
   scanner?: (handlers: ScannerHandlers) => ReactNode;
@@ -48,31 +62,33 @@ export interface BarcodeReaderProps<Item extends BarcodeRead = BarcodeRead> {
 }
 
 export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
-  description, items, onAdd, onRemove, scanner, manualFields, columns,
+  description, items, onAdd, onRemove, scanner, manualFields, columns, addLabel = "番号を追加", manualLabel = "番号を手で入れる",
 }: BarcodeReaderProps<Item>) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const adding = useRef(false);
   const [manual, setManual] = useState("");
   const [notice, setNotice] = useState("");
-  // 追加できなかったときの誤りの文（役割 alert）
-  const [failure, setFailure] = useState("");
+  // 追加できなかったときの知らせ（エラーは役割 alert、注意は status）
+  const [failure, setFailure] = useState<{ kind: MessageKind; text: string } | null>(null);
   const shownColumns: readonly BarcodeColumn<Item>[] = columns ?? [
     { key: "detail", header: "内容", render: (item) => item.detail ?? EMPTY },
   ];
 
   const add = async (code: string, method: ReadMethod): Promise<boolean> => {
     setNotice("");
-    setFailure("");
+    setFailure(null);
     try {
       const added = await onAdd(code, method);
-      if (added) setNotice(`番号 ${code} を追加しました（${method}）。`);
-      else setFailure(`番号 ${code} は追加できませんでした。`);
-      return added;
+      if (added === true) {
+        setNotice(`番号 ${code} を追加しました（${method}）。`);
+        return true;
+      }
+      setFailure(added || { kind: "エラー", text: `番号 ${code} は追加できませんでした。` });
     } catch (error) {
-      setFailure(messageFromError(error).text);
-      return false;
+      setFailure(messageFromError(error));
     }
+    return false;
   };
   const addManual = async () => {
     const code = manual.trim();
@@ -108,7 +124,7 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
           if (!isComposing(e)) void addManual();
         }}
       >
-        <label htmlFor={`${id}-code`}>番号を手で入れる</label>
+        <label htmlFor={`${id}-code`}>{manualLabel}</label>
         <input
           ref={input}
           id={`${id}-code`}
@@ -119,10 +135,10 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
           onChange={(e) => setManual(e.target.value)}
         />
         {manualFields}
-        <button type="button" onClick={() => void addManual()}>番号を追加</button>
+        <button type="button" onClick={() => void addManual()}>{addLabel}</button>
       </div>
       <p role="status" className={styles.notice}>{notice}</p>
-      {failure && <Message kind="エラー" text={failure} />}
+      {failure && <Message kind={failure.kind} text={failure.text} />}
       <div className={styles.result}>
         <table className={styles.table}>
           <caption>読み取りの結果 {formatQuantity(items.length, "件")}</caption>
@@ -131,7 +147,7 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
               <th scope="col">番号</th>
               <th scope="col">読取方法</th>
               {shownColumns.map((column) => (
-                <th key={column.key} scope="col">{column.header}</th>
+                <th key={column.key} scope="col" className={column.align === "end" ? styles.end : undefined}>{column.header}</th>
               ))}
               {onRemove && <th scope="col">操作</th>}
             </tr>
@@ -142,7 +158,9 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
                 <td className={styles.code}>{item.code}</td>
                 <td>{item.method}</td>
                 {shownColumns.map((column) => (
-                  <td key={column.key}>{column.render(item)}</td>
+                  <td key={column.key} className={column.align === "end" ? styles.end : column.mono ? styles.code : undefined}>
+                    {column.render(item)}
+                  </td>
                 ))}
                 {onRemove && (
                   <td>

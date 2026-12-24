@@ -37,9 +37,3 @@ input.code {
 .candidates li {
   margin-block-end: var(--space-狭い);
 }
-.hidden {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

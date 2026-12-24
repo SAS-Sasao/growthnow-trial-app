@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ActionBar } from "../../parts/ActionBar";
 import { ConflictNotice } from "../../parts/Concurrency";
-import { DataTable, type Column } from "../../parts/DataTable";
+import { DataTable, LIST_LIMIT, type Column } from "../../parts/DataTable";
 import { DateField, TextField } from "../../parts/Fields";
 import { TableSkeleton } from "../../parts/Loading";
 import { ConfirmDialog, Message } from "../../parts/Message";
@@ -28,7 +28,7 @@ function OrderTable({ overLimit }: { overLimit?: boolean }) {
         columns={ORDER_COLUMNS}
         rows={[]}
         rowKey={(row) => row.orderNo}
-        max={1000}
+        max={LIST_LIMIT}
         overLimit={overLimit}
       />
     </div>

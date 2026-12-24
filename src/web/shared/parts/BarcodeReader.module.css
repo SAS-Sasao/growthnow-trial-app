@@ -53,3 +53,7 @@
   border-bottom-color: var(--color-罫線);
   white-space: nowrap;
 }
+.table .end {
+  text-align: end;
+  font-family: var(--family-番号の書体);
+}

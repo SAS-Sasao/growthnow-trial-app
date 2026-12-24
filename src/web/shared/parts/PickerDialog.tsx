@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { EMPTY, formatMoney } from "../format";
 import { messageFromError, type CommonMessage } from "../messages";
-import { DataTable, type Column } from "./DataTable";
+import { DataTable, LIST_LIMIT, type Column } from "./DataTable";
 import { isComposing } from "./ime";
 import { Message } from "./Message";
 import styles from "./PickerDialog.module.css";
@@ -12,7 +12,10 @@ import { statusTone } from "../statuses";
 import { ToneMark } from "./StatusMark";
 
 export interface PickerSearchResult<R extends string> {
+  /** 今のページの行（1 ページ 50 件） */
   rows: readonly PickerRow<R>[];
+  /** 条件に合う全部の件数 */
+  total: number;
   overLimit?: boolean;
 }
 
@@ -21,7 +24,8 @@ export type PickerOptions<C extends string> = Partial<Record<C, readonly { value
 export interface PickerDialogProps<C extends string, R extends string> {
   open: boolean;
   definition: PickerDefinition<C, R>;
-  search: (conditions: Partial<Record<C, string>>) => Promise<PickerSearchResult<R>>;
+  /** page は 1 始まり */
+  search: (conditions: Partial<Record<C, string>>, page: number) => Promise<PickerSearchResult<R>>;
   onSelect: (row: PickerRow<R>) => void;
   onClose: () => void;
   /** select の条件の選択肢 */
@@ -41,8 +45,9 @@ function OpenPicker<C extends string, R extends string>({
   const dialog = useRef<HTMLDialogElement>(null);
   const sequence = useRef(0);
   const [conditions, setConditions] = useState<Partial<Record<C, string>>>({});
-  const [result, setResult] = useState<PickerSearchResult<R> | null>(null);
-  const [loading, setLoading] = useState(false);
+  // 出ている結果と、その結果を引いた条件とページ（ページ送りは、打ちかけの条件でなくこの条件で引く）
+  const [found, setFound] = useState<{ result: PickerSearchResult<R>; query: Partial<Record<C, string>>; page: number } | null>(null);
+  const [loading, setLoading] = useState<"search" | "page" | null>(null);
   const [failed, setFailed] = useState<CommonMessage | null>(null);
 
   // 先に窓を閉じてから（modal の外は焦点を受けない）、呼び出し側へ知らせて欄へ戻る
@@ -53,20 +58,21 @@ function OpenPicker<C extends string, R extends string>({
     returnFocusRef?.current?.focus();
   };
 
-  const run = async (query: Partial<Record<C, string>> = conditions) => {
+  // 探すと 1 ページ目。ページ送りの間は、今の行を出したままにする（押したボタンが消えないように）
+  const run = async (query: Partial<Record<C, string>> = conditions, page = 1, kind: "search" | "page" = "search") => {
     const turn = ++sequence.current;
-    setLoading(true);
+    setLoading(kind);
     setFailed(null);
     try {
-      const next = await search(query);
-      if (turn === sequence.current) setResult(next);
+      const result = await search(query, page);
+      if (turn === sequence.current) setFound({ result, query, page });
     } catch (failure) {
       if (turn === sequence.current) {
-        setResult(null);
-        setFailed(messageFromError(failure, { 対象: definition.subject, 上限: 1000 }));
+        setFound(null);
+        setFailed(messageFromError(failure, { 対象: definition.subject, 上限: LIST_LIMIT }));
       }
     } finally {
-      if (turn === sequence.current) setLoading(false);
+      if (turn === sequence.current) setLoading(null);
     }
   };
 
@@ -81,7 +87,7 @@ function OpenPicker<C extends string, R extends string>({
     // 開いたときの 1 回だけ
   }, []);
 
-  const columns: Column<PickerRow<R>>[] = definition.columns.map((column) => ({
+  const columns: (Column<PickerRow<R>> & { sortable?: false })[] = definition.columns.map((column) => ({
     key: column.key,
     header: column.label,
     align: column.align,
@@ -152,7 +158,7 @@ function OpenPicker<C extends string, R extends string>({
           );
         })}
         <div className={styles.actions}>
-          <button type="button" aria-disabled={loading} onClick={() => void run()}>探す</button>
+          <button type="button" aria-disabled={loading !== null} onClick={() => void run()}>探す</button>
           <button
             type="button"
             onClick={() => {
@@ -170,9 +176,14 @@ function OpenPicker<C extends string, R extends string>({
           caption={`${definition.subject}の一覧`}
           subject={definition.subject}
           columns={columns}
-          rows={result?.rows ?? []}
-          overLimit={result?.overLimit}
-          loading={loading || !result}
+          rows={found?.result.rows ?? []}
+          total={found?.result.total ?? 0}
+          page={found?.page ?? 1}
+          onPageChange={(next) => {
+            if (found) void run(found.query, next, "page");
+          }}
+          overLimit={found?.result.overLimit}
+          loading={loading === "search" || !found}
           rowKey={(row) => row.id}
           onActivate={(row) => close(row)}
         />
