@@ -1516,7 +1516,7 @@ items:
     action: ロールバックし読み直させる
   - code: STOCK_SHORTAGE_SHORT_EXPIRY
     when: 了承の無い医療機関に出せる使用期限の在庫が無い（倉庫管理システムの引当結果が欠品）
-    message: 使用期限の条件に合う在庫がありません
+    message: 引き当てられず欠品になりました
     action: その明細を受注残として残し、営業事務が医療機関へ連絡する
   - code: OPERATION_LOG_FAILED
     when: 了承の登録・取り下げの操作記録を書けない

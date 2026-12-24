@@ -291,7 +291,7 @@ x-error-catalog:
 - code: STOCK_SHORTAGE_SHORT_EXPIRY
   status: なし（バッチの中。知らせと記録に使う）
   when: 了承の無い医療機関に出せる使用期限の在庫が無い（FN-016 の例外）
-  message: 使用期限まで 90 日以上の在庫がありません。医療機関へ連絡してください
+  message: 引き当てられず欠品になりました
   group: バッチ（API の x-error-codes には入れない）
 - code: ARCHIVE_FAILED
   status: なし（バッチの中。知らせと記録に使う）
@@ -8525,6 +8525,7 @@ paths:
           $ref: '#/components/responses/ServerError'
       x-error-codes:
       - VERSION_CONFLICT
+      - MASTER_NOT_FOUND
       - OPERATION_LOG_FAILED
   /api/internal/billing-parties:
     get:
@@ -9710,7 +9711,7 @@ paths:
       - FN-034
       - FN-007
       summary: 標準単価登録
-      description: 標準単価を適用開始日つきで足す（改定は 4 月 1 日・10 月 1 日）。いまの版の開始日が新しい開始日より前なら、いまの版の適用終了日を新しい開始日の前日にする。新しい開始日以後に始まる版があれば PRICE_PERIOD_OVERLAP。適用終了日が空なら 9999-12-31 で保存し、応答は空で返す。標準単価は 0.01 円以上（DC-182）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ適用開始日の二重の登録は DUPLICATE_KEY で弾く（DP-01・DP-03）
+      description: 標準単価を適用開始日つきで足す（改定は 4 月 1 日・10 月 1 日）。いまの版の開始日が新しい開始日より前なら、いまの版の適用終了日を新しい開始日の前日にする。新しい開始日以後に始まる版があれば PRICE_PERIOD_OVERLAP。適用終了日が空なら 9999-12-31 で保存し、応答は空で返す。標準単価は 0.01 円以上（DC-182）。マスタの保守なので受付の番号（Idempotency-Key・DP-09）は取らず、同じ適用開始日の二重の登録も PRICE_PERIOD_OVERLAP で弾く（DP-01・DP-03）
       tags:
       - 社内向け
       x-roles:
