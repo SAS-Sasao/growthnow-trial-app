@@ -36,7 +36,7 @@ items:
   - {id: MAP-026, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求先のコード（法人で一括の請求の一覧）, entity: EN-011, attr: billing_code, rule: 医療機関ごとの請求先は医療機関と同じコード。12 法人は経理の一覧のコード, rules: [MR-02]}
   - {id: MAP-027, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の宛名, entity: EN-011, attr: billing_name, rule: 医療機関ごとの請求先は医療機関の名前。12 法人は経理の一覧の名前, rules: [MR-02]}
   - {id: MAP-028, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 請求区分, entity: EN-011, attr: billing_type, rule: 12 法人は法人一括、ほかは医療機関ごと, rules: [MR-02]}
-  - {id: MAP-029, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の送り先の郵便番号, entity: EN-011, attr: postal_code, rule: 請求書の送り先が無ければ医療機関の郵便番号}
+  - {id: MAP-029, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の送り先の郵便番号, entity: EN-011, attr: postal_code, rule: "請求書の送り先が無ければ医療機関の郵便番号。どちらも空の請求先は一覧に出し、経理が確認して入れる（郵便番号は必須）", decided_by: [DC-179]}
   - {id: MAP-030, set: MS-01, old_table: TBD, old_field: TBD, old_name: 請求書の送り先の住所, entity: EN-011, attr: address, rule: 請求書の送り先が無ければ医療機関の住所}
   - {id: MAP-031, set: MS-01, old_table: "（なし）", old_field: "（なし）", old_name: 請求書の通知のメールアドレス, entity: EN-011, attr: invoice_email, rule: いまは無い項目。経理が稼働の前に登録する, default: 空}
   - {id: MAP-032, set: MS-01, old_table: TBD, old_field: TBD, old_name: 振込の名義のカナ, entity: EN-011, attr: payer_name_kana, rule: "そのまま（いまのパッケージに無ければ空。TBD）"}
@@ -215,9 +215,9 @@ items:
   - {id: MAP-211, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 税率の適用開始日, entity: EN-017, attr: valid_from, rule: "経理が出す税区分の一覧の適用開始日を入れる（過去の請求の税率の版も入れる）", rules: [MR-17], decided_by: [DC-100]}
   - {id: MAP-212, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 税率の適用終了日, entity: EN-017, attr: valid_to, rule: "一覧の適用終了日。終わりの決まっていない版は 9999-12-31", default: "9999-12-31", rules: [MR-17], decided_by: [DC-100]}
   # ---------------------------------------------------------------- 2026-12-21 データの観点のレビューで足した行
-  - {id: MAP-190, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割コード, entity: EN-005, attr: role_code, rule: 方式設計で決めた役割の一覧（個人情報を見られる範囲を含む）を初めの値として入れる, rules: [MR-17]}
-  - {id: MAP-191, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割名, entity: EN-005, attr: role_name, rule: 役割の一覧の名前, rules: [MR-17]}
-  - {id: MAP-192, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割の利用者区分, entity: EN-005, attr: user_type, rule: 役割の一覧で社員か医療機関担当者かを入れる, rules: [MR-17]}
+  - {id: MAP-190, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割コード, unmapped: "移行の対象にしない。役割は 15 個の固定の一覧を初期データ登録（FN-048）で入れる", decided_by: [DC-177]}
+  - {id: MAP-191, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割名, unmapped: "移行の対象にしない。役割は 15 個の固定の一覧を初期データ登録（FN-048）で入れる", decided_by: [DC-177]}
+  - {id: MAP-192, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割の利用者区分, unmapped: "移行の対象にしない。役割は 15 個の固定の一覧を初期データ登録（FN-048）で入れる", decided_by: [DC-177]}
   - {id: MAP-193, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 利用者役割の利用者, entity: EN-006, attr: user_id, rule: 在籍の社員の利用者 ID。退職した社員には役割を付けない, rules: [MR-17]}
   - {id: MAP-194, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 利用者役割の役割, entity: EN-006, attr: role_code, rule: "社員の部門と役職から役割を当てる対応の表で入れ、各部門の責任者が稼働の前に確かめる（対応の表は TBD）", rules: [MR-17]}
   - {id: MAP-195, set: MS-10, old_table: "（なし）", old_field: "（なし）", old_name: 役割の付与日, entity: EN-006, attr: granted_on, rule: 本番の移行の日, rules: [MR-17]}

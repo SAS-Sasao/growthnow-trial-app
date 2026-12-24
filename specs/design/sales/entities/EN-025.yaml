@@ -11,7 +11,7 @@ description: >-
   出荷の指示を送った後に出せなくなった明細は営業事務が打ち切る（DC-071）。打ち切った数量は与信の「確定した受注の未出荷」から外し、締めは出荷した数量だけを請求する。
   打ち切りの後に出荷実績を受けたときは、出荷実績は記録し、受注明細は打ち切りのまま、その出荷は請求の対象外にして営業事務と経理へ知らせる（DC-161）。
   欠品の知らせを受けた明細は受注残のまま残し、受注照会では出荷指示明細の引当結果から欠品と出す（DC-154）
-decided_by: [DC-071, DC-074, DC-096, DC-097, DC-137, DC-146, DC-154, DC-157, DC-161, DC-169, DC-171, DC-172]
+decided_by: [DC-071, DC-074, DC-096, DC-097, DC-137, DC-146, DC-154, DC-157, DC-161, DC-169, DC-171, DC-172, DC-180, DC-181]
 inquiry: [INQ-154, INQ-161, INQ-173, INQ-183, INQ-192, INQ-194, INQ-195]
 history: {way: 履歴テーブル}
 attributes:
@@ -29,7 +29,7 @@ attributes:
   - {name: 確定日時, column: confirmed_at, type: timestamp, description: 確定にした時刻。緊急受注の出荷の指示（確定から 5 分以内）の起点}
   - {name: 状態, column: status, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷確定,請求確定,返品確定,取り消し,打ち切り)", required: true, decided_by: [DC-071]}
   - {name: 保留理由, column: hold_reason, type: "enum(与信超過,マスタ未登録,単価なし,販売許可再確認)"}
-  - {name: 取消理由, column: cancel_reason, type: string(200)}
+  - {name: 取消理由, column: cancel_reason, decided_by: [DC-180, DC-181], type: string(200), description: "取り消すときは必須（200 字まで）"}
   - {name: 打ち切り数量, column: cutoff_quantity, type: integer, decided_by: [DC-071], description: 出荷しないと決めた残りの数量（販売単位）。出荷指示済 → 打ち切り は数量の全部、一部出荷 → 出荷確定（打ち切り）は 数量 − 出荷済数量。打ち切らない明細は空}
   - {name: 打ち切り理由, column: cutoff_reason, type: string(200), decided_by: [DC-071], description: 営業事務が入れる（欠品で出せない・病院が要らなくなった など）。打ち切ったとき必須}
   - {name: 打ち切り日時, column: cutoff_at, type: timestamp, decided_by: [DC-071]}

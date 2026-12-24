@@ -4,17 +4,17 @@ id: EN-011
 name: 請求先
 concept: CE-004
 table: billing_party
-decided_by: [DC-097, DC-118, DC-134]
+decided_by: [DC-097, DC-118, DC-134, DC-179]
 kind: マスタ
 tenant: false
-description: "請求書を宛てる相手（約 1,150。法人で一括の請求の 12 法人を含む）。医療機関と別に持つ。法人一括の請求先は、属する医療機関の締め日区分をそろえ（DC-118）、与信限度を請求先ごとに 1 つ持つ（DC-134）"
+description: "請求書を宛てる相手（約 1,150。法人で一括の請求の 12 法人を含む）。医療機関と別に持つ。法人一括の請求先は、属する医療機関の締め日区分をそろえ（DC-118）、与信限度を請求先ごとに 1 つ持つ（DC-134）。請求区分が医療機関ごとの請求先に結び付けられる医療機関は 1 つだけ（BILLING_TYPE_MISMATCH。DC-179）"
 history: {way: 履歴テーブル}
 attributes:
   - {name: 請求先コード, column: billing_code, type: string(10), pk: true}
   - {name: 請求先名, column: billing_name, type: string(100), required: true}
   - {name: 請求区分, column: billing_type, type: "enum(医療機関ごと,法人一括)", required: true}
   - {name: 宛名部署, column: attention, type: string(60)}
-  - {name: 郵便番号, column: postal_code, type: string(8), required: true}
+  - {name: 郵便番号, column: postal_code, decided_by: [DC-179], type: string(8), required: true, description: "必須（画面・API・列とも）"}
   - {name: 住所, column: address, type: string(200), required: true}
   - {name: 電話番号, column: phone_no, type: string(20)}
   - {name: 請求書通知メールアドレス, column: invoice_email, type: string(254)}

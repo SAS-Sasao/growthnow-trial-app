@@ -4,14 +4,15 @@ id: EN-007
 name: 操作記録
 concept: CE-025
 table: operation_log
-decided_by: [DC-097]
+decided_by: [DC-097, DC-178]
 kind: トランザクション
 tenant: false
 description: 誰がいつ何をしたかの記録。登録・変更・取り消し・出力と、個人情報を含む画面の参照を残す。見るのは情報システム部と内部監査の担当
 history: {way: 持たない, reason: 足すだけで直さない・消さない記録（直せると操作の記録の役に立たない）。5 年残す}
 attributes:
   - {name: 操作記録番号, column: log_no, type: bigint, pk: true, decided_by: [DC-074], numbering: {way: シーケンス}, description: DB のシーケンスの値（既定の値が nextval）。業務の更新のトランザクションの中で足す。戻せば欠番が出てよい}
-  - {name: 利用者 ID, column: user_id, type: string(36), required: true, fk: EN-004.user_id}
+  - {name: 利用者 ID, column: user_id, type: string(36), fk: EN-004.user_id, decided_by: [DC-178], description: 登録の無いログイン ID の再設定の申込とログインの失敗は、利用者を特定できないので空にし、入力ログイン ID に残す}
+  - {name: 入力ログイン ID, column: login_id_input, type: string(254), decided_by: [DC-178], description: 利用者 ID が空のとき（登録の無いログイン ID の操作）に、入力されたログイン ID を残す}
   - {name: 操作日時, column: operated_at, type: timestamp, required: true}
   - {name: 操作種別, column: operation_type, type: "enum(登録,変更,取り消し,出力,参照,ログイン,ログアウト)", required: true}
   - {name: 機能 ID, column: function_id, type: string(16), required: true, description: 操作した機能・画面の ID（FN・SC）}

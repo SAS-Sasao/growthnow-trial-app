@@ -4,7 +4,7 @@ id: EN-019
 name: 標準単価
 concept: CE-008
 table: standard_price
-decided_by: [DC-097]
+decided_by: [DC-097, DC-182]
 kind: マスタ
 tenant: false
 description: 契約単価が無い商品に当てる単価（販売単位あたり・税抜・小数 2 桁）。年 2 回（4 月 1 日・10 月 1 日）改定し、適用の期間ごとに版の行で持つ
@@ -12,5 +12,5 @@ history: {way: 版の行, columns: [valid_from, valid_to]}
 attributes:
   - {name: 商品, column: product_code, type: string(20), pk: true, fk: EN-018.product_code}
   - {name: 適用開始日, column: valid_from, type: date, pk: true}
-  - {name: 適用終了日, column: valid_to, type: date, required: true, description: 終わりの決まっていない版は 9999-12-31}
-  - {name: 標準単価, column: standard_price, type: "decimal(12,2)", required: true}
+  - {name: 適用終了日, column: valid_to, decided_by: [DC-182], type: date, required: true, description: "終わりの決まっていない版は 9999-12-31。新しい版を足すときは、前に始まった版の終了日を新しい開始日の前日にする。新しい開始日と同じ日かそれより後に始まる版があれば受けない（PRICE_PERIOD_OVERLAP）。入力が空なら 9999-12-31 で保存し、応答では空で返す"}
+  - {name: 標準単価, column: standard_price, decided_by: [DC-182], type: "decimal(12,2)", required: true, description: "0.01 円以上"}

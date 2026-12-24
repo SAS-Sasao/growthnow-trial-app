@@ -4,7 +4,7 @@ id: EN-010
 name: 医療機関担当者
 concept: CE-026
 table: medical_institution_contact
-decided_by: [DC-097]
+decided_by: [DC-097, DC-179]
 kind: マスタ
 tenant: false
 description: "医療機関の側で Web の注文・消費報告の入力・請求書の受け取りをする人（1,500 名。5 年で 3,000 名）。個人情報を含む"
@@ -15,5 +15,5 @@ attributes:
   - {name: 氏名, column: contact_name, type: string(60), required: true}
   - {name: 部署名, column: department_name, type: string(60)}
   - {name: メールアドレス, column: email, type: string(254), required: true}
-  - {name: 請求書受取, column: invoice_recipient, type: boolean, required: true, description: 請求書の発行の知らせを受け取る人か}
+  - {name: 請求書受取, column: invoice_recipient, decided_by: [DC-179], type: boolean, required: true, description: "請求書の発行の知らせを受け取る人か。既定は いいえ"}
   - {name: 担当状態, column: contact_status, type: "enum(担当中,担当外)", required: true}

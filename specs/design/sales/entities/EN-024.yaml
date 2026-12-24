@@ -4,7 +4,7 @@ id: EN-024
 name: 受注ヘッダ
 concept: CE-012
 table: order_header
-decided_by: [DC-097, DC-120, DC-129, DC-131, DC-137]
+decided_by: [DC-097, DC-120, DC-129, DC-131, DC-137, DC-179, DC-180]
 kind: トランザクション
 tenant: false
 description: 卸が受けた注文の記録（電話・FAX・メールは営業事務が、Web は医療機関担当者が、EDI は注文から登録する）。状態は受注明細ごとに持つ。預託補充の受注は単価を当てず金額は 0 円で、与信を比べない（販売許可は確認する。DC-137）
@@ -18,7 +18,7 @@ attributes:
   - {name: 医療機関, column: institution_code, type: string(10), required: true, fk: EN-008.institution_code}
   - {name: 納品先, column: destination_code, type: string(14), required: true, fk: EN-009.destination_code}
   - {name: 希望納品日, column: requested_date, type: date}
-  - {name: 緊急受注, column: is_urgent, type: boolean, required: true, description: 受注ごとに人が付ける印}
+  - {name: 緊急受注, column: is_urgent, decided_by: [DC-179, DC-180], type: boolean, required: true, description: "受注ごとに人が付ける印。既定は いいえ。出荷指示済より後の明細が 1 つも無いときだけ変えられる"}
   - {name: 当日出荷対象, column: same_day_shipping, type: boolean, required: true, decided_by: [DC-131], description: 緊急受注で 15 時 00 分 00 秒までに受けたもの（00 分 01 秒からは翌営業日）}
   - {name: 注文, column: request_no, type: string(20), fk: EN-022.request_no, description: EDI の注文から作ったときの元の注文。1 つの注文から納品先ごとに受注を分けて作ることがあるので一意にしない（明細の対応は受注明細の注文明細で持つ。DC-120）}
   - {name: 受付者, column: received_by, type: string(36), required: true, fk: EN-004.user_id, description: 登録した営業事務か、Web で注文した医療機関担当者（EDI は取り込みを流した利用者）}

@@ -723,7 +723,8 @@ CREATE SEQUENCE operation_log_log_no_seq;
 COMMENT ON SEQUENCE operation_log_log_no_seq IS '操作記録番号';
 CREATE TABLE operation_log (
   log_no bigint NOT NULL DEFAULT nextval('operation_log_log_no_seq'),
-  user_id varchar(36) NOT NULL,
+  user_id varchar(36),
+  login_id_input varchar(254),
   operated_at timestamptz NOT NULL,
   operation_type varchar(32) NOT NULL,
   function_id varchar(16) NOT NULL,
@@ -749,6 +750,7 @@ CREATE TABLE operation_log (
 COMMENT ON TABLE operation_log IS '操作記録';
 COMMENT ON COLUMN operation_log.log_no IS '操作記録番号。シーケンス operation_log_log_no_seq から取る';
 COMMENT ON COLUMN operation_log.user_id IS '利用者 ID';
+COMMENT ON COLUMN operation_log.login_id_input IS '入力ログイン ID';
 COMMENT ON COLUMN operation_log.operated_at IS '操作日時';
 COMMENT ON COLUMN operation_log.operation_type IS '操作種別';
 COMMENT ON COLUMN operation_log.function_id IS '機能 ID';
@@ -3368,8 +3370,7 @@ CREATE TABLE center_operating_day (
   updated_program varchar(64) NOT NULL,
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT center_operating_day_pk PRIMARY KEY (center_code, calendar_date),
-  CONSTRAINT center_operating_day_center_code_fk FOREIGN KEY (center_code) REFERENCES distribution_center (center_code),
-  CONSTRAINT center_operating_day_calendar_date_fk FOREIGN KEY (calendar_date) REFERENCES business_calendar (calendar_date)
+  CONSTRAINT center_operating_day_center_code_fk FOREIGN KEY (center_code) REFERENCES distribution_center (center_code)
 );
 COMMENT ON TABLE center_operating_day IS 'センター稼働日';
 COMMENT ON COLUMN center_operating_day.center_code IS '物流センター';
@@ -3465,6 +3466,7 @@ CREATE TABLE session (
   started_at timestamptz NOT NULL,
   last_accessed_at timestamptz NOT NULL,
   expires_at timestamptz NOT NULL,
+  password_change_required boolean NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   created_by varchar(36) NOT NULL,
   created_program varchar(64) NOT NULL,
@@ -3481,6 +3483,7 @@ COMMENT ON COLUMN session.user_id IS '利用者';
 COMMENT ON COLUMN session.started_at IS '開始時刻';
 COMMENT ON COLUMN session.last_accessed_at IS '最終操作時刻';
 COMMENT ON COLUMN session.expires_at IS '期限';
+COMMENT ON COLUMN session.password_change_required IS '仮パスワード変更要否';
 COMMENT ON COLUMN session.created_at IS '作成日時';
 COMMENT ON COLUMN session.created_by IS '作成者';
 COMMENT ON COLUMN session.created_program IS '作成プログラム';

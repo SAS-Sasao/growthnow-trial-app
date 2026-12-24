@@ -4,16 +4,16 @@ id: EN-020
 name: 契約単価
 concept: CE-009
 table: contract_price
-decided_by: [DC-097, DC-119, DC-153]
+decided_by: [DC-097, DC-119, DC-153, DC-182]
 kind: マスタ
 tenant: false
-description: "医療機関 × 商品 × 期間の単価（約 180,000 組）。営業が決め、営業事務が入力し、営業所長が承認する。承認の前の単価は受注に当てない。期間が重なる登録は、新しい登録で古い版の適用終了日を閉じる"
+description: "医療機関 × 商品 × 期間の単価（約 180,000 組）。営業が決め、営業事務が入力し、営業所長が承認する。承認の前の単価は受注に当てない。期間が重なる登録は、承認のときに古い版の適用終了日を閉じる。差し戻した行は直せる（直すと承認状態は入力に戻る。DC-182）"
 history: {way: 版の行, columns: [valid_from, valid_to]}
 attributes:
   - {name: 医療機関, column: institution_code, type: string(10), pk: true, fk: EN-008.institution_code}
   - {name: 商品, column: product_code, type: string(20), pk: true, fk: EN-018.product_code}
   - {name: 適用開始日, column: valid_from, type: date, pk: true}
-  - {name: 適用終了日, column: valid_to, type: date, required: true, description: 終わりの決まっていない版は 9999-12-31}
+  - {name: 適用終了日, column: valid_to, decided_by: [DC-182], type: date, required: true, description: "終わりの決まっていない版は 9999-12-31。新しい版を足すときは、前に始まった版の終了日を新しい開始日の前日にする。新しい開始日と同じ日かそれより後に始まる版があれば受けない（PRICE_PERIOD_OVERLAP）。入力が空なら 9999-12-31 で保存し、応答では空で返す"}
   - {name: 契約単価, column: contract_price, type: "decimal(12,2)", required: true, decided_by: [DC-153], description: 販売単位あたり・税抜・小数 2 桁。0.01 円以上（無償の扱いは契約単価にしない）}
   - {name: 承認状態, column: approval_status, type: "enum(入力,承認,差し戻し)", required: true}
   - {name: 入力者, column: entered_by, type: string(36), required: true, fk: EN-004.user_id, decided_by: [DC-080], description: 契約単価を入力した営業事務の利用者（社員は利用者の社員番号から引く）}

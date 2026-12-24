@@ -4,7 +4,7 @@ id: EN-048
 name: セッション
 concept: CE-024
 table: session
-decided_by: [DC-097]
+decided_by: [DC-097, DC-178]
 kind: トランザクション
 tenant: false
 description: ログインしている利用者のセッション（ADR-005）。セッションの ID はそのまま持たずハッシュで持つ。期限を過ぎた行は消す
@@ -15,3 +15,4 @@ attributes:
   - {name: 開始時刻, column: started_at, type: timestamp, required: true, description: セッションを作った時刻}
   - {name: 最終操作時刻, column: last_accessed_at, type: timestamp, required: true}
   - {name: 期限, column: expires_at, type: timestamp, required: true}
+  - {name: 仮パスワード変更要否, column: password_change_required, type: boolean, required: true, decided_by: [DC-178], description: "仮のパスワードでログインしたセッションは真。真の間は、パスワードの変更・自分の情報・ログアウト・ヘルプのほかの操作を止める（PASSWORD_CHANGE_REQUIRED）"}

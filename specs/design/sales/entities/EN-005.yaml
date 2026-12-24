@@ -4,13 +4,30 @@ id: EN-005
 name: 役割
 concept: CE-024
 table: role
-decided_by: [DC-097]
+decided_by: [DC-097, DC-177]
 kind: コード
 tenant: false
-description: できる操作と見られるデータのまとまり。役割の一覧は開発側が 2027-04-16 までに案を出し、発注元が 2027-04-30 までに確かめる
+description: "できる操作と見られるデータのまとまり。役割は次の 15 個に固定し、初期データ登録（FN-048）で入れる。利用者区分が社員の役割は、営業・営業事務・物流・経理・品質保証と薬事・情報システム・経理課長・商品・預託営業・請求書郵送・営業所長・内部監査の 12 個。医療機関担当者の役割は、医療機関注文・医療機関消費報告・医療機関請求書受取の 3 個。客先の確認は 2027/4/30 まで"
 history: {way: 履歴テーブル}
 attributes:
   - {name: 役割コード, column: role_code, type: string(20), pk: true}
   - {name: 役割名, column: role_name, type: string(60), required: true}
   - {name: 利用者区分, column: user_type, type: "enum(社員,医療機関担当者)", required: true}
   - {name: 説明, column: role_description, type: string(400)}
+# 役割コードの一覧（固定。DC-177）。stakeholder は対応する関係者の ID（無いものは書かない）。openapi の x-roles の SH-NN はこの対応で役割コードに読み替える
+codes:
+- {role_code: SALES, role_name: 営業, user_type: 社員, stakeholder: SH-01}
+- {role_code: SALES_ADMIN, role_name: 営業事務, user_type: 社員, stakeholder: SH-02}
+- {role_code: LOGISTICS, role_name: 物流, user_type: 社員, stakeholder: SH-03}
+- {role_code: ACCOUNTING, role_name: 経理, user_type: 社員, stakeholder: SH-04}
+- {role_code: QA_REGULATORY, role_name: 品質保証・薬事, user_type: 社員, stakeholder: SH-05}
+- {role_code: IT_ADMIN, role_name: 情報システム, user_type: 社員, stakeholder: SH-06}
+- {role_code: ACCOUNTING_MANAGER, role_name: 経理課長, user_type: 社員, stakeholder: SH-19}
+- {role_code: PRODUCT, role_name: 商品, user_type: 社員, stakeholder: SH-20}
+- {role_code: CONSIGNMENT_SALES, role_name: 預託営業, user_type: 社員, stakeholder: SH-21}
+- {role_code: INVOICE_MAILING, role_name: 請求書郵送, user_type: 社員, stakeholder: SH-22}
+- {role_code: BRANCH_MANAGER, role_name: 営業所長, user_type: 社員}
+- {role_code: INTERNAL_AUDIT, role_name: 内部監査, user_type: 社員}
+- {role_code: HOSPITAL_ORDER, role_name: 医療機関注文, user_type: 医療機関担当者, stakeholder: SH-08}
+- {role_code: HOSPITAL_CONSUMPTION, role_name: 医療機関消費報告, user_type: 医療機関担当者, stakeholder: SH-09}
+- {role_code: HOSPITAL_INVOICE, role_name: 医療機関請求書受取, user_type: 医療機関担当者, stakeholder: SH-10}

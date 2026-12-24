@@ -4,11 +4,11 @@ id: EN-013
 name: 販売許可種別
 concept: CE-005
 table: license_kind
-decided_by: [DC-097, DC-115]
+decided_by: [DC-097, DC-115, DC-185]
 kind: コード
 tenant: false
 description: "販売の許可の種類と、その許可で扱える医療機器分類の上限。初めの値と稼働の後の変更は初期データ登録（FN-048）で入れる（保守の画面は作らない）"
-history: {way: 持たない, reason: 法令の区分の一覧で、画面から直さない。値を変えるときはリリースの手順で入れ替え、その記録はリリースの記録に残す}
+history: {way: 持たない, reason: 法令の区分の一覧で、画面から直さない。値を変えるときは初期データ登録（FN-048）で入れ替え、その記録はジョブ記録に残す}
 attributes:
   - {name: 許可種別コード, column: license_type_code, type: string(4), pk: true}
   - {name: 許可種別名, column: license_type_name, type: string(60), required: true}

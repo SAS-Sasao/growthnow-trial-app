@@ -4,10 +4,10 @@ id: EN-006
 name: 利用者役割
 concept: CE-024
 table: user_role
-decided_by: [DC-097]
+decided_by: [DC-097, DC-177]
 kind: マスタ
 tenant: false
-description: 利用者に付けた役割。付けるのは情報システム部
+description: "利用者に付けた役割。付けるのは情報システム部。役割は役割（EN-005）の 15 個から選び、利用者区分が合うものだけを付ける（客先の確認は 2027/4/30 まで）"
 history: {way: 履歴テーブル}
 attributes:
   - {name: 利用者 ID, column: user_id, type: string(36), pk: true, fk: EN-004.user_id}
