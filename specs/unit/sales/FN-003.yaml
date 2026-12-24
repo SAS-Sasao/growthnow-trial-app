@@ -315,3 +315,31 @@ items:
   decided_by: [DC-180]
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留・版 1）', 取り消す明細の番号: '1', 取消理由: 空}
   expected: 400 VALIDATION_ERROR を返し、明細は保留・版 1 のまま
+# ---- 2026-12-24 改訂の 3 回目（レビューの指摘への決め DC-182・DC-186〜189）
+- id: UT-1050
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003, FN-010]
+  technique: 状態遷移
+  aspect: 正常
+  from: EN-025#保留->確定
+  decided_by: [DC-180, DC-189]
+  input: {利用者: hosp01, 受注番号: 'J00000000023（保留 与信超過・明細 1 は PRD-0000000000000001 を数量 100・単価 1,200・版 1）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 100 から 75, 変更の日時: '2027-04-05T11:30:00+09:00', 版: 1}
+  expected: '200 を返し、明細 1 は確定・確定日時 2027-04-05T11:30:00+09:00。応答に与信判定・保留理由の項目は無い'
+- id: UT-1051
+  target: {module: MD-28, function: PortalRouter.get_destinations}
+  fn: [FN-003]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-187]
+  input: {利用者: hosp01, 要求: GET /api/portal/destinations}
+  expected: 200 で自分の医療機関の利用中の納品先を返し、操作記録に記録の種別 参照 が 1 件できる
+- id: UT-1052
+  target: {module: MD-28, function: PortalRouter.get_destinations}
+  fn: [FN-003]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: OPERATION_LOG_FAILED
+  from: API-016#OPERATION_LOG_FAILED
+  decided_by: [DC-187]
+  input: {利用者: hosp01, 要求: GET /api/portal/destinations, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、納品先の名前と住所は返さない

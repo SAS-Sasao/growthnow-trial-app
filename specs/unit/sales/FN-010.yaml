@@ -237,3 +237,37 @@ items:
   decided_by: [DC-180]
   input: {利用者: kacho01（経理の課長 SH-19）, 要求: GET /api/internal/orders/J00000000002, 明細 1: 打ち切り・打ち切った人 jimu01・打ち切り理由 欠品で出せない}
   expected: 200 を返し、打ち切った人 jimu01・打ち切り日時・打ち切り理由「欠品で出せない」を返す
+# ---- 2026-12-24 改訂の 3 回目（レビューの指摘への決め DC-182・DC-186〜189）
+- id: UT-1057
+  target: {module: MD-13, function: ListOrders.execute}
+  fn: [FN-010]
+  technique: 権限
+  aspect: 権限
+  decided_by: [DC-186]
+  input: {利用者: 'shocho01（役割は BRANCH_MANAGER だけ・営業所 0001）', 営業所: '医療機関 1000000001 は営業所 0001、1000000002 は営業所 0002', 受注: 'J00000000002（1000000001）と J00000000003（1000000002）', 要求: GET /api/internal/orders}
+  expected: 200 で J00000000002 だけを返し、J00000000003 は返さない
+- id: UT-1058
+  target: {module: MD-28, function: InternalRouter.get_order}
+  fn: [FN-010]
+  technique: 権限
+  aspect: 権限
+  error: NOT_FOUND
+  decided_by: [DC-186]
+  input: {利用者: 'shocho01（役割は BRANCH_MANAGER だけ・営業所 0001）', 営業所: '医療機関 1000000001 は営業所 0001、1000000002 は営業所 0002', 要求: GET /api/internal/orders/J00000000002 と J00000000003}
+  expected: J00000000002 は 200。J00000000003 は 404 NOT_FOUND で中身を返さない
+- id: UT-1059
+  target: {module: MD-13, function: ListOrders.execute}
+  fn: [FN-010]
+  technique: 権限
+  aspect: 権限
+  decided_by: [DC-186]
+  input: {利用者: 'multi01（役割は BRANCH_MANAGER〔営業所 0001〕と SALES_ADMIN）', 営業所: '医療機関 1000000001 は営業所 0001、1000000002 は営業所 0002', 受注: 'J00000000002 と J00000000003', 要求: GET /api/internal/orders}
+  expected: 200 で J00000000002 と J00000000003 の両方を返す（広い方の範囲）
+- id: UT-1060
+  target: {module: MD-13, function: ListOrders.execute}
+  fn: [FN-010]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-189]
+  input: {利用者: jimu01, 受注: 'J00000000002（受付者は jimu01 の利用者 ID）と J00000000003（受付者は jimu02 の利用者 ID）', 要求: GET /api/internal/orders の received_by に jimu01 の利用者 ID}
+  expected: 200 で J00000000002 の 1 件だけを返す（社員コードや氏名でなく利用者 ID で絞る）
