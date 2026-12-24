@@ -1,0 +1,35 @@
+.table {
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-広い);
+  height: var(--size-行の高さ);
+  padding: 0 var(--space-標準);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+
+.row:first-child {
+  background: var(--color-見出しの面);
+}
+
+.cell {
+  flex: 1;
+  height: var(--space-標準);
+  background: var(--color-細い罫線);
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準) var(--space-広い);
+}
+
+.meter {
+  width: min(20em, 100%);
+  accent-color: var(--color-操作);
+}

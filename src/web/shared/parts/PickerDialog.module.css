@@ -1,0 +1,49 @@
+.dialog {
+  box-sizing: border-box;
+  width: min(60rem, calc(100vw - 2 * var(--space-標準)));
+  max-width: none;
+  max-height: 90vh;
+  padding: var(--space-広い);
+  overflow: auto;
+  color: var(--color-文字);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-radius: var(--size-角の丸み);
+}
+.dialog::backdrop {
+  background: var(--color-文字);
+  opacity: 0.4;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-標準);
+}
+.head h2 {
+  margin: 0;
+  font-size: var(--font-中);
+}
+.conditions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-広い);
+  padding-block: var(--space-広い);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  min-width: 0;
+  max-width: 100%;
+}
+.hint {
+  color: var(--color-補足の文字);
+}
+.actions {
+  display: flex;
+  gap: var(--space-標準);
+  align-self: flex-end;
+}

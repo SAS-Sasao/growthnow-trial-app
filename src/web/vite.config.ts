@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => {
       port: PORTS[mode],
       strictPort: true,
       proxy: { "/api": api, "/health": api },
+      // root の外にある共有の部品（src/web/shared）を開発のサーバが返せるようにする
+      fs: { allow: [fileURLToPath(new URL(".", import.meta.url))] },
     },
   };
 });

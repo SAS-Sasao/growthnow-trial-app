@@ -1,0 +1,164 @@
+/* 地・字・焦点の枠・ボタンと欄の素の形。暗い配色は設計に値が無いので持たない */
+@import "./tokens.css";
+
+:root {
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 下に固定した操作の帯に、選んでいる行や欄が隠れないようにする */
+html {
+  scroll-padding-bottom: calc(var(--size-指で押す所) * 2);
+}
+
+body {
+  margin: 0;
+  background: var(--color-地);
+  color: var(--color-文字);
+  font-family: var(--family-本文の書体);
+  font-size: var(--ui-字);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+h1 {
+  font-size: var(--font-大);
+}
+
+h2,
+h3 {
+  font-size: var(--font-中);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-操作);
+}
+
+:focus-visible {
+  outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
+  outline-offset: var(--size-焦点の枠の太さ);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ボタン: 既定は通常の操作。data-variant="primary" 主な操作（役割ごとに 1 つ）/ "danger" 取り返せない操作 / "link" 文の中の操作 */
+button {
+  min-height: var(--ui-欄の高さ);
+  min-width: var(--ui-押す所);
+  padding: 0 var(--space-広い);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-radius: var(--size-角の丸み);
+  /* 狭いときは字を折らず、周りの並びを次の段へ回す */
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+
+button:hover {
+  background: var(--color-見出しの面);
+}
+
+button[data-variant="primary"] {
+  background: var(--color-操作);
+  border-color: var(--color-操作);
+  color: var(--color-操作の文字);
+  font-weight: 700;
+}
+
+button[data-variant="danger"] {
+  border-color: var(--color-エラー);
+  border-style: double;
+  border-width: calc(var(--size-罫線の太さ) * 3);
+  color: var(--color-エラー);
+}
+
+button[data-variant="link"] {
+  min-height: var(--ui-押す所);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-操作);
+  text-decoration: underline;
+}
+
+button:disabled,
+button[aria-disabled="true"] {
+  background: var(--color-地);
+  border-color: var(--color-罫線);
+  border-style: dashed;
+  color: var(--color-補足の文字);
+  cursor: not-allowed;
+}
+
+input:not([type="checkbox"], [type="radio"], [type="file"]),
+select,
+textarea {
+  min-height: var(--ui-欄の高さ);
+  max-width: 100%;
+  padding: var(--space-狭い) var(--space-標準);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-radius: var(--size-角の丸み);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: var(--space-広い);
+  height: var(--space-広い);
+  margin: 0;
+  accent-color: var(--color-操作);
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--color-エラー);
+  border-width: var(--size-焦点の枠の太さ);
+}
+
+input:read-only:not([type="checkbox"], [type="radio"], [type="file"]) {
+  background: var(--color-地);
+}
+
+/* 読み上げにだけ伝える文字 */
+.ui-visually-hidden {
+  position: absolute;
+  width: var(--size-罫線の太さ);
+  height: var(--size-罫線の太さ);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

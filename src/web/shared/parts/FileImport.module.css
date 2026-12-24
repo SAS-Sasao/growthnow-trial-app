@@ -1,0 +1,55 @@
+.root {
+  position: relative;
+  min-width: 0;
+}
+.label,
+.hint {
+  display: block;
+}
+.label {
+  font-weight: bold;
+}
+.hint {
+  color: var(--color-補足の文字);
+}
+/* ボタンの素の形（base.css）と同じ見た目の label */
+.choose {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-欄の高さ);
+  margin-block: var(--space-標準);
+  padding: 0 var(--space-広い);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-radius: var(--size-角の丸み);
+  cursor: pointer;
+}
+.choose:hover {
+  background: var(--color-見出しの面);
+}
+.input:focus-visible + .choose {
+  outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
+  outline-offset: var(--size-焦点の枠の太さ);
+}
+.input:disabled + .choose {
+  background: var(--color-地);
+  border-style: dashed;
+  color: var(--color-補足の文字);
+  cursor: not-allowed;
+}
+.counts {
+  margin-block: var(--space-広い);
+  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.counts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-広い);
+  max-width: 24em;
+  padding-block: var(--space-狭い);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.counts dd {
+  margin: 0;
+  font-family: var(--family-番号の書体);
+}

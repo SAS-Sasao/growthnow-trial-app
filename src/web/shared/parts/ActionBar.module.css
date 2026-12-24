@@ -1,0 +1,31 @@
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-標準) var(--space-広い);
+  margin-top: auto;
+  padding: var(--space-標準) var(--space-広い);
+  background: var(--color-面);
+  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.item,
+.back {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-狭い);
+  max-width: 100%;
+}
+
+.back {
+  margin-left: auto;
+}
+
+.reason {
+  flex-basis: 100%;
+  color: var(--color-補足の文字);
+}

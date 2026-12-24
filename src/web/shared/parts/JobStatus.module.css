@@ -1,0 +1,35 @@
+.root {
+  min-width: 0;
+}
+.items {
+  margin: 0;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.items div {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.items div:last-child {
+  border-bottom: 0;
+}
+.items dt {
+  width: 10em;
+  padding: var(--space-標準);
+  background: var(--color-見出しの面);
+}
+.items dd {
+  margin: 0;
+  padding: var(--space-標準);
+}
+.number {
+  font-family: var(--family-番号の書体);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準);
+  margin-top: var(--space-標準);
+}

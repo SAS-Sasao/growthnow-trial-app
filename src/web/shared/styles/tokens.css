@@ -1,0 +1,63 @@
+/* 値の原本は docs/02-design/02-screens/ui-parts.yaml の tokens。ここ以外の CSS に色と px を直に書かない */
+:root {
+  --base-墨: #17211f;
+  --base-薄墨: #46524f;
+  --base-台紙: #edf0ee;
+  --base-白紙: #ffffff;
+  --base-帳面: #e0e8e4;
+  --base-縞: #f5f8f6;
+  --base-罫緑: #6f807a;
+  --base-細罫: #c5d0cb;
+  --base-藍: #1c4a7e;
+  --base-煉瓦: #9e2f1f;
+  --base-琥珀: #7f4e00;
+  --base-常磐: #1f5c37;
+  --base-鼠: #555e5b;
+
+  --color-文字: var(--base-墨);
+  --color-補足の文字: var(--base-薄墨);
+  --color-地: var(--base-台紙);
+  --color-面: var(--base-白紙);
+  --color-見出しの面: var(--base-帳面);
+  --color-縞の面: var(--base-縞);
+  --color-操作: var(--base-藍);
+  --color-操作の文字: var(--base-白紙);
+  --color-罫線: var(--base-罫緑);
+  --color-細い罫線: var(--base-細罫);
+  --color-焦点の枠: var(--base-藍);
+  --color-エラー: var(--base-煉瓦);
+  --color-注意: var(--base-琥珀);
+  --color-完了: var(--base-常磐);
+  --color-取り消し: var(--base-鼠);
+
+  --family-本文の書体: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  --family-番号の書体: "BIZ UDGothic", "MS Gothic", monospace;
+
+  --font-大: 20px;
+  --font-中: 15px;
+  --font-小: 13px;
+  --font-携帯: 16px;
+
+  --space-狭い: 4px;
+  --space-標準: 8px;
+  --space-広い: 16px;
+  --space-区画の間: 24px;
+
+  --size-行の高さ: 32px;
+  --size-押す所の最小: 24px;
+  --size-指で押す所: 44px;
+  --size-角の丸み: 2px;
+  --size-罫線の太さ: 1px;
+  --size-焦点の枠の太さ: 2px;
+
+  /* 画面の側（社内・医療機関向け）で替わる値。部品はこの 3 つを引く */
+  --ui-字: var(--font-小);
+  --ui-押す所: var(--size-押す所の最小);
+  --ui-欄の高さ: calc(var(--size-押す所の最小) + var(--space-狭い));
+}
+
+:root[data-side="portal"] {
+  --ui-字: var(--font-携帯);
+  --ui-押す所: var(--size-指で押す所);
+  --ui-欄の高さ: var(--size-指で押す所);
+}

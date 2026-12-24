@@ -1,0 +1,12 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-広い);
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--color-見出しの面);
+  border-bottom: calc(var(--size-罫線の太さ) * 3) solid var(--color-文字);
+  font-weight: 700;
+}

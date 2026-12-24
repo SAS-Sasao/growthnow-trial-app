@@ -1,0 +1,397 @@
+// PA-15 入力の欄。名前・必須の文字・入れ方の例・欄の下の誤りを同じ形で持つ。誤りの文は validation.ts と同じ
+import {
+  useId,
+  useState,
+  type FocusEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type SelectHTMLAttributes,
+} from "react";
+import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
+import { FieldError } from "./FieldError";
+import styles from "./Fields.module.css";
+
+/** 欄の外から足す名前と誤り（明細の表の LineInputProps をそのまま渡せる） */
+export type FieldInputProps = Pick<InputHTMLAttributes<HTMLInputElement>, "aria-label" | "aria-invalid" | "aria-describedby">;
+
+export interface FieldCommonProps {
+  label: string;
+  required?: boolean;
+  /** 画面や API の確認で分かった誤り。部品の中の確認より先に出す */
+  error?: string;
+  /** 登録を押したときに true。触っていない欄の誤りも見せる */
+  showErrors?: boolean;
+  /** 入れ方の例 */
+  hint?: string;
+  /** 名前を画面に出さない（読み上げには残す）。表の中で列の見出しが名前になるとき */
+  hideLabel?: boolean;
+  inputProps?: FieldInputProps;
+}
+
+export interface FieldOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+interface ControlAttributes {
+  id: string;
+  "aria-label"?: string;
+  "aria-required"?: true;
+  "aria-invalid"?: InputHTMLAttributes<HTMLInputElement>["aria-invalid"];
+  "aria-describedby"?: string;
+}
+
+const join = (...ids: (string | false | undefined)[]) => ids.filter(Boolean).join(" ") || undefined;
+
+/** 「必須」の印（CodeField と同じものを使う） */
+export function RequiredMark() {
+  return (
+    <span className={styles.required} aria-hidden="true">
+      必須
+    </span>
+  );
+}
+
+type ShellProps = Omit<FieldCommonProps, "showErrors"> & {
+  id?: string;
+  after?: ReactNode;
+  children: (control: ControlAttributes) => ReactNode;
+};
+
+function FieldShell({ id, label, required, error, hint, hideLabel, inputProps, after, children }: ShellProps) {
+  const autoId = useId();
+  const controlId = id ?? autoId;
+  const hintId = `${controlId}-hint`;
+  const errorId = `${controlId}-error`;
+  return (
+    <div className={styles.field}>
+      <label className={hideLabel ? "ui-visually-hidden" : styles.label} htmlFor={controlId}>
+        {label}
+        {required && <RequiredMark />}
+      </label>
+      <div className={styles.control}>
+        {children({
+          id: controlId,
+          "aria-label": inputProps?.["aria-label"],
+          "aria-required": required || undefined,
+          "aria-invalid": error ? true : inputProps?.["aria-invalid"],
+          "aria-describedby": join(inputProps?.["aria-describedby"], hint && hintId, error && errorId),
+        })}
+        {after}
+      </div>
+      {hint && (
+        <span className={styles.hint} id={hintId}>
+          {hint}
+        </span>
+      )}
+      {error && <FieldError id={errorId} text={error} />}
+    </div>
+  );
+}
+
+/** 一度入って出た後か、登録を押した後は、必須の欄が空なら知らせる */
+function useRequiredError(label: string, required: boolean | undefined, value: string | readonly string[] | boolean, showErrors: boolean | undefined) {
+  const [left, setLeft] = useState(false);
+  const visible = left || showErrors === true;
+  return {
+    visible,
+    requiredError: visible && required ? emptyError(label, value) : undefined,
+    leave: () => setLeft(true),
+  };
+}
+
+type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "required" | "type">;
+
+export type TextFieldProps = FieldCommonProps &
+  NativeInput & {
+    value: string;
+    onChange: (value: string) => void;
+    type?: "text" | "search" | "email" | "tel";
+    /** 番号・コードの欄は番号の書体にする */
+    code?: boolean;
+    ref?: Ref<HTMLInputElement>;
+  };
+
+export function TextField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, code, type = "text", onBlur, className, ...rest }: TextFieldProps) {
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  return (
+    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError}>
+      {(control) => (
+        <input
+          {...rest}
+          {...control}
+          type={type}
+          className={[code && styles.code, className].filter(Boolean).join(" ") || undefined}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => {
+            leave();
+            onBlur?.(e);
+          }}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export type NumberFieldProps = FieldCommonProps &
+  Omit<NativeInput, "min" | "max"> & {
+    value: string;
+    onChange: (value: string) => void;
+    min?: number | string;
+    max?: number | string;
+    /** 入れてよい小数の桁数（既定は整数） */
+    decimals?: number;
+    unit?: string;
+    ref?: Ref<HTMLInputElement>;
+  };
+
+export function NumberField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, decimals = 0, unit, onBlur, className, ...rest }: NumberFieldProps) {
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      required={required}
+      hint={hint}
+      hideLabel={hideLabel}
+      inputProps={inputProps}
+      error={error ?? requiredError ?? numberError(value, { min, max, decimals })}
+      after={unit && <span className={styles.unit}>{unit}</span>}
+    >
+      {(control) => (
+        <input
+          {...rest}
+          {...control}
+          type="text"
+          inputMode={decimals > 0 ? "decimal" : "numeric"}
+          className={[styles.number, className].filter(Boolean).join(" ")}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => {
+            leave();
+            onBlur?.(e);
+          }}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export type DateFieldProps = FieldCommonProps &
+  Omit<NativeInput, "min" | "max"> & {
+    /** yyyy-mm-dd */
+    value: string;
+    onChange: (value: string) => void;
+    /** 入れてよい範囲（yyyy-mm-dd） */
+    min?: string;
+    max?: string;
+    ref?: Ref<HTMLInputElement>;
+  };
+
+export function DateField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, onBlur, ...rest }: DateFieldProps) {
+  const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  // 年を打っている途中で出ないように、欄を離れてから範囲を確かめる
+  const rangeError = visible ? dateRangeError(value, min, max) : undefined;
+  return (
+    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? rangeError}>
+      {(control) => (
+        <input
+          {...rest}
+          {...control}
+          type="date"
+          min={min}
+          max={max}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => {
+            leave();
+            onBlur?.(e);
+          }}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export type SelectFieldProps = FieldCommonProps &
+  Omit<SelectHTMLAttributes<HTMLSelectElement>, "value" | "onChange" | "required" | "multiple"> & {
+    value: string;
+    onChange: (value: string) => void;
+    options: readonly FieldOption[];
+    /** 値を選んでいないときの選択肢の言葉。省くと出さない */
+    placeholder?: string;
+    ref?: Ref<HTMLSelectElement>;
+  };
+
+export function SelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, options, placeholder, onBlur, ...rest }: SelectFieldProps) {
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  return (
+    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError}>
+      {(control) => (
+        <select
+          {...rest}
+          {...control}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => {
+            leave();
+            onBlur?.(e);
+          }}
+        >
+          {placeholder !== undefined && <option value="">{placeholder}</option>}
+          {options.map((o) => (
+            <option key={o.value} value={o.value} disabled={o.disabled}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </FieldShell>
+  );
+}
+
+export interface CheckFieldProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  required?: boolean;
+  error?: string;
+  showErrors?: boolean;
+  hint?: string;
+  hideLabel?: boolean;
+  inputProps?: FieldInputProps;
+  disabled?: boolean;
+  name?: string;
+}
+
+export function CheckField({ label, checked, onChange, required, error, showErrors, hint, hideLabel, inputProps, disabled, name }: CheckFieldProps) {
+  const id = useId();
+  const { requiredError, leave } = useRequiredError(label, required, checked, showErrors);
+  const shownError = error ?? requiredError;
+  return (
+    <div className={styles.field}>
+      <label className={styles.check}>
+        <input
+          type="checkbox"
+          name={name}
+          checked={checked}
+          disabled={disabled}
+          aria-label={inputProps?.["aria-label"]}
+          aria-required={required || undefined}
+          aria-invalid={shownError ? true : inputProps?.["aria-invalid"]}
+          aria-describedby={join(inputProps?.["aria-describedby"], hint && `${id}-hint`, shownError && `${id}-error`)}
+          onChange={(e) => onChange(e.target.checked)}
+          onBlur={leave}
+        />
+        <span className={hideLabel ? "ui-visually-hidden" : undefined}>{label}</span>
+        {required && <RequiredMark />}
+      </label>
+      {hint && (
+        <span className={styles.hint} id={`${id}-hint`}>
+          {hint}
+        </span>
+      )}
+      {shownError && <FieldError id={`${id}-error`} text={shownError} />}
+    </div>
+  );
+}
+
+export type PasswordFieldProps = FieldCommonProps &
+  NativeInput & {
+    value: string;
+    onChange: (value: string) => void;
+    autoComplete: "current-password" | "new-password";
+    ref?: Ref<HTMLInputElement>;
+  };
+
+export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, ...rest }: PasswordFieldProps) {
+  const [shown, setShown] = useState(false);
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  return (
+    <FieldShell
+      id={id}
+      label={label}
+      required={required}
+      hint={hint}
+      hideLabel={hideLabel}
+      inputProps={inputProps}
+      error={error ?? requiredError}
+      after={
+        <button type="button" onClick={() => setShown(!shown)}>
+          {shown ? "隠す" : "表示"}
+        </button>
+      }
+    >
+      {(control) => (
+        <input
+          {...rest}
+          {...control}
+          type={shown ? "text" : "password"}
+          spellCheck={false}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => {
+            leave();
+            onBlur?.(e);
+          }}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export type MultiSelectFieldProps = FieldCommonProps & {
+  values: readonly string[];
+  /** 選んだ値は options の順で返す */
+  onChange: (values: string[]) => void;
+  options: readonly FieldOption[];
+};
+
+export function MultiSelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, values, onChange, options }: MultiSelectFieldProps) {
+  const id = useId();
+  const { requiredError, leave } = useRequiredError(label, required, values, showErrors);
+  const shownError = error ?? requiredError;
+  const toggle = (value: string, on: boolean) => {
+    onChange(options.map((o) => o.value).filter((v) => (v === value ? on : values.includes(v))));
+  };
+  // 欄の組の中で移る間は出さず、外へ出たときに確かめる
+  const onBlur = (event: FocusEvent<HTMLFieldSetElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) leave();
+  };
+  return (
+    <fieldset
+      className={styles.group}
+      aria-label={inputProps?.["aria-label"]}
+      aria-describedby={join(inputProps?.["aria-describedby"], hint && `${id}-hint`, shownError && `${id}-error`)}
+      onBlur={onBlur}
+    >
+      <legend className={hideLabel ? "ui-visually-hidden" : styles.label}>
+        {label}
+        {required && <RequiredMark />}
+      </legend>
+      <div className={styles.choices}>
+        {options.map((o) => (
+          <label key={o.value} className={styles.check}>
+            <input
+              type="checkbox"
+              checked={values.includes(o.value)}
+              disabled={o.disabled}
+              aria-invalid={shownError ? true : inputProps?.["aria-invalid"]}
+              onChange={(e) => toggle(o.value, e.target.checked)}
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {hint && (
+        <span className={styles.hint} id={`${id}-hint`}>
+          {hint}
+        </span>
+      )}
+      {shownError && <FieldError id={`${id}-error`} text={shownError} />}
+    </fieldset>
+  );
+}

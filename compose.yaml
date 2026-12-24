@@ -92,6 +92,7 @@ services:
       - "127.0.0.1:${WEB_INTERNAL_PORT:-15173}:5173"
     volumes:
       - ./src/web/internal:/app/internal:ro
+      - ./src/web/shared:/app/shared:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
@@ -107,6 +108,7 @@ services:
       - "127.0.0.1:${WEB_PORTAL_PORT:-15174}:5174"
     volumes:
       - ./src/web/portal:/app/portal:ro
+      - ./src/web/shared:/app/shared:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5174/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
