@@ -12,7 +12,8 @@
 - どの YAML がどの文書のどの章になるかは、各 YAML の meta.renders_to が決める（harness-design §5）
 - meta の無い YAML は、目録の expects（想定）で章に入れ、目次に「meta なし」と出す
 - 置き場所: deliverables/ の直下に入口（index.html = 成果物一覧）と DOC-X01 の Excel。各文書は成果物 ID の工程の文字で
-  00-common（X）・10-pm（P）・20-requirements（R）・30-design（D）・40-test（T）・50-build（B）・60-infra（I）に置く。
+  00-共通（X）・10-PJ管理（P）・20-要件定義（R）・30-設計（D）・40-テスト（T）・50-実装（B）・60-インフラ（I）の下の
+  文書ごとのフォルダ {成果物 ID}_{短い名前}/ に置く（決まりは tools/deliverable_paths.py）。
   補足資料（目録の `supplement: true`。デジタル庁の様式に流し込んだ文書）は 99-補足資料 に置き、成果物一覧と関連の図には出さない（オーナー指摘 99）
   同じ文書の HTML・Word・Excel は同じフォルダ。共通の CSS・JS は deliverables/assets/
 - 入口（deliverables/index.html）には、成果物一覧と逆向きの目次（文書 → 章 → 元の YAML）を出す
@@ -40,6 +41,7 @@ import sys
 import id_shapes
 
 import yaml
+
 
 import design_books as DB
 import mig_design
@@ -79,7 +81,7 @@ TITLES = {
     "plan.yaml": "PJ 計画", "risks.yaml": "課題・リスク管理表", "estimate.yaml": "見積もり", "functions.yaml": "機能一覧",
     "screens.yaml": "画面一覧", "batches.yaml": "バッチ一覧", "reports.yaml": "帳票一覧", "interfaces.yaml": "外部 IF 一覧",
     "crud.yaml": "CRUD マトリックス", "modules.yaml": "モジュール構成", "decisions.yaml": "決定の記録",
-    "phases.yaml": "フェーズ完了台帳", "migration-runbook.yaml": "移行手順書",
+    "phases.yaml": "フェーズ完了台帳", "migration-runbook.yaml": "移行手順書", "changes.yaml": "変更管理台帳",
 }
 render_forms.YAML_TITLES.update(TITLES)   # 文の中の「…yaml」を文書の中の名前に置き換える（人が読む面に YAML を出さない）
 # 項目名の日本語の見出し（無いものはキーのまま出す）
@@ -93,7 +95,7 @@ LABELS = {
     "target": "目標値", "measure": "測り方", "layer": "層", "choice": "選んだもの", "rejected": "捨てた案",
     "candidates": "候補", "question": "問い", "proposal": "推す案", "blocks": "止まるもの", "stage": "段",
     "due": "期限", "status": "状態", "answer": "回答", "reflected_to": "反映先", "term": "用語",
-    "needed_by": "回答の要る時期", "answer_by": "回答する側",
+    "needed_by": "回答の要る時期", "answer_by": "回答する側", "scope_change": "範囲か費用が変わる", "cr": "変更管理の番号", "case": "場合", "meeting": "会議体",
     "definition": "定義", "avoid": "避ける言い方", "customer_terms": "発注元の言い方", "maps_to": "対応するもの",
     "role": "役割", "inquiry": "問合せ", "decided_by": "決定", "decision": "決めたこと", "decided_on": "決めた日",
     "basis": "根拠", "affects": "影響する ID", "supersedes": "置き換えた決定", "owner": "担当", "response": "対応",
@@ -137,7 +139,7 @@ FILE_LABELS["plan.yaml"] = {"development": "開発計画", "stages": "工程", "
 FILE_LABELS["phases.yaml"] = {
     "phases": "フェーズ", "conditions": "完了の条件", "phase": "フェーズ", "status": "状態", "gate": "フェーズゲート",
     "plan_start": "開始（予定）", "plan_end": "完了（予定）", "actual_start": "開始（実績）", "actual_end": "完了（実績）",
-    "approver": "承認する会議体", "approved_by": "承認した人", "approved_on": "承認日", "pr": "PR",
+    "approver": "承認する会議体", "approved_by": "承認した人", "approved_on": "承認日", "pr": "変更の確認依頼 No.",
     "open_inquiries": "未回答の問合せ", "open_issues": "残る課題", "baseline_on": "基準を取った日", "baseline_commit": "基準のコミット",
     "report": "報告", "approve_reason": "条件を満たさずに承認した理由", "check": "確かめる対象", "text": "条件",
     "result": "結果", "evidence": "根拠",
@@ -196,7 +198,7 @@ SCHEMA_LABELS = {
     "pairs_with": "対になる段", "paper": "紙の扱い", "parallel_run": "並行稼働", "partner": "相手先", "pass_rate": "合格率",
     "path": "パス", "patterns": "テストのパターン", "pending": "回答待ちの問合せ", "per_unit": "単位工数", "period": "期間",
     "person": "担当者", "phase_kinds": "フェーズの種類", "pk": "主キー", "plan": "移行計画の行", "plan_end": "完了（予定）",
-    "plan_start": "開始（予定）", "pr": "PR", "precondition": "前提条件", "privacy": "個人情報の扱い",
+    "plan_start": "開始（予定）", "pr": "変更の確認依頼 No.", "precondition": "前提条件", "privacy": "個人情報の扱い",
     "project_goals": "PJ の目標", "protection": "データの保護", "rate": "単価", "rates": "単価", "ratio": "比率",
     "reason_type": "理由の区分", "reasons": "理由", "record": "記録", "rehearsals": "移行リハーサル",
     "relations": "他の機能との関わり", "report": "報告", "reports_to": "報告先", "req": "要件", "requesting": "依頼する側",
@@ -214,6 +216,20 @@ SCHEMA_LABELS = {
     "v": "V 字への組み込み", "vars": "変数", "version": "版", "versioning": "版の管理", "viewpoint": "観点", "viewpoints": "観点",
     "way": "保持方式", "when_over": "超過時の扱い", "within": "期限", "work_days": "作業日数の標準",
 }
+# 変更管理台帳の欄・レビューの指標の基準値・レビュー指摘の社内の記録（2026-12-24）
+SCHEMA_LABELS.update({
+    "raised_on": "起票日", "requested_by": "依頼元", "requirements": "要件", "baseline": "基準にした版",
+    "schedule_effect": "日程の影響の有無", "cost_effect": "費用の影響の有無", "cost_amount": "費用の額",
+    "approved_vendor_by": "受託側の承認者", "approved_vendor_on": "受託側の承認日",
+    "approved_client_by": "発注元の承認者", "approved_client_on": "発注元の承認日",
+    "contract": "契約の扱い", "contract_change": "契約の変更の要否", "contract_signed_on": "変更契約の締結日",
+    "fixed_version": "反映した版", "deciders": "判断者と会議体", "review_criteria": "レビューの指標の基準値",
+    "finding_density_max": "指摘の密度の上限", "review_density_min": "レビューの密度の下限",
+    "internal_ratio_min": "内部で取れた割合の下限", "cause_share_max": "同じ原因の割合の上限",
+    "cause_min_count": "原因の偏りを見る最少の件数", "answer_days": "回答の目安の日数",
+    "round": "回", "injected_phase": "作り込み工程", "caught_by": "仕組みで止められたか",
+    "prevention": "再発防止の行き先", "spread_done": "横展開の直しの済",
+})
 for _k, _v in SCHEMA_LABELS.items():
     LABELS.setdefault(_k, _v)
 # 画面の型と共通部品（ui-parts.yaml）と画面の詳細の項目（オーナー指摘 2026-12-24）
@@ -229,6 +245,7 @@ FILE_LABELS["screen-detail.yaml"] = {"areas": "区画", "lines": "明細の区�
 FILE_LABELS["data-model.yaml"] = {"areas": "主題領域"}
 FILE_LABELS["legacy-spec.yaml"] = {"review": "読み合わせ"}
 FILE_LABELS.setdefault("traceability.yaml", {}).update({"class": "現行の機能の区分", "spec": "根拠の現行仕様", "decided": "区分の決定の記録", "incompat": "非互換の元"})
+FILE_LABELS["deliverable-definitions.yaml"] = {"grain": "作成の単位"}
 TITLES.update({infra_docs.POLICY: "インフラ方針", infra_docs.DESIGN: "インフラ設計"})
 render_forms.YAML_TITLES.update({infra_docs.POLICY: "インフラ方針", infra_docs.DESIGN: "インフラ設計"})
 VALUE_TEXT = dict(infra_docs.VALUE_TEXT)   # 決まった値の欄 → 人が読む言葉（ref_cell）
@@ -373,6 +390,10 @@ nav.toc,.tbar,.fig-zoom,#figOverlay,#figBar{display:none !important}.layout{disp
 .table-wrap,.table-wrap.tall{overflow:visible;max-height:none;border:0}
 thead{display:table-header-group}thead th,tbody.rec>tr>td.c-id{position:static}
 tbody.rec,tr{break-inside:avoid}h2,h3{break-after:avoid}a{color:#000;text-decoration:none}
+/* 表の切れ目の前後に 3 行以上を残す（backlog 337）: 見出しの行と先頭の 3 行、末尾の 3 行をまとめる。行の単位は tr、記録の表は tbody.rec */
+thead{break-after:avoid}
+table>tbody:not(.rec)>tr:nth-child(-n+2),table>tbody.rec:nth-of-type(-n+2),table>tbody.rec:nth-of-type(-n+2)>tr{break-after:avoid}
+table>tbody:not(.rec)>tr:nth-last-child(-n+2),table>tbody.rec:nth-last-of-type(-n+2),table>tbody.rec:nth-last-of-type(-n+2)>tr:first-child{break-before:avoid}
 }
 """
 CSS += """
@@ -517,6 +538,9 @@ document.querySelectorAll('[data-pfilter]').forEach(function (bar) {
 
 
 # ---------------------------------------------------------------- 読み込み
+REVIEW_ANALYSIS = "docs/00-project/review-analysis.yaml"   # tools/review_metrics.py の ANALYSIS と同じ（tests で突き合わせる）
+
+
 def load(path: pathlib.Path):
     try:
         return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -531,7 +555,7 @@ def sources(root: pathlib.Path) -> dict[str, dict]:
         if base.exists():
             for p in sorted(base.rglob("*.yaml")):
                 rel = str(p.relative_to(root))
-                if not rel.startswith("docs/00-project/runs/") and rel not in (REV.FILE, ENV_RECORD, tailor.FILE, "docs/02-design/common-candidates.yaml"):   # 実行の記録・改版の記録・環境の記録・テーラリングは文書の元ではない（改版履歴は全部の文書に出す。環境の記録はデプロイのフェーズゲートが読む。テーラリングは成果物一覧の列。共通の候補の採否は社内向けの作業の記録）
+                if not rel.startswith("docs/00-project/runs/") and rel not in (REV.FILE, ENV_RECORD, tailor.FILE, REVIEW_ANALYSIS, "docs/02-design/common-candidates.yaml"):   # 実行の記録・改版の記録・環境の記録・テーラリング・レビュー指摘の社内の記録は文書の元ではない（改版履歴は全部の文書に出す。環境の記録はデプロイのフェーズゲートが読む。テーラリングは成果物一覧の列。共通の候補の採否は社内向けの作業の記録）
                     out[rel] = REV.gate_words(load(p)) if p.name == "plan.yaml" else load(p)   # フェーズゲートの版は呼び名で出す
     return out
 
@@ -626,7 +650,7 @@ def tag_prefix(d: dict) -> str:
 
 
 def doc_version(root: pathlib.Path, d: dict, rels: list[str]) -> tuple[str, str, str]:
-    """(ファイル名の版数, 成果物一覧の状態, 承認した版)。
+    """(ファイル名の版数, 成果物一覧の状態, 承認済みの版)。
 
     元の YAML が最新の承認のタグ（req/vN・spec/vN）のときから変わっていなければ「vN」・承認済。
     変えた後か、まだ承認していなければ、次の版の案「v(N+1)案」・作成中。
@@ -2349,7 +2373,7 @@ def decisions_xlsx(doc: dict, out: pathlib.Path, today: str = "", d: dict | None
 # ---------------------------------------------------------------- 成果物一覧（DOC-X01）
 STAGE_ORDER = "XPRDTBI"
 LIST_COLS = [("id", "ID", 14), ("name", "名前", 30), ("summary", "記載概要", 56), ("stage", "工程", 9), ("formats", "形式", 10), ("template", "様式", 34),
-             ("sources", "元の YAML", 40), ("status", "状態", 10), ("approved", "承認した版", 11), ("date", "最終の生成日", 12),
+             ("sources", "元の YAML", 40), ("status", "状態", 10), ("approved", "承認済みの版", 13), ("date", "最終の生成日", 12),
              ("refs", "外部の番号", 12), ("files", "ファイル", 44)]
 # テーラリングの列（tools/tailor.py。作成の要否・顧客提示・Pages に出すか・理由・決めた日）は状態の後ろに置く
 LIST_COLS[8:8] = [("create", "作成の要否", 12), ("show", "顧客提示", 10), ("pages", "Pages", 8), ("reason", "理由", 30), ("decided_on", "決めた日", 12)]
@@ -2624,6 +2648,8 @@ def render(root: pathlib.Path, out: pathlib.Path, today: str | None = None, slid
     plan（作らずに置き場所だけ決める。--check が使う）。office_fit: off（既定）・auto（PowerPoint があれば測って直す）。"""
     today = today or source_date(root)
     catalog, notes = render_forms.load_catalog(root)
+    if slides != "plan" and out.resolve() == (root / OUT).resolve():   # 前の構成の案件は、作る前に移す（tools/deliverable_paths.py）
+        DP.migrate(root, catalog)
     proj = load(root / "project.yaml") if (root / "project.yaml").exists() else {}
     project = proj.get("project", {}) if isinstance(proj, dict) else {}
     lists, list_notes = DL.load_lists(root)
@@ -2688,6 +2714,11 @@ def render(root: pathlib.Path, out: pathlib.Path, today: str | None = None, slid
         if d.get("builtin") == "review":
             review_doc = d
             continue
+        if d.get("builtin") == "definitions":   # 成果物定義書: 元は目録・テーラリング・記載の定義（中身は tools/deliverable_spec.py）
+            import deliverable_spec as DS_
+            rels = [r for r in ("docs/documents.yaml", "docs/templates/templates.yaml", tailor.FILE, DS_.DEFAULT_FILE, DS_.PROJECT_FILE)
+                    if (root / r).exists()]
+            rels_of[d["id"]] = rels
         if not rels or d.get("status") == "廃止" or tailor.excluded(d):   # テーラリングで作らない文書は作らない（一覧には行と理由が残る）
             continue
         if tailor.only(d):   # 作る節だけの章にする。スライドは同じ節の枚だけ（tools/tailor.py の slide_variant）
@@ -2827,6 +2858,14 @@ def render(root: pathlib.Path, out: pathlib.Path, today: str | None = None, slid
             warnings += [f"{d['id']}: {x}" for x in w]
             if (out / name).exists():
                 files.append(name)
+        elif "xlsx" in fmts and not form and d.get("xlsx") == "changes":   # 変更管理台帳（tools/change_log.py）
+            import change_log
+            name = f"{stem}.xlsx"
+            cdata = {pathlib.PurePosixPath(r).stem: srcs[r] for r in rels if isinstance(srcs[r], dict) and not srcs[r].get("_broken")}
+            w = change_log.build(cdata, d, out / name, today, ver, project.get("name", ""), root=root)
+            warnings += [f"{d['id']}: {x}" for x in w]
+            if (out / name).exists():
+                files.append(name)
         elif "xlsx" in fmts and not form and d.get("xlsx") == "test_viewpoints":   # 総合テストの観点表（tools/test_sheet.py）
             import test_sheet
             name = f"{stem}.xlsx"
@@ -2919,16 +2958,23 @@ def render(root: pathlib.Path, out: pathlib.Path, today: str | None = None, slid
         # Pages に出さない）。全シート集計（tools/review_summary.py）は、取り込んだ台帳があり、集計が台帳と合っていないときだけ作り直す
         import review_sheet
         import review_summary
-        rdir = out / place(review_doc) / DP.REVIEW_FOLDER
         tg = review_sheet.targets(catalog, made)
         doc_of = lambda name: next((x for r, x in srcs.items() if r.endswith(name) and isinstance(x, dict)), None)   # noqa: E731
-        review_sheet.drop_blank(rdir / review_sheet.TEMPLATE_DIR,   # 作らない文書の、中身の無い雛形は残さない
-                                [str(d["id"]) for d in catalog.get("documents") or [] if tailor.excluded(d)])
-        allp, _ = review_sheet.ensure(rdir / review_sheet.TEMPLATE_DIR, tg,
-                                      review_sheet.people_list(doc_of("stakeholders.yaml"), doc_of("/plan.yaml")), lists, today)
-        if tg and not (rdir / "README.md").exists():
-            (rdir / "README.md").write_text(review_sheet.README, encoding="utf-8")
-        review_summary.refresh(rdir / review_sheet.RECEIVED_DIR, rdir / review_sheet.SUMMARY_FILE, review_sheet.targets(catalog), today)
+        folder_of = lambda d: out / DP.join(place(d), DP.REVIEW, DP.REVIEW_TEMPLATE)   # noqa: E731  文書のフォルダの下の雛形
+        for d in catalog.get("documents") or []:   # 作らない文書の、中身の無い雛形は残さない
+            if tailor.excluded(d):
+                review_sheet.drop_blank(folder_of(d), [str(d["id"])])
+                for x in (folder_of(d), folder_of(d).parent, folder_of(d).parent.parent):
+                    if x.is_dir() and x != out and not any(x.iterdir()):
+                        x.rmdir()
+        ppl = review_sheet.people_list(doc_of("stakeholders.yaml"), doc_of("/plan.yaml"))
+        sides = review_sheet.people_sides(doc_of("stakeholders.yaml"), doc_of("/plan.yaml"))
+        allp = [p for d in tg for p in review_sheet.ensure(folder_of(d), [d], ppl, lists, today, sides)[0]]
+        summary_dir = out / place(review_doc) / DP.SUMMARY
+        if tg and not (summary_dir / "README.md").exists():
+            summary_dir.mkdir(parents=True, exist_ok=True)
+            (summary_dir / "README.md").write_text(review_sheet.README, encoding="utf-8")
+        review_summary.refresh(out, summary_dir / review_sheet.SUMMARY_FILE, review_sheet.targets(catalog), today, root=root)
         made[review_doc["id"]] = [x.relative_to(out).as_posix() for x in allp]
     dl_rows = []
     if builtin is not None:
@@ -2982,8 +3028,8 @@ def render(root: pathlib.Path, out: pathlib.Path, today: str | None = None, slid
            + ("<ul>" + "".join(f"<li>{esc(w)}</li>" for w in warnings) + "</ul>" if warnings else "<p>無い</p>"))
     pages[TRACE] = page("原本との対応（社内向け）", trace)
     links = resolve_links(pages, [n for n in pages if n not in ("index.html", TRACE)] + ["index.html", TRACE])
-    for name, text in pages.items():
-        (out / name).write_text(text, encoding="utf-8")
+    for name, text in pages.items():   # 客先向けの頁は版の略号（req/v1 等）をフェーズゲートの呼び名にする
+        (out / name).write_text(text if name == TRACE else REV.gate_words(text), encoding="utf-8")
     keep = {"index.html", TRACE, "assets/doc.css", "assets/doc.js", *internal_files, *(f for _, fs in written for f in fs)}
     for old in generated_files(out):   # 目録から消えた文書・置き場所の変わった古い生成物を消す（Git で管理するため）
         if old.relative_to(out).as_posix() not in keep:
@@ -3058,6 +3104,10 @@ def check(root: pathlib.Path, out: pathlib.Path) -> list[str]:
         res = render(root, fresh, slides="plan")
         if not out.exists():   # まだ 1 度も作っていない（作ったばかりの案件）。チームの最後の段で作ってコミットする
             return []
+        if out.resolve() == (root / OUT).resolve():
+            why = DP.pending(out, res["catalog"])
+            if why:
+                return [why]
         # フォルダの下まで、deliverables/ からの相対パスで突き合わせる（共通の CSS・JS も比べる）
         want = {p.relative_to(fresh).as_posix(): p for p in generated_files(fresh)}
         have = {p.relative_to(out).as_posix(): p for p in generated_files(out) if p.suffix != ".pptx"}
@@ -3102,6 +3152,8 @@ def main(argv=None) -> int:
             print(f"render --check: {OUT}/ がまだ無い（各チームの最後の段で render.py を回してコミットする）。照合しない")
             return 0
         diffs = check(root, out)
+        for x in DP.leftovers(out):   # 知らせるだけ（人が置いた物なので、失敗にはしない）
+            print(f"  警告: {DP.LEFTOVERS_HEAD}: {OUT}/{x}")
         if diffs:
             print(f"render --check: {out.relative_to(root) if out.is_relative_to(root) else out} が原本と合わない（{len(diffs)} 件）。"
                   "`uv run python tools/render.py --office-fit off` で作り直してコミットする")
@@ -3110,7 +3162,11 @@ def main(argv=None) -> int:
             return 1
         print("render --check: 生成物は原本と合っている")
         return 0
-    res = render(root, out, office_fit=a.office_fit)
+    try:
+        res = render(root, out, office_fit=a.office_fit)
+    except DP.MigrationError as e:
+        print(f"成果物の置き場所の移し替えで止まった: {e}")   # 「render: 」で始めない（同期が書けたと見なさないように）
+        return 1
     n = sum(len(fs) for _, fs in res["documents"])
     print(f"render: {out.relative_to(root) if out.is_relative_to(root) else out}/ に {len(res['documents'])} 文書（{n} ファイル）と成果物一覧（index.html）を書いた"
           f"・meta なし {len(res['no_meta'])} 件・どの文書にも入らない YAML {len(res['orphans'])} 件・様式との食い違い {len(res['warnings'])} 件")
