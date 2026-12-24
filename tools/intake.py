@@ -44,12 +44,14 @@ import sys
 import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import id_shapes  # noqa: E402
+import deliverable_paths as DP  # noqa: E402
 import impact  # noqa: E402
 import inquiries as INQ  # noqa: E402
 from spec_check import LABEL_MAX, items_of  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-INCOMING = "deliverables/_incoming"
+INCOMING = f"{DP.OUT}/{DP.INCOMING}"
 DONE = "done"
 KINDS = {"minutes": (".md", ".txt", ".docx", ".pdf"), "inquiries": (".xlsx",)}
 PLAN_DIR = "out/intake"
@@ -63,8 +65,8 @@ FILES = {
 }
 CAND_FILE = "docs/01-requirements/shared/candidates/intake.yaml"
 CAND_PREFIX = "C-TK"
-INQ_ID = re.compile(r"\bINQ-\d{3}\b")
-ANY_ID = re.compile(r"(?<![A-Za-z0-9_-])[A-Z]{1,4}-\d{2,4}(?![A-Za-z0-9_])")   # 画面の SC-NN（2 桁）も含める。原本に在る ID だけを使う
+INQ_ID = re.compile(rf"\b{id_shapes.of('INQ')}\b")
+ANY_ID = id_shapes.ROW_RE   # 画面の SC-NN（2 桁）も含める。原本に在る ID だけを使う
 DATE_RE = re.compile(r"(\d{4})\s*[-/年.]\s*(\d{1,2})\s*[-/月.]\s*(\d{1,2})")
 ASK_RE = re.compile(r"[^。！？!?\n]*[？?]")
 # 議事録の見出しの種類（見出しの言葉 → 発言の種類）
@@ -368,7 +370,7 @@ def answer_text(text: str) -> str:
 # ---------------------------------------------------------------- 案を作る
 class Seq:
     def __init__(self, text: str, prefix: str, width: int):
-        nums = [int(n) for n in re.findall(rf"\b{re.escape(prefix)}-(\d+)\b", text)]
+        nums = [int(n) for n in re.findall(rf"\b{id_shapes.of(prefix, capture=True)}\b", text)]
         self.n, self.prefix, self.width = max(nums, default=0), prefix, width
 
     def next(self) -> str:
@@ -377,7 +379,7 @@ class Seq:
 
 
 def width_of(text: str, prefix: str, default: int) -> int:
-    m = re.search(rf"\b{re.escape(prefix)}-(\d+)\b", text)
+    m = re.search(rf"\b{id_shapes.of(prefix, capture=True)}\b", text)
     return len(m.group(1)) if m else default
 
 
@@ -777,7 +779,7 @@ def emit(key, v, ind: str) -> list[str]:
             out += emit(k, x, ind + "  ")
         return out
     if isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v):
-        return [f"{ind}{key}: [" + ", ".join(_q(x) if isinstance(x, str) and (not ANY_ID.fullmatch(x) and not re.fullmatch(r"C-[A-Z]{2,3}-\d{2,3}", x)) else str(x) for x in v) + "]"]
+        return [f"{ind}{key}: [" + ", ".join(_q(x) if isinstance(x, str) and (not ANY_ID.fullmatch(x) and not re.fullmatch(id_shapes.CANDIDATE, x)) else str(x) for x in v) + "]"]
     if isinstance(v, list):
         out = [f"{ind}{key}:"]
         for x in v:
@@ -865,7 +867,13 @@ def _drop(refs, dropped: set[str]):
 
 
 def apply_plan(root: pathlib.Path, plan: dict, stamp: str) -> dict:
-    """status が ok の行を原本に書く。返す: {原本: 書いた件数}。"""
+    """status が ok の行を原本に書く。返す: {原本: 書いた件数}。
+
+    案（plan.json は人が手で直せる）の files は後で done/ に移すので、受け口の中でなければ ValueError（何も書かない）。"""
+    for f in plan["files"]:
+        if not DP.in_inbox(root, str(f["file"]), tuple(KINDS)):
+            raise ValueError(f"案の files が受け口（{INCOMING}/ の {'・'.join(KINDS)}）の外を指す: {f['file']}"
+                             "（案を作り直す: uv run python tools/intake.py）")
     done_dir = f"{INCOMING}/{DONE}/{stamp}"
     dropped = {x["key"] for k in ("candidates", "decisions", "issues", "records") for x in plan[k] if x["status"] != "ok"}
     wrote: dict[str, int] = {}
@@ -1040,7 +1048,7 @@ def main(argv=None) -> int:
     if not a.keep:
         dd = root / INCOMING / DONE / stamp
         for f in files:
-            if f.exists() and f.is_relative_to(root / INCOMING):
+            if f.exists() and DP.in_inbox(root, str(f), tuple(KINDS)):
                 (dd / f.parent.name).mkdir(parents=True, exist_ok=True)
                 shutil.move(str(f), str(dd / f.parent.name / f.name))
         dd.mkdir(parents=True, exist_ok=True)

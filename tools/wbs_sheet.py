@@ -62,6 +62,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import deliverable_paths as DP  # noqa: E402
 import doc_layout as DL  # noqa: E402
 import doc_style as ST  # noqa: E402
 import tailor  # noqa: E402
@@ -270,23 +271,40 @@ def deliverable_label(it: dict, ref: dict, say) -> str:
     return label
 
 
+def of_items(ref: dict) -> bool:
+    """成果物の行のファイルが 1 件 1 ファイル（目録の each）の方か。"""
+    d = ref["d"]
+    return bool(d.get("each") and (ref["target"] or not d["each"].get("only_large")))
+
+
 def files_of(ref: dict) -> tuple[str, str]:
     """(置き場所の書き方, 探す形)。文書でなければ ("", "")。探す形は deliverables/ からの glob。"""
     d = ref["d"]
     if d is None:
         return "", ""
     import design_books
-    import render
-    stage = render.SUPPLEMENT_DIR if d.get("supplement") else render.STAGE_DIRS.get(str(d.get("id"))[4:5], "")
-    if d.get("each") and (ref["target"] or not d["each"].get("only_large")):
-        ea = d.get("each") if isinstance(d.get("each"), dict) else {}
-        folder = str(ea.get("folder") or d.get("file_name") or d.get("name"))
+    if of_items(ref):
         target = design_books.safe_file(ref["target"]) if ref["target"] else ""
-        shown = f"deliverables/{stage}/{folder}/" + (f"（{ref['target']}）.xlsx" if target else "")
-        return shown, f"{stage}/{folder}/*{target}.xlsx"
-    stem = render.file_stem(d, "")
+        pat = DP.item_file(d, f"*{target}")
+        shown = f"{DP.OUT}/{pathlib.PurePosixPath(pat).parent}/" + (f"（{ref['target']}）.xlsx" if target else "")
+        return shown, pat
+    stem = DP.file_stem(d)
     kinds = [str((d.get("form") or {}).get("kind", "docx"))] if d.get("form") else [str(x) for x in d.get("formats") or []]
-    return f"deliverables/{stage}/{stem}（{'・'.join(kinds)}）", f"{stage}/{stem}.*"
+    return f"{DP.join(DP.OUT, DP.doc_dir(d), stem)}（{'・'.join(kinds)}）", DP.join(DP.doc_dir(d), f"{stem}.*")
+
+
+def has_file(base: pathlib.Path, ref: dict) -> bool:
+    """成果物の行のファイルが base（deliverables/）の下にあるか（W9）。"""
+    import design_books
+    d = ref["d"]
+    if of_items(ref):   # 1 件 1 ファイルは名前が文書 ID で始まらないので、置き場所を見る
+        folder = (base / DP.item_file(d, "*")).parent
+        tail = design_books.safe_file(ref["target"]) + ".xlsx" if ref["target"] else ""
+        own = (f"{ref['doc']}_", f"_{ref['doc']}_")   # 文書そのもののファイルは 1 件に数えない
+        names = [p.name for p in folder.glob("*.xlsx") if not p.name.startswith(own)]
+        return any(not tail or n == tail or n.endswith("_" + tail) for n in names)
+    stem = DP.file_stem(d)
+    return any(p.name.startswith((f"{stem}.", f"_{stem}.")) for p in DP.find_files(base, ref["doc"]))
 
 
 def off_activities(root: pathlib.Path) -> list[tuple[str, list[str]]]:
@@ -305,7 +323,7 @@ def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | Non
     if not isinstance(wbs, dict):
         return []
     docs = catalog_docs(catalog if catalog is not None else default_catalog())
-    base = root / "deliverables" if root else None
+    base = root / DP.OUT if root else None
     rendered = bool(base and base.is_dir() and any(p.is_file() for p in base.rglob("*.*")))
     out: list[tuple[str, str, str]] = []
     seen: set[str] = set()
@@ -345,14 +363,7 @@ def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | Non
         if pat in seen:
             continue
         seen.add(pat)
-        stage, _, name = pat.rpartition("/")
-        folder = base / stage
-        if d.get("each") and ref["target"]:
-            tail = name[1:]   # 「{ID}_{名前}.xlsx」か「{名前}.xlsx」
-            found = folder.is_dir() and any(p.name == tail or p.name.endswith("_" + tail) for p in folder.glob("*.xlsx"))
-        else:
-            found = folder.is_dir() and (any(folder.glob(name)) or any(folder.glob("_" + name)))
-        if not found:
+        if not has_file(base, ref):
             out.append(("warn", "W9", f"{where}: 作成は終わっているが、生成したファイルが無い（{shown}）。render で作り直すか、行を直す"))
     return out + chapter_rows(wbs, docs) + (unit_rows(root, wbs, docs) if root else [])
 
@@ -1262,6 +1273,14 @@ def item_signature(it: dict) -> list[str]:
     return [_s(it.get(k)) for k in ("phase", "area", "scope", "task", "deliverable")]
 
 
+def base_digest(rows) -> str:
+    """「取込の基準」の行（シート・元の順・行）の確かめの値。作った後に基準が書き換わっていないかを、取り込みで見る（backlog 164）。"""
+    import hashlib
+    import json
+    text = json.dumps([[str(int(x) if isinstance(x, float) and x.is_integer() else x) for x in r] for r in rows], ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def base_sheet(wb, plan: dict, sheets: list[tuple[str, dict]]) -> None:
     """隠した「取込の基準」: フェーズのシートの L5・L6 の行ごとに 1 行（シート・元の順・その行の中身）。
     人が Excel を直して戻したとき、作ったときの値・人の値・今の原本の値の 3 つを比べるのに使う（tools/wbs_sync.py）。"""
@@ -1282,6 +1301,7 @@ def base_sheet(wb, plan: dict, sheets: list[tuple[str, dict]]) -> None:
                              "v": {"status": row.get("status") or "未着手", "by": row.get("by") or "", "person": row.get("person") or "",
                                    **{k: row[k].isoformat() if row.get(k) else "" for k in DATE_KEYS}}})
             ws.append([title, i + 1, json.dumps(data, ensure_ascii=False, default=str)])
+    ws.cell(row=1, column=4, value=base_digest([c.value for c in r[:3]] for r in ws.iter_rows(min_row=2)))
     ws.sheet_state = "veryHidden"   # Excel の画面の「再表示」に出さない（基準を人が触らないように）
 
 

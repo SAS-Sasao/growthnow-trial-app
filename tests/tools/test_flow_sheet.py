@@ -77,8 +77,9 @@ def test_processes_が無ければ作らない(tmp_path):
     assert w and "業務の一覧" in w[0] and ".yaml" not in w[0] and not (tmp_path / "x.xlsx").exists()
 
 
+@pytest.mark.needs_trial
 def test_試しの原本で作れる(tmp_path):
-    root = pathlib.Path("/home/toyoki05/growthnow-trial-app")
+    root = pathlib.Path.home() / "growthnow-trial-app"
     if not root.exists():
         pytest.skip("試しの原本が無い")
     assert fs.build(dg.load_data(root), tmp_path / "t.xlsx", "2026-12-19") == []
@@ -94,7 +95,7 @@ def test_render_は業務要件定義書の_xlsx_に全体業務フローを入�
     (root / "project.yaml").write_text("project: {name: 試しの案件, business: main}\n", encoding="utf-8")
     (root / "docs").mkdir()
     shutil.copy(ROOT / "docs/documents.yaml", root / "docs/documents.yaml")
-    shutil.copy(ROOT / "docs/lists.yaml", root / "docs/lists.yaml")
+    shutil.copy(ROOT / "tests/tools/fixtures/lists.yaml", root / "docs/lists.yaml")
     y = yaml.safe_load((ROOT / "templates/slides/sample-flow.yaml").read_text(encoding="utf-8"))
     br = root / "docs/01-requirements/02-business/business-requirements.yaml"
     br.parent.mkdir(parents=True)
@@ -111,7 +112,7 @@ def test_render_は業務要件定義書の_xlsx_に全体業務フローを入�
 def test_Excel_のセルに_YAML_と人の_ID_を出さない(tmp_path):
     import re
     datas = [_sample()]
-    trial = pathlib.Path("/home/toyoki05/growthnow-trial-app")
+    trial = pathlib.Path.home() / "growthnow-trial-app"
     if trial.exists():
         datas.append(dg.load_data(trial))
     for i, data in enumerate(datas):

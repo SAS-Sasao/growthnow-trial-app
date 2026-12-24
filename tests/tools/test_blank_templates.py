@@ -53,6 +53,10 @@ def test_案件では_tmp_の下に作り_Git_に入れない(tmp_path):
     pages = B.pages(root, {"documents": []})
     assert sorted(p.relative_to(root).as_posix() for p in pages) == ["tmp/blank/.gitignore", "tmp/blank/README.md"]
     assert pages[root / "tmp/blank/.gitignore"] == "*\n"
+
+
+@GENERIC
+def test_ひな形の_gitignore_は_tmp_を入れない():
     assert "/tmp/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
@@ -68,6 +72,14 @@ def test_空の原本は読める_YAML_で_案件の原本の置き場所の外�
     for p in files:
         assert isinstance(yaml.safe_load(p.read_text(encoding="utf-8")), dict), p
         assert p.relative_to(ROOT).parts[0] == "templates"   # render・spec_check が読む docs/・specs/ には入らない
+
+
+@GENERIC
+def test_現行の引き継ぎの原本の_function_は機能と書く(tmp_path):
+    B.write_sources(ROOT, catalog(), tmp_path)
+    for name in ("legacy-spec.yaml", "traceability.yaml"):
+        body = next(p for n, p in B.files_under(tmp_path).items() if n.endswith("/" + name)).read_text(encoding="utf-8")
+        assert "ここに機能を書く" in body and "関数" not in body, name
 
 
 @GENERIC

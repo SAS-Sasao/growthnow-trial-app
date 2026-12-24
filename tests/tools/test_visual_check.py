@@ -1,6 +1,7 @@
 """見かけの検査（visual_check）と、生成の見かけの既定・上書き（doc_layout）、選択肢のプルダウン、成果物一覧。"""
 import pathlib
 import shutil
+import sys
 import textwrap
 
 import doc_layout as DL
@@ -15,7 +16,7 @@ from openpyxl.styles import Alignment
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 CATALOG = REPO / "docs/documents.yaml"
-LISTS = REPO / "docs/lists.yaml"
+LISTS = REPO / "tests/tools/fixtures/lists.yaml"   # 配る既定の一覧の写し。案件の docs/lists.yaml は読まない
 
 
 def codes(rep: V.Rep, level: str | None = None) -> set[str]:
@@ -238,6 +239,7 @@ def test_spec_check_成果物_ID_の形と重複_前の_ID_と選択肢(tmp_path
 
 
 # ---------------------------------------------------------------- LibreOffice で描く（無ければ飛ばす）
+@pytest.mark.needs_libreoffice
 @pytest.mark.skipif(V.soffice() is None or V.jp_fonts() == 0, reason="LibreOffice か日本語のフォントが無い")
 def test_LibreOffice_で_PDF_にして撮り_ページ数を見る(tmp_path):
     wb = Workbook()
@@ -273,7 +275,28 @@ def test_Office_が無ければ_auto_は_LibreOffice_を選ぶ(monkeypatch):
     assert V.engine_for("docx", "libreoffice", "/usr/bin/soffice") == "libreoffice"
 
 
-@pytest.mark.skipif(not (_office("docx") and _office("xlsx")) or V.jp_fonts() == 0, reason="Windows の Word・Excel か日本語のフォントが無い")
+def test_既定の描き手は_LibreOffice_で_本物の_Office_は指定したときだけ(tmp_path, monkeypatch):
+    """Office が使える手元でも、--engine を付けなければ本物の Office を動かさない（163）。"""
+    d = Document()
+    d.add_paragraph("本文の文章です。")
+    p = tmp_path / "a.docx"
+    d.save(p)
+    used = []
+    monkeypatch.setattr(V, "office_ready", lambda kind: (True, "Word 16.0"))
+    monkeypatch.setattr(V, "soffice", lambda: "/usr/bin/soffice")
+    monkeypatch.setattr(V, "jp_fonts", lambda: 1)
+    monkeypatch.setattr(V, "pdf_stage", lambda path, kind, rep, shots, office, engine="libreoffice": used.append(engine))
+    V.run(tmp_path, [str(p)], tmp_path / "s1", html=False)
+    monkeypatch.setattr(sys, "argv", ["visual_check.py", "--root", str(tmp_path), "--files", str(p), "--no-html",
+                                      "--out", str(tmp_path / "s2")])
+    V.main()
+    assert used == ["libreoffice", "libreoffice"]
+    V.run(tmp_path, [str(p)], tmp_path / "s3", html=False, engine="office")
+    assert used[-1] == "office"
+
+
+@pytest.mark.needs_office
+@pytest.mark.skipif(not (_office("docx") and _office("xlsx")) or V.jp_fonts() == 0, reason="Windows の Word・Excel か日本語のフォントが無い（本物の Office が要るものは手元だけ。CI では飛ぶ）")
 def test_Office_で_Word_と_Excel_を_PDF_にして撮る(tmp_path):
     d = Document()
     d.add_heading("見出し", 1)
@@ -293,7 +316,8 @@ def test_Office_で_Word_と_Excel_を_PDF_にして撮る(tmp_path):
     assert rep["summary"]["shots"] >= 2 and rep["summary"]["fatal"] == 0
 
 
-@pytest.mark.skipif(not _office("pptx"), reason="Windows の PowerPoint が無い")
+@pytest.mark.needs_office
+@pytest.mark.skipif(not _office("pptx"), reason="Windows の PowerPoint が無い（本物の Office が要るものは手元だけ。CI では飛ぶ）")
 def test_Office_の_PowerPoint_で測って下の帯に重なる表を_P3(tmp_path):
     from pptx import Presentation
     from pptx.util import Inches
@@ -337,6 +361,7 @@ def _chromium() -> bool:
         return False
 
 
+@pytest.mark.needs_chromium
 @pytest.mark.skipif(not _chromium(), reason="Playwright の Chromium が無い")
 def test_HTML_の細すぎる列_固定されない見出し_薄い文字を見つけ_render_の出力は致命が出ない(tmp_path):
     rows = "".join(f"<tr><td>ID-{i}</td><td>{'長い説明の文章です。' * 3}</td>" + "<td>x</td>" * 14 + "</tr>" for i in range(20))
@@ -358,6 +383,7 @@ def test_HTML_の細すぎる列_固定されない見出し_薄い文字を見�
     assert fatal == []
 
 
+@pytest.mark.needs_chromium
 @pytest.mark.skipif(not _chromium(), reason="Playwright の Chromium が無い")
 def test_HTML_の見出しやカードの項目名に_YAML_の項目名が出ると_T6_自分の行の_ID_は_T5_にしない(tmp_path):
     bad = tmp_path / "bad.html"
@@ -484,19 +510,60 @@ def test_changed_from_は_git_の差で文書を選び_消した文書と_all_�
         V.main()
 
 
-def test_visual_check_の_workflow_は_PR_で絞り_60_分で_打ち切りを_PR_に書く():
-    import yaml
-    wf = yaml.safe_load((REPO / ".github/workflows/visual-check.yml").read_text(encoding="utf-8"))
-    job = wf["jobs"]["visual-check"]
-    assert job["timeout-minutes"] == 60
-    steps = {s.get("name") or s.get("uses"): s for s in job["steps"]}
-    assert steps["actions/checkout@v4"]["with"]["fetch-depth"] == 2
-    run = steps["見かけの検査"]["run"]
-    assert "--changed-from HEAD^1" in run and "--all" in run and "visual.exit" in run
-    post = steps["結果を PR に書く"]
-    assert "always()" in post["if"] and "打ち切り" in post["run"] and "visual.exit" in post["run"] and "^致命" in post["run"]
+def test_kind_で形式を絞ると_組の件数の和が全部の件数になる(tmp_path, monkeypatch, capsys):
+    d = tmp_path / "deliverables/30-design"
+    d.mkdir(parents=True)
+    for name in ("a.xlsx", "b.xlsx", "c.pptx", "d.docx", "e.html", "f.htm", "g.png"):
+        (d / name).write_bytes(b"x")
+    every = V.targets(tmp_path, None)
+    parts = [V.targets(tmp_path, None, kinds) for kinds in (["xlsx"], ["pptx", "docx"], ["html"])]
+    assert [len(p) for p in parts] == [2, 2, 2] and len(every) == 6
+    assert sorted(x for p in parts for x in p) == sorted(every)
+    seen = []
+    monkeypatch.setattr(V, "run", lambda root, files, out, **k: seen.append((files, k.get("kinds"))) or
+                        {"fonts_ja": 1, "files": [], "notes": [], "summary": {"files": 0, "fatal": 0, "warn": 0, "shots": 0}})
+    monkeypatch.setattr("sys.argv", ["visual_check.py", "--root", str(tmp_path), "--kind", "pptx", "docx"])
+    assert V.main() == 0 and seen[-1] == (None, ["pptx", "docx"])
 
 
+def test_shard_は名前の並びで分け_合わせると全部を_1_回ずつ見る(tmp_path, monkeypatch, capsys):
+    d = tmp_path / "deliverables/30-design"
+    d.mkdir(parents=True)
+    for i in range(8):
+        (d / f"{i}.xlsx").write_bytes(b"x")
+    (d / "z.html").write_bytes(b"x")
+    every = V.targets(tmp_path, None, ["xlsx"])
+    parts = [V.targets(tmp_path, None, ["xlsx"], (i, 3)) for i in (1, 2, 3)]   # 形式で絞ってから分ける
+    assert [[p.name for p in x] for x in parts] == [["0.xlsx", "3.xlsx", "6.xlsx"], ["1.xlsx", "4.xlsx", "7.xlsx"], ["2.xlsx", "5.xlsx"]]
+    assert sorted(x for p in parts for x in p) == every and len(every) == 8
+    # 変わった文書だけを見るとき（files を渡す）も、渡す順に関係なく名前の並びで分ける
+    files = ["deliverables/30-design/5.xlsx", "deliverables/30-design/1.xlsx"]
+    assert [[p.name for p in V.targets(tmp_path, files, None, (i, 3))] for i in (1, 2, 3)] == [["1.xlsx"], ["5.xlsx"], []]
+
+    seen = []
+    monkeypatch.setattr(V, "run", lambda root, files, out, **k: seen.append(k.get("shard")) or
+                        {"fonts_ja": 1, "files": [], "notes": [], "summary": {"files": 0, "fatal": 0, "warn": 0, "shots": 0}})
+    base = ["visual_check.py", "--root", str(tmp_path), "--kind", "xlsx"]
+    monkeypatch.setattr("sys.argv", base + ["--shard", "2/3"])
+    assert V.main() == 0 and seen[-1] == (2, 3)
+    for bad in ("0/3", "4/3", "3", "a/b"):
+        monkeypatch.setattr("sys.argv", base + ["--shard", bad])
+        with pytest.raises(SystemExit):
+            V.main()
+
+
+def test_shard_に当たる文書が無くても_0_で終わる(tmp_path, monkeypatch, capsys):
+    d = tmp_path / "deliverables"
+    d.mkdir()
+    wb = Workbook()
+    wb.active["A1"] = "1 件だけ"
+    wb.save(d / "a.xlsx")
+    monkeypatch.setattr("sys.argv", ["visual_check.py", "--root", str(tmp_path), "--out", str(tmp_path / "out"), "--no-pdf", "--no-html",
+                                     "--shard", "2/3"])
+    assert V.main() == 0 and "0 ファイル" in capsys.readouterr().out
+
+
+@pytest.mark.needs_chromium
 @pytest.mark.skipif(not _chromium(), reason="Playwright の Chromium が無い")
 def test_スマホのカードの欄で区切りの無い長い値も折り_頁が横に送られない(tmp_path):
     """2026-12-21 試しの案件の設計の PR（API 一覧）: 操作の欄の長い path（/api/internal/institutions/{…}/licenses/{…}/{…}）が

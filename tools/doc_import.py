@@ -42,29 +42,31 @@ import re
 import shutil
 import sys
 import tempfile
+import id_shapes
 
 import yaml
 
+import deliverable_paths as DP
 import people
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-INCOMING = "deliverables/_incoming"
-DONE = "done"
+INCOMING = f"{DP.OUT}/{DP.INCOMING}"
+DONE = DP.DONE
 PLAN_DIR = "out/doc-import"
 KINDS = (".pptx", ".xlsx", ".html", ".docx")
 DOC_RE = re.compile(r"^_?(DOC-[A-Z]\d{2}(?:-[A-Z0-9]+)?)_")   # 先頭の _ は Pages に出さない文書（社内向け・テーラリング）
-ID_RE = re.compile(r"(?<![A-Za-z0-9_-])([A-Z]{1,4}-[A-Z]{0,3}\d{1,4}(?:-[A-Z0-9]{1,4})*)(?![A-Za-z0-9_])")
+ID_RE = id_shapes.TEXT_RE
 SEP = set("\n、・→／/,，。（）()「」[]【】:：;； 　|｜")
 NIL = {"—", "-", "－"}
 HARNESS = "GrowthNow ハーネス"
-README = """# 取り込むものの置き場所
+README = f"""# 取り込むものの置き場所
 
-人が置くものは全部ここ（`deliverables/_incoming/`）の下に揃える。取込の入口は Skill `/doc-import`（フォルダの種類で振り分ける）。
+人が置くものは全部ここ（`{INCOMING}/`）の下に揃える。取込の入口は Skill `/doc-import`（フォルダの種類で振り分ける）。
 
 | フォルダ | 置くもの | 道具 |
 |---|---|---|
 | ここ（直下） | 手で直した文書（PowerPoint・Excel・HTML・Word。生成したときの名前のまま） | `tools/doc_import.py` |
-| `minutes/` | 議事録（.md・.txt・.docx・.pdf）。ファイル名は `{開催日}_{会議の名前}.md` がよい | `tools/intake.py` |
+| `minutes/` | 議事録（.md・.txt・.docx・.pdf）。ファイル名は `{{開催日}}_{{会議の名前}}.md` がよい | `tools/intake.py` |
 | `inquiries/` | 客先が回答を書いて返した問合せ一覧の Excel（回答・回答日・回答者の列） | `tools/intake.py` |
 | `wbs/` | 直した WBS の Excel（DOC-P02。状況・日付・実績・担当者・行の足し引き。1 つだけ） | `tools/wbs_sync.py` |
 
@@ -72,7 +74,7 @@ README = """# 取り込むものの置き場所
   直せるのは文字だけ。行・図形・枚を足す・消す直しは取り込めない（一覧に出る。原本の YAML で直す）
 - 議事録・問合せの回答: 回答は問合せ一覧へ、決まったことは決定の記録へ、宿題は課題管理簿へ入れる案を出す。
   原本の要件の項目は書き換えず、回答・発言とのつながりを示せる項目だけを「見直す候補」として出す
-- 取り込んだものは `done/{日時}/`（議事録・問合せの回答は `done/{日時}/{種類}/`）に、取り込みの案と一緒に移る
+- 取り込んだものは `done/{{日時}}/`（議事録・問合せの回答は `done/{{日時}}/{{種類}}/`）に、取り込みの案と一緒に移る
 - 取り込んだ原文は done/ に Git で残る（客先の文書が入るので、リポジトリの公開範囲に注意）
 - このフォルダは名前が `_` で始まるので、Pages には出ない（render.py も生成物として扱わない）
 """
@@ -706,9 +708,8 @@ def find_base(fresh: pathlib.Path, f: pathlib.Path) -> pathlib.Path | None:
     m = DOC_RE.match(f.name)
     if not m:
         return None
-    hits = sorted(x for head in ("", "_") for x in fresh.rglob(f"{head}{m.group(1)}_*{f.suffix}"))   # 出す・出さないを切り替えた後も探す
-    hits = [h for h in hits if DOC_RE.match(h.name).group(1) == m.group(1)
-            and not any(x.startswith("_") for x in h.relative_to(fresh).parts[:-1])]
+    hits = [h for h in DP.find_files(fresh, m.group(1), f.suffix[1:])   # 出す・出さないを切り替えた後も探す
+            if DOC_RE.match(h.name).group(1) == m.group(1)]
     return hits[0] if len(hits) == 1 else None
 
 
@@ -907,8 +908,26 @@ def set_values(text: str, edits: list[tuple[list, object]]) -> str:
     return text
 
 
+def check_plan(root: pathlib.Path, plan: dict) -> None:
+    """案（plan.json は人が手で直せる）の書き先が原本の YAML で、移すファイルが .. で受け口から出ないことを確かめる。
+    違えば ValueError（何も書かない）。原本の範囲は、案を作るときに読むもの（render.sources）と同じ。"""
+    import render
+    root = root.resolve()
+    sources = set(render.sources(root))
+    again = "案を作り直す: uv run python tools/doc_import.py"
+    for ent in plan["files"]:
+        if ".." in pathlib.PurePosixPath(str(ent["file"])).parts:
+            raise ValueError(f"案の file が受け口の外へ出る形: {ent['file']}（{again}）")
+        for ch in ent["changes"]:
+            for c in ch.get("candidates") or []:
+                rel = str(c.get("file"))
+                if rel not in sources or not (root / rel).resolve().is_relative_to(root):
+                    raise ValueError(f"案の書き先が原本でない: {rel}（{again}）")
+
+
 def apply_plan(root: pathlib.Path, plan: dict) -> list[dict]:
     """取り込める差（と、人が choose で選んだ候補）を原本に書き戻す。返す: 書いた直しの一覧。"""
+    check_plan(root, plan)
     by_file: dict[str, dict] = {}
     for ent in plan["files"]:
         for ch in ent["changes"]:
@@ -949,7 +968,7 @@ def fresh_render(root: pathlib.Path, out: pathlib.Path) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("files", nargs="*", help="取り込む文書（省略すると deliverables/_incoming/ の全部）")
+    ap.add_argument("files", nargs="*", help=f"取り込む文書（省略すると {INCOMING}/ の全部）")
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--apply", action="store_true", help="取り込める差を原本に書き戻し、作り直し、置いた文書を done/ に移す")
     ap.add_argument("--plan", help="--apply で使う案（plan.json。choose で候補を選んだもの）")
@@ -1003,7 +1022,7 @@ def main(argv=None) -> int:
         dd = root / INCOMING / DONE / stamp
         dd.mkdir(parents=True, exist_ok=True)
         for f in files:
-            if f.exists() and f.is_relative_to(root / INCOMING):
+            if f.exists() and DP.in_inbox(root, str(f), ("",)):
                 shutil.move(str(f), str(dd / f.name))
         (dd / "plan.md").write_text(md, encoding="utf-8")
         (dd / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

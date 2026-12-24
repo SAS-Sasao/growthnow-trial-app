@@ -295,8 +295,9 @@ def test_業務フローは区分の帯を持ち_見本は_1_枚に収まる():
     assert s1["box"] == "あ" * 30 and s1["box_short"] == "S1" and not any("ID だけ" in x for x in notes)
 
 
+@pytest.mark.needs_trial
 def test_試しの原本の業務は_label_か全文の箱で_2_枚までに入る():
-    root = Path("/home/toyoki05/growthnow-trial-app")
+    root = Path.home() / "growthnow-trial-app"
     if not (root / "docs/01-requirements/02-business/business-requirements.yaml").exists():
         pytest.skip("試しのリポジトリが無い")
     b = yaml.safe_load((root / "docs/01-requirements/02-business/business-requirements.yaml").read_text(encoding="utf-8"))
@@ -336,7 +337,8 @@ def test_業務の全体の流れは全ての業務を帯で並べ_行は担当_
     assert all(it.get("pt", 10) >= 10 for it in its if "pt" in it)
 
 
-@pytest.mark.skipif(not __import__("office_export").available("PowerPoint")[0], reason="Windows の PowerPoint が無い")
+@pytest.mark.needs_office
+@pytest.mark.skipif(not __import__("office_export").available("PowerPoint")[0], reason="Windows の PowerPoint が無い（本物の Office が要るものは手元だけ。CI では飛ぶ）")
 def test_PowerPoint_で測ると様式の表は下の帯に重ならず文字もあふれない(tmp_path):
     p = rs.build_template(tmp_path / "t.pptx")
     assert rs.office_layout_issues(p) == []
@@ -481,7 +483,7 @@ def test_30_字を超える名前も_ID_でなく名前を主に出す(tmp_path)
     rs.index_names(tmp_path)
     assert rs.named("NF-42") == f"{long}（NF-42）"
     assert rs.named(["NF-42", "AR-09"]) == f"{long}、{long}"
-    assert rs.human("NF-42 を満たす") == f"{long} を満たす"
+    assert rs.human("NF-42 を満たす") == f"{long}を満たす"
     assert rs._rid({"rid": "AR-09", "role": "x"}) == ""   # 図の札には入れない（「…」で切らない）
     rs.NAMES.clear()
 
@@ -583,7 +585,7 @@ def test_業務フローの枚は_ID_だけの行を出さず_同じ行き先の
         t = rs.kinsoku("開始: 医療機関が注文する（電話・FAX・Web・EDI）", int(rs.Inches(w)), 10)
         assert not any(ln[:1] in rs.CLOSE_P for ln in t.split("\n")[1:]) and not any(ln[-1:] in rs.OPEN_P for ln in t.split("\n")[:-1]), t
     # 3. 試しの原本: 枚をまたぐ印は、同じレーン・同じ行き先なら 1 つ
-    root = Path("/home/toyoki05/growthnow-trial-app")
+    root = Path.home() / "growthnow-trial-app"
     if not (root / "docs/01-requirements/02-business/business-requirements.yaml").exists():
         return
     b = yaml.safe_load((root / "docs/01-requirements/02-business/business-requirements.yaml").read_text(encoding="utf-8"))
@@ -638,8 +640,9 @@ def test_行頭の中黒も禁則():
         assert not any(ln[:1] == "・" for ln in t.split("\n")[1:]), t
 
 
+@pytest.mark.needs_trial
 def test_試しの業務フローは全ての枚で線が箱の文字も条件の札も横切らず_入りの印は行き先の列():
-    root = Path("/home/toyoki05/growthnow-trial-app")
+    root = Path.home() / "growthnow-trial-app"
     if not (root / "docs/01-requirements/02-business/business-requirements.yaml").exists():
         pytest.skip("試しのリポジトリが無い")
     b = yaml.safe_load((root / "docs/01-requirements/02-business/business-requirements.yaml").read_text(encoding="utf-8"))
@@ -767,3 +770,41 @@ def test_大日程のフェーズゲートの札は古い表記の関門も読�
     for text in ("フェーズゲート 1: 要件の承認（タグ req/v1）", "関門 1: 要件の承認（タグ req/v1）"):
         m = rs.GATE_RE.search(text)
         assert m and m.group(1).strip() == "要件の承認" and m.group(2) == "req/v1"
+
+
+# ---------------------------------------------------------------- 本物の Office は明示の指定のときだけ（163 と同じ決まり）
+def test_高さの確かめと描き手の既定は本物の_Office_を使わない(tmp_path, monkeypatch, case):
+    import inspect
+
+    import office_export
+    import render
+    assert inspect.signature(render.render).parameters["office_fit"].default == "off"
+    assert inspect.signature(rs.build).parameters["office_fit"].default == "off"
+    assert inspect.signature(rs.visual).parameters["engine"].default == "libreoffice"
+
+    used = []
+    monkeypatch.setattr(rs, "fit_with_office", lambda again, path: used.append("fit") or {"office": False, "issues": []})
+    monkeypatch.setattr(rs, "build_template", lambda out: Presentation().save(out) or out)
+    monkeypatch.setattr(rs, "check_pptx", lambda *a, **k: [])
+    monkeypatch.setattr(office_export, "available", lambda app: used.append("visual") or (False, "無い"))
+    monkeypatch.setattr(rs.subprocess, "run", lambda *a, **k: type("R", (), {"stderr": ""})())
+    out = tmp_path / "t.pptx"
+    assert rs.main(["template", "--out", str(out)]) == 0
+    rs.visual(out, tmp_path / "png")
+    rs.main(["visual", str(out), "--out", str(tmp_path / "png2")])
+    assert used == []
+    rs.main(["template", "--out", str(out), "--office-fit", "auto"])      # 指定すれば使う
+    rs.visual(out, tmp_path / "png3", engine="auto")
+    assert used == ["fit", "visual"]
+
+    class Seen(Exception):
+        pass
+
+    def seen(*a, **k):
+        raise Seen(k.get("office_fit"))
+    monkeypatch.setattr(render, "render", seen)
+    with pytest.raises(Seen, match="^off$"):
+        render.main(["--root", str(case)])
+    monkeypatch.setattr(rs, "build", lambda root, out_file, mp, office_fit="?": seen(office_fit=office_fit))
+    with pytest.raises(Seen, match="^off$"):
+        rs.main(["render", "--root", str(case), "--mapping", str(MAPS["p01"]), "--out", str(tmp_path)])
