@@ -111,7 +111,7 @@ x-error-catalog:
 - code: ORDER_NOT_CHANGEABLE
   status: 422
   when: 出荷指示済より後の明細の変更・取消（変更は全部を戻す。緊急受注の印はそういう明細が 1 つも無いときだけ変えられる）。医療機関担当者は確定の後（DC-180）
-  message: 出荷の指示を送った明細は変えられません
+  message: 今の状態では変えられない明細があります
   group: 受注
 - code: ORDER_LINE_NOT_TERMINABLE
   status: 422
@@ -9788,7 +9788,6 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
       x-error-codes:
-      - DUPLICATE_KEY
       - OPERATION_LOG_FAILED
       - PRICE_PERIOD_OVERLAP
   /api/internal/contract-prices:
