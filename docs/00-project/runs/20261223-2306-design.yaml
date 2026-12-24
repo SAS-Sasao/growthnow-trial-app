@@ -1,0 +1,47 @@
+run_id: 20261223-2306-design
+started: "2026-12-23T23:06:00+09:00"
+ended: "2026-12-24T00:32:00+09:00"
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [設計の改訂 2 回目の計画（名前の直し。段 1 と段 3）, docs/notes/2026-12-21/review1.md, docs/01-requirements/]
+  limit_minutes: null
+trigger: 改訂（状態の値と表の物理名・論理名を呼び名の決まりに合わせる。試しの PR #13 の差分を下敷きに、オーナー決定の値に差し替える。生成物は同期の後に作り直す）
+read_versions: {req: "0fa4c600728ec608eef518dcd46bc4b075f942a5", req_tag: null, spec: null}
+ready:
+  result: 足りない
+  lacking: ["docs/01-requirements/04-plan/migration-runbook.yaml（移行手順書 DOC-P06 の元）が無い"]
+  proceed: null
+  notes:
+    - "spec_check --ready design: エラー 0・警告 102・答えの出ていない問合せ 81 件。足りないのは移行手順書の原本 1 件"
+    - "名前の直しはこの原本に依らないので進めた。オーナーの「足りないまま進めて」は確認していない（PR の本文に未確認として書く）"
+previous_run: 20261221-1004-design
+stages:
+  - name: 1 入口
+    result: "入口の確かめは「足りない」1 件（移行手順書の原本）。要件の側へ回し、名前の直しは進めた"
+  - name: 3 名前の直し（状態の値）
+    result: "〜確定・出荷指示済・検索中・検索済・請求対象。要件の BP の状態・決定表・画面・API の列挙・DDL の CHECK・単体テスト・feature まで直した。コミット d3bfa01"
+  - name: 3 名前の直し（表の物理名と論理名）
+    result: "49 表の物理名を命名の決まり（汎用版 0.7.6 の naming.table）に合わせ、明細を持つ 6 表の論理名を「〜ヘッダ」にした（D11）。コミット f28156b"
+  - name: 段 1・3 の終わりの確かめ
+    result: "汎用版 0.7.6 の道具で T4 状態 0・D23 0・物理名の当たり 0。案件の道具（0.7.0）は D23 が 1 件（RL-06 R12。部分一致の誤検知で、汎用版 0.7.6 で直っている）"
+  - name: 手元の代わりの部品（オーナー決定 2026-12-24）
+    result: "認証・ファイルの置き場・メール・ファイルの受け渡しに、本番の実装と手元の代わりの切り替えを方式（ADR-008）・モジュール構成（MD-30 ほか）・外部 IF に足した。DC-095"
+  - name: 決定の記録
+    result: "オーナー決定（2026-12-23）を DC-096〜100 に書いた。DC-100（税率）の原本の直しと問合せの起票は後の段"
+changed_ids: [ADR-008, MD-12, MD-25, MD-26, MD-27, MD-28, MD-29, MD-30, IF-01, IF-02, IF-03, IF-04, IF-05, IF-06, IF-07]
+decisions: [DC-095, DC-096, DC-097, DC-098, DC-099, DC-100]
+before_counts:
+  spec_check: "エラー 0 / 警告 102 / 情報 358"
+  spec_check_release_spec: "エラー 178"
+after_counts:
+  spec_check: "エラー 0 / 警告 89 / 情報 358"
+  spec_check_release_spec: "エラー 165"
+notes:
+  - "段 2・4 以降（直す前後の画像・文の和語・データの残り・テストの残り・レビュー）はこの回の担当の範囲の外"
+  - "deliverables/ は作り直していない（汎用版の同期の後に作り直す）"
+result: "段 1・3 を PR に出した（ドラフト。マージしない）"
+pr: "https://github.com/SAS-Sasao/growthnow-trial-app/pull/15"

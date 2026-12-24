@@ -3,7 +3,8 @@
 id: EN-017
 name: 税区分
 concept: CE-008
-table: tax_categories
+table: tax_type
+decided_by: [DC-097]
 kind: コード
 tenant: false
 description: 消費税の税区分と税率（軽減税率の商品は無い）。売上仕訳の税区分のコードもここに持つ

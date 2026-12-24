@@ -5,10 +5,10 @@ id: EN-051
 name: ジョブ記録
 aliases: [ジョブの記録]
 concept: CE-025
-table: job_runs
+table: job_log
 kind: トランザクション
 tenant: false
-decided_by: [DC-073]
+decided_by: [DC-073, DC-097]
 inquiry: [INQ-184]
 description: >-
   定時のジョブ（バッチ一覧の BT）と移行ツール（MIG）の 1 回の起動ごとの記録（ADR-004）。起動・終わり・結果と、処理した件数を残し、監視（AR-15）が異常終了を知らせる。

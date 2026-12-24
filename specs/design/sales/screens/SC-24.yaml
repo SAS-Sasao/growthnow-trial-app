@@ -17,10 +17,10 @@ layout:
     - {name: 注文の明細, items: [明細番号, 受信商品コード, 商品, 受信納品先コード, 納品先, 数量, 希望納品日, 明細の取込エラー理由]}
     - {name: ボタン, items: [受注登録で直す, 注文を取り消す]}
 search:
-  - {name: 受信日時, kind: 範囲, maps_to: 注文.受信日時, type: timestamp, default: 今日の 7 日前の 0 時〜今}
-  - {name: 医療機関, kind: 選択, maps_to: 注文.医療機関, type: string(10), note: EDI 接続有無が有る医療機関から選ぶ（API-038）。医療機関を引けなかった注文は「医療機関なし」で探す}
-  - {name: 相手伝票番号, kind: 一致, maps_to: 注文.相手伝票番号, type: string(30)}
-  - {name: 取込状態, kind: 複数選択, maps_to: 注文.取込状態, type: "enum(受付,取込済,取込エラー,修正済,取り消し)", default: 取込エラー}
+  - {name: 受信日時, kind: 範囲, maps_to: 注文ヘッダ.受信日時, type: timestamp, default: 今日の 7 日前の 0 時〜今}
+  - {name: 医療機関, kind: 選択, maps_to: 注文ヘッダ.医療機関, type: string(10), note: EDI 接続有無が有る医療機関から選ぶ（API-038）。医療機関を引けなかった注文は「医療機関なし」で探す}
+  - {name: 相手伝票番号, kind: 一致, maps_to: 注文ヘッダ.相手伝票番号, type: string(30)}
+  - {name: 取込状態, kind: 複数選択, maps_to: 注文ヘッダ.取込状態, type: "enum(受付,取込済,取込エラー,修正済,取り消し)", default: 取込エラー}
 list:
   columns: [注文番号, 受信日時, 受信ファイル名, 相手伝票番号, 受信医療機関コード, 医療機関, 取込状態, 取込エラー理由]
   sort: [{by: 受信日時, order: 昇順}, {by: 注文番号, order: 昇順}]
@@ -28,16 +28,16 @@ list:
   next: SC-01
   note: 古いものから直すため受信日時の昇順。一覧の行を選ぶと、同じ画面の注文の明細の区画に明細ごとの理由を出す（API-018）
 fields:
-  - {name: 受信日時（から）, io: 入力, area: 検索条件, maps_to: 注文.受信日時, type: timestamp, check: 受信日時（まで）以前であること}
-  - {name: 受信日時（まで）, io: 入力, area: 検索条件, maps_to: 注文.受信日時, type: timestamp, check: 受信日時（から）以後であること}
-  - {name: 注文番号, io: 表示, area: 一覧, maps_to: 注文.注文番号, type: string(20)}
-  - {name: 受信日時, io: 表示, area: 一覧, maps_to: 注文.受信日時, type: timestamp}
-  - {name: 受信ファイル名, io: 表示, area: 一覧, maps_to: 注文.受信ファイル名, type: string(200)}
-  - {name: 相手伝票番号, io: 表示, area: 一覧, maps_to: 注文.相手伝票番号, type: string(30)}
-  - {name: 受信医療機関コード, io: 表示, area: 一覧, maps_to: 注文.受信医療機関コード, type: string(20)}
-  - {name: 医療機関, io: 表示, area: 一覧, maps_to: 注文.医療機関, type: string(10), format: 医療機関名で出す。引けなかったときは「医療機関なし」}
-  - {name: 取込状態, io: 表示, area: 一覧, maps_to: 注文.取込状態, type: "enum(受付,取込済,取込エラー,修正済,取り消し)"}
-  - {name: 取込エラー理由, io: 表示, area: 一覧, maps_to: 注文.取込エラー理由, type: string(400)}
+  - {name: 受信日時（から）, io: 入力, area: 検索条件, maps_to: 注文ヘッダ.受信日時, type: timestamp, check: 受信日時（まで）以前であること}
+  - {name: 受信日時（まで）, io: 入力, area: 検索条件, maps_to: 注文ヘッダ.受信日時, type: timestamp, check: 受信日時（から）以後であること}
+  - {name: 注文番号, io: 表示, area: 一覧, maps_to: 注文ヘッダ.注文番号, type: string(20)}
+  - {name: 受信日時, io: 表示, area: 一覧, maps_to: 注文ヘッダ.受信日時, type: timestamp}
+  - {name: 受信ファイル名, io: 表示, area: 一覧, maps_to: 注文ヘッダ.受信ファイル名, type: string(200)}
+  - {name: 相手伝票番号, io: 表示, area: 一覧, maps_to: 注文ヘッダ.相手伝票番号, type: string(30)}
+  - {name: 受信医療機関コード, io: 表示, area: 一覧, maps_to: 注文ヘッダ.受信医療機関コード, type: string(20)}
+  - {name: 医療機関, io: 表示, area: 一覧, maps_to: 注文ヘッダ.医療機関, type: string(10), format: 医療機関名で出す。引けなかったときは「医療機関なし」}
+  - {name: 取込状態, io: 表示, area: 一覧, maps_to: 注文ヘッダ.取込状態, type: "enum(受付,取込済,取込エラー,修正済,取り消し)"}
+  - {name: 取込エラー理由, io: 表示, area: 一覧, maps_to: 注文ヘッダ.取込エラー理由, type: string(400)}
   - {name: 明細番号, io: 表示, area: 注文の明細, maps_to: 注文明細.明細番号, type: integer}
   - {name: 受信商品コード, io: 表示, area: 注文の明細, maps_to: 注文明細.受信商品コード, type: string(20)}
   - {name: 商品, io: 表示, area: 注文の明細, maps_to: 注文明細.商品, type: string(20), format: 引けたときは商品名を添える}

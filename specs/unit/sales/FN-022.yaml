@@ -1,6 +1,6 @@
 # 単体テスト仕様 FN-022 預託在庫管理（病院ごと・ロット番号ごと）（test-designer 1。2026-12-21）
 # 架空のデータ: 病院 1000000001 架空総合病院（預託在庫有無 有り）。預託在庫 1000000001 × LOT-A001（PRD-0000000000000002・入数 10）が 25
-#   受注 J00000000001 の明細 1（PRD-0000000000000002・数量 3・出荷済数量 3・返品数量 0・状態 出荷した）。戻し先物流センター 0001
+#   受注 J00000000001 の明細 1（PRD-0000000000000002・数量 3・出荷済数量 3・返品数量 0・状態 出荷確定）。戻し先物流センター 0001
 #   返品 R00000000001（状態 登録）。利用者 jimu01（営業事務 SH-02）・hosp01（医療機関担当者 SH-08）
 items:
 - id: UT-251
@@ -9,23 +9,23 @@ items:
   technique: 同値分割
   aspect: 正常
   input: {受注番号: 'J00000000001', 明細番号: 1, ロット番号: LOT-A001, 返品日: 2027-04-05, 返品数量: 1, 戻し先物流センター: '0001', 返品理由: 破損, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000251}
-  expected: 201 で返品番号を返す。返品 1 件（状態 登録・返品数量 1）ができ、受注明細の返品数量が 1・状態が返品したになる。操作記録 1 件
+  expected: 201 で返品番号を返す。返品 1 件（状態 登録・返品数量 1）ができ、受注明細の返品数量が 1・状態が返品確定になる。操作記録 1 件
 - id: UT-252
   target: {module: MD-01, function: OrderLine.record_return}
   fn: [FN-022]
   technique: 状態遷移
   aspect: 正常
-  from: EN-025#出荷した->返品した
-  input: {明細の状態: 出荷した, 出荷済数量: 3, 返品数量: 0, 今回の返品数量: 2}
-  expected: 明細の返品数量が 2・状態が返品したになる
+  from: EN-025#出荷確定->返品確定
+  input: {明細の状態: 出荷確定, 出荷済数量: 3, 返品数量: 0, 今回の返品数量: 2}
+  expected: 明細の返品数量が 2・状態が返品確定になる
 - id: UT-253
   target: {module: MD-01, function: OrderLine.record_return}
   fn: [FN-022]
   technique: 状態遷移
   aspect: 正常
-  from: EN-025#請求した->返品した
-  input: {明細の状態: 請求した, 出荷済数量: 3, 返品数量: 0, 今回の返品数量: 1}
-  expected: 明細の返品数量が 1・状態が返品したになる（次の締めでマイナスの請求明細にする）
+  from: EN-025#請求確定->返品確定
+  input: {明細の状態: 請求確定, 出荷済数量: 3, 返品数量: 0, 今回の返品数量: 1}
+  expected: 明細の返品数量が 1・状態が返品確定になる（次の締めでマイナスの請求明細にする）
 - id: UT-254
   target: {module: MD-02, function: Return.cancel}
   fn: [FN-022]
@@ -41,7 +41,7 @@ items:
   aspect: 入力の誤り
   from: EN-031#登録->禁止
   input: {返品: R00000000001（状態 登録）, 操作: 請求から外して登録に戻す}
-  expected: 不正な状態の遷移の例外を投げ、返品は登録のまま（請求から外せるのは請求したの返品だけ）
+  expected: 不正な状態の遷移の例外を投げ、返品は登録のまま（請求から外せるのは請求確定の返品だけ）
 - id: UT-256
   target: {module: MD-02, function: Return.reactivate}
   fn: [FN-022]
@@ -55,9 +55,9 @@ items:
   fn: [FN-022]
   technique: 状態遷移
   aspect: 入力の誤り
-  from: EN-031#請求した->禁止
-  input: {返品: R00000000003（状態 請求した）, 利用者: jimu01, 操作: 取り消し}
-  expected: 不正な状態の遷移の例外を投げ、返品は請求したのまま（先に経理が請求書を取り消す）
+  from: EN-031#請求確定->禁止
+  input: {返品: R00000000003（状態 請求確定）, 利用者: jimu01, 操作: 取り消し}
+  expected: 不正な状態の遷移の例外を投げ、返品は請求確定のまま（先に経理が請求書を取り消す）
 - id: UT-258
   target: {module: MD-16, function: ManageConsignmentStock.register_return}
   fn: [FN-022]
@@ -334,7 +334,7 @@ items:
   from: API-033#OPERATION_LOG_FAILED
   decided_by: [DC-082, DC-084]
   input: {受注番号: 'J00000000001', 明細番号: 1（出荷済数量 3・返品数量 0）, 返品数量: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
-  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで返品 0 件・受注明細 1 は返品数量 0・状態 出荷したのまま。受付記録の処理中の行は消え 0 件になる
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで返品 0 件・受注明細 1 は返品数量 0・状態 出荷確定のまま。受付記録の処理中の行は消え 0 件になる
 - id: UT-916
   target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
   fn: [FN-022]
@@ -368,9 +368,9 @@ items:
   fn: [FN-022]
   technique: 状態遷移
   aspect: 正常
-  from: EN-025#返品した->返品した
-  input: {受注明細: J00000000001 の明細 1（状態 返品した・出荷済数量 3・返品数量 1）, 追加の返品数量: 2, 操作した人: jimu01}
-  expected: 状態は返品したのまま、返品数量が 1 + 2 = 3 になる（出荷済数量 3 まで）。続けて 1 を足すと返品数量の合計が 4 になり出荷済数量 3 を超えるので RETURN_QTY_OVER を投げ、返品数量は 3 のまま
+  from: EN-025#返品確定->返品確定
+  input: {受注明細: J00000000001 の明細 1（状態 返品確定・出荷済数量 3・返品数量 1）, 追加の返品数量: 2, 操作した人: jimu01}
+  expected: 状態は返品確定のまま、返品数量が 1 + 2 = 3 になる（出荷済数量 3 まで）。続けて 1 を足すと返品数量の合計が 4 になり出荷済数量 3 を超えるので RETURN_QTY_OVER を投げ、返品数量は 3 のまま
 - id: UT-335
   target: {module: MD-16, function: ManageConsignmentStock.register_return}
   fn: [FN-022]
@@ -379,7 +379,7 @@ items:
   error: RETURN_QTY_OVER
   decided_by: [DC-092]
   input: {受注明細: J00000000002 の明細 1（状態 一部出荷・数量 10・出荷済数量 6・返品数量 0）, 返品数量: 1（出荷済数量 6 の内）, ロット番号: LOT-A001, 利用者: jimu01}
-  expected: 422 RETURN_QTY_OVER（メッセージ「返品できる数量を超えています」）を返し、返品は作らない。受注明細は一部出荷・返品数量 0 のまま（返品できるのは状態が出荷した・請求した・返品したの明細だけ）
+  expected: 422 RETURN_QTY_OVER（メッセージ「返品できる数量を超えています」）を返し、返品は作らない。受注明細は一部出荷・返品数量 0 のまま（返品できるのは状態が出荷確定・請求確定・返品確定の明細だけ）
 - id: UT-998
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
   fn: [FN-022, FN-007]

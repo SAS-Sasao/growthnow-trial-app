@@ -105,7 +105,7 @@ x-error-catalog:
   group: 受注
 - code: ORDER_LINE_NOT_TERMINABLE
   status: 422
-  when: 選んだ明細の 1 つでも状態が出荷の指示を送った・一部出荷でない（確定の前は取消、出荷した・請求した・打ち切りは打ち切れない。DC-071）。1 つでも当たらなければ全部を戻す（DC-090）
+  when: 選んだ明細の 1 つでも状態が出荷指示済・一部出荷でない（確定の前は取消、出荷確定・請求確定・打ち切りは打ち切れない。DC-071）。1 つでも当たらなければ全部を戻す（DC-090）
   message: この明細は打ち切れません
   group: 受注
 - code: NOT_ON_HOLD
@@ -135,7 +135,7 @@ x-error-catalog:
   group: 預託在庫
 - code: REPORT_NOT_CHANGEABLE
   status: 422
-  when: 締めた後（請求した）・取り消した消費報告を直す・確かめようとした
+  when: 締めた後（請求確定）・取り消した消費報告を直す・確かめようとした
   message: 締めた後の消費報告は直せません
   group: 預託在庫
 - code: RETURN_QTY_OVER
@@ -338,26 +338,26 @@ paths:
                   type: string
                   title: 医療機関
                   maxLength: 10
-                  description: 受注.医療機関
-                  x-maps-to: 受注.医療機関
+                  description: 受注ヘッダ.医療機関
+                  x-maps-to: 受注ヘッダ.医療機関
                 destination_code:
                   type: string
                   title: 納品先
                   maxLength: 14
-                  description: 受注.納品先
-                  x-maps-to: 受注.納品先
+                  description: 受注ヘッダ.納品先
+                  x-maps-to: 受注ヘッダ.納品先
                 requested_date:
                   type: string
                   title: 希望納品日
                   format: date
-                  description: 受注.希望納品日
-                  x-maps-to: 受注.希望納品日
+                  description: 受注ヘッダ.希望納品日
+                  x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
                   default: false
-                  description: 送らなければ false（付けない）。受注.緊急受注（DC-079）
-                  x-maps-to: 受注.緊急受注
+                  description: 送らなければ false（付けない）。受注ヘッダ.緊急受注（DC-079）
+                  x-maps-to: 受注ヘッダ.緊急受注
                 channel:
                   type: string
                   title: 受け方
@@ -365,22 +365,22 @@ paths:
                   - 電話
                   - FAX
                   - メール
-                  description: 社内の登録は 電話・FAX・メール のどれか（Web・EDI はほかの API と取込が入れる）。受注.受け方（DC-079）
-                  x-maps-to: 受注.受け方
+                  description: 社内の登録は 電話・FAX・メール のどれか（Web・EDI はほかの API と取込が入れる）。受注ヘッダ.受け方（DC-079）
+                  x-maps-to: 受注ヘッダ.受け方
                 order_type:
                   type: string
                   title: 受注区分
                   enum:
                   - 通常
                   - 預託補充
-                  description: 受注.受注区分
-                  x-maps-to: 受注.受注区分
+                  description: 受注ヘッダ.受注区分
+                  x-maps-to: 受注ヘッダ.受注区分
                 remarks:
                   type: string
                   title: 備考
                   maxLength: 400
-                  description: 受注.備考
-                  x-maps-to: 受注.備考
+                  description: 受注ヘッダ.備考
+                  x-maps-to: 受注ヘッダ.備考
                 lines:
                   type: array
                   title: 明細
@@ -426,25 +426,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -452,13 +452,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -512,11 +512,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -579,28 +579,28 @@ paths:
         schema:
           type: string
           format: date
-        description: 受注日（から）（範囲）。受注.受注日
+        description: 受注日（から）（範囲）。受注ヘッダ.受注日
       - name: order_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 受注日（まで）（範囲）。受注.受注日
+        description: 受注日（まで）（範囲）。受注ヘッダ.受注日
       - name: order_no
         in: query
         required: false
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（一致）。受注.受注番号
+        description: 受注番号（一致）。受注ヘッダ.受注番号
       - name: institution_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 10
-        description: 医療機関（一致）。受注.医療機関
+        description: 医療機関（一致）。受注ヘッダ.医療機関
       - name: institution_name
         in: query
         required: false
@@ -626,11 +626,11 @@ paths:
             - 登録
             - 保留
             - 確定
-            - 出荷の指示を送った
+            - 出荷指示済
             - 一部出荷
-            - 出荷した
-            - 請求した
-            - 返品した
+            - 出荷確定
+            - 請求確定
+            - 返品確定
             - 取り消し
             - 打ち切り
         description: 明細の状態（複数選択）。受注明細.状態
@@ -641,7 +641,7 @@ paths:
         required: false
         schema:
           type: boolean
-        description: 打ち切りあり（選択）。true なら打ち切り数量が 1 以上の明細がある受注だけ、false ならそういう明細が無い受注だけ。送らなければ絞らない。一部出荷の残りを打ち切った明細は状態が出荷したになり、状態では探せないため（SC-16。DC-071）。受注明細.打ち切り数量
+        description: 打ち切りあり（選択）。true なら打ち切り数量が 1 以上の明細がある受注だけ、false ならそういう明細が無い受注だけ。送らなければ絞らない。一部出荷の残りを打ち切った明細は状態が出荷確定になり、状態では探せないため（SC-16。DC-071）。受注明細.打ち切り数量
       - name: channel
         in: query
         required: false
@@ -655,7 +655,7 @@ paths:
             - メール
             - Web
             - EDI
-        description: 受け方（複数選択）。受注.受け方
+        description: 受け方（複数選択）。受注ヘッダ.受け方
         style: form
         explode: false
       - name: is_urgent
@@ -663,14 +663,14 @@ paths:
         required: false
         schema:
           type: boolean
-        description: 緊急受注（選択）。受注.緊急受注
+        description: 緊急受注（選択）。受注ヘッダ.緊急受注
       - name: received_by
         in: query
         required: false
         schema:
           type: string
           maxLength: 36
-        description: 受付者（選択）。受注.受付者
+        description: 受付者（選択）。受注ヘッダ.受付者
       - name: office_code
         in: query
         required: false
@@ -684,14 +684,14 @@ paths:
         schema:
           type: string
           format: date
-        description: 希望納品日（から）（範囲）。受注.希望納品日
+        description: 希望納品日（から）（範囲）。受注ヘッダ.希望納品日
       - name: requested_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 希望納品日（まで）（範囲）。受注.希望納品日
+        description: 希望納品日（まで）（範囲）。受注ヘッダ.希望納品日
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -716,14 +716,14 @@ paths:
                           type: string
                           title: 受注番号
                           maxLength: 12
-                          description: 受注.受注番号
-                          x-maps-to: 受注.受注番号
+                          description: 受注ヘッダ.受注番号
+                          x-maps-to: 受注ヘッダ.受注番号
                         order_date:
                           type: string
                           title: 受注日
                           format: date
-                          description: 受注.受注日
-                          x-maps-to: 受注.受注日
+                          description: 受注ヘッダ.受注日
+                          x-maps-to: 受注ヘッダ.受注日
                         channel:
                           type: string
                           title: 受け方
@@ -733,14 +733,14 @@ paths:
                           - メール
                           - Web
                           - EDI
-                          description: 受注.受け方
-                          x-maps-to: 受注.受け方
+                          description: 受注ヘッダ.受け方
+                          x-maps-to: 受注ヘッダ.受け方
                         institution_code:
                           type: string
                           title: 医療機関
                           maxLength: 10
-                          description: 受注.医療機関
-                          x-maps-to: 受注.医療機関
+                          description: 受注ヘッダ.医療機関
+                          x-maps-to: 受注ヘッダ.医療機関
                         institution_name:
                           type: string
                           title: 医療機関名
@@ -751,8 +751,8 @@ paths:
                           type: string
                           title: 納品先
                           maxLength: 14
-                          description: 受注.納品先
-                          x-maps-to: 受注.納品先
+                          description: 受注ヘッダ.納品先
+                          x-maps-to: 受注ヘッダ.納品先
                         destination_name:
                           type: string
                           title: 納品先名
@@ -763,24 +763,24 @@ paths:
                           type: string
                           title: 希望納品日
                           format: date
-                          description: 受注.希望納品日
-                          x-maps-to: 受注.希望納品日
+                          description: 受注ヘッダ.希望納品日
+                          x-maps-to: 受注ヘッダ.希望納品日
                         is_urgent:
                           type: boolean
                           title: 緊急受注
-                          description: 受注.緊急受注
-                          x-maps-to: 受注.緊急受注
+                          description: 受注ヘッダ.緊急受注
+                          x-maps-to: 受注ヘッダ.緊急受注
                         total_amount:
                           type: integer
                           title: 税抜合計金額
-                          description: 受注.税抜合計金額
-                          x-maps-to: 受注.税抜合計金額
+                          description: 受注ヘッダ.税抜合計金額
+                          x-maps-to: 受注ヘッダ.税抜合計金額
                         received_by:
                           type: string
                           title: 受付者
                           maxLength: 36
-                          description: 受注.受付者
-                          x-maps-to: 受注.受付者
+                          description: 受注ヘッダ.受付者
+                          x-maps-to: 受注ヘッダ.受付者
                         statuses:
                           type: array
                           title: 明細の状態の内訳
@@ -838,7 +838,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -871,25 +871,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -897,13 +897,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -957,11 +957,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -1029,7 +1029,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       security:
       - internalSession: []
       responses:
@@ -1044,20 +1044,20 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   channel:
                     type: string
                     title: 受け方
@@ -1067,61 +1067,61 @@ paths:
                     - メール
                     - Web
                     - EDI
-                    description: 受注.受け方
-                    x-maps-to: 受注.受け方
+                    description: 受注ヘッダ.受け方
+                    x-maps-to: 受注ヘッダ.受け方
                   order_type:
                     type: string
                     title: 受注区分
                     enum:
                     - 通常
                     - 預託補充
-                    description: 受注.受注区分
-                    x-maps-to: 受注.受注区分
+                    description: 受注ヘッダ.受注区分
+                    x-maps-to: 受注ヘッダ.受注区分
                   institution_code:
                     type: string
                     title: 医療機関
                     maxLength: 10
-                    description: 受注.医療機関
-                    x-maps-to: 受注.医療機関
+                    description: 受注ヘッダ.医療機関
+                    x-maps-to: 受注ヘッダ.医療機関
                   destination_code:
                     type: string
                     title: 納品先
                     maxLength: 14
-                    description: 受注.納品先
-                    x-maps-to: 受注.納品先
+                    description: 受注ヘッダ.納品先
+                    x-maps-to: 受注ヘッダ.納品先
                   requested_date:
                     type: string
                     title: 希望納品日
                     format: date
-                    description: 受注.希望納品日
-                    x-maps-to: 受注.希望納品日
+                    description: 受注ヘッダ.希望納品日
+                    x-maps-to: 受注ヘッダ.希望納品日
                   is_urgent:
                     type: boolean
                     title: 緊急受注
-                    description: 受注.緊急受注
-                    x-maps-to: 受注.緊急受注
+                    description: 受注ヘッダ.緊急受注
+                    x-maps-to: 受注ヘッダ.緊急受注
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   request_no:
                     type: string
                     title: 注文
                     maxLength: 20
-                    description: 受注.注文
-                    x-maps-to: 受注.注文
+                    description: 受注ヘッダ.注文
+                    x-maps-to: 受注ヘッダ.注文
                   received_by:
                     type: string
                     title: 受付者
                     maxLength: 36
-                    description: 受注.受付者
-                    x-maps-to: 受注.受付者
+                    description: 受注ヘッダ.受付者
+                    x-maps-to: 受注ヘッダ.受付者
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -1129,26 +1129,26 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   credit_approved_by:
                     type: string
                     title: 与信承認者
                     maxLength: 10
-                    description: 受注.与信承認者
-                    x-maps-to: 受注.与信承認者
+                    description: 受注ヘッダ.与信承認者
+                    x-maps-to: 受注ヘッダ.与信承認者
                   credit_approved_at:
                     type: string
                     title: 与信承認日時
                     format: date-time
-                    description: 受注.与信承認日時
-                    x-maps-to: 受注.与信承認日時
+                    description: 受注ヘッダ.与信承認日時
+                    x-maps-to: 受注ヘッダ.与信承認日時
                   remarks:
                     type: string
                     title: 備考
                     maxLength: 400
-                    description: 受注.備考
-                    x-maps-to: 受注.備考
+                    description: 受注ヘッダ.備考
+                    x-maps-to: 受注ヘッダ.備考
                   version:
                     type: integer
                     title: 版
@@ -1212,11 +1212,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -1247,20 +1247,20 @@ paths:
                           type: string
                           title: 出荷実績番号
                           maxLength: 14
-                          description: 出荷実績.出荷実績番号
-                          x-maps-to: 出荷実績.出荷実績番号
+                          description: 出荷実績ヘッダ.出荷実績番号
+                          x-maps-to: 出荷実績ヘッダ.出荷実績番号
                         ship_date:
                           type: string
                           title: 出荷日
                           format: date
-                          description: 出荷実績.出荷日
-                          x-maps-to: 出荷実績.出荷日
+                          description: 出荷実績ヘッダ.出荷日
+                          x-maps-to: 出荷実績ヘッダ.出荷日
                         center_code:
                           type: string
                           title: 物流センター
                           maxLength: 4
-                          description: 出荷実績.物流センター
-                          x-maps-to: 出荷実績.物流センター
+                          description: 出荷実績ヘッダ.物流センター
+                          x-maps-to: 出荷実績ヘッダ.物流センター
                         order_line_id:
                           type: integer
                           title: 受注明細
@@ -1322,7 +1322,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -1339,25 +1339,25 @@ paths:
                   type: string
                   title: 納品先
                   maxLength: 14
-                  description: 受注.納品先
-                  x-maps-to: 受注.納品先
+                  description: 受注ヘッダ.納品先
+                  x-maps-to: 受注ヘッダ.納品先
                 requested_date:
                   type: string
                   title: 希望納品日
                   format: date
-                  description: 受注.希望納品日
-                  x-maps-to: 受注.希望納品日
+                  description: 受注ヘッダ.希望納品日
+                  x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注.緊急受注
-                  x-maps-to: 受注.緊急受注
+                  description: 受注ヘッダ.緊急受注
+                  x-maps-to: 受注ヘッダ.緊急受注
                 remarks:
                   type: string
                   title: 備考
                   maxLength: 400
-                  description: 受注.備考
-                  x-maps-to: 受注.備考
+                  description: 受注ヘッダ.備考
+                  x-maps-to: 受注ヘッダ.備考
                 lines:
                   type: array
                   title: 明細（全部の行を送る。送らない行は取り消し）
@@ -1406,25 +1406,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -1432,13 +1432,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -1492,11 +1492,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -1559,7 +1559,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -1603,25 +1603,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -1629,13 +1629,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -1689,11 +1689,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -1742,7 +1742,7 @@ paths:
       x-fn:
       - FN-001
       summary: 受注残打ち切り
-      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷の指示を送った の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷した にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）。打ち切りの承認の要否と医療機関への知らせは INQ-192 の回答待ち（推す案は承認なし・営業事務が知らせる。答えで要求と応答が変わる）
+      description: 倉庫管理システムが出せないまま残った受注残を、営業事務が理由をつけて打ち切る（DC-071）。状態が出荷指示済の明細は 打ち切り（終わりの状態。請求しない）にし、一部出荷 の明細は残りの数量を打ち切って 出荷確定にする（出荷した数量だけを締めで請求する）。打ち切り数量・打ち切り理由・打ち切り日時・操作した人を受注明細に残し、打ち切った数量は与信の『確定した受注の未出荷』から外す。医療機関の行を FOR UPDATE（5 秒。DP-04）で取ってから更新し（受注の取消と同じ。DC-076）、受注の版で守る（DP-03）。倉庫管理システムへ取消を知らせるかは INQ-161 (3) の回答で決める（それまでは営業事務が物流センターへ電話で知らせる）。打ち切りの承認の要否と医療機関への知らせは INQ-192 の回答待ち（推す案は承認なし・営業事務が知らせる。答えで要求と応答が変わる）
       tags:
       - 社内向け
       x-roles:
@@ -1754,7 +1754,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -1770,7 +1770,7 @@ paths:
                 line_nos:
                   type: array
                   title: 打ち切る明細
-                  description: 明細番号を 1〜99 個。どれも状態が 出荷の指示を送った か 一部出荷 の明細（DC-071・DC-079）。受注明細.明細番号
+                  description: 明細番号を 1〜99 個。どれも状態が 出荷指示済 か 一部出荷 の明細（DC-071・DC-079）。受注明細.明細番号
                   minItems: 1
                   maxItems: 99
                   items:
@@ -1800,8 +1800,8 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   version:
                     type: integer
                     title: 版
@@ -1851,8 +1851,8 @@ paths:
                           title: 状態
                           enum:
                           - 打ち切り
-                          - 出荷した
-                          description: 打ち切った後の状態（出荷の指示を送った → 打ち切り・一部出荷 → 出荷した。DC-071）。受注明細.状態
+                          - 出荷確定
+                          description: 打ち切った後の状態（出荷指示済 → 打ち切り・一部出荷 → 出荷確定。DC-071）。受注明細.状態
                           x-maps-to: 受注明細.状態
                 required:
                 - order_no
@@ -1898,7 +1898,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -1934,25 +1934,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -1960,13 +1960,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -2020,11 +2020,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -2088,21 +2088,21 @@ paths:
         schema:
           type: string
           format: date
-        description: 受注日（から）（範囲）。受注.受注日
+        description: 受注日（から）（範囲）。受注ヘッダ.受注日
       - name: order_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 受注日（まで）（範囲）。受注.受注日
+        description: 受注日（まで）（範囲）。受注ヘッダ.受注日
       - name: institution_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 10
-        description: 医療機関（一致）。受注.医療機関
+        description: 医療機関（一致）。受注ヘッダ.医療機関
       - name: hold_reason
         in: query
         required: false
@@ -2124,7 +2124,7 @@ paths:
         schema:
           type: string
           maxLength: 36
-        description: 受付者（選択）。受注.受付者
+        description: 受付者（選択）。受注ヘッダ.受付者
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -2148,20 +2148,20 @@ paths:
                           type: string
                           title: 受注番号
                           maxLength: 12
-                          description: 受注.受注番号
-                          x-maps-to: 受注.受注番号
+                          description: 受注ヘッダ.受注番号
+                          x-maps-to: 受注ヘッダ.受注番号
                         order_date:
                           type: string
                           title: 受注日
                           format: date
-                          description: 受注.受注日
-                          x-maps-to: 受注.受注日
+                          description: 受注ヘッダ.受注日
+                          x-maps-to: 受注ヘッダ.受注日
                         institution_code:
                           type: string
                           title: 医療機関
                           maxLength: 10
-                          description: 受注.医療機関
-                          x-maps-to: 受注.医療機関
+                          description: 受注ヘッダ.医療機関
+                          x-maps-to: 受注ヘッダ.医療機関
                         institution_name:
                           type: string
                           title: 医療機関名
@@ -2171,8 +2171,8 @@ paths:
                         total_amount:
                           type: integer
                           title: 税抜合計金額
-                          description: 受注.税抜合計金額
-                          x-maps-to: 受注.税抜合計金額
+                          description: 受注ヘッダ.税抜合計金額
+                          x-maps-to: 受注ヘッダ.税抜合計金額
                         hold_reason:
                           type: string
                           title: 保留理由
@@ -2243,14 +2243,14 @@ paths:
                   type: string
                   title: 医療機関
                   maxLength: 10
-                  description: 受注.医療機関
-                  x-maps-to: 受注.医療機関
+                  description: 受注ヘッダ.医療機関
+                  x-maps-to: 受注ヘッダ.医療機関
                 order_date:
                   type: string
                   title: 受注日
                   format: date
-                  description: 空なら今日。受注.受注日
-                  x-maps-to: 受注.受注日
+                  description: 空なら今日。受注ヘッダ.受注日
+                  x-maps-to: 受注ヘッダ.受注日
                 lines:
                   type: array
                   title: 明細
@@ -2367,26 +2367,26 @@ paths:
                   type: string
                   title: 納品先
                   maxLength: 14
-                  description: 受注.納品先
-                  x-maps-to: 受注.納品先
+                  description: 受注ヘッダ.納品先
+                  x-maps-to: 受注ヘッダ.納品先
                 requested_date:
                   type: string
                   title: 希望納品日
                   format: date
-                  description: 受注.希望納品日
-                  x-maps-to: 受注.希望納品日
+                  description: 受注ヘッダ.希望納品日
+                  x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
                   default: false
-                  description: 送らなければ false（付けない）。受注.緊急受注（DC-079）
-                  x-maps-to: 受注.緊急受注
+                  description: 送らなければ false（付けない）。受注ヘッダ.緊急受注（DC-079）
+                  x-maps-to: 受注ヘッダ.緊急受注
                 remarks:
                   type: string
                   title: 備考
                   maxLength: 400
-                  description: 受注.備考
-                  x-maps-to: 受注.備考
+                  description: 受注ヘッダ.備考
+                  x-maps-to: 受注ヘッダ.備考
                 lines:
                   type: array
                   title: 明細
@@ -2429,25 +2429,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -2455,13 +2455,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -2515,11 +2515,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -2579,28 +2579,28 @@ paths:
         schema:
           type: string
           format: date
-        description: 注文日（から）（範囲）。受注.受注日
+        description: 注文日（から）（範囲）。受注ヘッダ.受注日
       - name: order_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 注文日（まで）（範囲）。受注.受注日
+        description: 注文日（まで）（範囲）。受注ヘッダ.受注日
       - name: order_no
         in: query
         required: false
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（一致）。受注.受注番号
+        description: 受注番号（一致）。受注ヘッダ.受注番号
       - name: destination_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 14
-        description: 納品先（選択）。受注.納品先
+        description: 納品先（選択）。受注ヘッダ.納品先
       - name: product_code
         in: query
         required: false
@@ -2619,11 +2619,11 @@ paths:
             - 登録
             - 保留
             - 確定
-            - 出荷の指示を送った
+            - 出荷指示済
             - 一部出荷
-            - 出荷した
-            - 請求した
-            - 返品した
+            - 出荷確定
+            - 請求確定
+            - 返品確定
             - 取り消し
             - 打ち切り
         description: 明細の状態（複数選択）。受注明細.状態
@@ -2652,14 +2652,14 @@ paths:
                           type: string
                           title: 受注番号
                           maxLength: 12
-                          description: 受注.受注番号
-                          x-maps-to: 受注.受注番号
+                          description: 受注ヘッダ.受注番号
+                          x-maps-to: 受注ヘッダ.受注番号
                         order_date:
                           type: string
                           title: 受注日
                           format: date
-                          description: 受注.受注日
-                          x-maps-to: 受注.受注日
+                          description: 受注ヘッダ.受注日
+                          x-maps-to: 受注ヘッダ.受注日
                         channel:
                           type: string
                           title: 受け方
@@ -2669,14 +2669,14 @@ paths:
                           - メール
                           - Web
                           - EDI
-                          description: 受注.受け方
-                          x-maps-to: 受注.受け方
+                          description: 受注ヘッダ.受け方
+                          x-maps-to: 受注ヘッダ.受け方
                         destination_code:
                           type: string
                           title: 納品先
                           maxLength: 14
-                          description: 受注.納品先
-                          x-maps-to: 受注.納品先
+                          description: 受注ヘッダ.納品先
+                          x-maps-to: 受注ヘッダ.納品先
                         destination_name:
                           type: string
                           title: 納品先名
@@ -2687,18 +2687,18 @@ paths:
                           type: string
                           title: 希望納品日
                           format: date
-                          description: 受注.希望納品日
-                          x-maps-to: 受注.希望納品日
+                          description: 受注ヘッダ.希望納品日
+                          x-maps-to: 受注ヘッダ.希望納品日
                         is_urgent:
                           type: boolean
                           title: 緊急受注
-                          description: 受注.緊急受注
-                          x-maps-to: 受注.緊急受注
+                          description: 受注ヘッダ.緊急受注
+                          x-maps-to: 受注ヘッダ.緊急受注
                         total_amount:
                           type: integer
                           title: 税抜合計金額
-                          description: 受注.税抜合計金額
-                          x-maps-to: 受注.税抜合計金額
+                          description: 受注ヘッダ.税抜合計金額
+                          x-maps-to: 受注ヘッダ.税抜合計金額
                         statuses:
                           type: array
                           title: 明細の状態の内訳
@@ -2743,7 +2743,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       security:
       - portalSession: []
       responses:
@@ -2758,20 +2758,20 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   channel:
                     type: string
                     title: 受け方
@@ -2781,61 +2781,61 @@ paths:
                     - メール
                     - Web
                     - EDI
-                    description: 受注.受け方
-                    x-maps-to: 受注.受け方
+                    description: 受注ヘッダ.受け方
+                    x-maps-to: 受注ヘッダ.受け方
                   order_type:
                     type: string
                     title: 受注区分
                     enum:
                     - 通常
                     - 預託補充
-                    description: 受注.受注区分
-                    x-maps-to: 受注.受注区分
+                    description: 受注ヘッダ.受注区分
+                    x-maps-to: 受注ヘッダ.受注区分
                   institution_code:
                     type: string
                     title: 医療機関
                     maxLength: 10
-                    description: 受注.医療機関
-                    x-maps-to: 受注.医療機関
+                    description: 受注ヘッダ.医療機関
+                    x-maps-to: 受注ヘッダ.医療機関
                   destination_code:
                     type: string
                     title: 納品先
                     maxLength: 14
-                    description: 受注.納品先
-                    x-maps-to: 受注.納品先
+                    description: 受注ヘッダ.納品先
+                    x-maps-to: 受注ヘッダ.納品先
                   requested_date:
                     type: string
                     title: 希望納品日
                     format: date
-                    description: 受注.希望納品日
-                    x-maps-to: 受注.希望納品日
+                    description: 受注ヘッダ.希望納品日
+                    x-maps-to: 受注ヘッダ.希望納品日
                   is_urgent:
                     type: boolean
                     title: 緊急受注
-                    description: 受注.緊急受注
-                    x-maps-to: 受注.緊急受注
+                    description: 受注ヘッダ.緊急受注
+                    x-maps-to: 受注ヘッダ.緊急受注
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   request_no:
                     type: string
                     title: 注文
                     maxLength: 20
-                    description: 受注.注文
-                    x-maps-to: 受注.注文
+                    description: 受注ヘッダ.注文
+                    x-maps-to: 受注ヘッダ.注文
                   received_by:
                     type: string
                     title: 受付者
                     maxLength: 36
-                    description: 受注.受付者
-                    x-maps-to: 受注.受付者
+                    description: 受注ヘッダ.受付者
+                    x-maps-to: 受注ヘッダ.受付者
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -2843,26 +2843,26 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   credit_approved_by:
                     type: string
                     title: 与信承認者
                     maxLength: 10
-                    description: 受注.与信承認者
-                    x-maps-to: 受注.与信承認者
+                    description: 受注ヘッダ.与信承認者
+                    x-maps-to: 受注ヘッダ.与信承認者
                   credit_approved_at:
                     type: string
                     title: 与信承認日時
                     format: date-time
-                    description: 受注.与信承認日時
-                    x-maps-to: 受注.与信承認日時
+                    description: 受注ヘッダ.与信承認日時
+                    x-maps-to: 受注ヘッダ.与信承認日時
                   remarks:
                     type: string
                     title: 備考
                     maxLength: 400
-                    description: 受注.備考
-                    x-maps-to: 受注.備考
+                    description: 受注ヘッダ.備考
+                    x-maps-to: 受注ヘッダ.備考
                   version:
                     type: integer
                     title: 版
@@ -2926,11 +2926,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -2961,20 +2961,20 @@ paths:
                           type: string
                           title: 出荷実績番号
                           maxLength: 14
-                          description: 出荷実績.出荷実績番号
-                          x-maps-to: 出荷実績.出荷実績番号
+                          description: 出荷実績ヘッダ.出荷実績番号
+                          x-maps-to: 出荷実績ヘッダ.出荷実績番号
                         ship_date:
                           type: string
                           title: 出荷日
                           format: date
-                          description: 出荷実績.出荷日
-                          x-maps-to: 出荷実績.出荷日
+                          description: 出荷実績ヘッダ.出荷日
+                          x-maps-to: 出荷実績ヘッダ.出荷日
                         center_code:
                           type: string
                           title: 物流センター
                           maxLength: 4
-                          description: 出荷実績.物流センター
-                          x-maps-to: 出荷実績.物流センター
+                          description: 出荷実績ヘッダ.物流センター
+                          x-maps-to: 出荷実績ヘッダ.物流センター
                         order_line_id:
                           type: integer
                           title: 受注明細
@@ -3037,7 +3037,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -3054,25 +3054,25 @@ paths:
                   type: string
                   title: 納品先
                   maxLength: 14
-                  description: 受注.納品先
-                  x-maps-to: 受注.納品先
+                  description: 受注ヘッダ.納品先
+                  x-maps-to: 受注ヘッダ.納品先
                 requested_date:
                   type: string
                   title: 希望納品日
                   format: date
-                  description: 受注.希望納品日
-                  x-maps-to: 受注.希望納品日
+                  description: 受注ヘッダ.希望納品日
+                  x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注.緊急受注
-                  x-maps-to: 受注.緊急受注
+                  description: 受注ヘッダ.緊急受注
+                  x-maps-to: 受注ヘッダ.緊急受注
                 remarks:
                   type: string
                   title: 備考
                   maxLength: 400
-                  description: 受注.備考
-                  x-maps-to: 受注.備考
+                  description: 受注ヘッダ.備考
+                  x-maps-to: 受注ヘッダ.備考
                 lines:
                   type: array
                   title: 明細（全部の行を送る）
@@ -3121,25 +3121,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -3147,13 +3147,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -3207,11 +3207,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -3275,7 +3275,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（受注.受注番号）
+        description: 受注番号（受注ヘッダ.受注番号）
       requestBody:
         required: true
         content:
@@ -3310,25 +3310,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -3336,13 +3336,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -3396,11 +3396,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -3654,28 +3654,28 @@ paths:
         schema:
           type: string
           format: date-time
-        description: 受信日時（から）（範囲）。注文.受信日時
+        description: 受信日時（から）（範囲）。注文ヘッダ.受信日時
       - name: received_at_to
         in: query
         required: false
         schema:
           type: string
           format: date-time
-        description: 受信日時（まで）（範囲）。注文.受信日時
+        description: 受信日時（まで）（範囲）。注文ヘッダ.受信日時
       - name: institution_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 10
-        description: 医療機関（一致）。注文.医療機関
+        description: 医療機関（一致）。注文ヘッダ.医療機関
       - name: partner_slip_no
         in: query
         required: false
         schema:
           type: string
           maxLength: 30
-        description: 相手伝票番号（一致）。注文.相手伝票番号
+        description: 相手伝票番号（一致）。注文ヘッダ.相手伝票番号
       - name: import_status
         in: query
         required: false
@@ -3689,7 +3689,7 @@ paths:
             - 取込エラー
             - 修正済
             - 取り消し
-        description: 取込状態（複数選択）。注文.取込状態
+        description: 取込状態（複数選択）。注文ヘッダ.取込状態
         style: form
         explode: false
       - $ref: '#/components/parameters/page'
@@ -3715,38 +3715,38 @@ paths:
                           type: string
                           title: 注文番号
                           maxLength: 20
-                          description: 注文.注文番号
-                          x-maps-to: 注文.注文番号
+                          description: 注文ヘッダ.注文番号
+                          x-maps-to: 注文ヘッダ.注文番号
                         received_at:
                           type: string
                           title: 受信日時
                           format: date-time
-                          description: 注文.受信日時
-                          x-maps-to: 注文.受信日時
+                          description: 注文ヘッダ.受信日時
+                          x-maps-to: 注文ヘッダ.受信日時
                         file_name:
                           type: string
                           title: 受信ファイル名
                           maxLength: 200
-                          description: 注文.受信ファイル名
-                          x-maps-to: 注文.受信ファイル名
+                          description: 注文ヘッダ.受信ファイル名
+                          x-maps-to: 注文ヘッダ.受信ファイル名
                         partner_slip_no:
                           type: string
                           title: 相手伝票番号
                           maxLength: 30
-                          description: 注文.相手伝票番号
-                          x-maps-to: 注文.相手伝票番号
+                          description: 注文ヘッダ.相手伝票番号
+                          x-maps-to: 注文ヘッダ.相手伝票番号
                         received_institution_code:
                           type: string
                           title: 受信医療機関コード
                           maxLength: 20
-                          description: 注文.受信医療機関コード
-                          x-maps-to: 注文.受信医療機関コード
+                          description: 注文ヘッダ.受信医療機関コード
+                          x-maps-to: 注文ヘッダ.受信医療機関コード
                         institution_code:
                           type: string
                           title: 医療機関
                           maxLength: 10
-                          description: 注文.医療機関
-                          x-maps-to: 注文.医療機関
+                          description: 注文ヘッダ.医療機関
+                          x-maps-to: 注文ヘッダ.医療機関
                         import_status:
                           type: string
                           title: 取込状態
@@ -3756,14 +3756,14 @@ paths:
                           - 取込エラー
                           - 修正済
                           - 取り消し
-                          description: 注文.取込状態
-                          x-maps-to: 注文.取込状態
+                          description: 注文ヘッダ.取込状態
+                          x-maps-to: 注文ヘッダ.取込状態
                         error_reason:
                           type: string
                           title: 取込エラー理由
                           maxLength: 400
-                          description: 注文.取込エラー理由
-                          x-maps-to: 注文.取込エラー理由
+                          description: 注文ヘッダ.取込エラー理由
+                          x-maps-to: 注文ヘッダ.取込エラー理由
                   page:
                     type: integer
                     title: ページ
@@ -3802,7 +3802,7 @@ paths:
         schema:
           type: string
           maxLength: 20
-        description: 注文番号（注文.注文番号）
+        description: 注文番号（注文ヘッダ.注文番号）
       security:
       - internalSession: []
       responses:
@@ -3817,32 +3817,32 @@ paths:
                     type: string
                     title: 注文番号
                     maxLength: 20
-                    description: 注文.注文番号
-                    x-maps-to: 注文.注文番号
+                    description: 注文ヘッダ.注文番号
+                    x-maps-to: 注文ヘッダ.注文番号
                   received_at:
                     type: string
                     title: 受信日時
                     format: date-time
-                    description: 注文.受信日時
-                    x-maps-to: 注文.受信日時
+                    description: 注文ヘッダ.受信日時
+                    x-maps-to: 注文ヘッダ.受信日時
                   partner_slip_no:
                     type: string
                     title: 相手伝票番号
                     maxLength: 30
-                    description: 注文.相手伝票番号
-                    x-maps-to: 注文.相手伝票番号
+                    description: 注文ヘッダ.相手伝票番号
+                    x-maps-to: 注文ヘッダ.相手伝票番号
                   received_institution_code:
                     type: string
                     title: 受信医療機関コード
                     maxLength: 20
-                    description: 注文.受信医療機関コード
-                    x-maps-to: 注文.受信医療機関コード
+                    description: 注文ヘッダ.受信医療機関コード
+                    x-maps-to: 注文ヘッダ.受信医療機関コード
                   institution_code:
                     type: string
                     title: 医療機関
                     maxLength: 10
-                    description: 注文.医療機関
-                    x-maps-to: 注文.医療機関
+                    description: 注文ヘッダ.医療機関
+                    x-maps-to: 注文ヘッダ.医療機関
                   import_status:
                     type: string
                     title: 取込状態
@@ -3852,14 +3852,14 @@ paths:
                     - 取込エラー
                     - 修正済
                     - 取り消し
-                    description: 注文.取込状態
-                    x-maps-to: 注文.取込状態
+                    description: 注文ヘッダ.取込状態
+                    x-maps-to: 注文ヘッダ.取込状態
                   error_reason:
                     type: string
                     title: 取込エラー理由
                     maxLength: 400
-                    description: 注文.取込エラー理由
-                    x-maps-to: 注文.取込エラー理由
+                    description: 注文ヘッダ.取込エラー理由
+                    x-maps-to: 注文ヘッダ.取込エラー理由
                   version:
                     type: integer
                     title: 版
@@ -3949,7 +3949,7 @@ paths:
         schema:
           type: string
           maxLength: 20
-        description: 注文番号（注文.注文番号）
+        description: 注文番号（注文ヘッダ.注文番号）
       requestBody:
         required: true
         content:
@@ -3966,26 +3966,26 @@ paths:
                   type: string
                   title: 医療機関
                   maxLength: 10
-                  description: 受注.医療機関
-                  x-maps-to: 受注.医療機関
+                  description: 受注ヘッダ.医療機関
+                  x-maps-to: 受注ヘッダ.医療機関
                 destination_code:
                   type: string
                   title: 納品先
                   maxLength: 14
-                  description: 受注.納品先
-                  x-maps-to: 受注.納品先
+                  description: 受注ヘッダ.納品先
+                  x-maps-to: 受注ヘッダ.納品先
                 requested_date:
                   type: string
                   title: 希望納品日
                   format: date
-                  description: 受注.希望納品日
-                  x-maps-to: 受注.希望納品日
+                  description: 受注ヘッダ.希望納品日
+                  x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
                   default: false
-                  description: 送らなければ false（付けない）。受注.緊急受注（DC-079）
-                  x-maps-to: 受注.緊急受注
+                  description: 送らなければ false（付けない）。受注ヘッダ.緊急受注（DC-079）
+                  x-maps-to: 受注ヘッダ.緊急受注
                 lines:
                   type: array
                   title: 明細
@@ -4030,25 +4030,25 @@ paths:
                     type: string
                     title: 受注番号
                     maxLength: 12
-                    description: 受注.受注番号
-                    x-maps-to: 受注.受注番号
+                    description: 受注ヘッダ.受注番号
+                    x-maps-to: 受注ヘッダ.受注番号
                   order_date:
                     type: string
                     title: 受注日
                     format: date
-                    description: 受注.受注日
-                    x-maps-to: 受注.受注日
+                    description: 受注ヘッダ.受注日
+                    x-maps-to: 受注ヘッダ.受注日
                   received_at:
                     type: string
                     title: 受付日時
                     format: date-time
-                    description: 受注.受付日時
-                    x-maps-to: 受注.受付日時
+                    description: 受注ヘッダ.受付日時
+                    x-maps-to: 受注ヘッダ.受付日時
                   total_amount:
                     type: integer
                     title: 税抜合計金額
-                    description: 受注.税抜合計金額
-                    x-maps-to: 受注.税抜合計金額
+                    description: 受注ヘッダ.税抜合計金額
+                    x-maps-to: 受注ヘッダ.税抜合計金額
                   credit_result:
                     type: string
                     title: 与信判定
@@ -4056,13 +4056,13 @@ paths:
                     - 未判定
                     - 限度内
                     - 超過
-                    description: 受注.与信判定
-                    x-maps-to: 受注.与信判定
+                    description: 受注ヘッダ.与信判定
+                    x-maps-to: 受注ヘッダ.与信判定
                   same_day_shipping:
                     type: boolean
                     title: 当日出荷対象
-                    description: 受注.当日出荷対象
-                    x-maps-to: 受注.当日出荷対象
+                    description: 受注ヘッダ.当日出荷対象
+                    x-maps-to: 受注ヘッダ.当日出荷対象
                   version:
                     type: integer
                     title: 版
@@ -4116,11 +4116,11 @@ paths:
                           - 登録
                           - 保留
                           - 確定
-                          - 出荷の指示を送った
+                          - 出荷指示済
                           - 一部出荷
-                          - 出荷した
-                          - 請求した
-                          - 返品した
+                          - 出荷確定
+                          - 請求確定
+                          - 返品確定
                           - 取り消し
                           - 打ち切り
                           description: 受注明細.状態
@@ -4185,7 +4185,7 @@ paths:
         schema:
           type: string
           maxLength: 20
-        description: 注文番号（注文.注文番号）
+        description: 注文番号（注文ヘッダ.注文番号）
       requestBody:
         required: true
         content:
@@ -4219,8 +4219,8 @@ paths:
                     type: string
                     title: 注文番号
                     maxLength: 20
-                    description: 注文.注文番号
-                    x-maps-to: 注文.注文番号
+                    description: 注文ヘッダ.注文番号
+                    x-maps-to: 注文ヘッダ.注文番号
                   import_status:
                     type: string
                     title: 取込状態
@@ -4230,8 +4230,8 @@ paths:
                     - 取込エラー
                     - 修正済
                     - 取り消し
-                    description: 注文.取込状態
-                    x-maps-to: 注文.取込状態
+                    description: 注文ヘッダ.取込状態
+                    x-maps-to: 注文ヘッダ.取込状態
                   version:
                     type: integer
                     title: 版
@@ -4276,42 +4276,42 @@ paths:
         schema:
           type: string
           format: date
-        description: 出荷日（から）（範囲）。出荷実績.出荷日
+        description: 出荷日（から）（範囲）。出荷実績ヘッダ.出荷日
       - name: ship_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 出荷日（まで）（範囲）。出荷実績.出荷日
+        description: 出荷日（まで）（範囲）。出荷実績ヘッダ.出荷日
       - name: sent_at_from
         in: query
         required: false
         schema:
           type: string
           format: date-time
-        description: 出荷指示の送信日時（から）（範囲）。出荷指示.送信日時
+        description: 出荷指示の送信日時（から）（範囲）。出荷指示ヘッダ.送信日時
       - name: sent_at_to
         in: query
         required: false
         schema:
           type: string
           format: date-time
-        description: 出荷指示の送信日時（まで）（範囲）。出荷指示.送信日時
+        description: 出荷指示の送信日時（まで）（範囲）。出荷指示ヘッダ.送信日時
       - name: center_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 4
-        description: 物流センター（選択）。出荷指示.物流センター
+        description: 物流センター（選択）。出荷指示ヘッダ.物流センター
       - name: institution_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 10
-        description: 医療機関（一致）。受注.医療機関
+        description: 医療機関（一致）。受注ヘッダ.医療機関
       - name: product_code
         in: query
         required: false
@@ -4330,7 +4330,7 @@ paths:
             - 未送信
             - 送信済
             - 送信エラー
-        description: 送信状態（複数選択）。出荷指示.送信状態
+        description: 送信状態（複数選択）。出荷指示ヘッダ.送信状態
         style: form
         explode: false
       - name: order_no
@@ -4339,7 +4339,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 受注番号（一致）。受注.受注番号
+        description: 受注番号（一致）。受注ヘッダ.受注番号
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -4364,32 +4364,32 @@ paths:
                           type: string
                           title: 出荷指示番号
                           maxLength: 12
-                          description: 出荷指示.出荷指示番号
-                          x-maps-to: 出荷指示.出荷指示番号
+                          description: 出荷指示ヘッダ.出荷指示番号
+                          x-maps-to: 出荷指示ヘッダ.出荷指示番号
                         order_no:
                           type: string
                           title: 受注
                           maxLength: 12
-                          description: 出荷指示.受注
-                          x-maps-to: 出荷指示.受注
+                          description: 出荷指示ヘッダ.受注
+                          x-maps-to: 出荷指示ヘッダ.受注
                         institution_code:
                           type: string
                           title: 医療機関
                           maxLength: 10
-                          description: 受注.医療機関
-                          x-maps-to: 受注.医療機関
+                          description: 受注ヘッダ.医療機関
+                          x-maps-to: 受注ヘッダ.医療機関
                         destination_code:
                           type: string
                           title: 納品先
                           maxLength: 14
-                          description: 受注.納品先
-                          x-maps-to: 受注.納品先
+                          description: 受注ヘッダ.納品先
+                          x-maps-to: 受注ヘッダ.納品先
                         center_code:
                           type: string
                           title: 物流センター
                           maxLength: 4
-                          description: 出荷指示.物流センター
-                          x-maps-to: 出荷指示.物流センター
+                          description: 出荷指示ヘッダ.物流センター
+                          x-maps-to: 出荷指示ヘッダ.物流センター
                         send_status:
                           type: string
                           title: 送信状態
@@ -4397,14 +4397,14 @@ paths:
                           - 未送信
                           - 送信済
                           - 送信エラー
-                          description: 出荷指示.送信状態
-                          x-maps-to: 出荷指示.送信状態
+                          description: 出荷指示ヘッダ.送信状態
+                          x-maps-to: 出荷指示ヘッダ.送信状態
                         sent_at:
                           type: string
                           title: 送信日時
                           format: date-time
-                          description: 出荷指示.送信日時
-                          x-maps-to: 出荷指示.送信日時
+                          description: 出荷指示ヘッダ.送信日時
+                          x-maps-to: 出荷指示ヘッダ.送信日時
                         line_no:
                           type: integer
                           title: 明細番号
@@ -4434,8 +4434,8 @@ paths:
                           type: string
                           title: 出荷日
                           format: date
-                          description: 出荷実績.出荷日
-                          x-maps-to: 出荷実績.出荷日
+                          description: 出荷実績ヘッダ.出荷日
+                          x-maps-to: 出荷実績ヘッダ.出荷日
                         lot_no:
                           type: string
                           title: ロット番号
@@ -5014,14 +5014,14 @@ paths:
                     type: string
                     title: 消費報告番号
                     maxLength: 12
-                    description: 消費報告.消費報告番号
-                    x-maps-to: 消費報告.消費報告番号
+                    description: 消費報告ヘッダ.消費報告番号
+                    x-maps-to: 消費報告ヘッダ.消費報告番号
                   reported_at:
                     type: string
                     title: 報告日時
                     format: date-time
-                    description: 消費報告.報告日時
-                    x-maps-to: 消費報告.報告日時
+                    description: 消費報告ヘッダ.報告日時
+                    x-maps-to: 消費報告ヘッダ.報告日時
                   version:
                     type: integer
                     title: 版
@@ -5072,8 +5072,8 @@ paths:
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -5142,8 +5142,8 @@ paths:
             enum:
             - 入力
             - 確認
-            - 請求の対象
-            - 請求した
+            - 請求対象
+            - 請求確定
             - 取り消し
         description: 状態（複数選択）。消費報告明細.状態
         style: form
@@ -5171,14 +5171,14 @@ paths:
                           type: string
                           title: 消費報告番号
                           maxLength: 12
-                          description: 消費報告.消費報告番号
-                          x-maps-to: 消費報告.消費報告番号
+                          description: 消費報告ヘッダ.消費報告番号
+                          x-maps-to: 消費報告ヘッダ.消費報告番号
                         reported_at:
                           type: string
                           title: 報告日時
                           format: date-time
-                          description: 消費報告.報告日時
-                          x-maps-to: 消費報告.報告日時
+                          description: 消費報告ヘッダ.報告日時
+                          x-maps-to: 消費報告ヘッダ.報告日時
                         line_no:
                           type: integer
                           title: 明細番号
@@ -5219,8 +5219,8 @@ paths:
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -5399,21 +5399,21 @@ paths:
         schema:
           type: string
           format: date-time
-        description: 報告日時（から）（範囲）。消費報告.報告日時
+        description: 報告日時（から）（範囲）。消費報告ヘッダ.報告日時
       - name: reported_at_to
         in: query
         required: false
         schema:
           type: string
           format: date-time
-        description: 報告日時（まで）（範囲）。消費報告.報告日時
+        description: 報告日時（まで）（範囲）。消費報告ヘッダ.報告日時
       - name: institution_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 10
-        description: 病院（一致）。消費報告.医療機関
+        description: 病院（一致）。消費報告ヘッダ.医療機関
       - name: product_code
         in: query
         required: false
@@ -5431,8 +5431,8 @@ paths:
             enum:
             - 入力
             - 確認
-            - 請求の対象
-            - 請求した
+            - 請求対象
+            - 請求確定
             - 取り消し
         description: 状態（複数選択）。消費報告明細.状態
         style: form
@@ -5445,7 +5445,7 @@ paths:
           enum:
           - タブレット
           - 棚卸差
-        description: 報告区分（選択）。消費報告.報告区分
+        description: 報告区分（選択）。消費報告ヘッダ.報告区分
       - name: capture_method
         in: query
         required: false
@@ -5479,14 +5479,14 @@ paths:
                           type: string
                           title: 消費報告番号
                           maxLength: 12
-                          description: 消費報告.消費報告番号
-                          x-maps-to: 消費報告.消費報告番号
+                          description: 消費報告ヘッダ.消費報告番号
+                          x-maps-to: 消費報告ヘッダ.消費報告番号
                         institution_code:
                           type: string
                           title: 医療機関
                           maxLength: 10
-                          description: 消費報告.医療機関
-                          x-maps-to: 消費報告.医療機関
+                          description: 消費報告ヘッダ.医療機関
+                          x-maps-to: 消費報告ヘッダ.医療機関
                         institution_name:
                           type: string
                           title: 医療機関名
@@ -5499,20 +5499,20 @@ paths:
                           enum:
                           - タブレット
                           - 棚卸差
-                          description: 消費報告.報告区分
-                          x-maps-to: 消費報告.報告区分
+                          description: 消費報告ヘッダ.報告区分
+                          x-maps-to: 消費報告ヘッダ.報告区分
                         reported_at:
                           type: string
                           title: 報告日時
                           format: date-time
-                          description: 消費報告.報告日時
-                          x-maps-to: 消費報告.報告日時
+                          description: 消費報告ヘッダ.報告日時
+                          x-maps-to: 消費報告ヘッダ.報告日時
                         reported_by:
                           type: string
                           title: 報告者
                           maxLength: 36
-                          description: 消費報告.報告者
-                          x-maps-to: 消費報告.報告者
+                          description: 消費報告ヘッダ.報告者
+                          x-maps-to: 消費報告ヘッダ.報告者
                         line_no:
                           type: integer
                           title: 明細番号
@@ -5572,8 +5572,8 @@ paths:
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -5620,7 +5620,7 @@ paths:
       x-fn:
       - FN-023
       summary: 消費報告確認
-      description: 営業事務が入力の翌営業日までに消費報告を確かめ、請求の対象にする（入力 → 確認 → 請求の対象）。報告ごとに版で守る。行を 5 秒待って取れなければ LOCK_TIMEOUT（503。DC-091）
+      description: 営業事務が入力の翌営業日までに消費報告を確かめ、請求対象にする（入力 → 確認 → 請求対象）。報告ごとに版で守る。行を 5 秒待って取れなければ LOCK_TIMEOUT（503。DC-091）
       tags:
       - 社内向け
       x-roles:
@@ -5642,8 +5642,8 @@ paths:
                         type: string
                         title: 消費報告番号
                         maxLength: 12
-                        description: 消費報告.消費報告番号
-                        x-maps-to: 消費報告.消費報告番号
+                        description: 消費報告ヘッダ.消費報告番号
+                        x-maps-to: 消費報告ヘッダ.消費報告番号
                       version:
                         type: integer
                         title: 版
@@ -5680,16 +5680,16 @@ paths:
                           type: string
                           title: 消費報告番号
                           maxLength: 12
-                          description: 消費報告.消費報告番号
-                          x-maps-to: 消費報告.消費報告番号
+                          description: 消費報告ヘッダ.消費報告番号
+                          x-maps-to: 消費報告ヘッダ.消費報告番号
                         status:
                           type: string
                           title: 状態
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -5737,7 +5737,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 消費報告番号（消費報告.消費報告番号）
+        description: 消費報告番号（消費報告ヘッダ.消費報告番号）
       - name: line_no
         in: path
         required: true
@@ -5805,14 +5805,14 @@ paths:
                     type: string
                     title: 消費報告番号
                     maxLength: 12
-                    description: 消費報告.消費報告番号
-                    x-maps-to: 消費報告.消費報告番号
+                    description: 消費報告ヘッダ.消費報告番号
+                    x-maps-to: 消費報告ヘッダ.消費報告番号
                   reported_at:
                     type: string
                     title: 報告日時
                     format: date-time
-                    description: 消費報告.報告日時
-                    x-maps-to: 消費報告.報告日時
+                    description: 消費報告ヘッダ.報告日時
+                    x-maps-to: 消費報告ヘッダ.報告日時
                   version:
                     type: integer
                     title: 版
@@ -5863,8 +5863,8 @@ paths:
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -5913,7 +5913,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 消費報告番号（消費報告.消費報告番号）
+        description: 消費報告番号（消費報告ヘッダ.消費報告番号）
       requestBody:
         required: true
         content:
@@ -5955,14 +5955,14 @@ paths:
                     type: string
                     title: 消費報告番号
                     maxLength: 12
-                    description: 消費報告.消費報告番号
-                    x-maps-to: 消費報告.消費報告番号
+                    description: 消費報告ヘッダ.消費報告番号
+                    x-maps-to: 消費報告ヘッダ.消費報告番号
                   reported_at:
                     type: string
                     title: 報告日時
                     format: date-time
-                    description: 消費報告.報告日時
-                    x-maps-to: 消費報告.報告日時
+                    description: 消費報告ヘッダ.報告日時
+                    x-maps-to: 消費報告ヘッダ.報告日時
                   version:
                     type: integer
                     title: 版
@@ -6013,8 +6013,8 @@ paths:
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -6067,8 +6067,8 @@ paths:
                   type: string
                   title: 病院
                   maxLength: 10
-                  description: 消費報告.医療機関
-                  x-maps-to: 消費報告.医療機関
+                  description: 消費報告ヘッダ.医療機関
+                  x-maps-to: 消費報告ヘッダ.医療機関
                 counted_on:
                   type: string
                   title: 棚卸の日
@@ -6118,14 +6118,14 @@ paths:
                     type: string
                     title: 消費報告番号
                     maxLength: 12
-                    description: 消費報告.消費報告番号
-                    x-maps-to: 消費報告.消費報告番号
+                    description: 消費報告ヘッダ.消費報告番号
+                    x-maps-to: 消費報告ヘッダ.消費報告番号
                   reported_at:
                     type: string
                     title: 報告日時
                     format: date-time
-                    description: 消費報告.報告日時
-                    x-maps-to: 消費報告.報告日時
+                    description: 消費報告ヘッダ.報告日時
+                    x-maps-to: 消費報告ヘッダ.報告日時
                   version:
                     type: integer
                     title: 版
@@ -6176,8 +6176,8 @@ paths:
                           enum:
                           - 入力
                           - 確認
-                          - 請求の対象
-                          - 請求した
+                          - 請求対象
+                          - 請求確定
                           - 取り消し
                           description: 消費報告明細.状態
                           x-maps-to: 消費報告明細.状態
@@ -6227,8 +6227,8 @@ paths:
                   type: string
                   title: 受注番号
                   maxLength: 12
-                  description: 元の受注。受注.受注番号
-                  x-maps-to: 受注.受注番号
+                  description: 元の受注。受注ヘッダ.受注番号
+                  x-maps-to: 受注ヘッダ.受注番号
                 line_no:
                   type: integer
                   title: 明細番号
@@ -6303,7 +6303,7 @@ paths:
                     title: 状態
                     enum:
                     - 登録
-                    - 請求した
+                    - 請求確定
                     - 取り消し
                     description: 返品.状態
                     x-maps-to: 返品.状態
@@ -6572,8 +6572,8 @@ paths:
                           type: string
                           title: 医療機関
                           maxLength: 10
-                          description: 受注.医療機関
-                          x-maps-to: 受注.医療機関
+                          description: 受注ヘッダ.医療機関
+                          x-maps-to: 受注ヘッダ.医療機関
                         institution_name:
                           type: string
                           title: 医療機関名
@@ -6590,8 +6590,8 @@ paths:
                           type: string
                           title: 出荷日
                           format: date
-                          description: 出荷実績.出荷日
-                          x-maps-to: 出荷実績.出荷日
+                          description: 出荷実績ヘッダ.出荷日
+                          x-maps-to: 出荷実績ヘッダ.出荷日
                         quantity:
                           type: integer
                           title: 出荷数量
@@ -10141,28 +10141,28 @@ paths:
         schema:
           type: string
           format: date
-        description: 請求日（から）（範囲）。請求.請求日
+        description: 請求日（から）（範囲）。請求ヘッダ.請求日
       - name: invoice_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 請求日（まで）（範囲）。請求.請求日
+        description: 請求日（まで）（範囲）。請求ヘッダ.請求日
       - name: invoice_no
         in: query
         required: false
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（一致）。請求.請求書番号
+        description: 請求書番号（一致）。請求ヘッダ.請求書番号
       - name: billing_code
         in: query
         required: false
         schema:
           type: string
           maxLength: 10
-        description: 請求先（一致）。請求.請求先
+        description: 請求先（一致）。請求ヘッダ.請求先
       - name: keyword
         in: query
         required: false
@@ -10187,7 +10187,7 @@ paths:
             - 未入金
             - 一部入金
             - 入金済
-        description: 入金状態（複数選択）。請求.入金状態
+        description: 入金状態（複数選択）。請求ヘッダ.入金状態
         style: form
         explode: false
       - name: status
@@ -10198,10 +10198,10 @@ paths:
           items:
             type: string
             enum:
-            - 締めた
-            - 発行した
+            - 締め確定
+            - 発行確定
             - 取り消し
-        description: 状態（複数選択）。請求.状態
+        description: 状態（複数選択）。請求ヘッダ.状態
         style: form
         explode: false
       - name: mail_required
@@ -10233,14 +10233,14 @@ paths:
                           type: string
                           title: 請求書番号
                           maxLength: 12
-                          description: 請求.請求書番号
-                          x-maps-to: 請求.請求書番号
+                          description: 請求ヘッダ.請求書番号
+                          x-maps-to: 請求ヘッダ.請求書番号
                         closing_no:
                           type: string
                           title: 締め
                           maxLength: 12
-                          description: 請求.締め
-                          x-maps-to: 請求.締め
+                          description: 請求ヘッダ.締め
+                          x-maps-to: 請求ヘッダ.締め
                         closing_date:
                           type: string
                           title: 締め日
@@ -10251,8 +10251,8 @@ paths:
                           type: string
                           title: 請求先
                           maxLength: 10
-                          description: 請求.請求先
-                          x-maps-to: 請求.請求先
+                          description: 請求ヘッダ.請求先
+                          x-maps-to: 請求ヘッダ.請求先
                         billing_name:
                           type: string
                           title: 請求先名
@@ -10266,34 +10266,34 @@ paths:
                           - 通常
                           - 出し直し
                           - 移行残高
-                          description: 請求.請求区分
-                          x-maps-to: 請求.請求区分
+                          description: 請求ヘッダ.請求区分
+                          x-maps-to: 請求ヘッダ.請求区分
                         invoice_date:
                           type: string
                           title: 請求日
                           format: date
-                          description: 請求.請求日
-                          x-maps-to: 請求.請求日
+                          description: 請求ヘッダ.請求日
+                          x-maps-to: 請求ヘッダ.請求日
                         subtotal:
                           type: integer
                           title: 税抜金額
-                          description: 請求.税抜金額
-                          x-maps-to: 請求.税抜金額
+                          description: 請求ヘッダ.税抜金額
+                          x-maps-to: 請求ヘッダ.税抜金額
                         tax_amount:
                           type: integer
                           title: 消費税額
-                          description: 請求.消費税額
-                          x-maps-to: 請求.消費税額
+                          description: 請求ヘッダ.消費税額
+                          x-maps-to: 請求ヘッダ.消費税額
                         total_amount:
                           type: integer
                           title: 請求金額
-                          description: 請求.請求金額
-                          x-maps-to: 請求.請求金額
+                          description: 請求ヘッダ.請求金額
+                          x-maps-to: 請求ヘッダ.請求金額
                         paid_amount:
                           type: integer
                           title: 入金済金額
-                          description: 請求.入金済金額
-                          x-maps-to: 請求.入金済金額
+                          description: 請求ヘッダ.入金済金額
+                          x-maps-to: 請求ヘッダ.入金済金額
                         payment_status:
                           type: string
                           title: 入金状態
@@ -10301,23 +10301,23 @@ paths:
                           - 未入金
                           - 一部入金
                           - 入金済
-                          description: 請求.入金状態
-                          x-maps-to: 請求.入金状態
+                          description: 請求ヘッダ.入金状態
+                          x-maps-to: 請求ヘッダ.入金状態
                         status:
                           type: string
                           title: 状態
                           enum:
-                          - 締めた
-                          - 発行した
+                          - 締め確定
+                          - 発行確定
                           - 取り消し
-                          description: 請求.状態
-                          x-maps-to: 請求.状態
+                          description: 請求ヘッダ.状態
+                          x-maps-to: 請求ヘッダ.状態
                         issued_at:
                           type: string
                           title: 発行日時
                           format: date-time
-                          description: 請求.発行日時
-                          x-maps-to: 請求.発行日時
+                          description: 請求ヘッダ.発行日時
+                          x-maps-to: 請求ヘッダ.発行日時
                   page:
                     type: integer
                     title: ページ
@@ -10357,7 +10357,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（請求.請求書番号）
+        description: 請求書番号（請求ヘッダ.請求書番号）
       security:
       - internalSession: []
       responses:
@@ -10372,14 +10372,14 @@ paths:
                     type: string
                     title: 請求書番号
                     maxLength: 12
-                    description: 請求.請求書番号
-                    x-maps-to: 請求.請求書番号
+                    description: 請求ヘッダ.請求書番号
+                    x-maps-to: 請求ヘッダ.請求書番号
                   closing_no:
                     type: string
                     title: 締め
                     maxLength: 12
-                    description: 請求.締め
-                    x-maps-to: 請求.締め
+                    description: 請求ヘッダ.締め
+                    x-maps-to: 請求ヘッダ.締め
                   closing_date:
                     type: string
                     title: 締め日
@@ -10390,8 +10390,8 @@ paths:
                     type: string
                     title: 請求先
                     maxLength: 10
-                    description: 請求.請求先
-                    x-maps-to: 請求.請求先
+                    description: 請求ヘッダ.請求先
+                    x-maps-to: 請求ヘッダ.請求先
                   billing_name:
                     type: string
                     title: 請求先名
@@ -10405,34 +10405,34 @@ paths:
                     - 通常
                     - 出し直し
                     - 移行残高
-                    description: 請求.請求区分
-                    x-maps-to: 請求.請求区分
+                    description: 請求ヘッダ.請求区分
+                    x-maps-to: 請求ヘッダ.請求区分
                   invoice_date:
                     type: string
                     title: 請求日
                     format: date
-                    description: 請求.請求日
-                    x-maps-to: 請求.請求日
+                    description: 請求ヘッダ.請求日
+                    x-maps-to: 請求ヘッダ.請求日
                   subtotal:
                     type: integer
                     title: 税抜金額
-                    description: 請求.税抜金額
-                    x-maps-to: 請求.税抜金額
+                    description: 請求ヘッダ.税抜金額
+                    x-maps-to: 請求ヘッダ.税抜金額
                   tax_amount:
                     type: integer
                     title: 消費税額
-                    description: 請求.消費税額
-                    x-maps-to: 請求.消費税額
+                    description: 請求ヘッダ.消費税額
+                    x-maps-to: 請求ヘッダ.消費税額
                   total_amount:
                     type: integer
                     title: 請求金額
-                    description: 請求.請求金額
-                    x-maps-to: 請求.請求金額
+                    description: 請求ヘッダ.請求金額
+                    x-maps-to: 請求ヘッダ.請求金額
                   paid_amount:
                     type: integer
                     title: 入金済金額
-                    description: 請求.入金済金額
-                    x-maps-to: 請求.入金済金額
+                    description: 請求ヘッダ.入金済金額
+                    x-maps-to: 請求ヘッダ.入金済金額
                   payment_status:
                     type: string
                     title: 入金状態
@@ -10440,47 +10440,47 @@ paths:
                     - 未入金
                     - 一部入金
                     - 入金済
-                    description: 請求.入金状態
-                    x-maps-to: 請求.入金状態
+                    description: 請求ヘッダ.入金状態
+                    x-maps-to: 請求ヘッダ.入金状態
                   status:
                     type: string
                     title: 状態
                     enum:
-                    - 締めた
-                    - 発行した
+                    - 締め確定
+                    - 発行確定
                     - 取り消し
-                    description: 請求.状態
-                    x-maps-to: 請求.状態
+                    description: 請求ヘッダ.状態
+                    x-maps-to: 請求ヘッダ.状態
                   issued_at:
                     type: string
                     title: 発行日時
                     format: date-time
-                    description: 請求.発行日時
-                    x-maps-to: 請求.発行日時
+                    description: 請求ヘッダ.発行日時
+                    x-maps-to: 請求ヘッダ.発行日時
                   addressee:
                     type: string
                     title: 宛名
                     maxLength: 100
-                    description: 請求.宛名
-                    x-maps-to: 請求.宛名
+                    description: 請求ヘッダ.宛名
+                    x-maps-to: 請求ヘッダ.宛名
                   cancelled_on:
                     type: string
                     title: 取消日
                     format: date
-                    description: 請求.取消日
-                    x-maps-to: 請求.取消日
+                    description: 請求ヘッダ.取消日
+                    x-maps-to: 請求ヘッダ.取消日
                   cancel_reason:
                     type: string
                     title: 取消理由
                     maxLength: 200
-                    description: 請求.取消理由
-                    x-maps-to: 請求.取消理由
+                    description: 請求ヘッダ.取消理由
+                    x-maps-to: 請求ヘッダ.取消理由
                   original_invoice_no:
                     type: string
                     title: 出し直し元請求
                     maxLength: 12
-                    description: 請求.出し直し元請求
-                    x-maps-to: 請求.出し直し元請求
+                    description: 請求ヘッダ.出し直し元請求
+                    x-maps-to: 請求ヘッダ.出し直し元請求
                   version:
                     type: integer
                     title: 版
@@ -10654,7 +10654,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（請求.請求書番号）
+        description: 請求書番号（請求ヘッダ.請求書番号）
       security:
       - internalSession: []
       responses:
@@ -10708,7 +10708,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（請求.請求書番号）
+        description: 請求書番号（請求ヘッダ.請求書番号）
       requestBody:
         required: true
         content:
@@ -10725,8 +10725,8 @@ paths:
                   type: string
                   title: 取消理由
                   maxLength: 200
-                  description: 請求.取消理由
-                  x-maps-to: 請求.取消理由
+                  description: 請求ヘッダ.取消理由
+                  x-maps-to: 請求ヘッダ.取消理由
               required:
               - version
               - cancel_reason
@@ -10744,23 +10744,23 @@ paths:
                     type: string
                     title: 請求書番号
                     maxLength: 12
-                    description: 請求.請求書番号
-                    x-maps-to: 請求.請求書番号
+                    description: 請求ヘッダ.請求書番号
+                    x-maps-to: 請求ヘッダ.請求書番号
                   status:
                     type: string
                     title: 状態
                     enum:
-                    - 締めた
-                    - 発行した
+                    - 締め確定
+                    - 発行確定
                     - 取り消し
-                    description: 請求.状態
-                    x-maps-to: 請求.状態
+                    description: 請求ヘッダ.状態
+                    x-maps-to: 請求ヘッダ.状態
                   cancelled_on:
                     type: string
                     title: 取消日
                     format: date
-                    description: 請求.取消日
-                    x-maps-to: 請求.取消日
+                    description: 請求ヘッダ.取消日
+                    x-maps-to: 請求ヘッダ.取消日
                   version:
                     type: integer
                     title: 版
@@ -10797,7 +10797,7 @@ paths:
       - FN-027
       - FN-028
       summary: 請求書出し直し
-      description: 取り消した請求書の対象（直した後の出荷実績・消費報告）から新しい請求書（請求区分 出し直し）を作り、次の締めを待たずにその場で発行する。出し直しのトランザクションの中で、請求（状態 締めた。締め番号 closing_no は元の請求の締めから写す）・出し直しの売上仕訳（DC-069）・請求書発行（FN-026）の 1 件分の送信待ちを作り、連携のワーカーがすぐ PDF を作って発行の知らせ（郵送の要る医療機関なら郵送の印刷の対象）にする。請求書一括発行（BT-07）は出し直しの請求を読まない。請求書番号を採番の表から取る（DP-04。DC-074）（DC-086）
+      description: 取り消した請求書の対象（直した後の出荷実績・消費報告）から新しい請求書（請求区分 出し直し）を作り、次の締めを待たずにその場で発行する。出し直しのトランザクションの中で、請求（状態 締め確定。締め番号 closing_no は元の請求の締めから写す）・出し直しの売上仕訳（DC-069）・請求書発行（FN-026）の 1 件分の送信待ちを作り、連携のワーカーがすぐ PDF を作って発行の知らせ（郵送の要る医療機関なら郵送の印刷の対象）にする。請求書一括発行（BT-07）は出し直しの請求を読まない。請求書番号を採番の表から取る（DP-04。DC-074）（DC-086）
       tags:
       - 社内向け
       x-roles:
@@ -10810,7 +10810,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（取り消した元）（請求.請求書番号）
+        description: 請求書番号（取り消した元）（請求ヘッダ.請求書番号）
       requestBody:
         required: true
         content:
@@ -10839,23 +10839,23 @@ paths:
                     type: string
                     title: 新しい請求書番号
                     maxLength: 12
-                    description: 請求.請求書番号
-                    x-maps-to: 請求.請求書番号
+                    description: 請求ヘッダ.請求書番号
+                    x-maps-to: 請求ヘッダ.請求書番号
                   original_invoice_no:
                     type: string
                     title: 出し直し元請求
                     maxLength: 12
-                    description: 請求.出し直し元請求
-                    x-maps-to: 請求.出し直し元請求
+                    description: 請求ヘッダ.出し直し元請求
+                    x-maps-to: 請求ヘッダ.出し直し元請求
                   status:
                     type: string
                     title: 状態
                     enum:
-                    - 締めた
-                    - 発行した
+                    - 締め確定
+                    - 発行確定
                     - 取り消し
-                    description: 請求.状態
-                    x-maps-to: 請求.状態
+                    description: 請求ヘッダ.状態
+                    x-maps-to: 請求ヘッダ.状態
                   version:
                     type: integer
                     title: 版
@@ -11104,21 +11104,21 @@ paths:
         schema:
           type: string
           format: date
-        description: 請求日（から）（範囲）。請求.請求日
+        description: 請求日（から）（範囲）。請求ヘッダ.請求日
       - name: invoice_date_to
         in: query
         required: false
         schema:
           type: string
           format: date
-        description: 請求日（まで）（範囲）。請求.請求日
+        description: 請求日（まで）（範囲）。請求ヘッダ.請求日
       - name: invoice_no
         in: query
         required: false
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（一致）。請求.請求書番号
+        description: 請求書番号（一致）。請求ヘッダ.請求書番号
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -11142,34 +11142,34 @@ paths:
                           type: string
                           title: 請求書番号
                           maxLength: 12
-                          description: 請求.請求書番号
-                          x-maps-to: 請求.請求書番号
+                          description: 請求ヘッダ.請求書番号
+                          x-maps-to: 請求ヘッダ.請求書番号
                         invoice_date:
                           type: string
                           title: 請求日
                           format: date
-                          description: 請求.請求日
-                          x-maps-to: 請求.請求日
+                          description: 請求ヘッダ.請求日
+                          x-maps-to: 請求ヘッダ.請求日
                         total_amount:
                           type: integer
                           title: 請求金額
-                          description: 請求.請求金額
-                          x-maps-to: 請求.請求金額
+                          description: 請求ヘッダ.請求金額
+                          x-maps-to: 請求ヘッダ.請求金額
                         status:
                           type: string
                           title: 状態
                           enum:
-                          - 締めた
-                          - 発行した
+                          - 締め確定
+                          - 発行確定
                           - 取り消し
-                          description: 請求.状態
-                          x-maps-to: 請求.状態
+                          description: 請求ヘッダ.状態
+                          x-maps-to: 請求ヘッダ.状態
                         issued_at:
                           type: string
                           title: 発行日時
                           format: date-time
-                          description: 請求.発行日時
-                          x-maps-to: 請求.発行日時
+                          description: 請求ヘッダ.発行日時
+                          x-maps-to: 請求ヘッダ.発行日時
                   page:
                     type: integer
                     title: ページ
@@ -11210,7 +11210,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 請求書番号（請求.請求書番号）
+        description: 請求書番号（請求ヘッダ.請求書番号）
       security:
       - portalSession: []
       responses:
@@ -13386,14 +13386,14 @@ paths:
         schema:
           type: string
           maxLength: 100
-        description: 番号（一致）。出荷指示.出荷指示番号・売上仕訳.仕訳番号、ほかは送信待ち.元データ（出荷停止はロット、EDI結果は注文番号、メール・請求書発行は送る元の番号）
+        description: 番号（一致）。出荷指示ヘッダ.出荷指示番号・売上仕訳.仕訳番号、ほかは送信待ち.元データ（出荷停止はロット、EDI結果は注文番号、メール・請求書発行は送る元の番号）
       - name: sent_file_name
         in: query
         required: false
         schema:
           type: string
           maxLength: 200
-        description: 送信ファイル名（部分一致）。同じファイルの行をまとめて見るため。出荷指示.送信ファイル名・売上仕訳.送信ファイル名、ほかは送信待ち.送るキー（ファイルの名前・メールの ID）
+        description: 送信ファイル名（部分一致）。同じファイルの行をまとめて見るため。出荷指示ヘッダ.送信ファイル名・売上仕訳.送信ファイル名、ほかは送信待ち.送るキー（ファイルの名前・メールの ID）
       - $ref: '#/components/parameters/page'
       - $ref: '#/components/parameters/size'
       - $ref: '#/components/parameters/sort'
@@ -13429,23 +13429,23 @@ paths:
                           type: string
                           title: 番号
                           maxLength: 100
-                          description: 出荷指示は 出荷指示.出荷指示番号、売上仕訳は 売上仕訳.仕訳番号、ほかは 送信待ち.元データ
+                          description: 出荷指示は 出荷指示ヘッダ.出荷指示番号、売上仕訳は 売上仕訳.仕訳番号、ほかは 送信待ち.元データ
                         send_status:
                           type: string
                           title: 送信状態
                           enum:
                           - 送信エラー
                           - 送信中止
-                          description: 出荷指示.送信状態 か 売上仕訳.送信状態。ほかの連携は送信待ちの状態が失敗なら 送信エラー
+                          description: 出荷指示ヘッダ.送信状態 か 売上仕訳.送信状態。ほかの連携は送信待ちの状態が失敗なら 送信エラー
                         send_attempts:
                           type: integer
                           title: 送信回数
-                          description: 出荷指示は 出荷指示.送信回数、ほかは 送信待ち.送った回数
+                          description: 出荷指示は 出荷指示ヘッダ.送信回数、ほかは 送信待ち.送った回数
                         sent_file_name:
                           type: string
                           title: 送信ファイル名
                           maxLength: 200
-                          description: 置こうとしたファイルの名前かメールの ID。出荷指示.送信ファイル名・売上仕訳.送信ファイル名、ほかは 送信待ち.送るキー
+                          description: 置こうとしたファイルの名前かメールの ID。出荷指示ヘッダ.送信ファイル名・売上仕訳.送信ファイル名、ほかは 送信待ち.送るキー
                         last_error:
                           type: string
                           title: 直近エラー内容
@@ -13467,7 +13467,7 @@ paths:
                           type: string
                           title: 送信中止理由
                           maxLength: 200
-                          description: 送信中止の行だけ。出荷指示.送信中止理由 か 売上仕訳.送信中止理由（DC-072）
+                          description: 送信中止の行だけ。出荷指示ヘッダ.送信中止理由 か 売上仕訳.送信中止理由（DC-072）
                         updated_at:
                           type: string
                           title: 更新日時
@@ -13520,7 +13520,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 出荷指示番号（出荷指示.出荷指示番号）
+        description: 出荷指示番号（出荷指示ヘッダ.出荷指示番号）
       requestBody:
         required: true
         content:
@@ -13549,15 +13549,15 @@ paths:
                     type: string
                     title: 出荷指示番号
                     maxLength: 12
-                    description: 出荷指示.出荷指示番号
-                    x-maps-to: 出荷指示.出荷指示番号
+                    description: 出荷指示ヘッダ.出荷指示番号
+                    x-maps-to: 出荷指示ヘッダ.出荷指示番号
                   send_status:
                     type: string
                     title: 送信状態
                     enum:
                     - 未送信
-                    description: 送信待ちに戻した後の状態。出荷指示.送信状態
-                    x-maps-to: 出荷指示.送信状態
+                    description: 送信待ちに戻した後の状態。出荷指示ヘッダ.送信状態
+                    x-maps-to: 出荷指示ヘッダ.送信状態
                   version:
                     type: integer
                     title: 版
@@ -13613,7 +13613,7 @@ paths:
         schema:
           type: string
           maxLength: 12
-        description: 出荷指示番号（出荷指示.出荷指示番号）
+        description: 出荷指示番号（出荷指示ヘッダ.出荷指示番号）
       requestBody:
         required: true
         content:
@@ -13630,8 +13630,8 @@ paths:
                   type: string
                   title: 送信中止理由
                   maxLength: 200
-                  description: 送らないと決めた理由。同じファイルで止めた出荷指示の全部に入れる。出荷指示.送信中止理由（DC-072・DC-089）
-                  x-maps-to: 出荷指示.送信中止理由
+                  description: 送らないと決めた理由。同じファイルで止めた出荷指示の全部に入れる。出荷指示ヘッダ.送信中止理由（DC-072・DC-089）
+                  x-maps-to: 出荷指示ヘッダ.送信中止理由
               required:
               - version
               - send_stop_reason
@@ -13649,15 +13649,15 @@ paths:
                     type: string
                     title: 出荷指示番号
                     maxLength: 12
-                    description: 出荷指示.出荷指示番号
-                    x-maps-to: 出荷指示.出荷指示番号
+                    description: 出荷指示ヘッダ.出荷指示番号
+                    x-maps-to: 出荷指示ヘッダ.出荷指示番号
                   send_status:
                     type: string
                     title: 送信状態
                     enum:
                     - 送信中止
-                    description: 出荷指示.送信状態
-                    x-maps-to: 出荷指示.送信状態
+                    description: 出荷指示ヘッダ.送信状態
+                    x-maps-to: 出荷指示ヘッダ.送信状態
                   version:
                     type: integer
                     title: 版

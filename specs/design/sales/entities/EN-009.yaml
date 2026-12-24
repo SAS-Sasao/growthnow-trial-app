@@ -3,7 +3,8 @@
 id: EN-009
 name: 納品先
 concept: CE-003
-table: delivery_destinations
+table: delivery_destination
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: "医療機関の中の届け先（部署・病棟）。1 つの医療機関に最大 40、全体で 3,800。出荷する物流センターは納品先ごとに固定する"

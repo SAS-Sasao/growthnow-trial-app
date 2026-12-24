@@ -3,7 +3,8 @@
 id: EN-019
 name: 標準単価
 concept: CE-008
-table: standard_prices
+table: standard_price
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: 契約単価が無い商品に当てる単価（販売単位あたり・税抜・小数 2 桁）。年 2 回（4 月 1 日・10 月 1 日）改定し、適用の期間ごとに版の行で持つ

@@ -5,17 +5,17 @@ id: EN-050
 name: 採番
 aliases: [採番の表]
 concept: CE-017
-table: number_sequences
+table: number_sequence
 kind: コード
 tenant: false
-decided_by: [DC-074]
+decided_by: [DC-074, DC-097]
 description: >-
-  欠番を許さない番号の次の値を番号の種類ごとに 1 行で持つ表。いまは請求書番号（請求 EN-038 の invoice_no。番号種類 invoices.invoice_no）の 1 行だけ。
+  欠番を許さない番号の次の値を番号の種類ごとに 1 行で持つ表。いまは請求書番号（請求ヘッダ EN-038 の invoice_no。番号種類 invoice_header.invoice_no）の 1 行だけ。
   締め（FN-025・BT-06）が請求を作るのと同じトランザクションで、行を SELECT … FOR UPDATE で取り（DP-04。待つのは 5 秒まで）、次の値を使って 1 足す。
   トランザクションを戻せば次の値も戻るので欠番が出ない。取り消した請求書の番号は請求に残し、出し直しは新しい番号を採る（DC-074）。
   行は移行の初めの値（MS-10）で入れる。種類ごとに固定の行を持つ表なので区分はコードにした
 standalone: 番号の種類ごとの次の値だけを持つ表で、ほかの表の行を指さない（採った番号は請求の主キーに入る）
 history: {way: 持たない, reason: 次の値を 1 足すだけの行。採った番号は請求に残り、前の次の値は要らない（版の列で更新の回数は残る）}
 attributes:
-  - {name: 番号種類, column: number_type, type: string(64), pk: true, description: "採る番号の種類。番号を持つ表と列の名前（{table}.{column}。gen_ddl が列のコメントに書く形と同じ）。請求書番号は invoices.invoice_no"}
+  - {name: 番号種類, column: number_type, type: string(64), pk: true, description: "採る番号の種類。番号を持つ表と列の名前（{table}.{column}。gen_ddl が列のコメントに書く形と同じ）。請求書番号は invoice_header.invoice_no"}
   - {name: 次番号, column: next_value, type: bigint, required: true, description: 次に使う数。番号の形（format）は番号を持つ属性の numbering に書く}

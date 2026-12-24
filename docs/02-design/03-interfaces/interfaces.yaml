@@ -11,6 +11,7 @@
 # - 再送は INQ-056 の回答（5 分おきに 3 回まで自動で送り直し・受け取り直し、続けて失敗したら情報システム部と開発側の保守の窓口へメールで知らせる。
 #   利用時間の外は翌朝 7 時）。送りは連携のワーカー（AR-26）が送信待ちの表から送る（DP-06）。受け取りは定時のジョブ（AR-08）が 15 分ごとに取る
 # - 同じファイル・同じ行を 2 度取り込まない決め（DP-10）は key に書いた。ファイルの受け渡しの口（どちらの側に置くか）は未確定（INQ-167・AR-28）
+# - 2026-12-24: 手元（localhost）では受け渡しの口の代わりにローカルのフォルダを使う（EXTERNAL_IF_MODE=stub。APP_ENV=local のときだけ。方式の ADR-008・DC-095）。ファイルの名前・形式・キーは本番と同じ
 meta:
   title: 外部 IF 一覧
   renders_to:
@@ -27,28 +28,28 @@ items:
   key: 出荷指示番号 ＋ 明細番号。ファイルの名前に連携ごとの連番を入れ、送り直しても同じ名前で置く（DP-06・DP-10）
   fn: [FN-013, FN-012]
   inquiry: [INQ-161]
-  note: 相手の項目の名前・型はすべて仮（連携の口の仕様書で確定する）。1 日 1,100 件（第 1 物流センター 650・第 2 物流センター 450）。この IF はファイルを置くだけで、倉庫管理システムの応答（引当の結果）を運ばない。引当の結果（欠品）は出荷実績受信（IF-02）で受ける予定で、受け方は INQ-173 の回答待ち（新しい IF は起こさない。DC-071）。出荷指示連携（FN-013）は引当結果を入れない。送信エラーの出荷指示は情報システム部が出荷指示再送（API-097）で送信待ちに戻すか、出荷指示送信中止（API-098）で止める（DC-072）
-  decided_by: [DC-071, DC-072, DC-087, DC-089]
+  note: 相手の項目の名前・型はすべて仮（連携の口の仕様書で確定する）。1 日 1,100 件（第 1 物流センター 650・第 2 物流センター 450）。この IF はファイルを置くだけで、倉庫管理システムの応答（引当の結果）を運ばない。引当の結果（欠品）は出荷実績受信（IF-02）で受ける予定で、受け方は INQ-173 の回答待ち（新しい IF は起こさない。DC-071）。出荷指示連携（FN-013）は引当結果を入れない。送信エラーの出荷指示は情報システム部が出荷指示再送（API-097）で送信待ちに戻すか、出荷指示送信中止（API-098）で止める（DC-072）。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダへ置く（EXTERNAL_IF_MODE=stub。DC-095）
+  decided_by: [DC-071, DC-072, DC-087, DC-089, DC-095]
   fields:
-  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷指示.出荷指示番号, note: 仮の名前}
+  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷指示ヘッダ.出荷指示番号, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 出荷指示明細.明細番号, note: 仮の名前}
   - {name: CENTER_CD, type: string(20), required: true, to: 物流センター.倉庫拠点コード, convert: 出荷指示の物流センターから倉庫拠点コードへ読み替える, note: 仮の名前}
-  - {name: ORDER_NO, type: string(12), required: true, to: 受注.受注番号, convert: 出荷指示の受注から引く, note: 仮の名前}
-  - {name: ORDER_TYPE, type: string(1), required: true, to: 受注.受注区分, convert: 通常 → 1・預託補充 → 2（コードの値は仮）, note: 仮の名前}
-  - {name: INSTITUTION_CD, type: string(10), required: true, to: 受注.医療機関, note: 仮の名前}
+  - {name: ORDER_NO, type: string(12), required: true, to: 受注ヘッダ.受注番号, convert: 出荷指示の受注から引く, note: 仮の名前}
+  - {name: ORDER_TYPE, type: string(1), required: true, to: 受注ヘッダ.受注区分, convert: 通常 → 1・預託補充 → 2（コードの値は仮）, note: 仮の名前}
+  - {name: INSTITUTION_CD, type: string(10), required: true, to: 受注ヘッダ.医療機関, note: 仮の名前}
   - {name: INSTITUTION_NAME, type: string(100), required: true, to: 医療機関.医療機関名, note: 仮の名前}
-  - {name: DEST_CD, type: string(14), required: true, to: 受注.納品先, note: 仮の名前}
+  - {name: DEST_CD, type: string(14), required: true, to: 受注ヘッダ.納品先, note: 仮の名前}
   - {name: DEST_NAME, type: string(100), required: true, to: 納品先.納品先名, note: 仮の名前}
   - {name: DEST_POSTAL_CD, type: string(8), required: false, to: 納品先.郵便番号, note: 仮の名前}
   - {name: DEST_ADDRESS, type: string(200), required: true, to: 納品先.住所, note: 仮の名前}
   - {name: DEST_TEL, type: string(20), required: false, to: 納品先.電話番号, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: 受注明細.商品, convert: 出荷指示明細の受注明細から引く。相手が使う商品のコード（こちらの商品コードか GS1 バーコード番号か）は INQ-161, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 出荷指示明細.指示数量, convert: 数量の単位（販売単位か最小単位か）は INQ-161。最小単位なら入数を掛ける, note: 仮の名前}
-  - {name: REQ_DELIVERY_DATE, type: date, required: false, to: 受注.希望納品日, convert: YYYYMMDD（形は仮）, note: 仮の名前}
-  - {name: URGENT_FLG, type: string(1), required: true, to: 受注.緊急受注, convert: true → 1・false → 0, note: 仮の名前}
-  - {name: SAME_DAY_FLG, type: string(1), required: true, to: 受注.当日出荷対象, convert: true → 1・false → 0, note: 仮の名前}
-  - {name: SHORT_EXPIRY_OK, type: string(1), required: true, to: 出荷指示.短期限品出荷可否, convert: 使用期限まで 90 日未満を出してよい → 1・出さない → 0, note: 仮の名前}
-  - {name: SENT_AT, type: timestamp, required: true, to: 出荷指示.送信日時, convert: JST の YYYYMMDDHHMMSS（形は仮）, note: 仮の名前}
+  - {name: REQ_DELIVERY_DATE, type: date, required: false, to: 受注ヘッダ.希望納品日, convert: YYYYMMDD（形は仮）, note: 仮の名前}
+  - {name: URGENT_FLG, type: string(1), required: true, to: 受注ヘッダ.緊急受注, convert: true → 1・false → 0, note: 仮の名前}
+  - {name: SAME_DAY_FLG, type: string(1), required: true, to: 受注ヘッダ.当日出荷対象, convert: true → 1・false → 0, note: 仮の名前}
+  - {name: SHORT_EXPIRY_OK, type: string(1), required: true, to: 出荷指示ヘッダ.短期限品出荷可否, convert: 使用期限まで 90 日未満を出してよい → 1・出さない → 0, note: 仮の名前}
+  - {name: SENT_AT, type: timestamp, required: true, to: 出荷指示ヘッダ.送信日時, convert: JST の YYYYMMDDHHMMSS（形は仮）, note: 仮の名前}
   errors:
   - {when: ファイルの受け渡しの口に置けない（つながらない・置き場が満杯）, action: 出荷指示の送信回数を 1 足し、下の再送に回す}
   - {when: 納品先の住所が無いなど、必須の項目が欠けた出荷指示, action: その出荷指示だけ送らず送信エラーにし、営業事務と情報システム部へメールで知らせる（ほかの出荷指示は送る）}
@@ -66,15 +67,15 @@ items:
   key: ファイルは連携・ファイルの名前・中身のハッシュで一意（DP-10）。行は相手の出荷の番号 ＋ 明細番号で一意
   fn: [FN-015, FN-014]
   inquiry: [INQ-161, INQ-173, INQ-183]
-  note: 相手の項目の名前・型はすべて仮。1 本のファイルを 1 つのトランザクションで取り込む（DP-02）。受信日時と受信ファイル名（出荷実績の属性）はこちらで入れる。出荷の明細は 1 日 2,500 明細（月末 3,750）。倉庫出荷指示（IF-01）は応答を運ばないので、引当の結果（欠品）はこの IF で受ける予定（受け方〈欠品の行を送ってもらうか、出荷実績の数量が指示より少ないことで見るか〉は INQ-173 の回答待ち。新しい IF は起こさない。欠品の知らせを受けたときに出荷実績の取込〈FN-014〉が出荷指示明細の引当結果を入れる。DC-071）。出荷日（SHIP_DATE）と使用期限（EXPIRY_DATE）は、短期限品出荷可否が否の出荷指示明細に使用期限 − 出荷日 が 90 日未満の商品が出ていないかの確かめに使う（DC-070・RL-05）
-  decided_by: [DC-070, DC-071]
+  note: 相手の項目の名前・型はすべて仮。1 本のファイルを 1 つのトランザクションで取り込む（DP-02）。受信日時と受信ファイル名（出荷実績の属性）はこちらで入れる。出荷の明細は 1 日 2,500 明細（月末 3,750）。倉庫出荷指示（IF-01）は応答を運ばないので、引当の結果（欠品）はこの IF で受ける予定（受け方〈欠品の行を送ってもらうか、出荷実績の数量が指示より少ないことで見るか〉は INQ-173 の回答待ち。新しい IF は起こさない。欠品の知らせを受けたときに出荷実績の取込〈FN-014〉が出荷指示明細の引当結果を入れる。DC-071）。出荷日（SHIP_DATE）と使用期限（EXPIRY_DATE）は、短期限品出荷可否が否の出荷指示明細に使用期限 − 出荷日 が 90 日未満の商品が出ていないかの確かめに使う（DC-070・RL-05）。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダから取る（EXTERNAL_IF_MODE=stub。DC-095）
+  decided_by: [DC-070, DC-071, DC-095]
   fields:
-  - {name: SHIP_RESULT_NO, type: string(14), required: true, to: 出荷実績.出荷実績番号, convert: 相手の出荷の番号をそのまま入れる（案。番号の桁と一意かは INQ-161）, note: 仮の名前}
+  - {name: SHIP_RESULT_NO, type: string(14), required: true, to: 出荷実績ヘッダ.出荷実績番号, convert: 相手の出荷の番号をそのまま入れる（案。番号の桁と一意かは INQ-161）, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 出荷実績明細.明細番号, note: 仮の名前}
-  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷実績.出荷指示, note: 仮の名前}
+  - {name: SHIP_INST_NO, type: string(12), required: true, to: 出荷実績ヘッダ.出荷指示, note: 仮の名前}
   - {name: SHIP_INST_LINE_NO, type: integer, required: true, to: 出荷実績明細.受注明細, convert: 出荷指示番号と明細番号で出荷指示明細を引き、その受注明細を入れる, note: 仮の名前}
-  - {name: CENTER_CD, type: string(20), required: true, to: 出荷実績.物流センター, convert: 倉庫拠点コードで物流センターを引く, note: 仮の名前}
-  - {name: SHIP_DATE, type: date, required: true, to: 出荷実績.出荷日, convert: YYYYMMDD（形は仮）。短期限品の確かめ（使用期限 − 出荷日 ＜ 90 日。DC-070）に使う, note: 仮の名前}
+  - {name: CENTER_CD, type: string(20), required: true, to: 出荷実績ヘッダ.物流センター, convert: 倉庫拠点コードで物流センターを引く, note: 仮の名前}
+  - {name: SHIP_DATE, type: date, required: true, to: 出荷実績ヘッダ.出荷日, convert: YYYYMMDD（形は仮）。短期限品の確かめ（使用期限 − 出荷日 ＜ 90 日。DC-070）に使う, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: ロット.商品, convert: 商品のコードの体系は INQ-161, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 出荷実績明細.出荷数量, convert: 単位は INQ-161, note: 仮の名前}
   - {name: LOT_NO, type: string(40), required: false, to: ロット.ロット番号, convert: 商品とロット番号と使用期限でロットを引き、無ければ作る。ロット番号管理要否が「要る」の商品で空ならファイルを取り込まない。管理しない商品はロット区分「ロットなし」のロットに付ける, note: 仮の名前}
@@ -99,7 +100,8 @@ items:
   key: ファイルは連携・ファイルの名前・中身のハッシュで一意（DP-10）。行は物流センター ＋ ロット
   fn: [FN-019, FN-018]
   inquiry: [INQ-161]
-  note: 相手の項目の名前・型はすべて仮。全件の写し（物流センターごとに置き換える）か差分かは INQ-161（推す案は全件。ロット約 120,000 行）。受信日時はこちらで入れる
+  note: 相手の項目の名前・型はすべて仮。全件の写し（物流センターごとに置き換える）か差分かは INQ-161（推す案は全件。ロット約 120,000 行）。受信日時はこちらで入れる。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダから取る（EXTERNAL_IF_MODE=stub。DC-095）
+  decided_by: [DC-095]
   fields:
   - {name: CENTER_CD, type: string(20), required: true, to: センター在庫.物流センター, convert: 倉庫拠点コードで物流センターを引く, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: ロット.商品, convert: 商品のコードの体系は INQ-161, note: 仮の名前}
@@ -123,7 +125,7 @@ items:
   key: 商品 ＋ ロット番号。ファイルの名前に連携ごとの連番を入れる（DP-10）
   fn: [FN-013, FN-030]
   inquiry: [INQ-161]
-  note: 相手の項目の名前・型はすべて仮。回収の対象のロットを出荷から外すため（INQ-089 の回答）。送れたらロットの倉庫通知日時を入れる
+  note: 相手の項目の名前・型はすべて仮。回収の対象のロットを出荷から外すため（INQ-089 の回答）。送れたらロットの倉庫通知日時を入れる。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダへ置く（EXTERNAL_IF_MODE=stub。DC-095）
   fields:
   - {name: ITEM_CD, type: string(20), required: true, to: ロット.商品, convert: 商品のコードの体系は INQ-161, note: 仮の名前}
   - {name: LOT_NO, type: string(40), required: true, to: ロット.ロット番号, note: 仮の名前}
@@ -135,7 +137,7 @@ items:
   - {when: ファイルの受け渡しの口に置けない, action: 下の再送に回す。15 分の枠に 3 回の再送が入る（1 分 ＋ 5 分 × 2）}
   - {when: 再送しても置けない, action: 15 分を守れないので、情報システム部と回収の責任者（品質保証・薬事の部署）へ知らせ、物流部へ電話で出荷の停止を頼む}
   retry: {times: 3, interval: 5 分, then: 送信待ちの行を失敗にし、情報システム部と開発側の保守の窓口・品質保証・薬事の部署へメールで知らせる（回収は利用時間の外でも即時に知らせる）。情報システム部が直した後に送信エラー一覧（SC-30）から送信待ち再送（API-101）でその行を待ちに戻し（送った回数 0）、同じファイルの名前で送り直す（DC-087）}
-  decided_by: [DC-087]
+  decided_by: [DC-087, DC-095]
 - id: IF-05
   name: EDI 注文受信
   partner: 医療機関の EDI（18 病院。持ち主は各病院。SH-11）
@@ -146,17 +148,17 @@ items:
   key: ファイルは連携・ファイルの名前・中身のハッシュで一意（DP-10）。行は病院（受信医療機関コード）＋ 相手伝票番号 ＋ 明細番号で一意。送り手は SFTP の利用者（病院ごとに 1 つの置き場と鍵）で確かめ、SENDER_CD と突き合わせる
   fn: [FN-005, FN-006]
   inquiry: [INQ-162, INQ-188]
-  note: 相手の項目の名前・型はすべて仮（形式の取り決めで確定する）。取り込んだ注文を受注にするのは EDI 注文取込（FN-006）。ファイル 1 本の受け取りの記録を先に 1 つのトランザクションで残し、注文 1 件（病院 ＋ 相手伝票番号）ずつ注文・注文明細の作成から受注の作成までを 1 つのトランザクションにしてコミットする。取り込めない注文は取込エラーとして残す（DP-02・DC-075）。受信日時・受信ファイル名はこちらで入れる。1 日 500 明細
-  decided_by: [DC-075, DC-083, DC-091]
+  note: 相手の項目の名前・型はすべて仮（形式の取り決めで確定する）。取り込んだ注文を受注にするのは EDI 注文取込（FN-006）。ファイル 1 本の受け取りの記録を先に 1 つのトランザクションで残し、注文 1 件（病院 ＋ 相手伝票番号）ずつ注文・注文明細の作成から受注の作成までを 1 つのトランザクションにしてコミットする。取り込めない注文は取込エラーとして残す（DP-02・DC-075）。受信日時・受信ファイル名はこちらで入れる。1 日 500 明細。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダから取る（EXTERNAL_IF_MODE=stub。DC-095）
+  decided_by: [DC-075, DC-083, DC-091, DC-095]
   fields:
-  - {name: SENDER_CD, type: string(20), required: true, to: 注文.受信医療機関コード, convert: 医療機関の EDI 取引先コードで医療機関を引き、ファイルを置いた SFTP の利用者（病院ごとの置き場）に結び付けた医療機関と同じときだけ注文の医療機関に入れる（なりすましを防ぐ。違えば取込エラー）, note: 仮の名前}
-  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文.相手伝票番号, note: 仮の名前}
+  - {name: SENDER_CD, type: string(20), required: true, to: 注文ヘッダ.受信医療機関コード, convert: 医療機関の EDI 取引先コードで医療機関を引き、ファイルを置いた SFTP の利用者（病院ごとの置き場）に結び付けた医療機関と同じときだけ注文の医療機関に入れる（なりすましを防ぐ。違えば取込エラー）, note: 仮の名前}
+  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文ヘッダ.相手伝票番号, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 注文明細.明細番号, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: 注文明細.受信商品コード, convert: GS1 バーコード番号（GTIN）で商品を引き、注文明細の商品に入れる（案。送られるコードは INQ-162）, note: 仮の名前}
   - {name: DEST_CD, type: string(20), required: true, to: 注文明細.受信納品先コード, convert: 病院の部署のコードからこちらの納品先へ読み替える。読み替えの表を誰が持つかは INQ-162, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 注文明細.数量, convert: 単位（販売単位か最小単位か）は INQ-162, note: 仮の名前}
   - {name: REQ_DELIVERY_DATE, type: date, required: false, to: 注文明細.希望納品日, note: 仮の名前}
-  - {name: URGENT_FLG, type: string(1), required: false, to: 受注.緊急受注, convert: EDI で緊急の印を受けるかは INQ-162。受けないなら空で、営業事務が受注に付ける, note: 仮の名前}
+  - {name: URGENT_FLG, type: string(1), required: false, to: 受注ヘッダ.緊急受注, convert: EDI で緊急の印を受けるかは INQ-162。受けないなら空で、営業事務が受注に付ける, note: 仮の名前}
   errors:
   - {when: 同じファイルがもう一度置かれた, action: 取り込まずに読み飛ばす（DP-10）}
   - {when: ファイルの構造（項目の並びと数・文字コード・レコードの区切り）が業界の標準の形式に合わない, action: ファイル全部を取り込まず、受付結果返信（IF-06）で全部の注文を不可として返し、情報システム部へ知らせる。ファイル単位で弾くのは構造だけ（DC-091）}
@@ -179,16 +181,16 @@ items:
   fn: [FN-005, FN-006]
   apis: [API-019, API-020]
   inquiry: [INQ-162, INQ-182, INQ-188]
-  note: 相手の項目の名前・型はすべて仮。明細ごとに返すか注文ごとに返すかは INQ-162（推す案は明細ごと。販売許可の拒否は明細の単位のため）。結果のコードは 受付・確認中・不可 の 3 つで、『保留』の語は病院へは使わない（DC-083。INQ-162 の推す案に書き足した）。医療機関の行を取れずに次の回に回した注文（LOCK_TIMEOUT）は今回の返信に載せず次の回の返信に載せ、流し直しで読んだ前の回の注文は前の回の結果で返す（DC-075）
-  decided_by: [DC-075, DC-083, DC-087, DC-091]
+  note: 相手の項目の名前・型はすべて仮。明細ごとに返すか注文ごとに返すかは INQ-162（推す案は明細ごと。販売許可の拒否は明細の単位のため）。結果のコードは 受付・確認中・不可 の 3 つで、『保留』の語は病院へは使わない（DC-083。INQ-162 の推す案に書き足した）。医療機関の行を取れずに次の回に回した注文（LOCK_TIMEOUT）は今回の返信に載せず次の回の返信に載せ、流し直しで読んだ前の回の注文は前の回の結果で返す（DC-075）。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダへ置く（EXTERNAL_IF_MODE=stub。DC-095）
+  decided_by: [DC-075, DC-083, DC-087, DC-091, DC-095]
   fields:
-  - {name: SENDER_CD, type: string(20), required: true, to: 注文.受信医療機関コード, convert: 返す先の病院, note: 仮の名前}
-  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文.相手伝票番号, note: 仮の名前}
+  - {name: SENDER_CD, type: string(20), required: true, to: 注文ヘッダ.受信医療機関コード, convert: 返す先の病院, note: 仮の名前}
+  - {name: ORDER_SLIP_NO, type: string(30), required: true, to: 注文ヘッダ.相手伝票番号, note: 仮の名前}
   - {name: LINE_NO, type: integer, required: true, to: 注文明細.明細番号, note: 仮の名前}
-  - {name: RESULT_CD, type: string(2), required: true, to: 注文.取込状態, convert: "3 つに読み替える（DC-083）: 受付 ＝ 取り込んで受注にした明細（社内で保留〈与信超過・単価なし〉の受注も病院には受付と返す）・確認中 ＝ 取込エラーの注文の明細（営業事務が直して登録するまで。後で受付か不可を返す）・不可 ＝ 販売許可で拒否した明細と、取込エラーのまま取り消した注文の明細。重複の注文の返し方は INQ-188。コードの値は取り決めによる", note: 仮の名前}
-  - {name: ORDER_NO, type: string(12), required: false, to: 受注.受注番号, convert: 受注にできた明細だけ入れる, note: 仮の名前}
+  - {name: RESULT_CD, type: string(2), required: true, to: 注文ヘッダ.取込状態, convert: "3 つに読み替える（DC-083）: 受付 ＝ 取り込んで受注にした明細（社内で保留〈与信超過・単価なし〉の受注も病院には受付と返す）・確認中 ＝ 取込エラーの注文の明細（営業事務が直して登録するまで。後で受付か不可を返す）・不可 ＝ 販売許可で拒否した明細と、取込エラーのまま取り消した注文の明細。重複の注文の返し方は INQ-188。コードの値は取り決めによる", note: 仮の名前}
+  - {name: ORDER_NO, type: string(12), required: false, to: 受注ヘッダ.受注番号, convert: 受注にできた明細だけ入れる, note: 仮の名前}
   - {name: REASON, type: string(400), required: false, to: 注文明細.取込エラー理由, convert: 受付でないときの理由。長さは取り決めに合わせて切る, note: 仮の名前}
-  - {name: RECEIVED_AT, type: timestamp, required: true, to: 注文.受信日時, note: 仮の名前}
+  - {name: RECEIVED_AT, type: timestamp, required: true, to: 注文ヘッダ.受信日時, note: 仮の名前}
   errors:
   - {when: ファイルの受け渡しの口に置けない, action: 下の再送に回す}
   - {when: 再送しても 15 分以内に返せない, action: 情報システム部へ知らせ、情報システム部が病院の EDI の持ち主へ遅れを連絡する}
@@ -203,24 +205,24 @@ items:
   key: 締め 1 回の分を 1 本にする。送る前の流し直しは同じ名前・同じ中身で置き直す。送った後は置き直さない（DC-069・DC-091）。行は仕訳番号
   fn: [FN-029, FN-028]
   inquiry: [INQ-163]
-  note: 項目は INQ-017 の回答の 9 つ（計上日・伝票の番号・借方と貸方の勘定科目・補助科目・税区分・税額・金額・摘要）。残りの 3 項目と各項目の形は経理の項目の定義（2027-06-30）を待ち、ここでは行を置かない。相手の項目の名前はすべて仮
+  note: 項目は INQ-017 の回答の 9 つ（計上日・伝票の番号・借方と貸方の勘定科目・補助科目・税区分・税額・金額・摘要）。残りの 3 項目と各項目の形は経理の項目の定義（2027-06-30）を待ち、ここでは行を置かない。相手の項目の名前はすべて仮。手元（APP_ENV=local）では受け渡しの口の代わりにローカルのフォルダへ置く（EXTERNAL_IF_MODE=stub。DC-095）
   fields:
   - {name: 計上日, type: date, required: true, to: 売上仕訳.計上日, convert: 日付の形（YYYY/MM/DD か YYYYMMDD か）は項目の定義による, note: 仮の名前（INQ-017 の回答の言葉）}
   - {name: 伝票番号, type: string(14), required: true, to: 売上仕訳.仕訳番号, note: 仮の名前（INQ-017 の「伝票の番号」）}
   - {name: 借方勘定科目, type: string(10), required: true, to: 売上仕訳.仕訳区分, convert: 売上 → 売掛金の科目・取り消し → 売上の科目（貸借を入れ替える案。INQ-163）。科目のコードは項目の定義で決め、設定に持つ, note: 仮の名前}
-  - {name: 補助科目, type: string(10), required: true, to: 請求.請求先, convert: 仕訳の請求から請求先を引く（案。INQ-017 の回答は医療機関のコード。法人一括の請求では 1 つの請求書に複数の医療機関が入るため INQ-163）, note: 仮の名前}
+  - {name: 補助科目, type: string(10), required: true, to: 請求ヘッダ.請求先, convert: 仕訳の請求から請求先を引く（案。INQ-017 の回答は医療機関のコード。法人一括の請求では 1 つの請求書に複数の医療機関が入るため INQ-163）, note: 仮の名前}
   - {name: 貸方勘定科目, type: string(10), required: true, to: 売上仕訳.仕訳区分, convert: 売上 → 売上の科目・取り消し → 売掛金の科目（INQ-163）, note: 仮の名前}
   - {name: 税区分, type: string(10), required: true, to: 税区分.会計税区分コード, convert: 売上仕訳の税区分から会計税区分コードを引く, note: 仮の名前}
   - {name: 税額, type: decimal(12,0), required: true, to: 売上仕訳.消費税額, convert: 円の整数。取り消しの仕訳の符号は INQ-163, note: 仮の名前}
   - {name: 金額, type: decimal(12,0), required: true, to: 売上仕訳.税抜金額, convert: 税抜か税込かは項目の定義による（INQ-163）, note: 仮の名前}
-  - {name: 摘要, type: string(100), required: false, to: 請求.請求書番号, convert: 「請求書番号 ＋ 請求先名」を全角 50 文字で切る（案）, note: 仮の名前}
+  - {name: 摘要, type: string(100), required: false, to: 請求ヘッダ.請求書番号, convert: 「請求書番号 ＋ 請求先名」を全角 50 文字で切る（案）, note: 仮の名前}
   errors:
   - {when: 会計システムの置き場に置けない, action: 売上仕訳の送信状態を送信エラーにし、下の再送に回す}
   - {when: Shift_JIS に無い文字がある, action: 置き換えの表で置き換えて送り、置き換えた行を連携の記録に残す（止めない）}
   - {when: 翌朝 7 時までに置けない, action: 経理と情報システム部へ知らせる。経理は会計システムへの取り込みを遅らせる}
   - {when: 送った売上仕訳に誤りがあった, action: 取り消しの売上仕訳を作って次の送りで送る（FN-028 の例外）。送ったファイルは直さない}
   retry: {times: 3, interval: 5 分, then: 送信エラーのまま情報システム部と開発側の保守の窓口へメールで知らせる（利用時間の外は翌朝 7 時）。情報システム部が直した後に売上仕訳再送（API-099）で送信待ちの行（ファイル 1 本）を待ちに戻し（送った回数 0）、載っている売上仕訳を未送信に戻して、同じ名前のファイルを置き直す（DC-087）（まだ置けていないファイルだけ。置けた後のファイルは置き直さない。DC-069）。送らないと決めたら売上仕訳送信中止（API-100）で止め、経理が手で会計システムに入れる（DC-072）}
-  decided_by: [DC-072, DC-087, DC-091]
+  decided_by: [DC-072, DC-087, DC-091, DC-095]
 - id: IF-08
   name: 入金明細取込
   partner: 取引銀行（入金の明細のファイル。経理が銀行から取り出す）

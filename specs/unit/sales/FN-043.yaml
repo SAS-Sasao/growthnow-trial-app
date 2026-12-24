@@ -108,7 +108,7 @@ items:
 - id: UT-989
   target:
     module: MD-22
-    function: PurgeExpiredData.purge_idempotency_records
+    function: PurgeExpiredData.purge_idempotency_log
   fn:
   - FN-043
   technique: 状態遷移

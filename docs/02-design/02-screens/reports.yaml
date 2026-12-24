@@ -23,17 +23,17 @@ items:
   sort: [{by: 受注日, order: 昇順}, {by: 受注番号, order: 昇順}, {by: 明細番号, order: 昇順}]
   when_empty: 条件に合う受注が無いことを画面に出し、ファイルは出さない（FN-038 の exceptions）
   fields:
-  - {name: 受注番号, maps_to: 受注.受注番号}
-  - {name: 受注日, maps_to: 受注.受注日, format: YYYY-MM-DD}
-  - {name: 受付日時, maps_to: 受注.受付日時, format: YYYY-MM-DD HH:MM}
-  - {name: 受け方, maps_to: 受注.受け方}
-  - {name: 受注区分, maps_to: 受注.受注区分}
-  - {name: 医療機関コード, maps_to: 受注.医療機関}
+  - {name: 受注番号, maps_to: 受注ヘッダ.受注番号}
+  - {name: 受注日, maps_to: 受注ヘッダ.受注日, format: YYYY-MM-DD}
+  - {name: 受付日時, maps_to: 受注ヘッダ.受付日時, format: YYYY-MM-DD HH:MM}
+  - {name: 受け方, maps_to: 受注ヘッダ.受け方}
+  - {name: 受注区分, maps_to: 受注ヘッダ.受注区分}
+  - {name: 医療機関コード, maps_to: 受注ヘッダ.医療機関}
   - {name: 医療機関名, maps_to: 医療機関.医療機関名}
-  - {name: 納品先コード, maps_to: 受注.納品先}
+  - {name: 納品先コード, maps_to: 受注ヘッダ.納品先}
   - {name: 納品先名, maps_to: 納品先.納品先名}
-  - {name: 希望納品日, maps_to: 受注.希望納品日, format: YYYY-MM-DD}
-  - {name: 緊急受注, maps_to: 受注.緊急受注, format: 緊急 / 空}
+  - {name: 希望納品日, maps_to: 受注ヘッダ.希望納品日, format: YYYY-MM-DD}
+  - {name: 緊急受注, maps_to: 受注ヘッダ.緊急受注, format: 緊急 / 空}
   - {name: 明細番号, maps_to: 受注明細.明細番号}
   - {name: 商品コード, maps_to: 受注明細.商品}
   - {name: 商品名, maps_to: 商品.商品名}
@@ -47,7 +47,7 @@ items:
   - {name: 状態, maps_to: 受注明細.状態}
   - {name: 保留理由, maps_to: 受注明細.保留理由}
   - {name: 打ち切り理由, maps_to: 受注明細.打ち切り理由, format: 打ち切っていなければ空（DC-071）}
-  - {name: 受付者, maps_to: 受注.受付者, format: 利用者の氏名}
+  - {name: 受付者, maps_to: 受注ヘッダ.受付者, format: 利用者の氏名}
   decided_by: [DC-071]
   layout:
     areas:
@@ -61,7 +61,7 @@ items:
   paper: A4 縦
   api: [API-065, API-069, API-071]
   rows: 1 通 = 請求書 1 つ（請求先ごと）。明細が 1 ページに入らないときは次のページへ続け、ページ番号を付ける。合計と税率ごとの内訳は最後のページ
-  when_empty: 締めで請求の対象が無い請求先の請求書は作らない（FN-027 の exceptions。出す対象が無いことを画面に出す）
+  when_empty: 締めで請求対象が無い請求先の請求書は作らない（FN-027 の exceptions。出す対象が無いことを画面に出す）
   rules:
   - 適格請求書の記載事項を満たし、税率ごとの消費税の額と発注元の登録番号を載せる（FN-026 の rules）
   - 請求の明細のロット番号は、医療機関のロット番号記載要否がはいの医療機関の明細だけ載せる（FN-026・FN-027）
@@ -69,14 +69,14 @@ items:
   - 出し直しの請求書は「出し直し」と出し直し元の請求書番号を載せる（FN-026 の exceptions）
   - 返品の明細はマイナスで載せる（FN-025）
   fields:
-  - {name: 請求書番号, maps_to: 請求.請求書番号}
-  - {name: 請求日, maps_to: 請求.請求日, format: YYYY 年 M 月 D 日}
+  - {name: 請求書番号, maps_to: 請求ヘッダ.請求書番号}
+  - {name: 請求日, maps_to: 請求ヘッダ.請求日, format: YYYY 年 M 月 D 日}
   - {name: 締め日, maps_to: 締め.締め日, format: YYYY 年 M 月 D 日}
   - {name: 対象期間開始日, maps_to: 締め.対象期間開始日}
   - {name: 対象期間終了日, maps_to: 締め.対象期間終了日}
-  - {name: 請求区分, maps_to: 請求.請求区分, format: 出し直しのときだけ「出し直し」と出す}
-  - {name: 出し直し元請求, maps_to: 請求.出し直し元請求}
-  - {name: 宛名, maps_to: 請求.宛名, format: 末尾に「御中」}
+  - {name: 請求区分, maps_to: 請求ヘッダ.請求区分, format: 出し直しのときだけ「出し直し」と出す}
+  - {name: 出し直し元請求, maps_to: 請求ヘッダ.出し直し元請求}
+  - {name: 宛名, maps_to: 請求ヘッダ.宛名, format: 末尾に「御中」}
   - {name: 宛名部署, maps_to: 請求先.宛名部署}
   - {name: 郵便番号, maps_to: 請求先.郵便番号}
   - {name: 住所, maps_to: 請求先.住所}
@@ -84,9 +84,9 @@ items:
   - {name: 発注元の登録番号, note: 適格請求書の登録番号。出どころのエンティティが無い（INQ-181）}
   - {name: 支払期限, note: 要件に無い（INQ-181）}
   - {name: 振込先, note: 要件に無い（INQ-181）}
-  - {name: 請求金額, maps_to: 請求.請求金額, format: 3 桁ごとにカンマ・円}
-  - {name: 税抜金額, maps_to: 請求.税抜金額, format: 3 桁ごとにカンマ}
-  - {name: 消費税額, maps_to: 請求.消費税額, format: 3 桁ごとにカンマ}
+  - {name: 請求金額, maps_to: 請求ヘッダ.請求金額, format: 3 桁ごとにカンマ・円}
+  - {name: 税抜金額, maps_to: 請求ヘッダ.税抜金額, format: 3 桁ごとにカンマ}
+  - {name: 消費税額, maps_to: 請求ヘッダ.消費税額, format: 3 桁ごとにカンマ}
   - {name: 税率, maps_to: 請求税額.税率, format: "10% のように整数で"}
   - {name: 税率ごとの税抜金額, maps_to: 請求税額.税抜金額, format: 3 桁ごとにカンマ}
   - {name: 税率ごとの消費税額, maps_to: 請求税額.消費税額, format: 3 桁ごとにカンマ}
@@ -123,22 +123,22 @@ items:
   sort: [{by: 物流センター, order: 昇順}, {by: 出荷日, order: 昇順}, {by: 出荷指示番号, order: 昇順}, {by: 明細番号, order: 昇順}]
   when_empty: 条件に合う出荷が無いことを画面に出し、ファイルは出さない（FN-039 の exceptions）
   fields:
-  - {name: 出荷指示番号, maps_to: 出荷指示.出荷指示番号}
-  - {name: 受注番号, maps_to: 出荷指示.受注}
-  - {name: 物流センター, maps_to: 出荷指示.物流センター, format: コードと物流センター名}
-  - {name: 医療機関コード, maps_to: 受注.医療機関}
+  - {name: 出荷指示番号, maps_to: 出荷指示ヘッダ.出荷指示番号}
+  - {name: 受注番号, maps_to: 出荷指示ヘッダ.受注}
+  - {name: 物流センター, maps_to: 出荷指示ヘッダ.物流センター, format: コードと物流センター名}
+  - {name: 医療機関コード, maps_to: 受注ヘッダ.医療機関}
   - {name: 医療機関名, maps_to: 医療機関.医療機関名}
   - {name: 納品先名, maps_to: 納品先.納品先名}
-  - {name: 希望納品日, maps_to: 受注.希望納品日}
-  - {name: 緊急受注, maps_to: 受注.緊急受注, format: 緊急 / 空}
-  - {name: 送信状態, maps_to: 出荷指示.送信状態}
-  - {name: 送信日時, maps_to: 出荷指示.送信日時}
+  - {name: 希望納品日, maps_to: 受注ヘッダ.希望納品日}
+  - {name: 緊急受注, maps_to: 受注ヘッダ.緊急受注, format: 緊急 / 空}
+  - {name: 送信状態, maps_to: 出荷指示ヘッダ.送信状態}
+  - {name: 送信日時, maps_to: 出荷指示ヘッダ.送信日時}
   - {name: 明細番号, maps_to: 出荷指示明細.明細番号}
   - {name: 商品コード, maps_to: 受注明細.商品}
   - {name: 商品名, maps_to: 商品.商品名}
   - {name: 指示数量, maps_to: 出荷指示明細.指示数量}
   - {name: 引当結果, maps_to: 出荷指示明細.引当結果}
-  - {name: 出荷日, maps_to: 出荷実績.出荷日}
+  - {name: 出荷日, maps_to: 出荷実績ヘッダ.出荷日}
   - {name: 出荷数量, maps_to: 出荷実績明細.出荷数量}
   - {name: ロット番号, maps_to: ロット.ロット番号}
   - {name: 使用期限, maps_to: ロット.使用期限}
@@ -159,11 +159,11 @@ items:
   sort: [{by: 医療機関, order: 昇順}, {by: 使用日, order: 昇順}, {by: 消費報告番号, order: 昇順}, {by: 明細番号, order: 昇順}]
   when_empty: 条件に合う消費の報告が無いことを画面に出し、ファイルは出さない（FN-040 の exceptions）
   fields:
-  - {name: 医療機関コード, maps_to: 消費報告.医療機関}
+  - {name: 医療機関コード, maps_to: 消費報告ヘッダ.医療機関}
   - {name: 医療機関名, maps_to: 医療機関.医療機関名}
-  - {name: 消費報告番号, maps_to: 消費報告.消費報告番号}
-  - {name: 報告区分, maps_to: 消費報告.報告区分}
-  - {name: 報告日時, maps_to: 消費報告.報告日時}
+  - {name: 消費報告番号, maps_to: 消費報告ヘッダ.消費報告番号}
+  - {name: 報告区分, maps_to: 消費報告ヘッダ.報告区分}
+  - {name: 報告日時, maps_to: 消費報告ヘッダ.報告日時}
   - {name: 明細番号, maps_to: 消費報告明細.明細番号}
   - {name: 使用日, maps_to: 消費報告明細.使用日}
   - {name: 商品コード, maps_to: ロット.商品}
@@ -199,10 +199,10 @@ items:
   when_empty: 指定した商品・ロット番号の出荷の実績が無いことを画面に出す（FN-030・FN-031 の exceptions）
   fields:
   - {name: 行の種類, format: 出荷した先 / 預託在庫の残り}
-  - {name: 医療機関コード, maps_to: 受注.医療機関, note: 保管出荷実績の行は 保管出荷実績.医療機関コード}
+  - {name: 医療機関コード, maps_to: 受注ヘッダ.医療機関, note: 保管出荷実績の行は 保管出荷実績.医療機関コード}
   - {name: 医療機関名, maps_to: 医療機関.医療機関名, note: 保管出荷実績の行は 保管出荷実績.医療機関名（出荷した時点の名前）}
   - {name: 納品先名, maps_to: 納品先.納品先名}
-  - {name: 出荷日, maps_to: 出荷実績.出荷日}
+  - {name: 出荷日, maps_to: 出荷実績ヘッダ.出荷日}
   - {name: 商品コード, maps_to: ロット.商品}
   - {name: 商品名, maps_to: 商品.商品名}
   - {name: ロット番号, maps_to: ロット.ロット番号, format: ロット番号を管理しない商品は空}

@@ -3,7 +3,8 @@
 id: EN-016
 name: 短期限品了承
 concept: CE-027
-table: short_expiry_consents
+table: short_expiry_consent
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: 使用期限まで 90 日未満の商品を出してよいという医療機関の了承。営業が受け、営業事務が登録する。取り下げも履歴テーブルで追える

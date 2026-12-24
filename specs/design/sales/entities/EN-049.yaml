@@ -10,10 +10,10 @@ id: EN-049
 name: 受付記録
 aliases: [受付の記録, 受付の記録の表]
 concept: CE-025
-table: idempotency_records
+table: idempotency_log
 kind: トランザクション
 tenant: false
-decided_by: [DC-073, DC-084, DC-088, DC-092]
+decided_by: [DC-073, DC-084, DC-088, DC-092, DC-097]
 description: >-
   画面の登録の 1 回の送信の受付の番号（Idempotency-Key）と、その結果の記録（DP-09）。使うのは新しく作る登録の API だけ（受注登録・Web 注文・取込エラー注文の修正登録・
   承認・却下・消費報告の登録・返品・引き上げ・棚卸の差・請求書の出し直し・出荷停止・入金明細取込・入金消込。DC-088）で、変更・取消・打ち切り・確認・訂正は版（DP-03）で守り、ここを使わない。

@@ -3,7 +3,8 @@
 id: EN-010
 name: 医療機関担当者
 concept: CE-026
-table: institution_contacts
+table: medical_institution_contact
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: "医療機関の側で Web の注文・消費報告の入力・請求書の受け取りをする人（1,500 名。5 年で 3,000 名）。個人情報を含む"

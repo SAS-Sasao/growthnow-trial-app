@@ -3,7 +3,8 @@
 id: EN-014
 name: 与信限度
 concept: CE-006
-table: credit_limits
+table: credit_limit
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: 医療機関ごとに経理が設定する売掛の上限の金額。与信の残り（限度から売掛の残り・未請求の出荷・確定した受注の未出荷の分を引く）は持たず、受注の時点で計算する

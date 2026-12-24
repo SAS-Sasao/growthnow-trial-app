@@ -3,7 +3,8 @@
 id: EN-023
 name: 注文明細
 concept: CE-011
-table: order_request_lines
+table: order_request_detail
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: EDI の注文のデータの行（受け取ったままの値と、マスタで引いた結果）。納品先は行ごとに持てるので、1 つの注文から納品先ごとに受注を分けて作る（1 注文に複数の納品先が来るかは問合せの候補 INQ-132）

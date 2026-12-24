@@ -1,13 +1,13 @@
 # エンティティ定義（data-architect。基本設計の論理データモデル・詳細設計の物理データモデルの元）
 # 共通カラム（作成日時・作成者・作成プログラム・更新日時・更新者・更新プログラム・版）は書かない。gen_ddl が足す（templates/standards/data.yaml）
 id: EN-022
-name: 注文
+name: 注文ヘッダ
 concept: CE-011
-table: order_requests
+table: order_request_header
 kind: トランザクション
 tenant: false
 description: 医療機関の EDI から受け取った注文のデータ（受け取ったままの値）。取り込めたら受注を作り、取り込めなかったものは取込エラーとして残し営業事務が直す。Web の注文は画面で確かめてから直に受注にするので、ここには持たない。受信医療機関コード ＋ 相手伝票番号の組は一意（gen_ddl は 1 列の一意しか書けないので、複数列の一意の制約は詳細設計の索引の設計で足す）
-decided_by: [DC-075, DC-083, DC-091]
+decided_by: [DC-075, DC-083, DC-091, DC-097]
 history: {way: 履歴テーブル}
 attributes:
   - {name: 注文番号, column: request_no, type: string(20), pk: true, decided_by: [DC-088], numbering: {way: シーケンス, format: "E + 11 桁の数字（シーケンスの値を前ゼロで埋める。例 E00000000001。列は 20 桁で、12 桁を使う）。年を含まず、年で 1 に戻さない。欠番が出てよい（病院の相手伝票番号とは別の、こちらが振る番号）"}}

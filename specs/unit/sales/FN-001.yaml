@@ -119,7 +119,7 @@ items:
   technique: エラー
   aspect: 入力の誤り
   from: API-005#ORDER_NOT_CHANGEABLE
-  input: {受注番号: 'J00000000002', 明細 1 の状態: 出荷の指示を送った, 変える数量: 10 から 12, 版: 2}
+  input: {受注番号: 'J00000000002', 明細 1 の状態: 出荷指示済, 変える数量: 10 から 12, 版: 2}
   expected: 422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返し、明細 1 は数量 10・版 2 のまま
 - id: UT-015
   target: {module: MD-13, function: ChangeOrCancelOrder.change}
@@ -208,9 +208,9 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
-  from: EN-025#出荷の指示を送った->禁止
-  input: {明細の状態: 出荷の指示を送った, 操作: 取り消し}
-  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は出荷の指示を送ったのまま
+  from: EN-025#出荷指示済->禁止
+  input: {明細の状態: 出荷指示済, 操作: 取り消し}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は出荷指示済のまま
 - id: UT-026
   target: {module: MD-01, function: OrderLine.change_quantity}
   fn: [FN-001]
@@ -226,27 +226,27 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
-  from: EN-025#出荷した->禁止
-  input: {明細の状態: 出荷した, 操作: 取り消し}
-  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は出荷したのまま（出荷の後の訂正は返品で扱う）
+  from: EN-025#出荷確定->禁止
+  input: {明細の状態: 出荷確定, 操作: 取り消し}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は出荷確定のまま（出荷の後の訂正は返品で扱う）
 - id: UT-028
   target: {module: MD-01, function: OrderLine.cancel}
   fn: [FN-001]
   technique: 状態遷移
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
-  from: EN-025#請求した->禁止
-  input: {明細の状態: 請求した, 操作: 取り消し}
-  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は請求したのまま
+  from: EN-025#請求確定->禁止
+  input: {明細の状態: 請求確定, 操作: 取り消し}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細の状態は請求確定のまま
 - id: UT-029
   target: {module: MD-01, function: OrderLine.change_quantity}
   fn: [FN-001]
   technique: 状態遷移
   aspect: 入力の誤り
   error: ORDER_NOT_CHANGEABLE
-  from: EN-025#返品した->禁止
-  input: {明細の状態: 返品した, 変える数量: 10 から 5}
-  expected: ORDER_NOT_CHANGEABLE を投げ、明細は返品した・数量 10 のまま
+  from: EN-025#返品確定->禁止
+  input: {明細の状態: 返品確定, 変える数量: 10 から 5}
+  expected: ORDER_NOT_CHANGEABLE を投げ、明細は返品確定・数量 10 のまま
 - id: UT-030
   target: {module: MD-01, function: OrderLine.change_quantity}
   fn: [FN-001]
@@ -309,8 +309,8 @@ items:
   aspect: 排他の衝突
   from: API-095#VERSION_CONFLICT
   decided_by: [DC-071]
-  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 今の版: 3, 画面の版: 2, 打ち切り理由: 欠品で出せない}
-  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、明細 1 は出荷の指示を送った・打ち切り数量 0・受注は版 3 のまま
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 今の版: 3, 画面の版: 2, 打ち切り理由: 欠品で出せない}
+  expected: 409 VERSION_CONFLICT（メッセージ「ほかの人が先に更新しました。読み直してください」）を返し、明細 1 は出荷指示済・打ち切り数量 0・受注は版 3 のまま
 - id: UT-854
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
   fn: [FN-001]
@@ -318,8 +318,8 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-095#LOCK_TIMEOUT
   decided_by: [DC-071, DC-076]
-  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 版: 2, 医療機関 1000000001 の行: 締めのジョブが FOR UPDATE で 6 秒持つ}
-  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細 1 は出荷の指示を送った・打ち切り数量 0・打ち切り理由 空・受注は版 2 のまま
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 版: 2, 医療機関 1000000001 の行: 締めのジョブが FOR UPDATE で 6 秒持つ}
+  expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細 1 は出荷指示済・打ち切り数量 0・打ち切り理由 空・受注は版 2 のまま
 - id: UT-855
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
   fn: [FN-001]
@@ -327,16 +327,16 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-095#OPERATION_LOG_FAILED
   decided_by: [DC-071, DC-082]
-  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 版: 2, 打ち切り理由: 欠品で出せない, 起こすこと: 操作記録の表への書き込みが失敗する}
-  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細 1 は出荷の指示を送った・打ち切り数量 0・受注は版 2 のまま
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 版: 2, 打ち切り理由: 欠品で出せない, 起こすこと: 操作記録の表への書き込みが失敗する}
+  expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細 1 は出荷指示済・打ち切り数量 0・受注は版 2 のまま
 - id: UT-856
   target: {module: MD-01, function: OrderLine.cut_off}
   fn: [FN-001]
   technique: 状態遷移
   aspect: 正常
-  from: EN-025#出荷の指示を送った->打ち切り
+  from: EN-025#出荷指示済->打ち切り
   decided_by: [DC-071]
-  input: {明細の状態: 出荷の指示を送った, 数量: 10, 出荷済数量: 0, 打ち切り理由: 欠品で出せない, 操作した人: jimu01, 打ち切り日時: '2027-04-06T10:00:00+09:00'}
+  input: {明細の状態: 出荷指示済, 数量: 10, 出荷済数量: 0, 打ち切り理由: 欠品で出せない, 操作した人: jimu01, 打ち切り日時: '2027-04-06T10:00:00+09:00'}
   expected: 明細の状態が打ち切りになり、打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切り日時 2027-04-06T10:00:00+09:00・打ち切った人 jimu01 が入る。受注の版が 1 増える
 - id: UT-857
   target: {module: MD-01, function: OrderLine.change_quantity}
@@ -364,8 +364,8 @@ items:
   aspect: 正常
   from: RL-06#R11
   decided_by: [DC-071]
-  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 出荷の指示を送った・数量 10・出荷済数量 0, 打ち切り理由: 欠品で出せない, 利用者: jimu01, 版: 2}
-  expected: 200 を返し、明細 1 は打ち切り・打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切った人 jimu01 になる。受注は版 3、操作記録 1 件。締めの請求の対象にしない
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 出荷指示済・数量 10・出荷済数量 0, 打ち切り理由: 欠品で出せない, 利用者: jimu01, 版: 2}
+  expected: 200 を返し、明細 1 は打ち切り・打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切った人 jimu01 になる。受注は版 3、操作記録 1 件。締めの請求対象にしない
 - id: UT-860
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
   fn: [FN-001]
@@ -374,7 +374,7 @@ items:
   from: RL-06#R12
   decided_by: [DC-071]
   input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 一部出荷・数量 10・出荷済数量 6, 打ち切り理由: 残りは病院が要らない, 利用者: jimu01, 版: 3}
-  expected: 200 を返し、明細 1 は出荷した・出荷済数量 6・打ち切り数量 4（10 − 6）・打ち切り理由「残りは病院が要らない」になる。締めで請求するのは出荷した 6 だけ。受注は版 4
+  expected: 200 を返し、明細 1 は出荷確定・出荷済数量 6・打ち切り数量 4（10 − 6）・打ち切り理由「残りは病院が要らない」になる。締めで請求するのは出荷した 6 だけ。受注は版 4
 - id: UT-861
   target: {module: MD-13, function: RegisterOrder.execute}
   fn: [FN-001, FN-010]
@@ -428,8 +428,8 @@ items:
   aspect: 排他の衝突
   error: ORDER_NOT_CHANGEABLE
   decided_by: [DC-076]
-  input: {受注番号: 'J00000000002', 取り消す明細: 1, 版: 1, 起こすこと: 医療機関 1000000001 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷の指示を送ったになる}
-  expected: 行を取った後の更新（条件 状態が登録・保留・確定）が 0 件になり、422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返す。明細 1 は出荷の指示を送ったのまま・取消理由 空
+  input: {受注番号: 'J00000000002', 取り消す明細: 1, 版: 1, 起こすこと: 医療機関 1000000001 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷指示済になる}
+  expected: 行を取った後の更新（条件 状態が登録・保留・確定）が 0 件になり、422 ORDER_NOT_CHANGEABLE（メッセージ「出荷指示を送った受注は直せません」）を返す。明細 1 は出荷指示済のまま・取消理由 空
 - id: UT-867
   target: {module: MD-13, function: ChangeOrCancelOrder.cut_off}
   fn: [FN-001]
@@ -437,8 +437,8 @@ items:
   aspect: 入力の誤り
   error: VALIDATION_ERROR
   decided_by: [DC-071]
-  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷の指示を送った, 打ち切り理由: 空, 版: 2}
-  expected: 400 VALIDATION_ERROR（打ち切り理由は必須）を返し、明細 1 は出荷の指示を送った・打ち切り数量 0 のまま
+  input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 打ち切り理由: 空, 版: 2}
+  expected: 400 VALIDATION_ERROR（打ち切り理由は必須）を返し、明細 1 は出荷指示済・打ち切り数量 0 のまま
 # ---- 2026-12-21 改訂の 2 回目（DC-071・DC-088。UT-857 を操作ごとに分けた。打ち切りで状態が混じる選び方。受付記録の消し方）
 - id: UT-995
   target: {module: MD-01, function: OrderLine.cancel}
@@ -467,8 +467,8 @@ items:
   aspect: 入力の誤り
   error: ORDER_LINE_NOT_TERMINABLE
   decided_by: [DC-071, DC-090]
-  input: {受注番号: 'J00000000016（版 4）', 明細 1: 出荷した・数量 10・出荷済数量 10, 明細 2: 出荷の指示を送った・数量 5・出荷済数量 0, 明細 3: 一部出荷・数量 8・出荷済数量 3, 打ち切る明細: '1・2・3 の 3 つを選ぶ（出荷済みと未出荷が混じる）', 打ち切り理由: 残りは物流センターから出せない, 利用者: jimu01, 版: 4}
-  expected: 422 ORDER_LINE_NOT_TERMINABLE「この明細は打ち切れません」を返す。更新した明細の数（2）が選んだ明細の数（3）より少ないので全部を戻す。明細 1 は出荷した・明細 2 は出荷の指示を送った・明細 3 は一部出荷のまま、3 つとも打ち切り数量 0・打ち切り理由 空。受注は版 4 のまま、操作記録 0 件
+  input: {受注番号: 'J00000000016（版 4）', 明細 1: 出荷確定・数量 10・出荷済数量 10, 明細 2: 出荷指示済・数量 5・出荷済数量 0, 明細 3: 一部出荷・数量 8・出荷済数量 3, 打ち切る明細: '1・2・3 の 3 つを選ぶ（出荷済みと未出荷が混じる）', 打ち切り理由: 残りは物流センターから出せない, 利用者: jimu01, 版: 4}
+  expected: 422 ORDER_LINE_NOT_TERMINABLE「この明細は打ち切れません」を返す。更新した明細の数（2）が選んだ明細の数（3）より少ないので全部を戻す。明細 1 は出荷確定・明細 2 は出荷指示済・明細 3 は一部出荷のまま、3 つとも打ち切り数量 0・打ち切り理由 空。受注は版 4 のまま、操作記録 0 件
 - id: UT-988
   target: {module: MD-12, function: IdempotencyPort.discard}
   fn: [FN-001]

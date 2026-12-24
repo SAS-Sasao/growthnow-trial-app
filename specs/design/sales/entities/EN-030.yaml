@@ -3,7 +3,8 @@
 id: EN-030
 name: 保管出荷実績
 concept: CE-015
-table: archived_shipments
+table: archived_shipment
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 6〜15 年前の出荷実績（保管用。約 720 万件）。回収の対象の検索の対象に含める。稼働の後に 6 年を超えた出荷実績をここへ移すかは問合せの候補（INQ-128）

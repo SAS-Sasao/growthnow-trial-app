@@ -3,7 +3,8 @@
 id: EN-027
 name: 出荷指示明細
 concept: CE-014
-table: shipping_instruction_lines
+table: shipping_instruction_detail
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 出荷指示の行。受注明細 1 つに 1 行

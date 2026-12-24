@@ -3,7 +3,8 @@
 id: EN-008
 name: 医療機関
 concept: CE-003
-table: medical_institutions
+table: medical_institution
+decided_by: [DC-097]
 kind: マスタ
 tenant: false
 description: "注文を出し商品を受け取る病院・診療所・調剤薬局（約 1,200）。販売の許可は販売許可、与信の限度は与信限度、90 日未満の了承は短期限品了承に分けて持つ"

@@ -3,7 +3,7 @@
 #       TM-039・FN-022 の例外・FN-023（消費報告にも単価の当てはめを通し、期間に当てる日は使った日）・API-032/023
 # 流れ: 営業が数えた数（紙か表）を営業事務が受け取り、病院の預託在庫の一覧に数えた数を入れて差を見て、差のある行を棚卸差として登録する
 id: SC-27
-purpose: 営業が棚卸で数えた病院の預託在庫の数を営業事務が入れ、システムの残りとの差を見て確かめ、差を消費報告（報告区分 棚卸差）として登録して請求の対象にする
+purpose: 営業が棚卸で数えた病院の預託在庫の数を営業事務が入れ、システムの残りとの差を見て確かめ、差を消費報告（報告区分 棚卸差）として登録して請求対象にする
 roles: [SH-02]
 inquiry: [INQ-176]
 layout:
@@ -13,7 +13,7 @@ layout:
   - {name: 数えた数, items: [商品, 商品名, ロット番号, 使用期限, 預託数量, 数えた数, 差]}
   - {name: 操作, items: [預託在庫を出す, 棚卸差を登録, 消費報告確認へ, メニューへ戻る]}
 fields:
-- {name: 病院, area: 病院と棚卸の日, io: 入力, maps_to: 消費報告.医療機関, type: string(10), required: true, check: 預託在庫を置く病院（85 か所）から名前で選ぶ}
+- {name: 病院, area: 病院と棚卸の日, io: 入力, maps_to: 消費報告ヘッダ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院（85 か所）から名前で選ぶ}
 - {name: 病院名, area: 病院と棚卸の日, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
 - {name: 棚卸日, area: 病院と棚卸の日, io: 入力, type: date, required: true, check: 今日以前。差の消費報告の使用日になる（単価の期間に当てる日）}
 - {name: 前回の棚卸日, area: 病院と棚卸の日, io: 表示, maps_to: 預託在庫.最終棚卸日, type: date}
@@ -33,7 +33,7 @@ events:
 - {trigger: 消費報告確認へのボタン, action: 登録した棚卸差の消費報告を確かめる画面へ移る, next: SC-28}
 - {trigger: メニューへ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確かめて戻る, next: SC-14, message: MSG-06}
 messages:
-- {id: MSG-01, kind: 完了, text: 棚卸差を消費報告として登録しました（＜件数＞ 行）。請求の対象になります, when: 登録できた}
+- {id: MSG-01, kind: 完了, text: 棚卸差を消費報告として登録しました（＜件数＞ 行）。請求対象になります, when: 登録できた}
 - {id: MSG-02, kind: エラー, text: 預託在庫に無いロットか、残りを超える差があります, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {id: MSG-03, kind: エラー, text: 混み合っています。もう一度操作してください, when: LOCK_TIMEOUT}
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件}

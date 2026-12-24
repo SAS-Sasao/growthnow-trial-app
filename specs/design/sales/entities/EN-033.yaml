@@ -3,7 +3,8 @@
 id: EN-033
 name: 預託在庫
 concept: CE-018
-table: consignment_stocks
+table: consignment_stock
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: "病院に預けた在庫（85 病院・約 26,000 ロット）。病院ごと・ロットごとに最小単位で持つ。預託補充の出荷実績で増え、消費報告・引き上げで減る"

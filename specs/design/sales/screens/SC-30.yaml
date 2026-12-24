@@ -33,7 +33,7 @@ layout:
 search:
   - {name: 種類, kind: 複数選択, maps_to: 送信待ち.連携, type: "enum(出荷指示,出荷停止,EDI結果,メール,請求書発行,売上仕訳)", default: 指定なし（全部）, note: API-096 の kind（DC-087・DC-089）}
   - {name: エラーになった日時, kind: 範囲, maps_to: 送信待ち.更新日時, type: timestamp, default: 今日の 30 日前の 0 時〜今, note: 送信エラー・送信中止・失敗にした日時。行の共通カラムの更新日時（updated_at）で探す（出荷指示・売上仕訳は業務の行、ほかは送信待ちの行。API-096 の error_at_from・error_at_to）}
-  - {name: 状態, kind: 複数選択, maps_to: 出荷指示.送信状態, type: "enum(送信エラー,送信中止)", default: 送信エラー, note: 出荷指示・売上仕訳は送信状態、ほかの連携は送信待ちの状態が失敗なら送信エラー。送信中止は出荷指示・売上仕訳だけにある（API-096 の send_status）}
+  - {name: 状態, kind: 複数選択, maps_to: 出荷指示ヘッダ.送信状態, type: "enum(送信エラー,送信中止)", default: 送信エラー, note: 出荷指示・売上仕訳は送信状態、ほかの連携は送信待ちの状態が失敗なら送信エラー。送信中止は出荷指示・売上仕訳だけにある（API-096 の send_status）}
   - {name: 番号, kind: 一致, maps_to: 送信待ち.元データ, type: string(100), note: 出荷指示番号・仕訳番号・ロット（出荷停止）・注文番号（EDI結果）・送る元の番号（メール）・請求書番号（請求書発行）（API-096 の key）}
   - {name: 送信ファイル名, kind: 部分一致, maps_to: 送信待ち.送るキー, type: string(200), note: ファイルの名前かメールの ID。同じファイルの行をまとめて見る（API-096 の sent_file_name）}
 list:
@@ -49,13 +49,13 @@ fields:
   - {name: 選ぶ, io: 入力, area: 一覧, type: boolean, check: 送信状態が送信エラーの行だけ選べる。1 回に選べるのは 1 つの送信待ちの行（同じファイル・同じメール）の分だけ。出荷指示・売上仕訳の行を選ぶと、同じ送信待ちの行に載った送信エラーの行を全部選ぶ（外せない）。種類の違う行は一緒に選べない（MSG-12）}
   - {name: 種類, io: 表示, area: 一覧, maps_to: 送信待ち.連携, type: "enum(出荷指示,出荷停止,EDI結果,メール,請求書発行,売上仕訳)"}
   - {name: 番号, io: 表示, area: 一覧, maps_to: 送信待ち.元データ, type: string(100), format: 出荷指示番号・仕訳番号・ロット・注文番号・送る元の番号・請求書番号。等幅}
-  - {name: 送信状態, io: 表示, area: 一覧, maps_to: 出荷指示.送信状態, type: "enum(送信エラー,送信中止)", format: 文字と記号で出す（送信エラー ✕ は煉瓦、送信中止は灰。色だけに頼らない）。売上仕訳は 売上仕訳.送信状態、ほかの連携は送信待ちの状態 失敗 を送信エラーと出す}
-  - {name: 送信回数, io: 表示, area: 一覧, maps_to: 送信待ち.送った回数, type: integer, format: 出荷指示は 出荷指示.送信回数}
+  - {name: 送信状態, io: 表示, area: 一覧, maps_to: 出荷指示ヘッダ.送信状態, type: "enum(送信エラー,送信中止)", format: 文字と記号で出す（送信エラー ✕ は煉瓦、送信中止は灰。色だけに頼らない）。売上仕訳は 売上仕訳.送信状態、ほかの連携は送信待ちの状態 失敗 を送信エラーと出す}
+  - {name: 送信回数, io: 表示, area: 一覧, maps_to: 送信待ち.送った回数, type: integer, format: 出荷指示は 出荷指示ヘッダ.送信回数}
   - {name: 送信ファイル名, io: 表示, area: 一覧, maps_to: 送信待ち.送るキー, type: string(200), format: 等幅。出荷指示・売上仕訳は業務の行の送信ファイル名}
   - {name: 直近エラー内容, io: 表示, area: 一覧, maps_to: 送信待ち.直近エラー内容, type: string(400), format: 長いときは先頭を出し、行を選ぶと全文を出す}
   - {name: エラーになった日時, io: 表示, area: 一覧, type: timestamp, format: 行の共通カラムの更新日時（API-096 の updated_at）}
-  - {name: 送信中止理由, io: 表示, area: 一覧, maps_to: 出荷指示.送信中止理由, type: string(200), format: 送信中止の行だけ。売上仕訳は 売上仕訳.送信中止理由}
-  - {name: 送信中止理由の入力, io: 入力, area: 送信中止, maps_to: 売上仕訳.送信中止理由, type: string(200), required: true, check: 送信中止にするときは必須（1〜200 文字。空白だけは不可）。出荷指示なら 出荷指示.送信中止理由。出荷指示・売上仕訳の行を選んだときだけ出す}
+  - {name: 送信中止理由, io: 表示, area: 一覧, maps_to: 出荷指示ヘッダ.送信中止理由, type: string(200), format: 送信中止の行だけ。売上仕訳は 売上仕訳.送信中止理由}
+  - {name: 送信中止理由の入力, io: 入力, area: 送信中止, maps_to: 売上仕訳.送信中止理由, type: string(200), required: true, check: 送信中止にするときは必須（1〜200 文字。空白だけは不可）。出荷指示なら 出荷指示ヘッダ.送信中止理由。出荷指示・売上仕訳の行を選んだときだけ出す}
 events:
   - {trigger: 画面を開く（メニュー・知らせの送信エラーの件数から）, action: 既定の条件（状態が送信エラー・エラーになった日時が今日の 30 日前から・種類は全部）で探す。行ごとの版と送信待ちの版を覚える, api: API-096, fn: [FN-013, FN-029]}
   - {trigger: 探すのボタン（Enter のキーでも）, action: 条件で全部の連携の送信エラーを探す, api: API-096, fn: [FN-013, FN-029], message: MSG-01}

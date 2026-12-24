@@ -1,0 +1,66 @@
+# 名前の対応表（旧 → 新）。開発側の内部の表で、客先へ出す文書には使わない
+# 旧の名前が値・指し先・表の名前として残っていないことは tests/docs/test_renames.py が数える
+# 履歴テーブルは、表の物理名に _history を付けた名前が同じように変わる
+meta: {title: 名前の対応表, decided_by: [DC-096, DC-097]}
+state_values:   # DC-096。状態の値
+  - {old: 出荷の指示を送った, new: 出荷指示済}
+  - {old: 出荷した, new: 出荷確定}
+  - {old: 請求した, new: 請求確定}
+  - {old: 返品した, new: 返品確定}
+  - {old: 締めた, new: 締め確定}
+  - {old: 発行した, new: 発行確定}
+  - {old: 受け取った, new: 受信確定}
+  - {old: 受け付けた, new: 受付確定}
+  - {old: 探している, new: 検索中}
+  - {old: 出せた, new: 検索済}
+  - {old: 請求の対象, new: 請求対象}
+tables:         # DC-097。表の物理名と、明細を持つ表の論理名
+  - {entity: EN-001, old_name: 社員, new_name: 社員, old_table: employees, new_table: employee}
+  - {entity: EN-002, old_name: 営業所, new_name: 営業所, old_table: sales_offices, new_table: sales_office}
+  - {entity: EN-003, old_name: 物流センター, new_name: 物流センター, old_table: distribution_centers, new_table: distribution_center}
+  - {entity: EN-004, old_name: 利用者, new_name: 利用者, old_table: users, new_table: app_user}
+  - {entity: EN-005, old_name: 役割, new_name: 役割, old_table: roles, new_table: role}
+  - {entity: EN-006, old_name: 利用者役割, new_name: 利用者役割, old_table: user_roles, new_table: user_role}
+  - {entity: EN-007, old_name: 操作記録, new_name: 操作記録, old_table: operation_logs, new_table: operation_log}
+  - {entity: EN-008, old_name: 医療機関, new_name: 医療機関, old_table: medical_institutions, new_table: medical_institution}
+  - {entity: EN-009, old_name: 納品先, new_name: 納品先, old_table: delivery_destinations, new_table: delivery_destination}
+  - {entity: EN-010, old_name: 医療機関担当者, new_name: 医療機関担当者, old_table: institution_contacts, new_table: medical_institution_contact}
+  - {entity: EN-011, old_name: 請求先, new_name: 請求先, old_table: billing_parties, new_table: billing_party}
+  - {entity: EN-012, old_name: 販売許可, new_name: 販売許可, old_table: sales_licenses, new_table: sales_license}
+  - {entity: EN-013, old_name: 販売許可種別, new_name: 販売許可種別, old_table: license_types, new_table: license_kind}
+  - {entity: EN-014, old_name: 与信限度, new_name: 与信限度, old_table: credit_limits, new_table: credit_limit}
+  - {entity: EN-015, old_name: 医療機器分類, new_name: 医療機器分類, old_table: device_classes, new_table: device_category}
+  - {entity: EN-016, old_name: 短期限品了承, new_name: 短期限品了承, old_table: short_expiry_consents, new_table: short_expiry_consent}
+  - {entity: EN-017, old_name: 税区分, new_name: 税区分, old_table: tax_categories, new_table: tax_type}
+  - {entity: EN-018, old_name: 商品, new_name: 商品, old_table: products, new_table: product}
+  - {entity: EN-019, old_name: 標準単価, new_name: 標準単価, old_table: standard_prices, new_table: standard_price}
+  - {entity: EN-020, old_name: 契約単価, new_name: 契約単価, old_table: contract_prices, new_table: contract_price}
+  - {entity: EN-021, old_name: ロット, new_name: ロット, old_table: lots, new_table: lot}
+  - {entity: EN-022, old_name: 注文, new_name: 注文ヘッダ, old_table: order_requests, new_table: order_request_header}
+  - {entity: EN-023, old_name: 注文明細, new_name: 注文明細, old_table: order_request_lines, new_table: order_request_detail}
+  - {entity: EN-024, old_name: 受注, new_name: 受注ヘッダ, old_table: orders, new_table: order_header}
+  - {entity: EN-025, old_name: 受注明細, new_name: 受注明細, old_table: order_lines, new_table: order_detail}
+  - {entity: EN-026, old_name: 出荷指示, new_name: 出荷指示ヘッダ, old_table: shipping_instructions, new_table: shipping_instruction_header}
+  - {entity: EN-027, old_name: 出荷指示明細, new_name: 出荷指示明細, old_table: shipping_instruction_lines, new_table: shipping_instruction_detail}
+  - {entity: EN-028, old_name: 出荷実績, new_name: 出荷実績ヘッダ, old_table: shipments, new_table: shipment_header}
+  - {entity: EN-029, old_name: 出荷実績明細, new_name: 出荷実績明細, old_table: shipment_lines, new_table: shipment_detail}
+  - {entity: EN-030, old_name: 保管出荷実績, new_name: 保管出荷実績, old_table: archived_shipments, new_table: archived_shipment}
+  - {entity: EN-031, old_name: 返品, new_name: 返品, old_table: returns, new_table: return}
+  - {entity: EN-032, old_name: センター在庫, new_name: センター在庫, old_table: center_stocks, new_table: center_stock}
+  - {entity: EN-033, old_name: 預託在庫, new_name: 預託在庫, old_table: consignment_stocks, new_table: consignment_stock}
+  - {entity: EN-034, old_name: 引き上げ, new_name: 引き上げ, old_table: consignment_withdrawals, new_table: consignment_withdrawal}
+  - {entity: EN-035, old_name: 消費報告, new_name: 消費報告ヘッダ, old_table: consumption_reports, new_table: consumption_report_header}
+  - {entity: EN-036, old_name: 消費報告明細, new_name: 消費報告明細, old_table: consumption_report_lines, new_table: consumption_report_detail}
+  - {entity: EN-037, old_name: 締め, new_name: 締め, old_table: closings, new_table: closing}
+  - {entity: EN-038, old_name: 請求, new_name: 請求ヘッダ, old_table: invoices, new_table: invoice_header}
+  - {entity: EN-039, old_name: 請求明細, new_name: 請求明細, old_table: invoice_lines, new_table: invoice_detail}
+  - {entity: EN-040, old_name: 請求税額, new_name: 請求税額, old_table: invoice_taxes, new_table: invoice_tax}
+  - {entity: EN-041, old_name: 売上仕訳, new_name: 売上仕訳, old_table: sales_journals, new_table: sales_journal}
+  - {entity: EN-042, old_name: 入金, new_name: 入金, old_table: receipts, new_table: receipt}
+  - {entity: EN-043, old_name: 消込, new_name: 消込, old_table: receipt_allocations, new_table: receipt_allocation}
+  - {entity: EN-045, old_name: センター稼働日, new_name: センター稼働日, old_table: center_operating_days, new_table: center_operating_day}
+  - {entity: EN-047, old_name: 連携記録, new_name: 連携記録, old_table: interface_logs, new_table: interface_log}
+  - {entity: EN-048, old_name: セッション, new_name: セッション, old_table: sessions, new_table: session}
+  - {entity: EN-049, old_name: 受付記録, new_name: 受付記録, old_table: idempotency_records, new_table: idempotency_log}
+  - {entity: EN-050, old_name: 採番, new_name: 採番, old_table: number_sequences, new_table: number_sequence}
+  - {entity: EN-051, old_name: ジョブ記録, new_name: ジョブ記録, old_table: job_runs, new_table: job_log}

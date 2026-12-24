@@ -10,6 +10,7 @@
 # - domain は保存の仕方を知らない。リポジトリはポート（抽象）を application に置き、実装を adapter（MD-24）に置く。
 #   版の比べ方（楽観ロック DP-03）・行を先に取る処理（悲観ロック DP-04・DP-05）・アドバイザリロック（DP-05）・受付の記録（DP-09）・受け取りの記録（DP-10）は MD-24 が持つ
 # - 外部 IF の送受信（ファイル・メール）は MD-25 が持ち、トランザクションの外でコミットの後に送信待ちから送る（DP-01・DP-06）。送り直しも MD-25
+# - 外とのつなぎ（認証・ファイルの置き場・メール・ファイルの受け渡し）は、application のポートに本番の実装と手元の代わりの 2 つを置き、起動のときの設定で選ぶ（MD-30。方式の ADR-008・DC-095）。手元の代わりは APP_ENV=local のときだけ選べる
 # - fn は受け持つ機能。functions.yaml の各機能の module には application のモジュール（下の対応）を書く。domain・adapter の fn はその機能の段を受け持つことを示す
 meta:
   title: モジュール構成
@@ -24,12 +25,12 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
-  note: 注文（EN-022・023）と受注（EN-024・025）の状態と決まり。状態は明細ごとに持つ（TM-001）。単価・販売許可・与信の確かめは、application が読んだマスタの値を受け取って判定だけする
+  note: 注文ヘッダ（EN-022・023）と受注（EN-024・025）の状態と決まり。状態は明細ごとに持つ（TM-001）。単価・販売許可・与信の確かめは、application が読んだマスタの値を受け取って判定だけする
   classes:
-  - {name: OrderRequest, kind: 集約, term: TM-028, note: 注文（EN-022）と注文明細（EN-023）。Web・EDI から来たものを受注にする前の形}
-  - {name: Order, kind: 集約, term: TM-001, note: 受注（EN-024）。明細（OrderLine）を持ち、明細の状態の遷移を自分で守る}
+  - {name: OrderRequest, kind: 集約, term: TM-028, note: 注文ヘッダ（EN-022）と注文明細（EN-023）。Web・EDI から来たものを受注にする前の形}
+  - {name: Order, kind: 集約, term: TM-001, note: 受注ヘッダ（EN-024）。明細（OrderLine）を持ち、明細の状態の遷移を自分で守る}
   - {name: OrderLine, kind: エンティティ, note: 受注明細（EN-025）}
-  - {name: OrderLineStatus, kind: 値オブジェクト, note: 登録・保留・確定・出荷の指示を送った・一部出荷・出荷した・請求した・返品した・取り消し}
+  - {name: OrderLineStatus, kind: 値オブジェクト, note: 登録・保留・確定・出荷指示済・一部出荷・出荷確定・請求確定・返品確定・取り消し}
   - {name: Quantity, kind: 値オブジェクト, term: TM-036, note: 販売単位の数量。入数（TM-038）で最小単位（TM-037）へ換算する}
   - {name: DesiredDeliveryDate, kind: 値オブジェクト, term: TM-031}
   - {name: HoldReason, kind: 値オブジェクト, term: TM-049, note: 保留の理由（与信の超過・マスタに無い・確かめのやり直し）}
@@ -44,7 +45,7 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-012, FN-013, FN-014, FN-015, FN-016, FN-017, FN-039]
-  note: 出荷指示（EN-026・027）・出荷実績（EN-028・029）・保管出荷実績（EN-030）・返品（EN-031）・短期限品了承（EN-016）
+  note: 出荷指示ヘッダ（EN-026・027）・出荷実績ヘッダ（EN-028・029）・保管出荷実績（EN-030）・返品（EN-031）・短期限品了承（EN-016）
   classes:
   - {name: ShippingInstruction, kind: 集約, term: TM-004, note: 出荷指示と出荷指示明細。確定した受注明細から作る}
   - {name: Shipment, kind: 集約, term: TM-005, note: 出荷実績と出荷実績明細。受注明細とつなぐ（FN-017）}
@@ -71,7 +72,7 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-022, FN-023, FN-040]
-  note: 預託在庫（EN-033）・消費報告（EN-035・036）・引き上げ（EN-034）
+  note: 預託在庫（EN-033）・消費報告ヘッダ（EN-035・036）・引き上げ（EN-034）
   classes:
   - {name: ConsignmentStock, kind: 集約, term: TM-007, note: 病院 × ロット番号の残り。残りを負にしない}
   - {name: ConsumptionReport, kind: 集約, term: TM-008, note: 消費報告と消費報告明細。登録・訂正・取消の状態を持つ}
@@ -84,7 +85,7 @@ items:
   layer: domain
   depends_on: []
   fn: [FN-025, FN-026, FN-027, FN-028, FN-029]
-  note: 締め（EN-037）・請求（EN-038〜040）・売上仕訳（EN-041）
+  note: 締め（EN-037）・請求ヘッダ（EN-038〜040）・売上仕訳（EN-041）
   classes:
   - {name: Closing, kind: 集約, term: TM-018, note: 締め日 × 医療機関の締めの状態（締めた印。DP-08 の再開の単位）}
   - {name: Invoice, kind: 集約, term: TM-022, note: 請求・請求明細・請求税額。請求の残り（入金で減る）を持つ}
@@ -177,6 +178,9 @@ items:
   - {name: IdempotencyPort, kind: ポート, note: 受付の番号（Idempotency-Key）で 2 回目を止め、1 回目の結果を返す（DP-09）}
   - {name: JobLockPort, kind: ポート, note: 定時のジョブの二重の起動を止める（DP-05）}
   - {name: Clock, kind: ポート, note: 今の時刻と JST の業務日付}
+  - {name: FileStore, kind: ポート, note: ファイルの保存・読み出し・期限つきの URL の発行。本番の実装は S3FileStore、手元の代わりは LocalDirectoryFileStore（MD-27）}
+  - {name: FileTransfer, kind: ポート, note: 相手との受け渡しの口へファイルを置く・一覧を見る・取る。本番の実装は SftpClient、手元の代わりは LocalFolderFileTransfer（MD-25）}
+  - {name: MailSender, kind: ポート, note: メール 1 通を送る。本番の実装は SesMailSender、手元の代わりは LocalFileMailSender（MD-25）}
   - {name: ConcurrencyConflict, kind: 例外, note: 楽観ロックの衝突。API で 409（E-COM-409）}
   - {name: LockTimeout, kind: 例外, note: 行を 5 秒で取れない。API で 503（E-COM-503）}
 - id: MD-13
@@ -213,7 +217,7 @@ items:
   protection: [DP-02, DP-03, DP-05, DP-06, DP-08, DP-10]
   note: >-
     出荷指示の作成は定時のジョブ（毎時）と緊急受注（送信待ちを 1 分ごと）で動き、ジョブの二重の起動を止める（DP-05）。出荷指示のファイルの送りはコミットの後（DP-06・MD-25）。
-    出荷実績の取り込みはファイル 1 本で 1 トランザクション（DP-02）。受注明細の状態の更新（出荷した）もここで行う
+    出荷実績の取り込みはファイル 1 本で 1 トランザクション（DP-02）。受注明細の状態の更新（出荷確定）もここで行う
   classes:
   - {name: CreateShippingInstructions, kind: ユースケース, term: TM-004, note: FN-012}
   - {name: SendShippingInstructions, kind: ユースケース, note: FN-013。出荷指示を送信待ちに積む}
@@ -398,8 +402,10 @@ items:
   - {name: AccountingCsvGateway, kind: ゲートウェイ, term: TM-052, note: 売上仕訳の CSV（Shift_JIS・置き換えの表）}
   - {name: BankStatementReader, kind: ゲートウェイ, term: TM-048, note: 経理が上げた入金明細の CSV を読む}
   - {name: LegacyExtractFileReader, kind: ゲートウェイ, note: 移行の取り出しのファイルを読む（LegacyExtractReader の実装）}
-  - {name: SftpClient, kind: アダプタ}
-  - {name: SesMailSender, kind: アダプタ, note: 請求書の発行・連携の失敗の知らせ}
+  - {name: SftpClient, kind: アダプタ, note: FileTransfer の本番の実装}
+  - {name: LocalFolderFileTransfer, kind: アダプタ, note: "FileTransfer の手元の代わり。環境の変数 LOCAL_EXCHANGE_DIR の下に IF ごとの置くフォルダと取るフォルダを持つ。ファイルの名前と送り直し（DP-06）・二重の取り込みの防止（DP-10）は本番と同じ。EXTERNAL_IF_MODE=stub のときだけ使う（DC-095）"}
+  - {name: SesMailSender, kind: アダプタ, note: MailSender の本番の実装。請求書の発行・連携の失敗の知らせ}
+  - {name: LocalFileMailSender, kind: アダプタ, note: "MailSender の手元の代わり。送らずに、あて先・件名・本文を 1 通 1 ファイルで、環境の変数 LOCAL_MAIL_DIR のフォルダに書き出す。MAIL_MODE=stub のときだけ使う（DC-095）"}
 - id: MD-26
   name: auth
   label: 認証
@@ -408,7 +414,8 @@ items:
   fn: [FN-042]
   note: Cognito（社内の利用者の集まり・医療機関担当者の集まり）と OIDC でつなぎ、トークンはサーバの側に置く（BFF）。セッションの Cookie は社内向けと医療機関向けで分ける
   classes:
-  - {name: CognitoIdentityProvider, kind: アダプタ, note: IdentityProvider の実装}
+  - {name: CognitoIdentityProvider, kind: アダプタ, note: IdentityProvider の本番の実装}
+  - {name: LocalIdentityProvider, kind: アダプタ, note: "IdentityProvider の手元の代わり。手元の利用者の一覧（環境の変数 LOCAL_USERS_FILE の CSV。見出し login_id,code で 1 行 1 人。code は 6 桁の数字。形式と読めないときの扱いは DC-101）にある固定の利用者（DB の利用者と同じログイン ID）を、ログイン ID と固定のコードでログインさせる。コードはパスワードと多要素認証の代わりにする。名前と役割は DB の値を使う。パスワードの設定し直しは MailSender で知らせを出すだけ。ログインの画面はこのアダプタが手元だけで返し（業務の API でないので openapi.yaml に載せない）、戻り先は本番と同じログイン完了の API。AUTH_MODE=stub のときだけ使う（DC-095）"}
   - {name: SessionCookie, kind: アダプタ, note: HttpOnly・Secure・SameSite=Lax。30 分で切る}
 - id: MD-27
   name: reports
@@ -416,16 +423,17 @@ items:
   layer: adapter
   depends_on: [MD-12, MD-13, MD-14, MD-16, MD-17, MD-20]
   fn: [FN-027, FN-031, FN-038, FN-039, FN-040]
-  note: 請求書の PDF は WeasyPrint で HTML のひな形から作る（ロット番号を載せる医療機関で分岐）。一覧の出力と置き場（S3）
+  note: 請求書の PDF は WeasyPrint で HTML のひな形から作る（ロット番号を載せる医療機関で分岐）。一覧の出力と置き場（本番は S3、手元の代わりはフォルダ）
   classes:
   - {name: WeasyPrintInvoiceRenderer, kind: アダプタ, term: TM-022, note: InvoiceRenderer の実装。郵送の印刷用のまとめた PDF も}
   - {name: ListExporter, kind: アダプタ, note: 受注一覧・出荷一覧・預託在庫消費一覧・回収対象一覧の出力}
-  - {name: S3FileStore, kind: アダプタ, note: 請求書の PDF（10 年）・連携のファイル（1 年）・回収対象一覧の控え}
+  - {name: S3FileStore, kind: アダプタ, note: FileStore の本番の実装。請求書の PDF（10 年）・連携のファイル（1 年）・回収対象一覧の控え}
+  - {name: LocalDirectoryFileStore, kind: アダプタ, note: "FileStore の手元の代わり。環境の変数 LOCAL_FILE_DIR の下に本番と同じキーで置き、期限つきの URL はアプリが手元だけで返す道にする。FILE_STORE_MODE=stub のときだけ使う（DC-095）"}
 - id: MD-28
   name: web_api
   label: API の入口
   layer: adapter
-  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-26]
+  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-26, MD-30]
   note: FastAPI のルータ（/api/internal と /api/portal）。Pydantic で形を確かめ、権限を確かめてからユースケースを 1 つ呼ぶ。トランザクションは開かない（ユースケースが開く）
   classes:
   - {name: InternalRouter, kind: アダプタ, note: 社内向けの API}
@@ -436,9 +444,22 @@ items:
   name: jobs
   label: 定時のジョブの入口
   layer: adapter
-  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-17, MD-23, MD-25]
+  depends_on: [MD-12, MD-13, MD-14, MD-15, MD-17, MD-23, MD-25, MD-30]
   fn: [FN-006, FN-012, FN-014, FN-018, FN-025, FN-026, FN-028, FN-044]
   protection: [DP-02, DP-05, DP-08]
   note: EventBridge Scheduler が起こす ECS のタスクの入口。始めにジョブのロック（DP-05）を取り、処理の単位ごとにユースケースを呼ぶ（DP-02）。再開は印の無いものから（DP-08）
   classes:
   - {name: JobRunner, kind: アダプタ, note: ジョブの名前でユースケースを選んで動かす}
+- id: MD-30
+  name: bootstrap
+  label: 起動と組み立て
+  layer: adapter
+  depends_on: [MD-12, MD-21, MD-25, MD-26, MD-27]
+  fn: []
+  note: >-
+    起動のときに環境の変数を読み、ポートごとに本番の実装か手元の代わりかを選んで組み立てる。API の入口（MD-28）・定時のジョブの入口（MD-29）・連携のワーカーが同じ組み立てを使う。
+    手元の代わりは APP_ENV=local のときだけ選べる。それ以外の環境（APP_ENV が空のときを含む）で stub が指定されていたら、起動を止める（ADR-008・DC-095）
+  classes:
+  - {name: AdapterSettings, kind: 値オブジェクト, note: "APP_ENV・AUTH_MODE（cognito か stub）・FILE_STORE_MODE（s3 か stub）・MAIL_MODE（ses か stub）・EXTERNAL_IF_MODE（sftp か stub）。指定が無いときは本番の実装。手元の代わりの置き場は LOCAL_FILE_DIR・LOCAL_EXCHANGE_DIR・LOCAL_MAIL_DIR・LOCAL_USERS_FILE で、stub のときだけ読む"}
+  - {name: LocalOnlyGuard, kind: アダプタ, note: APP_ENV が local でないのに stub の指定があれば、どの指定かをログに出して起動を止める}
+  - {name: AdapterAssembler, kind: アダプタ, note: 設定に合わせてポートに実装を渡す。手元だけの道（手元のログインの画面・期限つきの URL の道）は stub のときだけ登録する}

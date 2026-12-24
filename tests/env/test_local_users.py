@@ -25,5 +25,5 @@ def test_sample_has_dc101_format() -> None:
 
 def test_seed_inserts_the_same_login_ids() -> None:
     sql = (DOCKER / "seed-local-users.sql").read_text(encoding="utf-8")
-    users = sql[sql.index('INSERT INTO :"t_user"'):sql.index("COMMIT;")]
+    users = sql[sql.index('INSERT INTO app_user'):sql.index("COMMIT;")]
     assert sorted(re.findall(r"'([^']+@example\.com)'", users)) == sorted(r[0] for r in rows()[1:])

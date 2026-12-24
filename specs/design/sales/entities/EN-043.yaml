@@ -3,7 +3,8 @@
 id: EN-043
 name: 消込
 concept: CE-023
-table: receipt_allocations
+table: receipt_allocation
+decided_by: [DC-097]
 kind: トランザクション
 tenant: false
 description: 入金と請求の突き合わせ。1 つの入金で複数の請求を消すことがある。足りない分は売掛に残る
