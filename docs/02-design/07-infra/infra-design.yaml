@@ -61,6 +61,13 @@ traffic:
   - {id: TR-14, env: ENV-06, flow: FL-19, from: 本番の DB（東京）, to: DR の DB の写し（大阪）, port: "—（AWS の中の写し）", protocol: Aurora のグローバルデータベース, purpose: "DB の写し。セキュリティグループで開ける通信は要らない", nf: [NF-06, NF-43]}
   - {id: TR-15, env: ENV-06, flow: FL-20, from: 本番の S3（東京）, to: DR の S3（大阪）, port: "—（AWS の中の写し）", protocol: S3 のリージョンをまたぐ写し, purpose: "請求書の PDF と連携のファイルの写し", nf: [NF-06, NF-43]}
   - {id: TR-16, env: ENV-01, from: 開発側と発注元の確かめの担当（インターネット）, to: Vercel の画面と API, port: "443", protocol: HTTPS, purpose: "PoC の画面。Vercel のパスワードの保護で見る人を絞る（架空のデータだけ）", nf: [NF-33]}
+  - {id: TR-17, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-09, from: 定時のジョブ, to: S3（VPC エンドポイント）, port: "443", protocol: HTTPS, purpose: "取り込むファイルを読み、作ったファイルを置く", nf: [NF-22]}
+  - {id: TR-18, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-10, from: 連携のワーカー, to: S3（VPC エンドポイント）, port: "443", protocol: HTTPS, purpose: "送るファイルを置く", nf: [NF-22]}
+  - {id: TR-19, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-15, from: 画面と API のコンテナ, to: Cognito, port: "443", protocol: HTTPS（NAT ゲートウェイ経由）, purpose: "ログインと利用者の管理", nf: [NF-34]}
+  - {id: TR-20, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-17, from: 連携のワーカー, to: SES, port: "443", protocol: HTTPS（NAT ゲートウェイ経由）, purpose: "メールの送信", nf: [NF-09]}
+  - {id: TR-21, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-18, from: 画面と API のコンテナ, to: CloudWatch, port: "443", protocol: HTTPS（NAT ゲートウェイ経由）, purpose: "ログとメトリクス（定時のジョブと連携のワーカーも同じ経路）", nf: [NF-23]}
+  - {id: TR-22, env: [ENV-03, ENV-04, ENV-05], flow: FL-11, from: ファイルの受け渡しの口（SFTP）, to: S3, port: "—", protocol: HTTPS（IAM のロール）, purpose: "受け渡しのファイルの置き場（中身は S3）。AWS の中の通信で、セキュリティグループで開ける通信は要らない", nf: [NF-42]}
+  - {id: TR-23, env: [ENV-02, ENV-03, ENV-04, ENV-05], flow: FL-03, from: WAF, to: 社内向けと医療機関向けのロードバランサー, port: "—", protocol: HTTPS, purpose: "WAF の検査を通った要求だけがロードバランサーに届く。WAF はロードバランサーに付けるので、開ける通信は TR-01〜TR-03 の 443 だけ", nf: [NF-35]}
 
 # 大きさは NF-11（社内 150 名）・NF-12（医療機関 100 名）・NF-13（1 日 2,500 明細）からの案。検証で性能のテスト（NF-10）を通した後に直す
 services:

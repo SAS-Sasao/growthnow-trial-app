@@ -269,7 +269,7 @@ items:
 - {fn: FN-042, entity: 医療機関担当者, ops: CRU}
 - {fn: FN-042, entity: 医療機関, ops: R}
 - {fn: FN-042, entity: 操作記録, ops: C, decided_by: [DC-178]}
-- {fn: FN-043, entity: 操作記録, ops: CR}
+- {fn: FN-043, entity: 操作記録, ops: CRD, decided_by: [DC-193]}
 - {fn: FN-043, entity: 利用者, ops: R}
 # 移行（営業所・物流センター・医療機器分類・販売許可種別・税区分・採番は初期データ登録 FN-048 で入れる。上の注）
 - {fn: FN-044, entity: 社員, ops: C}

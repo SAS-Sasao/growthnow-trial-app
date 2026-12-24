@@ -23,7 +23,7 @@ attributes:
   - {name: 預託在庫有無, column: consignment_enabled, decided_by: [DC-179], type: boolean, required: true, description: "預託在庫を置くのは病院だけ。既定は いいえ"}
   - {name: Web 注文可否, column: web_order_enabled, decided_by: [DC-179], type: boolean, required: true, description: "既定は いいえ。いいえの医療機関の Web 注文は受けない（WEB_ORDER_NOT_ALLOWED）"}
   - {name: EDI 接続有無, column: edi_enabled, decided_by: [DC-179], type: boolean, required: true, description: "既定は いいえ"}
-  - {name: EDI 取引先コード, column: edi_partner_code, type: string(20), description: EDI の注文のデータの中の医療機関のコード。桁は業界の標準の形式で決める}
+  - {name: EDI 取引先コード, column: edi_partner_code, type: string(20), unique: true, description: EDI の注文のデータの中の医療機関のコード。桁は業界の標準の形式で決める。空でない値は重ならない（空は重なってよい）, decided_by: [DC-193]}
   - {name: 郵便番号, column: postal_code, type: string(8)}
   - {name: 住所, column: address, type: string(200)}
   - {name: 電話番号, column: phone_no, type: string(20)}

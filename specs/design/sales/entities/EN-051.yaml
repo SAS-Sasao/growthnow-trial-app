@@ -19,7 +19,7 @@ attributes:
   - {name: ジョブ記録番号, column: job_run_id, type: bigint, pk: true, numbering: {way: シーケンス}, description: 起動ごとの通し番号}
   - {name: ジョブ ID, column: job_id, type: string(16), required: true, description: 起動したバッチの ID（BT-NN）か移行ツールの ID（MIG-NN）}
   - {name: 起動区分, column: trigger_type, type: "enum(定時,手動)", required: true, description: 定時は EventBridge Scheduler、手動は移行の担当・情報システム部が起動した回}
-  - {name: 起動者, column: started_by, type: string(36), fk: EN-004.user_id, description: 手動で起動した利用者。定時の回は空}
+  - {name: 起動者, column: started_by, type: string(36), fk: EN-004.user_id, description: "手動で起動した利用者。定時の回は空。初期データ登録（BT-16）の回はバッチ用の利用者 BATCH を入れる（BATCH の利用者の行を最初の短いトランザクションで無ければ置いて確定してから、ジョブ記録を作る）", decided_by: [DC-193]}
   - {name: 開始日時, column: started_at, type: timestamp, required: true}
   - {name: 終了日時, column: finished_at, type: timestamp}
   - {name: 実行状態, column: run_status, type: "enum(実行中,正常終了,異常終了,見送り)", required: true, description: 見送りは前の回がまだ動いていてロックが取れなかった回}

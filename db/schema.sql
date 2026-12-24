@@ -333,6 +333,7 @@ CREATE TABLE medical_institution (
   CONSTRAINT medical_institution_office_code_fk FOREIGN KEY (office_code) REFERENCES sales_office (office_code),
   CONSTRAINT medical_institution_sales_rep_no_fk FOREIGN KEY (sales_rep_no) REFERENCES employee (employee_no),
   CONSTRAINT medical_institution_closing_day_type_ck CHECK (closing_day_type IN ('月末', '20日', '25日')),
+  CONSTRAINT medical_institution_edi_partner_code_uq UNIQUE (edi_partner_code),
   CONSTRAINT medical_institution_trade_status_ck CHECK (trade_status IN ('取引中', '取引停止'))
 );
 COMMENT ON TABLE medical_institution IS '医療機関';
@@ -530,9 +531,12 @@ CREATE TABLE app_user (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT app_user_pk PRIMARY KEY (user_id),
   CONSTRAINT app_user_user_type_ck CHECK (user_type IN ('社員', '医療機関担当者', 'バッチ')),
+  CONSTRAINT app_user_employee_no_uq UNIQUE (employee_no),
   CONSTRAINT app_user_employee_no_fk FOREIGN KEY (employee_no) REFERENCES employee (employee_no),
+  CONSTRAINT app_user_contact_no_uq UNIQUE (contact_no),
   CONSTRAINT app_user_contact_no_fk FOREIGN KEY (contact_no) REFERENCES medical_institution_contact (contact_no),
   CONSTRAINT app_user_login_id_uq UNIQUE (login_id),
+  CONSTRAINT app_user_idp_subject_uq UNIQUE (idp_subject),
   CONSTRAINT app_user_user_status_ck CHECK (user_status IN ('利用中', '停止'))
 );
 COMMENT ON TABLE app_user IS '利用者';
@@ -1770,9 +1774,9 @@ CREATE TABLE order_detail (
   order_line_id bigint NOT NULL DEFAULT nextval('order_detail_order_line_id_seq'),
   product_code varchar(20) NOT NULL,
   quantity integer NOT NULL,
-  unit_price numeric(12,2) NOT NULL,
+  unit_price numeric(12,2),
   price_type varchar(32),
-  amount numeric(12,0) NOT NULL,
+  amount numeric(12,0),
   shipped_quantity integer NOT NULL,
   returned_quantity integer NOT NULL,
   request_line_id bigint,
@@ -1839,9 +1843,9 @@ CREATE TABLE order_detail_history (
   order_line_id bigint NOT NULL,
   product_code varchar(20) NOT NULL,
   quantity integer NOT NULL,
-  unit_price numeric(12,2) NOT NULL,
+  unit_price numeric(12,2),
   price_type varchar(32),
-  amount numeric(12,0) NOT NULL,
+  amount numeric(12,0),
   shipped_quantity integer NOT NULL,
   returned_quantity integer NOT NULL,
   request_line_id bigint,

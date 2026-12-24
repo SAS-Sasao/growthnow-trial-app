@@ -313,7 +313,7 @@ items:
   - {name: ProductRepository, kind: ポート}
   - {name: ContractPriceRepository, kind: ポート}
   - {name: MaintainBusinessCalendar, kind: ユースケース, note: "FN-049。API-107〜109。変えた日の分を日ごとの版で守ってまとめて保存する"}
-  - {name: RegisterInitialData, kind: ユースケース, note: "FN-048（BT-16）。営業所・物流センター・医療機器分類・販売許可種別・税区分・採番・役割の 7 つのファイルを、キーで突き合わせて作るか直す（役割は DC-177）。形に合わない行が 1 行でもあればそのファイルは入れない。税区分の期間の重なりは、いまの表にファイルを当てた後の全部の行で確認する（DC-177）。あわせてバッチ用の利用者（BATCH）の 1 行を置く（DC-189）"}
+  - {name: RegisterInitialData, kind: ユースケース, note: "FN-048（BT-16）。営業所・物流センター・医療機器分類・販売許可種別・税区分・採番・役割の 7 つのファイルを、キーで突き合わせて作るか直す（役割は DC-177）。形に合わない行が 1 行でもあればそのファイルは入れない。税区分の期間の重なりは、いまの表にファイルを当てた後の全部の行で確認する（DC-177）。はじめにバッチ用の利用者（BATCH）の 1 行を短いトランザクションで（無ければ）置いて確定し、起動者 BATCH でジョブ記録を作る。途中で失敗しても BATCH は残り、やり直しても 2 行にならない（DC-189・DC-193）"}
   - {name: BusinessCalendarRepository, kind: ポート, note: "営業日カレンダーとセンター稼働日の読み書き。ほかの処理は営業日と稼働日をここから読む"}
   - {name: OrganizationCodeRepository, kind: ポート, note: "営業所・物流センター・医療機器分類・販売許可種別・税区分・採番・役割の読み書き"}
   - {name: InitialDataReader, kind: ポート, note: "初期データの CSV を行で読む。実装は InitialDataCsvReader（MD-25）"}

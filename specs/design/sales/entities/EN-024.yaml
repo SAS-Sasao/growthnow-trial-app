@@ -22,7 +22,7 @@ attributes:
   - {name: 当日出荷対象, column: same_day_shipping, type: boolean, required: true, decided_by: [DC-131], description: 緊急受注で 15 時 00 分 00 秒までに受けたもの（00 分 01 秒からは翌営業日）}
   - {name: 注文, column: request_no, type: string(20), fk: EN-022.request_no, description: EDI の注文から作ったときの元の注文。1 つの注文から納品先ごとに受注を分けて作ることがあるので一意にしない（明細の対応は受注明細の注文明細で持つ。DC-120）}
   - {name: 受付者, column: received_by, type: string(36), required: true, fk: EN-004.user_id, description: 登録した営業事務か、Web で注文した医療機関担当者（EDI の受注はバッチ用の利用者 BATCH。DC-189）}
-  - {name: 税抜合計金額, column: total_amount, type: "decimal(12,0)", required: true, description: 受注明細の金額の合計。与信限度と比べる見込みの額の元にする導出の列（比べるのは税率ごとの消費税を足した税込の額で、その額は持たない。DC-129）。受注明細を足す・直す・取り消すのと同じトランザクションで計算し直す}
+  - {name: 税抜合計金額, column: total_amount, type: "decimal(12,0)", required: true, description: 受注明細の金額の合計（単価が空の明細は 0 として足す）。与信限度と比べる見込みの額の元にする導出の列（比べるのは税率ごとの消費税を足した税込の額で、その額は持たない。DC-129）。受注明細を足す・直す・取り消すのと同じトランザクションで計算し直す, decided_by: [DC-193]}
   - {name: 与信判定, column: credit_result, type: "enum(未判定,限度内,超過)", required: true}
   - {name: 与信承認者, column: credit_approved_by, type: string(36), fk: EN-004.user_id, decided_by: [DC-080], description: "与信の超過を承認した経理の課長の利用者（社員は利用者の社員番号から引く）。受注を変えて判定し直したときは、与信承認日時とともに空にする（DC-192）"}
   - {name: 与信承認日時, column: credit_approved_at, type: timestamp}

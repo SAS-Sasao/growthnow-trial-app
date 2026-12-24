@@ -81,7 +81,7 @@ items:
   - {id: MAP-067, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注番号, entity: EN-024, attr: order_no, rule: 頭に移行の印を付ける, rules: [MR-07]}
   - {id: MAP-068, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注日, entity: EN-024, attr: order_date, rule: そのまま}
   - {id: MAP-069, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注の登録日時, entity: EN-024, attr: received_at, rule: "そのまま。日付しか無ければ受注日の 0 時（TBD）"}
-  - {id: MAP-070, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受付の区分, entity: EN-024, attr: channel, rule: 受け方に読み替える, codes: [MC-09], default: "TBD（区分が無いときの扱いは問合せの候補）"}
+  - {id: MAP-070, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受付の区分, entity: EN-024, attr: channel, rule: 受け方に読み替える, codes: [MC-09], default: 電話, decided_by: [DC-112]}
   - {id: MAP-071, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注の種類, entity: EN-024, attr: order_type, rule: "預託の補充の受注が分かれば預託補充、ほかは通常（見分け方は TBD）", default: 通常}
   - {id: MAP-072, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注の得意先のコード, entity: EN-024, attr: institution_code, rule: 医療機関のコードと同じ（寄せた医療機関は寄せた先。取引を止めた医療機関も移す）, rules: [MR-01]}
   - {id: MAP-073, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注の納品先のコード, entity: EN-024, attr: destination_code, rule: 納品先のコードと同じ}
@@ -102,6 +102,7 @@ items:
   - {id: MAP-088, set: MS-04, old_table: "（なし）", old_field: "（なし）", old_name: 出荷済数量, entity: EN-025, attr: shipped_quantity, rule: 結び付けた出荷実績明細の数量の合計, rules: [MR-10]}
   - {id: MAP-089, set: MS-04, old_table: "（なし）", old_field: "（なし）", old_name: 返品数量, entity: EN-025, attr: returned_quantity, rule: "いまの返品の記録を移すかは TBD。移さないなら 0", default: "0"}
   - {id: MAP-090, set: MS-04, old_table: TBD, old_field: TBD, old_name: 受注の状態の区分, entity: EN-025, attr: status, rule: 受注明細の状態に読み替える。取り消した受注は取り消し, codes: [MC-01], rules: [MR-09]}
+  - {id: MAP-214, set: MS-04, old_table: "（なし）", old_field: "（なし）", old_name: 確定日時, entity: EN-025, attr: confirmed_at, rule: 移した受注は空（移行では確定日時を入れない）, decided_by: [DC-193]}
   # ---------------------------------------------------------------- MS-05 出荷実績
   - {id: MAP-091, set: MS-05, old_table: TBD, old_field: TBD, old_name: 出荷の番号, entity: EN-028, attr: shipment_no, rule: 頭に移行の印を付ける, rules: [MR-07]}
   - {id: MAP-092, set: MS-05, old_table: TBD, old_field: TBD, old_name: 出荷した倉庫のコード, entity: EN-028, attr: center_code, rule: 物流センターコードに読み替える, codes: [MC-07]}
