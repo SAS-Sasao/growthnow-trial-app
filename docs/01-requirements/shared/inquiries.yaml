@@ -812,7 +812,13 @@ items:
     due: TBD
     from_check:
     - CS-10
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。ログインの画面に「パスワードを忘れた方」を置き、メールのリンクから新しいパスワードを決める「パスワード再設定」の画面を用意する。リンクは 1 回だけ使え、30 分で切れる。登録の無いログイン ID でも同じ案内を出す。社内の利用者は社内の認証の仕組みで設定し直す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-103]
     from_candidate: C-CC-01
   - id: INQ-116
     kind: 提案
@@ -829,7 +835,13 @@ items:
     due: TBD
     from_check:
     - CF-02
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。ログインした後のメニューから、今のパスワードと新しいパスワードを入れて変える「パスワード変更」の画面を用意する。変えたら本人のほかのセッションを切る。社内の利用者は社内の認証の仕組みで変える"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-104]
     from_candidate: C-CC-02
   - id: INQ-117
     kind: 提案
@@ -845,7 +857,13 @@ items:
     due: TBD
     from_check:
     - CF-03
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。情報システム部が発行した仮のパスワードで最初にログインしたら「パスワード変更」の画面へ進ませ、変えるまでほかの画面と操作を使わせない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-105]
     from_candidate: C-CC-03
   - id: INQ-118
     kind: 提案
@@ -862,7 +880,13 @@ items:
     due: TBD
     from_check:
     - CF-04
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。続けて 5 回失敗したらその利用者を 15 分止める。15 分たつか、情報システム部が利用者・権限管理の画面で解除すると戻る。本番の認証の基盤で同じ回数と時間にできるかは未確認で、本番の環境を作る前に確かめる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-106]
     from_candidate: C-CC-04
   - id: INQ-119
     kind: 提案
@@ -878,7 +902,13 @@ items:
     due: TBD
     from_check:
     - CF-08
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。長さは 12 文字以上 64 文字以下。よく使われるパスワードの一覧にあるもの・ログイン ID を含むもの・今と同じものは登録させない。文字の種類の組み合わせと定期の変更は求めない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-107]
     from_candidate: C-CC-05
   - id: INQ-120
     kind: 提案
@@ -892,7 +922,13 @@ items:
     due: TBD
     from_check:
     - CF-15
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。権限が無い・見つからない・止まっている、の 3 つの場合ごとに、何が起きたかと次にすること（戻る・問合せの窓口）を出す「エラー案内」の画面を用意する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-108]
     from_candidate: C-CC-06
   - id: INQ-121
     kind: 提案
@@ -915,7 +951,13 @@ items:
     due: TBD
     from_check:
     - CF-16
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。版の列で比べる楽観ロックにし、後から保存した人には「他の人が先に更新しました」と知らせ、最新の内容を見てから直させる。先に保存した人の変更は消さない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-109]
     from_candidate: C-CC-07
   - id: INQ-122
     kind: 提案
@@ -929,7 +971,13 @@ items:
     due: TBD
     from_check:
     - CF-17
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。メニューから開く「ヘルプ・問合せ窓口」の画面に、画面ごとの使い方と問合せの窓口（受付は利用時間の中。平日 7〜22 時・土曜 8〜17 時）を出す。窓口の連絡先は設定で持ち、本番の値は本番の環境を作る前に客先へ確かめる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-110]
     from_candidate: C-CC-08
   - id: INQ-123
     source:
@@ -959,7 +1007,13 @@ items:
     - MP-07
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "2027-06-18 までに、表の定義書（項目の名前・型・桁・必須）・区分の値の一覧・番号の桁・預託在庫の数量の単位を保守の会社から受け取る。受け取るまで、データ移行の対応表のいまの表と項目の名前は TBD のままにする（中身は未確認）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-111]
     from_candidate: C-DA-01
   - id: INQ-124
     source:
@@ -979,7 +1033,13 @@ items:
     - EN-025
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) B。2028-01-08 の受注の停止の前に受けた受注は、いまのパッケージで出荷の指示まで済ませる。残るものは一覧にし、営業事務が新しいシステムで登録し直す。(2) はい。受け方は電話にする。(3) 見分けられるなら返品の記録も移す。見分けられなければ預託補充は通常の受注とし、返品は請求のマイナスの明細だけを移す（見分けられるかは未確認）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-112]
     from_candidate: C-DA-02
   - id: INQ-125
     source:
@@ -1000,7 +1060,13 @@ items:
     - FN-034
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "本社の商品部が 2027-10-31 までに、商品のコードごとの一覧（医療機器の分類・GS1 の番号・3 つの管理の要否・最小の単位・入数）を出す。分類が揃わない商品は移さずに一覧に出し、商品部が新しいシステムで登録する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-113]
     from_candidate: C-DA-03
   - id: INQ-126
     source:
@@ -1026,7 +1092,13 @@ items:
     - FN-009
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "いまのパッケージに無いと見て移さない。販売の許可は品質保証・薬事の部署、与信の限度・郵送の要否・ロット番号の記載の要否は経理、90 日未満の了承は営業事務、Web の注文と EDI は情報システム部が、マスタの先行移行（2027-12-25）から稼働（2028-01-11）までに登録する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-114]
     from_candidate: C-DA-04
   - id: INQ-127
     source:
@@ -1050,7 +1122,13 @@ items:
     - EN-017
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) はい。移行計画に「社員と組織とコードの初めの値」の行を足し、マスタと同じ 2027-12-25 に移す。(2) 保守の画面は作らない。営業所・物流センター・医療機器分類・販売許可種別・税区分・採番の初めの値は「初期データ登録」の機能が決まった形のファイルから入れ、稼働の後に変えるときは情報システム部が保守の窓口に頼み、同じ機能で入れ替える"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-115]
     from_candidate: C-DA-05
   - id: INQ-128
     source:
@@ -1070,7 +1148,13 @@ items:
     - EN-030
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "B。年に 1 回、期間を過ぎた出荷の実績を保管用のデータへ移す（保管出荷実績移動 BT-13）。回収の対象の検索は出荷の実績と保管用のデータの両方を引く。推す案（A）と違う答えにした理由: 要件 FN-017 が「6〜15 年前の出荷の実績は保管用のデータとして別に残す」と決めており、設計もこの形で書いてあるため。移す時期は INQ-139 で決める"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-116]
     from_candidate: C-DA-06
   - id: INQ-129
     source:
@@ -1092,7 +1176,13 @@ items:
     - EN-030
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "一部だけ入っていると見る。ロット番号・使用期限・シリアル番号の無い記録は、空（ロットなし）で移す。回収の対象の検索は、ロット番号の無い移行の分を商品と出荷日で探す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-117]
     from_candidate: C-DA-07
   - id: INQ-130
     source:
@@ -1115,7 +1205,13 @@ items:
     - EN-038
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。法人で一括の請求の請求先に属する医療機関は、請求先と同じ締め日にそろえる。経理がマスタに登録するときにシステムが確かめる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-118]
     from_candidate: C-DA-08
   - id: INQ-131
     source:
@@ -1135,7 +1231,13 @@ items:
     - EN-020
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) 営業の Excel を正にする。重なった組は一覧にして営業所長が確かめる。(2) はい。使っている単価なので、移行の照合の承認をもって承認済とする"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-119]
     from_candidate: C-DA-09
   - id: INQ-132
     source:
@@ -1156,7 +1258,13 @@ items:
     - EN-025
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "ある前提で作る。1 つの注文から納品先ごとに受注を分けて作り、受注明細から元の注文明細を指す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-120]
     from_candidate: C-DA-10
   - id: INQ-133
     source:
@@ -1176,7 +1284,13 @@ items:
     - FN-025
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1)。祝日と卸の休みは情報システム部が翌年の分を前の年の 12 月 15 日までに「営業日カレンダー登録」の画面から入れる。物流センターの土曜の稼働日は物流部が前月の末日までに同じ画面から入れる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-121]
     from_candidate: C-DA-11
   - id: INQ-134
     source:
@@ -1201,7 +1315,13 @@ items:
     - BT-05
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。24 時間・毎日動かす（計画の停止の日曜 0〜6 時を除く）。利用時間の外に届いた注文も受注として登録し、確定したものは出荷の指示を毎時 0 分に送る"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-122]
     from_candidate: C-FE-01
   - id: INQ-135
     source:
@@ -1225,7 +1345,13 @@ items:
     - FN-025
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) C。締め日が土曜なら 17 時から締める。(2) A。請求先の締め日で締める（属する医療機関の締め日は請求先にそろえる。INQ-130 と同じ）。(3) 出さない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-123]
     from_candidate: C-FE-02
   - id: INQ-136
     source:
@@ -1269,7 +1395,13 @@ items:
     - BT-11
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) 7 時。(2) C。メールで送り、社内メニューにも出す。(3) 載せる（期限切れを先に並べる）。(4) 月曜が祝日でも月曜の 7 時に送る"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-124]
     from_candidate: C-FE-04
   - id: INQ-138
     source:
@@ -1284,7 +1416,13 @@ items:
     - FN-009
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) はい。受注を受けた日の翌営業日から数えて 2 日目の朝。(2) 毎営業日の 7 時。(3) メールで送り、社内メニューにも出す。(4) 担当の営業と、その営業所の営業事務の全員。(5) はい。承認か取り消しまで毎営業日送る"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-125]
     from_candidate: C-FE-05
   - id: INQ-139
     source:
@@ -1319,7 +1457,13 @@ items:
     - BT-14
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "C。毎年 1 月に、保存期間を過ぎたデータの件数の一覧を情報システム部に出し、承認を受けてから消す。数え始めは受注日・請求日・入金日・操作日時・出荷日"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-126]
     from_candidate: C-FE-07
   - id: INQ-141
     source:
@@ -1337,7 +1481,13 @@ items:
     - FN-023
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。入力は受け付け、営業事務の確認の画面で「単価なし」と出して確認を止める。営業事務が本社の商品部へ標準の単価の登録を頼み、登録の後に確認する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-127]
     from_candidate: C-FE-08
   - id: INQ-142
     source:
@@ -1352,7 +1502,13 @@ items:
     - RL-02
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。有効期限の当日までは有効として受ける（2027-12-31 が期限なら 2027-12-31 の受注は受け、2028-01-01 の受注は拒否する）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-128]
     from_candidate: C-FE-09
   - id: INQ-143
     source:
@@ -1369,7 +1525,13 @@ items:
     - FN-009
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。税込で比べる。受注の金額は明細の税抜の金額の合計に税率ごとの消費税を足した見込みの額とし、与信の限度額は税込で設定する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-129]
     from_candidate: C-FE-10
   - id: INQ-144
     source:
@@ -1388,7 +1550,13 @@ items:
     - FN-009
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。限度を超えたものと同じく保留にし、経理に与信の限度の設定を頼む（経理の課長の承認で確定もできる）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-130]
     from_candidate: C-FE-11
   - id: INQ-145
     source:
@@ -1406,7 +1574,13 @@ items:
     - FN-011
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) はい。15 時 00 分 00 秒までは当日、15 時 00 分 01 秒からは翌営業日。(2) 対象にする。受けた時刻で決め、出荷の指示は承認から 5 分以内に送り、当日に間に合うかは物流センターが判断する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-131]
     from_candidate: C-FE-12
   - id: INQ-146
     source:
@@ -1423,7 +1597,13 @@ items:
     - FN-025
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。今回の締めに載せる（請求の明細の日付は出荷日のまま）。0 円の請求書は出さない（INQ-135 (3) と同じ）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-132]
     from_candidate: C-FE-13
   - id: INQ-147
     source:
@@ -1441,7 +1621,13 @@ items:
     - FN-045
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。自動で消し込まない。まとめての入金は経理が画面で割り当てる（はい）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-133]
     from_candidate: C-FE-14
   - id: INQ-148
     source:
@@ -1462,7 +1648,13 @@ items:
     - FN-047
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。法人で一括の請求先は、請求先ごとに 1 つの与信の限度で、属する全部の医療機関の受注と売掛を合わせて比べる。医療機関ごとの請求先は医療機関ごとのまま"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-134]
     from_candidate: C-FD-01
   - id: INQ-149
     source:
@@ -1487,7 +1679,13 @@ items:
     - FN-023
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) 緊急の受注の出荷の日だけ土曜を営業日に数え、消費報告の確認・保留の受注の知らせ・棚卸では数えない。(2) 情報システム部が前の年の 12 月 15 日までに翌年の祝日をシステムに登録する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-135]
     from_candidate: C-FD-02
   - id: INQ-150
     source:
@@ -1509,7 +1707,13 @@ items:
     - FN-025
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "B。販売の単位の単価 × 消費数量 ÷ 入数 で求めてから円未満を切り捨てる。請求書の明細には 1 個の単価（小数 2 桁に切り捨てて見せる）と数量（最小の単位）を載せる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-136]
     from_candidate: C-FD-03
   - id: INQ-151
     source:
@@ -1571,7 +1775,13 @@ items:
     - FN-022
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) 当てない（金額は 0 円とし、請求は消費報告の使用日の単価で行う）。(2) 比べない。(3) 確認する（病院へ高度管理医療機器を置くことは販売に当たると扱う。法令に合うかは未確認）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-137]
     from_candidate: C-FD-06
   - id: INQ-154
     source:
@@ -1592,7 +1802,13 @@ items:
     - FN-006
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。画面の受注はマスタに無いコードを入れさせずに止める（登録しない）。EDI の注文は取込エラーにして営業事務が直す。保留理由「マスタ未登録」は、受けた後に商品が販売終了になり、変更で確認し直したときだけに使う"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-138]
     from_candidate: C-FD-07
   - id: INQ-155
     source:
@@ -1629,7 +1845,13 @@ items:
     - SV-23
     stage: 設計
     due: '2027-07-16'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。発注元が組織の下に 6 つのアカウントを用意し、開発側のインフラの担当へ環境ごとの権限を渡す前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-139]
     from_candidate: C-IN-01
   - id: INQ-157
     source:
@@ -1648,7 +1870,13 @@ items:
     - SV-10
     stage: 設計
     due: '2027-07-16'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "発注元のドメインの下にこのシステム用のサブドメインを 1 つ作り、Route 53 へ任せる前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-140]
     from_candidate: C-IN-02
   - id: INQ-158
     source:
@@ -1662,7 +1890,13 @@ items:
     - TR-02
     stage: 設計
     due: '2027-07-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "情報システム部が固定の IP アドレスの一覧を出し、変わるときは 2 週間前に知らせる。受入の医療機関向けの画面は発注元の拠点からだけ使える前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-141]
     from_candidate: C-IN-03
   - id: INQ-159
     source:
@@ -1676,7 +1910,13 @@ items:
     - SV-21
     stage: 設計
     due: '2027-07-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。アカウントの一覧（パスワードは含まない）を毎晩大阪へ写し、再開のときに大阪で作り直して、担当者へ設定のやり直しの案内のメールを送る前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-142]
     from_candidate: C-IN-08
   - id: INQ-160
     source:
@@ -1690,7 +1930,13 @@ items:
     - MN-14
     stage: 設計
     due: '2027-07-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "環境ごとの月額の見積の 120% を超えそうなら、情報システム部の共有の宛先と開発側の保守へ知らせる前提で設計する。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-143]
     from_candidate: C-IN-09
   - id: INQ-161
     source:
@@ -1747,7 +1993,13 @@ items:
     - IT-05
     stage: 設計
     due: '2027-05-31'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) A GS1 バーコード番号。(2) はい・A 営業事務が医療機関のマスタの納品先に病院の部署のコードを登録する。(3) A 販売の単位。(4) いいえ（緊急の注文は電話で受ける）。(5) いいえを既定の約束とするが、納品先が混ざって来ても受けられる作りにする（INQ-132）。(6) A 明細ごと。結果のコードは 受付・確認中・不可 の 3 つ（DC-083）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-144]
     from_candidate: C-IF-02
   - id: INQ-163
     source:
@@ -1785,7 +2037,13 @@ items:
     - SC-12
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) A 全銀協の入出金取引明細の形式。(2) はい（1 行）。(3) A 振込の依頼人名の前に請求書番号を入れてもらい、請求書にその案内を書く。番号の無い入金は、依頼人名から請求先を引き、金額が合う請求書が 1 つだけなら消し込む。文字コードと見本は未確認"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-145]
     from_candidate: C-IF-04
   - id: INQ-165
     source:
@@ -1804,7 +2062,13 @@ items:
     - API-007
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。受注の明細を取り消しにし、登録した営業事務と担当の営業へ知らせる（営業事務が医療機関へ連絡する）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-146]
     from_candidate: C-IF-05
   - id: INQ-166
     source:
@@ -1826,7 +2090,13 @@ items:
     - SC-11
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "OpenID Connect でつなぎ、認証の仕組みはインターネットから届く前提で設計する。製品の名前は未確認。手元では固定の利用者の代わりの部品（AUTH_MODE=stub）を使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-147]
     from_candidate: C-SA-01
   - id: INQ-167
     source:
@@ -1856,7 +2126,13 @@ items:
     - FN-029
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。新しいシステムの側に SFTP の口を 1 つ置き、相手ごとに置き場と鍵を分ける。会計の置き場が社内にあるなら、会計の側が新しいシステムの口から取りに来る。手元ではローカルのフォルダを使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-148]
     from_candidate: C-SA-02
   - id: INQ-168
     source:
@@ -1877,7 +2153,13 @@ items:
     - SC-04
     stage: 設計
     due: '2027-07-16'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。無料の部品で 2027-07 に試し、1 回目で読める率が 95% に届かなければ、有償の部品の見積を出して発注元が決める。読み取りの率は未確認"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-149]
     from_candidate: C-SA-03
   - id: INQ-169
     source:
@@ -1899,7 +2181,13 @@ items:
     - SC-11
     stage: 設計
     due: '2027-06-18'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A 認証のアプリのワンタイムのコードを既定にし、スマートフォンを持たない担当者は C メールのコードを選べる。タブレットを共有する場合も、ログインは担当者ごとに行う。手元では代わりの部品を使う。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-150]
     from_candidate: C-SA-04
   - id: INQ-170
     source:
@@ -1918,7 +2206,13 @@ items:
     - FN-026
     stage: 設計
     due: '2027-07-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。発注元のドメインの下に送信専用のサブドメインを作り、情報システム部が DNS の記録を足す前提で設計する。手元ではメールを送らず、手元のフォルダに書き出す。本番の値は、本番の環境を作る前に客先へ確かめる。今は手元（localhost）だけで動かし、この値は使わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-151]
     from_candidate: C-SA-05
   - id: INQ-171
     source:
@@ -1942,7 +2236,13 @@ items:
     - FN-013
     stage: 設計
     due: '2027-06-25'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。緊急の受注の出荷の指示だけ 1 分おきに 3 回送り直す。3 回とも失敗したら、情報システム部と開発側の保守の窓口に加えて物流センターへすぐに知らせ、物流センターは紙の出荷の依頼で出す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-152]
     from_candidate: C-SA-06
   - id: INQ-172
     source:
@@ -1960,7 +2260,13 @@ items:
     - SC-08
     stage: 設計
     due: '2027-06-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "B。0.01 円以上だけ許す（無償の扱いは契約の単価にしない）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-153]
     from_candidate: C-TD-51
   - id: INQ-173
     source:
@@ -1983,7 +2289,13 @@ items:
     - BT-04
     stage: 設計
     due: '2027-04-30'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "B。出荷の実績のファイルに数量 0 と欠品の印を足してもらい、受注明細は受注残のまま残して営業事務へメールで知らせ、受注照会にも欠品と出す。相手の仕様書で受けられるかは未確認"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-154]
     from_candidate: C-TD-95
   - id: INQ-174
     source:
@@ -2042,7 +2354,13 @@ items:
     - FN-022
     stage: 設計
     due: TBD
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。足りない分だけを棚卸差の消費報告として登録して請求し、多い分は原因を調べて元の消費報告を直す。画面は多い行に印を付けて登録の対象から外す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-155]
     from_candidate: C-UA-02
   - id: INQ-177
     source:
@@ -2078,7 +2396,13 @@ items:
     - API-073
     stage: 設計
     due: TBD
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "案のとおり。(1) 1 ページ 50 件、画面で出すのは 1,000 件まで。超えたら条件を絞るよう出し、全部が要るときは CSV で出す。(2) 保留受注承認・入金消込・消費報告確認は期間の初めの値を置かず、片付いていないものを古い順に出す。(3) 在庫照会・回収対象検索・契約単価登録は条件を入れてから出す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-156]
     from_candidate: C-UA-03
   - id: INQ-178
     source:
@@ -2103,7 +2427,13 @@ items:
     - API-025
     stage: 設計
     due: TBD
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "案のとおり。1 つの受注の明細は 99 行まで、1 明細の数量は販売の単位で 9,999 まで、1 回の消費報告は 50 行まで。超える注文は受注を分けて登録する"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-157]
     from_candidate: C-UA-04
   - id: INQ-179
     source:
@@ -2128,7 +2458,13 @@ items:
     - API-094
     stage: 設計
     due: '2027-05-14'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) A。受注一覧の CSV は 1 か月分（60,000 明細）まで。(2) はい。回収対象一覧は上限を置かない。(3) 操作記録の CSV は 100,000 行まで。(4) はい。画面の一覧は 1,000 件を超えたら条件を絞るよう出す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-158]
     from_candidate: C-UB-01
   - id: INQ-180
     source:
@@ -2170,7 +2506,13 @@ items:
     - FN-047
     stage: 設計
     due: '2027-05-14'
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) A。締め日の翌月の末日。(2) はい（1 つ）。(3) 発注元の名前・住所・電話番号・登録番号と振込先の口座は、経理が「請求書発行元設定」の画面で直せる設定として持つ。手元では架空の値を入れ、本番の値は本番の環境を作る前に客先へ確かめる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-159]
     from_candidate: C-UB-03
   - id: INQ-182
     source:
@@ -2190,7 +2532,13 @@ items:
     - IT-05
     - IF-06
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。次の回の受付結果返信で返す（15 分以内に返す決まりの例外にする）。2 回続けて取れなければ情報システム部へ知らせる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-160]
     from_candidate: C-FB-01
   - id: INQ-183
     source:
@@ -2215,7 +2563,13 @@ items:
     - SC-17
     - IT-06
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "B。出荷の実績は記録し、受注明細は打ち切りのまま、その出荷は請求の対象外にして営業事務と経理へ知らせる。請求するかは医療機関と話して経理が決める"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-161]
     from_candidate: C-FB-02
   - id: INQ-184
     source:
@@ -2232,7 +2586,13 @@ items:
     - EN-051
     - BT-14
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。操作の記録と同じ 5 年。移行の取り込みの回も別に扱わない"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-162]
     from_candidate: C-DA-01
   - id: INQ-185
     source:
@@ -2253,7 +2613,13 @@ items:
     - BT-08
     - EN-041
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。出し直しの売上仕訳の計上日は元の売上の日にする。売上仕訳作成の前に取り消した請求は、取り消しの売上仕訳を作らない。税の扱いに合うかは未確認"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-163]
     from_candidate: C-FD-09
   - id: INQ-186
     source:
@@ -2274,7 +2640,13 @@ items:
     - RL-05
     - IT-06
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。取り込みは止めずに記録し、違反の行を連携の記録に残して、物流部と品質保証・薬事の部署へメールで知らせる。医療機関への連絡と引き取りの判断は品質保証・薬事の部署がする"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-164]
     from_candidate: C-FD-10
   - id: INQ-187
     source:
@@ -2292,7 +2664,13 @@ items:
     - FN-009
     - RL-03
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。確認した後で請求の前の預託在庫の消費の金額（単価 × 数量の合計）も、与信の残りから引く"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-165]
     from_candidate: C-FD-11
   - id: INQ-188
     source:
@@ -2314,7 +2692,13 @@ items:
     - BT-01
     - IT-05
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。受付を、前に受けた受注番号を入れて返す（受注は増やさない）。前の注文が取り消し済なら不可、取り直しを待っているときは今回は載せず次の回に返す。前の注文が取込エラーのままなら確認中と返す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-166]
     from_candidate: C-IF-06
   - id: INQ-189
     source:
@@ -2337,7 +2721,13 @@ items:
     - AR-04
     - NF-01
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。利用時間の外も画面と API を開けたままにする（計画の停止の日曜 0〜6 時だけ止める）。止まっても保証しない。利用時間の外に受けた注文は受け取った時刻で出荷日を決める。締めの夜の訂正と取消も受け、締めの処理と順にする"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-167]
     from_candidate: C-SA-01
   - id: INQ-190
     source:
@@ -2373,7 +2763,13 @@ items:
     - FN-013
     - FN-029
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "B。次の利用時間の始め（平日は 7 時、土曜は 8 時。日曜・祝日・年末年始の失敗は次の営業日の 7 時）に知らせる。回収の知らせだけはすぐ送る"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-168]
     from_candidate: C-SW-01
   - id: INQ-192
     source:
@@ -2394,7 +2790,13 @@ items:
     - API-095
     - FN-001
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "(1) いいえ。営業事務が理由を残す。(2) A。営業事務が電話かメールで医療機関へ知らせる。(3) はい。倉庫管理システムへ取り消しの指示を送れない間は、営業事務が物流センターへ電話で知らせる"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-169]
     from_candidate: C-DL-01
   - id: INQ-193
     source:
@@ -2413,7 +2815,13 @@ items:
     - FN-025
     - FN-028
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "A。抜けてよい（仕訳は取り消しの仕訳を足して直し、番号の並びは保つ）"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-170]
     from_candidate: C-DA-12
   - id: INQ-194
     source:
@@ -2434,7 +2842,13 @@ items:
     - EN-025
     - FN-001
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "いいえ。残りの出荷か打ち切りで明細が出荷確定になってから返品を受ける"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-171]
     from_candidate: C-DL-02
   - id: INQ-195
     source:
@@ -2453,7 +2867,13 @@ items:
     - FN-001
     - FN-022
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "はい。保留理由がマスタ未登録・単価なしと同じく、営業事務が直して登録し直すと判定をやり直す。両方に当たるときは販売許可の再確認を先にする"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-172]
     from_candidate: C-DL-03
   - id: INQ-196
     source:
@@ -2471,6 +2891,12 @@ items:
     - ENV-01
     - ADR-008
     stage: 設計
-    status: 下書き
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "認証は A（本番と同じ認証の基盤に PoC 用の架空の利用者を作る）、メールは A（送らずに送信待ちの行の状態で確かめる）。今は手元（localhost）だけで動かすので使わない。PoC に入る前に決め直す"
+      answered_on: "2026-12-24"
+      by: 開発側
+    reflected_to: [DC-173]
     needed_by: 設計
     answer_by: 内部
