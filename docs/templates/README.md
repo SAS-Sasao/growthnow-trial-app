@@ -105,3 +105,5 @@ uv run python tools/spec_check.py      # X1 が 0 件か
 ```
 
 見かけは `uv run python tools/visual_check.py` で確かめる（LibreOffice で PDF にし、PNG に描く。Skill `visual-check`）。崩れたら様式は直さず、`layout:` か原本を直す。最後に Word・Excel で開いて見るのは人。
+
+<!-- 測定用の行（マージしない） -->
