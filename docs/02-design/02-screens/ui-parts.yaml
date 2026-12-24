@@ -308,6 +308,38 @@ tokens:
       注意: {$value: "{color.base.琥珀}", $description: "保留と要確認"}
       完了: {$value: "{color.base.常磐}", $description: "確定と完了"}
       取り消し: {$value: "{color.base.鼠}", $description: "取り消しと打ち切り"}
+    # 端末が暗い配色の設定のときの値。意味の名前は明るい配色の role と同じで、実装は同じ名前の CSS の変数の値を替える
+    暗い配色:
+      base:
+        白墨: {$value: "#E3EAE7"}
+        薄い白墨: {$value: "#B0BEB9"}
+        夜の台紙: {$value: "#131A18"}
+        夜の白紙: {$value: "#1B2321"}
+        夜の帳面: {$value: "#2A3532"}
+        夜の縞: {$value: "#202927"}
+        夜の罫緑: {$value: "#7A8D86"}
+        夜の細罫: {$value: "#36423F"}
+        夜の藍: {$value: "#93BCE8"}
+        夜の煉瓦: {$value: "#F09C8E"}
+        夜の琥珀: {$value: "#DDAE60"}
+        夜の常磐: {$value: "#87C79F"}
+        夜の鼠: {$value: "#A6B0AC"}
+      role:
+        文字: {$value: "{color.暗い配色.base.白墨}", $description: "本文と見出し"}
+        補足の文字: {$value: "{color.暗い配色.base.薄い白墨}", $description: "説明・単位・入れ方の例"}
+        地: {$value: "{color.暗い配色.base.夜の台紙}", $description: "画面の地"}
+        面: {$value: "{color.暗い配色.base.夜の白紙}", $description: "表と区画の面・入力の欄"}
+        見出しの面: {$value: "{color.暗い配色.base.夜の帳面}", $description: "表の見出しの行・区画の見出し・番号の欄"}
+        縞の面: {$value: "{color.暗い配色.base.夜の縞}", $description: "明細の表の偶数の行"}
+        操作: {$value: "{color.暗い配色.base.夜の藍}", $description: "主な操作のボタン 1 つ・リンク・処理の途中の印"}
+        操作の文字: {$value: "{color.暗い配色.base.夜の台紙}", $description: "主な操作のボタンの文字"}
+        罫線: {$value: "{color.暗い配色.base.夜の罫緑}", $description: "入力の欄の枠・区画の区切り・合計の二重線"}
+        細い罫線: {$value: "{color.暗い配色.base.夜の細罫}", $description: "表の行の区切り（飾りで、情報を持たせない）"}
+        焦点の枠: {$value: "{color.暗い配色.base.夜の藍}", $description: "キーボードで選んでいる所の枠"}
+        エラー: {$value: "{color.暗い配色.base.夜の煉瓦}", $description: "エラーと拒否。取り返せない操作の文字と枠"}
+        注意: {$value: "{color.暗い配色.base.夜の琥珀}", $description: "保留と要確認"}
+        完了: {$value: "{color.暗い配色.base.夜の常磐}", $description: "確定と完了"}
+        取り消し: {$value: "{color.暗い配色.base.夜の鼠}", $description: "取り消しと打ち切り"}
   family:
     $type: fontFamily
     base:
@@ -357,6 +389,30 @@ contrast:
   - {fg: color.role.罫線, bg: color.role.面, kind: 部品, use: 入力の欄の枠}
   - {fg: color.role.罫線, bg: color.role.地, kind: 部品, use: 区画の区切り}
   - {fg: color.role.焦点の枠, bg: color.role.地, kind: 部品, use: 選んでいる所の枠}
+  - {fg: color.暗い配色.role.文字, bg: color.暗い配色.role.地, kind: 文字, use: 暗い配色の本文}
+  - {fg: color.暗い配色.role.文字, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色の表と入力の欄の文字}
+  - {fg: color.暗い配色.role.文字, bg: color.暗い配色.role.見出しの面, kind: 文字, use: 暗い配色の表の見出しと選択中の行}
+  - {fg: color.暗い配色.role.文字, bg: color.暗い配色.role.縞の面, kind: 文字, use: 暗い配色の明細の偶数の行}
+  - {fg: color.暗い配色.role.補足の文字, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色の説明と単位}
+  - {fg: color.暗い配色.role.補足の文字, bg: color.暗い配色.role.地, kind: 文字, use: 暗い配色の地の上の説明と押せないボタン}
+  - {fg: color.暗い配色.role.補足の文字, bg: color.暗い配色.role.見出しの面, kind: 文字, use: 暗い配色の番号の欄の名前}
+  - {fg: color.暗い配色.role.補足の文字, bg: color.暗い配色.role.縞の面, kind: 文字, use: 暗い配色の明細の偶数の行の説明}
+  - {fg: color.暗い配色.role.操作の文字, bg: color.暗い配色.role.操作, kind: 文字, use: 暗い配色の主な操作のボタン}
+  - {fg: color.暗い配色.role.操作, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色のリンクと処理の途中の印}
+  - {fg: color.暗い配色.role.操作, bg: color.暗い配色.role.地, kind: 文字, use: 暗い配色の地の上のリンク}
+  - {fg: color.暗い配色.role.操作, bg: color.暗い配色.role.見出しの面, kind: 文字, use: 暗い配色の選択中の行のリンク}
+  - {fg: color.暗い配色.role.エラー, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色のエラーの文言と印}
+  - {fg: color.暗い配色.role.エラー, bg: color.暗い配色.role.地, kind: 文字, use: 暗い配色の地の上のエラー}
+  - {fg: color.暗い配色.role.エラー, bg: color.暗い配色.role.見出しの面, kind: 文字, use: 暗い配色の選択中の行のエラー}
+  - {fg: color.暗い配色.role.注意, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色の注意の文言と印}
+  - {fg: color.暗い配色.role.完了, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色の完了の文言と印}
+  - {fg: color.暗い配色.role.取り消し, bg: color.暗い配色.role.面, kind: 文字, use: 暗い配色の取り消しの印}
+  - {fg: color.暗い配色.role.罫線, bg: color.暗い配色.role.面, kind: 部品, use: 暗い配色の入力の欄の枠}
+  - {fg: color.暗い配色.role.罫線, bg: color.暗い配色.role.地, kind: 部品, use: 暗い配色の区画の区切り}
+  - {fg: color.暗い配色.role.罫線, bg: color.暗い配色.role.見出しの面, kind: 部品, use: 暗い配色の見出しの行の下の線}
+  - {fg: color.暗い配色.role.焦点の枠, bg: color.暗い配色.role.地, kind: 部品, use: 暗い配色の選んでいる所の枠（地の上）}
+  - {fg: color.暗い配色.role.焦点の枠, bg: color.暗い配色.role.面, kind: 部品, use: 暗い配色の選んでいる所の枠（面の上）}
+  - {fg: color.暗い配色.role.焦点の枠, bg: color.暗い配色.role.見出しの面, kind: 部品, use: 暗い配色の選んでいる所の枠（見出しの上）}
 
 # 書式（項目の型ごとの表し方）
 formats:
