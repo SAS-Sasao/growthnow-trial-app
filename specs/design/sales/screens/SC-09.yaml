@@ -6,7 +6,7 @@ id: SC-09
 purpose: 与信の限度を超えて保留になった受注を、経理の課長が与信の限度・残りと並べて見て、承認して確定するか止める
 roles: [SH-19]
 inquiry: [INQ-177, INQ-165]
-decided_by: [DC-091, DC-109, DC-129, DC-134, DC-146, DC-156, DC-165]
+decided_by: [DC-091, DC-109, DC-129, DC-134, DC-146, DC-156, DC-165, DC-181]
 pattern: PT-12
 slots: {detail: [条件, 保留の受注の一覧, 選んだ受注]}
 actions:

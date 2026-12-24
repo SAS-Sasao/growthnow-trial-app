@@ -28,7 +28,7 @@ search:
   - {name: 医療機関名, tab: 医療機関, kind: 部分一致, maps_to: 医療機関.医療機関名, type: string(100), note: 医療機関名とカナのどちらにも当てる（API-038 の keyword）}
   - {name: 医療機関種別, tab: 医療機関, kind: 複数選択, maps_to: 医療機関.医療機関種別, type: enum}
   - {name: 担当営業所, tab: 医療機関, kind: 選択, maps_to: 医療機関.担当営業所, type: string(4)}
-  - {name: 担当営業, tab: 医療機関, kind: 選択, maps_to: 医療機関.担当営業, type: string(10)}
+  - {name: 担当営業, tab: 医療機関, kind: 選択, maps_to: 医療機関.担当営業, type: string(36)}
   - {name: 取引状態, tab: 医療機関, kind: 選択, maps_to: 医療機関.取引状態, type: enum, default: 取引中}
   - {name: 締め日区分, tab: 医療機関, kind: 選択, maps_to: 医療機関.締め日区分, type: enum}
   - {name: 請求先, tab: 医療機関, kind: 一致, maps_to: 医療機関.請求先, type: string(10)}
@@ -47,7 +47,7 @@ search:
   - {name: 適用日, tab: 契約単価, kind: 一致, maps_to: 契約単価.適用開始日, type: date, default: 今日, note: その日に当たる契約単価（適用開始日〜適用終了日の間）を出す}
   - {name: 適用開始日, tab: 契約単価, kind: 範囲, maps_to: 契約単価.適用開始日, type: date}
   - {name: 承認状態, tab: 契約単価, kind: 複数選択, maps_to: 契約単価.承認状態, type: enum, default: 指定なし（営業所長のときは 入力）}
-  - {name: 入力者, tab: 契約単価, kind: 選択, maps_to: 契約単価.入力者, type: string(10)}
+  - {name: 入力者, tab: 契約単価, kind: 選択, maps_to: 契約単価.入力者, type: string(36)}
 list:
   columns:
     - "医療機関のタブ: 医療機関コード・医療機関名・医療機関種別・担当営業所・担当営業・締め日区分・取引状態・販売許可の有効期限（いちばん近いもの）"
@@ -69,7 +69,7 @@ fields:
   - {name: 医療機関名, io: 表示, area: 一覧, maps_to: 医療機関.医療機関名, type: string(100)}
   - {name: 医療機関種別, io: 表示, area: 一覧, maps_to: 医療機関.医療機関種別, type: enum}
   - {name: 担当営業所, io: 表示, area: 一覧, maps_to: 医療機関.担当営業所, type: string(4), format: 営業所名で出す}
-  - {name: 担当営業, io: 表示, area: 一覧, maps_to: 医療機関.担当営業, type: string(10), format: 社員の氏名で出す}
+  - {name: 担当営業, io: 表示, area: 一覧, maps_to: 医療機関.担当営業, type: string(36), format: 社員の氏名で出す}
   - {name: 締め日区分, io: 表示, area: 一覧, maps_to: 医療機関.締め日区分, type: enum}
   - {name: 取引状態, io: 表示, area: 一覧, maps_to: 医療機関.取引状態, type: enum}
   - {name: 販売許可の有効期限, io: 表示, area: 一覧, maps_to: 販売許可.有効期限, type: date, format: 60 日以内に切れるものは「期限が近い」と文字で添える}
@@ -91,8 +91,8 @@ fields:
   - {name: 適用終了日, io: 表示, area: 一覧, maps_to: 契約単価.適用終了日, type: date, format: 9999-12-31 は空で出す}
   - {name: 契約単価, io: 表示, area: 一覧, maps_to: 契約単価.契約単価, type: "decimal(12,2)"}
   - {name: 承認状態, io: 表示, area: 一覧, maps_to: 契約単価.承認状態, type: enum}
-  - {name: 入力者, io: 表示, area: 一覧, maps_to: 契約単価.入力者, type: string(10), format: 社員の氏名で出す}
-  - {name: 承認者, io: 表示, area: 一覧, maps_to: 契約単価.承認者, type: string(10), format: 社員の氏名で出す}
+  - {name: 入力者, io: 表示, area: 一覧, maps_to: 契約単価.入力者, type: string(36), format: 社員の氏名で出す}
+  - {name: 承認者, io: 表示, area: 一覧, maps_to: 契約単価.承認者, type: string(36), format: 社員の氏名で出す}
   - {name: 差し戻し理由, io: 表示, area: 一覧, maps_to: 契約単価.差し戻し理由, type: string(200)}
 events:
   - {trigger: 画面を開く, action: 使える役割のタブを出し、選択肢（営業所・社員・医療機器分類）を取る, api: API-062}

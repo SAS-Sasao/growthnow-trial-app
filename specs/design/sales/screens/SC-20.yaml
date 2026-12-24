@@ -82,6 +82,7 @@ events:
   - {trigger: 請求書の PDF を見るのボタン（発行していない）, action: 開かない, api: API-065, message: MSG-08}
   - {trigger: 請求書を取り消すのボタン（SH-04）, action: 取消理由を入れて確認の窓を出し、請求書を取り消す。取り消しの売上仕訳ができる, api: API-066, fn: FN-025, message: MSG-03}
   - {trigger: 請求書を取り消すのボタン（消込がある）, action: 取り消さず、先に消込を取り消すよう出す, api: API-066, message: MSG-04}
+  - {trigger: 請求書を取り消すのボタン（もう取り消されている）, action: 取り消さない, api: API-066, message: MSG-13}
   - {trigger: 請求書を出し直すのボタン（SH-04。取り消した請求書のときだけ出す）, action: 直した後の出荷実績・消費報告から新しい請求書を作って発行する, api: API-067, fn: FN-026, message: MSG-05}
   - {trigger: 請求書を出し直すのボタン（他の人が先に取り消しを戻した・取り消していない）, action: 出し直さない, api: API-067, message: MSG-11}
   - {trigger: 郵送用の請求書ファイルを出すのボタン, action: 締めを選び、郵送を求める医療機関の請求書をまとめた印刷用の PDF を出す, api: API-069, fn: FN-026, message: MSG-06}
@@ -102,6 +103,7 @@ messages:
   - {id: MSG-08, kind: エラー, text: 発行していない請求書です, when: 締めただけ・取り消した（INVOICE_NOT_ISSUED）}
   - {ref: MSG-C01, when: 版が違う（VERSION_CONFLICT）}
   - {ref: MSG-C15, vars: {対象: 請求書のファイル}, when: 作れなかった（REPORT_OUTPUT_FAILED）}
+  - {id: MSG-13, kind: エラー, text: この請求書は取り消せません, when: もう取り消してある（INVOICE_NOT_CANCELLABLE）}
   - {id: MSG-11, kind: エラー, text: 先に請求書を取り消してください, when: 取り消していない請求書から出し直そうとした（INVOICE_NOT_CANCELLED）}
 
   - {ref: MSG-C11, vars: {操作: 請求書の取り消し}}

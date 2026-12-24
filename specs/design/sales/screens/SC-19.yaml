@@ -51,7 +51,7 @@ fields:
   - {name: 単価, io: 表示, area: 一覧, maps_to: 消費報告明細.単価, type: "decimal(12,2)", format: 1 個の単価を小数 2 桁で出す（DC-136）}
   - {name: 金額, io: 表示, area: 一覧, maps_to: 消費報告明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
   - {name: 状態, io: 表示, area: 一覧, maps_to: 消費報告明細.状態, type: enum}
-  - {name: 確認者, io: 表示, area: 一覧, maps_to: 消費報告明細.確認者, type: string(10), format: 社員の氏名で出す}
+  - {name: 確認者, io: 表示, area: 一覧, maps_to: 消費報告明細.確認者, type: string(36), format: 社員の氏名で出す}
 events:
   - {trigger: 画面を開く, action: 既定の条件で消費の報告を探す, api: API-028}
   - {trigger: 探すのボタン, action: 条件で消費の報告を探す, api: API-028, message: MSG-C10}

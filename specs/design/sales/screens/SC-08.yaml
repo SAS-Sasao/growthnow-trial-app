@@ -8,7 +8,10 @@ purpose: >-
   営業所長には承認待ちの一覧を出し、選んで承認・差し戻す
 roles: [SH-02, SH-01]
 inquiry: [INQ-177, INQ-121]
-decided_by: [DC-109, DC-153, DC-156]
+decided_by: [DC-109, DC-153, DC-156, DC-177, DC-181, DC-182]
+basis:
+  - 承認・差し戻しができるのは役割 営業所長（BRANCH_MANAGER。営業の中の役職）の人だけ。営業（SH-01）は見るだけ（DC-177）
+  - 前に始まった期間は、承認のときに新しい適用開始日の前日で閉じる。同じ日かその後に始まる期間がもうあるときは承認しない（DC-182）
 pattern: PT-12
 slots: {detail: [承認待ちの条件（営業所長）, 承認待ちの一覧（営業所長）, 契約単価, 同じ組の履歴]}
 actions:
@@ -41,12 +44,12 @@ fields:
 - {name: 商品, area: 契約単価, io: 入力, maps_to: 契約単価.商品, type: string(20), required: true, check: 商品マスタにあること（名前で引ける）。登録のときだけ入れる}
 - {name: 商品名, area: 契約単価, io: 表示, maps_to: 商品.商品名, type: string(200)}
 - {name: 適用開始日, area: 契約単価, io: 入力, maps_to: 契約単価.適用開始日, type: date, required: true, check: 登録のときだけ入れる}
-- {name: 適用終了日, area: 契約単価, io: 入力, maps_to: 契約単価.適用終了日, type: date, required: true, default: "9999-12-31", check: 適用開始日以後}
+- {name: 適用終了日, area: 契約単価, io: 入力, maps_to: 契約単価.適用終了日, type: date, check: 適用開始日以後。空は終わりなし（DC-182）}
 - {name: 契約単価, area: 契約単価, io: 入力, maps_to: 契約単価.契約単価, type: "decimal(12,2)", required: true, min: 0.01, check: 販売単位あたり・税抜・小数 2 桁・0.01 円以上（DC-153）}
 - {name: 標準単価, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 標準単価.標準単価, type: "decimal(12,2)", check: 比べるために出す}
 - {name: 承認状態, area: 契約単価, io: 表示, maps_to: 契約単価.承認状態, type: enum}
-- {name: 入力者, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 契約単価.入力者, type: string(10)}
-- {name: 承認者, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認者, type: string(10)}
+- {name: 入力者, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 契約単価.入力者, type: string(36)}
+- {name: 承認者, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認者, type: string(36)}
 - {name: 承認日時, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認日時, type: timestamp}
 - {name: 差し戻し理由, area: 契約単価, io: 入力, maps_to: 契約単価.差し戻し理由, type: string(200), check: 差し戻すときは必須。営業事務には表示だけ}
 events:
@@ -55,6 +58,7 @@ events:
 - {trigger: 契約単価を変更のボタン（営業事務。入力・差し戻しのものだけ）, action: 契約単価を直す。差し戻しは入力に戻る, api: API-059, fn: [FN-036], message: MSG-C14}
 - {trigger: 承認して当てるのボタン（営業所長）, action: 契約単価を承認し、同じ組で期間が重なる古い行の適用終了日を閉じる, api: API-060, fn: [FN-036, FN-007], message: MSG-03}
 - {trigger: 差し戻すのボタン（営業所長）, action: 差し戻し理由を入れさせて差し戻す, api: API-061, fn: [FN-036], message: MSG-04}
+- {trigger: 承認のとき、同じ日かその後に始まる期間がもうある, action: 承認しない, api: API-060, message: MSG-09}
 - {trigger: 承認した契約単価を直そうとした, action: 直さない（新しい適用開始日で登録させる）, api: API-059, message: MSG-05}
 - {trigger: もう承認待ちでない, action: 保存せず、最新の内容を読み直させる, api: [API-059, API-060, API-061], message: MSG-06}
 - {trigger: 版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-059, API-060, API-061], message: MSG-C01}
@@ -69,6 +73,7 @@ messages:
 - {id: MSG-06, kind: エラー, text: この契約単価は承認待ちではありません。最新の内容を読み直してください, when: NOT_PENDING_APPROVAL}
 - {ref: MSG-C10, vars: {対象: 契約単価}}
 - {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります, when: DUPLICATE_KEY, own: 重なる組（医療機関・商品・適用開始日）を示して直せるようにする}
+- {id: MSG-09, kind: エラー, text: 同じ期間に始まる単価がもうあります, when: PRICE_PERIOD_OVERLAP}
 - {ref: MSG-C12}
 
 - {ref: MSG-C01}

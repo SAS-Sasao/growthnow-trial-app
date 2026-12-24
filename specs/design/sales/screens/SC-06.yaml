@@ -5,9 +5,9 @@
 id: SC-06
 purpose: >-
   医療機関マスタを登録・変更する。区画ごとに直す役割が違う: 医療機関の基本の項目・納品先・90 日未満の了承は営業事務、請求の設定と与信限度は経理、
-  販売許可（種別・有効期限）は品質保証・薬事の部署。マスタ一覧から開く
+  販売許可（種別・有効期限）は品質保証・薬事の部署。新規の登録は営業事務が 1 人でできる（請求の設定も登録のときだけ営業事務が入れる）。マスタ一覧から開く
 roles: [SH-02, SH-04, SH-05]
-decided_by: [DC-109, DC-118, DC-129, DC-134]
+decided_by: [DC-109, DC-118, DC-129, DC-134, DC-144, DC-179]
 pattern: PT-08
 slots: {sections: [基本（営業事務）, 請求の設定（経理）, 与信限度（経理）, 販売許可（品質保証・薬事）, 90 日未満の了承（営業事務）, 納品先（営業事務）]}
 actions:
@@ -29,7 +29,7 @@ layout:
   - {name: 与信限度（経理）, items: [与信限度額, 設定日, 設定者]}
   - {name: 販売許可（品質保証・薬事）, items: [許可種別, 有効開始日, 有効期限, 許可番号, 確認日, 確認者]}
   - {name: 90 日未満の了承（営業事務）, items: [了承状態, 了承日, 了承者役職]}
-  - {name: 納品先（営業事務）, items: [納品先コード, 納品先名, 納品先の郵便番号, 納品先の住所, 納品先の電話番号, 出荷物流センター, 利用状態]}
+  - {name: 納品先（営業事務）, items: [納品先コード, 納品先名, 病院部署コード, 納品先の郵便番号, 納品先の住所, 納品先の電話番号, 出荷物流センター, 利用状態]}
   - {name: 操作, items: [医療機関を登録, 医療機関を変更, 請求の設定を変更, 与信限度を設定, 販売許可を登録, 販売許可を変更, 了承を登録, 納品先を足す, 納品先を変更, 一覧へ戻る]}
 fields:
 - {name: 医療機関コード, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.医療機関コード, type: string(10), required: true, check: 登録のときだけ入れる。重ならないこと（DUPLICATE_KEY）}
@@ -37,7 +37,7 @@ fields:
 - {name: 医療機関名カナ, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.医療機関名カナ, type: string(100), check: 全角カタカナ}
 - {name: 医療機関種別, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.医療機関種別, type: enum, required: true}
 - {name: 担当営業所, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.担当営業所, type: string(4), required: true, check: 営業所の表から選ぶ（API-062）}
-- {name: 担当営業, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.担当営業, type: string(10), check: 担当営業所の在籍の社員から選ぶ}
+- {name: 担当営業, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.担当営業, type: string(36), check: 担当営業所の在籍の社員から選ぶ}
 - {name: 郵便番号, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.郵便番号, type: string(8), check: 999-9999 の形}
 - {name: 住所, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.住所, type: string(200)}
 - {name: 電話番号, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.電話番号, type: string(20), check: 数字とハイフン}
@@ -47,24 +47,25 @@ fields:
 - {name: EDI 取引先コード, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.EDI 取引先コード, type: string(20), check: EDI 接続有無が有のとき必須}
 - {name: 取引状態, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.取引状態, type: enum, required: true, default: 取引中}
 - {name: 取引停止日, area: 基本（営業事務）, io: 入力, maps_to: 医療機関.取引停止日, type: date, check: 取引状態が取引停止のとき必須}
-- {name: 請求先, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.請求先, type: string(10), required: true, check: 請求先マスタから名前・振込名義カナで引いて選ぶ（API-048）}
-- {name: 締め日区分, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.締め日区分, type: enum, required: true, default: 月末, check: 法人で一括の請求先に属する医療機関は、請求先の締め日にそろえる（DC-118）}
+- {name: 請求先, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.請求先, type: string(10), required: true, check: 請求先マスタから名前・振込名義カナで引いて選ぶ（API-048）。登録のときは営業事務が選び、登録の後に直せるのは経理だけ（DC-179）}
+- {name: 締め日区分, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.締め日区分, type: enum, required: true, default: 月末, check: 法人で一括の請求先に属する医療機関は、請求先の締め日にそろえる（DC-118）。法人で一括の請求先を選ぶと、請求先の締め日区分を写して出す。登録の後に直せるのは経理だけ（DC-179）}
 - {name: 請求書郵送要否, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.請求書郵送要否, type: boolean, required: true, default: "false"}
 - {name: ロット番号記載要否, area: 請求の設定（経理）, io: 入力, maps_to: 医療機関.ロット番号記載要否, type: boolean, required: true, default: "false"}
 - {name: 与信限度額, area: 与信限度（経理）, io: 入力, maps_to: 与信限度.与信限度額, type: "decimal(12,0)", required: true, min: 0, check: 円・税込。3 桁ごとのカンマで出す。法人で一括の請求先に属する医療機関は、請求先ごとに 1 つの限度を使う（DC-129・DC-134）}
 - {name: 設定日, area: 与信限度（経理）, io: 表示, maps_to: 与信限度.設定日, type: date}
-- {name: 設定者, area: 与信限度（経理）, io: 表示, maps_to: 与信限度.設定者, type: string(10)}
+- {name: 設定者, area: 与信限度（経理）, io: 表示, maps_to: 与信限度.設定者, type: string(36)}
 - {name: 許可種別, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.許可種別, type: string(4), required: true, check: 販売許可種別の表から選ぶ（API-062）}
 - {name: 有効開始日, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効開始日, type: date, required: true}
 - {name: 有効期限, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.有効期限, type: date, required: true, check: 有効開始日より後。60 日以内に切れるものは琥珀の印}
 - {name: 許可番号, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.許可番号, type: string(40), required: true}
 - {name: 確認日, area: 販売許可（品質保証・薬事）, io: 入力, maps_to: 販売許可.確認日, type: date, required: true, default: 今日, check: 今日以前}
-- {name: 確認者, area: 販売許可（品質保証・薬事）, io: 表示, maps_to: 販売許可.確認者, type: string(10), check: ログインした人}
+- {name: 確認者, area: 販売許可（品質保証・薬事）, io: 表示, maps_to: 販売許可.確認者, type: string(36), check: ログインした人}
 - {name: 了承状態, area: 90 日未満の了承（営業事務）, io: 入力, maps_to: 短期限品了承.了承状態, type: enum, required: true}
 - {name: 了承日, area: 90 日未満の了承（営業事務）, io: 入力, maps_to: 短期限品了承.了承日, type: date, required: true, check: 今日以前}
 - {name: 了承者役職, area: 90 日未満の了承（営業事務）, io: 入力, maps_to: 短期限品了承.了承者役職, type: string(60), required: true}
 - {name: 納品先コード, area: 納品先（営業事務）, io: 入力, maps_to: 納品先.納品先コード, type: string(14), required: true, check: 足すときだけ入れる。1 つの医療機関に最大 40（DESTINATION_LIMIT_OVER）}
 - {name: 納品先名, area: 納品先（営業事務）, io: 入力, maps_to: 納品先.納品先名, type: string(100), required: true}
+- {name: 病院部署コード, area: 納品先（営業事務）, io: 入力, maps_to: 納品先.病院部署コード, type: string(20), check: EDI でつなぐ病院が注文に入れる部署のコード。EDI の注文を納品先に当てるために使う（DC-144）}
 - {name: 納品先の郵便番号, area: 納品先（営業事務）, io: 入力, maps_to: 納品先.郵便番号, type: string(8)}
 - {name: 納品先の住所, area: 納品先（営業事務）, io: 入力, maps_to: 納品先.住所, type: string(200), required: true}
 - {name: 納品先の電話番号, area: 納品先（営業事務）, io: 入力, maps_to: 納品先.電話番号, type: string(20)}
@@ -82,8 +83,10 @@ events:
 - {trigger: 納品先を変更のボタン（営業事務）, action: 納品先を直す・停止にする, api: API-043, fn: [FN-032], message: MSG-C14}
 - {trigger: 登録でコードが重なった, action: 登録しない, api: [API-040, API-042, API-044], message: MSG-C16}
 - {trigger: 法人で一括の請求先と締め日区分が違う, action: 保存しない, api: [API-040, API-041], message: MSG-05}
+- {trigger: 医療機関ごとの請求先に 2 つ目の医療機関を結び付けようとした, action: 保存しない, api: [API-040, API-041], message: MSG-06}
+- {trigger: 締めが動いていて請求先か医療機関の行を取れない, action: 保存せず、もう一度押させる, api: [API-040, API-041], message: MSG-C02}
 - {trigger: 納品先が 40 を超える, action: 足さない, api: API-042, message: MSG-04}
-- {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-041, API-043, API-045, API-046, API-047], message: MSG-C01}
+- {trigger: 変更で直す行（医療機関・納品先・販売許可・与信限度・了承）の版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-041, API-043, API-045, API-046, API-047], message: MSG-C01}
 - {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-21, message: MSG-C12}
 messages:
 - {ref: MSG-C13, vars: {対象: 入力した内容}}
@@ -91,5 +94,7 @@ messages:
 - {ref: MSG-C16, vars: {対象: コード}, when: DUPLICATE_KEY}
 - {id: MSG-04, kind: エラー, text: 1 つの医療機関に置ける納品先は 40 までです。使わない納品先を停止にしてください, when: DESTINATION_LIMIT_OVER}
 - {id: MSG-05, kind: エラー, text: 同じ請求先の医療機関と締め日区分が違います。請求先の締め日にそろえてください, when: CLOSING_GROUP_MISMATCH}
+- {id: MSG-06, kind: エラー, text: 医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます, when: BILLING_TYPE_MISMATCH}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
+- {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {ref: MSG-C12}

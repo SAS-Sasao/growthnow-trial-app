@@ -45,7 +45,7 @@ fields:
   - {name: 受付者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.受付者, type: string(36), format: 利用者の氏名で出す}
   - {name: 税抜合計金額, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.税抜合計金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
   - {name: 与信判定, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信判定, type: enum}
-  - {name: 与信承認者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認者, type: string(10), format: 社員の氏名で出す}
+  - {name: 与信承認者, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認者, type: string(36), format: 社員の氏名で出す}
   - {name: 与信承認日時, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.与信承認日時, type: timestamp}
   - {name: 備考, io: 表示, area: 受注の見出し, maps_to: 受注ヘッダ.備考, type: string(400)}
   - {name: 明細番号, io: 表示, area: 明細, maps_to: 受注明細.明細番号, type: integer}
