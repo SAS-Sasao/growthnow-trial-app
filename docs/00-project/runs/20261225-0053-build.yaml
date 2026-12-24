@@ -23,7 +23,7 @@ escalations: []
 changed_ids: []
 decisions: []
 result: 完了
-pr: null
+pr: 27
 notes:
   - "spec/v1 の本文の feature に sales/access がある。specs/ は spec/v1 と差が無い"
   - "単体とシナリオの赤は、どれも組み立ての部品が無いことによる。テストの中の期待まで進んで落ちたのではない"
