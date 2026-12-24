@@ -3,7 +3,7 @@
 id: SC-07
 purpose: 本社の商品部が商品マスタを登録・変更する。医療機器分類・GS1 バーコード番号・単位と入数・ロット番号/シリアル番号/使用期限の管理の要否と、標準単価（適用の開始日つき）を持つ
 roles: [SH-20]
-decided_by: [DC-109]
+decided_by: [DC-109, DC-182]
 pattern: PT-08
 slots: {sections: [商品, 単位, 管理の要否, 標準単価の履歴]}
 actions:
@@ -50,10 +50,11 @@ events:
 - {trigger: 変更で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-055, message: MSG-C01}
 - {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-21, message: MSG-C12}
 messages:
-- {ref: MSG-C13, vars: {対象: 入力した内容}}
-- {ref: MSG-C14, vars: {対象: 入力した内容}}
+- {ref: MSG-C13, vars: {対象: 商品}, when: 商品を登録のボタン}
+- {ref: MSG-C13, vars: {対象: 標準単価}, when: 標準単価を足すのボタン}
+- {ref: MSG-C14, vars: {対象: 商品}, when: 商品を変更のボタン}
 - {id: MSG-03, kind: エラー, text: 高度管理医療機器は GS1 バーコード番号が無いと登録できません, when: GTIN_REQUIRED}
-- {id: MSG-04, kind: エラー, text: 同じ期間に始まる単価がもうあります, when: PRICE_PERIOD_OVERLAP}
-- {ref: MSG-C16, vars: {対象: コード}, when: DUPLICATE_KEY}
+- {id: MSG-04, kind: エラー, text: 同じ期間に始まる単価がもうあります。適用開始日を、その単価より後の日にしてください, when: PRICE_PERIOD_OVERLAP}
+- {ref: MSG-C16, vars: {対象: 商品コードか GS1 バーコード番号}, when: DUPLICATE_KEY}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}

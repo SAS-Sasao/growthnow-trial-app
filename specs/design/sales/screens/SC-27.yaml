@@ -10,8 +10,8 @@ decided_by: [DC-155]
 pattern: PT-06
 slots: {header: [病院と棚卸の日], lines: [数えた数]}
 actions:
-  - {label: 預託在庫を出す, kind: 通常}
   - {label: 棚卸差を登録, kind: 主}
+  - {label: 預託在庫を出す, kind: 通常}
   - {label: 消費報告確認へ, kind: 通常}
   - {label: メニューに戻る, kind: 戻る}
 layout:
@@ -19,7 +19,7 @@ layout:
   - {name: 見出し, items: [画面の名前, ログインした人]}
   - {name: 病院と棚卸の日, items: [病院, 病院名, 棚卸日, 前回の棚卸日]}
   - {name: 数えた数, items: [商品, 商品名, ロット番号, 使用期限, 預託数量, 数えた数, 差]}
-  - {name: 操作, items: [預託在庫を出す, 棚卸差を登録, 消費報告確認へ, メニューに戻る]}
+  - {name: 操作, items: [棚卸差を登録, 預託在庫を出す, 消費報告確認へ, メニューに戻る]}
 fields:
 - {name: 病院, area: 病院と棚卸の日, io: 入力, maps_to: 消費報告ヘッダ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院（85 か所）から名前で選ぶ}
 - {name: 病院名, area: 病院と棚卸の日, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
@@ -42,8 +42,8 @@ events:
 - {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
 - {ref: MSG-C08, vars: {対象: 預託在庫, 上限: '1,000'}, when: RESULT_LIMIT_OVER}
-- {id: MSG-01, kind: 完了, text: 棚卸差を消費報告として登録しました（＜件数＞ 行）。請求対象になります, when: 登録できた, own: 登録した行数と請求対象になることを伝える}
-- {id: MSG-02, kind: エラー, text: 預託在庫に無いロットか、残りを超える差があります, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
+- {id: MSG-01, kind: 完了, text: "棚卸差を消費報告として登録しました（{件数} 行）。請求対象になります", when: 登録できた, own: 登録した行数と請求対象になることを伝える}
+- {id: MSG-02, kind: エラー, text: 預託在庫に無いロットか、残りを超える差があります。預託在庫を出し直して、数えた数を確認してください, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}
 - {id: MSG-05, kind: 注意, text: 数えた数がシステムの残りより多い行があります。この行は登録しません。原因を調べて、元の消費報告を直してください, when: 負の差がある}

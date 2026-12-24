@@ -10,20 +10,21 @@ roles: [SH-05, SH-01]
 inquiry: [INQ-177]
 decided_by: [DC-156, DC-158]
 pattern: PT-01
-slots: {extra: [回収の対象, 検索の状況, 出荷先の一覧, 預託在庫の残り, 出荷停止]}
+slots: {extra: [検索の状況, 預託在庫の残り, 出荷停止]}
 actions:
   - {label: 回収の対象を探す, kind: 主}
   - {label: 一覧を CSV で出す, kind: 通常}
   - {label: このロットを出荷停止, kind: 取り返せない, confirm: MSG-04}
+  - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
-  - {name: 回収の対象, items: [商品, 商品名, ロット番号, シリアル番号, 出荷日]}
+  - {name: 検索条件, items: [商品, 商品名, ロット番号, シリアル番号, 出荷日, 回収の対象を探すのボタン]}
   - {name: 検索の状況, items: [検索の番号, 受け付けた時刻, 状況]}
-  - {name: 出荷先の一覧, items: [医療機関, 医療機関名, 納品先名, 出荷日, 商品, ロット番号, シリアル番号, 使用期限, 出荷数量, 元の受注番号, 保管出荷実績か]}
+  - {name: 一覧, items: [医療機関, 医療機関名, 納品先名, 出荷日, 商品, ロット番号, シリアル番号, 使用期限, 出荷数量, 元の受注番号, 保管出荷実績か]}
   - {name: 預託在庫の残り, items: [病院, 病院名, ロット番号, 預託数量]}
   - {name: 出荷停止, items: [出荷停止, 出荷停止理由, 出荷停止日時, 倉庫通知日時]}
-  - {name: 操作, items: [回収の対象を探す, 一覧を CSV で出す, ロットを出荷停止にする]}
+  - {name: 操作, items: [一覧を CSV で出す, このロットを出荷停止, メニューに戻る]}
 search:
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
 - {name: ロット番号, kind: 一致, maps_to: ロット.ロット番号}
@@ -34,37 +35,39 @@ list:
   sort: [{by: 医療機関, order: 昇順}, {by: 出荷日, order: 降順}]
   page: {size: 50, max: 1000, over: 画面には 1000 件まで出し、全件は CSV で出す（CSV に上限は置かない。DC-156・DC-158）}
 fields:
-- {name: 商品, area: 回収の対象, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: 商品マスタにあること（API-052。名前・GS1 バーコード番号でも引ける）}
-- {name: 商品名, area: 回収の対象, io: 表示, maps_to: 商品.商品名, type: string(200)}
-- {name: ロット番号, area: 回収の対象, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: ロット番号管理要否が要の商品は、ロット番号かシリアル番号のどちらかが必須。管理しない商品は空にして出荷日の範囲で探す}
-- {name: シリアル番号, area: 回収の対象, io: 入力, maps_to: 出荷実績明細.シリアル番号, type: string(40)}
-- {name: 出荷日（から）, area: 回収の対象, io: 入力, maps_to: 出荷実績ヘッダ.出荷日, type: date, check: ロット番号を管理しない商品では必須}
-- {name: 出荷日（まで）, area: 回収の対象, io: 入力, maps_to: 出荷実績ヘッダ.出荷日, type: date, check: 出荷日（から）以後}
+- {name: 商品, area: 検索条件, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: 商品マスタにあること（API-052。名前・GS1 バーコード番号でも引ける）}
+- {name: 商品名, area: 検索条件, io: 表示, maps_to: 商品.商品名, type: string(200)}
+- {name: ロット番号, area: 検索条件, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: ロット番号管理要否が要の商品は、ロット番号かシリアル番号のどちらかが必須。管理しない商品は空にして出荷日の範囲で探す}
+- {name: シリアル番号, area: 検索条件, io: 入力, maps_to: 出荷実績明細.シリアル番号, type: string(40)}
+- {name: 出荷日（から）, area: 検索条件, io: 入力, maps_to: 出荷実績ヘッダ.出荷日, type: date, check: ロット番号を管理しない商品では必須}
+- {name: 出荷日（まで）, area: 検索条件, io: 入力, maps_to: 出荷実績ヘッダ.出荷日, type: date, check: 出荷日（から）以後}
 - {name: 状況, area: 検索の状況, io: 表示, type: "enum(受付確定,検索中,検索済,0 件)", check: 10 分以内に出す。検索中は経過の時間を出し、画面を離れても検索の番号で戻れる}
-- {name: 医療機関, area: 出荷先の一覧, io: 表示, maps_to: 受注ヘッダ.医療機関, type: string(10)}
-- {name: 医療機関名, area: 出荷先の一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 出荷日, area: 出荷先の一覧, io: 表示, maps_to: 出荷実績ヘッダ.出荷日, type: date}
-- {name: 出荷数量, area: 出荷先の一覧, io: 表示, maps_to: 出荷実績明細.出荷数量, type: integer}
-- {name: 使用期限, area: 出荷先の一覧, io: 表示, maps_to: ロット.使用期限, type: date}
-- {name: 元の受注番号（保管）, area: 出荷先の一覧, io: 表示, maps_to: 保管出荷実績.元受注番号, type: string(20), check: 6〜15 年前の保管出荷実績の行だけ}
+- {name: 医療機関, area: 一覧, io: 表示, maps_to: 受注ヘッダ.医療機関, type: string(10)}
+- {name: 医療機関名, area: 一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 出荷日, area: 一覧, io: 表示, maps_to: 出荷実績ヘッダ.出荷日, type: date}
+- {name: 出荷数量, area: 一覧, io: 表示, maps_to: 出荷実績明細.出荷数量, type: integer}
+- {name: 使用期限, area: 一覧, io: 表示, maps_to: ロット.使用期限, type: date}
+- {name: 元の受注番号（保管）, area: 一覧, io: 表示, maps_to: 保管出荷実績.元受注番号, type: string(20), check: 6〜15 年前の保管出荷実績の行だけ}
 - {name: 預託数量, area: 預託在庫の残り, io: 表示, maps_to: 預託在庫.預託数量, type: integer, check: 返品・引き上げ・棚卸差を差し引いた残り（最小単位）}
 - {name: 出荷停止, area: 出荷停止, io: 表示, maps_to: ロット.出荷停止, type: boolean}
 - {name: 出荷停止理由, area: 出荷停止, io: 入力, maps_to: ロット.出荷停止理由, type: string(200), check: ロットを出荷停止にするときは必須}
 - {name: 出荷停止日時, area: 出荷停止, io: 表示, maps_to: ロット.出荷停止日時, type: timestamp}
-- {name: 倉庫通知日時, area: 出荷停止, io: 表示, maps_to: ロット.倉庫通知日時, type: timestamp, check: 登録から 15 分を過ぎて空なら琥珀の印}
+- {name: 倉庫通知日時, area: 出荷停止, io: 表示, maps_to: ロット.倉庫通知日時, type: timestamp, check: 登録から 15 分を過ぎて空なら注意の印}
 events:
 - {trigger: 回収の対象を探すのボタン, action: 検索を受け付けて検索の番号を出し、結果が出るまで状況を出す, api: API-035, fn: [FN-030], message: MSG-01}
 - {trigger: 検索の結果が出た（状況を見に行く）, action: 出荷先の一覧と預託在庫の残りを出す, api: API-036, fn: [FN-031], message: MSG-02}
 - {trigger: 一覧を CSV で出すのボタン, action: 回収対象一覧の CSV を出す（出力として操作記録に残る）, api: API-036, fn: [FN-031], message: MSG-C15}
-- {trigger: ロットを出荷停止にするのボタン（SH-05 だけに出す）, action: 出荷停止理由を入れさせ、確認してからロットを出荷停止にし、倉庫管理システムへ知らせる送信待ちに入れる, api: API-037, fn: [FN-030, FN-013], message: MSG-04}
+- {trigger: このロットを出荷停止のボタン（SH-05 だけに出す）, action: 出荷停止理由を入れさせ、確認してからロットを出荷停止にし、倉庫管理システムへ知らせる送信待ちに入れる, api: API-037, fn: [FN-030, FN-013], message: MSG-04}
 - {trigger: 出荷停止にしたロットがもう出荷停止だった, action: 何もしない, api: API-037, message: MSG-05}
 - {trigger: 出荷停止で版が合わない, action: 保存せず、最新の内容を読み直させる, api: API-037, message: MSG-C01}
+- {trigger: メニューに戻るのボタン（Esc）, action: 出荷停止理由の入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
-- {id: MSG-01, kind: 案内, text: 回収の対象を探しています（検索の番号 ＜検索の番号＞）。結果は 10 分以内に出ます, when: 受付確定}
+- {id: MSG-01, kind: 案内, text: "回収の対象を探しています（検索の番号 {検索の番号}）。結果は 10 分以内に出ます", when: 受付確定}
 - {id: MSG-02, kind: 案内, text: 指定した商品・ロット番号の出荷はありません, when: 0 件, own: 検索の対象（商品・ロット番号）を示して、出荷が無いことを伝える}
 - {ref: MSG-C15, vars: {対象: 回収対象の一覧}, when: REPORT_OUTPUT_FAILED}
-- {id: MSG-04, kind: 確認, text: ロット ＜ロット番号＞ を出荷停止にします。倉庫管理システムへ 15 分以内に知らせます。よいですか, when: 出荷停止の前}
+- {id: MSG-04, kind: 確認, text: "ロット {ロット番号} を出荷停止にします。倉庫管理システムへ 15 分以内に知らせます。よいですか", when: 出荷停止の前}
 - {id: MSG-05, kind: 注意, text: このロットはもう出荷停止です, when: LOT_ALREADY_STOPPED}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C03, when: DUPLICATE_REQUEST}
 - {ref: MSG-C04, when: IDEMPOTENCY_KEY_MISMATCH}
+- {ref: MSG-C12}

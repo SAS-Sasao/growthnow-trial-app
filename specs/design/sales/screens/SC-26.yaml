@@ -1,26 +1,27 @@
 # 画面の詳細（ux-designer A・2026-12-21 に足した画面）。画面詳細設計書 DOC-D23 の元
 # 根拠: INQ-087・DC-036（預託在庫の引き上げはある。月 50 明細。ロット番号ごとに記録して預託在庫を直す）・TM-041・FN-022・API-034/023/062
-# 使う人（roles）は要件に無い。API-034 の x-roles の仮置き（SH-21・SH-02）に合わせ、INQ-175 で確認する
+# 使う人（roles）は要件に無い。API-034 の x-roles の仮置き（SH-21・SH-02）に合わせ、INQ-175 で確認する。営業所長は自分の営業所の医療機関の分（DC-186）
 # 探す手がかり: 病院を選び、その病院の預託在庫からロットを選ぶ（使用期限の近いもの・出荷停止のロットを引き上げる場面が多い）
 id: SC-26
 purpose: 病院に置いた預託在庫を持ち帰った分を、ロット番号ごとに記録して預託在庫を減らし、戻し先の物流センターを残す
-roles: [SH-02, SH-21]
+roles: [SH-02, SH-21, 営業所長]
 inquiry: [INQ-175, INQ-177]
-decided_by: [DC-156]
+decided_by: [DC-156, DC-186]
 pattern: PT-02
-slots: {detail: [病院の預託在庫, 引き上げ]}
+slots: {detail: [引き上げ]}
 actions:
-  - {label: 預託在庫を出す, kind: 通常}
   - {label: 引き上げを登録, kind: 主}
+  - {label: 預託在庫を出す, kind: 通常}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
-  - {name: 病院の預託在庫, items: [病院, 病院名, 商品, 商品名, ロット番号, 使用期限, 出荷停止, 預託数量]}
-  - {name: 引き上げ, items: [引き上げ日, 引き上げ数量, 戻し先物流センター, 引き上げ理由]}
-  - {name: 操作, items: [預託在庫を出す, 引き上げを登録, メニューに戻る]}
+  - {name: 検索条件, items: [病院, 病院名, 商品, ロット番号, 使用期限, 預託在庫を出すのボタン]}
+  - {name: 一覧, items: [商品, 商品名, ロット番号, 使用期限, 出荷停止, 預託数量]}
+  - {name: 引き上げ, items: [商品, ロット番号, 引き上げ日, 引き上げ数量, 戻し先物流センター, 引き上げ理由]}
+  - {name: 操作, items: [引き上げを登録, メニューに戻る]}
 search:
-- {name: 病院, kind: 選択, maps_to: 預託在庫.医療機関}
+- {name: 病院, kind: 一致, maps_to: 預託在庫.医療機関, note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
 - {name: ロット番号, kind: 一致, maps_to: ロット.ロット番号}
 - {name: 使用期限, kind: 範囲, maps_to: ロット.使用期限, type: date}
@@ -29,13 +30,13 @@ list:
   sort: [{by: 使用期限, order: 昇順}, {by: 商品, order: 昇順}]
   page: {size: 50, max: 1000, over: 条件を絞るよう出す（DC-156）}
 fields:
-- {name: 病院, area: 病院の預託在庫, io: 入力, maps_to: 引き上げ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院から名前で選ぶ}
-- {name: 病院名, area: 病院の預託在庫, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 商品, area: 病院の預託在庫, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: 選んだ病院の預託在庫の行から選ぶ}
-- {name: ロット番号, area: 病院の預託在庫, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: 選んだ病院の預託在庫の行から選ぶ。ロット番号を管理しない商品は空}
-- {name: 使用期限, area: 病院の預託在庫, io: 表示, maps_to: ロット.使用期限, type: date}
-- {name: 出荷停止, area: 病院の預託在庫, io: 表示, maps_to: ロット.出荷停止, type: boolean}
-- {name: 預託数量, area: 病院の預託在庫, io: 表示, maps_to: 預託在庫.預託数量, type: integer, check: 最小単位}
+- {name: 病院, area: 検索条件, io: 入力, maps_to: 引き上げ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院から名前で選ぶ}
+- {name: 病院名, area: 検索条件, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 商品, area: 引き上げ, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: 一覧で選んだ行の値が入る}
+- {name: ロット番号, area: 引き上げ, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: 一覧で選んだ行の値が入る。ロット番号を管理しない商品は空}
+- {name: 使用期限, area: 一覧, io: 表示, maps_to: ロット.使用期限, type: date}
+- {name: 出荷停止, area: 一覧, io: 表示, maps_to: ロット.出荷停止, type: boolean}
+- {name: 預託数量, area: 一覧, io: 表示, maps_to: 預託在庫.預託数量, type: integer, check: 最小単位}
 - {name: 引き上げ日, area: 引き上げ, io: 入力, maps_to: 引き上げ.引き上げ日, type: date, required: true, default: 今日, check: 今日以前}
 - {name: 引き上げ数量, area: 引き上げ, io: 入力, maps_to: 引き上げ.引き上げ数量, type: integer, required: true, min: 1, check: 最小単位。預託数量まで}
 - {name: 戻し先物流センター, area: 引き上げ, io: 入力, maps_to: 引き上げ.戻し先物流センター, type: string(4), required: true, check: 物流センターの表から選ぶ}
@@ -47,7 +48,7 @@ events:
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-034, message: MSG-C02}
 - {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
-- {id: MSG-01, kind: 完了, text: 引き上げを登録しました（引き上げ番号 ＜引き上げ番号＞）。預託在庫を減らしました, when: 登録できた, own: 引き上げ番号と預託在庫が減ったことを伝える}
+- {id: MSG-01, kind: 完了, text: "引き上げを登録しました（引き上げ番号 {引き上げ番号}）。預託在庫を減らしました", when: 登録できた, own: 引き上げ番号と預託在庫が減ったことを伝える}
 - {id: MSG-02, kind: エラー, text: この病院の預託在庫に無いか、預託数量を超えています, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}

@@ -9,23 +9,25 @@ roles: [SH-02]
 inquiry: [INQ-177]
 decided_by: [DC-091, DC-109, DC-127, DC-156]
 pattern: PT-03
-slots: {bulk: [消費報告の一覧, 訂正]}
+slots: {bulk: [訂正]}
 actions:
   - {label: 確認して請求対象に確定, kind: 主}
+  - {label: 探す, kind: 通常}
   - {label: 明細を訂正, kind: 通常}
-  - {label: 報告を取り消す, kind: 取り返せない, confirm: MSG-C11}
   - {label: 棚卸差登録へ, kind: 通常}
+  - {label: 報告を取り消す, kind: 取り返せない, confirm: MSG-C11}
+  - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人, 確認待ちの件数]}
-  - {name: 検索条件, items: [報告日時, 使用日, 病院, 商品, 状態, 報告区分, 読取方法]}
-  - {name: 消費報告の一覧, items: [消費報告番号, 明細番号, 病院名, 報告日時, 報告者, 使用日, 商品, 商品名, ロット番号, シリアル番号, 消費数量, 単価, 金額, 読取方法, 報告区分, 状態]}
+  - {name: 検索条件, items: [報告日時, 使用日, 病院, 商品, 状態, 報告区分, 読取方法, 探すのボタン]}
+  - {name: 一覧, items: [消費報告番号, 明細番号, 病院名, 報告日時, 報告者, 使用日, 商品, 商品名, ロット番号, シリアル番号, 消費数量, 単価, 金額, 読取方法, 報告区分, 状態]}
   - {name: 訂正, items: [商品, ロット番号, シリアル番号, 使用日, 消費数量, 取消の理由]}
-  - {name: 操作, items: [選んだ報告を確認して請求対象にする, 明細を訂正, 報告を取り消す, 棚卸差登録へ]}
+  - {name: 操作, items: [確認して請求対象に確定, 明細を訂正, 棚卸差登録へ, 報告を取り消す, メニューに戻る]}
 search:
 - {name: 報告日時, kind: 範囲, maps_to: 消費報告ヘッダ.報告日時, type: timestamp}
 - {name: 使用日, kind: 範囲, maps_to: 消費報告明細.使用日, type: date}
-- {name: 病院, kind: 選択, maps_to: 消費報告ヘッダ.医療機関}
+- {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
 - {name: 状態, kind: 複数選択, maps_to: 消費報告明細.状態, default: 入力}
 - {name: 報告区分, kind: 選択, maps_to: 消費報告ヘッダ.報告区分}
@@ -35,16 +37,16 @@ list:
   sort: [{by: 報告日時, order: 昇順}, {by: 消費報告番号, order: 昇順}, {by: 明細番号, order: 昇順}]
   page: {size: 50, max: 1000, over: 条件を絞るよう出す。期間の初めの値は置かず、状態が入力の報告を古い順に出す（DC-156）}
 fields:
-- {name: 消費報告番号, area: 消費報告の一覧, io: 表示, maps_to: 消費報告ヘッダ.消費報告番号, type: string(12)}
-- {name: 明細番号, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.明細番号, type: integer}
-- {name: 病院名, area: 消費報告の一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
-- {name: 報告日時, area: 消費報告の一覧, io: 表示, maps_to: 消費報告ヘッダ.報告日時, type: timestamp, check: 翌営業日を過ぎて確認していない行は琥珀の印}
-- {name: 報告者, area: 消費報告の一覧, io: 表示, maps_to: 消費報告ヘッダ.報告者, type: string(36)}
-- {name: 単価, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.単価, type: "decimal(12,2)"}
-- {name: 金額, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.金額, type: "decimal(12,0)"}
-- {name: 読取方法, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.読取方法, type: enum, check: 手入力は琥珀の印（照らす対象）}
-- {name: 報告区分, area: 消費報告の一覧, io: 表示, maps_to: 消費報告ヘッダ.報告区分, type: enum}
-- {name: 状態, area: 消費報告の一覧, io: 表示, maps_to: 消費報告明細.状態, type: enum}
+- {name: 消費報告番号, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.消費報告番号, type: string(12)}
+- {name: 明細番号, area: 一覧, io: 表示, maps_to: 消費報告明細.明細番号, type: integer}
+- {name: 病院名, area: 一覧, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
+- {name: 報告日時, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.報告日時, type: timestamp, check: 翌営業日を過ぎて確認していない行は注意の印}
+- {name: 報告者, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.報告者, type: string(36)}
+- {name: 単価, area: 一覧, io: 表示, maps_to: 消費報告明細.単価, type: "decimal(12,2)"}
+- {name: 金額, area: 一覧, io: 表示, maps_to: 消費報告明細.金額, type: "decimal(12,0)"}
+- {name: 読取方法, area: 一覧, io: 表示, maps_to: 消費報告明細.読取方法, type: enum, check: 手入力は注意の印（照らす対象）}
+- {name: 報告区分, area: 一覧, io: 表示, maps_to: 消費報告ヘッダ.報告区分, type: enum}
+- {name: 状態, area: 一覧, io: 表示, maps_to: 消費報告明細.状態, type: enum}
 - {name: 商品, area: 訂正, io: 入力, maps_to: ロット.商品, type: string(20), required: true, check: その病院の預託在庫にあること}
 - {name: ロット番号, area: 訂正, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: その病院の預託在庫にあること。ロット番号を管理しない商品は空}
 - {name: シリアル番号, area: 訂正, io: 入力, maps_to: 消費報告明細.シリアル番号, type: string(40)}
@@ -53,7 +55,7 @@ fields:
 - {name: 取消の理由, area: 訂正, io: 入力, type: string(200), check: 報告を取り消すときは必須}
 events:
 - {trigger: 画面を開いた・探すのボタン, action: 条件に合う消費報告を出す（初めは状態が入力のもの）, api: API-028, fn: [FN-023], message: MSG-06}
-- {trigger: 選んだ報告を確認して請求対象にするのボタン, action: 選んだ報告（明細）を確認にし、システムが請求対象にする, api: API-029, fn: [FN-023], message: MSG-01}
+- {trigger: 確認して請求対象に確定のボタン, action: 選んだ報告（明細）を確認にし、システムが請求対象にする, api: API-029, fn: [FN-023], message: MSG-01}
 - {trigger: 単価が無い行を確認しようとした, action: その行は確認せず「単価なし」と出す。営業事務が本社の商品部へ標準単価の登録を頼み、登録の後に確認する（DC-127）, api: API-029, fn: [FN-023], message: MSG-07}
 - {trigger: 明細を訂正のボタン（締めの前）, action: 明細を直し、預託在庫の残りを差し引きで直す。単価は使用日で当て直す, api: API-030, fn: [FN-023, FN-022, FN-007], message: MSG-02}
 - {trigger: 報告を取り消すのボタン（締めの前）, action: 取消の理由を入れさせ、報告（選んだ明細）を取り消して預託在庫の残りを戻す, api: API-031, fn: [FN-023, FN-022], message: MSG-03}
@@ -62,8 +64,9 @@ events:
 - {trigger: 版が合わない, action: 保存せず、読み直させる, api: [API-029, API-030, API-031], message: MSG-C01}
 - {trigger: 混み合って行を取れない, action: 保存せず、もう一度押させる, api: [API-029, API-030, API-031], message: MSG-C02}
 - {trigger: 棚卸差登録へのボタン, action: 棚卸差登録へ移る, next: SC-27}
+- {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
-- {id: MSG-01, kind: 完了, text: ＜件数＞ 行を確認して請求対象にしました, when: 確認できた}
+- {id: MSG-01, kind: 完了, text: "{件数} 行を確認して請求対象にしました", when: 確認できた}
 - {id: MSG-02, kind: 完了, text: 消費報告の明細を訂正しました, when: 訂正できた}
 - {id: MSG-03, kind: 完了, text: 消費報告を取り消しました。預託在庫の残りを戻しました, when: 取り消せた, own: '預託在庫の残りを戻したことを伝える'}
 - {id: MSG-04, kind: エラー, text: 締めの後か取り消し済みのため、この報告は直せません, when: REPORT_NOT_CHANGEABLE}
@@ -71,7 +74,7 @@ messages:
 - {ref: MSG-C02, when: LOCK_TIMEOUT（共通のコードの文に揃えるため MSG-05 から分けた。DC-091）}
 - {id: MSG-07, kind: エラー, text: 単価がないため確認できない行があります。商品部へ標準単価の登録を頼み、登録の後に確認してください, when: 単価が無い}
 - {id: MSG-06, kind: 案内, text: 確認待ちの消費報告はありません, when: 0 件, own: 確認待ちの一覧が空であることを伝える}
-
-- {ref: MSG-C01}
+- {ref: MSG-C01, when: VERSION_CONFLICT}
+- {ref: MSG-C12}
 - {ref: MSG-C11, vars: {操作: 消費報告の取り消し}}
 - {ref: MSG-C15, vars: {対象: 消費報告の一覧}, when: REPORT_OUTPUT_FAILED}

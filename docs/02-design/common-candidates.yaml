@@ -11,7 +11,7 @@ items:
   where: [SC-04, SC-26, SC-27, SC-28]
   decision: 採らない
   to: ''
-  reason: 次にすることが画面と利用者で違う（病院は番号の確認、社内は残りの確認と読み直し）
+  reason: 直す所が画面で違う（SC-04 は読んだ番号の確認、SC-26 は選んだ 1 行の番号と数量、SC-27 は表に並ぶ行の数えた数、SC-28 は報告の訂正の読み直し）。SC-26 と SC-27 は同じ営業事務でも、1 行の入力と何行もの表で直し方が違う
   owner: ux-designer
 - id: CC-011
   key: message:ORDER_NOT_CHANGEABLE
@@ -21,7 +21,7 @@ items:
   where: [SC-01, SC-02, SC-17, SC-18]
   decision: 採らない
   to: ''
-  reason: 次にすることが画面と利用者で違う（社内は打ち切り、医療機関は営業事務へ連絡など）。共通の文にすると案内できなくなる
+  reason: 社内と医療機関で次にすることが違う（社内は残りの打ち切り、医療機関は営業事務への連絡）。医療機関の 2 画面（SC-02・SC-18）の文は 1 つにそろえた
   owner: ux-designer
 - id: CC-044
   key: areas:見出し/検索条件/一覧/操作
@@ -169,9 +169,9 @@ items:
   kind: 一覧の応答の形
   found: 一覧の応答の形が 4 通り
   where: [API-003, API-008, API-011, API-015, API-016, API-017, API-021, API-022, API-023, API-024, API-026, API-028, API-036, API-038, API-048, API-052, API-057, API-062, API-063, API-068, API-070, API-073, API-086, API-093, API-094, API-096]
-  decision: 保留
-  to: ''
-  reason: ページのある一覧は items・page・size・total、件数の少ないマスタの一覧は items だけ。形を 1 つにするかは画面の実装の前に API の担当が決め直す
+  decision: 採る
+  to: openapi.yaml
+  reason: 件数の多い一覧は items・page・size・total、件数の少ない一覧は items だけ、の 2 つの形にする。画面の一覧の部品はこの 2 つだけを受ける
   owner: interface-designer
 - id: CC-032
   key: api:no-maps-to
@@ -241,7 +241,7 @@ items:
   where: []
   decision: 保留
   to: ''
-  reason: 帳票の共通の枠は reports.yaml の側の仕事で、今回は受け持ちの外
+  reason: 帳票の設計をするときに ux-designer が決める。いま実装へ渡す 4 つの機能（ログインと権限・マスタ・受注・受注の決まり）に、新しい帳票の枠は無い（受注検索・一覧から出すのは受注一覧の CSV だけ。用紙の枠を持つ請求書と預託在庫消費一覧の PDF は別の機能）
   owner: ux-designer
 - id: CC-039
   key: list:test-data

@@ -1,6 +1,6 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-16
-decided_by: [DC-071, DC-158]
+decided_by: [DC-071, DC-158, DC-186, DC-189]
 purpose: 営業・営業事務・物流が受注を受注日・医療機関・商品・状態などで探し、選んで中身（受注照会）を見る。条件に合う受注を受注一覧の CSV で出す
 basis:
   - 営業事務は医療機関から電話で「先週頼んだ○○はいつ届くか・出たか」と聞かれる。手がかりは医療機関・受注日・商品で、受注番号は相手が知らないことが多い（BP-01・FN-001 の受け方の電話・FAX・メール）
@@ -17,20 +17,20 @@ actions:
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
-    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
+    - {name: 見出し, items: [画面の名前, ログインした人]}
     - {name: 検索条件, items: [受注日, 受注番号, 医療機関名, 商品, 状態, 打ち切りあり, 受け方, 緊急受注, 受付者, 担当営業所, 希望納品日, 探すのボタン, 条件を消すのボタン]}
     - {name: 一覧, items: [受注番号, 受注日, 受け方, 医療機関名, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳, 受付者]}
-    - {name: 操作, items: [受注一覧の CSV を出す, 受注を登録する]}
+    - {name: 操作, items: [受注一覧の CSV を出す, 受注を登録, メニューに戻る]}
 search:
   - {name: 受注日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date, default: 今日の 7 日前〜今日}
   - {name: 受注番号, kind: 一致, maps_to: 受注ヘッダ.受注番号, type: string(12)}
-  - {name: 医療機関名, kind: 部分一致, maps_to: 医療機関.医療機関名, type: string(100), note: 医療機関コードを入れたときはコードの一致で探す（API-003 の institution_code）}
+  - {name: 医療機関名, kind: 部分一致, maps_to: 医療機関.医療機関名, type: string(100), note: 電話で聞いた名前の一部だけですぐ探し、同じ名前を含む医療機関の受注をまとめて見るため、小窓を開かずに名前の一部で探す。医療機関コードを入れたときはコードの一致で探す（API-003 の institution_code）}
   - {name: 商品, kind: 一致, maps_to: 受注明細.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
   - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: enum, default: 取り消し・打ち切り のほか全部, note: 明細のどれか 1 つが当たる受注を出す。打ち切りは出荷指示済の明細を全部打ち切ったもの（DC-071）}
   - {name: 打ち切りあり, kind: 選択, maps_to: 受注明細.打ち切り数量, type: boolean, default: 指定なし, note: 打ち切り数量が 1 以上の明細がある受注を出す。一部出荷の残りを打ち切った明細は状態が出荷確定になるため、状態では探せない（DC-071。API-003 の条件に足すのは interface-designer の決め待ち）}
   - {name: 受け方, kind: 複数選択, maps_to: 受注ヘッダ.受け方, type: enum}
   - {name: 緊急受注, kind: 選択, maps_to: 受注ヘッダ.緊急受注, type: boolean, default: 指定なし}
-  - {name: 受付者, kind: 選択, maps_to: 受注ヘッダ.受付者, type: string(36), note: 登録した営業事務。選択肢は社員の一覧（API-062 の employees）}
+  - {name: 受付者, kind: 選択, maps_to: 受注ヘッダ.受付者, type: string(36), note: 登録した営業事務。選択肢は社員の一覧（API-062 の employees）で、選んだ社員の利用者 ID を送る（DC-189）}
   - {name: 担当営業所, kind: 選択, maps_to: 医療機関.担当営業所, type: string(4), note: 選択肢は営業所の一覧（API-062 の sales-offices）}
   - {name: 希望納品日, kind: 範囲, maps_to: 受注ヘッダ.希望納品日, type: date}
 list:
@@ -60,7 +60,7 @@ events:
   - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-003, message: MSG-C08}
   - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: 一覧の行を選ぶ（Enter のキーでも）, action: 選んだ受注の中身を開く, next: SC-17}
-  - {trigger: 受注を登録するのボタン（SH-02 のときだけ出す）, action: 受注登録の画面を空で開く（探して無かった注文をその場で登録する）, next: SC-01}
+  - {trigger: 受注を登録のボタン（SH-02 のときだけ出す）, action: 受注登録の画面を空で開く（探して無かった注文をその場で登録する）, next: SC-01}
   - {trigger: 受注一覧の CSV を出すのボタン, action: 今の条件で受注一覧（RP-01）の CSV を出す。出力として操作記録に残る, api: API-003, fn: FN-038, message: MSG-C18}
   - {trigger: '受注一覧の CSV を出すのボタン（60,000 明細を超える）', action: CSV を出さず、条件を絞るよう出す, api: API-003, fn: FN-038, message: MSG-04}
   - {trigger: 受注一覧の CSV を出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-003, fn: FN-038, message: MSG-C15}

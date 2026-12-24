@@ -12,16 +12,16 @@ slots: {detail: [注文の中身]}
 actions:
   - {label: 探す, kind: 主}
   - {label: 注文を直す, kind: 通常}
-  - {label: 注文を取り消す, kind: 取り返せない, confirm: MSG-C11}
+  - {label: 注文を取り消す, kind: 取り返せない, confirm: MSG-C21}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
-    - {name: 見出し, items: [画面の名前, 所属の医療機関, メニューに戻る]}
+    - {name: 見出し, items: [画面の名前, 所属の医療機関]}
     - {name: 検索条件, items: [注文日, 納品先, 商品, 状態, 受注番号, 探すのボタン]}
-    - {name: 一覧, items: [受注番号, 受注日, 受け方, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳]}
-    - {name: 注文の中身, items: [受注番号, 受付日時, 納品先, 希望納品日, 緊急受注, 取り消す明細の選択, 明細番号, 商品, 数量, 単価, 単価種別, 金額, 出荷済数量, 打ち切り数量, 状態, 出荷日, ロット番号, 使用期限]}
-    - {name: 操作, items: [注文を直す, 注文を取り消す]}
-  note: スマートフォンの幅では一覧を 1 件 1 枚の縦の並び（受注番号・受注日・納品先名・状態）にし、注文の中身は一覧の下に開く
+    - {name: 一覧, items: [受注番号, 注文日, 受け方, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳]}
+    - {name: 注文の中身, items: [受注番号, 受付日時, 納品先, 希望納品日, 緊急受注, 取り消す明細の選択, 明細番号, 商品, 数量, 単価, 単価種別, 金額, 出荷済数量, 打ち切り数量, 状態, 出荷日, ロット番号, 使用期限, 取消理由]}
+    - {name: 操作, items: [注文を直す, 注文を取り消す, メニューに戻る]}
+  note: スマートフォンの幅では一覧を 1 件 1 枚の縦の並び（受注番号・注文日・納品先名・状態）にし、注文の中身は一覧の下に開く
 search:
   - {name: 注文日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date, default: 今日の 1 か月前〜今日}
   - {name: 納品先, kind: 選択, maps_to: 受注ヘッダ.納品先, type: string(14), note: 選択肢は自分の医療機関の納品先（API-016）}
@@ -29,15 +29,15 @@ search:
   - {name: 状態, kind: 複数選択, maps_to: 受注明細.状態, type: enum, default: 指定なし, note: 社内の「保留」は「確認中」と出す（DC-180）}
   - {name: 受注番号, kind: 一致, maps_to: 受注ヘッダ.受注番号, type: string(12)}
 list:
-  columns: [受注番号, 受注日, 受け方, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳]
-  sort: [{by: 受注日, order: 降順}, {by: 受注番号, order: 降順}]
+  columns: [受注番号, 注文日, 受け方, 納品先名, 希望納品日, 緊急受注, 税抜合計金額, 明細の状態の内訳]
+  sort: [{by: 注文日, order: 降順}, {by: 受注番号, order: 降順}]
   page: {size: 20, max: 1000, over: 条件を絞るよう出す（MSG-C08）}
   note: 一覧の行を選ぶと、同じ画面の注文の中身の区画に明細を出す（API-012）。電話・FAX・EDI で受けた受注も、自分の医療機関の分は出る
 fields:
   - {name: 注文日（から）, io: 入力, area: 検索条件, maps_to: 受注ヘッダ.受注日, type: date, check: 注文日（まで）以前であること}
   - {name: 注文日（まで）, io: 入力, area: 検索条件, maps_to: 受注ヘッダ.受注日, type: date, check: 注文日（から）以後であること}
   - {name: 受注番号, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受注番号, type: string(12)}
-  - {name: 受注日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受注日, type: date}
+  - {name: 注文日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受注日, type: date}
   - {name: 受け方, io: 表示, area: 一覧, maps_to: 受注ヘッダ.受け方, type: enum}
   - {name: 納品先名, io: 表示, area: 一覧, maps_to: 納品先.納品先名, type: string(100)}
   - {name: 希望納品日, io: 表示, area: 一覧, maps_to: 受注ヘッダ.希望納品日, type: date}
@@ -66,17 +66,16 @@ events:
   - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-011, message: MSG-C08}
   - {trigger: 一覧の行を選ぶ, action: 注文の中身（明細・契約の単価・状態・出荷）を出す。版を覚える, api: API-012}
   - {trigger: 注文を直すのボタン（すべての明細が確定の前のときだけ出す）, action: Web 注文の画面でこの注文を開き直す（直すのは API-013）, next: SC-02}
-  - {trigger: 注文を取り消すのボタン（確定の前の明細を 1 つ以上選んだときに押せる）, action: 選んだ明細の取消理由を入れて確認の窓を出し、選んだ明細を取り消す（全部を選べば注文の全部）, api: API-014, message: MSG-C20}
+  - {trigger: 注文を取り消すのボタン（確定の前の明細を 1 つ以上選んだときに押せる）, action: 選んだ明細の取消理由を入れて確認の窓（MSG-C21）を出し、選んだ明細を取り消す（全部を選べば注文の全部）, api: API-014, message: MSG-C20}
   - {trigger: 注文を取り消すのボタン（確定した後）, action: 取り消さず、営業事務へ連絡するよう出す, api: API-014, message: MSG-04}
   - {trigger: 注文を取り消すのボタン（他の人が先に更新した）, action: 取り消さず、読み直すよう出す, api: API-014, message: MSG-C01}
   - {trigger: 注文を取り消すのボタン（混み合って医療機関の行を取れない）, action: 取り消さず、もう一度押させる（版で守るので、開き直して同じ操作をし直せる。DC-076・DC-088・DC-091）, api: API-014, fn: [FN-003], message: MSG-C02}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-15}
 messages:
-  - {ref: MSG-C10, vars: {対象: 注文}}
-  - {ref: MSG-C08, vars: {対象: 注文, 上限: '1,000'}, when: '1,000 件を超えた（RESULT_LIMIT_OVER）'}
-  - {ref: MSG-C20, vars: {対象: 注文}, when: 取り消せた}
+  - {ref: MSG-C10, vars: {対象: ご注文}}
+  - {ref: MSG-C08, vars: {対象: ご注文, 上限: '1,000'}, when: '1,000 件を超えた（RESULT_LIMIT_OVER）'}
+  - {ref: MSG-C20, vars: {対象: ご注文}, when: 取り消せた}
   - {id: MSG-04, kind: エラー, text: 確定した注文は直せません。営業事務へご連絡ください, when: 確定の後（ORDER_NOT_CHANGEABLE）}
   - {ref: MSG-C01, when: 版が違う（VERSION_CONFLICT）}
   - {ref: MSG-C02, when: LOCK_TIMEOUT（503。DC-091 の共通の文）}
-
-  - {ref: MSG-C11, vars: {操作: 注文の取り消し}}
+  - {ref: MSG-C21, vars: {対象: ご注文の明細, 明細番号: 取り消す明細の番号}, when: 注文を取り消すのボタンを押した}

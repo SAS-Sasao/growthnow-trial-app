@@ -13,8 +13,8 @@ basis:
 pattern: PT-08
 slots: {sections: [対象の年, 営業日カレンダー, センター稼働日]}
 actions:
-  - {label: 暦を出す, kind: 通常}
   - {label: 営業日カレンダーを保存, kind: 主}
+  - {label: 暦を出す, kind: 通常}
   - {label: センター稼働日を保存, kind: 通常}
   - {label: メニューに戻る, kind: 戻る}
 layout:

@@ -11,23 +11,23 @@ slots: {detail: [請求書の中身]}
 actions:
   - {label: 探す, kind: 主}
   - {label: 請求書の PDF を見る, kind: 通常}
-  - {label: 請求書を取り消す, kind: 取り返せない, confirm: MSG-C11}
   - {label: 請求書を出し直す, kind: 通常}
   - {label: 郵送用の請求書ファイルを出す, kind: 通常}
   - {label: 入金消込へ進む, kind: 通常}
+  - {label: 請求書を取り消す, kind: 取り返せない, confirm: MSG-C11}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
-    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
+    - {name: 見出し, items: [画面の名前, ログインした人]}
     - {name: 検索条件, items: [締め日, 請求日, 請求先名, 医療機関, 請求書番号, 入金状態, 状態, 郵送の要る請求先だけ, 探すのボタン]}
     - {name: 一覧, items: [請求書番号, 締め日, 請求先名, 請求区分, 請求日, 税抜金額, 消費税額, 請求金額, 入金済金額, 入金状態, 状態, 発行日時]}
     - {name: 請求書の中身, items: [宛名, 出し直し元請求, 取消日, 取消理由, 明細区分, 医療機関, 売上日, 商品, ロット番号, 数量, 単価, 金額, 税区分, 税率, 税率ごとの税抜金額, 税率ごとの消費税額, 消込の入金, 消込額, 消込日]}
-    - {name: 操作, items: [請求書の PDF を見る, 請求書を取り消す, 請求書を出し直す, 郵送用の請求書ファイルを出す, 入金消込へ進む]}
+    - {name: 操作, items: [請求書の PDF を見る, 請求書を出し直す, 郵送用の請求書ファイルを出す, 入金消込へ進む, 請求書を取り消す, メニューに戻る]}
 search:
   - {name: 締め日, kind: 範囲, maps_to: 締め.締め日, type: date, default: 前の月の 1 日〜今日}
   - {name: 請求日, kind: 範囲, maps_to: 請求ヘッダ.請求日, type: date}
   - {name: 請求先名, kind: 部分一致, maps_to: 請求先.請求先名, type: string(100), note: 請求先名と振込名義カナのどちらにも当てる（API-063 の keyword）}
-  - {name: 医療機関, kind: 選択, maps_to: 請求明細.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ。法人一括の請求先でも、その医療機関の明細を含む請求書が出る}
+  - {name: 医療機関, kind: 一致, maps_to: 請求明細.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ。法人一括の請求先でも、その医療機関の明細を含む請求書が出る}
   - {name: 請求書番号, kind: 一致, maps_to: 請求ヘッダ.請求書番号, type: string(12)}
   - {name: 入金状態, kind: 複数選択, maps_to: 請求ヘッダ.入金状態, type: enum, default: 指定なし}
   - {name: 状態, kind: 複数選択, maps_to: 請求ヘッダ.状態, type: enum, default: 締め確定・発行確定}
@@ -88,8 +88,8 @@ events:
   - {trigger: 郵送用の請求書ファイルを出すのボタン, action: 締めを選び、郵送を求める医療機関の請求書をまとめた印刷用の PDF を出す, api: API-069, fn: FN-026, message: MSG-06}
   - {trigger: 締めの選択肢を開く, action: 締めの一覧を取る, api: API-068}
   - {trigger: 郵送用の請求書ファイルを出すのボタン（締めが終わっていない）, action: 出さない, api: API-069, message: MSG-07}
-  - {trigger: 取り消す・出し直すのボタン（他の人が先に更新した）, action: 直さず、読み直すよう出す, api: API-066, message: MSG-C01}
-  - {trigger: PDF・印刷用のファイルを出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-069, message: MSG-C15}
+  - {trigger: 請求書を取り消すのボタン・請求書を出し直すのボタン（他の人が先に更新した）, action: 直さず、読み直すよう出す, api: API-066, message: MSG-C01}
+  - {trigger: 請求書の PDF を見るのボタン・郵送用の請求書ファイルを出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-069, message: MSG-C15}
   - {trigger: 入金消込へ進むのボタン, action: 選んだ請求書の請求先で入金消込を開く, next: SC-12}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
@@ -99,11 +99,10 @@ messages:
   - {id: MSG-04, kind: エラー, text: 消込を先に取り消してください, when: 消込がある（INVOICE_HAS_ALLOCATION）}
   - {id: MSG-05, kind: 完了, text: "請求書を出し直しました（新しい請求書番号 {請求書番号}）", when: 出し直せた}
   - {id: MSG-06, kind: 完了, text: "郵送用の請求書ファイルを出しました（{件数} 通）", when: 出せた, own: 出したファイルの通数を伝える}
-  - {id: MSG-07, kind: エラー, text: 締めがまだ終わっていません, when: 締めの処理状態が完了でない（CLOSING_NOT_FINISHED）}
-  - {id: MSG-08, kind: エラー, text: 発行していない請求書です, when: 締めただけ・取り消した（INVOICE_NOT_ISSUED）}
+  - {id: MSG-07, kind: エラー, text: 締めがまだ終わっていません。締めが終わってから、もう一度操作してください, when: 締めの処理状態が完了でない（CLOSING_NOT_FINISHED）}
+  - {id: MSG-08, kind: エラー, text: 発行していない請求書です。状態が発行確定の請求書を選んでください, when: 締めただけ・取り消した（INVOICE_NOT_ISSUED）}
   - {ref: MSG-C01, when: 版が違う（VERSION_CONFLICT）}
   - {ref: MSG-C15, vars: {対象: 請求書のファイル}, when: 作れなかった（REPORT_OUTPUT_FAILED）}
-  - {id: MSG-13, kind: エラー, text: この請求書は取り消せません, when: もう取り消してある（INVOICE_NOT_CANCELLABLE）}
+  - {id: MSG-13, kind: エラー, text: この請求書は取り消せません。もう取り消してあるので、読み直して状態を確認してください, when: もう取り消してある（INVOICE_NOT_CANCELLABLE）}
   - {id: MSG-11, kind: エラー, text: 先に請求書を取り消してください, when: 取り消していない請求書から出し直そうとした（INVOICE_NOT_CANCELLED）}
-
   - {ref: MSG-C11, vars: {操作: 請求書の取り消し}}

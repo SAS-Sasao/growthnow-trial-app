@@ -6,7 +6,7 @@ basis:
   - 消費の報告の確認・訂正・取り消しは営業事務が消費報告確認（SC-28）で行う。経理・営業事務が締め日ごとに一覧を出すのは帳票出力（SC-10）。この画面は照会と出力だけ
   - 一覧は締め日ごとに出し、1 回に最大 5,000 行（FN-040・INQ-114）
   - 状態を見て、まだ請求対象になっていない（入力・確認）消費を見分ける（BP-04 の状態）
-decided_by: [DC-136]
+decided_by: [DC-136, DC-186]
 pattern: PT-01
 actions:
   - {label: 探す, kind: 主}
@@ -16,13 +16,13 @@ actions:
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
-    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
+    - {name: 見出し, items: [画面の名前, ログインした人]}
     - {name: 検索条件, items: [使用日, 病院, 商品, 状態, 報告区分, 読取方法, 報告日時, 探すのボタン, 条件を消すのボタン]}
     - {name: 一覧, items: [消費報告番号, 医療機関名, 報告区分, 報告日時, 報告者, 明細番号, 商品, 商品名, ロット番号, 使用日, 消費数量, 読取方法, 単価, 金額, 状態, 確認者]}
-    - {name: 操作, items: [預託在庫消費一覧の PDF を出す, 預託在庫消費一覧の CSV を出す]}
+    - {name: 操作, items: [預託在庫消費一覧の PDF を出す, 預託在庫消費一覧の CSV を出す, メニューに戻る]}
 search:
   - {name: 使用日, kind: 範囲, maps_to: 消費報告明細.使用日, type: date, default: 今月の 1 日〜今日}
-  - {name: 病院, kind: 選択, maps_to: 消費報告ヘッダ.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ。営業は担当の病院だけ出る}
+  - {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038。預託在庫有無が有る医療機関）から選ぶ。営業は担当の病院だけ出る}
   - {name: 商品, kind: 一致, maps_to: ロット.商品, type: string(20), note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
   - {name: 状態, kind: 複数選択, maps_to: 消費報告明細.状態, type: enum, default: 取り消し のほか全部}
   - {name: 報告区分, kind: 選択, maps_to: 消費報告ヘッダ.報告区分, type: enum}
@@ -59,8 +59,8 @@ events:
   - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: 預託在庫消費一覧の PDF を出すのボタン, action: 今の条件で預託在庫消費一覧（RP-04）の PDF を出す。出力として操作記録に残る, api: API-028, fn: FN-040, message: MSG-C18}
   - {trigger: 預託在庫消費一覧の CSV を出すのボタン, action: 今の条件で預託在庫消費一覧（RP-04）の CSV を出す。出力として操作記録に残る, api: API-028, fn: FN-040, message: MSG-C18}
-  - {trigger: 'PDF・CSV を出すのボタン（5,000 行を超える）', action: 出さず、条件を絞るよう出す, api: API-028, fn: FN-040, message: MSG-04}
-  - {trigger: PDF・CSV を出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-028, fn: FN-040, message: MSG-C15}
+  - {trigger: '預託在庫消費一覧の PDF を出すのボタン・預託在庫消費一覧の CSV を出すのボタン（5,000 行を超える）', action: 出さず、条件を絞るよう出す, api: API-028, fn: FN-040, message: MSG-04}
+  - {trigger: 預託在庫消費一覧の PDF を出すのボタン・預託在庫消費一覧の CSV を出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-028, fn: FN-040, message: MSG-C15}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
   - {ref: MSG-C10, vars: {対象: 消費報告}}

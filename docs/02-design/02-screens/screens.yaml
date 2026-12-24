@@ -5,6 +5,7 @@
 # - SC-25〜29 は、API はあるのに画面が無かったもの（返品・引き上げ・棚卸差・消費報告の確認・請求先の登録）。要件の決め（問合せの回答・業務フロー）を根拠に足し、
 #   要件の想定の画面にも同じ ID で行を足した（根拠は各行の note）。出荷停止ロット番号登録（API-037）は回収対象検索（SC-05）の動きにし、画面は足していない
 # - roles は要件の想定の画面の users を引き継ぐ。要件と違う所は note に理由を書いた（直す案は設計のリードへ渡す）
+# - 営業所長・内部監査はステークホルダーに番号（SH）が無いので、roles に役割名で書く（役割.役割名と同じ。役割コードは BRANCH_MANAGER・INTERNAL_AUDIT。DC-177・DC-186）
 # - 種類（type）は要件の想定の画面の type を引き継ぐ。画面の項目・動き・メッセージは specs/design/sales/screens/SC-NN.yaml（SC-01〜12・25〜29 は A、SC-13〜24 は B）
 meta:
   title: 画面一覧
@@ -60,13 +61,15 @@ items:
   fn: [FN-003, FN-007, FN-008, FN-009, FN-010, FN-011]
   next: [SC-18, SC-15]
   roles: [SH-08]
-  decided_by: [DC-079, DC-091]
+  decided_by: [DC-079, DC-091, DC-180]
+  note: 新しい注文と、注文履歴（SC-18）から開いたときの変更を行う。注文の取消は、取り消す明細と理由を入れる注文履歴だけに置く（DC-180）
 - id: SC-03
   inquiry: [INQ-177]
   name: 在庫照会
   fn: [FN-020]
   next: [SC-14]
-  roles: [SH-01, SH-02, SH-03]
+  roles: [SH-01, SH-02, SH-03, 営業所長]
+  decided_by: [DC-186]
 - id: SC-04
   inquiry: [INQ-121, INQ-168, INQ-178]
   name: 消費報告（タブレット）
@@ -87,7 +90,8 @@ items:
   name: 医療機関マスタ登録
   fn: [FN-032, FN-016, FN-047]
   next: [SC-21]
-  roles: [SH-02, SH-04, SH-05]
+  roles: [SH-02, SH-04, SH-05, 営業所長]
+  decided_by: [DC-186]
   note: >-
     区画ごとに直せる役割が違う（INQ-112・FN-032）: 医療機関・納品先・90 日未満の了承は営業事務、与信限度・締め日・郵送の要否・ロット番号の記載の要否・請求先は経理、
     販売許可は品質保証・薬事の部署。要件の想定の画面の users は SH-02・SH-04 で、販売許可を登録する SH-05 が無い（直す案を設計のリードへ渡す）
@@ -102,8 +106,9 @@ items:
   name: 契約単価登録
   fn: [FN-036]
   next: [SC-21]
-  roles: [SH-02, SH-01]
-  note: 入力は営業事務、承認・差し戻しは営業所長（営業 SH-01 の中の役職。ステークホルダーに別の行は無く、役割コードは BRANCH_MANAGER。DC-177）
+  roles: [SH-02, SH-01, 営業所長]
+  decided_by: [DC-186]
+  note: 入力は営業事務、承認・差し戻しはその医療機関の担当営業所の所長だけ（役割は営業所長。営業 SH-01 は見るだけ。DC-177・DC-186）
 - id: SC-09
   inquiry: [INQ-165, INQ-177]
   name: 保留受注承認
@@ -116,16 +121,16 @@ items:
   name: 帳票出力
   fn: [FN-038, FN-039, FN-040]
   next: [SC-14]
-  roles: [SH-01, SH-02, SH-03, SH-04]
-  decided_by: [DC-071]
+  roles: [SH-01, SH-02, SH-03, SH-04, 営業所長]
+  decided_by: [DC-071, DC-186]
   note: 受注の状態の条件に打ち切りを足した（DC-071）
 - id: SC-11
   inquiry: [INQ-116, INQ-117, INQ-118, INQ-119, INQ-166, INQ-169]
   name: ログイン
   fn: [FN-042, FN-043, FN-050, FN-051]
-  decided_by: [DC-101, DC-103, DC-105, DC-106, DC-174]
+  decided_by: [DC-101, DC-103, DC-105, DC-106, DC-174, DC-186]
   next: [SC-14, SC-15, SC-31, SC-32]
-  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
+  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
   note: 要件の想定の画面の users に経理（SH-04）・情報システム部（SH-06）・請求書の受け手（SH-10）・SH-21・SH-22 が無いが、どれもログインして使う画面を持つ（直す案を設計のリードへ渡す）
 - id: SC-12
   inquiry: [INQ-121, INQ-164, INQ-177]
@@ -143,8 +148,8 @@ items:
   name: メニュー（社内）
   fn: [FN-042, FN-009, FN-006]
   next: [SC-16, SC-01, SC-03, SC-05, SC-09, SC-10, SC-12, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-30, SC-32, SC-34, SC-35, SC-36, SC-11]
-  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-21, SH-22]
-  decided_by: [DC-085, DC-104, DC-110, DC-121, DC-124, DC-125, DC-159]
+  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
+  decided_by: [DC-085, DC-104, DC-110, DC-121, DC-124, DC-125, DC-159, DC-186]
   note: >-
     知らせ（承認待ちの保留の受注・取込エラーの注文・送信エラーの連携）は API-085。役割で出すメニューを絞る（API-080）。
     送信エラーの連携の件数と管理の区画の送信エラー一覧から、情報システム部（SH-06）が送信エラー一覧（SC-30）を開く（DC-085）
@@ -158,16 +163,16 @@ items:
   name: 受注検索・一覧
   fn: [FN-010, FN-038]
   next: [SC-17, SC-01, SC-14]
-  roles: [SH-01, SH-02, SH-03]
-  decided_by: [DC-071]
+  roles: [SH-01, SH-02, SH-03, 営業所長]
+  decided_by: [DC-071, DC-186]
   note: 状態の条件に打ち切りを、条件に打ち切りありを足した（一部出荷の残りを打ち切った明細は状態が出荷確定になるため。DC-071）
 - id: SC-17
   inquiry: [INQ-183, INQ-192, INQ-194]
   name: 受注照会
   fn: [FN-010, FN-014, FN-001]
   next: [SC-01, SC-09, SC-25, SC-16]
-  roles: [SH-01, SH-02, SH-03]
-  decided_by: [DC-071, DC-078, DC-091]
+  roles: [SH-01, SH-02, SH-03, 営業所長]
+  decided_by: [DC-071, DC-078, DC-091, DC-186]
   note: >-
     出荷確定・請求確定・返品確定の明細から返品登録（SC-25）へ進む（営業事務だけ。一部出荷の明細は外す。INQ-194・DC-091）。出荷指示済・一部出荷の明細は営業事務が理由を入れて残りを打ち切る
     （打ち切り数量・理由・日時・操作した人を出す。倉庫管理システムへの取り消しの指示を送れない間は、物流センターへ電話で知らせる。DC-071・DC-169）。
@@ -183,7 +188,8 @@ items:
   name: 預託在庫消費一覧
   fn: [FN-022, FN-040]
   next: [SC-14]
-  roles: [SH-01, SH-21]
+  roles: [SH-01, SH-21, 営業所長]
+  decided_by: [DC-186]
 - id: SC-20
   name: 請求書検索・一覧
   fn: [FN-026, FN-025, FN-046]
@@ -195,7 +201,8 @@ items:
   name: マスタ一覧
   fn: [FN-032, FN-034, FN-036, FN-047]
   next: [SC-06, SC-07, SC-08, SC-29, SC-14]
-  roles: [SH-02, SH-04, SH-05, SH-20]
+  roles: [SH-02, SH-04, SH-05, SH-20, 営業所長]
+  decided_by: [DC-186]
   note: 請求先も探して選べるようにした（業務フロー BP-07-S02 の分かれ道に請求先がある）。SH-05 は販売許可を登録するため医療機関を探す
 - id: SC-22
   name: 利用者・権限管理
@@ -203,14 +210,15 @@ items:
   fn: [FN-042, FN-050, FN-051]
   next: [SC-14]
   roles: [SH-06]
-  decided_by: [DC-105, DC-106, DC-174]
+  decided_by: [DC-105, DC-106, DC-174, DC-186, DC-188, DC-189]
 - id: SC-23
   name: 操作記録照会
   business: 共通   # 要件の業務は BP-09（全体）。全部の業務の操作を見るので共通の基本設計書に入れる
   fn: [FN-043]
   next: [SC-14]
-  roles: [SH-06]
-  note: 内部監査の担当も見る（FN-043）が、ステークホルダーに行が無い（役割コードは INTERNAL_AUDIT。DC-177）
+  roles: [SH-06, 内部監査]
+  decided_by: [DC-186, DC-187]
+  note: 内部監査の担当も見る（FN-043）。結果（成功・拒否）と入力ログイン ID を出し、結果で探せる（DC-187）
 - id: SC-24
   name: 取込エラー注文一覧
   fn: [FN-006, FN-001]
@@ -231,7 +239,8 @@ items:
   name: 引き上げ登録
   fn: [FN-022]
   next: [SC-14]
-  roles: [SH-02, SH-21]
+  roles: [SH-02, SH-21, 営業所長]
+  decided_by: [DC-186]
   note: 根拠 INQ-087（預託在庫の引き上げはある。月 50 明細。ロット番号ごとに記録して預託在庫を直す）・DC-036・TM-041・FN-022。API-034。登録する役割は要件に無い（API-034 の x-roles の仮置きに合わせた）。INQ-175 で確認する
 - id: SC-27
   inquiry: [INQ-176]
@@ -278,7 +287,7 @@ items:
   fn: [FN-050]
   next: [SC-11]
   roles: [SH-08, SH-09, SH-10]
-  decided_by: [DC-103, DC-107, DC-174, DC-175]
+  decided_by: [DC-103, DC-107, DC-174, DC-175, DC-188]
   note: 'ログインの前に使う。ログイン ID を入れて申し込み、メールのリンク（1 回だけ・30 分）から新しいパスワードを決める。登録の無いログイン ID でも同じ案内を出す。本番で社内の利用者は社内の認証の仕組みで設定し直すので、この画面の対象は認証の基盤がパスワードを持つ利用者（医療機関の担当者）。手元の代わりの部品では社内の利用者も使える（使う人の欄は本番の形で書く）'
 - id: SC-32
   name: パスワード変更
@@ -286,8 +295,8 @@ items:
   type: 設定
   fn: [FN-050]
   next: [SC-14, SC-15]
-  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
-  decided_by: [DC-104, DC-105, DC-107, DC-174, DC-175]
+  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
+  decided_by: [DC-104, DC-105, DC-107, DC-174, DC-175, DC-186, DC-188]
   note: 'メニューから開く。仮のパスワードで最初にログインしたときは、ログインの後にこの画面へ進み、変えるまでほかの画面と操作を使えない。本番の社内の利用者は社内の認証の仕組みで変える'
 - id: SC-33
   name: エラー案内
@@ -295,8 +304,8 @@ items:
   type: 通知
   fn: [FN-042]
   next: [SC-14, SC-15, SC-34, SC-11]
-  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
-  decided_by: [DC-108, DC-175]
+  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
+  decided_by: [DC-108, DC-175, DC-186]
   note: '権限が無い・見つからない・止まっている（システムの停止や想定外の失敗）の 3 つの場合に出す。どの画面からも移るので、ほかの画面の遷移には書かない'
 - id: SC-34
   name: ヘルプ・問合せ窓口
@@ -304,8 +313,8 @@ items:
   type: 照会
   fn: [FN-042]
   next: [SC-14, SC-15]
-  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22]
-  decided_by: [DC-110, DC-175]
+  roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
+  decided_by: [DC-110, DC-175, DC-186]
   note: 'メニューと各画面の見出しの帯から開く。画面ごとの使い方と、問合せの窓口（連絡先は設定で持つ。受付は利用時間の中）を出す'
 - id: SC-35
   name: 営業日カレンダー登録

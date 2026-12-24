@@ -43,7 +43,7 @@ events:
 messages:
   - {ref: MSG-C10, vars: {対象: 請求書}}
   - {id: MSG-02, kind: 情報, text: 請求書の PDF をダウンロードしました, when: ダウンロードできた}
-  - {id: MSG-03, kind: エラー, text: 発行していない請求書です, when: 取り消した請求書（INVOICE_NOT_ISSUED）}
+  - {id: MSG-03, kind: エラー, text: 取り消された請求書は取り出せません。新しい請求書番号の行を選んでください, when: 取り消した請求書（INVOICE_NOT_ISSUED）}
   - {ref: MSG-C08, vars: {対象: 請求書, 上限: '1,000'}, when: '条件に合う請求書が 1,000 件を超えた（RESULT_LIMIT_OVER）'}
   - {id: MSG-05, kind: エラー, text: 請求書を出せませんでした。時間をおいてもう一度操作してください, when: PDF を作れなかった（REPORT_OUTPUT_FAILED）, own: 医療機関の担当者は控えのファイルを使えないので、時間をおく案内にする}
   - {ref: MSG-C06, when: セッションが切れた（UNAUTHENTICATED）}

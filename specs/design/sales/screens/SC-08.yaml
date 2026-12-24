@@ -6,16 +6,18 @@ id: SC-08
 purpose: >-
   契約単価を医療機関 × 商品 × 期間で入力し、営業所長が承認・差し戻す。マスタ一覧から医療機関 × 商品を選んで開くか、新しい組を入れる。
   営業所長には承認待ちの一覧を出し、選んで承認・差し戻す
-roles: [SH-02, SH-01]
+roles: [SH-02, SH-01, 営業所長]
 inquiry: [INQ-177, INQ-121]
-decided_by: [DC-109, DC-153, DC-156, DC-177, DC-181, DC-182]
+decided_by: [DC-109, DC-153, DC-156, DC-177, DC-181, DC-182, DC-186, DC-189]
 basis:
   - 承認・差し戻しができるのは役割 営業所長（BRANCH_MANAGER。営業の中の役職）の人だけ。営業（SH-01）は見るだけ（DC-177）
+  - 承認・差し戻しができるのは、その医療機関の担当営業所の所長だけ。別の営業所の契約単価は承認・差し戻しできない（DC-186）
   - 前に始まった期間は、承認のときに新しい適用開始日の前日で閉じる。同じ日かその後に始まる期間がもうあるときは承認しない（DC-182）
 pattern: PT-12
-slots: {detail: [承認待ちの条件（営業所長）, 承認待ちの一覧（営業所長）, 契約単価, 同じ組の履歴]}
+slots: {detail: [契約単価, 同じ組の履歴]}
 actions:
   - {label: 契約単価を登録, kind: 主}
+  - {label: 探す, kind: 通常}
   - {label: 契約単価を変更, kind: 通常}
   - {label: 承認して当てる, kind: 通常}
   - {label: 差し戻す, kind: 通常}
@@ -23,17 +25,17 @@ actions:
 layout:
   areas:
   - {name: 見出し, items: [画面の名前, ログインした人]}
-  - {name: 承認待ちの条件（営業所長）, items: [医療機関, 商品, 適用開始日, 承認状態, 入力者]}
-  - {name: 承認待ちの一覧（営業所長）, items: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 標準単価, 承認状態, 入力者]}
+  - {name: 検索条件, items: [医療機関, 商品, 適用開始日, 承認状態, 入力者, 探すのボタン]}
+  - {name: 一覧, items: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 標準単価, 承認状態, 入力者]}
   - {name: 契約単価, items: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 承認状態, 差し戻し理由]}
   - {name: 同じ組の履歴, items: [適用開始日, 適用終了日, 契約単価, 承認状態, 承認者, 承認日時]}
   - {name: 操作, items: [契約単価を登録, 契約単価を変更, 承認して当てる, 差し戻す, 一覧へ戻る]}
 search:
-- {name: 医療機関, kind: 選択, maps_to: 契約単価.医療機関}
-- {name: 商品, kind: 選択, maps_to: 契約単価.商品}
+- {name: 医療機関, kind: 一致, maps_to: 契約単価.医療機関, note: 医療機関名・カナで探す小窓（API-038）から選ぶ}
+- {name: 商品, kind: 一致, maps_to: 契約単価.商品, note: 商品名・規格・GS1 バーコード番号で商品を探す小窓（API-052）から選ぶ}
 - {name: 適用開始日, kind: 範囲, maps_to: 契約単価.適用開始日, type: date}
 - {name: 承認状態, kind: 複数選択, maps_to: 契約単価.承認状態, default: 入力}
-- {name: 入力者, kind: 選択, maps_to: 契約単価.入力者}
+- {name: 入力者, kind: 選択, maps_to: 契約単価.入力者, note: 社員の一覧（API-062）から選び、利用者 ID を送る（DC-189）}
 list:
   columns: [医療機関, 医療機関名, 商品, 商品名, 適用開始日, 適用終了日, 契約単価, 承認状態, 入力者]
   sort: [{by: 適用開始日, order: 昇順}, {by: 医療機関, order: 昇順}, {by: 商品, order: 昇順}]
@@ -46,9 +48,9 @@ fields:
 - {name: 適用開始日, area: 契約単価, io: 入力, maps_to: 契約単価.適用開始日, type: date, required: true, check: 登録のときだけ入れる}
 - {name: 適用終了日, area: 契約単価, io: 入力, maps_to: 契約単価.適用終了日, type: date, check: 適用開始日以後。空は終わりなし（DC-182）}
 - {name: 契約単価, area: 契約単価, io: 入力, maps_to: 契約単価.契約単価, type: "decimal(12,2)", required: true, min: 0.01, check: 販売単位あたり・税抜・小数 2 桁・0.01 円以上（DC-153）}
-- {name: 標準単価, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 標準単価.標準単価, type: "decimal(12,2)", check: 比べるために出す}
+- {name: 標準単価, area: 一覧, io: 表示, maps_to: 標準単価.標準単価, type: "decimal(12,2)", check: 比べるために出す}
 - {name: 承認状態, area: 契約単価, io: 表示, maps_to: 契約単価.承認状態, type: enum}
-- {name: 入力者, area: 承認待ちの一覧（営業所長）, io: 表示, maps_to: 契約単価.入力者, type: string(36)}
+- {name: 入力者, area: 一覧, io: 表示, maps_to: 契約単価.入力者, type: string(36)}
 - {name: 承認者, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認者, type: string(36)}
 - {name: 承認日時, area: 同じ組の履歴, io: 表示, maps_to: 契約単価.承認日時, type: timestamp}
 - {name: 差し戻し理由, area: 契約単価, io: 入力, maps_to: 契約単価.差し戻し理由, type: string(200), check: 差し戻すときは必須。営業事務には表示だけ}
@@ -61,6 +63,7 @@ events:
 - {trigger: 承認のとき、同じ日かその後に始まる期間がもうある, action: 承認しない, api: API-060, message: MSG-09}
 - {trigger: 承認した契約単価を直そうとした, action: 直さない（新しい適用開始日で登録させる）, api: API-059, message: MSG-05}
 - {trigger: もう承認待ちでない, action: 保存せず、最新の内容を読み直させる, api: [API-059, API-060, API-061], message: MSG-06}
+- {trigger: 別の営業所の医療機関の契約単価を承認・差し戻そうとした, action: 変えない（承認・差し戻しは担当営業所の所長だけ。DC-186）, api: [API-060, API-061], message: MSG-C05}
 - {trigger: 版が合わない, action: 保存せず、最新の内容を読み直させる, api: [API-059, API-060, API-061], message: MSG-C01}
 - {trigger: 登録で同じ組・同じ適用開始日がある, action: 登録しない, api: API-058, message: MSG-08}
 - {trigger: 一覧へ戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-21, message: MSG-C12}
@@ -73,7 +76,7 @@ messages:
 - {id: MSG-06, kind: エラー, text: この契約単価は承認待ちではありません。最新の内容を読み直してください, when: NOT_PENDING_APPROVAL}
 - {ref: MSG-C10, vars: {対象: 契約単価}}
 - {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります, when: DUPLICATE_KEY, own: 重なる組（医療機関・商品・適用開始日）を示して直せるようにする}
-- {id: MSG-09, kind: エラー, text: 同じ期間に始まる単価がもうあります, when: PRICE_PERIOD_OVERLAP}
+- {id: MSG-09, kind: エラー, text: 同じ期間に始まる単価がもうあります。差し戻して、新しい適用開始日で登録し直すよう伝えてください, when: PRICE_PERIOD_OVERLAP}
 - {ref: MSG-C12}
-
-- {ref: MSG-C01}
+- {ref: MSG-C01, when: VERSION_CONFLICT}
+- {ref: MSG-C05, when: 別の営業所の契約単価（FORBIDDEN）}

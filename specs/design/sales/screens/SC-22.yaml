@@ -1,6 +1,6 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-22
-decided_by: [DC-105, DC-106, DC-109, DC-174, DC-177, DC-178]
+decided_by: [DC-105, DC-106, DC-109, DC-174, DC-177, DC-178, DC-186, DC-188, DC-189]
 purpose: 情報システム部が利用者（社員・医療機関担当者）を登録・停止・再開し、役割（見られる・できる範囲）を割り当てる。一覧で探して選び、同じ画面の右の区画で直す
 basis:
   - 役割を付けるのは情報システム部。退職したときは人事の連絡を受けてその日のうちに止める（FN-042 の exceptions）
@@ -9,34 +9,39 @@ basis:
   - 仮のパスワードは情報システム部がこの画面から発行する。本人はそのパスワードでログインすると、変えるまでほかの画面を使えない（DC-105）
   - 続けて 5 回ログインに失敗した利用者は 15 分止まる。情報システム部はこの画面でロック中かを見て解除できる（DC-106）。パスワードと失敗の回数は認証の基盤が持ち、業務の DB には持たない（DC-174）
   - 本番の社内の利用者のパスワードは社内の認証の仕組みが持つので、仮のパスワードの発行は認証の基盤がパスワードを持つ利用者にだけ出す（手元の代わりの部品では全部の利用者）
+  - 登録したときに認証のアカウントと仮のパスワードを作るのは、認証の仕組みがパスワードを持つ利用者（医療機関担当者はいつも。社内の利用者は手元の代わりの部品のときだけ）。その利用者のメールアドレスが無ければ登録しない（DC-188）
+  - 仮のパスワードは発行から 7 日で使えなくなる。切れたら情報システム部が発行し直す（DC-188）
+  - 多要素認証の要否はこの画面で決めない。医療機関担当者はいつも はい、社内の利用者は社内の認証の仕組みに従うので、表示だけにする（DC-188）
+  - 役割の割り当てと利用者の停止では、本人のログインをすべて切る（DC-186）
+  - 定時の処理が書く行のためのバッチ用の利用者は、停止・役割の割り当て・仮のパスワードの発行の対象にしない（DC-189）
   - 役割の一覧は 15 個（API-093。DC-177）。登録したときのパスワードは仮のパスワードで、本人が最初のログインで変える（DC-178）
 pattern: PT-02
 slots: {detail: [利用者, 役割]}
 actions:
+  - {label: 利用者を登録, kind: 主}
   - {label: 探す, kind: 通常}
   - {label: 新しい利用者を入れる, kind: 通常}
-  - {label: 利用者を登録, kind: 主}
   - {label: 利用者を変更, kind: 通常}
   - {label: 役割を割り当てる, kind: 通常, confirm: MSG-12}
   - {label: 仮のパスワードを発行, kind: 通常, confirm: MSG-13}
   - {label: ロックを解除, kind: 通常, confirm: MSG-14}
-  - {label: 利用者を止める, kind: 取り返せない, confirm: MSG-15}
   - {label: 利用者を再開, kind: 通常}
+  - {label: 利用者を止める, kind: 取り返せない, confirm: MSG-15}
   - {label: メニューに戻る, kind: 戻る}
 layout:
   areas:
-    - {name: 見出し, items: [画面の名前, ログインした人, メニューに戻る]}
+    - {name: 見出し, items: [画面の名前, ログインした人]}
     - {name: 検索条件, items: [利用者区分, 氏名, 役割, 利用状態, 所属の医療機関, 所属営業所, 最終ログイン日時, 探すのボタン]}
     - {name: 一覧, items: [利用者区分, 氏名, ログイン ID, 役割, 利用状態, ロック中, 最終ログイン日時]}
     - {name: 利用者, items: [利用者区分, 社員番号, 医療機関, 氏名, 部署名, メールアドレス, 請求書受取, ログイン ID, 多要素認証要否, 利用状態, 停止日, ロックの状態, ロックが解ける時刻]}
     - {name: 役割, items: [役割の選択]}
-    - {name: 操作, items: [利用者を登録, 利用者を変更, 役割を割り当てる, 仮のパスワードを発行, ロックを解除, 利用者を止める, 利用者を再開, 新しい利用者を入れる, メニューに戻る]}
+    - {name: 操作, items: [利用者を登録, 新しい利用者を入れる, 利用者を変更, 役割を割り当てる, 仮のパスワードを発行, ロックを解除, 利用者を再開, 利用者を止める, メニューに戻る]}
 search:
   - {name: 利用者区分, kind: 選択, maps_to: 利用者.利用者区分, type: enum}
   - {name: 氏名, kind: 部分一致, maps_to: 社員.氏名, type: string(60), note: 社員の氏名・医療機関担当者の氏名・ログイン ID のどれにも当てる（API-086 の keyword）}
   - {name: 役割, kind: 選択, maps_to: 利用者役割.役割コード, type: string(20), note: 選択肢は役割の一覧（API-093）}
-  - {name: 利用状態, kind: 選択, maps_to: 利用者.利用状態, type: enum, default: 利用中}
-  - {name: 所属の医療機関, kind: 選択, maps_to: 医療機関担当者.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ}
+  - {name: 利用状態, kind: 選択, maps_to: 利用者.利用状態, type: enum, default: 利用中, note: 値は利用中・停止の 2 つだけなので、どちらか 1 つか指定なしで選ぶ}
+  - {name: 所属の医療機関, kind: 一致, maps_to: 医療機関担当者.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（API-038）から選ぶ}
   - {name: 所属営業所, kind: 選択, maps_to: 社員.所属営業所, type: string(4)}
   - {name: 最終ログイン日時, kind: 範囲, maps_to: 利用者.最終ログイン日時, type: timestamp}
 list:
@@ -54,15 +59,15 @@ fields:
   - {name: ロック中, io: 表示, area: 一覧, type: boolean, check: 認証の基盤が返す値。ロック中のときだけ「ロック中」と出す（DC-106・DC-174）}
   - {name: ロックの状態, io: 表示, area: 利用者, type: boolean, check: ロック中のときだけ「ロック中」と解除の操作を出す}
   - {name: ロックが解ける時刻, io: 表示, area: 利用者, type: timestamp, check: ロック中のときだけ出す。失敗が 5 回続いた時刻の 15 分後}
-  - {name: 利用者区分, io: 入力, area: 利用者, maps_to: 利用者.利用者区分, type: enum, required: true, check: 登録の後は変えられない}
+  - {name: 利用者区分, io: 入力, area: 利用者, maps_to: 利用者.利用者区分, type: enum, required: true, check: 社員か医療機関担当者を選ぶ（バッチは選べない。DC-189）。登録の後は変えられない}
   - {name: 社員番号, io: 入力, area: 利用者, maps_to: 利用者.社員番号, type: string(10), check: 利用者区分が社員のとき必須。社員のマスタにあり、在籍であること}
   - {name: 医療機関, io: 入力, area: 利用者, maps_to: 医療機関担当者.医療機関, type: string(10), check: 利用者区分が医療機関担当者のとき必須。医療機関のマスタにあり、取引中であること}
   - {name: 氏名, io: 入力, area: 利用者, maps_to: 医療機関担当者.氏名, type: string(60), check: 利用者区分が医療機関担当者のとき必須（社員は社員のマスタの氏名を出す）}
   - {name: 部署名, io: 入力, area: 利用者, maps_to: 医療機関担当者.部署名, type: string(60)}
-  - {name: メールアドレス, io: 入力, area: 利用者, maps_to: 医療機関担当者.メールアドレス, type: string(254), check: 利用者区分が医療機関担当者のとき必須。メールアドレスの形であること（初めのパスワードの案内・請求書の発行の知らせの宛先）}
+  - {name: メールアドレス, io: 入力, area: 利用者, maps_to: 医療機関担当者.メールアドレス, type: string(254), check: 利用者区分が医療機関担当者のとき必須。メールアドレスの形であること（仮のパスワードの案内・請求書の発行の知らせの宛先）。社員は社員のマスタのメールアドレスを使う（DC-188）}
   - {name: 請求書受取, io: 入力, area: 利用者, maps_to: 医療機関担当者.請求書受取, type: boolean, default: いいえ, check: 利用者区分が医療機関担当者のときだけ出す}
   - {name: ログイン ID, io: 入力, area: 利用者, maps_to: 利用者.ログイン ID, type: string(254), required: true, check: ほかの利用者と重ならないこと}
-  - {name: 多要素認証要否, io: 入力, area: 利用者, maps_to: 利用者.多要素認証要否, type: boolean, required: true, default: 医療機関担当者は はい（変えられない）, check: 社員の多要素認証は社内の認証の仕組みに従う}
+  - {name: 多要素認証要否, io: 表示, area: 利用者, maps_to: 利用者.多要素認証要否, type: boolean, check: 医療機関担当者はいつも はい と出す。社員は社内の認証の仕組みに従うので出さない（DC-188）}
   - {name: 利用状態, io: 表示, area: 利用者, maps_to: 利用者.利用状態, type: enum}
   - {name: 停止日, io: 入力, area: 利用者, maps_to: 利用者.停止日, type: date, default: 今日, check: 利用者を止めるときだけ入れる。今日以前であること}
   - {name: 役割の選択, io: 入力, area: 役割, maps_to: 利用者役割.役割コード, type: string(20), required: true, check: 1 つ以上選ぶ。利用者区分に合う役割だけ選べる}
@@ -72,19 +77,20 @@ events:
   - {trigger: 探すのボタン, action: 条件で利用者を探す, api: API-086, message: MSG-C10}
   - {trigger: 一覧の行を選ぶ, action: 利用者と役割を右の区画に出す。版を覚える, api: API-087}
   - {trigger: 新しい利用者を入れるのボタン, action: 右の区画を空にする}
-  - {trigger: 利用者を登録のボタン, action: 利用者を登録する。医療機関担当者は認証のアカウントを作り、初めのパスワードの案内をメールで送る, api: API-088, message: MSG-C13}
-  - {trigger: 利用者を変更のボタン, action: ログイン ID・多要素認証要否を直す, api: API-089, message: MSG-C14}
-  - {trigger: 役割を割り当てるのボタン, action: 確認の窓（MSG-12）を出し、役割を全部入れ替える。その人のセッションを消す, api: API-090, message: MSG-05}
+  - {trigger: 利用者を登録のボタン, action: 利用者を登録する。認証の仕組みがパスワードを持つ利用者（医療機関担当者はいつも。社内の利用者は手元の代わりの部品のときだけ）は、認証のアカウントと仮のパスワードを作り、案内をメールで送る（DC-188）, api: API-088, message: MSG-C13}
+  - {trigger: 利用者を登録のボタン（仮のパスワードを作る利用者のメールアドレスが無い）, action: 登録しない（DC-188）, api: API-088, message: MSG-19}
+  - {trigger: 利用者を変更のボタン, action: ログイン ID を直す, api: API-089, message: MSG-C14}
+  - {trigger: 役割を割り当てるのボタン, action: 確認の窓（MSG-12）を出し、役割を全部入れ替える。その人のセッションをすべて消す, api: API-090, message: MSG-05}
   - {trigger: 利用者を止めるのボタン（利用中のとき）, action: 停止日を入れて確認の窓（MSG-15）を出し、利用者を止めてセッションをすべて消す, api: API-091, message: MSG-06}
   - {trigger: 利用者を再開のボタン（停止のとき）, action: 利用者を利用中に戻す, api: API-092, message: MSG-07}
   - {trigger: メールアドレスの無い利用者に仮のパスワードを発行しようとした, action: 発行しない, api: API-105, message: MSG-18}
   - {trigger: 仮のパスワードを発行のボタン, action: 確認の窓を出し、仮のパスワードを発行して案内をメールで送る。その人のセッションを消す, api: API-105, fn: [FN-050], message: MSG-16}
   - {trigger: ロックを解除のボタン（ロック中のときだけ出す）, action: 確認の窓を出し、ロックを解除して失敗の回数を戻す, api: API-106, fn: [FN-051], message: MSG-17}
-  - {trigger: 登録・変更のボタン（ログイン ID が重なる）, action: 登録しない, api: API-088, message: MSG-C16}
-  - {trigger: 登録・役割を割り当てるのボタン（区分に合わない役割）, action: 登録しない, api: API-090, message: MSG-09}
-  - {trigger: 登録のボタン（社員番号・医療機関がマスタに無い）, action: 登録しない, api: API-088, message: MSG-10}
-  - {trigger: 変更・割り当て・停止・再開のボタン（他の人が先に更新した）, action: 直さず、読み直すよう出す, api: [API-089, API-090, API-091, API-092, API-105, API-106], message: MSG-C01}
-  - {trigger: メニューに戻るのボタン, action: 画面を閉じる（入れかけの値があれば確認の窓を出す）, next: SC-14}
+  - {trigger: 利用者を登録のボタン・利用者を変更のボタン（ログイン ID が重なる）, action: 保存しない, api: [API-088, API-089], message: MSG-C16}
+  - {trigger: 利用者を登録のボタン・役割を割り当てるのボタン（区分に合わない役割）, action: 保存しない, api: [API-088, API-090], message: MSG-09}
+  - {trigger: 利用者を登録のボタン（社員番号・医療機関がマスタに無い）, action: 登録しない, api: API-088, message: MSG-10}
+  - {trigger: 変更・割り当て・停止・再開・発行・解除で、他の人が先に更新した, action: 直さず、読み直すよう出す, api: [API-089, API-090, API-091, API-092, API-105, API-106], message: MSG-C01}
+  - {trigger: メニューに戻るのボタン, action: 画面を閉じる（入れかけの値があれば確認の窓を出す）, next: SC-14, message: MSG-C12}
 messages:
   - {ref: MSG-C10, vars: {対象: 利用者}}
   - {ref: MSG-C08, vars: {対象: 利用者, 上限: '1,000'}, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
@@ -94,13 +100,15 @@ messages:
   - {id: MSG-06, kind: 完了, text: 利用者を止めました, when: 止められた}
   - {id: MSG-07, kind: 完了, text: 利用者を再開しました, when: 再開できた}
   - {ref: MSG-C16, vars: {対象: ログイン ID}, when: ログイン ID が重なる（DUPLICATE_KEY）}
-  - {id: MSG-09, kind: エラー, text: この利用者には付けられない役割です, when: 利用者区分に合わない役割（ROLE_NOT_ALLOWED）}
-  - {id: MSG-10, kind: エラー, text: マスタに無いコードです, when: 社員番号・医療機関がマスタに無い（MASTER_NOT_FOUND）}
+  - {id: MSG-09, kind: エラー, text: この利用者には付けられない役割です。利用者区分に合う役割を選び直してください, when: 利用者区分に合わない役割（ROLE_NOT_ALLOWED）}
+  - {id: MSG-10, kind: エラー, text: マスタに無いコードです。社員番号か医療機関を確認して入れ直してください, when: 社員番号・医療機関がマスタに無い（MASTER_NOT_FOUND）}
   - {ref: MSG-C01, when: 版が違う（VERSION_CONFLICT）}
-  - {id: MSG-12, kind: 確認, text: 役割を全部入れ替えます。この人の今のログインは切れます。割り当てますか, when: 役割を割り当てるのボタンを押した}
-  - {id: MSG-13, kind: 確認, text: 仮のパスワードを発行して本人へメールで送ります。今のログインは切れます。発行しますか, when: 仮のパスワードを発行のボタンを押した（DC-105）}
+  - {id: MSG-12, kind: 確認, text: 役割を全部入れ替えます。この人の今のログインはすべて切れます。割り当てますか, when: 役割を割り当てるのボタンを押した}
+  - {id: MSG-13, kind: 確認, text: 仮のパスワードを発行して本人へメールで送ります。使えるのは 7 日間です。今のログインは切れます。発行しますか, when: 仮のパスワードを発行のボタンを押した（DC-105）}
   - {id: MSG-14, kind: 確認, text: この利用者のロックを解除します。解除しますか, when: ロックを解除のボタンを押した（DC-106）}
   - {id: MSG-15, kind: 確認, text: この利用者を止めます。今のログインはすべて切れます。止めますか, when: 利用者を止めるのボタンを押した}
   - {id: MSG-16, kind: 完了, text: 仮のパスワードを発行して本人へメールで送りました。本人は次のログインでパスワードを変えます, when: 仮のパスワードを発行できた（DC-105）}
   - {id: MSG-18, kind: エラー, text: メールアドレスが登録されていないため、発行できません, when: MAIL_NOT_REGISTERED（DC-178）}
+  - {id: MSG-19, kind: エラー, text: メールアドレスが登録されていないため、利用者を登録できません。医療機関担当者はメールアドレスを入れ、社員は社員のマスタを確認してください, when: 利用者の登録で MAIL_NOT_REGISTERED（DC-188）}
+  - {ref: MSG-C12}
   - {id: MSG-17, kind: 完了, text: ロックを解除しました。すぐにログインできます, when: ロックを解除できた（DC-106）}
