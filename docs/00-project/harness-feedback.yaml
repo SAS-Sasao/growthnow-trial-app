@@ -155,3 +155,48 @@ items:
     workaround: 親の行か処理のロックを取ってアプリが確かめる段を機能に書いた
     priority: 高
     status: 未対応
+  - id: HF-017
+    date: "2026-12-24"
+    said: "画面遷移図からログイン（SC-11）とパスワード再設定（SC-31）が消え、断りなく落ちる遷移が 10 本ある"
+    target: "tools/req_model.py（flow_pages）・tools/design_figs.py（fig_design_screen_flow）"
+    want: "どの束にも入らない画面を別の束で描き、図に描かなかった遷移の本数を図の下に出す"
+    evidence: ["図と詳細の点 0.83（直す前）。20:30 頃の試し描きの画像で確認"]
+    workaround: 原本で直せる所だけ直した。残りは変更の確認依頼に書く
+    priority: 高
+    status: 未対応
+  - id: HF-018
+    date: "2026-12-24"
+    said: "方式設計書の図が設計の diagram を使わず、設計で足した箱が出ない。図の下に道具の内輪の文（アイコンの対応表に足すと描ける）が客先の文書に出る"
+    target: "方式の図の生成器・templates/slides/d01.yaml"
+    want: "設計の diagram を描く。内輪の文は客先の文書に出さない。スライドにも全体の図を 1 枚入れる"
+    evidence: ["図と詳細の点 0.83（直す前）。20:30 頃の試し描きの画像で確認"]
+    workaround: 原本で直せる所だけ直した。残りは変更の確認依頼に書く
+    priority: 高
+    status: 未対応
+  - id: HF-019
+    date: "2026-12-24"
+    said: "機能仕様の流れの図が一本道しか描けず、どれか 1 つの入口や条件つきの手順が全件の通る手順に見える"
+    target: "tools/func_design.py（flow_png）"
+    want: "flow の行に条件と分かれ方を書けるようにし、図で分けて描く"
+    evidence: ["図と詳細の点 0.83（直す前）。20:30 頃の試し描きの画像で確認"]
+    workaround: 原本で直せる所だけ直した。残りは変更の確認依頼に書く
+    priority: 中
+    status: 未対応
+  - id: HF-020
+    date: "2026-12-24"
+    said: "システム化業務フローの図形が、見かけの検査の画像に写らない（同じ Excel を直接 PDF にすると出る）"
+    target: "tools/visual_check.py"
+    want: "図形のあるシートを写し、図の崩れも見られるようにする"
+    evidence: ["図と詳細の点 0.83（直す前）。20:30 頃の試し描きの画像で確認"]
+    workaround: 原本で直せる所だけ直した。残りは変更の確認依頼に書く
+    priority: 高
+    status: 未対応
+  - id: HF-021
+    date: "2026-12-24"
+    said: "インフラの構成図の説明にある大きさ・台数・ポートが図に無く、アドレスの札が重なる。論理 ER 図の利用者への線が束になって多重度が読めない。画面一覧・エンティティ一覧の Excel は「図でつかみ」と書くが図が無い"
+    target: "tools/cloud_figure.py・ER 図と一覧の生成器"
+    want: "説明と図をそろえる。操作した人の参照は注記に回す。図の無い Excel は「図は HTML」と書く"
+    evidence: ["図と詳細の点 0.83（直す前）。20:30 頃の試し描きの画像で確認"]
+    workaround: 原本で直せる所だけ直した。残りは変更の確認依頼に書く
+    priority: 中
+    status: 未対応
