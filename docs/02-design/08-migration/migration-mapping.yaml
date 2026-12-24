@@ -51,7 +51,7 @@ items:
   - {id: MAP-040, set: MS-02, old_table: TBD, old_field: TBD, old_name: 販売の単位, entity: EN-018, attr: sales_unit, rule: そのまま}
   - {id: MAP-041, set: MS-02, old_table: TBD, old_field: TBD, old_name: 最小の単位, entity: EN-018, attr: base_unit, rule: "そのまま（いまのパッケージに無ければ販売の単位と同じにし、商品部が直す。TBD）"}
   - {id: MAP-042, set: MS-02, old_table: TBD, old_field: TBD, old_name: 入数, entity: EN-018, attr: units_per_sales_unit, rule: "そのまま（無ければ 1。TBD）", default: "1"}
-  - {id: MAP-043, set: MS-02, old_table: "（なし）", old_field: "（なし）", old_name: ロット番号の管理の要否, entity: EN-018, attr: lot_managed, rule: いまは無い項目。商品部が管理する商品の一覧を出す（消耗品の約 9,000 品目は false）, default: "TBD（一覧で埋める）"}
+  - {id: MAP-043, set: MS-02, old_table: "（なし）", old_field: "（なし）", old_name: ロット番号の管理の要否, entity: EN-018, attr: lot_managed, rule: 'いまは無い項目。商品部が管理する商品の一覧を出す（消耗品の約 9,000 品目は false）', default: "TBD（一覧で埋める）"}
   - {id: MAP-044, set: MS-02, old_table: "（なし）", old_field: "（なし）", old_name: シリアル番号の管理の要否, entity: EN-018, attr: serial_managed, rule: いまは無い項目。商品部が管理する商品の一覧を出す, default: "false"}
   - {id: MAP-045, set: MS-02, old_table: "（なし）", old_field: "（なし）", old_name: 使用期限の管理の要否, entity: EN-018, attr: expiry_managed, rule: いまは無い項目。ロット番号の管理の要否と同じ一覧で埋める, default: "TBD（一覧で埋める）"}
   - {id: MAP-046, set: MS-02, old_table: TBD, old_field: TBD, old_name: 商品の税区分, entity: EN-018, attr: tax_code, rule: 税区分に読み替える, codes: [MC-04]}

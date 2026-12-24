@@ -47,16 +47,16 @@ fields:
 events:
   - {trigger: 画面を開く, action: 既定の条件で消費の報告を探す, api: API-028}
   - {trigger: 探すのボタン, action: 条件で消費の報告を探す, api: API-028, message: MSG-01}
-  - {trigger: 探すのボタン（1,000 件を超える）, action: 一覧を出さず、条件を絞るよう出す, api: API-028, message: MSG-02}
+  - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-028, message: MSG-02}
   - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: 預託在庫消費一覧の PDF を出すのボタン, action: 今の条件で預託在庫消費一覧（RP-04）の PDF を出す。出力として操作記録に残る, api: API-028, fn: FN-040, message: MSG-03}
   - {trigger: 預託在庫消費一覧の CSV を出すのボタン, action: 今の条件で預託在庫消費一覧（RP-04）の CSV を出す。出力として操作記録に残る, api: API-028, fn: FN-040, message: MSG-03}
-  - {trigger: PDF・CSV を出すのボタン（5,000 行を超える）, action: 出さず、条件を絞るよう出す, api: API-028, fn: FN-040, message: MSG-04}
+  - {trigger: 'PDF・CSV を出すのボタン（5,000 行を超える）', action: 出さず、条件を絞るよう出す, api: API-028, fn: FN-040, message: MSG-04}
   - {trigger: PDF・CSV を出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-028, fn: FN-040, message: MSG-05}
   - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
 messages:
   - {id: MSG-01, kind: 情報, text: 条件に合う消費の報告はありません, when: 探した結果が 0 件}
-  - {id: MSG-02, kind: 注意, text: 条件に合う消費の報告が 1,000 件を超えました。条件を絞ってください, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-02, kind: 注意, text: '条件に合う消費の報告が 1,000 件を超えました。条件を絞ってください', when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 預託在庫消費一覧を出しました, when: PDF・CSV を出せた}
-  - {id: MSG-04, kind: 注意, text: 預託在庫消費一覧は 5,000 行までです。条件を絞ってください, when: 出す行が上限を超えた（RESULT_LIMIT_OVER）}
+  - {id: MSG-04, kind: 注意, text: '預託在庫消費一覧は 5,000 行までです。条件を絞ってください', when: 出す行が上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-05, kind: エラー, text: 出せませんでした。急ぐときは控えのファイルを使ってください, when: PDF・CSV を作れなかった（REPORT_OUTPUT_FAILED）}
