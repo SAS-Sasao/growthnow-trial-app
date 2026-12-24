@@ -380,7 +380,7 @@ messages:
   - {id: MSG-C14, kind: 完了, words: ["変更できた"], when: "変更できた", text: "{対象}を変更しました。"}
   - {id: MSG-C15, kind: エラー, code: REPORT_OUTPUT_FAILED, words: [], when: "一覧・帳票を作れない", text: "{対象}を出せませんでした。急ぐときは控えのファイルを使ってください。"}
   - {id: MSG-C16, kind: エラー, code: DUPLICATE_KEY, words: [], when: "同じコードがもうある", text: "同じ{対象}がもう登録されています。"}
-  - {id: MSG-C17, kind: エラー, words: ["想定外の失敗"], when: "想定外の失敗（システムのエラー）", text: "処理できませんでした。時間をおいてもう一度操作してください。続くときは問合せ窓口へご連絡ください。"}
+  - {id: MSG-C17, kind: エラー, words: ["想定外の失敗"], when: "想定外の失敗（システムのエラー）", text: "システムの中で誤りが起きました。時間をおいてもう一度操作してください。続くときは問合せ窓口へご連絡ください。"}
   - {id: MSG-C18, kind: 完了, words: ["出せた"], when: "一覧・帳票を出せた", text: "{対象}を出しました。"}
   - {id: MSG-C19, kind: 注意, code: PASSWORD_CHANGE_REQUIRED, words: [], when: "仮のパスワードのまま使おうとした", text: "仮のパスワードを使っています。パスワードを変更してから使ってください。"}
   - {id: MSG-C20, kind: 完了, words: ["取り消せた"], when: "取り消せた", text: "{対象}を取り消しました。"}
