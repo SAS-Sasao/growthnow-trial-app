@@ -1,11 +1,11 @@
-"""design_books — 基本設計・詳細設計の一覧と個別の設計書、結合テスト仕様書・単体テスト仕様書（オーナー指摘 2026-12-20）。
+"""design_books — 基本設計・詳細設計の一覧と個別の設計書、内部結合・外部結合テスト仕様書・単体テスト仕様書（オーナー指摘 2026-12-20）。
 
 「基本設計書 1 冊だけは誤り。機能一覧・機能設計書・画面一覧・画面設計書… 基本設計からは機能ごとに成果物も作成する。
 テスト仕様書なども設計から作成する」を受けて、目録（docs/documents.yaml）の次の 3 つの書き方を受け持つ:
 
 - 章の `view`: 一覧の HTML の表（VIEWS）。原本の YAML をそのまま並べず、名前を主にし、個別の設計書のファイルへのリンクの列を付ける
 - `xlsx: design`: 一覧の Excel。表紙（この文書について・位置づけ・目次）→ 章ごとのシート（HTML の章と同じ番号と名前）→ 改版履歴 → 出典と生成
-- `each: {of, list, folder}`: 1 件 1 ファイルの Excel（例 deliverables/30-design/機能詳細設計書/FN-001_受注登録.xlsx）。
+- `each: {of, list, folder}`: 1 件 1 ファイルの Excel（例 deliverables/30-設計/32-詳細設計/DOC-D21_機能詳細設計書/FN-001_受注登録.xlsx）。
   表紙・番号つきのシート・改版履歴・出典と生成。シートの 1 行目の見出しは表紙の目次の項目と同じ文字（toc_mismatches が確かめる）
 
 参照の表し方: 一覧と個別の設計書どうしは ID でなく「受注登録（機能一覧 No.1）」の形（名前 + 一覧の名前 + No.）。
@@ -24,7 +24,7 @@ import re
 import urllib.parse
 import id_shapes
 
-import yaml
+import source_yaml as yaml
 
 import data_std  # データ設計の標準（共通カラム・履歴テーブル。オーナー指摘 2026-12-21）
 import deliverable_paths as DP
@@ -83,8 +83,7 @@ def list_no(rid) -> str:
 
 def safe_file(name: str, n: int = 40) -> str:
     """ファイル名に使えない字と空白を除く（Windows でも開ける名前）。"""
-    t = re.sub(r'[\\/:*?"<>|\s]+', "", str(name or ""))
-    return t[:n] or "名前なし"
+    return DP.safe_name(name)[:n].rstrip(".") or "名前なし"
 
 
 def type_parts(t) -> tuple[str, str, str]:
@@ -157,7 +156,7 @@ class Model:
             if isinstance(d, dict):
                 self.y.setdefault(p.stem, d)
                 self.paths.setdefault(p.stem, p.relative_to(root).as_posix())
-        for stem in ("functional-requirements", "business-requirements", "stakeholders", "glossary", "data-model", *MIG.REQ_STEMS):
+        for stem in ("functional-requirements", "business-requirements", "stakeholders", "glossary", "data-model", "test-plan", *MIG.REQ_STEMS):
             for p in sorted((root / "docs/01-requirements").rglob(f"{stem}.yaml")) if (root / "docs/01-requirements").is_dir() else []:
                 d = self._yaml(p)
                 if isinstance(d, dict):
@@ -202,6 +201,13 @@ class Model:
         d = self.y.get(stem)
         v = d.get(key) if isinstance(d, dict) else None
         return [x for x in v if isinstance(x, dict) and str(x.get("status") or "") != "削除"] if isinstance(v, list) else []
+
+    def levels(self) -> dict:
+        """テストの段（内部結合・外部結合）ごとのシナリオ。段を返す所は level_cover.scenario_levels の 1 つ。"""
+        import level_cover
+        xt = self.y.get("external-tests")
+        return level_cover.scenario_levels({"items": self.items("integration-tests")},
+                                           {**xt, "items": self.items("external-tests")} if isinstance(xt, dict) and xt else None)
 
     def index(self) -> None:
         self._cache = {}
@@ -262,7 +268,7 @@ class Model:
 
     # -- 名前と番号
     LIST_OF = {"FN": "functions", "BT": "batches", "SC": "screens", "RP": "reports", "IF": "interfaces", "API": "apis",
-               "EN": "entities", "MD": "modules", "IT": "it_scenarios", "ADR": "adr", "TS": "tech_stack"}
+               "EN": "entities", "MD": "modules", "IT": "it_scenarios", "XT": "xt_scenarios", "ST": "st_scenarios", "ADR": "adr", "TS": "tech_stack"}
 
     def list_name(self, rid: str) -> str:
         """その ID の行がある一覧の短い名前（機能一覧・画面一覧…）。目録に無ければ空。"""
@@ -583,6 +589,11 @@ VIEW_SOURCES = {
     "adr": (("architecture",), ()), "tech_stack": (("tech-stack",), ()),
     "it_scenarios": (("integration-tests",), ()), "it_patterns": (("integration-tests",), ()),
     "it_gherkin": (("integration-tests",), ("features",)),
+    "it_links": (("integration-tests", "screens", "functions"), ()),   # テストの段ごとの仕様書（tools/level_cover.py の導き方）
+    "xt_partners": (("external-tests", "interfaces"), ()), "xt_scenarios": (("external-tests", "integration-tests"), ()),
+    "xt_patterns": (("external-tests", "integration-tests"), ()),   # 前の版の形（外部 IF を通る結合テスト）も外部結合（level_cover.scenario_levels）
+    "xt_cover": (("external-tests", "interfaces", "integration-tests"), ()),
+    "st_scenarios": (("system-tests",), ()), "st_steps": (("system-tests",), ()), "st_cover": (("system-tests",), ()),
     "businesses": (("functions", "screens", "reports", "batches", "interfaces", "crud"), ()),
     "each:businesses": (("functions", "screens", "reports", "batches", "interfaces", "crud", "function-specs", "architecture"),
                         ("screens", "rules", "entities")),
@@ -823,6 +834,126 @@ def _fk(a: dict) -> tuple[str, str]:
     return en, col
 
 
+# ---------------------------------------------------------------- テストの段ごとの仕様書（内部結合 T03・外部結合 T08・総合 T10）
+_RECORD = [("結果", 8, "short"), ("確認日", 11, "short"), ("確認者", 12, "text")]
+RECORD_COLS = {"it_patterns": _RECORD, "xt_patterns": _RECORD + [("相手の確認者", 12, "text")], "st_steps": _RECORD}
+LEVEL_VIEWS = ("it_links", "xt_partners", "xt_scenarios", "xt_patterns", "xt_cover", "st_scenarios", "st_steps", "st_cover")
+
+
+class _LevelRepo:
+    """tools/level_cover.py の導き方を、design_books の原本の読み込み（Model）で使うための口。"""
+
+    def __init__(self, m: Model):
+        self.m = m
+        self.req = {"business-requirements.yaml": m.y.get("req:business-requirements") or {}, "test-plan.yaml": m.y.get("req:test-plan") or {}}
+
+    def d(self, name: str) -> dict:
+        return self.m.y.get(name.removesuffix(".yaml")) or {}
+
+
+def _level_rows(m: Model, level: str) -> list[dict]:
+    import level_cover
+    return [r for r in level_cover.derive(_LevelRepo(m)) if r["level"] == level]
+
+
+def _cover_cell(m: Model, r: dict, stem: str) -> str:
+    if r["excluded"]:
+        return f"外した（{r['excluded']}）"
+    names = {s(t.get("id")): s(t.get("name")) for t in m.items(stem) + (m.levels()["外部結合"] if stem == "external-tests" else [])}
+    hit = [f"{names.get(c.split()[0], c)}（No.{list_no(c.split()[0])}）" for c in r["covered_by"]]
+    unc = [f"{names.get(c, c)}（No.{list_no(c)}。両方を含むが、通るかは未確認）" for c in r.get("unconfirmed") or [] if c not in r["covered_by"]]
+    out = "\n".join(dict.fromkeys(hit + unc))
+    if not out and r.get("optional"):
+        return "要らない（メニューの行き来）" if r["kind"] == "画面の遷移" else "要らない（渡す業務のデータが無い）"
+    return out or "無い（足す候補）"
+
+
+def level_rows(m: Model, view: str) -> tuple[list, list, str]:
+    note = ""
+    if view == "it_links":
+        cols = [("区分", 18, "text"), ("つながり", 34, "text"), ("ID", 22, "id"), ("つなぎを申告した内部結合テスト", 36, "text")]
+        rows = [[r["kind"], r["label"], r["target"], _cover_cell(m, r, "integration-tests")] for r in _level_rows(m, "内部結合")]
+        note = ("つながりは、画面一覧の遷移と、業務フローの機能の受け渡し（順・同じ手順・業務をまたぐ・データの受け渡し）から導いた。"
+                "シナリオの名前の列は、パターンにそのつながりを書いた（申告した）もの。手順との照合はしていない。外の相手（外部 IF）は模擬に置き換えて通す。")
+        return cols, rows, note
+    if view == "xt_partners":
+        cols = [("外部 IF", 22, "text"), ("相手のシステム", 26, "text"), ("向き", 6, "short"), ("受け渡しの方式", 24, "text"), ("環境", 14, "short"),
+                ("相手の窓口", 20, "text"), ("つなぐ日程", 18, "text"), ("テストのデータ", 26, "text"), ("相手の準備", 28, "text")]
+        ifs = {s(i.get("id")): i for i in m.items("interfaces")}
+        pts = {s(x.get("interface")): x for x in m.items("external-tests", "partners")}
+        rows = []
+        for iid, itf in ifs.items():
+            pt = pts.get(iid) or {}
+            env = s(pt.get("environment")) or "未定"
+            if env == "模擬" and s(pt.get("reason")):
+                env = f"模擬（{s(pt.get('reason'))}）"
+            rows.append([m.ref(iid) or s(itf.get("name")), s(itf.get("partner")) or "—", s(itf.get("direction")) or "—", s(itf.get("method")) or "—",
+                         env, s(pt.get("window")) or "未定", s(pt.get("schedule")) or "未定", s(pt.get("data")) or "—", s(pt.get("ready")) or "—"])
+        note = "環境は、相手の検証環境・本番の相手・模擬のどれか。模擬は相手が環境を出せないときだけで、理由を添える。未定の行は、相手と決めてからつなぐ。"
+        return cols, rows, note
+    if view == "xt_scenarios":
+        cols = [("No.", 5, "short"), ("シナリオ", 30, "text"), ("通す外部 IF", 26, "text"), ("関わる機能", 28, "text"), ("パターン", 8, "short"), ("ID", 8, "id")]
+        rows = [[list_no(t.get("id")), s(t.get("name")), _names(m, t.get("interfaces")) or "—", _names(m, t.get("fn")) or "—",
+                 str(len([p for p in t.get("patterns") or [] if isinstance(p, dict)])), s(t.get("id"))] for t in m.levels()["外部結合"]]
+        return cols, rows, note
+    if view == "xt_patterns":
+        cols = [("シナリオ", 22, "text"), ("パターン", 18, "text"), ("観点", 10, "short"), ("前提", 24, "text"), ("手順", 36, "text"), ("入力", 22, "text"),
+                ("期待値", 34, "text")]
+        rows = []
+        for t in m.levels()["外部結合"]:
+            for p in [p for p in t.get("patterns") or [] if isinstance(p, dict)]:
+                steps = "\n".join(f"{k}. {s(x)}" for k, x in enumerate(as_list(p.get("steps")), 1))
+                rows.append([f"{s(t.get('name'))}（No.{list_no(t.get('id'))}）", s(p.get("name") or p.get("id")), s(p.get("aspect")) or "—",
+                             s(p.get("precondition") or t.get("precondition")) or "—", steps or "—", lines(p.get("input")) or "—",
+                             lines(p.get("expected")) or "（期待値が無い）"])
+        import level_cover
+        if rows:
+            note = level_cover.run_line(_LevelRepo(m)) + "。"
+        return cols, rows, note
+    if view == "xt_cover":
+        cols = [("外部 IF", 24, "text"), ("要る観点", 34, "text"), ("確かめる外部結合テスト", 30, "text"), ("足りない観点", 26, "text")]
+        rows = []
+        for r in _level_rows(m, "外部結合"):
+            lack = "シナリオが無い" if "シナリオ" in r["lack"] else "・".join(r["lack"]) or "なし"
+            lack += "".join(f"\n{a}は外した（{w}）" for a, w in (r.get("excluded_aspects") or {}).items())
+            rows.append([m.ref(r["target"]) or r["label"], "・".join(r.get("needs") or []), _cover_cell(m, r, "external-tests"),
+                         f"外した（{r['excluded']}）" if r["excluded"] else lack])
+        note = "要る観点は、外部 IF の設計（受け渡しの方式・形式・エラーの扱い・再送・向き）から導いた。"
+        return cols, rows, note
+    if view == "st_scenarios":
+        cols = [("No.", 5, "short"), ("シナリオ", 30, "text"), ("通す業務フロー", 26, "text"), ("演じる担当", 20, "text"), ("環境", 22, "text"),
+                ("総合テストの観点", 28, "text"), ("パターン", 8, "short"), ("ID", 8, "id")]
+        bp = {k: s(v.get("name")) for k, v in m.bp.items()}
+        rows = [[list_no(t.get("id")), s(t.get("name")), "\n".join(f"{bp.get(s(b), s(b))}" for b in as_list(t.get("processes"))) or "—",
+                 m.who(t.get("roles")) or "—", s(t.get("environment")) or "—", lines(t.get("viewpoints")) or "—",
+                 str(len([p for p in t.get("patterns") or [] if isinstance(p, dict)]) or 1), s(t.get("id"))] for t in m.items("system-tests")]
+        return cols, rows, note
+    if view == "st_steps":
+        cols = [("シナリオ", 22, "text"), ("パターン", 18, "text"), ("行き着く終わり", 20, "text"), ("No.", 5, "short"), ("業務の手順", 14, "id"),
+                ("担当", 14, "text"), ("操作", 34, "text"), ("期待値", 34, "text")]
+        rows = []
+        for t in m.items("system-tests"):
+            for p in [p for p in t.get("patterns") or [] if isinstance(p, dict)] or [t]:
+                for k, st in enumerate([x for x in as_list(p.get("steps")) if isinstance(x, dict)], 1):
+                    rows.append([f"{s(t.get('name'))}（No.{list_no(t.get('id'))}）", s(p.get("name") or p.get("id")) or "—",
+                                 "\n".join(_outcome_name(m, o) for o in as_list(p.get("outcomes"))) or "—", str(k), s(st.get("flow")) or "—",
+                                 m.who(st.get("who")) or "—", s(st.get("step")), lines(st.get("expected")) or "（期待値が無い）"])
+        return cols, rows, note
+    if view == "st_cover":
+        cols = [("区分", 16, "text"), ("対象", 36, "text"), ("ID", 18, "id"), ("確かめる総合テスト", 34, "text")]
+        rows = [[r["kind"], r["label"], r["target"], _cover_cell(m, r, "system-tests")] for r in _level_rows(m, "総合")]
+        note = "対象は、業務要件の業務フローと業務の終わり、総合テストの観点表の観点から導いた。"
+        return cols, rows, note
+    return [], [], ""
+
+
+def _outcome_name(m: Model, key) -> str:
+    b, _, oc = s(key).partition("#")
+    proc = m.bp.get(b) or {}
+    res = next((s(o.get("result")) for o in as_list(proc.get("outcomes")) if isinstance(o, dict) and s(o.get("id")) == oc), "")
+    return f"{s(proc.get('name')) or b}: {res or oc}"
+
+
 def view_rows(m: Model, view: str) -> tuple[list[tuple[str, float, str]], list[list], str]:
     """(列 [(見出し, Excel の幅, 種類 text/id/short/link/mark/num)], 行, 表の後ろの注記)。行が無ければ空の並び。"""
     if view in MIG.VIEWS:
@@ -1015,12 +1146,12 @@ def view_rows(m: Model, view: str) -> tuple[list[tuple[str, float, str]], list[l
                 ("外部 IF", 20, "text"), ("パターン", 8, "short"), ("ID", 8, "id")]
         rows = [[list_no(t.get("id")), s(t.get("name")), s(t.get("kind")), _names(m, t.get("fn")), _names(m, t.get("screens")) or "—",
                  _names(m, t.get("interfaces")) or "—", str(len([p for p in t.get("patterns") or [] if isinstance(p, dict)])), s(t.get("id"))]
-                for t in m.items("integration-tests")]
+                for t in m.levels()["内部結合"]]
     elif view == "it_patterns":
         cols = [("シナリオ", 22, "text"), ("パターン", 18, "text"), ("前提", 26, "text"), ("手順", 40, "text"), ("入力", 24, "text"),
                 ("期待値", 34, "text")]
         rows = []
-        for t in m.items("integration-tests"):
+        for t in m.levels()["内部結合"]:
             for p in t.get("patterns") or []:
                 if isinstance(p, dict):
                     steps = "\n".join(f"{k}. {s(x)}" for k, x in enumerate(as_list(p.get("steps")), 1))
@@ -1030,16 +1161,18 @@ def view_rows(m: Model, view: str) -> tuple[list[tuple[str, float, str]], list[l
     elif view == "it_gherkin":
         cols = [("受け入れのシナリオ", 34, "text"), ("種類", 10, "short"), ("関わる機能", 26, "text"), ("確かめる結合テスト", 30, "text")]
         rows = []
-        its = m.items("integration-tests")
+        its = m.levels()["内部結合"]
         for sc in m.features:
             kinds = [t for t in sc["tags"] if t in ("@api", "@e2e")]
-            if not kinds:
+            if not kinds or any(t in ("@外部結合", "@総合") for t in sc["tags"]):   # 外部結合・総合の段のシナリオはその段の仕様書
                 continue
             fns = [t[1:] for t in sc["tags"] if t.startswith("@FN-")]
             hit = [t for t in its if sc["name"] in [s(x) for x in as_list(t.get("scenarios"))]]
             rows.append([sc["name"], "・".join({"@api": "API", "@e2e": "画面"}[k] for k in kinds), _names(m, fns) or "—",
                          "\n".join(f"{s(t.get('name'))}（No.{list_no(t.get('id'))}）" for t in hit) or "対応なし（足す候補）"])
-        note = "受け入れのシナリオは AI 用（Gherkin）。種類は、画面をまたいで確かめるもの（画面）と API をまたいで確かめるもの（API）。"
+        note = "受け入れのシナリオは、自動テストで使う形（Gherkin）で書いてある。種類は、画面をまたいで確かめるもの（画面）と API をまたいで確かめるもの（API）。"
+    elif view in LEVEL_VIEWS:
+        cols, rows, note = level_rows(m, view)
     elif view in ("mig_map", "mig_unmapped"):   # データ移行の対応表（tools/mig_design.py。オーナー 2026-12-20 昼）
         sets = {s(x.get("id")): x for x in m.items("migration-design", "sets")}
         maps = m.items("migration-mapping")
@@ -1315,32 +1448,39 @@ class Book:
         DL.print_setup(ws, None, {"orientation": "landscape", "fit_width": True}, freeze="A4")
         _break_before(ws, spans)
 
-    def kv(self, name: str, lead: str, pairs: list[tuple[str, object]], base: str = "") -> None:
-        """項目と内容の 2 列のシート（概要など。文で読む項目）。"""
-        self.table(name, lead, [("項目", 20, "label"), ("内容", 84, "text")], [[k, v] for k, v in pairs], base=base, freeze=False)
+    def kv(self, name: str, lead: str, pairs: list[tuple[str, object]], base: str = "", sub: int = 0) -> None:
+        """項目と内容の 2 列のシート（概要など。文で読む項目）。後に図と表のシート（extras）を足すときは sub=1（章の 1 枚目）。"""
+        self.table(name, lead, [("項目", 20, "label"), ("内容", 84, "text")], [[k, v] for k, v in pairs], base=base, freeze=False, sub=sub)
         ws = self.wb[self.toc[-1][1]]
         for i in range(5, 5 + max(len(pairs), 1)):   # 項目の列は見出しの色（項目と内容の表）
             ST.excel_header(ws.cell(row=i, column=1))
 
     def extras(self, items: list[tuple]) -> None:
-        """直前の項目と内容のシートの下に、言葉の説明を補う図と表を足す（("figure", 見出し, PNG) / ("table", 見出し, [(項目, 内容)])）。"""
+        """直前の項目と内容のシート（kv の sub=1）の後に、言葉の説明を補う図と表を 1 つ 1 枚のシートで足す
+        （("figure", 見出し, PNG, (幅, 高さ), シートの名前) / ("table", 見出し, [(項目, 内容)], シートの名前)）。
+
+        印刷タイトルはシートに 1 つだけなので、1 枚に積むと続きの頁の列の見出しが違う表のものになるか、無くなる。"""
         if not items:
             return
         import io
 
         from openpyxl.drawing.image import Image as XLImage
-        from openpyxl.styles import Alignment, Font
-        ws = self.wb[self.toc[-1][1]]
-        r = ws.max_row + 2
-        from openpyxl.worksheet.pagebreak import Break
-        for it in items:
-            if it[0] == "figure":   # 図は頁の途中で切れないよう、新しい頁から
-                ws.row_breaks.append(Break(id=r - 1))
-            c = ws.cell(row=r, column=1, value=it[1])
-            c.font = Font(name=ST.font(), sz=ST.pt("body", "excel"), bold=True, color=ST.color("indigo"))
-            ws.merge_cells(start_row=r, end_row=r, start_column=1, end_column=2)
-            r += 1
-            if it[0] == "figure":
+        from openpyxl.styles import Font
+        names = [it[4] if it[0] == "figure" else it[3] for it in items]
+        after = None   # 図のシートの下に書く「表は次のシート」の行（次のシートを作ってから書く）
+        for i, it in enumerate(items):
+            sub = i + 2
+            if it[0] == "table":
+                self.table(names[i], f"{it[1]}。", [("ID・名前", 20, "label"), ("内容", 84, "text")], [[k, v] for k, v in it[2]], sub=sub)
+            else:
+                ws, lead = self._new(names[i], "機能仕様の処理の流れを図で示す。", sub=sub)
+                ws.column_dimensions["A"].width = 20
+                ws.column_dimensions["B"].width = 84
+                ws.merge_cells("A1:B1")
+                self._lead(ws, lead, 2)
+                c = ws.cell(row=4, column=1, value=it[1])
+                c.font = Font(name=ST.font(), sz=ST.pt("body", "excel"), bold=True, color=ST.color("indigo"))
+                ws.merge_cells("A4:B4")
                 # 行の並びは画像の有無に依らず決める（大きさ it[3] は字体なしで計算した値。字体の無い CI でも中身を合わせる）
                 img = None
                 if it[2]:
@@ -1348,26 +1488,27 @@ class Book:
                         img = XLImage(io.BytesIO(it[2]))
                     except Exception:   # 画像を読めない（Pillow が無い等）ときは載せない（文と表は残る）
                         img = None
-                size = it[3] if len(it) > 3 and it[3] else None
-                if size is None and img is None:
-                    continue
-                w, h = size or (img.width, img.height)
-                k = min(1.0, 760 / w)
-                if img is not None:
-                    img.width, img.height = int(w * k), int(h * k)
-                    ws.add_image(img, f"A{r}")
-                r += int(h * k / 20) + 2
+                size = it[3] or (img and (img.width, img.height))
+                r = 5
+                if size:
+                    w, h = size
+                    k = min(1.0, 760 / w)
+                    if img is not None:
+                        img.width, img.height = int(w * k), int(h * k)
+                        ws.add_image(img, "A5")
+                    r = DL.hold_rows(ws, 5, h * k)
+                after = (ws, r)
+                DL.print_setup(ws, None, {"orientation": "portrait", "fit_width": True})
+                ws.page_setup.fitToHeight = 1   # 図は 1 頁に収める（頁をまたぐと図が切れる）
                 continue
-            head = r
-            ws.cell(row=r, column=1, value="ID・名前")
-            ws.cell(row=r, column=2, value="内容")
-            for k, v in it[2]:
-                r += 1
-                ws.cell(row=r, column=1, value=k)
-                ws.cell(row=r, column=2, value=v).alignment = Alignment(wrap_text=True, vertical="top")
-            ST.excel_table(ws, head, 1, r, 2, label_col=True)
-            DL.fit_rows(ws, head + 1, r)
-            r += 2
+            if after:
+                ws, r = after
+                label, sheet, _ = self.toc[-1]
+                c = ws.cell(row=r, column=1, value=f"表は次のシート「{label}」にある。")
+                ST.excel_note(c)
+                ws.merge_cells(start_row=r, end_row=r, start_column=1, end_column=2)
+                _hyperlink(c, f"#'{sheet}'!A1", "")
+                after = None
 
     def sections(self, name: str, lead: str, blocks: list[tuple[str, list[tuple[str, object]]]], base: str = "") -> None:
         """節を縦に並べるシート（業務の基本設計書の機能: 機能ごとの節）。1 節 = 見出しの行（節の名前）＋ 項目と内容の行。"""
@@ -1617,11 +1758,11 @@ def list_book(m: Model, d: dict, path: pathlib.Path, rel: str, today: str, ver: 
             ui_sheets(bk, m, p, rel)
             continue
         cols, rows, note = view_rows(m, str(p["view"]))
-        if p["view"] == "it_patterns":   # テストの時に記入する列
-            cols = cols + [("結果", 8, "short"), ("確認日", 11, "short"), ("確認者", 12, "text")]
-            rows = [r + ["", "", ""] for r in rows]
+        if p["view"] in RECORD_COLS:   # テストの時に記入する列（成績）
+            cols = cols + RECORD_COLS[p["view"]]
+            rows = [r + [""] * len(RECORD_COLS[p["view"]]) for r in rows]
         bk.table(str(p["name"]), str(p.get("lead") or ""), cols, rows, note=note, base=rel)
-    bk.finish(path, today, f"本表は{d['name']}の原本（基本設計の YAML と詳細の設計書）から作った。個別の設計書はリンクの列から開く。")
+    bk.finish(path, today, f"本表（{d['name']}）は、基本設計と詳細の設計の内容から作った。個別の設計書はリンクの列から開く。")
     return []
 
 
@@ -1837,6 +1978,7 @@ def _add_image(ws, p: pathlib.Path, row: int) -> None:
         k = 900 / im.width
         im.width, im.height = int(im.width * k), int(im.height * k)
     ws.add_image(im, f"A{row}")
+    DL.hold_rows(ws, row, im.height)
 
 
 def report_book(m: Model, r: dict, path, rel, today, ver, d, map_model, project_name) -> None:
@@ -1999,7 +2141,7 @@ def unit_book(m: Model, g: dict, path, rel, today, ver, d, map_model, project_na
              [("No.", 5, "short"), ("ケース", 28, "text"), ("対象の部品", 20, "text"), ("技法", 12, "text"), ("出どころ", 30, "text"),
               ("入力", 28, "text"), ("期待値", 24, "text"), ("結果", 8, "short"), ("確認日", 11, "short"), ("確認者", 12, "text"), ("ID", 9, "id")],
              rows, base=rel)
-    bk.finish(path, today, "本表は AI 用の単体テスト仕様（specs/unit）を人が読む形にした。中身は同じで、新しいケースは足さない。")
+    bk.finish(path, today, "本表は実装で使う単体テストの仕様を人が読む形にした。中身は同じで、新しいケースは足さない。")
 
 
 def _names_inline(m: Model, ids) -> str:
@@ -2100,9 +2242,10 @@ def business_book(m: Model, g: dict, path, rel, today, ver, d, map_model, projec
     sp = FD.spec_of(m, g)
     extras = FD.spec_extras(m, g, sp) if sp else []
     bk.kv("機能仕様", f"業務「{g['name']}」の機能を、目的・使う人と場面・処理の流れ・扱うデータ・業務ルール・他の機能との関わり・例外の順に言葉で説明する。"
-          + ("言葉で伝わりにくい所は、下の図と表で補う（処理の流れの F1… は図と表と同じ ID）。" if extras else "")
+          + ("言葉で伝わりにくい所は、この後の図と表のシートで補う（処理の流れの F1… は図と表と同じ ID）。" if extras else "")
           + "1 つずつの機能・画面の中身は、この後のシートと詳細設計書にある。",
-          [(n, (FD.flow_lines(sp) if k == "flow" else FD.text_lines(sp.get(k))) or EMPTY) for k, n in FD.SPEC_ITEMS], base=rel)
+          [(n, (FD.flow_lines(sp) if k == "flow" else FD.text_lines(sp.get(k))) or EMPTY) for k, n in FD.SPEC_ITEMS], base=rel,
+          sub=1 if extras else 0)
     bk.extras(extras)
     # 2. 業務の概要: この業務に入るものの一覧と要件との対応
     rows = []

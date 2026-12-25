@@ -87,14 +87,17 @@ BASE_SHEET = "取込の基準"   # 隠したシート。Excel で直した WBS �
 RESERVED = {"WBS 番号の一覧", "チームと担当者", "集計", "休日", "出典と生成", DL.LIST_SHEET, BASE_SHEET}
 
 # 列（1 から）。見える左の表の列、並べ替えの戻しと集計の列（非表示）、線表の最初の列
-COLS = [("L1", "L1", 4.5), ("L2", "L2\n領域", 4.5), ("L3", "L3", 4.5), ("L4", "L4", 4.5), ("L5", "L5\n成果物", 6.5),
+# 日付を西暦 4 桁の普通の字で出す分（backlog 340）、見出しが 2 字の L1・L3 と状況の列を詰めた。
+# L2 は「領域」の 2 字が要り、L4 は L2 と同じ幅にそろえる（106）
+COLS = [("L1", "L1", 3.5), ("L2", "L2\n領域", 4.5), ("L3", "L3", 3.5), ("L4", "L4", 4.5), ("L5", "L5\n成果物", 6.5),
         ("L6", "L6 作業", 6), ("by", "チーム", 6.5), ("person", "担当者", 6.5),
-        ("status", "状況", 11),   # 「レビュー中」（5 字）が入る幅。7.5 では隣の日付に隠れる（2026-12-20 確かめ）
+        ("status", "状況", 10),   # 「レビュー中」（5 字）が入る幅。7.5 では隣の日付に隠れる（2026-12-20 確かめ）。11 → 10（backlog 340）
         ("ps", "予定の開始", 10), ("pe", "予定の終了", 10), ("as", "実績の開始", 10), ("ae", "実績の終了", 10),
         ("delay", "遅延（日）", 6)]
 # 見える面の L1〜L5 は全部の行に値を書き、かたまりの 2 行目からは字を背景の色にする（2026-12-20 オーナー指摘 108）。
 # そのため絞り込みは見える列で足り、絞り込み用の隠した列は持たない。段と元の順は遅延の右の非表示の列
 # （グループにしない。106）。WBS 番号の列は表から外し、別紙「WBS 番号の一覧」に出す（106）
+LABEL = {k: v for k, v, _ in COLS}
 HIDDEN = [("level", "段", 4.5), ("order", "元の順", 6)]
 ALL = COLS + HIDDEN
 C = {k: i for i, (k, _, _) in enumerate(ALL, 1)}
@@ -112,7 +115,11 @@ DAY_W = 3.4                                       # 日の列の幅（2 桁の�
 MAX_TEXT_W = 28                                   # L6・チーム・担当者の列の幅の上限
 DATE_FMT = "yyyy/m/d"
 DATE_KEYS = ("ps", "pe", "as", "ae")
-SHORT_DATE = {"m/d": 6.5, "yy/m/d": 9}   # フェーズのシートの日付の見せ方と列の幅（セルの値は日付のまま。2026-12-20 リードの判断 70-l）
+PHASE_DATE_FMT = DATE_FMT   # フェーズのシートの日付。全部のシートで西暦 4 桁の年を出す（backlog 340）
+DATE_PT = ST.pt("table", "excel")   # 日付の 4 列の字の大きさ。ほかの列と同じ 10pt。入る幅は字を小さくせず、余っている列から回して作る
+DATE_W = DL.date_width(DATE_PT)   # 日付の 4 列の幅（一番幅を取る「2026/12/28」が本物の Excel で「#######」にならない幅）
+DATE_W_WAS = 10               # 日付の列の前の幅。広げた分は余っている列から回し、左の表の全体の幅を変えない（column_widths）
+DATE_COLS = tuple(C[k] for k in DATE_KEYS)
 NAME_HOLIDAYS = "休日一覧"
 NAME_MODE = "遅延の数え方"
 
@@ -258,17 +265,14 @@ def has_actual(it: dict) -> bool:
 
 
 def deliverable_label(it: dict, ref: dict, say) -> str:
-    """L5 の見せる名前: 文書なら「DOC-R01 業務要件定義書 1〜3 章」「DOC-D23 画面詳細設計書（ログイン）」。ほかは deliverable のまま。"""
+    """L5 の見せる名前: 文書なら「DOC-R01 業務要件定義書（1〜3 章）」「DOC-D23 画面詳細設計書（ログイン）」。ほかは deliverable のまま。"""
     deliv = _s(it.get("deliverable"))
     d = ref["d"]
     if d is None:
         return (say(deliv) if deliv else ref["doc"]) or "—"
     label = f"{ref['doc']} {d.get('name')}"
-    if ref["parts"]:
-        label += " " + parts_label(ref["parts"], d)
-    if ref["target"]:
-        label += f"（{say(ref['target'])}）"
-    return label
+    inner = ([parts_label(ref["parts"], d)] if ref["parts"] else []) + ([say(ref["target"])] if ref["target"] else [])
+    return label + (f"（{'・'.join(inner)}）" if inner else "")   # 「DOC-R01 業務要件定義書（1〜3 章）」（backlog 341）
 
 
 def of_items(ref: dict) -> bool:
@@ -300,7 +304,7 @@ def has_file(base: pathlib.Path, ref: dict) -> bool:
     if of_items(ref):   # 1 件 1 ファイルは名前が文書 ID で始まらないので、置き場所を見る
         folder = (base / DP.item_file(d, "*")).parent
         tail = design_books.safe_file(ref["target"]) + ".xlsx" if ref["target"] else ""
-        own = (f"{ref['doc']}_", f"_{ref['doc']}_")   # 文書そのもののファイルは 1 件に数えない
+        own = tuple(f"{u}{ref['doc']}{sep}" for u in ("", "_") for sep in "_-")   # 文書そのもの（サブシステム別の版も）は 1 件に数えない
         names = [p.name for p in folder.glob("*.xlsx") if not p.name.startswith(own)]
         return any(not tail or n == tail or n.endswith("_" + tail) for n in names)
     stem = DP.file_stem(d)
@@ -365,28 +369,91 @@ def check_docs(plan: dict, catalog: dict | None = None, root: pathlib.Path | Non
         seen.add(pat)
         if not has_file(base, ref):
             out.append(("warn", "W9", f"{where}: 作成は終わっているが、生成したファイルが無い（{shown}）。render で作り直すか、行を直す"))
-    return out + chapter_rows(wbs, docs) + (unit_rows(root, wbs, docs) if root else [])
+    return out + chapter_rows(wbs, docs, root) + (unit_rows(root, wbs, docs) if root else [])
 
 
 MAX_DOC_ROWS = 3   # 1 文書の章の行の上限（tools/wbs_catalog.py の分け方と同じ）
 
 
-def chapter_rows(wbs: dict, docs: dict[str, dict]) -> list[tuple[str, str, str]]:
-    """W10: 同じ文書を章の範囲で分けた行が上限より多い（手で足した行も数える）。"""
-    got: dict[str, list[str]] = {}
+REQ_DOC = re.compile(r"^DOC-R\d")   # 要件定義の工程の文書（番号が R の文書）。章の範囲で分けてよいのはこれだけ（オーナー決定 2026-12-23）
+
+
+def chapter_rows(wbs: dict, docs: dict[str, dict], root: pathlib.Path | None = None) -> list[tuple[str, str, str]]:
+    """W10: 同じ文書を章の範囲で分けた行が上限より多い（手で足した行も数える）。
+    要件定義の文書（R 系）は、同じフェーズの行を全部数え、次のどれかがあれば止める（backlog 341。オーナー 2026-12-24「受注って
+    色んなページにまたがるから、どこを誰が担当か分けにくい」: 行ごとの担当の範囲が、文書の連続した頁＝章の範囲で切れていること）。
+    - 上限（MAX_DOC_ROWS）を超える
+    - 章の範囲でない分け方（業務・機能の名前の「（受注の章）」など。1 行でも）、2 行以上に分けた中の文書全体の行
+    - 1 行の中で章が続いていない（「1・4」）、行どうしで章が重なる、分けた行の全部で文書の全部の章を覆わない
+    業務・サブシステムでファイルが分かれる文書（目録の each・split）の単位の行は W11 で見るので数えない（root が無ければ単位を
+    引けないので、括弧の対象を持つ行は数えない）。番号の誤りで章が読めない行は W7 で出す（章の範囲でない分け方には数えない）。
+    行ごとの担当（チーム）の空は W2 で出す。ほかの文書は、章の範囲で分けた行だけを文書ごとに数える（前のまま）。"""
+    got: dict[tuple[str, str], list[dict]] = {}
+    cache: dict = {"catalog": {"documents": list({id(d): d for d in docs.values()}.values())}}
     for it in wbs.get("items") or []:
         if not isinstance(it, dict):
             continue
         ref = deliverable_ref(it, docs)
-        if ref["d"] is not None and ref["parts"] and not ref["unit"] and not tailor.excluded(ref["d"]):
-            got.setdefault(ref["doc"], []).append(parts_label(ref["parts"], ref["d"]))
-    return [("warn", "W10", f"WBS: {did} を章で分けた行が {len(x)} 行ある（上限 {MAX_DOC_ROWS} 行）: {'・'.join(x)}。章の範囲をまとめる")
-            for did, x in got.items() if len(x) > MAX_DOC_ROWS]
+        if ref["d"] is None or ref["unit"] or tailor.excluded(ref["d"]):
+            continue
+        d = ref["d"]
+        if REQ_DOC.match(ref["doc"]):
+            if ref["target"] and (d.get("each") or d.get("split")):
+                if root is None or any(ref["target"] in u for u in units_of(root, d, cache)[1]):
+                    continue
+            bad_no = not ref["parts"] and not ref["target"] and bool(ref["problems"])   # 章の番号の誤り（W7 で出す）
+            by_chapter = (bool(ref["parts"]) and not ref["target"]) or bad_no
+            label = "章の番号の誤り" if bad_no else parts_label(ref["parts"], d) if by_chapter else \
+                "・".join(x for x in (parts_label(ref["parts"], d), ref["target"]) if x) or "全体"
+            got.setdefault((ref["doc"], _s(it.get("phase"))), []).append(
+                {"label": label, "chapter": by_chapter, "target": bool(ref["target"]), "bad": bad_no, "at": _part_index(ref["parts"], d)})
+        elif ref["parts"]:
+            got.setdefault((ref["doc"], ""), []).append({"label": parts_label(ref["parts"], d), "chapter": True, "target": False,
+                                                         "bad": False, "at": None})
+    out = []
+    for (did, _), x in got.items():
+        why = []
+        if len(x) > MAX_DOC_ROWS:
+            why.append(f"章で分けた行が {len(x)} 行ある（上限 {MAX_DOC_ROWS} 行）")
+        odd = [r["label"] for r in x if r["target"] or (not r["chapter"] and len(x) > 1)]
+        if odd:
+            why.append(f"章の範囲でない分け方（{'・'.join(odd)}）がある")
+        if REQ_DOC.match(did) and len(x) > 1 and all(r["chapter"] for r in x) and not any(r["bad"] for r in x):
+            order = [str(p.get("part")) for p in docs[did].get("parts") or [] if isinstance(p, dict)]
+            gap = [r["label"] for r in x if r["at"] and r["at"] != list(range(r["at"][0], r["at"][-1] + 1))]
+            if gap:
+                why.append(f"章が続いていない行（{'・'.join(gap)}）がある")
+            seen: dict[int, int] = {}
+            for r in x:
+                for i in r["at"] or []:
+                    seen[i] = seen.get(i, 0) + 1
+            dup = [order[i] for i in sorted(seen) if seen[i] > 1]
+            if dup:
+                why.append(f"章 {'・'.join(dup)} が 2 つ以上の行に入っている")
+            miss = [n for i, n in enumerate(order) if i not in seen]
+            if miss:
+                why.append(f"章 {'・'.join(miss)} がどの行にも無い")
+        if not why:
+            continue
+        if len(x) > 1 and len(x) <= MAX_DOC_ROWS:
+            why.insert(0, f"{len(x)} 行に分けている")
+        text = "。".join(why)
+        out.append(("warn", "W10", f"WBS: {did} を{' ' if text[:1].isdigit() else ''}{text}: {'・'.join(r['label'] for r in x)}。"
+                                   f"目次の章の連続した範囲（「1-3」の形）で、重ならず全部の章を覆う {MAX_DOC_ROWS} 行以内にまとめる"
+                                   f"（分ける区切りが無ければ 1 行）"))
+    return out
+
+
+def _part_index(nos: list[str], d: dict) -> list[int]:
+    """章の番号の並び → 目録の順の位置。章を指せば、その下の節（「2」なら「2.1」）も含める（章で切れば節も一緒に担当する）。"""
+    order = [str(p.get("part")) for p in d.get("parts") or [] if isinstance(p, dict)]
+    at = {i for i, n in enumerate(order) for x in nos if n == x or n.startswith(x + ".")}
+    return sorted(at)
 
 
 def units_of(root: pathlib.Path, d: dict, cache: dict) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """業務かサブシステムでファイルが分かれる文書の単位 → (ファイルになる単位 [(ID, 名前)], 行が指してよい単位)。分かれない文書は空。"""
-    import yaml
+    import source_yaml as yaml
 
     if d.get("split"):
         import subsystems
@@ -908,7 +975,7 @@ def phase_sheet(wb, ws, sh: dict, m: dict, lists: dict, widths: dict[str, float]
     spare = last + SPARE
     nv = len(COLS)             # 見える左の表の列の数（遅延まで）
     heads = headers(sh)
-    dfmt = date_style(sh)[0]
+    dfmt = PHASE_DATE_FMT
     vis_w = [widths.get(k, w) for k, _, w in COLS]
     # ---- 見出し（左）
     t = ws.cell(row=1, column=1, value=f"{sh['name']} の WBS")
@@ -972,6 +1039,7 @@ def phase_sheet(wb, ws, sh: dict, m: dict, lists: dict, widths: dict[str, float]
         r = FIRST + i
         for k in ("ps", "pe", "as", "ae"):
             ws.cell(row=r, column=C[k]).number_format = dfmt
+            ws.cell(row=r, column=C[k]).font = _font(sz=DATE_PT)
         ws.cell(row=r, column=C["delay"]).number_format = "0;-0;;@"
         for k, _, _ in ALL:   # 全部の列を折り返さない（1 行）
             right = k in ("ps", "pe", "as", "ae", "delay", "level", "order")
@@ -981,7 +1049,7 @@ def phase_sheet(wb, ws, sh: dict, m: dict, lists: dict, widths: dict[str, float]
             c = ws.cell(row=r, column=j)
             c.fill = _fill(level_fill(row["level"]))
             if bold:
-                c.font = _font(bold=True, color=ST.color("ink"))
+                c.font = _font(bold=True, color=ST.color("ink"), **({"sz": DATE_PT} if j in DATE_COLS else {}))
     repeat_colors(ws, rows)
     for r in range(FIRST, last + 1):   # 1 行の高さ（文は折り返さない。線表の上下 2 段が見える高さ）
         ws.row_dimensions[r].height = 18
@@ -1155,8 +1223,9 @@ def gantt(ws, days: list[dt.date], last: int, spare: int, sh: dict) -> None:
         for a, b, label in runs[key]:
             if key == "w" and b - a < 2:   # 3 日未満の端の週は札を出さない（狭くて入らない）
                 label = None
-            if key == "m" and label and DL.dwidth(label) * 1.1 + 1 > (b - a + 1) * DAY_W:   # 端の短い月（線表はフェーズの期間だけ）は「5月」に。太字の分を見込む
-                short = label.split("年", 1)[1]
+            if key == "m" and label and DL.dwidth(label) * 1.1 + 1 > (b - a + 1) * DAY_W:   # 端の短い月（線表はフェーズの期間だけ）は「2027/5」に。太字の分を見込む
+                y, mo = label.rstrip("月").split("年", 1)   # 年は落とさない（backlog 340: 年をまたぐシートで月だけだと読み違える）
+                short = f"{y}/{mo}"
                 label = short if DL.dwidth(short) * 1.1 + 1 <= (b - a + 1) * DAY_W else None
             c = ws.cell(row=row, column=a, value=label)
             c.font = _font(bold=(key == "m"), color=ST.color("ink"))
@@ -1578,7 +1647,7 @@ def summary_sheet(wb, titles: list[tuple[str, str]], ends: dict[str, int], m: di
         chart3 = LineChart()
         chart3.add_data(Reference(ws, min_col=2, max_col=3, min_row=h, max_row=rr - 1), titles_from_data=True)
         chart3.set_categories(Reference(ws, min_col=1, min_row=h + 1, max_row=rr - 1))
-        chart3.x_axis.number_format = "m/d"
+        chart3.x_axis.number_format = DATE_FMT   # 年をまたぐ PJ でも年が読める。表と同じ形（backlog 340）
         chart3.x_axis.majorTimeUnit = "months"
         style_chart(chart3, [ST.color("gray").lstrip("#"), ST.color("indigo").lstrip("#")], line=True)
         chart3.height, chart3.width = 8, 20
@@ -1640,30 +1709,31 @@ def style_chart(ch, colors: list[str], line: bool = False) -> None:
             s.graphicalProperties.line.solidFill = col
 
 
-L6_W = max(DL.dwidth(x) for x in DEFAULT_STEPS + [ONE_ROW]) + 1.5   # L6 の列の幅（既定の作業の名前が入る幅）
+def text_width(v: str) -> float:
+    """字が 1 行で入る幅（Excel の列幅の単位）。全角 1 字 1.82（visual_check の E1 と同じ数え方。本物の Excel の PDF で測ると
+    縮尺 100・30・20% で 1.35 まで。2026-12-25）、半角 1 字 1.0、左右の余白 1.0。余りを持たない下限として使う。"""
+    full = sum(1 for ch in v if DL.dwidth(ch) == 2)
+    return round(full * 1.82 + (len(v) - full) + 1.0, 1)
+
+
+L6_W = max(text_width(x) for x in DEFAULT_STEPS + [ONE_ROW])   # L6 の列の幅（既定の作業の名前が入る幅）
 
 
 def l6_short(name: str) -> str:
     """L6 の作業の見せる名前。既定の作業より長い名前は、末尾の「（2 回目）」を「 2」にして縮める（元の名前はセルのコメントに）。
     縮めても入らない名前はそのまま（列を広げる。「…」で切らない）。"""
-    if DL.dwidth(name) + 1.5 <= L6_W:
+    if text_width(name) <= L6_W:
         return name
     m = re.match(r"^(.*?)\s*[（(]\s*(\d+)\s*回目\s*[）)]\s*$", name)
     return f"{m[1]} {m[2]}" if m else name
 
 
-def date_style(sh: dict) -> tuple[str, int | None]:
-    """シートの日付の見せ方: L6 の日付が 1 つの年に収まれば ("m/d", 年)（年は見出しに出す）、年をまたげば ("yy/m/d", None)。"""
-    ys = {r[k].year for r in sh["rows"] if r.get("level") == LEAF for k in DATE_KEYS if isinstance(r.get(k), dt.date)}
-    return ("m/d", next(iter(ys)) if ys else None) if len(ys) <= 1 else ("yy/m/d", None)
-
-
 def headers(sh: dict) -> dict[str, str]:
-    """見出しの文字。年をまたがないシートは日付の見出しに年を付ける（「予定の開始（2027）」）。"""
-    fmt, year = date_style(sh)
+    """見出しの文字。日付の年はセルに西暦 4 桁で出すので、見出しには付けない（前は 1 つの年のシートだけ「（2027）」を付け、
+    年をまたぐシートは「27/11/1」で、シートごとに年の出方が違った。backlog 340）。"""
     out = {k: label for k, label, _ in ALL}
     for k in DATE_KEYS:   # 狭い日付の列: 「予定の」「開始」で折り返す（語の途中で切らない）
-        out[k] = out[k].replace("の", "の\n", 1) + (f"\n（{year}）" if year else "")
+        out[k] = out[k].replace("の", "の\n", 1)
     return out
 
 
@@ -1684,7 +1754,13 @@ def column_widths(m: dict, sheet: dict | None = None, fit: bool = True) -> dict[
         out[k] = min(MAX_TEXT_W, max(L6_W if k == "L6" else w, longest + 1.5))
     if sheet is not None:
         for k in DATE_KEYS:
-            out[k] = SHORT_DATE[date_style(sheet)[0]]
+            out[k] = DATE_W
+        lack = (DATE_W - DATE_W_WAS) * len(DATE_KEYS)
+        for k in ("by", "L6", "person", "L3"):   # 広げた分は、字の長さより広く取っている列から回す（回せない分だけ全体が広がる）
+            vals = [] if k in NARROW_KEYS else [str(r[k]) for r in sheet["rows"] if r.get(k)]   # L3 の名前は右へはみ出すので見出しだけ
+            floor = max(text_width(v) for v in [LABEL[k]] * (k != "L6") + [l6_short(v) if k == "L6" else v for v in vals] + [""])
+            give = round(max(0.0, min(lack, out[k] - floor)), 1)
+            out[k], lack = round(out[k] - give, 1), round(lack - give, 1)
         extra, _ = spill_need(sheet, out) if fit else (0, "")
         if extra > 0:   # 安全網: L1〜L5 の名前が右の空いた列に入りきらない → L6 の列を広げる（略さない。spec_check の W4）
             out["L6"] = round(out["L6"] + extra + 0.5, 1)
@@ -1796,7 +1872,9 @@ def dxf(key: str):
 
 def legend(ws, first: int, widths: list[float], groups: list | None = None) -> int:
     """色の凡例（見出しの上の行。固定の範囲に入るので、スクロールしても見え、印刷の各ページにも出る）。
-    1 行 1 組: 左に組の名前、右に色の札（色で塗ったセルの中に意味の字）を並べる。札は入る幅だけセルを結合し、白い縦の線で区切る。
+    1 行 1 組: 左に組の名前、右に色の札（色で塗ったセルの中に意味の字）を並べる。札は入る幅だけ列をまたぎ、白い縦の線で区切る。
+    セルは結合しない: 本物の Excel は結合したセルの字を縮尺によらず 0.48pt 上に置くので、2 割ほどに縮めて刷ると字が上に寄って欠ける。
+    代わりに「選択範囲内で中央」（centerContinuous）で、またいだ列の真ん中に置く。
     widths = 左の表の列の幅（見える列だけ）。置けなかった項目の数を返す。"""
     from openpyxl.styles import Alignment, Border, Side
     sz = ST.pt("note", "excel")
@@ -1807,7 +1885,7 @@ def legend(ws, first: int, widths: list[float], groups: list | None = None) -> i
         r = first + n
         col = 1
 
-        def put(value, need, fill, color, bold=False, align="center"):
+        def put(value, need, fill, color, bold=False, align="centerContinuous"):
             nonlocal col
             span, j = 0.0, col - 1
             while j < len(widths) and span < need:
@@ -1817,14 +1895,15 @@ def legend(ws, first: int, widths: list[float], groups: list | None = None) -> i
                 return False
             c = ws.cell(row=r, column=col, value=value)
             c.font = _font(bold=bold, color=ST.color(color), sz=sz)
-            c.alignment = Alignment(horizontal=align, vertical="center", wrap_text=False)
+            for k in range(col, j + 1):
+                ws.cell(row=r, column=k).alignment = Alignment(horizontal=align, vertical="center", wrap_text=False)
             if fill:
+                last = r == HEAD - 1   # 見出しのすぐ上の行: 太い白い枠は見出しの上の線を隠し、角で切る。下は引かず、縦は細くする
+                side, under = (Side(style="thin", color=_argb("white")), None) if last else (gap, gap)
                 for k in range(col, j + 1):
                     x = ws.cell(row=r, column=k)
                     x.fill = _fill(fill)
-                    x.border = Border(left=gap if k == col else None, right=gap if k == j else None, top=gap, bottom=gap)
-            if j > col:
-                ws.merge_cells(start_row=r, end_row=r, start_column=col, end_column=j)
+                    x.border = Border(left=side if k == col else None, right=side if k == j else None, top=gap, bottom=under)
             col = j + 1
             return True
 
@@ -1881,7 +1960,7 @@ def build(plan: dict, path: pathlib.Path, today: str = "", lay: dict | None = No
 
 
 def main(argv=None) -> int:
-    import yaml
+    import source_yaml as yaml
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", help="作る xlsx")
     ap.add_argument("--sample", action="store_true", help="見本（templates/sheets/sample-wbs.yaml）から作る")

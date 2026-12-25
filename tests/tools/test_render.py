@@ -11,6 +11,7 @@ import render
 import yaml
 
 CATALOG = pathlib.Path(__file__).resolve().parents[2] / "docs/documents.yaml"
+LISTS = pathlib.Path(__file__).with_name("fixtures") / "lists.yaml"   # 配る既定の一覧の写し。案件の docs/lists.yaml は読まない
 
 
 def one(out: pathlib.Path, doc_id: str, ext: str) -> pathlib.Path:
@@ -32,7 +33,7 @@ def make(tmp: pathlib.Path, files: dict[str, str], word: bool = True) -> pathlib
     (tmp / "docs").mkdir(parents=True, exist_ok=True)
     cat = CATALOG.read_text(encoding="utf-8")
     (tmp / "docs/documents.yaml").write_text(word_catalog(cat) if word else cat, encoding="utf-8")
-    (tmp / "docs/lists.yaml").write_text((CATALOG.parent / "lists.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp / "docs/lists.yaml").write_text(LISTS.read_text(encoding="utf-8"), encoding="utf-8")
     for rel, body in files.items():
         p = tmp / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -177,13 +178,13 @@ def test_工程のフォルダに置き_共通の_CSS_と_JS_を相対で読む(
     render.render(root, out, today="2026-12-19")
     files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
     assert "index.html" in files and "assets/doc.css" in files and "assets/doc.js" in files
-    assert any(f.startswith("20-requirements/DOC-R02_") and f.endswith(".html") for f in files)
-    assert any(f.startswith("20-requirements/DOC-R02_") and f.endswith(".docx") for f in files)   # 同じ文書は同じフォルダ
-    assert any(f.startswith("10-pm/DOC-P11_") for f in files)
+    assert any(f.startswith("20-要件定義/DOC-R02_システム要件定義書/DOC-R02_") and f.endswith(".html") for f in files)
+    assert any(f.startswith("20-要件定義/DOC-R02_システム要件定義書/DOC-R02_") and f.endswith(".docx") for f in files)   # 同じ文書は同じフォルダ
+    assert any(f.startswith("10-PJ管理/DOC-P11_問合せ一覧/DOC-P11_") for f in files)
     page = one(out, "DOC-R02", "html").read_text(encoding="utf-8")
-    assert 'href="../assets/doc.css"' in page and 'src="../assets/doc.js"' in page and "<style>" not in page
+    assert 'href="../../assets/doc.css"' in page and 'src="../../assets/doc.js"' in page and "<style>" not in page
     idx = (out / "index.html").read_text(encoding="utf-8")
-    assert 'href="assets/doc.css"' in idx and 'href="20-requirements/DOC-R02_' in idx   # 成果物一覧のファイルの列は相対
+    assert 'href="assets/doc.css"' in idx and 'href="20-要件定義/DOC-R02_システム要件定義書/DOC-R02_' in idx   # 成果物一覧のファイルの列は相対
 
 
 def test_行のアンカーと_文書をまたぐ_ID_のリンクは相対パスで_先が必ず在る(tmp_path):
@@ -193,8 +194,8 @@ def test_行のアンカーと_文書をまたぐ_ID_のリンクは相対パス
     r02 = one(out, "DOC-R02", "html").read_text(encoding="utf-8")
     p11 = one(out, "DOC-P11", "html").read_text(encoding="utf-8")
     assert 'id="id-FN-001"' in r02 and 'id="id-INQ-001"' in p11
-    assert re.search(r'href="DOC-R01_[^"#]+\.html#id-BR-001"', r02)                      # 同じフォルダの別の文書
-    assert re.search(r'href="\.\./20-requirements/DOC-R02_[^"#]+\.html#id-FN-001"', p11)  # 別のフォルダの文書
+    assert re.search(r'href="\.\./DOC-R01_業務要件定義書/DOC-R01_[^"#]+\.html#id-BR-001"', r02)   # 同じ工程の別の文書
+    assert re.search(r'href="\.\./\.\./20-要件定義/DOC-R02_システム要件定義書/DOC-R02_[^"#]+\.html#id-FN-001"', p11)  # 別のフォルダの文書
     assert 'href="#id-INQ-001"' not in p11 or "id-INQ-001" in anchors(p11)
     # 全部の頁の、全部の ID のリンクの先にアンカーがある（無いものはリンクにしない）
     pages = {p: p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
@@ -234,21 +235,28 @@ def test_業務フローは図と手順の表を対にし_図の箱は手順の�
     assert "この章の図は HTML 版にある（Word には入れていない）" in texts
 
 
+# 道具が作った HTML の形（消すのは、この形の印がある物だけ。人が置いた物は残す: test_keep_human_files.py）
+OLD_PAGE = ('<!DOCTYPE html><html lang="ja"><head><title>前の版</title><link rel="stylesheet" href="assets/doc.css"></head>'
+            '<body><main>前の版</main><script src="assets/doc.js"></script></body></html>')
+
+
 def test_前の置き場所_docs_rendered_の生成物は消して移した旨を返す(tmp_path):
     root = make(tmp_path, FILES)
     old = root / "docs/rendered"
     old.mkdir(parents=True)
-    (old / "DOC-R02_システム要件定義書.html").write_text("old", encoding="utf-8")
-    (old / "index.html").write_text("old", encoding="utf-8")
+    (old / "DOC-R02_システム要件定義書.html").write_text(OLD_PAGE, encoding="utf-8")
+    (old / "index.html").write_text(OLD_PAGE, encoding="utf-8")
     assert render.check(root, root / "deliverables") == []               # まだ deliverables が無い → 照合しない
     res = render.render(root, root / "deliverables")                    # --check と同じく原本の日付で作る
     assert sorted(res["moved"]) == ["docs/rendered/DOC-R02_システム要件定義書.html", "docs/rendered/index.html"]
     assert not old.exists() and (root / "deliverables/index.html").exists()
     assert render.check(root, root / "deliverables") == []
-    # 置き場所の古い生成物（工程のフォルダの外）は次に作ったとき消え、--check は古いものを見つける
-    stale = root / "deliverables/DOC-R02_システム要件定義書.html"
-    stale.write_text("stale", encoding="utf-8")
-    assert "原本に無い（古い）: DOC-R02_システム要件定義書.html" in render.check(root, root / "deliverables")
+    # 名前の古い生成物（Pages に出さない文書だった頃の _ 付き）は次に作ったとき消え、--check は古いものを見つける
+    page = one(root / "deliverables", "DOC-R02", "html")
+    stale = page.with_name(f"_{page.name}")
+    stale.write_text(OLD_PAGE, encoding="utf-8")
+    (root / ".harness/made-files.txt").unlink(missing_ok=True)   # 記録を持たない前の版で作った案件
+    assert f"原本に無い（古い）: {stale.relative_to(root / 'deliverables').as_posix()}" in render.check(root, root / "deliverables")
     render.render(root, root / "deliverables")
     assert not stale.exists()
 
@@ -266,6 +274,10 @@ def test_図は拡大縮小できる_図の中のリンクは拡大を開かな�
     rule = re.search(r"\.fig-zoom\{[^}]*\}", css).group(0)
     assert "position:absolute" not in rule and "margin" in rule and "auto" in rule
     assert "f.insertBefore(b, f.firstChild)" in js and "f.appendChild(b)" not in js
+    # 汎用版の手引きの頁（bin/build_docs.py）と同じ部品を読む。写さない（2026-12-25 図の拡大を手引きにも付けたとき）
+    import fig_zoom
+    assert fig_zoom.JS in js
+    assert fig_zoom.css(button_bg="var(--bg2)", border="var(--border2)", bar=render.ST.hex("indigo")) in css
 
 
 # ---------------------------------------------------------------- スライド（formats に pptx を持つ文書）も render.py が作る
@@ -321,14 +333,14 @@ def test_スライドが無い_古い_網羅の残りがあれば_check_がエ�
     render.render(root, out, office_fit="off")
     # 消すと「無い」
     one(out, "DOC-R02", "pptx").unlink()
-    assert any(d.startswith("無い: 20-requirements/DOC-R02_") and d.endswith(".pptx") for d in render.check(root, out))
+    assert any(d.startswith("無い: 20-要件定義/DOC-R02_システム要件定義書/DOC-R02_") and d.endswith(".pptx") for d in render.check(root, out))
     render.render(root, out, office_fit="off")
     assert render.check(root, out) == []
     # 原本を変えると「古い」
     p = root / "docs/01-requirements/04-plan/plan.yaml"
     p.write_text(p.read_text(encoding="utf-8") + "dates: [{what: 稼働, date: 2028-01}]\n", encoding="utf-8")
     diffs = render.check(root, out)
-    assert any(d.startswith("古い: 10-pm/DOC-P01_") and "plan.yaml" in d for d in diffs), diffs
+    assert any(d.startswith("古い: 10-PJ管理/DOC-P01_PJ計画書/DOC-P01_") and "plan.yaml" in d for d in diffs), diffs
     assert any("DOC-R01" in d for d in diffs)   # R01 も plan.yaml（目的）を読む
     # 必須の記載事項の一覧に残りがあれば、render.py はエラー（終了コード 1）・--check もエラー
     solo = tmp_path / "maps"
@@ -465,7 +477,7 @@ def test_Pages_に出さない文書は_下線の名前で作り_公開する頁
     tailoring(root, "items:\n  - {doc: DOC-R01, pages: 出さない}\n")
     render.render(root, out, today="2026-12-22")
     hidden = sorted(out.rglob("_DOC-R01_*"))
-    assert any(p.suffix == ".html" for p in hidden) and not sorted(out.rglob("DOC-R01_*"))
+    assert any(p.suffix == ".html" for p in hidden) and not sorted(p for p in out.rglob("DOC-R01_*") if p.is_file())
     idx = (out / "index.html").read_text(encoding="utf-8")
     assert 'id="id-DOC-R01"' in idx and "（Pages に出さない）" in idx        # 一覧には残す
     for p in out.rglob("*.html"):
@@ -484,7 +496,7 @@ def test_作成しない文書は作らず_一覧に行と理由を残し_check_
     tailoring(root, "items:\n  - {doc: DOC-R01, create: ほかで代える, reason: 発注元の業務の説明書を使う}\n")
     res = render.render(root, out)
     assert not res["errors"] and res["orphans"] == []
-    assert not [p for p in out.rglob("*DOC-R01_*") if "_review" not in p.parts]   # 前に作ったものも消える（人が使うレビュー指摘表の雛形は残す）
+    assert not [p for p in out.rglob("*DOC-R01_*") if "_レビュー" not in p.parts]   # 前に作ったものも消える（人が使うレビュー指摘表の雛形は残す）
     idx = (out / "index.html").read_text(encoding="utf-8")
     row = idx[idx.index('id="id-DOC-R01"'):].split("</tbody>")[0]
     assert "ほかで代える" in row and "発注元の業務の説明書を使う" in row and "未着手" not in row
@@ -620,8 +632,8 @@ def test_現行仕様書は業務ルールが多ければ業務ごとに_1_フ�
     out = root / "deliverables"
     res = render.render(root, out)
     assert not res["errors"], res["errors"]
-    folder = next(out.rglob("現行仕様書"))
-    assert sorted(p.name for p in folder.iterdir()) == ["共通.xlsx", "受注登録.xlsx", "在庫引当.xlsx"]
+    folder = out / "20-要件定義/DOC-R05_現行仕様書"
+    assert sorted(p.name for p in folder.glob("*.xlsx")) == ["共通.xlsx", "受注登録.xlsx", "在庫引当.xlsx"]
     assert not list(out.rglob("DOC-R05_*.xlsx"))   # 1 冊の Excel は作らない
     from openpyxl import load_workbook
     sheets = lambda n: [s.split(".")[1] for s in load_workbook(folder / f"{n}.xlsx").sheetnames if "." in s]
@@ -699,7 +711,7 @@ def test_内部の問合せは客先向けの成果物に出さず_社内用の�
         if p.suffix in (".html", ".xlsx", ".pptx") and not p.name.startswith("_"):
             assert secret not in spec_check._plain(spec_check._out_text(p)), p.name
     r01 = " ".join(spec_check._out_text(p) for p in out.rglob("*") if "DOC-R01_業務要件" in p.name and p.suffix in (".html", ".pptx")
-                   and "_review" not in p.parts)
+                   and "_レビュー" not in p.parts)
     assert "INQ-002" not in r01 and "社内確認中" in r01                        # 他の文書から引いた内部の問合せの ID は出さない
     repo = spec_check.Repo(root, spec_check.Report())
     spec_check.check_internal_exposure(repo, repo.rep)
@@ -729,7 +741,7 @@ def test_作らない文書の中身の無いレビュー指摘表の雛形は�
     ledger = lambda did: sorted(out.rglob(f"DOC-P15_レビュー指摘表_{did}_*.xlsx"))   # noqa: E731
     assert ledger("DOC-R01") and ledger("DOC-R02")
     wb = load_workbook(ledger("DOC-R02")[0])
-    ws = wb["指摘一覧"] if "指摘一覧" in wb.sheetnames else wb.worksheets[0]
+    ws = wb["指摘"]
     head = next(r for r in ws.iter_rows() if any(str(c.value or "").replace("\n", "") == "指摘内容" for c in r))
     col = next(c.column for c in head if str(c.value or "").replace("\n", "") == "指摘内容")
     ws.cell(row=head[0].row + 1, column=col, value="人が書いた指摘")
@@ -737,3 +749,66 @@ def test_作らない文書の中身の無いレビュー指摘表の雛形は�
     tailoring(root, "items:\n  - {doc: DOC-R01, create: 作成しない, reason: r}\n  - {doc: DOC-R02, create: 作成しない, reason: r}\n")
     render.render(root, out)
     assert not ledger("DOC-R01") and ledger("DOC-R02")
+
+
+def test_HTML_の本文も版の略号をフェーズゲートの呼び名で出す(tmp_path):
+    files = dict(FILES)
+    files["docs/01-requirements/04-plan/plan.yaml"] = """
+        meta: {title: PJ 計画, renders_to: [{doc: DOC-P01, part: "4"}]}
+        management:
+          configuration:
+            policy: "文書とコードの正を 1 か所に置く"
+            versioning: "要件は req/v1、設計は spec/v1 で版を付ける"
+    """
+    root = make(tmp_path, files)
+    out = tmp_path / "out"
+    render.render(root, out, today="2026-12-19")
+    html = one(out, "DOC-P01", "html").read_text(encoding="utf-8")
+    assert "要件は 要件の承認、設計は 設計の承認 で版を付ける" in html and "req/v" not in html and "spec/v" not in html
+
+
+# ---------------------------------------------------------------- テストの段の仕様書の状態（シナリオの原本が無い・0 本なら未着手）
+def _git_case(root, *a):
+    import subprocess
+    subprocess.run(["git", "-C", str(root), "-c", "user.email=t@example.com", "-c", "user.name=t", *a], check=True, capture_output=True)
+
+
+def test_シナリオの原本が無いか_0_本の段の仕様書は_承認の後に変わっていなくても未着手(tmp_path):
+    """外部 IF 一覧や業務要件だけが承認の時から変わっていないことを、外部結合・総合テスト仕様書の承認の根拠にしない。
+    状態は doc_version の 1 か所で決める（表紙・改版履歴・一覧が同じ答えを使う。決め 2026-12-25）。"""
+    import yaml
+    cat = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
+    docs = {d["id"]: d for d in cat["documents"]}
+    ifs = "docs/02-design/03-interfaces/interfaces.yaml"
+    xt = "docs/02-design/06-tests/external-tests.yaml"
+    (tmp_path / ifs).parent.mkdir(parents=True)
+    (tmp_path / ifs).write_text("items:\n  - {id: IF-01, name: 倉庫出荷指示}\n", encoding="utf-8")
+    _git_case(tmp_path, "init", "-q")
+    _git_case(tmp_path, "add", "docs")
+    _git_case(tmp_path, "commit", "-m", "設計")
+    _git_case(tmp_path, "tag", "spec/v1")
+    assert render.doc_version(tmp_path, docs["DOC-T08"], [ifs]) == ("v2案", "未着手", "spec/v1")   # 版は承認済の物を出さない
+    assert render.doc_version(tmp_path, docs["DOC-T10"], [])[1] == "未着手"
+    assert render.doc_version(tmp_path, docs["DOC-D15"], [ifs]) == ("v1", "承認済", "spec/v1")   # 段の仕様書でない文書は変わらない
+    (tmp_path / xt).parent.mkdir(parents=True)
+    (tmp_path / xt).write_text("items:\n  - {id: XT-01, name: 送る, interfaces: [IF-01], patterns: []}\n", encoding="utf-8")
+    _git_case(tmp_path, "add", "docs")
+    _git_case(tmp_path, "commit", "-m", "外部結合")
+    _git_case(tmp_path, "tag", "spec/v2")
+    assert render.doc_version(tmp_path, docs["DOC-T08"], [ifs, xt]) == ("v2", "承認済", "spec/v2")
+    assert render.doc_version(tmp_path, docs["DOC-T03"], [])[1] == "未着手"   # 結合テストの原本も無い
+
+
+def test_前の版の形で結合テストから外部結合に数えた分がある外部結合テスト仕様書は作成中(tmp_path):
+    import yaml
+    cat = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
+    t8 = next(d for d in cat["documents"] if d["id"] == "DOC-T08")
+    it = tmp_path / "docs/02-design/06-tests/integration-tests.yaml"
+    it.parent.mkdir(parents=True)
+    it.write_text("items:\n  - {id: IT-01, name: 送る, interfaces: [IF-01], patterns: []}\n", encoding="utf-8")
+    _git_case(tmp_path, "init", "-q")
+    _git_case(tmp_path, "add", "docs")
+    _git_case(tmp_path, "commit", "-m", "設計")
+    _git_case(tmp_path, "tag", "spec/v1")
+    rel = "docs/02-design/06-tests/integration-tests.yaml"
+    assert render.doc_version(tmp_path, t8, [rel]) == ("v2案", "作成中", "spec/v1")   # 承認のタグから変わっていなくても承認済にしない

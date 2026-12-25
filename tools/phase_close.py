@@ -11,28 +11,28 @@ approve は条件をその時点の原本で確かめ直す。基準の commit �
 条件を満たさないまま承認した場合は --reason に理由を書く（台帳に残る）。
 確かめる条件（どれも原本を読むだけで、直さない）:
   ゲートの記録  大日程のフェーズゲート（req/vN・spec/vN など）が docs/00-project/gate-log.yaml にある
-  PR            --pr N か台帳の pr の PR がマージされている（gh pr view。gh が使えなければ未確認）
+  PR            --pr N か台帳の pr の PR がマージされている（gh api。gh が使えなければ未確認）
   問合せ        このフェーズまでに答えが要る、答えがまだの問合せが 0 件（回答の要る時期 needed_by が先。無ければ段が要件・見積もりは
                 要件定義、ほかは設計。フェーズは、ゲートの種類、無ければ大日程の並びで 提案・要件定義・設計 に当てる）
   課題          残る課題（課題管理簿の kind: 課題で、完了・取り下げでない）のすべてに担当と期限がある
   WBS           このフェーズの WBS の作業がすべて完了
+  取り決め      要件定義のフェーズだけ: PJ 開始前の取り決め（docs/00-project/kickoff.yaml）の指摘（spec_check の PK1〜PK6・PK8）が 0 件で、未合意の単位が無い
 check を書かない条件の行は人が確かめる（結果は手で書く）。
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
-import json
 import pathlib
 import subprocess
 import sys
 
-import yaml
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gh_rest as GR  # noqa: E402
 import inquiries as INQ  # noqa: E402
 import lead_authority as LA  # noqa: E402
 import naming  # noqa: E402
+import source_yaml as yaml  # noqa: E402
 import spec_check  # noqa: E402
 from intake import append_rows, set_fields  # noqa: E402
 
@@ -47,11 +47,14 @@ MET, UNMET, UNKNOWN = RESULTS[0], RESULTS[1], RESULTS[2]
 LISTS = {"phase_state": {"label": "フェーズの状態", "values": STATES}, "condition_result": {"label": "条件の結果", "values": RESULTS}}
 CONDITIONS = {   # 大日程のフェーズごとに init が足す条件（check → 文）
     "ゲートの記録": "フェーズゲートを通した記録がある",
-    "PR": "フェーズの成果物の PR がマージされている",
+    "PR": "フェーズの成果物の変更の確認依頼が取り込まれている",
     "問合せ": "このフェーズに関わる未回答の問合せが無い",
     "課題": "残る課題のすべてに担当と期限がある",
     "WBS": "このフェーズの WBS の作業がすべて完了している",
+    "取り決め": "PJ 開始前の取り決めに指摘が無く（spec_check の PK1〜PK6・PK8 が 0 件）、未合意の単位が無い",   # 要件定義のフェーズだけ（tools/kickoff.py）
 }
+REQ_ONLY = {"取り決め"}
+GATE_CODES = {"PK1", "PK2", "PK3", "PK4", "PK5", "PK6", "PK8"}   # フェーズ完了の「取り決め」が見る指摘（PK4 の語だけ・値だけの警告 PK4.語・PK4.値と、PK7 の名前の無い人は見ない）   # 大日程の並びで要件定義に当たるフェーズにだけ足す条件
 HEAD = """# フェーズ完了台帳の原本（DOC-P16）。tools/phase_close.py が作り、数と結果を書き込む。承認は人が行い、approve で記録する。
 # 承認する会議体（approver）・報告（report）と、check を書かない条件の行は人が書く。
 """
@@ -123,16 +126,14 @@ def open_issues(root: pathlib.Path) -> list[dict]:
 def pr_result(root: pathlib.Path, number: int) -> tuple[str, str]:
     """PR の状態。gh が無い・読めないときは未確認。"""
     try:
-        r = subprocess.run(["gh", "pr", "view", str(number), "--json", "state,reviewDecision"], cwd=root,
-                           capture_output=True, text=True, timeout=30)
-        d = json.loads(r.stdout) if r.returncode == 0 else None
-    except (OSError, subprocess.TimeoutExpired, ValueError):
+        d = GR.pr_view(root, number)          # REST（クラウドのセッションでは GraphQL が使えない。backlog 353）
+    except GR.GhError:
         d = None
     if not d:
-        return UNKNOWN, f"PR #{number} を読めなかった（gh）"
+        return UNKNOWN, f"変更の確認依頼 No.{number} を読めなかった（gh）"
     state = d.get("state")
-    note = "マージされている" if state == "MERGED" else "閉じられている" if state == "CLOSED" else "マージされていない"
-    return (MET if state == "MERGED" else UNMET), f"PR #{number} は{note}"
+    note = "取り込まれている" if state == "MERGED" else "閉じられている" if state == "CLOSED" else "取り込まれていない"
+    return (MET if state == "MERGED" else UNMET), f"変更の確認依頼 No.{number} は{note}"
 
 
 def assess(root: pathlib.Path, plan: dict, phase: dict, pr: int | None = None) -> dict:
@@ -142,7 +143,7 @@ def assess(root: pathlib.Path, plan: dict, phase: dict, pr: int | None = None) -
     if gate:
         recorded = [r for r in _load(root, GATE_LOG).get("gates") or [] if isinstance(r, dict) and _s(r.get("version")) == gate]
         res["ゲートの記録"] = (MET, f"フェーズゲートの記録に {gate} がある") if recorded else (UNMET, f"フェーズゲートの記録に {gate} が無い")
-    res["PR"] = pr_result(root, pr) if pr else (UNKNOWN, "PR の番号が無い（--pr で渡す）")
+    res["PR"] = pr_result(root, pr) if pr else (UNKNOWN, "変更の確認依頼の番号が無い（--pr で渡す）")
     inq = open_inquiries(root, plan, phase)
     res["問合せ"] = (MET, "未回答は 0 件") if not inq else (UNMET, f"未回答 {len(inq)} 件（{inq[0]} ほか）" if len(inq) > 1 else f"未回答 1 件（{inq[0]}）")
     iss = open_issues(root)
@@ -153,6 +154,23 @@ def assess(root: pathlib.Path, plan: dict, phase: dict, pr: int | None = None) -
     left = [r for r in leaves if r["status"] != "完了"]
     res["WBS"] = ((RESULTS[3], "詳細な WBS にこのフェーズの作業が無い") if not leaves
                   else (MET, f"作業 {len(leaves)} 件がすべて完了") if not left else (UNMET, f"作業 {len(leaves)} 件のうち {len(left)} 件が未完了"))
+    if phase_level(plan, phase) == 1:   # 要件定義のフェーズ: PJ 開始前の取り決めの指摘と未合意（tools/kickoff.py の PK1〜PK6・PK8）
+        import kickoff
+        if not (pathlib.Path(root) / kickoff.FILE).exists():   # PJ 管理チームを回していない案件は止めない
+            res["取り決め"] = (RESULTS[3], f"取り決めの原本 {kickoff.FILE} が無い（PJ 管理チーム /pm-team を回していない）")
+        else:
+            ko, cl = kickoff.load(root), kickoff.load_checklist(root)
+            found = [(c, m) for lv, c, m in kickoff.check(ko, cl, root) + kickoff.exposure(root) if lv != "info" and c in GATE_CODES]
+            ag = ko.get("agreements") if isinstance(ko.get("agreements"), dict) else {}
+            open_ = [kickoff.group_name(cl, g) for g in cl.get("groups") or {} if (ag.get(g) or {}).get("status") not in kickoff.DONE]
+            if not found and not open_:
+                res["取り決め"] = (MET, "PK1〜PK6 の指摘は 0 件。合意の単位はすべて合意か対象外")
+            else:
+                by = {}
+                for c, _ in found:
+                    by[c] = by.get(c, 0) + 1
+                parts = [f"{c} {n} 件" for c, n in sorted(by.items())] + ([f"未合意 {len(open_)} 単位（{'・'.join(open_[:3])}）"] if open_ else [])
+                res["取り決め"] = (UNMET, "・".join(parts) + (f"。{found[0][1][:60]}" if found else ""))
     starts = [r["as"] for r in leaves if r.get("as")]
     ends = [r["ae"] for r in leaves if r.get("ae")]
     return {"results": res, "open_inquiries": len(inq), "open_issues": len(iss),
@@ -174,6 +192,8 @@ def _new_rows(plan: dict, have: set[str]) -> tuple[list[dict], list[dict]]:
         n = 0
         for check, text in CONDITIONS.items():
             if check == "ゲートの記録" and not _s(p.get("gate")):
+                continue
+            if check in REQ_ONLY and phase_level(plan, p) != 1:
                 continue
             n += 1
             conds.append({"id": f"{pid}-C{n}", "phase": pid, "check": check, "text": text, "result": UNKNOWN, "evidence": ""})
@@ -311,9 +331,9 @@ def approve(root: pathlib.Path, pid: str, by: str, on: str, reason: str) -> int:
     if reason:
         fields["approve_reason"] = reason
     _record(root, pid, phase, a, results, pr, fields)
-    print(f"approve: {pid} を承認済にし、{on} を基準を取った日にした。台帳を PR で main に入れると基準になる")
+    print(f"approve: {pid} を承認済にし、{on} を基準を取った日にした。台帳の変更の確認依頼が main に取り込まれると基準になる")
     if not fields["baseline_commit"]:
-        print("approve: main の commit が分からず、基準の commit は空にした。成果物の PR の番号（pr）で追う")
+        print("approve: main の commit が分からず、基準の commit は空にした。成果物の変更の確認依頼の番号（pr）で追う")
     return 0
 
 

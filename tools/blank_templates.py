@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """blank_templates — 文書ごとの空の見本（雛形集）を作る。
 
-  uv run python tools/blank_templates.py           # 作り直す（中身の文字が変わったファイルだけを書き換える）
+  uv run python tools/blank_templates.py           # 作り直す（字か体裁が変わったファイルだけを書き換える）
   uv run python tools/blank_templates.py --check   # 汎用版: 書かずに、置いてある雛形が今の目録・原本の形・生成器と合うかを見る
 
 出力先は、回す場所で決まる。
@@ -29,9 +29,13 @@ import re
 import shutil
 import sys
 import tempfile
+import zipfile
 
-import yaml
+import source_yaml as yaml
 
+import deliverable_paths as DP
+import doc_map
+import doc_style as ST
 import id_shapes
 import render as R
 
@@ -46,33 +50,6 @@ BIZ = "main"
 SCHEMAS = (("req", ".claude/skills/req-docs/references/schemas.md"),
            ("req", ".claude/skills/mig-team/references/schemas.md"),
            ("design", ".claude/skills/design-docs/references/schemas.md"))
-
-# TODO: 構成の実装（tools/deliverable_paths.py）が入ったら、STAGES・doc_dir をそちらの関数に置き換える
-STAGES = {"X": "00-共通", "P": "10-PJ管理", "R": "20-要件定義", "D": "30-設計", "T": "40-テスト",
-          "B": "50-実装", "I": "60-インフラ", "M": "70-移行"}
-SUPPLEMENT_DIR = "99-補足資料"
-OTHER_DIR = "90-その他"
-
-
-def short_name(d: dict) -> str:
-    each = d.get("each") if isinstance(d.get("each"), dict) else {}
-    name = str(each.get("folder") or d.get("file_name") or d.get("name") or "")
-    return re.sub(r'[\\/:*?"<>|\s]+', "", re.sub(r"（.*?）|\(.*?\)", "", name) if not d.get("file_name") else name) or "文書"
-
-
-def stage_dir(d: dict) -> str:
-    if d.get("supplement"):
-        return SUPPLEMENT_DIR
-    m = re.match(r"DOC-([A-Z])\d{2}", str(d.get("id", "")))
-    return STAGES.get(m.group(1), OTHER_DIR) if m else OTHER_DIR
-
-
-def doc_dir(d: dict) -> str:
-    """雛形の置き場所からの、文書のディレクトリ。成果物一覧（builtin: deliverables）は直下。"""
-    if d.get("builtin") == "deliverables":
-        return ""
-    return f'{stage_dir(d)}/{d["id"]}_{short_name(d)}'
-
 
 def active(catalog: dict) -> list[dict]:
     return [d for d in catalog.get("documents") or [] if d.get("status") != "廃止"]
@@ -216,8 +193,6 @@ def blank(value, key: str, comments: dict, fixed: set[str], file: str = ""):
             return {"ここに項目の名前を書く": blank(v, key, comments, fixed, file)}
         out = {}
         for k, v in value.items():
-            if isinstance(k, bool):   # 例の「yes:」「no:」は YAML では真偽の鍵になる
-                k = "yes" if k else "no"
             if k not in SKIP_KEYS:
                 keep = k == "meta" or (file == "ui-parts.yaml" and k in ("tokens", "contrast"))   # 色と寸法と対比の組は例の値を残す
                 out[k] = v if keep else blank(v, str(k), comments, fixed, file)
@@ -375,7 +350,7 @@ def write_sources(root: pathlib.Path, catalog: dict, dest: pathlib.Path) -> dict
             data = json.loads(json.dumps(data, ensure_ascii=False).replace("ここに業務フローを書く", "ここに処理の手順を書く"))
         if rel.endswith(("/legacy-spec.yaml", "/traceability.yaml")):   # function は設計では関数、現行の引き継ぎの原本では機能
             data = json.loads(json.dumps(data, ensure_ascii=False).replace("ここに関数の名前を書く", "ここに機能を書く"))
-        if rel.startswith("docs/01"):
+        if rel.startswith(("docs/01", "docs/02-design/06-tests")):
             data = rows_per_kind(pathlib.PurePosixPath(rel).stem, data)
         out[rel] = dump(data, comments)
     out[f"specs/design/{BIZ}/openapi.yaml"] = OPENAPI
@@ -418,19 +393,9 @@ def _figure_slide(deck, root, sec):
 @contextlib.contextmanager
 def patched():
     """render の中の置き場所と図を、雛形用に差し替える（render 側は直さない）。"""
-    import design_books as DB
     import diagrams
     import render_slides as S
-    keep = (R.place, DB.Model.item_file, diagrams.render_figure, R.svg_diagram, dict(S.RENDERERS), dict(R.LABELS))
-
-    def item_file(self, kind, rid):
-        p = keep[1](self, kind, rid)
-        d = self.set_doc.get(kind)
-        folder = str(((d or {}).get("each") or {}).get("folder") or "")
-        return p.replace(f"/{folder}/", "/") if p and folder else p
-
-    R.place = doc_dir
-    DB.Model.item_file = item_file
+    keep = (diagrams.render_figure, R.svg_diagram, dict(S.RENDERERS), dict(R.LABELS))
     diagrams.render_figure = _figure_html
     R.svg_diagram = lambda doc, title: _figure_html("architecture", {})
     for t in SLIDE_FIGURES:
@@ -439,11 +404,11 @@ def patched():
     try:
         yield
     finally:
-        R.place, DB.Model.item_file, diagrams.render_figure, R.svg_diagram = keep[:4]
+        diagrams.render_figure, R.svg_diagram = keep[:2]
         S.RENDERERS.clear()
-        S.RENDERERS.update(keep[4])
+        S.RENDERERS.update(keep[2])
         R.LABELS.clear()
-        R.LABELS.update(keep[5])
+        R.LABELS.update(keep[3])
 
 
 def project_dir(root: pathlib.Path, catalog: dict, tmp: pathlib.Path, sources: dict[str, str]) -> None:
@@ -452,7 +417,8 @@ def project_dir(root: pathlib.Path, catalog: dict, tmp: pathlib.Path, sources: d
     (tmp / "docs").mkdir(parents=True, exist_ok=True)
     for f in ("documents.yaml", "lists.yaml"):
         shutil.copy(root / "docs" / f, tmp / "docs" / f)
-    skip = {"docs/00-project/environments.yaml", "docs/00-project/revisions.yaml"}
+    # 成果物定義書の案件の定義は、空の見本の値が汎用版の既定の定義を差し替えてしまうので流し込まない（空の原本としては配る）
+    skip = {"docs/00-project/environments.yaml", "docs/00-project/revisions.yaml", "docs/00-project/deliverable-definitions.yaml"}
     for rel, body in sources.items():
         if rel in skip:
             continue
@@ -470,9 +436,9 @@ def outline(d: dict, folder: pathlib.Path) -> str:
             f'<p>{html.escape(str(d.get("summary") or "ここに記載の概要を書く"))}</p>']
     for p in d.get("parts") or [{"part": 1, "name": d["name"]}]:
         body.append(f'<h2>{html.escape(str(p["part"]))}. {html.escape(str(p["name"]))}</h2><p>ここに{html.escape(str(p["name"]))}を書く</p>')
-    name = f'{d["id"]}_{short_name(d)}.html'
+    name = f'{d["id"]}_{DP.short_name(d)}.html'
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text(R.page(f'{d["id"]} {d["name"]}', "".join(body), at=f"{doc_dir(d)}/{name}".lstrip("/")), encoding="utf-8")
+    (folder / name).write_text(R.page(f'{d["id"]} {d["name"]}', "".join(body), at=f"{DP.doc_dir(d)}/{name}".lstrip("/")), encoding="utf-8")
     return name
 
 
@@ -481,7 +447,7 @@ def review_blank(d: dict, folder: pathlib.Path, lists: dict) -> None:
     import review_sheet
     folder.mkdir(parents=True, exist_ok=True)
     target = {"id": "DOC-○○", "name": "（対象の成果物の名前）", "file_name": "対象"}
-    review_sheet.build(folder / f'{d["id"]}_{short_name(d)}.xlsx', target, [], lists, TODAY)
+    review_sheet.build(folder / f'{d["id"]}_{DP.short_name(d)}.xlsx', target, [], lists, TODAY)
 
 
 def build(root: pathlib.Path, out: pathlib.Path) -> dict:
@@ -493,16 +459,18 @@ def build(root: pathlib.Path, out: pathlib.Path) -> dict:
         project_dir(root, catalog, tmp, sources)
         with patched():
             res = R.render(tmp, out, today=TODAY, office_fit="off", base_stamp=False)   # 空の見本は取り込まないので刻印を持たない
+    for x in out.rglob(DP.REVIEW):   # 成果物ごとのレビュー指摘表の雛形は置かない（DOC-P15 の 1 冊だけを置く）
+        shutil.rmtree(x)
     (out / R.TRACE).unlink(missing_ok=True)
     made = dict(res["documents"])
     lists = R.DL.load_lists(root)[0]
     rows = []
     for d in active(catalog):
-        rel = doc_dir(d)
+        rel = DP.doc_dir(d)
         folder = out / rel if rel else out
         ok = True
         if d.get("builtin") == "review":
-            shutil.rmtree(folder, ignore_errors=True)   # 成果物ごとの雛形（_review/）は置かない
+            shutil.rmtree(folder, ignore_errors=True)   # 集計の README などは置かない
             review_blank(d, folder, lists)
         elif d.get("builtin") == "deliverables":
             files = list(made.get(d["id"]) or [])
@@ -510,6 +478,8 @@ def build(root: pathlib.Path, out: pathlib.Path) -> dict:
             outline(d, folder)
             ok = False
         if rel:
+            for x in list(folder.rglob("_*.xlsx")) if folder.is_dir() else []:   # 社内用のファイル（名前が _ で始まる）は見本に置かない
+                x.unlink()
             files = sorted(p.relative_to(out).as_posix() for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
         rows.append((d, files, ok))
     return {"documents": rows, "errors": res["errors"]}
@@ -544,7 +514,7 @@ def listing(result: dict, link) -> str:
                 shown.append(f'[{name}{f"（{len(hit)} 件）" if len(hit) > 1 else ""}]({link(hit[0])})')
         use = str(d.get("summary") or "").replace("|", "／").replace("\n", " ")
         note = ("（1 件 1 ファイル）" if d.get("each") else "") + ("" if ok else "（章立てだけ。原本の形が未定義）")
-        stage = "補足資料" if d.get("supplement") else stage_dir(d).split("-", 1)[1]
+        stage = (DP.stage_dir(d) or DP.STAGES["X"]).split("-", 1)[1]   # 成果物一覧は直下に置くが工程は共通
         out.append(f'| {d["id"]} | {d["name"]} | {stage} | {"・".join(shown) or "—"} | {use}{note} |')
     return "\n".join(out)
 
@@ -574,7 +544,7 @@ def pages(root: pathlib.Path, result: dict) -> dict[pathlib.Path, str]:
 
 # ---------------------------------------------------------------- 照合と書き込み
 def text_of(p: pathlib.Path) -> str:
-    """比べるための文字列（Office のファイルは作るたびにバイトが変わるため、中の文字で比べる）。"""
+    """ファイルの字だけを取り出した文字列（Office のファイルの体裁は same_office で比べる）。"""
     if p.suffix == ".pptx":
         from pptx import Presentation
         out = []
@@ -589,10 +559,56 @@ def text_of(p: pathlib.Path) -> str:
     return R.norm(R.render_forms.text_of_file(p))
 
 
+OFFICE = (".xlsx", ".pptx", ".docx")
+
+
+def _plain(data: bytes) -> str:
+    """部品の中身から、版と日付（タグとコミットで変わる）を外した文字列。openpyxl は日本語を文字参照で書くので、先に戻す。"""
+    t = html.unescape(data.decode("utf-8", errors="replace"))
+    for rx, to in ((R.render_forms.VERSION_RE, "{版}"), (R.render_forms.DATE_RES[0], r"\g<1>{日付}"), (R.render_forms.DATE_RES[1], "{日付}")):
+        t = rx.sub(to, t)
+    return R.norm(t)
+
+
+def _png_size(data: bytes) -> bytes:
+    """PNG の縦横の大きさ（IHDR の幅と高さ）。PNG でなければ中身の全部。"""
+    return data[16:24] if data[:8] == b"\x89PNG\r\n\x1a\n" else data
+
+
+def has_media(p: pathlib.Path) -> bool:
+    with zipfile.ZipFile(p) as z:
+        return any("/media/" in n for n in z.namelist())
+
+
+def no_font_for(fresh: pathlib.Path, placed: pathlib.Path) -> bool:
+    """この PC に日本語の字体が無く、図を作れなかったファイルか（字体が無い かつ 置いてある見本の側にだけ画像がある）。
+    字体があるのに画像が消えたファイルは含めない（道具の間違いなので「違う」と知らせる）。"""
+    return (placed.suffix in OFFICE and has_media(placed) and not has_media(fresh)
+            and doc_map._font_file(str((ST.load().get("font") or {}).get("family_en") or "BIZ UDPGothic")) is None)
+
+
+def unseen_note(names: list[str]) -> str:
+    return f"字体が無いので体裁は見ていない: {len(names)} 冊（{'・'.join(names)}）"
+
+
+def same_office(a: pathlib.Path, b: pathlib.Path) -> bool:
+    """Office のファイルの中の部品（XML）を全部比べる。字だけでなく、行の高さ・列の幅・字の大きさ・結合・罫線・塗り・図形の位置も違えば「違う」。
+    見る属性を並べないのは、並べ忘れた体裁が古いまま残るため。圧縮の時刻と文書情報（docProps/。画面に出ない）は比べない。
+    貼った画像（PNG）は縦横の大きさで比べる。画素は、図を描く字体が PC ごとに違うと変わるため。"""
+    with zipfile.ZipFile(a) as x, zipfile.ZipFile(b) as y:
+        names = [{n for n in z.namelist() if not n.startswith("docProps/")} for z in (x, y)]
+        if names[0] != names[1]:
+            return False
+        pairs = ((n, x.read(n), y.read(n)) for n in sorted(names[0]))
+        return all(u == v or (_png_size(u) == _png_size(v) if "/media/" in n else _plain(u) == _plain(v)) for n, u, v in pairs)
+
+
 def same(a: pathlib.Path, b: pathlib.Path) -> bool:
     if filecmp.cmp(a, b, shallow=False):
         return True
-    return a.suffix in (".html", ".xlsx", ".pptx", ".docx") and text_of(a) == text_of(b)
+    if a.suffix in OFFICE:
+        return same_office(a, b)
+    return a.suffix == ".html" and text_of(a) == text_of(b)   # HTML は体裁も字として書いてあるので、これで両方を見ている
 
 
 def files_under(base: pathlib.Path) -> dict[str, pathlib.Path]:
@@ -600,8 +616,10 @@ def files_under(base: pathlib.Path) -> dict[str, pathlib.Path]:
             if p.is_file() and not p.name.startswith("~$") and p.name != ".DS_Store"} if base.is_dir() else {}
 
 
-def sync_dir(fresh: pathlib.Path, dest: pathlib.Path, root: pathlib.Path, write: bool) -> list[str]:
-    """fresh と dest を突き合わせる。write なら dest を fresh にそろえる（文字の中身が同じファイルは書き換えない）。"""
+def sync_dir(fresh: pathlib.Path, dest: pathlib.Path, root: pathlib.Path, write: bool,
+             unseen: list[str] | None = None) -> list[str]:
+    """fresh と dest を突き合わせる。write なら dest を fresh にそろえる（字も体裁も同じファイルは書き換えない）。
+    字体が無くて図を作れなかったファイルは字だけを比べ、名前を unseen に足す。図の入った見本を、図の無い物で上書きしない。"""
     want, have = files_under(fresh), files_under(dest)
     base = root.parent if generic(root) else root
     diffs = []
@@ -614,7 +632,14 @@ def sync_dir(fresh: pathlib.Path, dest: pathlib.Path, root: pathlib.Path, write:
             continue
         if n in have and same(want[n], have[n]):
             continue
-        diffs.append(f"{'中身が違う' if n in have else '無い'}: {shown}")
+        if n in have and no_font_for(want[n], have[n]):
+            if unseen is not None:
+                unseen.append(want[n].name)
+            if text_of(want[n]) != text_of(have[n]):
+                diffs.append(f"{'字体が無いので作り直せない' if write else '中身が違う'}: {shown}")
+            continue
+        what = "無い" if n not in have else "体裁が違う" if want[n].suffix in OFFICE and text_of(want[n]) == text_of(have[n]) else "中身が違う"
+        diffs.append(f"{what}: {shown}")
         if write:
             (dest / n).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(want[n], dest / n)
@@ -631,15 +656,16 @@ def run(root: pathlib.Path, write: bool) -> tuple[list[str], dict]:
         fresh = pathlib.Path(t) / "blank"
         fresh.mkdir()
         result = build(root, fresh)
+        unseen = result["unseen"] = []   # 字体が無いので体裁を見ていないファイル
         to = places(root)
         if generic(root):   # 空の原本は payload に、雛形は Pages に分ける
             src = pathlib.Path(t) / "sources"
             shutil.move(fresh / SOURCES, src)
-            diffs = sync_dir(src, to["sources"], root, write) + sync_dir(fresh, to["blank"], root, write)
+            diffs = sync_dir(src, to["sources"], root, write) + sync_dir(fresh, to["blank"], root, write, unseen)
         else:
             for p, text in pages(root, result).items():
                 (fresh / p.name).write_text(text, encoding="utf-8")
-            return sync_dir(fresh, to["blank"], root, write), result
+            return sync_dir(fresh, to["blank"], root, write, unseen), result
         for p, text in pages(root, result).items():
             if not p.exists() or p.read_text(encoding="utf-8") != text:
                 diffs.append(f"中身が違う: {os.path.relpath(p, root.parent)}")
@@ -662,6 +688,8 @@ def main(argv=None) -> int:
     n = len(result["documents"])
     outline_only = [d["id"] for d, _, ok in result["documents"] if not ok]
     where = os.path.relpath(places(root)["blank"], root.parent if generic(root) else root)
+    if result["unseen"]:
+        print(f"blank_templates: {unseen_note(result['unseen'])}")
     if a.check:
         if diffs:
             print(f"blank_templates --check: {where}/ が合わない（{len(diffs)} 件）。`uv run python tools/blank_templates.py` で作り直す")
@@ -670,12 +698,15 @@ def main(argv=None) -> int:
             return 1
         print(f"blank_templates --check: {n} 文書の雛形が合っている")
         return 0
-    print(f"blank_templates: {n} 文書の雛形を {where}/ に作った（書き換え {len(diffs)} 件）")
+    stuck = [x for x in diffs if x.startswith("字体が無いので作り直せない")]
+    print(f"blank_templates: {n} 文書の雛形を {where}/ に作った（書き換え {len(diffs) - len(stuck)} 件）")
+    for x in stuck:
+        print(f"  - {x}")
     if outline_only:
         print("  章立てだけ（原本の形が未定義）: " + "・".join(outline_only))
     for e in result["errors"]:
         print(f"  空の値のため検査に残ったもの: {e}")
-    return 0
+    return 1 if stuck else 0
 
 
 if __name__ == "__main__":

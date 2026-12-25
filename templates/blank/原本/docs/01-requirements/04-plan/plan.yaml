@@ -37,6 +37,15 @@ management:   # PJ の運営（品質管理〜レビュー管理の節。PJ 計�
     - target: ここに目標値を書く
       standard: ここに基準を書く
       where: ここにどこでを書く
+    review_criteria:   # 任意。レビューの指標の基準値（無い値は仮の値。書くと「決定」になる）
+      finding_density_max:   # 指摘の密度の上限（直した指摘のうち起因が開発側の件数 ÷ 規模）
+        ここに項目の名前を書く: 0
+      review_density_min:   # レビューの密度の下限（レビュー工数 ÷ 規模）
+        ここに項目の名前を書く: 0
+      internal_ratio_min: 0   # 内部で取れた割合の下限
+      cause_share_max: 0   # 同じ原因の割合の上限（直した指摘が cause_min_count 件以上のとき）
+      cause_min_count: 0
+      answer_days: 0   # 起票から回答までの目安の日数
   incident:   # 障害管理
     policy: ''
     tool: ここにツールを書く   # 起票の場所
@@ -68,7 +77,7 @@ management:   # PJ の運営（品質管理〜レビュー管理の節。PJ 計�
       - SH-01
       duty: ここに役目を書く
       period: ここに期間を書く
-    contact:
+    contact:   # 質問の窓口。who は人の ID か役割。無いと案件概要に「質問の窓口が決まっていない」と出る
     - name: ここに名前を書く
       who:
       - SH-01
@@ -83,21 +92,28 @@ management:   # PJ の運営（品質管理〜レビュー管理の節。PJ 計�
       from: ここに元を書く
       to: ここに行き先を書く
       when: ここにいつを書く
-  issue_change:   # 変更管理（上の change_control の文もこの節に出す。課題の管理は下の issues）
+  issue_change:   # 変更管理（第 4 部。図: 起票 → 影響の調査 → 判断 → 反映 → 完了。書かない項目は既定。上の change_control の文もこの節に出す）
     policy: ''
     flow:
     - step: ここに手順を書く
       who: ここに誰を書く
       what: ここに何をを書く
-      within: ''
+      place: ここに置き場所を書く   # 文字だけでもよい
+      within: ここに期限を書く
     ledger:   # 文字だけでもよい
       name: ここに名前を書く
       where: ここにどこでを書く
-      owner:
-      - SH-01
+      owner: ここに担当を書く
       columns:
       - ここに列を書く
       approve: ここに承認者を書く
+    deciders:   # 判断者と会議体
+    - size: ここに大きさを書く
+      who: ここに誰を書く
+      meeting: ここに会議体を書く
+    contract:   # 契約の扱い
+    - case: ここに場合を書く
+      handling: ここに扱いを書く
   communication:   # コミュニケーション（会議体の外の連絡と報告。決める場は meetings）
     policy: ''
     channels:
@@ -117,7 +133,7 @@ management:   # PJ の運営（品質管理〜レビュー管理の節。PJ 計�
       - SH-01
   documents:   # 文書管理（図: 版数の上げ方）とレビュー管理（図: レビューの流れ）。文書管理の表は任意（既定が出る。書いた表が勝つ）
     policy: ''
-    place:   # 文字だけでもよい
+    place:
       name: ここに名前を書く
       where: ここにどこでを書く
       how: ここにどうを書く
@@ -211,7 +227,7 @@ wbs:
     name: ここに名前を書く
   from: '2027-03-01'
   to: '2028-04-30'
-  phase_kinds:   # 任意。フェーズが設計以降のどの工程か。無ければ名前から推す（「設計」は基本と詳細、「テスト」は結合と総合。単体・受入・運用テストは含めない）
+  phase_kinds:   # 任意。フェーズが設計以降のどの工程か。無ければ名前からフェーズの原本で推す（「設計」は基本と詳細、「テスト」は内部結合・外部結合・総合・受入、単体テストは実装。束ねた名前は W12 で知らせる）
     ここに項目の名前を書く:
     - ここにフェーズの種類を書く
   kind_steps:   # 任意。工程ごとの L6 の既定（上の表の既定を変えるとき）
@@ -243,6 +259,10 @@ meetings:
   members:
   - SH-01
   purpose: ここに目的を書く
+onboarding:   # 任意。途中から入る開発側の人の受け入れ
+  contact:
+    who: SH-01
+    where: ここにどこでを書く
 communication:
   inquiries: ここに問合せを書く
   minutes: ここに議事録を書く

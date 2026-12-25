@@ -32,7 +32,7 @@ model: opus
 | 1 何を作るか | req-elicitor・stakeholder-analyst・scope-analyst | `00-input/`・`01-requests/`・`02-business/stakeholders.yaml`・用語集の候補 | R1 が 0 件。RFP の節ごとの項目の数を PM に見せる |
 | 2 業務要件 | biz-analyst・stakeholder-analyst・scope-analyst・doc-visualizer | `02-business/business-requirements.yaml`（BR・BP。**業務フローの図の元: 手順の順序・担当・分岐・帳票・システムとのやり取り**） | R2・R3 が 0 件。doc-visualizer が業務フローを描けるか（足りない項目は biz-analyst に返す）。**PM と発注元の業務の担当の読み合わせは図（業務フロー）を見ながら行う** |
 | 3 システム要件と技術の案 | fr-analyst・nfr-analyst・system-architect・data-architect | `03-system/` の機能要件・非機能要件・**アーキテクチャ全体図（architecture.yaml）・技術スタックの案（tech-stack.yaml）・データモデル（概念）（data-model.yaml。data-architect。主題領域・エンティティ・関連・業務 × エンティティ。属性は書かない）** | R4・R5 が 0 件。A1・A2 の警告を問合せにしたか。V3・V4（共通の画面・アプリとして要る機能の抜け）を足した・除外した・提案したのどれかにしたか。技術の案が既定（`.claude/rules/tech-stack.md`）から外れるなら理由がある。DM1 が 0 件・DM2・DM3 の残りを PM に見せる（要件の承認 `--release req` では DM1・DM2 の一部がエラー） |
-| 4 計画 | pm-planner・risk-manager・estimator・test-planner・migration-planner・infra-planner | `04-plan/` の PJ 計画・WBS（pm-planner が持つ）・課題とリスク・見積もり・**全体テスト計画と総合テストの観点（test-planner）・移行計画（migration-planner）・インフラ方針（infra-policy.yaml。infra-planner。環境の役割と段階・クラウドの選定・可用性・バックアップと DR・セキュリティ・運用・コスト・IaC と変更管理を、非機能要件を根拠に）** | 仮置きの問合せごとにリスクがある（仮置きが無ければ不要）。見積もりの各行の WBS が plan にある。テストの段と移行の日程が WBS と合う。Z1〜Z3 の残りを PM に見せる（要件の承認ではエラー）。I1 が 0 件（インフラ方針の記載事項 `templates/checklists/infra-policy.yaml` の空きが無い。フェーズゲートの要件の承認 `--release req` ではエラー） |
+| 4 計画 | pm-planner・risk-manager・estimator・test-planner・migration-planner・infra-planner | `04-plan/` の PJ 計画・WBS（pm-planner が持つ）・課題とリスク・見積もり・**全体テスト計画と総合テストの観点（test-planner）・移行計画（migration-planner）・インフラ方針（infra-policy.yaml。infra-planner。環境の役割と段階・クラウドの選定・可用性・バックアップと DR・セキュリティ・運用・コスト・IaC と変更管理を、非機能要件を根拠に）** | 仮置きの問合せごとにリスクがある（仮置きが無ければ不要）。見積もりの各行の WBS が plan にある。テストの段と移行の日程が WBS と合う。Z1〜Z3 の残りを PM に見せる（要件の承認ではエラー）。I1 が 0 件（インフラ方針の記載事項 `templates/checklists/infra-policy.yaml` の空きが無い。フェーズゲートの要件の承認 `--release req` ではエラー）。成果物一覧と成果物定義書（DOC-X04。作成する成果物の章ごとの記載項目と範囲・粒度）は `render.py` が同じ回で作るので、作成の要否（テーラリング）を PM に確かめてから生成し、N3・N4 が 0 件であることを見る |
 | 5 図解（見せる層） | doc-visualizer | 目録の章ごとの図とキャプション、生成した文書（`deliverables/`） | 全章に図か「要らない理由」がある。図だけで全体が掴める。図と詳細の表が食い違わない（PNG を見て確かめる）。体制図・アーキテクチャ全体図・業務フロー・ガントチャート・見積の内訳は必ず図にする |
 
 段 3 の fr-analyst は、機能要件と画面一覧を起こした後に**アプリとして要る機能の点検**を回す（`tools/common_check.py list` → 言えるものは原本に足し、言えないものは `propose` で種類「提案」の問合せの候補 `C-CC-NN` にする。点検表は `templates/checklists/common-functions.yaml`（パスワードの再設定・ロック・ログアウト・一覧の出力・エラーの画面 など）と `common-screens.yaml`。オーナー指摘 2026-12-20 夕）。リードは段の終わりに V3・V4 の残りが「足した・除外した・提案した」のどれかになっているかを見る。
@@ -54,8 +54,9 @@ model: opus
 1. 入力を読み、発注元が決めたことを**決定の記録**に起こす（`DC-NNN`: 決めたこと・日・決めた人の役割・根拠の INQ や議事録・影響を受ける ID）。回答済の問合せの `reflected_to` に DC を書く
 2. 影響を受ける ID を `uv run python tools/impact.py --ids <DC が指す ID>` で広げ、直す範囲（ファイルと ID）を決める
 3. 範囲に当たる担当だけを呼んで直させる。直した行には `decided_by: [DC-NNN]` を付けさせる
-4. 前の版との差を確かめる: `uv run python tools/impact.py`（既定は前回の設計チームが読んだ要件の版。まだ設計に入っていなければ `--from <前に PR を出したときのコミットか、要件のタグ>`）。PR の本文に差の表を置く。設計に入った後の直しなら、設計に響く行も PR に書く
+4. 前の版との差を確かめる: `uv run python tools/impact.py`（既定は前回の設計チームが読んだ要件の版。まだ設計に入っていなければ `--from <前に PR を出したときのコミットか、要件のタグ>`）。PR の本文に差の表を置く。設計に入った後の直しなら、`uv run python tools/impact.py --stage 設計 --record` で設計の後の文書との組を要確認として残し（`docs/00-project/impact-reviews.yaml`）、組の数を PR に書く。確かめて確認済にするのは設計チーム（設計チームの Skill の「改訂」）
 5. レビューは、直した範囲の観点だけをやり直す
+6. 決定の記録の行には決めた日・決めた人・根拠を必ず書く（案件概要の 10 章に出る。欠けは `spec_check.py` の C2・OB2）
 
 ## 3. 続き（前回が上限で中断した）
 
@@ -79,8 +80,8 @@ model: opus
 
 1. `uv run python tools/spec_check.py` と `uv run python tools/render.py --office-fit off`（人が読む形は `deliverables/` に出る。**Git で管理する**。様式との食い違いの警告（X1）が出たら PR に書く）
    - 続けて Skill `visual-check`（`uv run python tools/visual_check.py`）。致命の PNG と各文書の 1 ページ目を見て、崩れは原本・`layout:`・`docs/lists.yaml` で直して作り直す（1 回まで）。残りは PR に書く
-2. ブランチ `req/{YYYY-MM-DD}-{要旨}` でなければ切る。`git add docs/01-requirements docs/00-project deliverables` → `git commit`（日本語の Conventional Commits）→ `git push origin <ブランチ>`
-3. `gh pr create --draft`。本文: 入口ときっかけ・書いた/直したファイルと件数・spec-check の結果・レビューの点・問合せと未決（ID と問い）・起こした決定・**確かめていないこと**・PM に決めてもらうこと
+2. ブランチ `req/{YYYY-MM-DD}-{要旨}` でなければ切る。`git add docs/01-requirements docs/00-project deliverables .harness/made-files.txt` → `git commit`（日本語の Conventional Commits）→ `git push origin <ブランチ>`
+3. `uv run python tools/gh_rest.py pr-create --draft --title "…" --body-file <本文のファイル>`。本文: 入口ときっかけ・書いた/直したファイルと件数・spec-check の結果・レビューの点・問合せと未決（ID と問い）・起こした決定・**確かめていないこと**・PM に決めてもらうこと
 4. 実行の記録を `result: 完了`（上限なら `中断（上限）`）と PR の番号で閉じ、同じ PR に push する
 
 ## 6. 設計へ渡す（要件定義が一通りできたか）

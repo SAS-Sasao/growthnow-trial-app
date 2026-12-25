@@ -4,7 +4,7 @@
  "locked_at": "2026-12-25T01:24:16+09:00",
  "unlocked": null,
  "files": {
-  "tests/conftest.py": "d2d0192060332dee3b10e81178483632e5de204ae53d2aa0f087bcad775a06d8",
+  "tests/conftest.py": "07e766bcc3cfdc3a01c28a0a0a4d0c9a12b5d5217084583c9947070701600cd6",
   "tests/docs/test_renames.py": "b60772bbad3fbc97eda3c994336b7c615f407a9a9b430a7898832b2c59c9cc66",
   "tests/e2e/shared/conftest.py": "c285f4299df3714f416d1ec179a2ddac913f7d7c70a2c7b53f60c2d965152607",
   "tests/e2e/shared/test_formats_messages.py": "810dba99b12f81d450c294970f339f900b880ec0f9320ba9d854bb43866e17ff",
