@@ -96,7 +96,7 @@ def error_code(ctx, code):
 
 @then(parsers.parse("メッセージは「{head}」で始まる"))
 def message_starts(ctx, head):
-    assert ctx.response.json()["message"].startswith(head), ctx.response.text
+    assert ctx.response.json()["detail"].startswith(head), ctx.response.text
 
 
 # ---------------------------------------------------------------- 営業日カレンダー
