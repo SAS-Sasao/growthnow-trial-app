@@ -4,16 +4,20 @@
 items:
 - id: UT-699
   target:
-    module: MD-19
-    function: MaintainMedicalInstitution.get
+    module: MD-28
+    function: InternalRouter.get_institution
   fn:
   - FN-033
   technique: 権限
-  error: NOT_FOUND
+  aspect: 権限
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  - DC-199
   input:
-    利用者: 医療機関「架空総合病院」（H000000001） の注文の担当者（SH-08）
-    見る医療機関: H000000002
-  expected: 404 NOT_FOUND。H000000002 の行を返さない
+    利用者: 医療機関「架空総合病院」（H000000001） の注文の担当者（SH-08。医療機関向けのセッション）
+    要求: GET /api/internal/institutions/H000000001（社内向けの医療機関の照会 API-039。自分の医療機関でも同じ）
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、医療機関の情報を返さない
 - id: UT-700
   target:
     module: MD-19

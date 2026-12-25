@@ -2955,7 +2955,13 @@ items:
     - IT-16
     - SC-06
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。画面の設計（SC-06 の MSG-C22「請求先か担当営業所か担当営業がマスタにありません」）を正とし、結合テストの仕様（IT-16 P7）の期待の文をそろえる"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, IT-16]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-199
@@ -2972,7 +2978,13 @@ items:
     - IT-17
     - SC-07
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。画面の設計（SC-07 の MSG-C16「同じ商品コードか GS1 バーコード番号がもう登録されています」）を正とし、結合テストの仕様（IT-17 P4）の期待の文をそろえる"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, IT-17]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-200
@@ -2990,7 +3002,13 @@ items:
     - IT-17
     - SC-08
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。画面では「承認した行には入力欄と変更のボタンが出ない」と「承認の前に開いた画面からの保存は版の衝突になる」を確かめ、「承認した契約単価は直せません」は API-059 を今の版で呼んで確かめる（IT-17 P10 を直す）"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, IT-17]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-201
@@ -3007,14 +3025,13 @@ items:
     - IT-18
     - SC-22
     stage: 設計
-    status: 仮置き
+    status: 回答済
     answer:
-      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
-      text: "A。SC-22 の文を正とする。結合テストの仕様の期待の文は次の設計の改訂でそろえ、それまで IT-18 P6 は NG のまま残す"
+      source: "開発側の責任者の決め"
+      text: "A。画面の設計（SC-22 の MSG-C16「同じログイン ID か社員番号がもう登録されています」）を正とし、結合テストの仕様（IT-18 P6）の期待の文をそろえる"
       answered_on: "2026-12-25"
       by: 開発側
-    needed_by: 設計
-    answer_by: 内部
+    reflected_to: [DC-199, IT-18]
   - id: INQ-202
     source:
     - UT-699
@@ -3034,7 +3051,13 @@ items:
     - FN-037
     - SC-15
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。要件の「見る」は Web 注文（SC-02）で自分の医療機関の契約単価を見る形で満たす。UT-699・UT-739 は、医療機関の担当者が社内向けの照会（API-039・API-057）を呼ぶと 401 UNAUTHENTICATED で断る試験として残す。医療機関向けの商品の検索（API-015）で自分の医療機関の単価だけが出る単体テストの仕様を 1 つ足す"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, FN-033, FN-037, UT-699, UT-739, UT-1562]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-203
@@ -3057,7 +3080,13 @@ items:
     - SC-07
     - API-054
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。商品の登録（API-054）と標準単価の登録（API-056）は別の操作とし、UT-715・716・950 を 2 つの操作の分に分ける"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, UT-715, UT-716, UT-950, UT-1563]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-204
@@ -3076,7 +3105,13 @@ items:
     - SC-08
     - API-057
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。判定日を付けた検索はその日に当たる契約単価だけを返す。UT-740 を判定日あり（1 件）と判定日なし（3 件）の 2 つに分ける"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, UT-740, UT-1564]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-205
@@ -3095,7 +3130,13 @@ items:
     - UT-1354
     - API-108
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "A。保存の呼び口（API-108）に対象の年を足し、年の外の日は 400 VALIDATION_ERROR で断る"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, API-108, SC-35, UT-1354]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-206
@@ -3126,6 +3167,12 @@ items:
     - SC-06
     - MD-19
     stage: 設計
-    status: 下書き
+    status: 回答済
+    answer:
+      source: "開発側の責任者の決め"
+      text: "9 件ともマスタの機能の分として数える。UT-1046 は FN-034・FN-007、UT-112・113・114・132・219・220 は FN-032 を先頭に足して今の FN を 2 つ目に残す。UT-693・1468 は FN-032 を先頭のままとし、FN-016 を 2 つ目に足す"
+      answered_on: "2026-12-25"
+      by: 開発側
+    reflected_to: [DC-199, UT-1046, UT-112, UT-113, UT-114, UT-132, UT-219, UT-220, UT-693, UT-1468]
     needed_by: 設計
     answer_by: 内部

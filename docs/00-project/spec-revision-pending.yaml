@@ -12,28 +12,28 @@ items:
     changes:
       - "docs/02-design/06-tests/integration-tests.yaml 4001 行〜（IT-16 P7 の期待の文）"
     tests: ["tests/e2e/master/test_master_it16_institution.py（期待の文は仕様から読む。直すのは仕様の側）"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-199
     decide: 商品を二重に登録したときの文
     proposal: A 画面の設計（SC-07 の MSG-C16）を正とする
     changes:
       - "docs/02-design/06-tests/integration-tests.yaml 4315 行〜（IT-17 P4 の期待の文）"
     tests: ["tests/e2e/master/test_master_it17_price.py"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-200
     decide: 承認した契約単価が直せないことを画面と呼び口のどちらで確かめるか
     proposal: A 画面では入力欄が出ないことと版の衝突を、呼び口では PRICE_NOT_EDITABLE を確かめる
     changes:
       - "docs/02-design/06-tests/integration-tests.yaml 4380 行〜（IT-17 P10 の手順と期待）"
     tests: ["tests/e2e/master/test_master_it17_price.py"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-201
     decide: 利用者を二重に登録したときの文
     proposal: A 画面の設計（SC-22 の MSG-C16）を正とする（仮置き済み）
     changes:
       - "docs/02-design/06-tests/integration-tests.yaml 4650 行〜（IT-18 P6 の期待の文）"
     tests: ["tests/e2e/access/test_access_it18.py"]
-    status: 仮置き（客先の回答で改訂する）
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-202
     decide: 医療機関の担当者が自分の医療機関の情報と契約単価を見る手段
     proposal: A Web 注文の単価として見る形で要件を満たす。UT-699・739 は社内向けの照会を医療機関の担当者が呼んだら 401 で断る試験に直して残し、API-015 で自分の単価だけが出る UT を 1 つ足す
@@ -43,21 +43,21 @@ items:
       - "specs/unit/sales/FN-037.yaml 5 行（UT-739 を 401 UNAUTHENTICATED で断る形に直す。外さない）"
       - "specs/unit/sales/ の医療機関向けの商品の検索の分（API-015 で自分の医療機関の単価だけが出る UT を 1 つ足す）"
     tests: ["新しい単体の試験 3 本（UT-699・739 の直した形と、足す UT）。確定した試験は変わらない"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-203
     decide: 商品の登録で標準単価を同じ操作で作るか
     proposal: A 別の操作（API-054 と API-056）とし、単体テストの仕様を 2 つに分ける
     changes:
       - "specs/unit/sales/FN-034.yaml 174・187・212 行（UT-715・716・950 を商品の登録と標準単価の登録に分ける）"
     tests: ["新しい単体の試験（分けた UT の分）。確定した試験は変わらない"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-204
     decide: 判定日を付けた契約単価の検索が返す範囲
     proposal: A その日に当たるものだけとし、単体テストの仕様を判定日ありとなしの 2 つに分ける
     changes:
       - "specs/unit/sales/FN-037.yaml 16 行（UT-740）"
     tests: ["新しい単体の試験（分けた UT の分）"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-205
     decide: 営業日カレンダーの保存で年の外の日をどう断るか
     proposal: A 保存の呼び口に年を足し、年の外の日は 400 で断る
@@ -66,7 +66,7 @@ items:
       - "specs/design/sales/screens/SC-35.yaml 37 行付近（保存で年を送る）"
       - "src の営業日カレンダーの保存と画面（実装の直し。改訂の後の周で）"
     tests: ["新しい単体の試験（UT-1354）。確定したカレンダーのステップは、本文の形が変わるなら直しが要る（確定の記録の扱いは人の決め）"]
-    status: 答え待ち
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: INQ-206
     decide: マスタの保守の単体テスト 9 件を、どの機能の試験として数えるか（fn の並び）
     proposal: A 出どころの呼び口・画面の機能の並びに合わせ、マスタの機能を先頭に足す（今の FN は 2 つ目に残す）
@@ -75,13 +75,13 @@ items:
       - "specs/unit/sales/FN-008.yaml 119・127・135 行（UT-112・113・114 に FN-032）"
       - "specs/unit/sales/FN-009.yaml 153 行（UT-132 に FN-032）"
       - "specs/unit/sales/FN-016.yaml 90・99 行（UT-219・220 に FN-032）"
-      - "specs/unit/sales/FN-032.yaml 169・615 行（UT-693・1468 を FN-016・FN-032 に）"
-    tests: ["新しい単体の試験（UT-1046・112・113・114・132・219・220。マスタの周の分）。UT-693・1468 は試験があり、受け持ちが出荷の側に移る"]
-    status: 答え待ち
+      - "specs/unit/sales/FN-032.yaml 169・615 行（UT-693・1468 は FN-032・FN-016 に）"
+    tests: ["新しい単体の試験（UT-1046・112・113・114・132・219・220。マスタの周の分）。UT-693・1468 は決めで FN-032 を先頭のまま FN-016 を 2 つ目に足すので、受け持ちはマスタのまま"]
+    status: 決まった（DC-199。案 A。spec/v2 で直す）
   - inquiry: "-"
     decide: 確定したカレンダーのステップの 1 行の直し（message → detail。986fe87）の確定の記録（指紋）の扱い
     proposal: 指紋を今の中身にする（人の決め）
     changes:
       - "docs/00-project/test-locks/master.json（tests/steps/master/org/test_master_org_calendar_steps.py の指紋）"
     tests: []
-    status: オーナーの返事待ち
+    status: 決まった（認める。道具の手順は統括に確かめ中）

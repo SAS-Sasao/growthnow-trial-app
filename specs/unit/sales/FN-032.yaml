@@ -172,6 +172,7 @@ items:
     function: RecordShortExpiryConsent.execute
   fn:
   - FN-032
+  - FN-016
   technique: エラー
   from: API-047#VERSION_CONFLICT
   error: VERSION_CONFLICT
@@ -618,6 +619,7 @@ items:
     function: RecordShortExpiryConsent.execute
   fn:
   - FN-032
+  - FN-016
   technique: エラー
   aspect: 入力の誤り
   from: API-047#MASTER_NOT_FOUND
