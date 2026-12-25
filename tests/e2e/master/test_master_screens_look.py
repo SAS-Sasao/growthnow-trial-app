@@ -1,4 +1,4 @@
-"""マスタの 7 画面のライト・ダーク・幅 390px を撮り、横へのはみ出しが無いことを確かめる。
+"""マスタの 7 画面（どれも社内の画面）をライトで撮り、横へのはみ出しが無いことを確かめる。
 
 画像は out/shots/master/。開くのは手元の見本データ（seeds/local）のコード。データは変えない。
 """
@@ -18,7 +18,8 @@ SCREENS = [
     ("SC-35", "/sc-35", "IT_ADMIN"),
     ("SC-36", "/sc-36", "ACCOUNTING"),
 ]
-LOOKS = {"light": ("light", 1280, 800), "dark": ("dark", 1280, 800), "390": ("light", 390, 844)}
+# ダークの表示は要件に無い。幅 390px は医療機関向けの画面だけ見る（この feature には無い）
+LOOKS = {"light": ("light", 1280, 800)}
 
 
 @pytest.mark.parametrize("look", list(LOOKS))

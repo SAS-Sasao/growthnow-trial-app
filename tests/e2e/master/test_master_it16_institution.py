@@ -200,7 +200,6 @@ def test_IT_16_P05(setup, new_page):
         fill_institution(page, institution, billing, sales)
         press(page, "医療機関を登録")
         _, actual = message(page, "がもう登録されています")
-        case.step(page, 2)
         total = count("medical_institution", "institution_code", institution)
         case.expect(page, 1, "コードがもう登録されています" in actual and total == 1,
                     f"POST {len(posts)} 回・画面「{actual}」・行 {total}")
