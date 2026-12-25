@@ -58,6 +58,9 @@ services:
       DB_APP_PASSWORD: ${POSTGRES_PASSWORD}
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-${POSTGRES_PASSWORD}}
       DB_PURGE_PASSWORD: ${DB_PURGE_PASSWORD:-${POSTGRES_PASSWORD}}
+      # 見るだけの利用者 a5_reader（手元だけ。docker/db/30-a5-reader.sql）
+      APP_ENV: ${APP_ENV:-local}
+      DB_A5_READER_PASSWORD: ${DB_A5_READER_PASSWORD:-}
       TZ: Asia/Tokyo
       PGTZ: Asia/Tokyo
     ports:
