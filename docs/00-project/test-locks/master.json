@@ -1,7 +1,7 @@
 {
  "feature": "master",
  "spec": "spec/v2",
- "locked_at": "2026-12-25T17:10:08+09:00",
+ "locked_at": "2026-12-25T18:09:08+09:00",
  "unlocked": null,
  "files": {
   "tests/e2e/access/conftest.py": "1a37f2000cef9bdc55d7732e1360eb236a10a55dd9649a28f031caf510b287c3",
@@ -22,6 +22,9 @@
   "tests/e2e/master/test_master_it26_initial_data.py": "574b81d747d4fb7f4bed8f3698129c5777735bda7715dcd00f900c18a876a7de",
   "tests/e2e/master/test_master_scenarios.py": "7016408672a15c06b20dc1bb511907c58eceba352c10ed21e8628a409521828f",
   "tests/e2e/master/test_master_screens_look.py": "fc9120e54d739f1598ed6aa55157a5397d59b3627e95022806ddecb603ff8cfc",
+  "tests/env/a5/conftest.py": "3a733b5e8a0c6121c8ca8aef9a2631960dbb237dd40857e4b762e815101a7e9a",
+  "tests/env/a5/test_a5_reader.py": "97ac4fdc263e58cf9dd05fed886f718c743c9ac741ce694f5cd5e862a0e4c747",
+  "tests/env/a5/test_db_comments.py": "1ad3bb1cd82f743edfb1e0744a037b1d1eacc339bd534dee715d77c0792b4287",
   "tests/steps/master/org/conftest.py": "c1a65375b3a8a3ac6d758e575bf7f5f7c76aac5dff73412d5205af5604a5b41e",
   "tests/steps/master/org/test_master_org_access_steps.py": "5b3b4c0f2c4e8fb21e2d85208a8bc6c67d7b0e3c6a55496e1bdc8d77a295589e",
   "tests/steps/master/org/test_master_org_calendar_steps.py": "95a68e8b8ef637941ee8e5ec5b9a98978a7ad37a5ece06df25d98e6181398ddc",
@@ -29,6 +32,7 @@
   "tests/steps/master/party/conftest.py": "0b5c4335914507a5097b969fd46b21a15d73a634b7045eadbd6369388c34dcfe",
   "tests/steps/master/party/test_master_party_steps.py": "440cb05344bcfb8c1e71501932e6857ca7a53ac8a626d660ed576d17f1fbb83e",
   "tests/steps/master/price/conftest.py": "74675bf205932f89eddf6362df8607406891eb0e3d94651f8b685bc6710e09d4",
+  "tests/steps/master/price/test_master_price_approve_version_steps.py": "0a6b2e1cc78a3e9a3e6b62250a945d050e53c81a68f2672cba657b34e8ac39e5",
   "tests/steps/master/price/test_master_price_steps.py": "864b4be7b8da426a7a5ea34ae8ae0e9ee9581580e8142669ce6a88fc3a4de982",
   "tests/unit/master/org/conftest.py": "3dc70521c74e99814c642aadb62438e0c8b6ceb02ee837dcd5fbb69b65fb8ed1",
   "tests/unit/master/org/master_org_support.py": "1656de07184b87ee551fbbe461c1d1a93b66ce81318e9c2de7eb32064dedd715",
