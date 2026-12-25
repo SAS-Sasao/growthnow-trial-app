@@ -14,6 +14,9 @@ read_versions: {req: null, req_tag: null, spec: spec/v1}
 ready: null
 stages:
   - {stage: "1 周目 段 1 テストを先に", ended: "2026-12-25T05:08:00+09:00", red: "対象 324 件（単体 195・シナリオ 63 本の例を展開した分）。未実装 308・テストの誤り 0・未確認 0・許した 16"}
+  - {stage: "1 周目 段 2 実装", ended: "2026-12-25T06:00:00+09:00", tests: "単体・シナリオは確定済みの 2 件を除いて緑", review: "仕様 0.88・セキュリティ 0.91・保守性 0.75（不合格）"}
+  - {stage: "2 周目 指摘の試験を先に（赤 37 件）→ 直し", ended: "2026-12-25T06:40:00+09:00", tests: "単体 201 passed、シナリオ 121 passed・2 failed（確定済みのステップ定義の誤り）、細部 129 passed、access の単体とシナリオ 243 passed", review: "仕様 0.94・セキュリティ 0.93・保守性 0.87（すべて合格）"}
+  - {stage: "3 周目 E2E の誤りの直しとエビデンス", ended: "2026-12-25T09:06:00+09:00", tests: "結合テストの対象 82 パターン: OK 49・NG 3（IT-16 P7・IT-17 P4・P10。仕様の食い違い）・保留 20（問合せの回答待ち。撮った分の期待値は全部 OK）・未実施 10（後の feature が要る）", spec_check: "エラー 0・警告 65。--build は U3 928 件と U4 1 件（上のステップ 2 件）"}
 red_allow:
   - {test: "tests/unit/master/price/test_master_price_contract.py::test_UT_724_\u55b6\u696d\u4e8b\u52d9\u306f\u627f\u8a8d\u3067\u304d\u306a\u3044", reason: "前の周で作った権限の入口が返す応答（403。医療機関の利用者は 401）で、実装の前から通るのが正しい。拒否で行が変わらないことを見る試験"}
   - {test: "tests/unit/master/price/test_master_price_product.py::test_UT_717_\u55b6\u696d\u4e8b\u52d9\u306f\u5546\u54c1\u3092\u767b\u9332\u3067\u304d\u306a\u3044", reason: "前の周で作った権限の入口が返す応答（403。医療機関の利用者は 401）で、実装の前から通るのが正しい。拒否で行が変わらないことを見る試験"}
@@ -34,8 +37,14 @@ red_allow:
 escalations: []
 changed_ids: []
 decisions: []
-result: 実行中
-pr: null
+result: 完了
+pr: 28
 notes:
   - "spec/v1 の本文の feature に sales/master がある。specs/ は spec/v1 と差が無い"
   - "変更の確認依頼 27（sales/access）がまだ取り込まれていないので、そのブランチから切った"
+  - "上限の 150 分（07:16）を超えた。回線断で手番が切れ、再開の依頼が変更の確認依頼まで進めることだったので続けた"
+  - "段の終わりの時刻は、commit の時刻からの概数"
+  - "確定済みのステップ 2 件（test_版が違えば全部戻す・test_発行元の版の衝突）は、応答に無い message を読むので落ちる。確定したテストは直していない（案: tests/steps/master/org/test_master_org_calendar_steps.py の 99 行を detail にする。決めるのは人）"
+  - "仕様の食い違いは INQ-198〜200。前の周の IT-18 P6 は INQ-201（SC-22 を正とする）"
+  - "docs/02-design/common-candidates.yaml の 1 行の差は、レビューの担当が走査の道具で書き換えたもの。commit に入れていない"
+  - "汎用版への要望は HF-022〜029"

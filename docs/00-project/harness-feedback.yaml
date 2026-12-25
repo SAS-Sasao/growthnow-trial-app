@@ -200,3 +200,75 @@ items:
     workaround: 原本で直せる所だけ直した。残りは変更の確認依頼に書く
     priority: 中
     status: 未対応
+  - id: HF-022
+    date: "2026-12-25"
+    said: "回線断（ECONNRESET）で実装の手番が切れ、直した E2E 8 ファイルが commit されずに残った。再開は人の側の依頼を待った"
+    target: "build-loop の Skill（周の区切りと続き）"
+    want: "直しが 1 組緑になるたびに commit・push する決まりと、回線断の後に手元の差分と記録から自動で続ける入口を持つ"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "再開の後に差分を読み、期待値が変わっていないことを確かめてから commit した"
+    priority: 高
+    status: 未対応
+  - id: HF-023
+    date: "2026-12-25"
+    said: "E2E が画面の表示を待たずに値を読み、正しい画面を NG と記録した（一覧の行・登録の後の行・移った先の欄・選択の写し）"
+    target: "test-writer の定義と testing の決まり・E2E の補助の雛形"
+    want: "操作の後は結果の表示を待ってから読む補助を雛形に入れ、待ちなしの count・input_value・DB の読み取りを検査で見つける"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "表示を待つ行を足した。期待値と判定は変えていない"
+    priority: 高
+    status: 未対応
+  - id: HF-024
+    date: "2026-12-25"
+    said: "E2E が実際の表の列名・ボタンの名前と違う名前で書かれ、画面ができて初めて動かすまで分からなかった"
+    target: "test-writer の定義・red_check"
+    want: "E2E の SQL の表と列を DDL と、ボタンと欄の名前を画面の設計と照らす静的な検査を、動かす前に回す"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "DDL と画面のコードを読んで直した"
+    priority: 中
+    status: 未対応
+  - id: HF-025
+    date: "2026-12-25"
+    said: "成績書を作る道具（evidence_book）と撮り方の約束が案件に配られていない。SKILL にも成績書の手順が無い"
+    target: "tools/evidence_book.py・tools/evidence_capture.py・build-loop の references/evidence.md"
+    want: "案件に配る。配るまでは SKILL に手順が無いことを書く"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "汎用版の commit 済みの道具を一時の場所に取り出し、案件の外から読ませて作った。ログと DB の前後は取れていない"
+    priority: 高
+    status: 未対応
+  - id: HF-026
+    date: "2026-12-25"
+    said: "成績書の備考に問合せの番号を書く欄の約束が無い（備考は道具が決めた文だけ。番号は不具合 No. に出る）"
+    target: "tools/evidence_book.py"
+    want: "記録に inquiry を持てるようにし、備考に「問合せ INQ-NNN」と出す"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "記録の defect に番号を入れ、一時の包みで備考にも足した"
+    priority: 中
+    status: 未対応
+  - id: HF-027
+    date: "2026-12-25"
+    said: "レビューの担当が走査の道具を動かし、設計の台帳（common-candidates.yaml）を書き換えた。読むだけの担当の作業で差分が残る"
+    target: "tools/common_scan.py・review-quality の定義"
+    want: "読むだけの担当は書かない指定（--dry-run など）で走らせ、書き込みは hook で止める"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "その 1 行の差は commit に入れずに残した"
+    priority: 中
+    status: 未対応
+  - id: HF-028
+    date: "2026-12-25"
+    said: "確定したステップ定義に、応答に無い項目（message）を読む誤りが 2 件あり、実装の後まで分からなかった。赤の検査は未実装の理由で落ちたと読む"
+    target: "tools/red_check.py・tools/test_lock.py"
+    want: "確定の前に、ステップ定義が読む応答の項目を openapi の型と照らす"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "確定したテストは直さず、直す案を変更の確認依頼に書いた"
+    priority: 高
+    status: 未対応
+  - id: HF-029
+    date: "2026-12-25"
+    said: "render.py の全部の作り直しが手元で約 10 分、--check も約 5 分以上かかり、文書を絞る指定が無い。問合せを 1 件足すだけでも全部を作り直す"
+    target: "tools/render.py"
+    want: "変わった原本に関わる文書だけを見る指定を足す"
+    evidence: ["変更の確認依頼（sales/master）の本文と、実行の記録 20261225-0446-build"]
+    workaround: "全部を作り直した。--check は CI の spec-check で見る"
+    priority: 中
+    status: 未対応

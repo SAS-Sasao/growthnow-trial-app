@@ -142,7 +142,6 @@ def test_IT_26_P03(new_page):
         found = psql("SELECT office_code || ' ' || phone_no FROM sales_office "
                      f"WHERE office_code IN ({files.keys('sales_office')}) ORDER BY office_code").split("\n")
         page = sheet(new_page, "営業所の 1 行だけの流し直し", rc, output, found)
-        case.step(page, 2)
         case.expect(page, 2, rc == 0 and len(found) == 2 and f"{first[0]} 000-000-0009" in found
                     and f"{files.offices[1]} 000-000-0000" in found, f"営業所 {found}")
 
@@ -191,7 +190,6 @@ def test_IT_26_P05(new_page):
         case.expect(page, 1, rc == 0 and value() == "100", f"終了コード {rc}・次番号 {value()}")
         rc, output = load({"number_sequence": [[number, "99"]]})
         page = sheet(new_page, "採番の次番号 99", rc, output, value())
-        case.step(page, 2)
         case.expect(page, 2, rc == 1 and value() == "100", f"終了コード {rc}・次番号 {value()}")
 
 

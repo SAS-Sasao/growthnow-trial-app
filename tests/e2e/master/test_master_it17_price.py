@@ -206,7 +206,6 @@ def test_IT_17_P04(setup, new_page):
         fill_product(page, product, barcode=barcode)
         press(page, "商品を登録")
         _, actual = message(page, "がもう登録されています")
-        case.step(page, 2)
         total = count("product", product)
         case.expect(page, 1, "同じコードか適用開始日がもう登録されています" in actual and total == 1,
                     f"画面「{actual}」・行 {total}")
