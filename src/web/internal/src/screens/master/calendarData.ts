@@ -114,7 +114,7 @@ export function saveBusiness(calendar: Calendar, edits: CalendarEdits) {
       });
     }
   }
-  return request(CALENDAR, { method: "PUT", body: body(days, deletes) });
+  return request(CALENDAR, { method: "PUT", body: { year: calendar.year, ...body(days, deletes) } });
 }
 
 export function saveCenter(calendar: Calendar, edits: CalendarEdits) {

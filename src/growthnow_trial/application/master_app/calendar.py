@@ -43,6 +43,16 @@ def _check_dates(days: Sequence[dict], delete_dates: Sequence[dt.date]) -> None:
         raise invalid("delete_dates", "変える日と同じ日付があります")
 
 
+def _check_year(year: int | None, days: Sequence[dict], delete_dates: Sequence[dt.date]) -> None:
+    """年が送られたときだけ、変える日と消す日がその年の中にあるかを確かめる（INQ-205・DC-199）。"""
+    if year is None:
+        return
+    if any(day["calendar_date"].year != year for day in days):
+        raise invalid("days", "対象の年の中の日を入れてください")
+    if any(date.year != year for date in delete_dates):
+        raise invalid("delete_dates", "対象の年の中の日を入れてください")
+
+
 def _shown(day: dt.date, row: dict | None, values: dict) -> dict:
     """行の無い日は版を付けず、既定の印を付ける。"""
     item = {"calendar_date": day, **values, "is_default": row is None}
@@ -112,7 +122,8 @@ class MaintainBusinessCalendar:
             on, saturday_open=center["saturday_open"], business_day=is_business)
 
     def save_business_days(self, days: Sequence[dict], delete_dates: Sequence[dt.date], *, actor_id: str,
-                           client_address: str | None) -> list[dict]:
+                           client_address: str | None, year: int | None = None) -> list[dict]:
+        _check_year(year, days, delete_dates)
         return self._save(BUSINESS_TABLE, {}, days, delete_dates, ("is_business_day", "holiday_name"),
                           actor_id=actor_id, client_address=client_address)
 

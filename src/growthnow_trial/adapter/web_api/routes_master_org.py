@@ -27,7 +27,8 @@ def build_router(cases: OrgCases) -> APIRouter:
     @router.put("/api/internal/business-calendar")
     def save_business_calendar(body: BusinessCalendarSave, request: Request):
         days = [day.model_dump() for day in body.days]
-        return {"days": cases.calendar.save_business_days(days, body.delete_dates, **actor(request))}
+        return {"days": cases.calendar.save_business_days(days, body.delete_dates, year=body.year,
+                                                          **actor(request))}
 
     @router.put("/api/internal/center-operating-days")
     def save_center_days(body: CenterDaysSave, request: Request):

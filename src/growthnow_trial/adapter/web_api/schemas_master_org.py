@@ -26,6 +26,7 @@ class CenterDay(BaseModel):
 
 
 class BusinessCalendarSave(BaseModel):
+    year: Annotated[int, Field(ge=2000, le=9999)] | None = None
     days: list[BusinessDay] = Days
     delete_dates: list[dt.date] = Days
 
