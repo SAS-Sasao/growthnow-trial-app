@@ -8,7 +8,7 @@ from __future__ import annotations
 from playwright.sync_api import expect
 
 from master_e2e import (AUDIT, BUSY, COLS, CONFLICT, INVALID, NOT_RECORDED, Case, browser, button, choose, code,
-                        code_field, field, fill, gtin, held, login, make_user, message, new_api, new_page,
+                        code_field, field, fill, gtin, held, login, make_user, message, new_api, new_page, paper,
                         no_operation_log, office, open_path, playwright, press, pressed, problem, psql, q, row, scalar,
                         section, setup, trigger, wait_until, writes)
 
@@ -207,7 +207,7 @@ def test_IT_17_P04(setup, new_page):
         press(page, "商品を登録")
         _, actual = message(page, "がもう登録されています")
         total = count("product", product)
-        case.expect(page, 1, "同じコードか適用開始日がもう登録されています" in actual and total == 1,
+        case.expect(page, 1, "同じ商品コードか GS1 バーコード番号がもう登録されています" in actual and total == 1,
                     f"画面「{actual}」・行 {total}")
 
 
@@ -300,16 +300,33 @@ def test_IT_17_P10(setup, new_page):
     institution, product = pair(setup)
     path = setup.contract(institution, product, "2028-03-01", "27000.00")
     with Case("IT-17", "P10") as case:
-        # 承認済みは画面で直せないので、入力の状態で開いた画面から、承認の後に保存する
-        page = open_contract(new_page, clerk, institution, product)
+        # 操作 2 で使う、承認の前に開いた画面（入力の状態）
+        before = open_contract(new_page, clerk, institution, product)
         response = setup.shocho().call("POST", path + "/approve", {"version": 1})
         assert response.status in (200, 201, 204), response.text()
-        fill(page, "契約単価", "26000.00")
-        press(page, "契約単価を変更")
-        shown, actual = message(page, "承認した契約単価は直せません。新しい適用開始日で登録してください")
+        # 1: 承認した契約単価を開くと、単価の入力欄と変更のボタンが出ない
+        page = open_contract(new_page, clerk, institution, product)
         case.step(page, 1)
+        boxes = page.get_by_role("textbox", name="契約単価")
+        editable = sum(1 for i in range(boxes.count()) if boxes.nth(i).is_editable())
+        buttons = page.get_by_role("button", name="契約単価を変更").count()
+        case.expect(page, 1, editable == 0 and buttons == 0, f"書ける単価の入力欄 {editable}・変更のボタン {buttons}")
+        # 2: 承認の前に開いた画面から保存すると版の衝突になる
+        fill(before, "契約単価", "26000.00")
+        press(before, "契約単価を変更")
+        shown, actual = message(before, "他の人が先に更新しました。読み直してから、もう一度操作してください")
+        case.step(before, 2)
         found = state(institution, product)
-        case.expect(page, 1, shown and found[2:] == ["27000.00"], f"画面「{actual}」・行 {found}")
+        case.expect(before, 2, shown and found[2:] == ["27000.00"], f"画面「{actual}」・行 {found}")
+        # 3: 今の版で API-059 を呼ぶと PRICE_NOT_EDITABLE
+        status, error, text, whole = problem(setup.jimu().call(
+            "PUT", path, {"version": int(found[1]), "contract_price": 26000.00}))
+        sheet = paper(new_page(), "契約単価変更（API-059・今の版で呼ぶ）", whole)
+        case.step(sheet, 3)
+        after = state(institution, product)
+        case.expect(sheet, 3, status == 422 and error == "PRICE_NOT_EDITABLE"
+                    and "承認した契約単価は直せません。新しい適用開始日で登録してください" in text
+                    and after[2:] == ["27000.00"], f"{status} {error}「{text}」・行 {after}")
 
 
 def test_IT_17_P11(setup, new_page):

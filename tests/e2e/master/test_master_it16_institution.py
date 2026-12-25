@@ -241,7 +241,7 @@ def test_IT_16_P07(setup, new_page):
         _, actual = message(page, "マスタにありません。探して選び直してください")
         case.step(page, 1)
         total = count("medical_institution", "institution_code", institution)
-        case.expect(page, 1, "担当営業所がマスタにありません" in actual and total == 0,
+        case.expect(page, 1, "請求先か担当営業所か担当営業がマスタにありません" in actual and total == 0,
                     f"画面「{actual}」・行 {total}")
 
 

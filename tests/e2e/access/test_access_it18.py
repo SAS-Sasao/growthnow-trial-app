@@ -133,7 +133,7 @@ def test_IT_18_P06(page, make_user):
     _, actual = sees(page, re.compile("がもう登録されています"))
     ev.step(page, 1)
     count = int(psql(f"SELECT count(*) FROM app_user WHERE login_id = {q(login_id)}"))
-    ok = count == 1 and "同じコードがもう登録されています" in actual
+    ok = count == 1 and "同じログイン ID か社員番号がもう登録されています" in actual
     ev.expect(page, 1, ok, f"利用者 {count} 件・二度押しで送った要求 {sent} 回・二度押しの直後の誤りの文 "
                            f"{shown_after_double} 件・入れ直して出た文「{actual}」")
 
