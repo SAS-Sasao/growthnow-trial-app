@@ -38,3 +38,12 @@ def test_UT_1055_今の版を前日で閉じ終わった版は変えずに新し
         "2026-04-01": ("2027-09-30", money("1500.00")),
         "2027-10-01": ("9999-12-31", money("1600.00")),
     }
+
+
+def test_UT_1046_いまの版を前日で閉じて新しい版を終わりなしで足す(price):
+    price.product()
+    price.standard("2026-04-01", "1500.00")
+    body = assert_ok(price.add_standard("2027-10-01", 1600), 201)
+    assert price.standards() == {"2026-04-01": ("2027-09-30", money("1500.00")),
+                                 "2027-10-01": ("9999-12-31", money("1600.00"))}
+    assert body.get("valid_to") in (None, "")
