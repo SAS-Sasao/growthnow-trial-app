@@ -34,6 +34,7 @@ red_allow:
   - {test: "tests/unit/master/party/test_master_party_billing.py::test_UT_843_\u55b6\u696d\u4e8b\u52d9\u306f\u8acb\u6c42\u5148\u3092\u767b\u9332\u3067\u304d\u306a\u3044", reason: "前の周で作った権限の入口が返す応答（403。医療機関の利用者は 401）で、実装の前から通るのが正しい。拒否で行が変わらないことを見る試験"}
   - {test: "tests/unit/master/party/test_master_party_credit_consent.py::test_UT_215_\u55b6\u696d\u306f\u4e86\u627f\u3092\u767b\u9332\u3067\u304d\u306a\u3044", reason: "前の周で作った権限の入口が返す応答（403。医療機関の利用者は 401）で、実装の前から通るのが正しい。拒否で行が変わらないことを見る試験"}
   - {test: "tests/unit/master/party/test_master_party_license.py::test_UT_697_\u55b6\u696d\u4e8b\u52d9\u306f\u8ca9\u58f2\u8a31\u53ef\u3092\u767b\u9332\u3067\u304d\u306a\u3044", reason: "前の周で作った権限の入口が返す応答（403。医療機関の利用者は 401）で、実装の前から通るのが正しい。拒否で行が変わらないことを見る試験"}
+  - {test: "tests/steps/master/price/test_master_price_approve_version_steps.py::test_契約単価の承認も版の違いが先", reason: "spec/v2 の改訂で足したシナリオで、実装（版を状態より先に確かめる。DC-181）は前の周の単体 UT-1429 の赤の後に入っている。そのため実装の前から通るのが正しい。版の比べを状態の比べの後ろへ移した写しでは、このシナリオと UT-1429 が NOT_PENDING_APPROVAL（422）で落ちることを確かめた"}
 escalations: []
 changed_ids: []
 decisions: []
