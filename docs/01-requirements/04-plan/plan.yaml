@@ -650,7 +650,6 @@ wbs:
     - {phase: "8", area: アプリ, scope: 共通, task: 総合テスト（業務の通し）, deliverable: 総合テストの結果, by: SH-18, start: 2027-11-15, end: 2027-12-10}
     - {phase: "8", area: インフラ, scope: 基盤, task: 非機能のテストと脆弱性の診断, deliverable: 非機能のテストの結果と診断の報告, by: SH-18, start: 2027-11-15, end: 2027-11-30}
     - {phase: "9", area: 共通, scope: 共通, task: 受入テストの支援, deliverable: 受入テストの記録, by: SH-16, start: 2027-12-01, end: 2027-12-17, steps: []}
-    - {phase: "9", area: 共通, scope: 共通, task: 受入の承認, deliverable: 受入の承認の記録, by: SH-16, start: 2027-12-20, end: 2027-12-20, steps: []}
 
     # ---- 6 移行 ----
     - {phase: "10", area: 共通, scope: 移行, task: 移行の計画, deliverable: 移行計画書, by: SH-18, start: 2027-10-01, end: 2027-10-29}
