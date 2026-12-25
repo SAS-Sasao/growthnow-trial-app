@@ -12,7 +12,7 @@ import pathlib
 
 import pytest
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 SQL = ROOT / "docker/db/30-a5-reader.sql"
 HIDDEN = {"session"}  # 認証の情報を持つので a5_reader から外す表
 PW = "a5-test-only"

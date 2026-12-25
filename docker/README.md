@@ -111,14 +111,14 @@ bash docker/a5-reader.sh
 
 表と列の日本語名（論理名）を出す:
 
-- 全部の表と列に、エンティティ定義の論理名をコメントとして付けてある（`db/schema.sql`。試験 `tests/env/test_db_comments.py` が論理名と合うことを確かめる）
+- 全部の表と列に、エンティティ定義の論理名をコメントとして付けてある（`db/schema.sql`。試験 `tests/env/a5/test_db_comments.py` が論理名と合うことを確かめる）
 - A5:SQL は、ER 図を割り当てていないときはコメントを論理名として使う。テーブルエディタのツールバーの「論理名で表示」にチェックを付けると、列の見出しが日本語名になる
 - 表の一覧と ER 図で日本語名を見たいときは、[データベース]-[ER図のリバース生成] で ER 図を作る（コメントが論理名に入る）
 - 番号を採る列（22 列）は、コメントに番号の採り方の注記が続く（例「ロット ID。シーケンス lot_lot_id_seq から取る」）ので、見出しが長く出る見込み（未確認）
 
 `a5_reader` について:
 
-- 書けない（INSERT・UPDATE・DELETE・TRUNCATE・表の作成は権限が無く、取引も既定で読むだけ）。試験 `tests/env/test_a5_reader.py`
+- 書けない（INSERT・UPDATE・DELETE・TRUNCATE・表の作成は権限が無く、取引も既定で読むだけ）。試験 `tests/env/a5/test_a5_reader.py`
 - 見えない表: `session`（セッション ID ハッシュ。認証の情報なので外した）。パスワードのハッシュは DB に無い（手元の代わりの認証が `local-data/files/auth/state.json` に持つ）
 - `app_user.idp_subject`（認証連携 ID）は見える。認証の仕組みの側の利用者の番号で、それだけではログインできないため外していない
 - アプリの利用者（画面でログインする人）ではない。`APP_ENV` が `local` でないときは作らない

@@ -15,7 +15,7 @@ import uuid
 
 import pytest
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
 def require_pg() -> None:
@@ -45,7 +45,7 @@ def psql():
     """SQL の文書を psql に標準入力で渡して流す。戻り値は subprocess.CompletedProcess。"""
     base = shlex.split(os.environ.get("PSQL", "psql"))
     if shutil.which(base[0]) is None:
-        pytest.skip("psql が無い。環境の変数 PSQL で psql の呼び方を渡す（tests/env/conftest.py の説明）")
+        pytest.skip("psql が無い。環境の変数 PSQL で psql の呼び方を渡す（tests/env/a5/conftest.py の説明）")
 
     def run(dbname: str, sql_text: str, env: dict[str, str]) -> subprocess.CompletedProcess:
         return subprocess.run([*base, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", dbname, "-f", "-"],
