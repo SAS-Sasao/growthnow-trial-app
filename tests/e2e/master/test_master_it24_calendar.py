@@ -254,3 +254,17 @@ def test_IT_24_P12(setup, new_page):
         case.step(page, 1)
         case.expect(page, 1, error == "MASTER_NOT_FOUND" and text.startswith("マスタに無いコードです"),
                     f"{status} {error}「{text}」")
+
+
+def test_IT_24_P13(setup, new_page):
+    it = it_user(setup)
+    with Case("IT-24", "P13") as case:
+        page = open_calendar(new_page, it)
+        set_holiday(page, "2029/1/8", "成人の日")
+        with page.expect_request(lambda r: r.method == "PUT" and r.url.endswith(CALENDAR)) as info:
+            save(page)
+        sent = info.value.post_data_json or {}
+        shown, actual = message(page, "暦を変更しました")
+        case.step(page, 1)
+        case.expect(page, 1, sent.get("year") == 2029 and shown and day("2029-01-08") == ["f", "成人の日", "1"],
+                    f"送った年 {sent.get('year')}・画面「{actual}」・2029-01-08 {day('2029-01-08')}")
