@@ -317,4 +317,5 @@ items:
     evidence: ["tools/spec_check.py 1119 行", "tests/unit/master/party/test_master_party_institution_change.py 162 行（test_UT_1322 が UT-132 と読まれる）", "https://github.com/SAS-Sasao/growthnow-trial-app/pull/28"]
     workaround: "試しの枝では道具を直さない（汎用版の道具）。数え直しは手元の読み取りで行い、実行の記録に件数を残した"
     priority: 高
-    status: 未対応
+    status: 汎用版で対応済
+    note: "試しは 0.8.2 のままで残っている。0.9.0 の同期で直る。汎用版の main では tools/id_shapes.py の TEST_NAME_UT が桁を決めずに読む。0.9.0 の同期の後に U3 を数え直し、手元の数え直しの 721 件と合うかを確かめる"

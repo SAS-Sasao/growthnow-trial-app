@@ -3023,10 +3023,10 @@ items:
     - FN-037
     kind: 矛盾
     question: '医療機関の担当者が、自分の医療機関の情報と契約単価を見る手段を決めてください。要件定義書の機能要件では、医療機関マスタ（FN-033）は「見る: 医療機関の担当者（自分の医療機関の分だけ）」、契約単価マスタ（FN-037）は「見る: 医療機関の担当者（自分の医療機関の契約の単価だけ）」です。画面の設計では、医療機関向けのメニュー（SC-15）から医療機関の照会や契約単価の一覧へは進めず、契約単価は Web 注文（SC-02）の商品の検索結果の単価の欄に出すだけです。単体テストの仕様（UT-699・UT-739）は、医療機関の担当者が社内向けの照会（医療機関の照会・契約単価の検索）を呼ぶ形で書いてありますが、その呼び口は社内の役割にしか開いていません'
-    proposal: A 要件の「見る」は Web 注文（SC-02）で自分の医療機関の契約単価を見る形で満たすとし、単体テストの仕様を医療機関向けの商品の検索（API-015）で自分の医療機関の単価だけが出ることを確かめる形に直す。医療機関の照会（UT-699）は、医療機関向けの画面に医療機関の情報を出す所が無いので仕様から外す
+    proposal: A 要件の「見る」は Web 注文（SC-02）で自分の医療機関の契約単価を見る形で満たす。守りの試験は減らさない。UT-699・UT-739 は「医療機関の担当者が社内向けの照会（API-039・API-057）を呼んだら断る」試験に直して残し、期待は 401 UNAUTHENTICATED（拒否の操作記録は残さない）とする。社内向けの呼び口は社内のセッションしか受けず、医療機関のセッションで呼ぶと 401 になるため（403 は同じ側の画面の中で役割が足りないとき）。あわせて、医療機関向けの商品の検索（API-015）で自分の医療機関の単価だけが出ることを確かめる単体テストの仕様を 1 つ足す
     alternatives:
     - B 要件のとおり医療機関向けのメニューに「自院の情報」と「契約単価の一覧」の画面を足し、医療機関向けの呼び口を 2 つ足す（画面 2・呼び口 2 の追加で、設計と実装の量が増える）
-    reason: 要件定義書 docs/01-requirements/03-system/functional-requirements.yaml 550 行（FN-033 の見る人）と 610 行（FN-037 の見る人）。画面の設計 docs/02-design/02-screens/screens.yaml 156〜161 行（SC-15 の進み先）と specs/design/sales/screens/SC-02.yaml 37 行（自分の医療機関の契約単価を出す）。呼び口 specs/design/sales/openapi.yaml 7515 行（API-039 の役割）・10011 行（API-057 の役割）。単体テストの仕様 specs/unit/sales/FN-033.yaml 5 行・FN-037.yaml 5 行。A なら要件の文に「Web 注文の単価として見る」を足す
+    reason: 要件定義書 docs/01-requirements/03-system/functional-requirements.yaml 550 行（FN-033 の見る人）と 610 行（FN-037 の見る人）。画面の設計 docs/02-design/02-screens/screens.yaml 156〜161 行（SC-15 の進み先）と specs/design/sales/screens/SC-02.yaml 37 行（自分の医療機関の契約単価を出す）。呼び口 specs/design/sales/openapi.yaml 7515 行（API-039 の役割）・10011 行（API-057 の役割）。単体テストの仕様 specs/unit/sales/FN-033.yaml 5 行・FN-037.yaml 5 行。断るときの形は、呼び口 specs/design/sales/openapi.yaml の API-039 の security（internalSession だけ。7531 行）・API-057 の security（10076 行）と 16008〜16017 行（医療機関のセッションは社内向けの API に使えない）、設計の方針 docs/02-design/00-architecture/architecture.yaml 147 行（別の側のセッションで呼ぶと 401 UNAUTHENTICATED・拒否の操作記録は残さない。役割が足りないときは 403。DC-194）。同じ形の確定した仕様に UT-095（医療機関の担当者が社内向けの単価の確認を呼ぶと 401。specs/unit/sales/FN-007.yaml 121 行）がある。A なら要件の文に「Web 注文の単価として見る」を足す
     blocks:
     - UT-699
     - UT-739

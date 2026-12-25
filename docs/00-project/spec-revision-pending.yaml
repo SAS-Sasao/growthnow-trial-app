@@ -36,12 +36,13 @@ items:
     status: 仮置き（客先の回答で改訂する）
   - inquiry: INQ-202
     decide: 医療機関の担当者が自分の医療機関の情報と契約単価を見る手段
-    proposal: A Web 注文の単価として見る形で要件を満たし、単体テストの仕様を直す
+    proposal: A Web 注文の単価として見る形で要件を満たす。UT-699・739 は社内向けの照会を医療機関の担当者が呼んだら 401 で断る試験に直して残し、API-015 で自分の単価だけが出る UT を 1 つ足す
     changes:
       - "docs/01-requirements/03-system/functional-requirements.yaml 550 行・610 行（見る人の書き方に「Web 注文の単価として」を足す）"
-      - "specs/unit/sales/FN-033.yaml 5 行（UT-699 を外す）"
-      - "specs/unit/sales/FN-037.yaml 5 行（UT-739 を医療機関向けの商品の検索 API-015 で確かめる形にする）"
-    tests: ["新しい単体の試験 1 本（UT-739 の直した形）。確定した試験は変わらない"]
+      - "specs/unit/sales/FN-033.yaml 5 行（UT-699 を 401 UNAUTHENTICATED で断る形に直す。外さない）"
+      - "specs/unit/sales/FN-037.yaml 5 行（UT-739 を 401 UNAUTHENTICATED で断る形に直す。外さない）"
+      - "specs/unit/sales/ の医療機関向けの商品の検索の分（API-015 で自分の医療機関の単価だけが出る UT を 1 つ足す）"
+    tests: ["新しい単体の試験 3 本（UT-699・739 の直した形と、足す UT）。確定した試験は変わらない"]
     status: 答え待ち
   - inquiry: INQ-203
     decide: 商品の登録で標準単価を同じ操作で作るか
