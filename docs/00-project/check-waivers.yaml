@@ -9,4 +9,10 @@
 #     reason: 移行と初期データで入れるので、画面からは作らない
 #     approved_by: 業務の担当                     # 承認した人の役割
 #     until: "YYYY-MM-DD"                       # この日まで有効
-waivers: []
+waivers:
+  - code: D21
+    where: docs/02-design/01-functions/functions.yaml
+    about: API-108
+    reason: 画面は保存のときも必ず年を送る。年を送らない呼び方は呼び口だけに残り、そのときは年の外の日を確かめない。年を必須にするかは次の改訂で決める（INQ-205・DC-199）
+    approved_by: オーナー
+    until: "2027-01-31"
