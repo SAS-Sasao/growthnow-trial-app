@@ -38,7 +38,7 @@ escalations: []
 changed_ids: []
 decisions: []
 result: 完了
-pr: null
+pr: 28
 notes:
   - "spec/v1 の本文の feature に sales/master がある。specs/ は spec/v1 と差が無い"
   - "変更の確認依頼 27（sales/access）がまだ取り込まれていないので、そのブランチから切った"
