@@ -1,0 +1,75 @@
+# 次の仕様の改訂（spec/v2）でまとめて直す所の一覧。凍結した仕様（spec/v1）はオーナーの決めの後に、改訂の版として 1 回でまとめて直す（統括の決め 2026-12-25）。
+# ここは一覧だけ。仕様・呼び口の定義・確定したテストは、決めが出るまで直さない。決めが出たら各行の status を変え、改訂の変更の確認依頼の番号を書く。
+# 列: inquiry（問合せ）・decide（何を決めるか）・proposal（推しの案。決めで変わる）・changes（推しの案で変わる文書と所。行は 2026-12-25 の build/2026-12-24-master の時点）・tests（変わる試験）・status
+meta:
+  title: 次の仕様の改訂でまとめて直す所
+  made: "2026-12-25"
+  base: spec/v1
+items:
+  - inquiry: INQ-198
+    decide: 医療機関の登録でマスタに無い値を選んだときの文
+    proposal: A 画面の設計（SC-06 の MSG-C22）を正とする
+    changes:
+      - "docs/02-design/06-tests/integration-tests.yaml 4001 行〜（IT-16 P7 の期待の文）"
+    tests: ["tests/e2e/master/test_master_it16_institution.py（期待の文は仕様から読む。直すのは仕様の側）"]
+    status: 答え待ち
+  - inquiry: INQ-199
+    decide: 商品を二重に登録したときの文
+    proposal: A 画面の設計（SC-07 の MSG-C16）を正とする
+    changes:
+      - "docs/02-design/06-tests/integration-tests.yaml 4315 行〜（IT-17 P4 の期待の文）"
+    tests: ["tests/e2e/master/test_master_it17_price.py"]
+    status: 答え待ち
+  - inquiry: INQ-200
+    decide: 承認した契約単価が直せないことを画面と呼び口のどちらで確かめるか
+    proposal: A 画面では入力欄が出ないことと版の衝突を、呼び口では PRICE_NOT_EDITABLE を確かめる
+    changes:
+      - "docs/02-design/06-tests/integration-tests.yaml 4380 行〜（IT-17 P10 の手順と期待）"
+    tests: ["tests/e2e/master/test_master_it17_price.py"]
+    status: 答え待ち
+  - inquiry: INQ-201
+    decide: 利用者を二重に登録したときの文
+    proposal: A 画面の設計（SC-22 の MSG-C16）を正とする（仮置き済み）
+    changes:
+      - "docs/02-design/06-tests/integration-tests.yaml 4650 行〜（IT-18 P6 の期待の文）"
+    tests: ["tests/e2e/access/test_access_it18.py"]
+    status: 仮置き（客先の回答で改訂する）
+  - inquiry: INQ-202
+    decide: 医療機関の担当者が自分の医療機関の情報と契約単価を見る手段
+    proposal: A Web 注文の単価として見る形で要件を満たし、単体テストの仕様を直す
+    changes:
+      - "docs/01-requirements/03-system/functional-requirements.yaml 550 行・610 行（見る人の書き方に「Web 注文の単価として」を足す）"
+      - "specs/unit/sales/FN-033.yaml 5 行（UT-699 を外す）"
+      - "specs/unit/sales/FN-037.yaml 5 行（UT-739 を医療機関向けの商品の検索 API-015 で確かめる形にする）"
+    tests: ["新しい単体の試験 1 本（UT-739 の直した形）。確定した試験は変わらない"]
+    status: 答え待ち
+  - inquiry: INQ-203
+    decide: 商品の登録で標準単価を同じ操作で作るか
+    proposal: A 別の操作（API-054 と API-056）とし、単体テストの仕様を 2 つに分ける
+    changes:
+      - "specs/unit/sales/FN-034.yaml 174・187・212 行（UT-715・716・950 を商品の登録と標準単価の登録に分ける）"
+    tests: ["新しい単体の試験（分けた UT の分）。確定した試験は変わらない"]
+    status: 答え待ち
+  - inquiry: INQ-204
+    decide: 判定日を付けた契約単価の検索が返す範囲
+    proposal: A その日に当たるものだけとし、単体テストの仕様を判定日ありとなしの 2 つに分ける
+    changes:
+      - "specs/unit/sales/FN-037.yaml 16 行（UT-740）"
+    tests: ["新しい単体の試験（分けた UT の分）"]
+    status: 答え待ち
+  - inquiry: INQ-205
+    decide: 営業日カレンダーの保存で年の外の日をどう断るか
+    proposal: A 保存の呼び口に年を足し、年の外の日は 400 で断る
+    changes:
+      - "specs/design/sales/openapi.yaml 15439 行〜（API-108 の本文に年を足す。必要なら API-109 も）"
+      - "specs/design/sales/screens/SC-35.yaml 37 行付近（保存で年を送る）"
+      - "src の営業日カレンダーの保存と画面（実装の直し。改訂の後の周で）"
+    tests: ["新しい単体の試験（UT-1354）。確定したカレンダーのステップは、本文の形が変わるなら直しが要る（確定の記録の扱いは人の決め）"]
+    status: 答え待ち
+  - inquiry: "-"
+    decide: 確定したカレンダーのステップの 1 行の直し（message → detail。986fe87）の確定の記録（指紋）の扱い
+    proposal: 指紋を今の中身にする（人の決め）
+    changes:
+      - "docs/00-project/test-locks/master.json（tests/steps/master/org/test_master_org_calendar_steps.py の指紋）"
+    tests: []
+    status: オーナーの返事待ち
