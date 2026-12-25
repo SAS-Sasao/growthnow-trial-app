@@ -34,3 +34,30 @@ notes:
   - "指摘の試験は、確定済みの単体テストの fixture を読み込む補助（tests/unit/internal/access/review_fixtures.py）で使い回す"
   - "E2E を 2 組同時に回すと、操作記録の失敗を起こす場面がほかの場面に干渉して 3 件落ちた。単独で回し直して通った"
   - "環境の担当が、DB を作り直すために 1 回だけボリュームごと落とした"
+loop_allow:   # 二重の輪の検査（tools/loop_check.py）は 12-25 17 時台の汎用版の同期で案件に入った。その前の commit と、結び付けていないシナリオの理由
+  - {rule: DL1, commit: "38b05e4", reason: "検査が案件に入る前（12-25 01:11）の commit。単体の試験をシナリオの手順より 13 分先に足した。どちらも実装（02:10）より前"}
+  - {rule: DL2, commit: "c374a47", reason: "sales/access の実装。sales/master の試験の確定（05:07）より前なのは、access を先に作ったため"}
+  - {rule: DL2, commit: "2358aab", reason: "sales/access の実装。sales/master の試験の確定（05:07）より前なのは、access を先に作ったため"}
+  - {rule: DL2, commit: "0fbe130", reason: "sales/access の実装。sales/master の試験の確定（05:07）より前なのは、access を先に作ったため"}
+  - {rule: DL4, commit: "38b05e4", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは題か実装の記録（stages）にある"}
+  - {rule: DL6, commit: "38b05e4", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "d1dfeed", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは題か実装の記録（stages）にある"}
+  - {rule: DL6, commit: "d1dfeed", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL6, commit: "c374a47", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "681601d", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見た記録は無い"}
+  - {rule: DL6, commit: "681601d", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "8fa9c15", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは題か実装の記録（stages）にある"}
+  - {rule: DL6, commit: "8fa9c15", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "7737bc3", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見た記録は無い"}
+  - {rule: DL6, commit: "7737bc3", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL6, commit: "2358aab", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "3c068b4", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは題か実装の記録（stages）にある"}
+  - {rule: DL6, commit: "3c068b4", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL6, commit: "0fbe130", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL5, target: "sales/access.feature: 操作が無いまま 30 分でログアウトさせる", reason: "後の機能（受注の一覧）ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/access.feature: 営業所長の役割だけで、自分の営業所の受注が一覧に出る", reason: "後の機能（受注の一覧）ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/access.feature: 画面の公開の URL と違う送り元からの更新は受けない", reason: "後の機能（受注の登録）ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/access.feature: 預託営業は担当の医療機関の消費報告だけを見られる", reason: "後の機能（消費報告の検索）ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/access.feature: 登録・変更・取り消し・出力と個人情報を含む画面の参照を操作記録に残す", reason: "後の機能（受注ほかの業務の操作）ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/access.feature: 操作記録を書けないときはその操作を止める", reason: "後の機能（受注の登録）ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/access.feature: 個人情報を返す参照は、種別「参照」の操作記録に残す", reason: "後の機能（業務の画面の参照）ができてから結び付ける。今は試験が無い"}

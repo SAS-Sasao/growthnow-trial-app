@@ -63,3 +63,51 @@ notes:
   - "結合テストの確かめを直した仕様に合わせ（b267283）、IT-16 P7・IT-17 P4・IT-17 P10（期待 3 つ）・IT-18 P6 を画面で流して全部 OK になった（15:40。NG だった 4 パターンは NG 0）。IT-17 P10 の期待 1 は画像でも確かめた（承認した行は単価が表示だけで、変更のボタンが無い）"
   - "12-25 16 時台: INQ-205 は統括の決めで年を任意にした。API-108 に year（任意）を足し、送られたときだけ days と delete_dates の年の外の日を 400 VALIDATION_ERROR で断る。画面 SC-35 は必ず年を送る。原本（7bcf85f）→ 赤の試験（19476e3。UT-1354 の境の両側・UT-1565・IT-24 P13）→ 実装（1c3afdd）の順。赤は UT-1354[2029-01-01]・UT-1565 が 200 で落ち、IT-24 P13 が「送った年 None」で落ちた。緑は tests/unit/master と tests/steps/master の 343 件、IT-24 の 11 件"
   - "年なしの呼び方は残した（確定した試験 3 本を変えないため）。そのため spec_check の D21（API-108 の年が必須でない・機能の入力の年は必須）の警告 1 件は、残る弱さとして消さずに残した。年なしの呼び方を無くすのは、確定した試験 3 本の改訂と一緒に次の改訂で決める"
+loop_allow:   # 二重の輪の検査（tools/loop_check.py）は 12-25 17 時台の汎用版の同期で案件に入った。その前の commit と、結び付けていないシナリオの理由
+  - {rule: DL4, commit: "2cdfc65", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは題か実装の記録（stages）にある"}
+  - {rule: DL6, commit: "2cdfc65", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL3, commit: "1ca3166", reason: "検査が案件に入る前の commit。設計の細部の試験と実装を同じ commit に入れた。この細部の試験を先に書いて赤を見た記録は無い（単体とシナリオの赤は 2cdfc65 で確かめた）"}
+  - {rule: DL4, commit: "1ca3166", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見た記録は無い"}
+  - {rule: DL6, commit: "1ca3166", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL3, commit: "87ef4e6", reason: "検査が案件に入る前の commit。設計の細部の試験と実装を同じ commit に入れた。この細部の試験を先に書いて赤を見た記録は無い（単体とシナリオの赤は 2cdfc65 で確かめた）"}
+  - {rule: DL4, commit: "87ef4e6", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見た記録は無い"}
+  - {rule: DL6, commit: "87ef4e6", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "c1e1807", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは題か実装の記録（stages）にある"}
+  - {rule: DL6, commit: "c1e1807", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL6, commit: "8cbdf48", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "986fe87", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。確定した手順の読み違い（応答の項目の名前）の直しで、新しい試験ではない"}
+  - {rule: DL6, commit: "986fe87", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "d7d3895", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。実装が先にあり最初から緑。実装を 3 か所壊して落ちることを確かめた（本文）"}
+  - {rule: DL6, commit: "d7d3895", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "4673f58", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。実装が先にあり最初から緑。実装を 10 通り壊して 9 通りで落ちることを確かめた（本文）"}
+  - {rule: DL6, commit: "4673f58", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL4, commit: "19476e3", reason: "検査が案件に入る前の commit。赤の記録の行（Red-Check）を本文に書く決まりがまだ無かった。赤を見たことは本文にある（UT-1354・UT-1565・IT-24 P13）"}
+  - {rule: DL6, commit: "19476e3", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL6, commit: "1c3afdd", reason: "検査が案件に入る前の commit。題の形（赤・緑）の決まりがまだ無かった"}
+  - {rule: DL5, target: "sales/master.feature: GS1 バーコード番号の無い商品は、高度管理医療機器だけ登録を止める", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 商品に販売単位・最小単位・入数と、ロット番号・シリアル番号・使用期限の管理の要否を持つ", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 本社の商品部が標準単価を適用の開始日つきで登録する", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 同じ商品コードの商品と、同じ適用開始日の標準単価は 2 度登録できない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 他の人が先に直した商品を古い版で直すと衝突になり、先の変更が残る", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 標準単価は 0.01 円以上で登録する", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 足す開始日より後に始まる標準単価の版があると足せない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 適用終了日を空で足した標準単価は、終了日が空で返る", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 商品の変更で、ほかの商品と同じ GS1 バーコード番号にはできない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 標準単価を足しても、すでに終わった版の適用終了日は変えない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 同じ商品の単価をほかの操作が直している間は、標準単価を足さない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 営業事務が入れた契約単価は営業所長が承認するまで受注に当てない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 営業所長が契約単価を承認すると受注に当たる", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 営業所長が差し戻した契約単価は受注に当てない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 期間の重なる契約単価を承認すると古い方の期間を閉じる", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 契約単価の入力の誤りは登録しない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 契約単価は 0.01 円から登録できる", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 承認した契約単価は直せない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 承認待ちでない契約単価は承認も差し戻しもできない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 同じ医療機関・商品・適用開始日の契約単価は 2 度入れられない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 別の営業所の所長は契約単価を承認も差し戻しもできない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 契約単価を承認しても、すでに終わった版の適用終了日は変えない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 他の人が先に直した契約単価を古い版で直すと衝突になり、先の変更が残る", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 差し戻した契約単価は営業事務が直して出し直せる", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 開始日以後に始まる承認した版があると承認できない", reason: "試験はある（tests/steps/master/price/test_master_price_steps.py の _bind）。検査が、名前を関数で渡す書き方を読めない"}
+  - {rule: DL5, target: "sales/master.feature: 医療機関担当者は自分の医療機関の契約単価だけを見る", reason: "後の機能（医療機関向けの単価の参照（Web 注文））ができてから結び付ける。今は試験が無い"}
+  - {rule: DL5, target: "sales/master.feature: 物流部が土曜の稼働日を登録すると、その日の緊急受注は当日出荷の対象になる", reason: "後の機能（緊急受注の登録（問合せ INQ-133 の回答も待っている））ができてから結び付ける。今は試験が無い"}
