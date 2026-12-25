@@ -1,6 +1,6 @@
 # 次の仕様の改訂（spec/v2）でまとめて直す所の一覧。凍結した仕様（spec/v1）はオーナーの決めの後に、改訂の版として 1 回でまとめて直す（統括の決め 2026-12-25）。
 # ここは一覧だけ。仕様・呼び口の定義・確定したテストは、決めが出るまで直さない。決めが出たら各行の status を変え、改訂の変更の確認依頼の番号を書く。
-# 列: inquiry（問合せ）・decide（何を決めるか）・proposal（推しの案。決めで変わる）・changes（推しの案で変わる文書と所。行は 2026-12-25 の build/2026-12-24-master の時点）・tests（変わる試験）・status・remaining_risk（決めの後も残る弱さ。あるときだけ）
+# 列: inquiry（問合せ）・decide（何を決めるか）・proposal（推しの案。決めで変わる）・changes（推しの案で変わる文書と所。行は 2026-12-25 の build/2026-12-24-master の時点）・tests（変わる試験）・status・remaining_risk（決めの後も残る弱さ。あるときだけ）・steps（手順。あるときだけ）
 meta:
   title: 次の仕様の改訂でまとめて直す所
   made: "2026-12-25"
@@ -83,6 +83,7 @@ items:
     decide: 確定したカレンダーのステップの 1 行の直し（message → detail。986fe87）の確定の記録（指紋）の扱い
     proposal: 指紋を今の中身にする（人の決め）
     changes:
-      - "docs/00-project/test-locks/master.json（tests/steps/master/org/test_master_org_calendar_steps.py の指紋）"
+      - "docs/00-project/test-locks/master.json（tests/steps/master/org/test_master_org_calendar_steps.py と tests/e2e/access/test_access_it18.py の指紋。it18 は INQ-201 の案 A で直した分）"
     tests: []
-    status: 決まった（認める。道具の手順は統括に確かめ中）
+    steps: "記録の json は手で書き換えない。0.9.0 の同期 → spec_check のエラー 0（U5 を除く）→ spec-release の workflow で spec/v2 を打つ（features は spec/v1 と同じ sales/access sales/master sales/order sales/order_rules）→ tools/test_lock.py unlock → lock → 前後の指紋を比べ、変わってよいのは上の 2 本と、INQ-198〜206 の決めで期待を直した UT・IT のファイルだけ。ほかが 1 つでも変われば止める"
+    status: 決まった（認める。手順は steps のとおり。spec/v2 を打った後に行う）
