@@ -15441,7 +15441,8 @@ paths:
       - FN-049
       summary: 営業日カレンダー登録
       description: 情報システム部が変えた日の分をまとめて保存する（無い日は作る）。日ごとの版で守り、1 件でも違えば全部を戻す（DC-109・DC-121）。翌年の分は前の年の
-        12 月 15 日までに入れる。days と delete_dates の少なくとも片方を送る。既定に戻す日は delete_dates で送って行を消す（DC-183）
+        12 月 15 日までに入れる。days と delete_dates の少なくとも片方を送る。既定に戻す日は delete_dates で送って行を消す（DC-183）。year を送ったときは、days と delete_dates
+        のうち対象の年の外の日を VALIDATION_ERROR（400）で断り、何も変えない。year を送らないときは年を確かめない。画面 SC-35 は必ず year を送る（INQ-205・DC-199）
       tags:
       - 社内向け
       x-roles:
@@ -15453,6 +15454,12 @@ paths:
             schema:
               type: object
               properties:
+                year:
+                  type: integer
+                  title: 年
+                  minimum: 2000
+                  maximum: 9999
+                  description: 対象の年（西暦 4 桁）。任意。送ったときは days と delete_dates の日がこの年の中にあることを確かめる。送らないときは確かめない（INQ-205・DC-199）
                 days:
                   type: array
                   title: 変える日

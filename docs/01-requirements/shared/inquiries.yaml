@@ -3133,10 +3133,10 @@ items:
     status: 回答済
     answer:
       source: "開発側の責任者の決め"
-      text: "A。保存の呼び口（API-108）に対象の年を足し、年の外の日は 400 VALIDATION_ERROR で断る"
+      text: "A。保存の呼び口（API-108）に対象の年を足し、年の外の日は 400 VALIDATION_ERROR で断る。年は任意とし、送られたときだけ days と delete_dates の年の外の日を断る。年を送らないときは確かめない。画面 SC-35 は必ず年を送る。年なしの呼び方を無くすのは、確定した試験 3 本の改訂と一緒に次の改訂で決める"
       answered_on: "2026-12-25"
       by: 開発側
-    reflected_to: [DC-199, API-108, SC-35, UT-1354]
+    reflected_to: [DC-199, API-108, SC-35, UT-1354, IT-24]
     needed_by: 設計
     answer_by: 内部
   - id: INQ-206
