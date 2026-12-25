@@ -48,3 +48,7 @@ notes:
   - "仕様の食い違いは INQ-198〜200。前の周の IT-18 P6 は INQ-201（SC-22 を正とする）"
   - "docs/02-design/common-candidates.yaml の 1 行の差は、レビューの担当が走査の道具で書き換えたもの。commit に入れていない"
   - "汎用版への要望は HF-022〜029"
+  - "12-25 10 時台: 統括の承認で、確定したステップ tests/steps/master/org/test_master_org_calendar_steps.py の 99 行を message から detail に直した（試験だけの commit 986fe87）。根拠は docs/02-design/00-architecture/architecture.yaml 274 行（RFC 9457 の形 type・title・status・detail）と openapi の components.schemas.Problem（message は無い）。実装に合わせた直しではない。feature の文と期待の文字は変えていない。手元でこのファイルを回して 24 件合格。確定の一覧（test-locks/master.json）の指紋は変えていない"
+  - "tests/steps/access/test_access_steps.py の 1078 行の message は、パスワードの再設定の受付（POST /api/auth/password-reset の 202）の応答で、openapi の 202 の応答に message がある。エラーの応答とは別で、誤りではない"
+  - "この誤りは 05:07 に赤を確かめた試験の中にあった。赤の理由が「まだ実装が無い」でなく試験の書き間違い（応答に無い項目）だったのに赤として通った。汎用版への要望 HF-030"
+

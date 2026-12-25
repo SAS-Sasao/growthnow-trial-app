@@ -272,3 +272,22 @@ items:
     workaround: "全部を作り直した。--check は CI の spec-check で見る"
     priority: 中
     status: 未対応
+  - id: HF-030
+    date: "2026-12-25"
+    said: "05:07 に赤を確かめた試験の中に、応答の項目の名前の書き間違い（message。openapi のエラーの形 Problem に無い）があった。赤の理由が「まだ実装が無い」でなく試験の書き間違いだったのに、赤として通り、実装の後に CI で 2 件落ちた"
+    target: "tools/red_check.py（赤の確かめ）・test-writer の定義"
+    want: "赤を確かめるとき、期待の文の不一致か「まだ無い」（404・未実装）以外の落ち方（KeyError・AttributeError・ImportError・NameError など）は赤と数えず、どの行で何が違って落ちたかを記録に残す。応答の項目の名前は openapi から引いて書く"
+    evidence: ["tests/steps/master/org/test_master_org_calendar_steps.py 99 行（直しは 986fe87）", "https://github.com/SAS-Sasao/growthnow-trial-app/pull/28"]
+    workaround: "統括の承認で試験の 1 行を直した（根拠は architecture.yaml 274 行と openapi の Problem）"
+    priority: 高
+    status: 未対応
+  - id: HF-031
+    date: "2026-12-25"
+    said: "オーナーが A5:SQL で表と列の日本語名（論理名）を見たい。A5:SQL は ER 図を割り当てていないと DB のコメントを論理名として出すが、番号を採る 22 列はコメントに採り方の注記が続く（例「ロット ID。シーケンス lot_lot_id_seq から取る」）ので、見出しが長くなる"
+    target: "tools/gen_ddl.py（COMMENT ON COLUMN）"
+    want: "COMMENT は論理名だけにし、番号の採り方の注記は SQL の行のコメント（-- ）に置く"
+    evidence: ["db/schema.sql の COMMENT ON COLUMN のうち「。」を含む 22 行", "https://github.com/SAS-Sasao/growthnow-trial-app/pull/29"]
+    workaround: "試しの枝では手で直さない（db/schema.sql は生成物）。試験 tests/env/test_db_comments.py は「。」の前を論理名として比べる"
+    priority: 中
+    status: 未対応
+
