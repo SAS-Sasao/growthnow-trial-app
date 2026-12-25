@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import hashlib
 import random
-import uuid
 
 import pytest
 from playwright.sync_api import expect
@@ -81,9 +80,8 @@ def text_of(table, rows):
 
 def load(tables):
     """tables（表 → 行）をコンテナの一時のフォルダに置いて BT-16 を起動する。(終了コード, 出力)。"""
-    folder = f"/tmp/e2e26-{uuid.uuid4().hex[:8]}"
-    rc, output = in_api("mkdir", folder)
-    assert rc == 0, output
+    rc, folder = in_api("mktemp", "-d", "-t", "e2e26-XXXXXXXX")
+    assert rc == 0, folder
     for table, rows in tables.items():
         rc, output = in_api("sh", "-c", 'cat > "$1"', "sh", f"{folder}/{table}.csv", stdin=text_of(table, rows))
         assert rc == 0, output
