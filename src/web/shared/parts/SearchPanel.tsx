@@ -1,5 +1,6 @@
 // PA-03 検索条件
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import { todayJst } from "../format";
 import { FieldError } from "./FieldError";
 import { isComposing } from "./ime";
 import styles from "./SearchPanel.module.css";
@@ -15,6 +16,8 @@ export interface DateRangeCondition {
   value: DateRange;
   onChange: (value: DateRange) => void;
   error?: string;
+  /** 今日・今週・今月の後に足す速い選び（60 日以内に切れる など） */
+  shortcuts?: readonly { label: string; range: (today: string) => DateRange }[];
 }
 
 export interface NumberRange {
@@ -38,8 +41,10 @@ export interface SearchPanelProps {
   /** 数の範囲の条件（入金額など） */
   numberRanges?: readonly NumberRangeCondition[];
   onSearch: () => void;
-  /** 画面の既定の条件に戻す */
-  onClear: () => void;
+  /** 画面の既定の条件に戻す。渡さなければ「条件を消す」を出さない */
+  onClear?: () => void;
+  /** 押すと出すものが一覧でないときの言葉（暦を出す）。省くと「探す」 */
+  searchLabel?: string;
   dateRanges?: readonly DateRangeCondition[];
   /** 日付の範囲の後に並べる条件の欄 */
   children?: ReactNode;
@@ -48,10 +53,6 @@ export interface SearchPanelProps {
   primary?: boolean;
   /** 今日（yyyy-mm-dd）。渡さなければ日本時間の今日 */
   today?: string;
-}
-
-function japanToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
@@ -77,9 +78,9 @@ export function monthRange(today: string): DateRange {
 // 条件の保持は retained.ts。画面はここからも読める
 export { clearRetainedState, useRetainedState } from "./retained";
 
-export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [] }: SearchPanelProps) {
+export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [], searchLabel = "探す" }: SearchPanelProps) {
   const id = useId();
-  const base = today ?? japanToday();
+  const base = today ?? todayJst();
   const search = () => {
     if (!searching) onSearch();
   };
@@ -141,6 +142,11 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 <button type="button" onClick={() => range.onChange(todayRange(base))}>今日</button>
                 <button type="button" onClick={() => range.onChange(weekRange(base))}>今週</button>
                 <button type="button" onClick={() => range.onChange(monthRange(base))}>今月</button>
+                {range.shortcuts?.map((shortcut) => (
+                  <button key={shortcut.label} type="button" onClick={() => range.onChange(shortcut.range(base))}>
+                    {shortcut.label}
+                  </button>
+                ))}
               </div>
               <span id={hintId} className={styles.hint}>例: 2026/1/5</span>
               {range.error && <FieldError id={errorId} className={styles.error} text={range.error} />}
@@ -186,9 +192,9 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
           aria-keyshortcuts={primary ? "Control+Enter" : undefined}
           aria-disabled={searching}
         >
-          探す
+          {searchLabel}
         </button>
-        <button type="button" onClick={onClear}>条件を消す</button>
+        {onClear && <button type="button" onClick={onClear}>条件を消す</button>}
       </div>
     </form>
   );

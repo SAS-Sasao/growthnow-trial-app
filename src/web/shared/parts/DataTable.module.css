@@ -104,7 +104,7 @@
   border-inline-end: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 .checkColumn {
-  width: calc(var(--ui-押す所) + var(--space-広い));
+  width: calc(var(--ui-押す所) + var(--space-広い) + var(--space-狭い));
 }
 .check {
   display: inline-flex;
@@ -126,4 +126,34 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* 狭い幅では、何の行か分かる列（番号・名前）を左に固定して横に送る */
+@media (max-width: 720px) {
+  .table .pinned {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    max-width: 40vw;
+    border-inline-end: var(--size-罫線の太さ) solid var(--color-罫線);
+  }
+  .table td.pinned {
+    background: var(--color-面);
+  }
+  .table tr[aria-selected="true"] td.pinned {
+    background: var(--color-見出しの面);
+  }
+  .table th.pinned {
+    z-index: 2;
+  }
+  .table[data-multiple] tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+  }
+  .table[data-multiple] td:first-child {
+    background: var(--color-面);
+  }
+  .table[data-multiple] tr > .pinned {
+    inset-inline-start: calc(var(--ui-押す所) + var(--space-広い) + var(--space-狭い));
+  }
 }

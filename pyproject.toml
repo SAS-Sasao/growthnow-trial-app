@@ -12,6 +12,7 @@ dependencies = [
   "sqlalchemy==2.0.59",
   "psycopg[binary]==3.3.11",
   "weasyprint==70.0",
+  "python-multipart==0.0.37",
 ]
 
 [dependency-groups]
@@ -27,10 +28,11 @@ dev = [
   "pymupdf==2.3",
   "python-pptx==1.0.2",
   "budoux==0.11.0",   # 文節の区切り（スライドの改行の位置。オフラインで動く）
+  "httpx==0.28.1",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tools"]
 bdd_features_base_dir = "specs/features"
-markers = ["e2e", "api", "wip"]
+markers = ["e2e", "api", "wip", "内部結合: アプリの中で完結する結合（外の相手は模擬）", "外部結合: 外のシステムとつなぐ結合（tests/external/。相手の検証環境が要る）", "総合: 業務フローを通しで確かめる"]

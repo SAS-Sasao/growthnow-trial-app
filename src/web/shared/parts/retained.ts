@@ -7,6 +7,18 @@ let owner: string | null = null;
 /** 捨てた回数。捨てる前からある画面が遅れて書いても残さない */
 let generation = 0;
 
+/** 条件のほかに、利用者ごとに覚えるもの（読んだヘルプ・入れかけの印）を捨てる口 */
+const forgets = new Set<() => void>();
+
+export function onClearRetainedState(forget: () => void): void {
+  forgets.add(forget);
+}
+
+/** 捨てた回数。遅れて届いた応答を、捨てた後に覚えないために比べる */
+export function retainedGeneration(): number {
+  return generation;
+}
+
 /**
  * 残した条件をすべて捨てる。ログアウト・ログインの期限切れ・利用者の交代のときに必ず呼ぶ
  * （共有の端末で、前の人の条件が次の人に出ないようにする）
@@ -14,6 +26,7 @@ let generation = 0;
 export function clearRetainedState(): void {
   retained.clear();
   generation += 1;
+  forgets.forEach((forget) => forget());
 }
 
 /** ShellProvider が、付いたときと利用者が替わったときに呼ぶ。持ち主がいて別の利用者になれば捨てる */

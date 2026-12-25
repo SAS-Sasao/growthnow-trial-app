@@ -89,23 +89,31 @@ work_days:   # 作業日数の標準（規模の単位あたり・人日）。es
     - {key: 要件定義-外部IF, name: 外部 IF の要件, phase: 要件定義, size: 外部IF, per_unit: {作成: 2.0, 内部レビュー: 0.4, 内部指摘の修正: 0.4, 客先レビュー: 0.6, 客先指摘の修正: 0.6}, role: SE}
     - {key: 要件定義-データ, name: データの要件, phase: 要件定義, size: データ, per_unit: {作成: 0.5, 内部レビュー: 0.1, 内部指摘の修正: 0.1, 客先レビュー: 0.2, 客先指摘の修正: 0.1}, role: SE}
     - {key: 要件定義-非機能, name: 非機能要件とシステム構成, phase: 要件定義, size: 式, per_unit: {作成: 10, 内部レビュー: 2, 内部指摘の修正: 2, 客先レビュー: 3, 客先指摘の修正: 3}, role: アーキテクト}
-    - {key: 設計-画面, name: 画面の設計, phase: 設計, size: 画面, per_unit: {作成: 3.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 0.5, 客先指摘の修正: 0.5}, role: SE}
-    - {key: 設計-機能, name: 機能の設計, phase: 設計, size: 機能, per_unit: {作成: 3.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 0.5, 客先指摘の修正: 0.5}, role: SE}
-    - {key: 設計-帳票, name: 帳票の設計, phase: 設計, size: 帳票, per_unit: {作成: 1.5, 内部レビュー: 0.3, 内部指摘の修正: 0.3, 客先レビュー: 0.5, 客先指摘の修正: 0.4}, role: SE}
-    - {key: 設計-外部IF, name: 外部 IF の設計, phase: 設計, size: 外部IF, per_unit: {作成: 4.0, 内部レビュー: 0.8, 内部指摘の修正: 0.8, 客先レビュー: 1.2, 客先指摘の修正: 1.2}, role: SE}
-    - {key: 設計-データ, name: データの設計, phase: 設計, size: データ, per_unit: {作成: 1.5, 内部レビュー: 0.3, 内部指摘の修正: 0.3, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, role: SE}
-    - {key: 設計-基盤, name: 基盤の設計, phase: 設計, size: 式, per_unit: {作成: 20, 内部レビュー: 3, 内部指摘の修正: 3, 客先レビュー: 2, 客先指摘の修正: 2}, role: アーキテクト}
+    - {key: 基本設計-画面, name: 画面の基本設計, phase: 基本設計, size: 画面, per_unit: {作成: 1.4, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, role: SE, split_from: 設計-画面}
+    - {key: 詳細設計-画面, name: 画面の詳細設計, phase: 詳細設計, size: 画面, per_unit: {作成: 1.6, 内部レビュー: 0.3, 内部指摘の修正: 0.3, 客先レビュー: 0.3, 客先指摘の修正: 0.3}, role: SE, split_from: 設計-画面}
+    - {key: 基本設計-機能, name: 機能の基本設計, phase: 基本設計, size: 機能, per_unit: {作成: 1.4, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, role: SE, split_from: 設計-機能}
+    - {key: 詳細設計-機能, name: 機能の詳細設計, phase: 詳細設計, size: 機能, per_unit: {作成: 1.6, 内部レビュー: 0.3, 内部指摘の修正: 0.3, 客先レビュー: 0.3, 客先指摘の修正: 0.3}, role: SE, split_from: 設計-機能}
+    - {key: 基本設計-帳票, name: 帳票の基本設計, phase: 基本設計, size: 帳票, per_unit: {作成: 0.7, 内部レビュー: 0.1, 内部指摘の修正: 0.1, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, role: SE, split_from: 設計-帳票}
+    - {key: 詳細設計-帳票, name: 帳票の詳細設計, phase: 詳細設計, size: 帳票, per_unit: {作成: 0.8, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.3, 客先指摘の修正: 0.2}, role: SE, split_from: 設計-帳票}
+    - {key: 基本設計-外部IF, name: 外部 IF の基本設計, phase: 基本設計, size: 外部IF, per_unit: {作成: 1.9, 内部レビュー: 0.4, 内部指摘の修正: 0.4, 客先レビュー: 0.6, 客先指摘の修正: 0.6}, role: SE, split_from: 設計-外部IF}
+    - {key: 詳細設計-外部IF, name: 外部 IF の詳細設計, phase: 詳細設計, size: 外部IF, per_unit: {作成: 2.1, 内部レビュー: 0.4, 内部指摘の修正: 0.4, 客先レビュー: 0.6, 客先指摘の修正: 0.6}, role: SE, split_from: 設計-外部IF}
+    - {key: 基本設計-データ, name: データの基本設計, phase: 基本設計, size: データ, per_unit: {作成: 0.7, 内部レビュー: 0.1, 内部指摘の修正: 0.1, 客先レビュー: 0.1, 客先指摘の修正: 0.1}, role: SE, split_from: 設計-データ}
+    - {key: 詳細設計-データ, name: データの詳細設計, phase: 詳細設計, size: データ, per_unit: {作成: 0.8, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.1, 客先指摘の修正: 0.1}, role: SE, split_from: 設計-データ}
+    - {key: 基本設計-基盤, name: 基盤の方式設計, phase: 基本設計, size: 式, per_unit: {作成: 20, 内部レビュー: 3, 内部指摘の修正: 3, 客先レビュー: 2, 客先指摘の修正: 2}, role: アーキテクト, split_from: 設計-基盤}
     - {key: 実装-画面, name: 画面の実装, phase: 実装, size: 画面, per_unit: {作成: 5.0, 内部レビュー: 1.0, 内部指摘の修正: 1.0, 客先レビュー: 0, 客先指摘の修正: 0}, roles: {プログラマ: 0.8, SE: 0.2}}
     - {key: 実装-機能, name: 機能の実装, phase: 実装, size: 機能, per_unit: {作成: 5.0, 内部レビュー: 1.0, 内部指摘の修正: 1.0, 客先レビュー: 0, 客先指摘の修正: 0}, roles: {プログラマ: 0.8, SE: 0.2}}
     - {key: 実装-帳票, name: 帳票の実装, phase: 実装, size: 帳票, per_unit: {作成: 3.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 0, 客先指摘の修正: 0}, roles: {プログラマ: 0.8, SE: 0.2}}
     - {key: 実装-外部IF, name: 外部 IF の実装, phase: 実装, size: 外部IF, per_unit: {作成: 8.0, 内部レビュー: 1.5, 内部指摘の修正: 1.5, 客先レビュー: 0, 客先指摘の修正: 0}, roles: {プログラマ: 0.7, SE: 0.3}}
     - {key: 実装-データ, name: データの実装, phase: 実装, size: データ, per_unit: {作成: 2.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 0, 客先指摘の修正: 0}, roles: {プログラマ: 0.8, SE: 0.2}}
     - {key: 実装-基盤, name: 環境の構築, phase: 実装, size: 式, per_unit: {作成: 20, 内部レビュー: 3, 内部指摘の修正: 2, 客先レビュー: 0, 客先指摘の修正: 0}, role: アーキテクト}
-    - {key: テスト-画面, name: 画面のテスト, phase: テスト, size: 画面, per_unit: {作成: 2.0, 内部レビュー: 0.3, 内部指摘の修正: 0.3, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, role: SE}
-    - {key: テスト-機能, name: 機能のテスト, phase: テスト, size: 機能, per_unit: {作成: 3.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 0.5, 客先指摘の修正: 0.5}, roles: {SE: 0.6, プログラマ: 0.4}}
-    - {key: テスト-帳票, name: 帳票のテスト, phase: テスト, size: 帳票, per_unit: {作成: 1.0, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.3, 客先指摘の修正: 0.3}, role: SE}
-    - {key: テスト-外部IF, name: 外部 IF の接続のテスト, phase: テスト, size: 外部IF, per_unit: {作成: 6.0, 内部レビュー: 1.0, 内部指摘の修正: 1.0, 客先レビュー: 1.0, 客先指摘の修正: 1.0}, roles: {SE: 0.6, プログラマ: 0.4}}
-    - {key: テスト-受入の支え, name: 受入テストの支え, phase: テスト, size: 式, per_unit: {作成: 20, 内部レビュー: 0, 内部指摘の修正: 0, 客先レビュー: 0, 客先指摘の修正: 0}, role: SE}
+    - {key: 内部結合テスト-画面, name: 画面の内部結合テスト, phase: 内部結合テスト, size: 画面, per_unit: {作成: 1.3, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.1, 客先指摘の修正: 0.1}, role: SE, split_from: テスト-画面}
+    - {key: 総合テスト-画面, name: 画面の総合テスト, phase: 総合テスト, size: 画面, per_unit: {作成: 0.7, 内部レビュー: 0.1, 内部指摘の修正: 0.1, 客先レビュー: 0.1, 客先指摘の修正: 0.1}, role: SE, split_from: テスト-画面}
+    - {key: 内部結合テスト-機能, name: 機能の内部結合テスト, phase: 内部結合テスト, size: 機能, per_unit: {作成: 1.9, 内部レビュー: 0.3, 内部指摘の修正: 0.3, 客先レビュー: 0.3, 客先指摘の修正: 0.3}, roles: {SE: 0.6, プログラマ: 0.4}, split_from: テスト-機能}
+    - {key: 総合テスト-機能, name: 機能の総合テスト, phase: 総合テスト, size: 機能, per_unit: {作成: 1.1, 内部レビュー: 0.2, 内部指摘の修正: 0.2, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, roles: {SE: 0.6, プログラマ: 0.4}, split_from: テスト-機能}
+    - {key: 内部結合テスト-帳票, name: 帳票の内部結合テスト, phase: 内部結合テスト, size: 帳票, per_unit: {作成: 0.6, 内部レビュー: 0.1, 内部指摘の修正: 0.1, 客先レビュー: 0.2, 客先指摘の修正: 0.2}, role: SE, split_from: テスト-帳票}
+    - {key: 総合テスト-帳票, name: 帳票の総合テスト, phase: 総合テスト, size: 帳票, per_unit: {作成: 0.4, 内部レビュー: 0.1, 内部指摘の修正: 0.1, 客先レビュー: 0.1, 客先指摘の修正: 0.1}, role: SE, split_from: テスト-帳票}
+    - {key: 外部結合テスト-外部IF, name: 外部 IF の接続のテスト, phase: 外部結合テスト, size: 外部IF, per_unit: {作成: 6.0, 内部レビュー: 1.0, 内部指摘の修正: 1.0, 客先レビュー: 1.0, 客先指摘の修正: 1.0}, roles: {SE: 0.6, プログラマ: 0.4}, split_from: テスト-外部IF}
+    - {key: 受入テスト-支え, name: 受入テストの支え, phase: 受入テスト, size: 式, per_unit: {作成: 20, 内部レビュー: 0, 内部指摘の修正: 0, 客先レビュー: 0, 客先指摘の修正: 0}, role: SE, split_from: テスト-受入の支え}
     - {key: 移行-データ, name: データの移行, phase: 移行, size: 移行データ, per_unit: {作成: 5.0, 内部レビュー: 0.5, 内部指摘の修正: 0.5, 客先レビュー: 1.0, 客先指摘の修正: 1.0}, role: SE}
     - {key: 切り替え, name: 利用者への説明と切り替えの判定, phase: 切り替え, size: 式, per_unit: 30, role: SE}
     - {key: 運用保守, name: 稼働直後の運用保守と保守体制への引き継ぎ, phase: 運用保守, size: 式, per_unit: 60, role: SE}
@@ -187,47 +195,47 @@ items:
   - {id: ES-27, wbs: "3.9", effort_days: 20, basis: "帳票 5 件の項目の確定。項目は 2027-06-30 までに発注元から受け取る", fn: [FN-027, FN-031, FN-038, FN-039, FN-040], assumptions: [], decision: [DC-045], question: [Q-08], inquiry: [INQ-020]}
   - {id: ES-28, wbs: "3.10", effort_days: 40, basis: "クラウドの基盤（環境 5 つ）・ログインと役割（多要素認証・社内の認証とつなぐ）・操作の記録・保管・開発の環境の用意", fn: [FN-041, FN-042, FN-043], assumptions: [], decision: [DC-012, DC-049, DC-052], question: [Q-05], inquiry: [INQ-054, INQ-057, INQ-064, INQ-066, INQ-067, INQ-079, INQ-080]}
   - {id: ES-29, wbs: "3.11", effort_days: 20, basis: "業務フロー 9 本の受入の基準と E2E のシナリオ", assumptions: []}
-  - {id: ES-30, wbs: "3.12", effort_days: 0, basis: "フェーズゲート 2（里程標）。仕様書の作業は 3.1〜3.11 に含める", assumptions: []}
+  - {id: ES-30, wbs: '4.1', effort_days: 0, basis: "フェーズゲート 2（里程標）。仕様書の作業は 3.1〜3.11 に含める", assumptions: []}
 
   # ---- 4 実装（2027-07〜10。単体のテストを含む。SE 1・プログラマで 25 人月 = 500 人日） ----
-  - {id: ES-31, wbs: "4.1", effort_days: 85, basis: "受注の機能 8 件・画面 7 つ（画面一覧）と帳票 1 件（FN-038）", fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038], assumptions: ["医療機関向けの画面は 1 つの作りでスマートフォンと PC に合わせる"]}
-  - {id: ES-32, wbs: "4.2", effort_days: 35, basis: "出荷の機能 3 件・データ 1 件と帳票 1 件（FN-039）", fn: [FN-012, FN-014, FN-016, FN-017, FN-039], assumptions: []}
-  - {id: ES-33, wbs: "4.3", effort_days: 65, basis: "在庫と預託在庫の機能 4 件・画面 3 つ（画面一覧）と帳票 1 件（FN-040）。カメラでの読み取りを含む", fn: [FN-018, FN-020, FN-022, FN-023, FN-040], assumptions: [], decision: [DC-038], inquiry: [INQ-019, INQ-039, INQ-042]}
-  - {id: ES-34, wbs: "4.4", effort_days: 65, basis: "請求の機能 3 件と帳票 1 件（FN-027）に、入金の消し込み・請求先を足した分", fn: [FN-025, FN-026, FN-027, FN-028, FN-045, FN-046], assumptions: [], decision: [DC-023, DC-029]}
-  - {id: ES-35, wbs: "4.5", effort_days: 25, basis: "回収の機能 1 件と帳票 1 件（FN-031）", fn: [FN-030, FN-031], assumptions: []}
-  - {id: ES-36, wbs: "4.6", effort_days: 50, basis: "マスタの機能 3 件・データ 3 件と納品先・請求先", fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047], assumptions: []}
-  - {id: ES-37, wbs: "4.7", effort_days: 70, basis: "6 つの連携の実装と自動の送り直し（5 分おきに 3 回）", fn: [FN-005, FN-013, FN-015, FN-019, FN-029], assumptions: [], decision: [DC-031, DC-051], inquiry: [INQ-001, INQ-017, INQ-040, INQ-101]}
-  - {id: ES-38, wbs: "4.8", effort_days: 60, basis: "移すデータ 9 種の取り込みと突き合わせの仕組み（取引 約 720 万明細）", fn: [FN-044], assumptions: [], decision: [DC-008], inquiry: [INQ-024, INQ-026]}
-  - {id: ES-39, wbs: "4.9", effort_days: 45, basis: "環境 5 つの構築・ログインと役割・操作の記録・バックアップ", fn: [FN-041, FN-042, FN-043], assumptions: [], decision: [DC-012, DC-049, DC-052], inquiry: [INQ-054, INQ-057, INQ-064, INQ-066, INQ-067, INQ-079, INQ-080]}
+  - {id: ES-31, wbs: '5.1', effort_days: 85, basis: "受注の機能 8 件・画面 7 つ（画面一覧）と帳票 1 件（FN-038）", fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038], assumptions: ["医療機関向けの画面は 1 つの作りでスマートフォンと PC に合わせる"]}
+  - {id: ES-32, wbs: '5.2', effort_days: 35, basis: "出荷の機能 3 件・データ 1 件と帳票 1 件（FN-039）", fn: [FN-012, FN-014, FN-016, FN-017, FN-039], assumptions: []}
+  - {id: ES-33, wbs: '5.3', effort_days: 65, basis: "在庫と預託在庫の機能 4 件・画面 3 つ（画面一覧）と帳票 1 件（FN-040）。カメラでの読み取りを含む", fn: [FN-018, FN-020, FN-022, FN-023, FN-040], assumptions: [], decision: [DC-038], inquiry: [INQ-019, INQ-039, INQ-042]}
+  - {id: ES-34, wbs: '5.4', effort_days: 65, basis: "請求の機能 3 件と帳票 1 件（FN-027）に、入金の消し込み・請求先を足した分", fn: [FN-025, FN-026, FN-027, FN-028, FN-045, FN-046], assumptions: [], decision: [DC-023, DC-029]}
+  - {id: ES-35, wbs: '5.5', effort_days: 25, basis: "回収の機能 1 件と帳票 1 件（FN-031）", fn: [FN-030, FN-031], assumptions: []}
+  - {id: ES-36, wbs: '5.6', effort_days: 50, basis: "マスタの機能 3 件・データ 3 件と納品先・請求先", fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047], assumptions: []}
+  - {id: ES-37, wbs: '5.7', effort_days: 70, basis: "6 つの連携の実装と自動の送り直し（5 分おきに 3 回）", fn: [FN-005, FN-013, FN-015, FN-019, FN-029], assumptions: [], decision: [DC-031, DC-051], inquiry: [INQ-001, INQ-017, INQ-040, INQ-101]}
+  - {id: ES-38, wbs: '5.8', effort_days: 60, basis: "移すデータ 9 種の取り込みと突き合わせの仕組み（取引 約 720 万明細）", fn: [FN-044], assumptions: [], decision: [DC-008], inquiry: [INQ-024, INQ-026]}
+  - {id: ES-39, wbs: '5.9', effort_days: 45, basis: "環境 5 つの構築・ログインと役割・操作の記録・バックアップ", fn: [FN-041, FN-042, FN-043], assumptions: [], decision: [DC-012, DC-049, DC-052], inquiry: [INQ-054, INQ-057, INQ-064, INQ-066, INQ-067, INQ-079, INQ-080]}
 
   # ---- 5 テスト（2027-10〜12。SE とプログラマで 18 人月 = 360 人日） ----
-  - {id: ES-40, wbs: "5.1.1", effort_days: 105, basis: "業務のまとまりの間の結合（受注→出荷→在庫→請求→入金）", assumptions: []}
-  - {id: ES-41, wbs: "5.1.2", effort_days: 65, basis: "6 つの連携の接続のテスト。EDI は 18 病院。相手の試験の環境は持ち主が用意する", assumptions: [], decision: [DC-018, DC-020], inquiry: [INQ-001, INQ-040, INQ-101]}
-  - {id: ES-42, wbs: "5.2.1", effort_days: 90, basis: "業務フロー 9 本の通しと回収の対象の一覧", assumptions: []}
-  - {id: ES-43, wbs: "5.2.2", effort_days: 45, basis: "数字の目標がある非機能（同時 250 名・画面 2 秒・回収の対象の一覧 10 分以内・障害と災害の再開）と脆弱性の診断の指摘の手直し", assumptions: ["負荷をかける道具の費用は含めない"], decision: [DC-035, DC-048, DC-049], inquiry: [INQ-018, INQ-057]}
-  - {id: ES-44, wbs: "5.3", effort_days: 55, basis: "受入テスト（業務の担当 12 名と情報システム部 3 名。2027-12-01〜12-17）の支え: 環境・データの用意・問合せと不具合の手直し", assumptions: [], decision: [DC-015], inquiry: [INQ-099]}
-  - {id: ES-45, wbs: "5.4", effort_days: 0, basis: "フェーズゲート 3（里程標）。E2E のエビデンスを用意する作業は 5.2 に含める", assumptions: []}
+  - {id: ES-40, wbs: '6.1', effort_days: 105, basis: "業務のまとまりの間の結合（受注→出荷→在庫→請求→入金）", assumptions: []}
+  - {id: ES-41, wbs: '7.1', effort_days: 65, basis: "6 つの連携の接続のテスト。EDI は 18 病院。相手の試験の環境は持ち主が用意する", assumptions: [], decision: [DC-018, DC-020], inquiry: [INQ-001, INQ-040, INQ-101]}
+  - {id: ES-42, wbs: '8.1', effort_days: 90, basis: "業務フロー 9 本の通しと回収の対象の一覧", assumptions: []}
+  - {id: ES-43, wbs: '8.2', effort_days: 45, basis: "数字の目標がある非機能（同時 250 名・画面 2 秒・回収の対象の一覧 10 分以内・障害と災害の再開）と脆弱性の診断の指摘の手直し", assumptions: ["負荷をかける道具の費用は含めない"], decision: [DC-035, DC-048, DC-049], inquiry: [INQ-018, INQ-057]}
+  - {id: ES-44, wbs: '9', effort_days: 55, basis: "受入テスト（業務の担当 12 名と情報システム部 3 名。2027-12-01〜12-17）の支え: 環境・データの用意・問合せと不具合の手直し", assumptions: [], decision: [DC-015], inquiry: [INQ-099]}
+  - {id: ES-45, wbs: '9.1', effort_days: 0, basis: "フェーズゲート 3（里程標）。E2E のエビデンスを用意する作業は 5.2 に含める", assumptions: []}
 
   # ---- 6 移行（2027-10〜2028-01。SE 8 人月 = 160 人日） ----
-  - {id: ES-46, wbs: "6.1", effort_days: 20, basis: "一斉の移行の計画・戻しの手順・移行の日の段取り", assumptions: [], decision: [DC-004, DC-005], question: [Q-09], inquiry: [INQ-026, INQ-027, INQ-051]}
-  - {id: ES-47, wbs: "6.2", effort_days: 15, basis: "取り出しはいまのパッケージの保守の会社が行う。開発側は取り出しの依頼の仕様と受け取ったデータの確かめ（3 回）", assumptions: ["取り出しの費用は発注元が持つ"], decision: [DC-008], inquiry: [INQ-026]}
-  - {id: ES-48, wbs: "6.3", effort_days: 70, basis: "移行の予行 2 回（1 回 35 人日）。突き合わせと時間の計測を含む", assumptions: [], decision: [DC-007], inquiry: [INQ-026, INQ-062]}
-  - {id: ES-49, wbs: "6.4", effort_days: 30, basis: "マスタの先行の移行（2027-12-25）と本番の移行（2028-01-08〜10）", assumptions: [], decision: [DC-004, DC-006, DC-008], inquiry: [INQ-026, INQ-100]}
-  - {id: ES-50, wbs: "6.5", effort_days: 25, basis: "件数と金額の合計の突き合わせと、情報システム部と経理の承認の用意", assumptions: [], decision: [DC-007], inquiry: [INQ-062]}
+  - {id: ES-46, wbs: '10.1', effort_days: 20, basis: "一斉の移行の計画・戻しの手順・移行の日の段取り", assumptions: [], decision: [DC-004, DC-005], question: [Q-09], inquiry: [INQ-026, INQ-027, INQ-051]}
+  - {id: ES-47, wbs: '10.2', effort_days: 15, basis: "取り出しはいまのパッケージの保守の会社が行う。開発側は取り出しの依頼の仕様と受け取ったデータの確かめ（3 回）", assumptions: ["取り出しの費用は発注元が持つ"], decision: [DC-008], inquiry: [INQ-026]}
+  - {id: ES-48, wbs: '10.3', effort_days: 70, basis: "移行の予行 2 回（1 回 35 人日）。突き合わせと時間の計測を含む", assumptions: [], decision: [DC-007], inquiry: [INQ-026, INQ-062]}
+  - {id: ES-49, wbs: '10.4', effort_days: 30, basis: "マスタの先行の移行（2027-12-25）と本番の移行（2028-01-08〜10）", assumptions: [], decision: [DC-004, DC-006, DC-008], inquiry: [INQ-026, INQ-100]}
+  - {id: ES-50, wbs: '10.5', effort_days: 25, basis: "件数と金額の合計の突き合わせと、情報システム部と経理の承認の用意", assumptions: [], decision: [DC-007], inquiry: [INQ-062]}
 
   # ---- 7 切り替え（2027-11〜2028-01。SE 4 人月 = 80 人日） ----
-  - {id: ES-51, wbs: "7.1", effort_days: 40, basis: "社内の利用者 153 名への操作の説明（役割ごとに 8 回）と手順書", assumptions: [], decision: [DC-017]}
-  - {id: ES-52, wbs: "7.2", effort_days: 15, basis: "医療機関への案内の資料（Web の注文・タブレットの消費の報告・EDI）。案内は情報システム部と営業が行う", assumptions: [], decision: [DC-017, DC-019], question: [Q-11], inquiry: [INQ-042]}
-  - {id: ES-53, wbs: "7.3", effort_days: 12, basis: "切り替えの判定の材料（受入・予行の結果・残りの不具合）と戻しの手順の確かめ", assumptions: [], decision: [DC-004, DC-005], inquiry: [INQ-051]}
-  - {id: ES-54, wbs: "7.4", effort_days: 0, basis: "稼働（里程標）", assumptions: []}
-  - {id: ES-55, wbs: "7.5", effort_days: 13, basis: "いまのパッケージの停止の段取りと、停止までの戻しの備え（戻すかの判定は 2028-01-25）", assumptions: [], decision: [DC-005], inquiry: [INQ-027, INQ-093]}
+  - {id: ES-51, wbs: '11.1', effort_days: 40, basis: "社内の利用者 153 名への操作の説明（役割ごとに 8 回）と手順書", assumptions: [], decision: [DC-017]}
+  - {id: ES-52, wbs: '11.2', effort_days: 15, basis: "医療機関への案内の資料（Web の注文・タブレットの消費の報告・EDI）。案内は情報システム部と営業が行う", assumptions: [], decision: [DC-017, DC-019], question: [Q-11], inquiry: [INQ-042]}
+  - {id: ES-53, wbs: '11.3', effort_days: 12, basis: "切り替えの判定の材料（受入・予行の結果・残りの不具合）と戻しの手順の確かめ", assumptions: [], decision: [DC-004, DC-005], inquiry: [INQ-051]}
+  - {id: ES-54, wbs: '11.4', effort_days: 0, basis: "稼働（里程標）", assumptions: []}
+  - {id: ES-55, wbs: '11.5', effort_days: 13, basis: "いまのパッケージの停止の段取りと、停止までの戻しの備え（戻すかの判定は 2028-01-25）", assumptions: [], decision: [DC-005], inquiry: [INQ-027, INQ-093]}
 
   # ---- 8 運用保守（2028-01-11〜03-31。12 人月 = 240 人日） ----
-  - {id: ES-56, wbs: "8.1", effort_days: 220, basis: "稼働の直後の支え（問合せの受け付け・障害の対応。利用時間の中）。2028-02〜03 は予備の期間", assumptions: [], decision: [DC-005, DC-013], inquiry: [INQ-027, INQ-059]}
-  - {id: ES-57, wbs: "8.2", effort_days: 20, basis: "保守（3 名）への引き継ぎの資料と引き継ぎ", assumptions: [], decision: [DC-013], inquiry: [INQ-061]}
+  - {id: ES-56, wbs: '12.1', effort_days: 220, basis: "稼働の直後の支え（問合せの受け付け・障害の対応。利用時間の中）。2028-02〜03 は予備の期間", assumptions: [], decision: [DC-005, DC-013], inquiry: [INQ-027, INQ-059]}
+  - {id: ES-57, wbs: '12.2', effort_days: 20, basis: "保守（3 名）への引き継ぎの資料と引き継ぎ", assumptions: [], decision: [DC-013], inquiry: [INQ-061]}
 
   # ---- 9 プロジェクト管理（2027-03-08〜2028-03-31。PM 12.9・PMO 9.9 = 22.8 人月 = 456 人日） ----
-  - {id: ES-58, wbs: "9", effort_days: 456, basis: "PM 1 名（全期間）と PMO 1 名（2027-03〜12）", assumptions: [], decision: [DC-010], inquiry: [INQ-098]}
+  - {id: ES-58, wbs: '13', effort_days: 456, basis: "PM 1 名（全期間）と PMO 1 名（2027-03〜12）", assumptions: [], decision: [DC-010], inquiry: [INQ-098]}
 
   # ---- 保守（5 年。WBS の外。金額は費用の CT-01） ----
   - {id: ES-59, wbs: "保守（5 年。2028-04〜2033-03。WBS の外）", effort_days: 0, basis: "保守は開発の工数に入れず、費用の CT-01 で数える（3 名・月 2 人月 × 60 か月 = 120 人月。月 2,400,000 円）", assumptions: ["機能の追加は含めない"], decision: [DC-010, DC-013], inquiry: [INQ-057, INQ-059, INQ-061, INQ-066, INQ-080]}

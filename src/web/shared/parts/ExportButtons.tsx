@@ -19,6 +19,8 @@ export interface ExportFailure {
 export interface ExportButtonsProps {
   /** 出すものの名前。共通メッセージの {対象}（受注一覧など） */
   subject: string;
+  /** 出せたときの知らせの {対象}。省くと subject */
+  doneSubject?: string;
   /** 今の条件で出す。操作の記録は受けた側（API）が残す */
   onExport: (format: ExportFormat, signal: AbortSignal, onProgress: (value: number, max: number) => void) => Promise<void>;
   formats?: readonly ExportFormat[];
@@ -41,7 +43,7 @@ type State =
   | { kind: "failed"; failure: Pick<CommonMessage, "kind" | "text"> };
 
 export function ExportButtons({
-  subject, onExport, formats = ["csv", "pdf"], labels, label, total, csvMax = 60000, limitSubject, limitText,
+  subject, doneSubject, onExport, formats = ["csv", "pdf"], labels, label, total, csvMax = 60000, limitSubject, limitText,
 }: ExportButtonsProps) {
   const id = useId();
   const controller = useRef<AbortController | null>(null);
@@ -102,7 +104,7 @@ export function ExportButtons({
         />
       ) : (
         <span role="status" className={state.kind === "done" ? styles.done : undefined}>
-          {state.kind === "done" && `${SYMBOLS.完了} ${message("MSG-C18", { 対象: subject }).text}`}
+          {state.kind === "done" && `${SYMBOLS.完了} ${message("MSG-C18", { 対象: doneSubject ?? subject }).text}`}
           {state.kind === "canceled" && "出力を中止しました。"}
         </span>
       )}

@@ -42,7 +42,7 @@ import unicodedata
 from typing import Any, Callable
 import id_shapes
 
-import yaml
+import source_yaml as yaml
 
 import org_layout as _org
 from naming import external_if
@@ -2795,8 +2795,9 @@ def fig_architecture(data: dict, *, doc_id: str, of=None, purpose=None, detail=N
 # 3. 体制図・ステークホルダーの関係図・影響力 × 関心の地図
 # ════════════════════════════════════════════════════════════
 def side_of(sh: dict) -> str:
-    """人の側（体制図と関係図で同じ推し方。tools/org_layout.py）。"""
-    return _org.side_of(sh)
+    """人の側。side が無ければ 0.9.0 の前と同じく部署と役割から推す（業務フローのレーン・関係図の色・画面の地図・
+    エスカレーション・会議体一覧）。推さないのは体制図だけ（fig_org と render_slides の体制図は org_layout.side_of）。"""
+    return _org.side_or_guess(sh)
 
 
 def _chips(f: Fig, x0: float, y0: float, width: float, ids: list[str], shs: dict, size: float = 9.5) -> float:
@@ -2834,8 +2835,9 @@ def fig_org(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> s
     W = 980
     groups: dict[str, list[dict]] = {}
     for sh in shs:
-        groups.setdefault(side_of(sh), []).append(sh)
-    col_def = [("発注元", 0, 470, 2), ("開発側", 492, 220, 1), ("発注元の取引先", 734, 246, 1), ("関係する外部", 734, 246, 1)]
+        groups.setdefault(_org.side_of(sh), []).append(sh)   # 体制図は推さない
+    col_def = [("発注元", 0, 470, 2), ("開発側", 492, 220, 1), ("発注元の取引先", 734, 246, 1), ("関係する外部", 734, 246, 1),
+               (_org.UNSIDED, 734, 246, 1)]   # 所属（side）の無い人は推さずに右の帯の最後に置く（独立レビュー T2）
     pos: dict[str, tuple[float, float, float, float]] = {}
     f.text(0, 4, "体制図（ステークホルダーと会議体）", size=14, weight=700)
     ybot = 0.0
@@ -2849,13 +2851,21 @@ def fig_org(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> s
                                              1 if re.search(r"窓口|PM", str(s.get("role"))) else 2))
         bw = (w - 16 - (ncol - 1) * 8) / ncol
 
-        def sub_of(sh: dict) -> str:
+        import kickoff
+
+        def main_of(sh: dict) -> str:   # 箱の主: 名前（参画者の表の name）。名前が無ければ役割
+            if kickoff.has_name(sh):
+                return str(sh.get("name")).strip()
+            return nid(_role_short(sh), sh.get("id"))
+
+        def sub_of(sh: dict) -> str:   # 2 行目（小さく）: 名前があれば役割、無ければ「名前は未確認」（集まりは人数）。部署を添える
             cnt = f"{sh.get('count')} 人" if isinstance(sh.get("count"), int) else ""
             dept = "部署 TBD" if is_tbd(sh.get("dept")) else norm(sh.get("dept"))
-            return "・".join(v for v in (dept, cnt) if v)
+            head = _role_short(sh) if kickoff.has_name(sh) else "" if kickoff.is_group(sh) else "名前は未確認"
+            return "・".join(v for v in (head, dept, cnt) if v)
 
         rows = [items[i:i + ncol] for i in range(0, len(items), ncol)]
-        rh = [max(box_need(nid(_role_short(s), s.get('id')), bw, size=10, sub=sub_of(s), lpad=24) for s in r) + 2
+        rh = [max(box_need(main_of(s), bw, size=10, sub=sub_of(s), lpad=24) for s in r) + 2
               for r in rows]
         h = 30 + sum(r + 10 for r in rh) + 4
         tint = {"開発側": AC, "発注元の取引先": INFO, "関係する外部": M}.get(name, T)
@@ -2867,7 +2877,7 @@ def fig_org(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> s
                 bx = x + 8 + i * (bw + 8)
                 key = bool(re.search(r"経営|決裁|窓口|PM", str(sh.get("role"))))
                 ext = name in EXT_SIDES
-                f.box(bx, by, bw, hh, nid(_role_short(sh), sh.get('id')), sub=sub_of(sh), size=10, weight=600,
+                f.box(bx, by, bw, hh, main_of(sh), sub=sub_of(sh), size=10, weight=600,
                       shadow=False, href=f"#id-{sh.get('id')}", stroke=AC if key else BD, fill=BG2, lpad=24,
                       title=full_of(sh, "role") if norm(sh.get("label")) else None)
                 f.add(glyph("user_ext" if ext else "user", bx + 6, by + hh / 2 - 8, 16, AC if key else M))
@@ -2931,7 +2941,7 @@ def fig_org(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> s
     H = y + 8
     H += f.legend(0, H, [("glyph:user", "社内の人"), ("glyph:user_ext", "社外の人"), ("box", "ステークホルダー"),
                          ("line", "上下の関係（reports_to があるときだけ）"), ("fill:" + AC, "やり取りの向き")], width=W)
-    notes = ["区画は人の立場（記載が無ければ部署と役割から推した: 開発側・発注元の取引先・関係する外部・発注元）。"
+    notes = ["区画は参画者の表の所属（side）のとおり。書かれていない人は推さずに「所属が未記入」に置いた。"
              "上下の関係の記載が無いため線を引いていない（推して足さない）。"
              "やり取りは誰から誰へを 1 行ずつ並べた（つながりの線はステークホルダーの関係図にある）"]
     return f.wrap(W, H, f"体制図。ステークホルダー {len(shs)} 人（役割）を発注元・開発側・発注元の取引先・関係する外部に分け、"
@@ -3128,7 +3138,7 @@ def fig_stakeholders(data: dict, *, doc_id: str, of=None, purpose=None, detail=N
                          ("fill:" + INFO, "やり取り（矢印は誰から誰へ。札はやり取りの番号）"),
                          ("box", "段は上から決める人・窓口と PM・担当（上下の関係は線でなく配置で示す）")], width=W) + 6
     no_line = [k for k, c in enumerate(comms, 1) if not any(k in ks for (_, _, ks) in drawn)]
-    notes = ["配置は発注元と開発側の体制図と同じ（左が発注元、右が開発側、社外の関係者は下の帯。側と段は原本の記載、無ければ部署と役割から推した）。"
+    notes = ["配置は発注元と開発側の体制図と同じ（左が発注元、右が開発側、社外の関係者は下の帯。側は原本の所属（side）のとおりで、無い人は「所属が未記入」。段は原本の記載、無ければ役割から推した）。"
              "会議は線にせず、出る人の箱に会議の番号を付けた。線はやり取りの元と行き先だけから引き、同じ組のやり取りは 1 本にまとめた"]
     if no_line:
         notes.append(f"宛先が人でないやり取り（{'・'.join(map(str, no_line))}）は線を引かず、下の一覧にだけ載せた")
@@ -3728,7 +3738,7 @@ def _master_phases(data: dict) -> tuple[list[dict], bool]:
     return out, True
 
 
-def fig_master_schedule(data: dict, *, doc_id: str, of=None, purpose=None, detail=None, today=None) -> str:
+def fig_master_schedule(data: dict, *, doc_id: str, of=None, purpose=None, detail=None, today=None, dated=None) -> str:
     """大日程。列は 1 か月ごと（幅はそろえる）、行はフェーズで、期間を矢羽根で描く。
     日付が TBD の端は破線の矢羽根と「未決」の札。位置は並びの順で置いたもので期間を表さない。"""
     import datetime as _dt
@@ -3882,8 +3892,11 @@ def fig_master_schedule(data: dict, *, doc_id: str, of=None, purpose=None, detai
     tk = td.year * 12 + td.month - 1
     if has_axis and a0 <= tk <= a1:
         tx = X(tk) + colw / 2
-        f.add(f'<line x1="{tx:.1f}" y1="{top - 40:.1f}" x2="{tx:.1f}" y2="{y:.1f}" stroke="{NG}" stroke-width="1.6"/>')
-        f.add(tag(tx + text_w("今月", 9.5) / 2 + 5, top - 58, "今月", color=NG))
+        mark = dated or (lambda s: s)   # 作った日で変わる今月の線を囲む印（案件概要は作り直しの検査で比べない。tools/onboarding.py）
+        f.add(mark(f'<line x1="{tx:.1f}" y1="{top - 40:.1f}" x2="{tx:.1f}" y2="{y:.1f}" stroke="{NG}" stroke-width="1.6"/>'
+                   + tag(tx + text_w("今月", 9.5) / 2 + 5, top - 58, "今月", color=NG)))
+    elif has_axis and dated:
+        f.add(dated(""))   # 期間の外でも同じ場所に印を置く（月が期間に入ったときに、印の外の改行だけが違わないように）
     H = y + 8
     H += f.legend(0, H, [("box", "フェーズの期間（矢羽根）"), ("tbd", "日付が未決（破線・橙）"), ("dec", "フェーズゲート・里程標（◆）")], width=W)
     notes = []
@@ -3902,11 +3915,17 @@ def fig_master_schedule(data: dict, *, doc_id: str, of=None, purpose=None, detai
         notes.append("日付を止めている問合せ・未決: " + keep_ids(why))
     if stones_tbd:
         notes.append("日付が TBD の里程標（図に出していない）: " + "・".join(nm for _, nm, _ in stones_tbd))
+    outside = f"作った日の月（{td.year}-{td.month:02d}）は表の期間の外のため、今月の線は出していない"
     if has_axis and not (a0 <= tk <= a1):
-        notes.append(f"作った日の月（{td.year}-{td.month:02d}）は表の期間の外のため、今月の線は出していない")
+        notes.append(outside)
     label = ("大日程。" + (f"{_ym(a0)} から {_ym(a1)} までの {nmon} か月。" if has_axis else "期間は未決。")
              + "フェーズは " + "→".join(p["name"] for p in phases) + "。")
-    return f.wrap(W, H, label, purpose=purpose, detail=detail, notes=notes, fig_id="fig-master-schedule")
+    out = f.wrap(W, H, label, purpose=purpose, detail=detail, notes=notes, fig_id="fig-master-schedule")
+    if dated and outside in notes:   # 期間の外の注記も作った日で変わる（見直し 7eb0726f の G）。今月の線と同じ印で囲む
+        p_note = f'<p class="fig-note">{_linkify_html(outside)}</p>\n'   # 後ろの改行も印の中（期間に入ると行ごと無くなる）
+        assert p_note in out, "大日程の注記の形が変わった（印で囲めない）"
+        out = out.replace(p_note, dated(p_note), 1)
+    return out
 
 
 def fig_gantt(data: dict, *, doc_id: str, of=None, purpose=None, detail=None, max_rows: int = 36) -> str:
@@ -3931,7 +3950,9 @@ def fig_gantt(data: dict, *, doc_id: str, of=None, purpose=None, detail=None, ma
                 unknown.add(w)
         unit = "日（暦日）"
     else:
-        unit = "人日（工数の累計の目安）"
+        import estimate as _est
+        dpm = _est.days_per_month(data.get("estimate") or {})
+        unit = f"人日（下段は換算人月 = 人日÷{dpm:g}。工数の累計の目安）"
         children: dict[str, list[str]] = {}
         for r in rows:
             w = str(r["wbs"])
@@ -4013,6 +4034,8 @@ def fig_gantt(data: dict, *, doc_id: str, of=None, purpose=None, detail=None, ma
             x = LW + v * sc
             f.add(f'<line x1="{x:.1f}" y1="{y0 - 6}" x2="{x:.1f}" y2="{bottom:.1f}" stroke="{BD}" stroke-dasharray="2 4"/>')
             f.add(f'<text x="{x:.1f}" y="{y0 - 10}" font-size="9" text-anchor="middle" fill="{M}">{v:g}</text>')
+            if not date_mode:
+                f.add(f'<text x="{x:.1f}" y="{y0 - 1}" font-size="8" text-anchor="middle" fill="{M}">{v / dpm:.2f}</text>')
             v += step
         f.add(f'<text x="{LW + PW:.1f}" y="{y0 - 24}" font-size="9" text-anchor="end" fill="{M}">{esc(unit)}</text>')
         y = y0
@@ -4094,31 +4117,26 @@ def _cat_of(c: dict) -> str:
     return "その他"
 
 
-def _amount(c: dict) -> float | None:
-    v = c.get("amount")
-    if isinstance(v, (int, float)):
-        return float(v)
-    up, q = c.get("unit_price"), c.get("quantity")
-    if isinstance(up, (int, float)) and isinstance(q, (int, float)):
-        return float(up) * float(q)
-    return None
-
-
 def yen(v: float) -> str:
     return f"{v:,.0f} 円"
 
 
 def cost_summary(data: dict) -> dict:
-    """費用（costs）を初期・月額に分けて足す。年額は 12 で割って月額にそろえる。返り値:
-    {rows, init: {env: {cat: 円}}, month: {...}, tbd: [ID], prov: {(kind, env, cat)}, years, day_rate, dev_days}"""
+    """費用（costs）を初期・月額に分けて足す。行の金額は千円で切り上げる。年額は 12 で割って（千円で切り上げ）月額の棒にし、
+    年の総額は月額 × 12 と年額の和（run_year）で数える。dev は PJ 計画書の開発の金額（工程ごとに切り上げた和）。返り値:
+    {rows, init: {env: {cat: 円}}, month: {...}, run_year, tbd: [ID], prov: {(kind, env, cat)}, years, day_rate, dev, phases}"""
+    import estimate as _est   # 金額の切り上げと 1 人日の単価（method.day_rate、無ければ単金が 1 つにそろうときの日割り）
     est = data.get("estimate") or {}
+    cb = est.get("cost_basis") or {}
+    fx = cb.get("fx") if isinstance(cb.get("fx"), dict) else (est.get("assumptions") or {}).get("fx")
+    run_year = 0
     rows = [c for c in _as_list(est.get("costs")) if isinstance(c, dict)]
     init: dict[str, dict[str, float]] = {}
     month: dict[str, dict[str, float]] = {}
     tbd: list[str] = []
     prov: set[tuple[str, str, str]] = set()
     for c in rows:
-        a = _amount(c)
+        a = _est.cost_yen(c, fx)
         env = norm(c.get("env")) or "（環境なし）"
         cat = _cat_of(c)
         k = norm(c.get("kind"))
@@ -4128,21 +4146,21 @@ def cost_summary(data: dict) -> dict:
         if k.startswith("初期"):
             tgt, key = init, "初期"
         elif k.startswith("年"):
-            tgt, key, a = month, "月額", a / 12
+            run_year += a
+            tgt, key, a = month, "月額", _est.ceil_yen(a / 12)
         else:
+            run_year += a * 12
             tgt, key = month, "月額"
         tgt.setdefault(env, {})
         tgt[env][cat] = tgt[env].get(cat, 0.0) + a
         if norm(c.get("status")) != "確定":
             prov.add((key, env, cat))
-    cb = est.get("cost_basis") or {}
     years = cb.get("years") if isinstance(cb.get("years"), (int, float)) else 5
-    import estimate as _est   # 1 人日の単価（method.day_rate、無ければ単金が 1 つにそろうときの日割り）
     rate = _est.day_rate(est)
-    num, _, _ = _effort(data)
-    dev_days = sum(v for k, v in num.items() if _depth(k) == 1)
-    return {"rows": rows, "init": init, "month": month, "tbd": tbd, "prov": prov, "years": years,
-            "day_rate": rate, "dev_days": dev_days, "basis": cb}
+    phases = _est.plan_by_phase(est, data.get("plan"))
+    return {"rows": rows, "init": init, "month": month, "run_year": run_year, "tbd": tbd, "prov": prov, "years": years,
+            "day_rate": rate, "dev": sum(r["amount"] for r in phases) if rate else None,
+            "phases": {r["no"]: r["amount"] for r in phases} if rate else {}, "basis": cb}
 
 
 def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None, level: int = 1,
@@ -4150,6 +4168,7 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
     est = data.get("estimate")
     items = _items(est)
     cs = cost_summary(data) if est else {"rows": []}
+    import estimate as _est
     if not items and not cs["rows"]:
         return missing("見積の内訳", "estimate.yaml に items（ES）も costs（CT）も無い")
     f = Fig("est", doc_id)
@@ -4164,7 +4183,9 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
     rate = cs.get("day_rate") if est else None
     keys = sorted({k for k in list(num) + list(tbd) if _depth(k) <= level and re.match(r"^\d", k) and (num.get(k) or tbd.get(k))},
                   key=lambda k: [int(x) if x.isdigit() else 0 for x in k.split(".")])
-    tot = sum(num.get(k, 0) for k in keys if _depth(k) == 1) * (rate or 0)
+    tot = (cs.get("dev") or 0) if rate else 0
+    # 金額は PJ 計画書の表と同じ数え方（一番上の段は plan_by_phase、下の段はその行の人日を千円で切り上げる）
+    money = {k: ((cs.get("phases") or {}).get(k, 0) if _depth(k) == 1 else _est.ceil_yen(num.get(k, 0.0) * rate)) for k in keys} if rate else {}
     if items:
         f.text(0, y, "(a) 開発の金額（工程ごと・円・税抜）", size=12, weight=700)
         if is_tbd(method.get("status")) or "案" in str(method.get("status", "")):
@@ -4174,9 +4195,9 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
             y += f.text(14, y, "開発の金額はまだ決まっていない（決まったら工程ごとの金額を示す）", size=10.5, fill=M, width=W) + 8
         else:
             PW = W - LW - 200
-            mx = max([num.get(k, 0) * rate for k in keys] + [1])
+            mx = max([money[k] for k in keys] + [1])
             for k in keys:
-                v = num.get(k, 0.0) * rate
+                v = money[k]
                 n_t = tbd.get(k, 0)
                 lab = label_of(names.get(k), "task")
                 rh = max(26.0, text_h(lab, LW - 10, 10.5) + 10)
@@ -4185,7 +4206,7 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
                 bw = PW * v / mx
                 if v > 0:
                     f.add(rect(LW, c - 9, bw, 18, fill=AC, stroke="none", rx=2))
-                vl = f"{v / 10000:,.0f} 万円" if v else "0"
+                vl = yen(v) if v else "0"
                 f.add(f'<text x="{LW + bw + 6:.1f}" y="{c + 4:.1f}" font-size="10.5" font-weight="700" fill="{T}">{vl}</text>')
                 if n_t:
                     tx = LW + bw + 12 + text_w(vl, 10.5)
@@ -4204,7 +4225,7 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
     else:
         cb = cs["basis"]
         cur = norm(cb.get("currency")) or "円（税抜）"
-        f.text(0, y, f"(b) 費用（{cur}。初期は一度だけ、月額は毎月。年額は 12 で割って月額にそろえた）", size=12, weight=700,
+        f.text(0, y, f"(b) 費用（{cur}。初期は一度だけ、月額は毎月。年額は 12 で割って月額にそろえた。金額は千円で切り上げ）", size=12, weight=700,
                width=W)
         y += 24
         ELW = 120
@@ -4230,9 +4251,9 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
                     f.add(f"<g><title>{esc(f'{env} {cat} {yen(a)}' + ('（仮を含む）' if pv else ''))}</title>"
                           + rect(x, y, max(w, 1.5), 20, fill=f"color-mix(in srgb,{col} 62%,{BG})",
                                  stroke=WARN if pv else BG, dash=pv, rx=0, sw=1.2) + "</g>")
-                    if w > text_w(f"{a / 10000:,.1f} 万", 9) + 8:
+                    if w > text_w(yen(a), 9) + 8:
                         f.add(f'<text x="{x + w / 2:.1f}" y="{y + 14}" font-size="9" font-weight="700" text-anchor="middle" '
-                              f'fill="{T}">{a / 10000:,.1f} 万</text>')
+                              f'fill="{T}">{yen(a)}</text>')
                     x += w
                 f.add(f'<text x="{x + 6:.1f}" y="{y + 14}" font-size="10.5" font-weight="700" fill="{T}">'
                       f'{esc(yen(sum(vals.values())))}</text>')
@@ -4252,8 +4273,8 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
         # (c) 年数での総額
         yrs = years or cs["years"]
         ini = sum(sum(v.values()) for v in cs["init"].values())
-        run = sum(sum(v.values()) for v in cs["month"].values()) * 12 * yrs
-        dev = cs["day_rate"] * cs["dev_days"] if cs["day_rate"] else None
+        run = cs["run_year"] * yrs
+        dev = cs["dev"]
         parts = [("初期費用", ini, BD2)] + ([("開発", dev, AC)] if dev else []) + [
             (f"ランニング（月額 × 12 × {yrs} 年）", run, INFO)]
         total = sum(v for _, v, _ in parts)
@@ -4266,7 +4287,7 @@ def fig_estimate(data: dict, *, doc_id: str, of=None, purpose=None, detail=None,
                 w = PW2 * v / total
                 f.add(f"<g><title>{esc(f'{name} {yen(v)}')}</title>"
                       + rect(x, y, max(w, 1.5), 24, fill=f"color-mix(in srgb,{col} 45%,{BG})", stroke=BG, rx=0) + "</g>")
-                lab = f"{name} {v / 10000:,.0f} 万円"
+                lab = f"{name} {yen(v)}"
                 if w > text_w(lab, 9.5) + 8:
                     f.add(f'<text x="{x + w / 2:.1f}" y="{y + 16}" font-size="9.5" font-weight="700" text-anchor="middle" '
                           f'fill="{T}">{esc(lab)}</text>')
@@ -4538,7 +4559,7 @@ def _fig_mgmt_flow(skey: str, data: dict, *, doc_id: str, purpose=None, detail=N
         return missing(f"{title}の流れ", f"{title}の段が無い")
     conf = PM.mgmt_conf(skey, plan)
     lg = conf.get("ledger") if isinstance(conf.get("ledger"), dict) else {}
-    short = {"issues": "issue", "risks": "risk", "findings": "review"}[skey]   # 図の ID（fig-issue-flow など）
+    short = {"issue_change": "change", "issues": "issue", "risks": "risk", "findings": "review"}[skey]   # 図の ID（fig-issue-flow など）
     f = Fig(f"{short}flow", doc_id)
     W, GAP = 980, 30
     n = len(rows)
@@ -4583,6 +4604,11 @@ def _fig_mgmt_flow(skey: str, data: dict, *, doc_id: str, purpose=None, detail=N
                   + ([("out", "ほかの節へつなぐ段（エスカレーション・課題管理）")] if any(other(r) for r in rows) else []), width=W)
     return f.wrap(W, H + 6, f"{title}の流れ。{n} 段。各段で{norm(lg.get('name')) or '台帳'}に書き、段ごとの連携の場を箱の下に書く。",
                   purpose=purpose, detail=detail, fig_id=f"fig-{short}-flow")
+
+
+def fig_change_flow(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> str:
+    """範囲・日程・費用を変える依頼の流れ（変更管理台帳 DOC-P18。管理の台帳の設計 2026-12-24）。"""
+    return _fig_mgmt_flow("issue_change", data, doc_id=doc_id, purpose=purpose, detail=detail)
 
 
 def fig_issue_flow(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> str:
@@ -4824,6 +4850,7 @@ KINDS: dict[str, tuple[str, Callable[..., str], tuple[str, ...]]] = {
     "rfp": ("RFP の対応の網羅", fig_rfp, ("rfp-items",)),
     "escalation": ("エスカレーションの流れ", fig_escalation, ("plan",)),
     "doc_review": ("文書のレビューの流れ", fig_doc_review, ("plan",)),
+    "change_flow": ("変更管理の流れ", fig_change_flow, ("plan",)),
     "issue_flow": ("課題管理の流れ", fig_issue_flow, ("plan",)),
     "risk_flow": ("リスク管理の流れ", fig_risk_flow, ("plan",)),
     "review_flow": ("客先レビューの指摘の流れ", fig_review_flow, ("plan",)),

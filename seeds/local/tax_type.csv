@@ -1,0 +1,3 @@
+tax_code,valid_from,valid_to,tax_name,tax_rate,accounting_tax_code
+T010,2019-10-01,9999-12-31,標準税率（架空）,10.0,
+T000,2019-10-01,9999-12-31,非課税（架空）,0.0,

@@ -30,12 +30,11 @@ import pathlib
 import re
 import sys
 
-import yaml
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import deliverable_paths as DP  # noqa: E402
 import id_shapes  # noqa: E402
 import req_model as RM  # noqa: E402
+import source_yaml as yaml  # noqa: E402
 import tailor  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -292,9 +291,11 @@ def expand(catalog: dict, parts: dict, srcs: dict) -> tuple[dict, dict, dict]:
             sub["subsystem"] = sid
             sub["split_label"] = "サブシステム別"   # 成果物の関連の図の列の名前（もとのフェーズ・サブシステム別）
             sub["split_of"] = d["id"]
+            sub["dir_name"] = DP.dir_name(d)   # 版は元の文書のフォルダに置く
             subs.append((s, sub))
         whole = {k: v for k, v in d.items() if k != "split"}
         whole["name"] = f"{d['name']}（全体）"
+        whole["dir_name"] = DP.dir_name(d)
         whole["file_name"] = f"{base_name}_全体"
         whole["summary"] = (f"サブシステムの構成（{len(defs)} 個の分け方・やり取り・各版）、システム化の範囲、全サブシステムに共通の機能要件と想定の画面、"
                             "非機能要件、アーキテクチャ全体図、技術スタックの案、未決と問合せ")

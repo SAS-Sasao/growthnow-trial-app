@@ -1,43 +1,43 @@
-// 起動の確認用の画面（社内向け）。業務の画面は実装チームが足す
-import { lazy, StrictMode, Suspense } from "react";
+// 社内向けの画面の入口
+import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, Route, Routes } from "react-router";
+import { AppRoot } from "../../shared/app/AppRoot";
 import "../../shared/styles/base.css";
+import { INTERNAL_MENU, InternalMenu } from "./screens/InternalMenu";
+import { BillingPartyScreen } from "./screens/master/BillingParty";
+import { BusinessCalendarScreen } from "./screens/master/BusinessCalendar";
+import { InstitutionScreen } from "./screens/master/Institution";
+import { MasterListScreen } from "./screens/master/MasterList";
+import { ContractPriceScreen } from "./screens/master/ContractPrice";
+import { InvoiceIssuerScreen } from "./screens/master/InvoiceIssuer";
+import { ProductScreen } from "./screens/master/Product";
+import { OperationLogsScreen } from "./screens/OperationLogs";
+import { UsersScreen } from "./screens/Users";
 
 document.documentElement.dataset.side = "internal";
 
 // 部品の見本は開発のサーバだけ。本番のビルドでは条件が偽になり、読み込みごと落ちる
 const Catalog = import.meta.env.DEV ? lazy(() => import("../../shared/catalog/Catalog")) : null;
 
-function Start() {
-  return (
-    <main>
-      <p>販売管理（社内向け）。起動の確認用の画面</p>
-      {Catalog && (
-        <p>
-          <Link to="/catalog">部品の見本</Link>
-        </p>
-      )}
-    </main>
-  );
-}
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        {Catalog && (
-          <Route
-            path="/catalog/*"
-            element={
-              <Suspense>
-                <Catalog />
-              </Suspense>
-            }
-          />
-        )}
-        <Route path="*" element={<Start />} />
-      </Routes>
-    </BrowserRouter>
+    <AppRoot
+      side="internal"
+      audience="社内向け"
+      menu={INTERNAL_MENU}
+      menuScreen={<InternalMenu />}
+      screens={[
+        { screenId: "SC-06", element: <InstitutionScreen /> },
+        { screenId: "SC-21", element: <MasterListScreen /> },
+        { screenId: "SC-29", element: <BillingPartyScreen /> },
+        { screenId: "SC-07", element: <ProductScreen /> },
+        { screenId: "SC-08", element: <ContractPriceScreen /> },
+        { screenId: "SC-35", element: <BusinessCalendarScreen /> },
+        { screenId: "SC-36", element: <InvoiceIssuerScreen /> },
+        { screenId: "SC-22", element: <UsersScreen /> },
+        { screenId: "SC-23", element: <OperationLogsScreen /> },
+      ]}
+      catalog={Catalog}
+    />
   </StrictMode>,
 );

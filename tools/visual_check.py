@@ -2,7 +2,7 @@
 """visual_check — 人が読む文書（HTML・Word・Excel・PowerPoint）の見た目の崩れを、撮影と機械の検査で見つける。
 
   uv run python tools/visual_check.py                       # deliverables/ の全部
-  uv run python tools/visual_check.py --files deliverables/10-pm/DOC-P11_問合せ一覧.xlsx
+  uv run python tools/visual_check.py --files deliverables/10-PJ管理/DOC-P11_問合せ一覧/DOC-P11_問合せ一覧.xlsx
   uv run python tools/visual_check.py --no-pdf               # PDF にして撮る検査をしない（ファイルそのものの検査と HTML だけ）
   uv run python tools/visual_check.py --engine office        # 本物の Office（Windows の Word・Excel・PowerPoint）で PDF にする
   uv run python tools/visual_check.py --changed-from main     # main から変わった deliverables のファイルだけ（PR の CI はこれ）
@@ -30,10 +30,12 @@ PDF にする描き手（--engine）: libreoffice（既定）・office・auto（
 - Excel: E1 列幅に収まらない文字が隣のセルに隠れる（隣が空なら警告。字の色が背景と同じ見せない字は見ない）/ E2 折り返しの行の高さが固定で足りない /
          E3 横に広いシートに「横 1 ページに収める」の設定が無い / E4 結合したセルの左上以外に値がある・結合が重なる /
          E5 改行を含むのに折り返しが無い（警告）/ E6 行の多いシートで見出しの行が固定されていない（警告）
+         E7 画像・グラフ・図形が値のあるセルや他の画像にかぶる（tools/xlsx_figures.py。高さを指定していない行は小さい側で見積もる）
 - PowerPoint: P1 文字の量が枠に収まらない / P2 図形がスライドの外に出る /
          P3 本物の PowerPoint で開いた後の大きさで、表・図が下の帯（「詳細と注記」）に重なる（engine が office のときだけ）/
          P4 線が箱の文字・条件の札・線の名前を横切る / P5 線どうしの交わり（警告）・線どうしが重なって走る（クラウドの構成図。致命）
          P3 はどの描き手でも、PDF にした字の位置でも見る（本文の字が下の帯や紙の外に届く。致命）/ P12 字の行どうしが重なる（警告）
+         P13 続きのある表の切れ目の前後が 3 行に満たず、割り方で直せる（警告。tools/render_slides.py の short_splits）
 - PowerPoint の文の改行と文末（改行は PDF にした行の位置で見る。tools/line_breaks.py。すべて警告。オーナー指摘 115・131）:
          P6 語の途中の改行（カタカナ語・漢字の熟語・数と単位・ID・短い括弧の中・助詞の前。文節は budoux）/
          P7 最後の行が 1〜3 字だけ・句読点だけの行 / P8 行頭の禁則（、。）」ー など）/
@@ -67,6 +69,7 @@ import id_shapes  # noqa: E402
 import deliverable_paths as DP  # noqa: E402
 import doc_layout as L  # noqa: E402
 import line_breaks as LB  # noqa: E402  （スライドの文の改行の質）
+import xlsx_figures as XF  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_DIR = DP.OUT
@@ -77,7 +80,7 @@ VIEWS = [("desktop-light", 1280, 900, "light"), ("desktop-dark", 1280, 900, "dar
 ID_TOKEN = id_shapes.LINK_RE
 KINDS = {".html": "html", ".htm": "html", ".docx": "docx", ".xlsx": "xlsx", ".pptx": "pptx"}
 # これが変わったら --changed-from でも全部を見る（fnmatch の形。* は / もまたぐ）
-FULL_WHEN = (".github/workflows/visual-check.yml", "tools/ci_apt.sh", "tools/visual_check.py", "tools/line_breaks.py", "tools/doc_layout.py", "tools/id_shapes.py",
+FULL_WHEN = (".github/workflows/visual-check.yml", "tools/ci_apt.sh", "tools/visual_check.py", "tools/line_breaks.py", "tools/xlsx_figures.py", "tools/doc_layout.py", "tools/id_shapes.py",
              "tools/render*.py", "tools/diagrams.py", "templates/*")
 
 
@@ -235,6 +238,13 @@ def check_xlsx(path: pathlib.Path, rep: Rep) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         wb = load_workbook(str(path))
+    covered: dict[str, list] = {}
+    for o in XF.overlaps(path, wb):
+        covered.setdefault(o.sheet, []).append(o)
+    for name, items in covered.items():
+        o = items[0]
+        rep.fatal("E7", f"シート「{name}」", f"{o.figure.label}が {o.what}「{o.text[:16]}」にかぶる（このシートで {len(items)} 件）。"
+                  "図がかかる行の高さを指定するか、図の位置をずらす（doc_layout.hold_rows）")
     for ws in wb.worksheets:
         if ws.sheet_state != "visible":
             continue
@@ -333,7 +343,10 @@ def check_pptx(path: pathlib.Path, rep: Rep) -> None:
     from pptx.util import Emu
     prs = Presentation(str(path))
     W, H = prs.slide_width, prs.slide_height
-    from render_slides import flow_overlap_fatal, line_crossings, line_cross_warnings, line_overlaps   # 業務フローの線（同じ tools/ の検査を使う）
+    from render_slides import MIN_ROWS, flow_overlap_fatal, line_crossings, line_cross_warnings, line_overlaps, short_splits   # 同じ tools/ の検査を使う
+    for x in short_splits(prs):   # 続きのある表の端数: 警告
+        rep.warn("P13", f"スライド {x['slide']}〜{x['slide'] + 1}「{x['title'][:30]}」",
+                 f"続きのある表の切れ目の前が {x['before']} 行・後が {x['after']} 行（{MIN_ROWS} 行以上にできる）")
     flow_fatal = flow_overlap_fatal(rep.root)
     for i, slide in enumerate(prs.slides, 1):
         for c in line_crossings(slide):   # 箱の文字・条件の札を横切る: 致命
@@ -459,27 +472,43 @@ def expected_pages(ws) -> int:
     return max(1, math.ceil(total * scale / page_h)) * areas
 
 
+def only_sheet(workbook_xml: str, index: int) -> str:
+    """xl/workbook.xml の index 番目のシートだけを見せる形にする（ほかは隠し、隠したシートの印刷範囲は外す）。"""
+    tags = re.findall(r"<sheet\b[^>]*?/>", workbook_xml)
+    out = workbook_xml
+    for i, tag in enumerate(tags):
+        t = re.sub(r'\sstate="[^"]*"', "", tag)
+        if i != index:
+            t = t.replace("<sheet ", '<sheet state="hidden" ', 1)
+        out = out.replace(tag, t)
+    out = re.sub(r'<definedName [^>]*name="_xlnm\.Print_Area"[^>]*>.*?</definedName>',
+                 lambda m: m.group(0) if f'localSheetId="{index}"' in m.group(0) else "", out)
+    out = re.sub(r'\sactiveTab="\d+"', "", out)
+    return out.replace("<workbookView ", f'<workbookView activeTab="{index}" ', 1)
+
+
 def sheet_copies(path: pathlib.Path, tmp: pathlib.Path) -> list[tuple[str, pathlib.Path, int]]:
-    """Excel を見えるシートごとのブックに分ける（ほかのシートを隠す）。[(シート名, ファイル, 見込みのページ数)]"""
+    """Excel を見えるシートごとのブックに分ける（ほかのシートを隠す）。[(シート名, ファイル, 見込みのページ数)]
+
+    部品（zip）のまま xl/workbook.xml だけを書き換える。openpyxl で読んで保存し直すと図形（システム化業務フローの図）が
+    消え、撮った画像に図が写らなかった。"""
     import warnings
 
     from openpyxl import load_workbook
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        names = [ws.title for ws in load_workbook(str(path)).worksheets if ws.sheet_state == "visible"]
+        wb = load_workbook(str(path))
     out = []
-    for i, name in enumerate(names):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            wb = load_workbook(str(path))
-        for ws in wb.worksheets:
-            ws.sheet_state = "visible" if ws.title == name else "hidden"
-            if ws.title != name and ws.print_area:   # LibreOffice は隠したシートでも印刷範囲があれば出すので外す
-                ws._print_area = type(ws._print_area)()
-        wb.active = wb.sheetnames.index(name)
-        p = tmp / f"{path.stem}__s{i + 1}.xlsx"
-        wb.save(str(p))
-        out.append((name, p, expected_pages(wb[name])))
+    with zipfile.ZipFile(path) as src:
+        book = src.read("xl/workbook.xml").decode("utf-8")
+        for i, ws in enumerate(wb.worksheets):
+            if ws.sheet_state != "visible":
+                continue
+            p = tmp / f"{path.stem}__s{i + 1}.xlsx"
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                for n in src.namelist():
+                    z.writestr(n, only_sheet(book, i) if n == "xl/workbook.xml" else src.read(n))
+            out.append((ws.title, p, expected_pages(ws)))
     return out
 
 

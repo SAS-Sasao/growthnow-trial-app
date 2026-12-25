@@ -130,11 +130,11 @@ def test_CLI_初期化_単金_作業日数_前提_算出_差(tmp_path, monkeypat
     roles = {r["role"]: r for r in est_of(root)["rates"]["roles"]}
     assert roles["SE"] == {"role": "SE", "rate": 1300000, "basis": "DC-011"} and roles["保守"]["rate"] == 1200000
 
-    assert run(root, "days", "set", "設計-画面", "--step", "作成=4", monkeypatch=monkeypatch) == 0
-    t = next(x for x in est_of(root)["work_days"]["types"] if x["key"] == "設計-画面")
+    assert run(root, "days", "set", "基本設計-画面", "--step", "作成=4", monkeypatch=monkeypatch) == 0
+    t = next(x for x in est_of(root)["work_days"]["types"] if x["key"] == "基本設計-画面")
     assert t["per_unit"]["作成"] == 4 and list(t["per_unit"]) == estimate.STEPS
     with pytest.raises(SystemExit):
-        run(root, "days", "set", "設計-画面", "--step", "読み合わせ=1", monkeypatch=monkeypatch)   # L6 に無い名前
+        run(root, "days", "set", "基本設計-画面", "--step", "読み合わせ=1", monkeypatch=monkeypatch)   # L6 に無い名前
 
     assert run(root, "sizes", "set", "移行データ", "4", "--reason", "移すデータ 4 種", monkeypatch=monkeypatch) == 0
     assert run(root, "sizes", "set", "画面", "5", "--reason", "メニューが増える見込み", monkeypatch=monkeypatch) == 0
@@ -298,7 +298,7 @@ def test_K5_客先向けの文と生成物に単金が出ていればエラー_�
         "  day_rate: 60000\n", "  day_rate: 60000\n  common_assumptions: [\"SE は 1,200,000 円\", \"保守は含めない\"]\n"
                                "  internal_notes: [\"PM は 1,600,000 円・単金は社内\"]\n")
     (root / EST).write_text(raw, encoding="utf-8")
-    out = root / "deliverables/10-pm"
+    out = root / "deliverables/10-PJ管理/DOC-P01_PJ計画書"
     out.mkdir(parents=True)
     (out / "DOC-P01_PJ計画書.html").write_text("<p>1 人日あたり 60,000 円</p>", encoding="utf-8")
     (out / "_DOC-P90_見積内訳_社内用.html").write_text("<p>単金 1,600,000 円</p>", encoding="utf-8")
@@ -309,7 +309,7 @@ def test_K5_客先向けの文と生成物に単金が出ていればエラー_�
     assert all(i["level"] == "error" for i in items)
     assert any("common_assumptions[0]" in i["msg"] and "1,200,000" in i["msg"] for i in items)
     assert not any(i["msg"].startswith("method.internal_notes") for i in items)  # 社内だけの前提は見ない
-    assert "deliverables/10-pm/DOC-P01_PJ計画書.html" in where
+    assert "deliverables/10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.html" in where
     assert not any("_DOC-P90" in w or "_incoming" in w for w in where)
     (out / "DOC-P01_PJ計画書.html").write_text("<p>開発の金額 1,800,000 円</p>", encoding="utf-8")
     (root / EST).write_text(raw.replace("SE は 1,200,000 円", "SE の体制は 4 名"), encoding="utf-8")
@@ -334,20 +334,20 @@ def test_社内用の見積内訳は_名前が_で始まり_成果物一覧に�
     out = root / "deliverables"
     render.render(root, out, today="2026-12-20", office_fit="off")
     names = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
-    assert "10-pm/_DOC-P90_見積内訳_社内用.pptx" in names and not any(n.startswith("10-pm/DOC-P90") for n in names)
+    assert "10-PJ管理/DOC-P90_見積内訳_社内用/_DOC-P90_見積内訳_社内用.pptx" in names and not any(n.startswith("10-PJ管理/DOC-P90_見積内訳_社内用/DOC-P90") for n in names)
     idx = (out / "index.html").read_text(encoding="utf-8")
     assert "DOC-P90" not in idx and "見積内訳" not in idx
     assert "DOC-P90" in (out / "_trace.html").read_text(encoding="utf-8")
-    p01 = re.sub(r"<[^>]+>", " ", (out / "10-pm/DOC-P01_PJ計画書.html").read_text(encoding="utf-8"))
+    p01 = re.sub(r"<[^>]+>", " ", (out / "10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.html").read_text(encoding="utf-8"))
     assert "1,300,000" not in p01 and "1,600,000" not in p01 and "60,000" not in p01 and "単金" not in p01 and "人日" not in p01
     assert [i for i in spec_check.run(root, None, False).items if i["code"] == "K5"] == []
     from pptx import Presentation
-    deck = Presentation(str(out / "10-pm/_DOC-P90_見積内訳_社内用.pptx"))
+    deck = Presentation(str(out / "10-PJ管理/DOC-P90_見積内訳_社内用/_DOC-P90_見積内訳_社内用.pptx"))
     text = " ".join(sh.text_frame.text if sh.has_text_frame else " ".join(c.text for r in sh.table.rows for c in r.cells) if sh.has_table else ""
                     for s in deck.slides for sh in s.shapes)
     assert "社内用" in text and "1,300,000" in text and "上からの見積" in text and "予備費・リスクの積み" in text
     import build_pages
-    assert build_pages.INTERNAL(str(out / "10-pm"), ["_DOC-P90_見積内訳_社内用.pptx", "DOC-P01_PJ計画書.html"]) == {"_DOC-P90_見積内訳_社内用.pptx"}
+    assert build_pages.INTERNAL(str(out / "10-PJ管理/DOC-P90_見積内訳_社内用"), ["_DOC-P90_見積内訳_社内用.pptx", "DOC-P01_PJ計画書.html"]) == {"_DOC-P90_見積内訳_社内用.pptx"}
 
 
 # ---------------------------------------------------------------- 人ごとの集計（指摘 141）

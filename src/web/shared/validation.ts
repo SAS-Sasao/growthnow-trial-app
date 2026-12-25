@@ -46,6 +46,17 @@ export function numberError(value: string, { min, max, decimals = 0 }: NumberRul
   return min !== undefined && low ? `${show(min)}以上の数で入れてください。` : `${show(max ?? "")}以下の数で入れてください。`;
 }
 
+/** 文字の形の確認を作る。合わなければ誤りの文を返す（空は誤りにしない。必須は requiredError） */
+const shape = (pattern: RegExp, text: string) => (value: string) => (value === "" || pattern.test(value) ? undefined : text);
+
+export const postalCodeError = shape(/^\d{3}-\d{4}$/, "郵便番号は 999-9999 の形で入れてください。");
+export const phoneNumberError = shape(/^[0-9-]+$/, "半角の数字とハイフンで入れてください。");
+export const emailError = shape(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "メールアドレスの形で入れてください。");
+/** 全角カタカナ（長音・中点・空白を含む） */
+export const fullKanaError = shape(/^[ァ-ヿ 　]+$/, "全角カタカナで入れてください。");
+/** 半角か全角のカタカナ。振込の名義で使う括弧・点・ハイフンも通す */
+export const kanaError = shape(/^[ァ-ヿｦ-ﾟ 　()（）.．－-]+$/, "半角カナか全角カナで入れてください。");
+
 /** 日付（yyyy-mm-dd）が入れてよい範囲の外なら誤りの文。空は誤りにしない */
 export function dateRangeError(value: string, min?: string, max?: string): string | undefined {
   if (value === "") return undefined;

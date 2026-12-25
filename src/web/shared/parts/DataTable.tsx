@@ -18,6 +18,8 @@ interface ColumnBase<Row> {
   mono?: boolean;
   /** 初めの列の幅。社内の画面の字の大きさでの値で、字の大きさに合わせて伸び縮みする */
   width?: number;
+  /** 狭い幅で表を横に送るとき左に固定する列（番号・名前）。どの列にも無ければ先頭の列 */
+  pinned?: boolean;
 }
 
 /** 表の中で並べ替える列。並べ替えてよい列（sortable）は比べ方が要る */
@@ -202,6 +204,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     }
   };
 
+  const pinnedKey = (columns.find((c) => c.pinned) ?? columns[0])?.key;
+  const cellClass = (column: RemoteColumn<Row>, font?: string) =>
+    [column.align === "end" ? styles.end : font, column.key === pinnedKey ? styles.pinned : ""].filter(Boolean).join(" ") || undefined;
+
   const actionable = selection !== undefined || onActivate !== undefined;
   const pageKeys = shown.filter((row) => blockedReason(row) === null).map(rowKey);
   const allChecked = pageKeys.length > 0 && pageKeys.every((k) => selectedKeys.includes(k));
@@ -229,7 +235,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       {showTable && (
         <>
           <div className={styles.frame}>
-            <table className={styles.table}>
+            <table className={styles.table} data-multiple={multiple || undefined}>
               <caption className={styles.hidden}>{caption}</caption>
               <colgroup>
                 {multiple && <col className={styles.checkColumn} />}
@@ -265,7 +271,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         key={column.key}
                         scope="col"
                         aria-sort={column.sortable ? (direction ?? "none") : undefined}
-                        className={column.align === "end" ? styles.end : undefined}
+                        className={cellClass(column)}
                       >
                         {column.sortable ? (
                           <button type="button" className={styles.sort} onClick={() => toggleSort(column.key)}>
@@ -327,7 +333,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         </td>
                       )}
                       {columns.map((column, index) => (
-                        <td key={column.key} className={column.align === "end" ? styles.end : column.mono ? styles.mono : undefined}>
+                        <td key={column.key} className={cellClass(column, column.mono ? styles.mono : "")}>
                           {index === 0 && selected && <span className="ui-visually-hidden">選択中</span>}
                           {column.render(row) ?? EMPTY}
                           {index === 0 && reason && (

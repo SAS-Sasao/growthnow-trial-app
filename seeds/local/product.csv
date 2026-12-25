@@ -1,0 +1,4 @@
+product_code,product_name,product_name_kana,specification,maker_name,class_code,gtin,sales_unit,base_unit,units_per_sales_unit,lot_managed,serial_managed,expiry_managed,tax_code,sales_status,discontinued_on
+LOCALP0001,架空カテーテル A,,6Fr,架空メーカー甲,03,00000000000017,箱,本,10,true,false,true,T010,販売中,
+LOCALP0002,架空ガーゼ B,,30cm 角,架空メーカー乙,01,,箱,枚,100,true,false,true,T010,販売中,
+LOCALP0003,架空の収納箱 C,,大,架空メーカー乙,00,,個,個,1,false,false,false,T010,販売中,

@@ -176,6 +176,32 @@ def test_pa02_選べない理由のidは表ごとに違う(open_screen):
     assert sorted({i for i in ids if ids.count(i) > 1}) == []
 
 
+@pytest.mark.parametrize("side", ["internal", "portal"])
+@pytest.mark.parametrize("caption", ["受注の一覧", "まとめて操作する受注"])
+def test_pa02_390pxで横に送っても番号の列は左に固定(page, open_screen, caption, side):
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_screen("pa-02", side)
+    table = page.get_by_role("table", name=caption, exact=True)
+    expect(table.locator("tbody tr").first).to_be_visible()
+    number_head = table.locator("thead th").filter(has_text="受注番号")
+    index = number_head.evaluate("th => th.cellIndex")
+    number_cell = table.locator("tbody tr").first.locator("td").nth(index)
+    other_head = table.locator("thead th").nth(index + 1)
+    frame = table.locator("xpath=..")
+    frame.scroll_into_view_if_needed()
+    cells = (number_head, number_cell, other_head)
+    before = [c.bounding_box()["x"] for c in cells]
+    assert frame.evaluate("e => { e.scrollLeft = 200; return e.scrollLeft; }") > 0, "表の中が横に送れない"
+    after = [c.bounding_box()["x"] for c in cells]
+    assert after[2] < before[2], "ほかの列が動いていない"
+    assert after[:2] == pytest.approx(before[:2], abs=1), "番号の列が固定されていない"
+    # 固定した列の上に、送った列が重ならない
+    for cell in (number_head, number_cell):
+        assert cell.evaluate(
+            "c => { const r = c.getBoundingClientRect();"
+            " return c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }")
+
+
 # ---- PA-03
 def test_pa03_数の範囲の入れ方の例を欄に結ぶ(open_screen):
     page = open_screen("pa-03")

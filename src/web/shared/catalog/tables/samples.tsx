@@ -148,6 +148,7 @@ export function SearchPanelSample() {
             label: "受注日",
             value: conditions.orderDate,
             onChange: (orderDate) => setConditions({ ...conditions, orderDate }),
+            shortcuts: [{ label: "昨日まで", range: () => ({ from: "", to: "2026-11-30" }) }],
           },
         ]}
         numberRanges={[

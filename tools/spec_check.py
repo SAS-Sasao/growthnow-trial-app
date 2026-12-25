@@ -49,7 +49,10 @@
      TC4 回答待ちのテスト（期待値が回答待ちなのに pending が無い・pending の問合せが無いか回答済・回答待ちの一覧）/
      TC5 同じ決定表の規則を引く単体テストどうしの期待する状態の食い違い / TC6 結合テストの期待するエラーが通る機能・API・バッチの
      errors に無い・バッチだけにある（TC4〜TC6 の重さは中か低。汎用版 0.4.3）
-  U  単体テストと実装の側: U1 パターンの不足 / U2 出どころ・期待値 / 以下は --build だけ: U3 UT とテストの対応 /
+  LV テストの段ごとのシナリオの網羅（tools/level_cover.py。結合テストは内部結合と外部結合に分ける）:
+     LV1 内部結合（画面の遷移・業務フローの機能の受け渡し）/ LV2 外部結合（外部 IF ごとのシナリオと要る観点・相手と環境）/
+     LV3 総合（業務フロー・終わり・総合テストの観点）/ LV4 Gherkin の段のタグ（@外部結合・@総合）と仕様の段の食い違い
+  U  単体テストと実装の側: U1 パターンの不足 / U2 出どころ・期待値 / 以下は --build だけ: U3 UT とテストの対応（テストの抜けは、凍結して確定した feature の分だけ） /
      U4 契約のテストの飛ばし・除外・収集の失敗・失敗（tools/contract_tests.py）/ U5 確定の一覧との食い違い /
      U6 確定の一覧に無い契約のテスト（tools/test_lock.py。一覧が 1 つでもあればエラー。汎用版 0.7.12）
   M  原本の YAML の置き場所と meta（どの文書の元か。docs/documents.yaml）
@@ -58,7 +61,11 @@
   BO 業務全体図: BO1 呼び名・外部 IF の相手と向き・渡すものが原本に無い（図の下の注記と同じ判定）
   X  様式（templates/public/・docs/templates/）と対応表（documents.yaml・docs/templates/templates.yaml）の食い違い
   L  選択肢（docs/lists.yaml）: 原本の YAML の値が一覧に無い（Excel のプルダウンで選べない値になる）
-  N  成果物 ID（目録の id）: 形が DOC-{工程}{番号}[-{様式}] でない・重複する（目録の legend）
+  N  成果物 ID（目録の id）: 形が DOC-{工程}{番号}[-{様式}] でない・重複する（目録の legend）/
+     N3 生成した成果物一覧（DOC-X01）で作成する顧客提示の成果物と、成果物定義書（DOC-X04）の一覧表の成果物が食い違う（エラー。
+     render.py で作り直す） / N4 成果物定義書の記載の定義（docs/00-project/deliverable-definitions.yaml）が目録に無い成果物・章を指す、
+     形が違う（エラー）、定義書に載る成果物の章に定義が無い（警告）
+     N5 客先向けの生成物に社内の語がある（語は templates/standards/customer-words.yaml。内部管理と _ で始まるファイルは見ない）
   F  図: HTML の文書の章に figures（図）も no_figure（図が要らない理由）も無い・知らない図の種類
      （図で見せる層 ＋ 表で押さえる詳細の層。tools/diagrams.py の KINDS）
   P  業務の流れ（processes の flow）: P1 開始から辿れない・終了へ着かない・分かれ目の出口が 2 本未満・行き先が無い・
@@ -75,7 +82,7 @@
      W3 Excel のチーム・担当者に出す呼び名が 8 字を超える（stakeholders.yaml の abbr に略した呼び名を書く）/
      W4 L1〜L5 の名前が長く、Excel の L6 の列を広げた（原本に短い名前 label を書く）/
      W7 成果物の行の文書 ID・章の範囲が目録に無い / W8 作らない（廃止の）文書の行 / W9 作成が終わったのに生成したファイルが無い /
-     W10 章で分けた行が 3 行より多い / W11 業務・サブシステムで分かれる文書の行とファイルが 1 対 1 でない /
+     W10 章で分けた行が 3 行より多い・要件定義の文書を章の連続した範囲で重ならず全部の章を覆う形に分けていない / W11 業務・サブシステムで分かれる文書の行とファイルが 1 対 1 でない /
      W5 作業の前後関係（tools/wbs_deps.py。オーナー指摘 110）: 先に終わるはずの行の予定の終了が後の行の予定の開始より後・輪・
      after の ID が無い・同じ key の行が 2 つ・L6 の作業の並びや日付が逆（エラー）/ 同じ領域で後の行が先の行より上（警告）。
      先行は人が書いた after と、文書の目録の feeds・フェーズゲート・設計の CRUD と機能要件のデータ・テストの段から導いた先行（全部のフェーズ）/
@@ -91,6 +98,12 @@
      測る時が無い・納期・範囲・品質・費用の観点の欠け・TBD（警告）/
      O2 PJ の運営が無い・PJ 運営の記載事項（templates/checklists/pj-management.yaml）の空き（警告）・知らない節の名前（エラー）
      O3 開発計画（plan の development）が無い・開発の方針の空き（templates/checklists/dev-plan.yaml）・書いた工程と環境が大日程のフェーズ・インフラ方針の環境と食い違う（警告）・知らない節の名前（エラー）
+  PK PJ 開始前の取り決め（docs/00-project/kickoff.yaml。tools/kickoff.py。問いは templates/checklists/pj-kickoff.yaml）。原本がある案件だけ見る:
+     PK1 未記入（未定・TBD も）・値の形・相手と日の無い合意・期限の無い未合意・中身の無い対象外の理由・決める人に名前も部署も無い・原本が読めない /
+     PK2 合意の期限を過ぎた未合意 / PK3 値を読む原本が無い（どれも警告。--release でエラー）/
+     PK4 社内だけの値（利益率・リスク費・予備費の金額や率）が値付けの語と同じ行で客先向けの文書に出る（エラー。語だけ PK4.語・金額だけ PK4.値 は警告）/
+     PK5 アジャイルなのに契約前の確認の 9 項目の結果が済でない（警告。--release でエラー）/
+     PK6 公開のリポジトリに架空の印（meta.names: fictional）の無い参画者の名前（エラー）/ PK7 決める人・窓口の名前が無いか伏せ字（警告）
   Z  要件定義チームが作るテストと移行の計画（test-plan・migration-plan。tools/plan_docs.py）。PJ 計画（plan.yaml）がある案件だけ見る:
      Z1 全体テスト計画が無い・記載事項（templates/checklists/test-plan.yaml）の空き・単体・結合・総合・受入の段の欠け（警告）・
      知らない項目・段の名前の無い行（エラー）・品質の目標の数値に根拠も「仮」も無い（警告）/
@@ -126,11 +139,12 @@
      E4 改版の記録（docs/00-project/revisions.yaml）が読めない・形が違う（エラー。全文書の改版履歴が空になるため）/
         2 版目からの改訂の種別（内容・誤字・体裁）か承認者が無い・内容の改訂を発注元が承認していない・誤字・体裁だけの版に行や数字の差がある
         （作業中は警告・フェーズゲートはエラー。--gate-name を渡すと、その版の記録が無いことも出す）
-  Y  YAML と ID: Y1 YAML が読めない / Y2 同じ ID・同じ名前のファイルが 2 つ / Y3 指す ID が無い /
+  Y  YAML と ID: Y1 YAML が読めない / Y2 同じ ID（同じファイルの中も）・同じ名前のファイルが 2 つ / Y3 指す ID が無い /
      Y4 生きている行が削除にした行（status: 削除）を指す（警告。履歴の項目と決定の記録は見ない）/
      Y6 参照の項目の値が ID の形でない（SC-01a・SC01・SC－01・sc-01。どの検査も読まないので警告）/
      Y5 流れの書き方（{…}・[…]）で、引用符の無い値がカンマで切れている（{text: 1,000 件} は「1」になる。エラー。
-     project.yaml・docs/・specs/ の YAML の全部）
+     project.yaml・docs/・specs/ の YAML の全部）/
+     Y7 キーが引用符の無い true・false（前の版の道具が yes・no・on・off のキーを書き換えて保存した見込み。警告。原本は書き換えない）
   I  インフラ（tools/infra_docs.py。オーナー指示 2026-12-20）: I1 インフラ方針書（要件の infra-policy.yaml）が無い・記載事項
      （templates/checklists/infra-policy.yaml）の空き・セキュリティの観点（認証・権限・暗号・ネットワーク・ログ）の欠け・環境の欄の欠け
      （警告）、方針の行に項目・方針が無い・知らないデプロイのモード・無い環境を指す（エラー）/
@@ -164,13 +178,12 @@ import unicodedata
 import zipfile
 from typing import NamedTuple
 
-import yaml
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import id_shapes  # noqa: E402
 import deliverable_paths as DP  # noqa: E402
 import render_forms  # noqa: E402
 import req_model  # noqa: E402  （機能要件 → 業務・画面の遷移・共通の画面の点検。文書と同じ判定）
+import source_yaml as yaml  # noqa: E402
 import subsystems  # noqa: E402  （サブシステムごとに分けて作るときの割り当て。文書と同じ判定）
 import revisions  # noqa: E402  （改版の記録。文書と同じ読み方）
 import naming  # noqa: E402  （名前の決まり。オーナー指摘 102）
@@ -265,6 +278,24 @@ def walk(obj, key=None):
         yield key, obj
 
 
+def id_lines(path: pathlib.Path) -> dict[tuple[str, str], set[int]]:
+    """（一番上の欄の名前（items など）, id）→ その id の行の番号（1 から）。API の定義（paths）は x-id を見る。
+    ファイルを 1 回だけ読んで全部の id の表を作る（id ごとに読み直すと、重なりが多いときに何分も掛かる）。"""
+    def pairs(node):
+        return [(k.value, v) for k, v in node.value] if isinstance(node, yaml.MappingNode) else []
+
+    out: dict[tuple[str, str], set[int]] = {}
+    for key, v in pairs(yaml.compose(path.read_text(encoding="utf-8"), Loader=yaml.SafeLoader)):
+        name, rows = "id", v.value if isinstance(v, yaml.SequenceNode) else []
+        if key == "paths":
+            name, rows = "x-id", [op for _, ops in pairs(v) for _, op in pairs(ops)]
+        for row in rows:
+            for k, x in pairs(row):
+                if k == name and isinstance(x, yaml.ScalarNode):
+                    out.setdefault((key, x.value), set()).add(x.start_mark.line + 1)
+    return out
+
+
 def as_list(v) -> list:
     if v is None:
         return []
@@ -322,37 +353,50 @@ class Repo:
 
         # ID の登録簿（定義する場所は 1 つ。functions.yaml と詳細の画面は既存の ID を広げるだけ）
         self.ids: dict[str, str] = {}
+        self.rows: dict[tuple[str, str], list[str]] = {}   # （ID, ファイル）→ その ID の行がある欄（重なりを見る）
         self.deleted: dict[str, str] = {}   # 削除にした行（status: 削除。ID は使い回さないので行は残す）の ID → 置き換え先（replaced_by）
         defs = [(self.rp(n), d, False) for n, d in self.req.items()]
         defs += [(self.dp(n), d, n in EXTENDS) for n, d in self.design.items()]
         defs += [(DECISIONS, self.decisions, False)] if self.decisions else []
         for where, doc, extends in defs:
-            for it in items_of(doc) + ([i for i in doc.get("processes", []) if isinstance(i, dict)] if isinstance(doc, dict) else []):
+            rows = [("items", i) for i in items_of(doc)]
+            rows += [("processes", i) for i in doc.get("processes", []) if isinstance(i, dict)] if isinstance(doc, dict) else []
+            for key, it in rows:
                 if extends and it.get("id") in self.ids:
+                    self.rows.setdefault((it["id"], where), []).append(key)   # 要件の行を広げる（定義ではない）。ファイルの中の重なりは見る
                     continue
-                self.define(it.get("id"), where)
+                self.define(it.get("id"), where, key)
                 if it.get("id") and str(it.get("status") or "").strip() == "削除":
                     rb = it.get("replaced_by")
                     self.deleted[str(it["id"])] = "・".join(map(str, rb)) if isinstance(rb, list) else str(rb or "").strip()
         dmw = self.rp("data-model.yaml") if "data-model.yaml" in self.req else ""
         for a in (self.req.get("data-model.yaml") or {}).get("areas") or [] if dmw else []:   # データモデル（概念）の主題領域（DA-NN）
             if isinstance(a, dict):
-                self.define(a.get("id"), dmw)
+                self.define(a.get("id"), dmw, "areas")
         aw = self.dp("architecture.yaml") if "architecture.yaml" in self.design else ""
         for x in (self.design.get("architecture.yaml") or {}).get("data_protection") or [] if aw else []:   # 異常とデータの保護（DP-NN）
             if isinstance(x, dict):
-                self.define(x.get("id"), aw)
+                self.define(x.get("id"), aw, "data_protection")
         for x in (self.req.get("traceability.yaml") or {}).get("new") or []:   # 追跡表の現行に無い新規の行（TL-NN。items の行は上で登録）
             if isinstance(x, dict):
-                self.define(x.get("id"), self.rp("traceability.yaml"))
+                self.define(x.get("id"), self.rp("traceability.yaml"), "new")
         for eid, e in self.entities.items():
             self.define(eid, e["_file"])
         for rid, r in self.rules.items():
             self.define(rid, r["_file"])
         for api_id, _op in self.api_ops():
-            self.define(api_id, "openapi.yaml")
+            self.define(api_id, str((sd / "openapi.yaml").relative_to(root)), "paths")
         for where, ut in self.units:
             self.define(ut.get("id"), where)
+        at: dict[str, dict[tuple[str, str], set[int]]] = {}   # 重なりのあるファイル → id の行番号の表
+        for (i, where), keys in self.rows.items():
+            if len(keys) > 1:
+                if where not in at:
+                    at[where] = id_lines(root / where)
+                lines = "・".join(map(str, sorted(set().union(*[at[where].get((k, str(i)), set()) for k in keys]))))
+                rep.err("Y2", where, f"{i} が同じファイルの中に {len(keys)} 回ある{f'（{lines} 行目）' if lines else ''}。同じ物なら 1 つにまとめ、"
+                                     "別の物なら 1 つを残してほかを使っていない番号に付け直す（確定したテストの名前にある番号は変えない）。"
+                                     "付け直したら、その番号を指している所（ほかの原本・feature のタグ）も直す")
         # 要件の段の想定の画面（functional-requirements.yaml の screens）。指してよい ID。定義の場所は設計の画面一覧なので ids に入れない
         screens = self.req.get("functional-requirements.yaml", {}).get("screens")
         self.assumed_screens = {str(x["id"]) for x in screens or [] if isinstance(x, dict) and x.get("id")}
@@ -385,12 +429,13 @@ class Repo:
     def dp(self, name: str) -> str:
         return self.path.get(("design", name)) or f"{self.expected_dir(DESIGN_DIR, name) or DESIGN_DIR}/{name}"
 
-    def define(self, i, where):
+    def define(self, i, where, key="items"):
         if not i:
             return
         if i in self.ids and self.ids[i] != where:
             self.rep.err("Y2", where, f"{i} が 2 か所で定義されている（{self.ids[i]}）")
         self.ids[i] = where
+        self.rows.setdefault((i, where), []).append(key)
 
     def api_ops(self):
         for path, ops in (self.openapi.get("paths") or {}).items():
@@ -546,6 +591,23 @@ def check_flow_cuts(repo: "Repo", rep: Report):
                    f"値の全体を引用符で包む（{fixed}）。tools/quote_cuts.py でまとめて直せる")
             rep.err("Y5", p.relative_to(repo.root).as_posix(),
                     f"{c.line} 行: 引用符の無い値がカンマで切れている。{name}が「{c.head}」で切れ、残りは別の項目になっている。{how}")
+
+
+def check_bool_keys(repo: "Repo", rep: Report):
+    """Y7（警告）: 原本のキーが引用符の無い true・false。0.8 までの道具は yes・no・on・off のキーを真偽値に読み、書き戻すと true・false にした。
+    元の字は決められない（no か off か）ので、行と見込みを知らせるだけで書き戻さない。"""
+    for p in sorted({p for g in FLOW_GLOBS for p in repo.root.glob(g)}):
+        try:
+            hits = yaml.bool_keys(p.read_text(encoding="utf-8-sig", errors="replace"))
+        except yaml.YAMLError:   # Y1 が受け持つ
+            continue
+        for line, key in hits:
+            yes = key.lower() == "true"
+            was = "yes か on" if yes else "no か off"
+            twin = "" if yes else "。番号の no に直すときは、取り込みが足した同じ番号の空の行があれば消す"   # 残すと道具は後ろの空の行を読む
+            rep.warn("Y7", p.relative_to(repo.root).as_posix(),
+                     f"{line} 行: キーが {key} になっている。前の版の道具が {was} のキーを書き換えて保存した見込み。"
+                     f"元のキーに直す（ほんとうに {key} というキーなら引用符で包む）{twin}")
 
 
 # ---------------------------------------------------------------- 検査
@@ -1107,23 +1169,148 @@ def check_test_trace(repo: Repo, rep: Report, release: str | None):
         rep.add(level, code, where, msg)
 
 
+def check_level_cover(repo: Repo, rep: Report, release: str | None):
+    """LV1〜LV4 テストの段（内部結合・外部結合・総合）ごとのシナリオの網羅と段のタグ（tools/level_cover.py）。"""
+    import level_cover
+    for level, code, where, msg in level_cover.check(repo, release):
+        rep.add(level, code, where, msg)
+
+
 def check_unit_tests(repo: Repo, rep: Report):
+    """U3 テストの名前の UT 番号（どのテストも）と、テストの無い UT（凍結して確定した feature の分だけ。unit_test_scope）。"""
     tdir = repo.root / "tests/unit"
-    files = [p for p in tdir.rglob("test_*.py") if "internal" not in p.parts]
-    if not files:
-        return
     spec_ids = {ut.get("id") for _, ut in repo.units}
     found: set[str] = set()
-    for p in files:
+    for p in tdir.rglob("test_*.py"):
+        if "internal" in p.parts:
+            continue
         for m in re.finditer(r"def (test_\w+)", p.read_text(encoding="utf-8")):
-            ids = {f"UT-{n}" for n in re.findall(r"UT_?(\d{3})", m.group(1), flags=re.I)}
+            ids = {f"UT-{n}" for n in re.findall(id_shapes.TEST_NAME_UT, m.group(1), flags=re.I)}
             if not ids:
                 rep.err("U3", str(p.relative_to(repo.root)), f"{m.group(1)} に UT 番号が無い（仕様の外のテストは tests/unit/internal/ に置く）")
             for i in ids - spec_ids:
                 rep.err("U3", str(p.relative_to(repo.root)), f"{m.group(1)} の {i} が単体テスト仕様に無い")
             found |= ids
-    for i in sorted(spec_ids - found):
-        rep.err("U3", "tests/unit/", f"{i} のテストが無い")
+    if not repo.units:
+        return
+    for i, why in sorted(unit_test_scope(repo, rep, found).items()):
+        if i not in found:
+            rep.err("U3", "tests/unit/", f"{i} （{why}）のテストが無い")
+
+
+def unit_owners(repo: Repo, features: list[str]) -> dict[str, tuple[set[str], str]]:
+    """UT の ID → (受け持つ feature, その理由)。実装は feature ごとの周なので、UT はそれを作る feature に求める。
+    1. 機能を選ぶ: fn の列の先頭（無ければ出どころからたどった機能の全部）。ただし、作るモジュール（target.module）の機能
+       （modules.yaml の fn）に先頭が無く、fn の列の後ろにあれば、そちら（受注のデータを移行の道具で入れる UT は、移行が作る）
+    2. feature を選ぶ: その @FN を一番多く付けている feature。タグを付けた feature の全部にすると、ほかの feature の筋書きが
+       1 回触れただけの機能の分まで 1 周で求めることになる
+    3. 同じ数なら、その中で、作るモジュールの機能の @FN を一番多く付けている feature。絞れなければ全部（どの周でも求める）
+    どこかで手がかりが無ければ、手前の決め方に戻す。feature の無い UT は、全部の feature が対象になったときに求める。"""
+    import freeze_scope
+    tags: dict[str, dict[str, int]] = {}                           # 機能 → {feature: @FN を付けた回数}
+    for name, f in zip(features, repo.features):
+        for block in freeze_scope._tag_blocks(f):
+            for t in block:
+                if t.startswith("FN-"):
+                    tags.setdefault(t, {})
+                    tags[t][name] = tags[t].get(name, 0) + 1
+
+    def most(fns: list[str]) -> set[str]:
+        total: dict[str, int] = {}
+        for fn in fns:
+            for name, k in tags.get(fn, {}).items():
+                total[name] = total.get(name, 0) + k
+        return {n for n, k in total.items() if k == max(total.values())}
+
+    made = {str(m.get("id")): [str(x) for x in as_list(m.get("fn"))] for m in items_of(repo.d("modules.yaml"))}
+    derived = freeze_scope.functions_by_id(repo) if any(not ut.get("fn") for _, ut in repo.units) else {}
+    out: dict[str, tuple[set[str], str]] = {}
+    for _where, ut in repo.units:
+        uid = str(ut.get("id"))
+        written = [str(x) for x in as_list(ut.get("fn")) if str(x).startswith("FN-")]
+        fns = written[:1] or sorted(derived.get(uid, set()))
+        target = ut.get("target")
+        module = str(target.get("module")) if isinstance(target, dict) else ""
+        makes = made.get(module, [])
+        later = [fn for fn in written[1:] if fn in makes and fn in tags]
+        by = ""
+        if later and written[0] not in makes:
+            fns, by = later[:1], f"{module} が作る "
+        owners: set[str] = set()
+        why = []
+        for fn in fns:
+            top = most([fn])
+            note = f"{by}{fn} の @ が一番多い"
+            if len(top) > 1:
+                top = top & most(makes) or top
+                note = f"{by}{fn} の @ は同じ数で、" + (f"{module} の機能の @ が一番多い" if len(top) == 1 else "作るモジュールからも 1 つに絞れない")
+            if top:
+                owners |= top
+                why.append(note)
+        before = out.get(uid, (set(), ""))   # 番号の重なり（Y2）を直すまでの間も、どの行の受け持ちも落とさない
+        out[uid] = (before[0] | owners, "・".join(dict.fromkeys([x for x in [before[1], *why] if x])))
+    return out
+
+
+def unit_test_scope(repo: Repo, rep: Report, found: set[str]) -> dict[str, str]:
+    """テストが要る UT の ID → 受け持ちの feature とその理由: 最新の凍結の版の本文の features に入っていて、確定の一覧
+    （test_lock.py）がある feature の UT。まだ周の来ていない feature の分は求めない。受け持ちは unit_owners で決める。
+    feature ごとの UT の数と抜けの数（found に無い数）を情報の行に出す。"""
+    import freeze_scope
+    import test_lock
+    base = repo.root / freeze_scope.FEATURES_DIR
+    features = [p.relative_to(base).with_suffix("").as_posix() for p in repo.features]
+    locks = test_lock.load(repo.root)[0]
+    tag = test_lock.latest_spec(repo.root)
+    if not tag:
+        if locks:
+            rep.warn("U3", test_lock.LOCKS, "確定の一覧はあるが、凍結の版のタグ spec/v* が手元に無いので、単体テストの抜けを見ていない"
+                                            "（浅い checkout なら git fetch --tags）")
+        return {}
+    body = test_lock.git(repo.root, "tag", "-l", "--format=%(contents)", tag).stdout
+    line = re.search(r"^features: (.*)$", body, re.M)
+    names = line[1].split() if line else ["all"]   # features の行の無い版は、部分の凍結より前の形（全部の凍結）
+    if names == ["all"]:
+        frozen = set(features)
+    else:
+        frozen = set()
+        for n in names:
+            try:
+                frozen |= {pathlib.PurePosixPath(f).relative_to(freeze_scope.FEATURES_DIR).with_suffix("").as_posix()
+                           for f in freeze_scope._feature_files(repo.root, [n])}
+            except ValueError:
+                pass   # 凍結の後で消えた feature
+    # 一覧の名前は feature の名前（sales/order）・フォルダ（sales）・重ならないファイル名（order）
+    stems = [f.rsplit("/", 1)[-1] for f in features]
+    locked: set[str] = set()
+    for lock in sorted(locks):
+        key = lock.removesuffix(".feature")
+        hit = set()
+        for f in features:
+            parts = f.split("/")
+            called = ["/".join(parts[:i]) for i in range(1, len(parts) + 1)]
+            called += [parts[-1]] if stems.count(parts[-1]) == 1 else []
+            if any(test_lock.path_of(repo.root, n).stem == key for n in called):
+                hit.add(f)
+        if not hit:
+            rep.warn("U3", f"{test_lock.LOCKS}/{lock}.json",
+                     f"確定の一覧 {lock} が {freeze_scope.FEATURES_DIR} のどれにも当たらない（その分の単体テストの抜けは見ていない）")
+        locked |= hit
+    target = frozen & locked
+    owners = unit_owners(repo, features)
+    whole = target == set(features)
+    need = {i: f"{'・'.join(sorted(o))} の受け持ち。{why}" if o else "受け持ちの feature は無いが、全部の feature が確定した"
+            for i, (o, why) in owners.items() if o & target or (whole and not o)}
+    groups = [(f, [i for i in need if f in owners[i][0]]) for f in sorted(target)]
+    groups.append(("受け持ちなし", [i for i in need if not owners[i][0]]))
+    counts = " / ".join(f"{name}: UT {len(ids)} 件・抜け {len(set(ids) - found)} 件" for name, ids in groups if ids)
+    rest = sorted(i for i, (o, _) in owners.items() if not o and i not in need)
+    rep.add("info", "U3", "tests/unit/",
+            f"単体テストの抜け {len(set(need) - found)} 件" + (f"（{counts}）" if counts else "")
+            + f"。見るのは、凍結して確定した feature {len(target)} 本の UT {len(need)} 件（単体テスト仕様は全部で {len(repo.units)} 件）"
+            + (f"。受け持ちなしの {len(rest)} 件（{', '.join(rest[:3])}{' ほか' if len(rest) > 3 else ''}）は、全部の feature が確定したときに求める"
+               if rest else ""))
+    return need
 
 
 def check_contract_tests(repo: Repo, rep: Report):
@@ -1231,8 +1418,116 @@ def check_doc_ids(repo: Repo, rep: Report):
             seen.setdefault(x, did)
 
 
+def check_definition_list(repo: Repo, rep: Report):
+    """N3 成果物一覧（DOC-X01 の Excel）で「作成する」顧客提示の成果物と、成果物定義書（DOC-X04 の pptx）の一覧表の ID が食い違う。
+    どちらか一方がまだ無い（作らないと決めた・まだ生成していない）ときは見ない。"""
+    out = repo.root / DP.OUT
+    def made(pattern):   # 工程のフォルダの下も見る。名前が _ で始まるフォルダ（取込・社内向け）は見ない
+        return sorted(p for p in out.rglob(pattern) if not any(x.startswith("_") for x in p.relative_to(out).parts))
+    books = made("DOC-X01_*.xlsx")
+    decks = made("DOC-X04_*.pptx")
+    if not (books and decks):
+        return
+    try:
+        import openpyxl
+        from pptx import Presentation
+        import deliverable_spec as DS_
+        import tailor
+        wb = openpyxl.load_workbook(books[0], read_only=True, data_only=True)
+        rows = [[str(c) if c is not None else "" for c in r] for r in wb["成果物一覧"].iter_rows(values_only=True)]
+        head = next(i for i, r in enumerate(rows) if "ID" in r and "作成の要否" in r)
+        at = {name: rows[head].index(name) for name in ("ID", "作成の要否", "顧客提示", "状態")}
+        listed = {r[at["ID"]] for r in rows[head + 1:]   # 要否の欄が空の行（成果物一覧そのもの）は、いつも作る
+                  if r[at["ID"]].startswith("DOC-") and r[at["作成の要否"]] not in tailor.CREATE[1:] and r[at["顧客提示"]] != "内部管理"
+                  and r[at["状態"]] != "廃止"}
+        sure, waiting = set(), set()   # 決まった成果物の一覧と、確定待ち（案が作成する）の一覧
+        for sl in Presentation(str(decks[0])).slides:
+            for sh in sl.shapes:
+                if sh.name in (DS_.OVERVIEW_TABLE, DS_.PENDING_TABLE):
+                    for i in range(1, len(sh.table.rows)):
+                        did = sh.table.cell(i, 0).text.strip()
+                        if sh.name == DS_.OVERVIEW_TABLE:
+                            sure.add(did)
+                        else:
+                            waiting.add(did)
+        defined = {x for x in sure | waiting if x.startswith("DOC-")}   # 行が次の枚へ続くときの空の ID の升を除く
+    except Exception as ex:   # 読めない生成物は黙って通さない
+        rep.err("N3", f"{DP.OUT}/{decks[0].name}", f"成果物一覧と成果物定義書を読めない（{type(ex).__name__}: {ex}）。render.py で作り直す")
+        return
+    for missing, extra in ((sorted(listed - defined), sorted(defined - listed)),):
+        if missing:
+            rep.err("N3", f"{DP.OUT}/{decks[0].name}", f"成果物一覧で作成する成果物が定義書に無い（{'・'.join(missing[:6])}）。render.py で作り直す")
+        if extra:
+            rep.err("N3", f"{DP.OUT}/{decks[0].name}", f"定義書にある成果物を成果物一覧は作成するとしていない（{'・'.join(extra[:6])}）。render.py で作り直す")
+
+
+def check_definition_decisions(repo: Repo, rep: Report):
+    """N6 作成の要否を人が決めていない顧客提示の成果物（成果物定義書の確定待ち）。承認のゲートではエラー。"""
+    import deliverable_spec as DS_
+    import render_forms
+    try:
+        cat = render_forms.load_catalog(repo.root)[0]
+    except Exception:   # 目録が読めないことは N1・N2 が知らせる
+        return
+    if not any(str(d.get("id")) == DS_.DOC_ID for d in DS_.documents(cat)):
+        return
+    ids = [str(d["id"]) for d in DS_.pending(cat)]
+    if ids:
+        rep.warn("N6", "docs/00-project/tailoring.yaml", f"作成の要否を人が決めていない成果物が {len(ids)} 件ある（{'・'.join(ids[:6])}）。"
+                 "発注元と決め、tools/tailor.py set で記録する")
+
+
+def check_definitions(repo: Repo, rep: Report):
+    """N4 成果物定義書の記載の定義: 案件の原本の形と指す先、定義書に載る成果物の章の定義の抜け。"""
+    import customer_words
+    import deliverable_spec as DS_
+    import render_forms
+    import tailor
+    rel = DS_.PROJECT_FILE
+    catalog = render_forms.load_catalog(repo.root)[0]
+    docs = {str(d.get("id")): d for d in DS_.documents(catalog)}
+    if DS_.DOC_ID not in docs:
+        return
+    path = repo.root / rel
+    if path.is_file():
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as ex:
+            rep.err("N4", rel, f"読めない（{type(ex).__name__}）")
+            return
+        rows = data.get("documents") if isinstance(data, dict) else None
+        if data is not None and not isinstance(rows, list):
+            rep.err("N4", rel, "documents の並びが無い")
+        for n, row in enumerate(rows if isinstance(rows, list) else [], 1):
+            did = str(row.get("id") or "") if isinstance(row, dict) else ""
+            if did not in docs:
+                rep.err("N4", rel, f"documents の {n} 件目の id が目録に無い（{did or '空'}）")
+                continue
+            words = customer_words.find(yaml.safe_dump(row, allow_unicode=True), repo.root, definition=True)
+            if words:
+                rep.warn("N4", rel, f"{did} に社内の語がある（{'・'.join(words[:8])}）。定義書は発注元と合意する文書なので中身の言葉で書く")
+            numbers = {str(p.get("part")) for p in docs[did].get("parts") or [] if isinstance(p, dict)}
+            for p in row.get("parts") or []:
+                if not isinstance(p, dict) or not (p.get("part") or p.get("name")):
+                    rep.err("N4", rel, f"{did} の章に part（章の番号）も name も無い")
+                elif p.get("part") and str(p["part"]) not in numbers:
+                    rep.err("N4", rel, f"{did} の章 {p['part']} は目録に無い（足す章は name だけを書く）")
+    if docs[DS_.DOC_ID] not in DS_.targets(catalog):
+        return
+    defs = DS_.definitions(repo.root)
+    for d in DS_.targets(catalog):
+        did = str(d.get("id"))
+        mine = (defs.get(did) or {}).get("parts") or {}
+        chapters = [str(p.get("part")) for p in tailor.narrow(d).get("parts") or [] if isinstance(p, dict)]
+        missing = [c for c in chapters if not (mine.get(c) or {}).get("items")]
+        if missing:
+            rep.warn("N4", rel, f"{did} の章 {'・'.join(missing[:6])} に記載の定義が無い（定義書は章の冒頭の文だけになる）")
+        elif not chapters and not mine:
+            rep.warn("N4", rel, f"{did} に記載の定義が無い（定義書は概要だけになる）")
+
+
 FIG_KINDS = ("business_overview", "swimlane", "process_map", "states", "architecture", "org", "stakeholders", "influence", "scope", "interfaces",
-             "phases", "master_schedule", "gantt", "dev_stages", "dev_environments", "dev_change_flow", "doc_versions", "screen_map", "screen_flow", "estimate", "risks", "rfp", "escalation", "doc_review", "issue_flow", "risk_flow", "review_flow", "subsystems",
+             "phases", "master_schedule", "gantt", "dev_stages", "dev_environments", "dev_change_flow", "doc_versions", "screen_map", "screen_flow", "estimate", "risks", "rfp", "escalation", "doc_review", "change_flow", "issue_flow", "risk_flow", "review_flow", "subsystems",
              "v_model", "migration", "cutover", "design_screen_flow", "er", "er_physical", "data_flow",
              "environments", "data_areas", "data_area", "mig_tools", "cloud_overview", "system_flow")   # tools/diagrams.py の KINDS と同じ（tests で突き合わせる）
 
@@ -1615,6 +1910,24 @@ def _out_text(p: pathlib.Path) -> str:
         return ""
 
 
+def check_kickoff(repo: "Repo", rep: Report, release):
+    """PK1〜PK8 PJ 開始前の取り決め（tools/kickoff.py）。PK4（社内だけの値の混入）と PK6〜PK8（参画者の名前と連絡先）はいつも、ほかは取り決めの原本がある案件だけ見る
+    （原本が空・辞書でない・YAML として読めないときも PK1。独立レビュー F2）。知らせ（info）は数に入れない。"""
+    import kickoff
+    for level, code, msg in kickoff.exposure(repo.root):
+        (rep.err if level == "error" else rep.warn)(code, msg.split(":")[0], msg)
+    if not (repo.root / kickoff.FILE).exists():   # 取り決めの無い案件も、参画者の表の名前は見る（独立レビュー T1）
+        for level, code, msg in kickoff.name_findings(repo.root):
+            if level != "info":
+                (rep.err if level == "error" else rep.warn)(code, "docs/01-requirements/02-business/stakeholders.yaml", msg)
+        return
+    doc = kickoff.load(repo.root)
+    for level, code, msg in kickoff.check(doc, kickoff.load_checklist(repo.root), repo.root, release=release):
+        if level == "info":
+            continue
+        (rep.err if level == "error" else rep.warn)(code, kickoff.FILE, msg)
+
+
 def check_rate_exposure(repo: "Repo", rep: Report):
     """K5 客先向けの文書に単金が出ている（オーナー指摘 2026-12-20「単金は開発側の内部の管理。PJ 計画には載せない」）。
     見積の原本のうち客先向けの文書に出る文（社内だけの節と method.day_rate・internal_notes を除く）と、deliverables/ の生成物
@@ -1783,6 +2096,15 @@ def check_master_schedule(repo: "Repo", rep: Report):
             rep.warn("J2", where, f"大日程の {pid} の月が TBD だが、止めている問合せ（inquiry）・未決（question）が無い")
 
 
+def check_onboarding(repo: "Repo", rep: Report):
+    """OB1 案件概要（DOC-X05）の 2・3・8・9 章の元の欄の欠け / OB2 質問の窓口・決定の根拠の欠け / OB5 影響の要確認の組の残り。
+    中身は tools/onboarding.py の findings（案件概要の頁と同じ判定）。重さは check-levels.yaml。"""
+    import onboarding
+    srcs, _project = onboarding.load_sources(repo.root)
+    for code, where, msg in onboarding.findings(srcs):
+        rep.warn(code, where, msg)
+
+
 def check_pj_manage(repo: "Repo", rep: Report, release: str | None):
     """O1 PJ の目標と達成基準 / O2 PJ の運営 / O3 開発計画（tools/pj_manage.py の check・check_dev。記載事項の一覧の key で空きを見る）。
     plan.yaml が無ければ見ない。"""
@@ -1791,6 +2113,10 @@ def check_pj_manage(repo: "Repo", rep: Report, release: str | None):
     if not isinstance(doc, dict) or not doc:
         return
     where = repo.rp("plan.yaml")
+    import kickoff
+    ko = kickoff.load(repo.root)
+    if ko and not ko.get("_broken"):   # PJ 開始前の取り決めの開発方式を開発の方針の行として見る（PJ 計画書と同じ。tools/kickoff.py）
+        doc = {**doc, kickoff.ATTACH: ko}
     res = pj_manage.check(doc, release, pj_manage.load_checklist(repo.root))
     res += pj_manage.check_dev(doc, release, pj_manage.load_dev_checklist(repo.root), pj_manage.infra_environments(repo.root))
     for level, code, msg in res:
@@ -1851,7 +2177,8 @@ def check_wbs(repo: "Repo", rep: Report):
     W3 Excel のチーム・担当者の呼び名が 8 字を超える（stakeholders.yaml の abbr に短い呼び名を書く）/
     W4 L1〜L5 の名前が長く、Excel の L6 の列を広げた（原本に短い名前 label を書く）/
     W7 成果物の行の文書 ID・章の範囲が目録に無い / W8 作らない文書（廃止・テーラリング）の行と内部管理の文書の客先の作業 /
-    W9 作成が終わったのに生成したファイルが無い / W10 章で分けた行が 3 行より多い / W11 分かれる文書の行とファイルが 1 対 1 でない。
+    W9 作成が終わったのに生成したファイルが無い / W10 章で分けた行が 3 行より多い・要件定義の文書を章の連続した範囲で重ならず全部の章を覆う形に分けていない / W11 分かれる文書の行とファイルが 1 対 1 でない /
+    W12 大日程の第 1 階層・全体テスト計画の段がフェーズの原本の複数のフェーズを束ねている・原本の順でない（tools/wbs_phases.py）。
     作業（L6）を既定で展開した後の作業ごとに見る（tools/wbs_sheet.py の check。Excel と同じ展開）。"""
     import wbs_sheet
     doc = repo.r("plan.yaml")
@@ -1868,6 +2195,15 @@ def check_wbs(repo: "Repo", rep: Report):
             statuses = None
     where = repo.rp("plan.yaml")
     for level, code, msg in wbs_sheet.check(doc, statuses):   # 詳細な WBS が無くても、フェーズの古い名前は知らせる（W2。指摘 107）
+        (rep.err if level == "error" else rep.warn)(code, where, msg)
+    # W12 大日程の第 1 階層・全体テスト計画の段がフェーズの原本の単位で切れているか（tools/wbs_phases.py。オーナー 2026-12-25）
+    import wbs_phases
+    phs = wbs_phases.load_phases(repo.root)
+    for level, code, msg in wbs_phases.check(doc, phs):
+        (rep.err if level == "error" else rep.warn)(code, where, msg)
+    for level, code, msg in wbs_phases.check_levels(repo.r("test-plan.yaml"), phs):
+        (rep.err if level == "error" else rep.warn)(code, repo.rp("test-plan.yaml"), msg)
+    for level, code, msg in wbs_phases.check_kinds(repo.root, doc):   # 結合テストのシナリオの行を置くフェーズが無い（独立レビュー F9）
         (rep.err if level == "error" else rep.warn)(code, where, msg)
     if "wbs" not in doc:
         return
@@ -2098,11 +2434,24 @@ def check_subsystems(repo: "Repo", rep: Report):
             rep.warn("H3.短名" if level == "warn" and code == "H3" else code, where, msg)
 
 
+def check_customer_words(repo: Repo, rep: Report):
+    """N5 客先向けの生成物に社内の語がある（tools/customer_words.py）。"""
+    out = repo.root / DP.OUT
+    if not out.is_dir():
+        return
+    import customer_words
+    import tailor
+    internal = {str(d.get("id")) for d in (repo.catalog or {}).get("documents") or [] if tailor.info(d).get("show") == "内部管理"}
+    for rel, words in customer_words.scan(out, internal, repo.root).items():
+        rep.warn("N5", f"{DP.OUT}/{rel}", f"客先向けの文書に社内の語がある（{'・'.join(words[:8])}）。原本の文を、客先の言葉（役割の名前・文書の状態・中身）に直す")
+
+
 def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | None = None,
         features: list[str] | None = None) -> Report:
     rep = Report()
     repo = Repo(root, rep)
     check_flow_cuts(repo, rep)
+    check_bool_keys(repo, rep)
     check_refs(repo, rep)
     check_requirements(repo, rep)
     check_inquiry_candidates(repo, rep)
@@ -2114,6 +2463,10 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_backrefs(repo, rep)
     check_forms(repo, rep)
     check_doc_ids(repo, rep)
+    check_definition_list(repo, rep)
+    check_definitions(repo, rep)
+    check_definition_decisions(repo, rep)
+    check_customer_words(repo, rep)
     check_figures(repo, rep)
     check_doc_structure(repo, rep)
     check_revisions(repo, rep, release, gate_name)
@@ -2125,7 +2478,9 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_estimate_basis(repo, rep)
     check_rate_exposure(repo, rep)
     check_master_schedule(repo, rep)
+    check_onboarding(repo, rep)
     check_pj_manage(repo, rep, release)
+    check_kickoff(repo, rep, release)
     check_plan_docs(repo, rep, release)
     check_infra(repo, rep, release)
     check_wbs(repo, rep)
@@ -2155,6 +2510,7 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_gherkin(repo, rep, release)
     check_unit_spec(repo, rep)
     check_test_trace(repo, rep, release)
+    check_level_cover(repo, rep, release)
     if build:
         check_unit_tests(repo, rep)
         check_contract_tests(repo, rep)
@@ -2167,6 +2523,22 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     return rep
 
 
+BASICS = ("Y1", "Y2", "Y3", "G1")   # 途中の段でも残してはいけない: 読めない YAML・番号の重なり・実在しない ID・Gherkin の構文
+
+
+def run_basics(root: pathlib.Path) -> Report:
+    """BASICS のエラーだけを出す。その区分を出す検査だけを回すので速い（hooks の H8 がタスクの完了ごとに使う）。"""
+    rep = Report()
+    repo = Repo(root, rep)
+    if (root / common_scan.CANDIDATES).is_file():   # Repo が読まない原本（check_common が読む）
+        load_yaml(root / common_scan.CANDIDATES, rep)
+    check_refs(repo, rep)
+    check_flows(repo, rep)
+    parse_features(repo, rep)
+    rep.items = [i for i in rep.errors if i["code"] in BASICS]
+    return rep
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
@@ -2174,6 +2546,8 @@ def main() -> int:
     ap.add_argument("--features", nargs="+", metavar="名前", help="部分の凍結: --release spec と一緒に使う。凍結する feature"
                                                                 "（specs/features からの名前）に関わる指摘だけで止める")
     ap.add_argument("--build", action="store_true", help="テストの側も見る（単体テスト仕様との対応・契約のテストの飛ばしと除外・確定の一覧）")
+    ap.add_argument("--basics", action="store_true", help="読めない YAML・番号の重なり・実在しない ID・Gherkin の構文のエラーだけを"
+                                                          "速く見る（hooks の H8 と同じ検査）")
     ap.add_argument("--ready", choices=["design"], help="設計チームの入口で、要件定義が一通りできているかを確かめる（tools/req_ready.py）")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--gate-name", help="いま確かめているフェーズゲートの名前（req/vN・spec/vN）。このゲートの記録は格上げに数えない")
@@ -2184,6 +2558,8 @@ def main() -> int:
         ap.error("--record-gate は --release req か spec と一緒に使う")
     if a.features and a.release != "spec":
         ap.error("--features は --release spec と一緒に使う")
+    if a.basics and (a.release or a.build or a.ready):
+        ap.error("--basics は --release・--build・--ready と一緒に使わない")
     name = a.record_gate or a.gate_name
     if name and a.release and not (check_levels.GATE_NAME_RE.fullmatch(name) and name.startswith(a.release + "/")):
         ap.error(f"ゲートの名前は {a.release}/vN の形にする（{name}）")
@@ -2194,7 +2570,7 @@ def main() -> int:
         return 0 if res["ready"] else 1
     try:
         more = {"features": a.features} if a.features else {}
-        rep = run(pathlib.Path(a.root), a.release, a.build, name, **more)
+        rep = run_basics(pathlib.Path(a.root)) if a.basics else run(pathlib.Path(a.root), a.release, a.build, name, **more)
     except ValueError as e:
         ap.error(str(e))
     if a.record_gate:   # いま記録するので「記録がまだ無い」は言わない

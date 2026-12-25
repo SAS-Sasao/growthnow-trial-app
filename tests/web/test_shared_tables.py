@@ -31,9 +31,27 @@ def test_messages_jsonは原本の廃止を除く文言と順まで同じ():
     assert actual == expected
 
 
-def declarations():
+def split_dark(css):
+    """(端末が暗い配色のときの @media の中, それ以外)"""
+    dark, rest, pos = [], [], 0
+    for head in re.finditer(r"@media[^{]*prefers-color-scheme\s*:\s*dark[^{]*\{", css):
+        if head.start() < pos:
+            continue
+        depth, end = 1, head.end()
+        while end < len(css) and depth:
+            depth += {"{": 1, "}": -1}.get(css[end], 0)
+            end += 1
+        rest.append(css[pos:head.start()])
+        dark.append(css[head.end():end - 1])
+        pos = end
+    rest.append(css[pos:])
+    return "\n".join(dark), "\n".join(rest)
+
+
+def declarations(dark=False):
+    inside, outside = split_dark(strip_comments(read(TOKENS_CSS)))
     found = {}
-    for name, value in re.findall(r"(--[^\s:;{}()]+)\s*:\s*([^;{}]+)", strip_comments(read(TOKENS_CSS))):
+    for name, value in re.findall(r"(--[^\s:;{}()]+)\s*:\s*([^;{}]+)", inside if dark else outside):
         found.setdefault(name, []).append(value.strip())
     return found
 
@@ -72,6 +90,21 @@ def test_tokens_cssの値は原本と同じ(group):
         actual = found.get(name, [])
         if not actual or any(normalize(a) != normalize(value) for a in actual):
             wrong[name] = {"原本": value, "tokens.css": actual}
+    assert wrong == {}
+
+
+def test_tokens_cssの暗い配色の値は原本と同じで役割に漏れが無い():
+    color = ui_parts()["tokens"]["color"]
+    night = color["暗い配色"]
+    assert len(color["role"]) == 15 and sorted(night["role"]) == sorted(color["role"])
+    expected = {f"--base-{n}": t["$value"] for n, t in night["base"].items()}
+    expected.update({f"--color-{n}": "var(--base-%s)" % t["$value"].strip("{}").split(".")[-1]
+                     for n, t in night["role"].items()})
+    found = declarations(dark=True)
+    assert found, "tokens.css に prefers-color-scheme: dark の指定がまだ無い"
+    assert sorted(found) == sorted(expected)  # 漏れも、色のほかの値の差し替えも無い
+    wrong = {name: {"原本": value, "tokens.css": found[name]} for name, value in expected.items()
+             if any(normalize(a) != normalize(value) for a in found[name])}
     assert wrong == {}
 
 

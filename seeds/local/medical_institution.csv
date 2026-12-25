@@ -1,0 +1,2 @@
+institution_code,institution_name,institution_name_kana,institution_type,billing_code,office_code,sales_rep_no,closing_day_type,invoice_mail_required,lot_on_invoice,consignment_enabled,web_order_enabled,edi_enabled,edi_partner_code,postal_code,address,phone_no,trade_status,trade_stopped_on
+LOCAL001,架空の病院（手元の開発用）,,病院,LOCALB01,L001,LOCAL-E03,月末,false,false,false,true,false,,,,,取引中,

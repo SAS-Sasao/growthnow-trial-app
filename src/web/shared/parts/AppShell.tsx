@@ -15,13 +15,16 @@ export interface AppShellProps {
   anonymous?: boolean;
   /** 左のメニューを出さない（入口を本体に出すメニューの画面） */
   hideMenu?: boolean;
+  /** 見出しの右に足すもの（セッションの期限・ログアウト） */
+  headerTools?: ReactNode;
   children: ReactNode;
 }
 
-export function AppShell({ title, number, anonymous, hideMenu, children }: AppShellProps) {
+export function AppShell({ title, number, anonymous, hideMenu, headerTools, children }: AppShellProps) {
   const menuId = useId();
-  const { pathname } = useLocation();
-  const { user, menu, notices, helpTo, passwordChangeTo, loginTo, sessionExpired, menuOpen, setMenuOpen } = useShell();
+  const location = useLocation();
+  const { pathname } = location;
+  const { user, menu, notices, helpTo, helpHidden, passwordChangeTo, loginTo, sessionExpired, menuOpen, setMenuOpen } = useShell();
 
   useEffect(() => {
     document.title = title;
@@ -34,6 +37,8 @@ export function AppShell({ title, number, anonymous, hideMenu, children }: AppSh
   }
   const hasMenu = !anonymous && !hideMenu && !restricted && menu.length > 0;
   const shownUser = anonymous ? null : user;
+  // ヘルプを開くときは元の画面を覚える（戻ると入力が残る）
+  const helpState = (to: string) => (to === helpTo && pathname !== helpTo ? { from: location } : undefined);
 
   return (
     <div className={styles.shell}>
@@ -56,11 +61,16 @@ export function AppShell({ title, number, anonymous, hideMenu, children }: AppSh
           {shownUser && (
             <>
               <span>{shownUser.name}</span>
-              <span className={styles.role}>{shownUser.role}</span>
+              {shownUser.role && <span className={styles.role}>{shownUser.role}</span>}
             </>
           )}
           {!anonymous && notices !== undefined && <div className={styles.notices}>知らせ {notices}</div>}
-          <Link to={helpTo}>ヘルプ・問合せ窓口</Link>
+          {!helpHidden && (
+            <Link to={helpTo} state={helpState(helpTo)}>
+              ヘルプ・問合せ窓口
+            </Link>
+          )}
+          {headerTools}
         </div>
       </header>
       <div className={styles.body}>
@@ -72,7 +82,7 @@ export function AppShell({ title, number, anonymous, hideMenu, children }: AppSh
                 <ul>
                   {group.items.map((item) => (
                     <li key={item.label}>
-                      <NavLink to={item.to} end={item.end}>
+                      <NavLink to={item.to} end={item.end} state={helpState(item.to)}>
                         {item.label}
                       </NavLink>
                     </li>

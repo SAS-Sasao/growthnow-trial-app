@@ -20,7 +20,7 @@ export interface FrameProps {
   actions?: readonly Action[];
 }
 
-type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "hideMenu"> & { pattern: string; children: ReactNode };
+type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "hideMenu" | "headerTools"> & { pattern: string; children: ReactNode };
 
 export function PageFrame({ pattern, alerts, toasts, actions, tools, children, ...shell }: PageFrameProps) {
   return (

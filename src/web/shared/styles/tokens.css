@@ -56,6 +56,41 @@
   --ui-欄の高さ: calc(var(--size-押す所の最小) + var(--space-狭い));
 }
 
+/* 端末が暗い配色の設定のときの値。同じ名前の変数を替える。印刷は明るいまま */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --base-白墨: #e3eae7;
+    --base-薄い白墨: #b0beb9;
+    --base-夜の台紙: #131a18;
+    --base-夜の白紙: #1b2321;
+    --base-夜の帳面: #2a3532;
+    --base-夜の縞: #202927;
+    --base-夜の罫緑: #7a8d86;
+    --base-夜の細罫: #36423f;
+    --base-夜の藍: #93bce8;
+    --base-夜の煉瓦: #f09c8e;
+    --base-夜の琥珀: #ddae60;
+    --base-夜の常磐: #87c79f;
+    --base-夜の鼠: #a6b0ac;
+
+    --color-文字: var(--base-白墨);
+    --color-補足の文字: var(--base-薄い白墨);
+    --color-地: var(--base-夜の台紙);
+    --color-面: var(--base-夜の白紙);
+    --color-見出しの面: var(--base-夜の帳面);
+    --color-縞の面: var(--base-夜の縞);
+    --color-操作: var(--base-夜の藍);
+    --color-操作の文字: var(--base-夜の台紙);
+    --color-罫線: var(--base-夜の罫緑);
+    --color-細い罫線: var(--base-夜の細罫);
+    --color-焦点の枠: var(--base-夜の藍);
+    --color-エラー: var(--base-夜の煉瓦);
+    --color-注意: var(--base-夜の琥珀);
+    --color-完了: var(--base-夜の常磐);
+    --color-取り消し: var(--base-夜の鼠);
+  }
+}
+
 :root[data-side="portal"] {
   --ui-字: var(--font-携帯);
   --ui-押す所: var(--size-指で押す所);

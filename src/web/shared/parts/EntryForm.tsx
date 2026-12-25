@@ -1,0 +1,45 @@
+// 本人が入れる欄のまとまり（ログイン・パスワード）。Enter で主の操作を動かす。欄は縦 1 列
+import type { FormEvent, ReactNode } from "react";
+import { isComposing } from "./ime";
+import styles from "./EntryForm.module.css";
+
+export interface EntryFormProps {
+  /** 欄のまとまりの名前（読み上げに使う） */
+  label: string;
+  onSubmit: () => void;
+  /** 欄の上に置く見出し（システムの名前など） */
+  heading?: ReactNode;
+  /** このまとまりの中に置くボタンと入口。操作の帯を使う画面では省く */
+  actions?: ReactNode;
+  /** 欄の下の案内（利用の時間など） */
+  note?: ReactNode;
+  children?: ReactNode;
+}
+
+export function EntryForm({ label, onSubmit, heading, actions, note, children }: EntryFormProps) {
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    onSubmit();
+  };
+  return (
+    <form
+      className={styles.form}
+      aria-label={label}
+      noValidate
+      onSubmit={submit}
+      onKeyDown={(event) => {
+        // 変換の確定の Enter と Ctrl+Enter（操作の帯が受ける）では送らない
+        if (event.key === "Enter" && (isComposing(event) || event.ctrlKey)) event.preventDefault();
+      }}
+    >
+      {heading && <div className={styles.heading}>{heading}</div>}
+      <div className={styles.fields}>
+        {children}
+        {/* ボタンが帯にある画面でも Enter で送れるようにする */}
+        {!actions && <button type="submit" hidden />}
+      </div>
+      {actions && <div className={styles.actions}>{actions}</div>}
+      {note && <p className={styles.note}>{note}</p>}
+    </form>
+  );
+}

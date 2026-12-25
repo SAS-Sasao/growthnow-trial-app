@@ -4,15 +4,20 @@
 items:
 - id: UT-739
   target:
-    module: MD-19
-    function: MaintainContractPrice.search
+    module: MD-28
+    function: InternalRouter.get_contract_prices
   fn:
   - FN-037
   technique: 権限
+  aspect: 権限
+  error: UNAUTHENTICATED
+  decided_by:
+  - DC-194
+  - DC-199
   input:
-    利用者: 医療機関「架空総合病院」（H000000001） の注文の担当者（SH-08）
-    条件: 商品 P0000000000000000001（H000000001 と H000000002 の契約単価がある）
-  expected: H000000001 の契約単価 1 件だけ返す
+    利用者: 医療機関「架空総合病院」（H000000001） の注文の担当者（SH-08。医療機関向けのセッション）
+    要求: GET /api/internal/contract-prices?product_code=P0000000000000000001（社内向けの契約単価の検索 API-057。H000000001 と H000000002 の契約単価がある）
+  expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、契約単価を返さない。自分の医療機関の契約単価は Web 注文の商品の検索（API-015。UT-1562）で見る
 - id: UT-740
   target:
     module: MD-19
@@ -24,7 +29,9 @@ items:
     利用者: 営業事務（SH-02）
     条件: 医療機関 H000000001・判定日 2027-10-15
     契約単価: 2027-04-01〜2027-09-30（承認）・2027-10-01〜9999-12-31（承認）・2027-12-01〜（入力）
-  expected: 3 件を承認状態つきで返す（承認 2・入力 1）
+  decided_by:
+  - DC-199
+  expected: 判定日 2027-10-15 に当たる 2027-10-01〜9999-12-31（承認）の 1 件だけを承認状態つきで返す
 - id: UT-741
   target:
     module: MD-23
@@ -38,3 +45,18 @@ items:
     移すまとまり: 契約単価（180,000 件）
     前提: 投入の途中（90,000 件目）で止まる
   expected: そのまとまりは契約単価 0 件に戻る。入れ直すと 180,000 件（承認状態は全部 承認）
+# ---- 2026-12-25 改訂（INQ-204 の決め。DC-199）
+- id: UT-1564
+  target:
+    module: MD-19
+    function: MaintainContractPrice.search
+  fn:
+  - FN-037
+  technique: 同値分割
+  decided_by:
+  - DC-199
+  input:
+    利用者: 営業事務（SH-02）
+    条件: 医療機関 H000000001（判定日なし）
+    契約単価: 2027-04-01〜2027-09-30（承認）・2027-10-01〜9999-12-31（承認）・2027-12-01〜（入力）
+  expected: 3 件を承認状態つきで返す（承認 2・入力 1）

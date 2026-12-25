@@ -118,7 +118,7 @@ items:
   expected: 403 FORBIDDEN を返し、販売許可の結果を返さない
 - id: UT-112
   target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
-  fn: [FN-008]
+  fn: [FN-032, FN-008]
   technique: エラー
   aspect: 二重登録
   from: API-044#DUPLICATE_KEY
@@ -126,7 +126,7 @@ items:
   expected: 409 DUPLICATE_KEY を返し、医療機関 1000000001 の販売許可は 1 件のまま
 - id: UT-113
   target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
-  fn: [FN-008]
+  fn: [FN-032, FN-008]
   technique: エラー
   aspect: 入力の誤り
   from: API-044#MASTER_NOT_FOUND
@@ -134,7 +134,7 @@ items:
   expected: 422 MASTER_NOT_FOUND を返し、販売許可は作らない
 - id: UT-114
   target: {module: MD-19, function: MaintainMedicalInstitution.change_license}
-  fn: [FN-008]
+  fn: [FN-032, FN-008]
   technique: エラー
   aspect: 排他の衝突
   from: API-045#VERSION_CONFLICT

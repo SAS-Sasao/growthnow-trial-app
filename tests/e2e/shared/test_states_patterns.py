@@ -151,14 +151,60 @@ def test_開けて横送りが無い(page, open_screen, name, side):
     assert page.evaluate(OVERFLOW) <= 0, "390px で横送り"
 
 
-@pytest.mark.parametrize("name", ["tokens", "pa-02", "pa-15"])
-@pytest.mark.parametrize("side", SIDES)
-def test_端末がダークでも地と文字の色はtokensのまま(new_page, open_screen, rgb, side, name):
-    page = new_page(color_scheme="dark")
-    open_screen(name, side, target=page)
-    expect(page.locator("body")).to_have_css("color", rgb("文字"))
+def dark_rgb(role):
+    """暗い配色の役割の色を、ブラウザが返す rgb(…) の形にする。"""
+    dark = UI["tokens"]["color"]["暗い配色"]
+    value = dark["base"][dark["role"][role]["$value"].strip("{}").split(".")[-1]]["$value"]
+    return "rgb(%d, %d, %d)" % tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def expect_scheme(page, color, scheme):
+    expect(page.locator("body")).to_have_css("color", color("文字"))
     background = page.evaluate(
         "[document.body, document.documentElement].map(e => getComputedStyle(e).backgroundColor)"
         ".find(c => c !== 'rgba(0, 0, 0, 0)')")
-    assert background == rgb("地")
-    assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
+    assert background == color("地")
+    assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == scheme
+
+
+@pytest.mark.parametrize("name", ["tokens", "pa-02", "pa-15"])
+@pytest.mark.parametrize("side", SIDES)
+def test_配色は端末の設定に従い印刷は明るいまま(new_page, open_screen, rgb, side, name):
+    page = new_page(color_scheme="dark")
+    open_screen(name, side, target=page)
+    expect_scheme(page, dark_rgb, "dark")
+    page.emulate_media(media="print")
+    expect_scheme(page, rgb, "light")
+    light = new_page(color_scheme="light")
+    open_screen(name, side, target=light)
+    expect_scheme(light, rgb, "light")
+
+
+# 地の色の上に、窓の後ろの覆い（::backdrop）を重ねた色。[地, 重ねた後]
+COVERED = """(dialog, ground) => {
+    const style = getComputedStyle(dialog, '::backdrop');
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+    const g = canvas.getContext('2d');
+    const read = () => [...g.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    g.fillStyle = ground; g.fillRect(0, 0, 1, 1); const before = read();
+    g.fillStyle = '#010203'; g.fillStyle = style.backgroundColor;
+    if (g.fillStyle === '#010203') throw new Error('覆いの色が読めない: ' + style.backgroundColor);
+    g.globalAlpha = parseFloat(style.opacity); g.fillRect(0, 0, 1, 1);
+    return [before, read()];
+}"""
+
+
+def luminance(color):
+    return 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_ダークでも確認の窓の後ろの覆いは白っぽくならない(new_page, open_screen, side):
+    page = new_page(color_scheme="dark")
+    open_screen("state-confirm", side, target=page)
+    expect(page.locator("body")).to_have_css("color", dark_rgb("文字"))
+    page.get_by_role("button", name="受注を取り消す", exact=True).click()
+    dialog = page.locator("dialog[open]")
+    expect(dialog).to_be_visible()
+    ground, covered = dialog.evaluate(COVERED, dark_rgb("地"))
+    assert luminance(covered) <= luminance(ground), (ground, covered)

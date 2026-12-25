@@ -1,0 +1,3 @@
+institution_code,license_type_code,valid_from,valid_to,license_no,verified_on,verified_by
+LOCAL001,L001,2024-01-20,2027-01-19,架空-0001,2024-01-20,local-user-07
+LOCAL001,L002,2025-04-01,2031-03-31,架空-0002,2025-04-01,local-user-07

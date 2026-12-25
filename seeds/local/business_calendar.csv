@@ -1,0 +1,4 @@
+calendar_date,is_business_day,holiday_name
+2027-01-01,false,元日
+2027-01-11,false,成人の日
+2027-12-31,false,年末の休業

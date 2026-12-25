@@ -26,8 +26,54 @@ export const ORDER_LINE_STATUSES = [
 // 消費報告明細.読取方法（specs/design/sales/entities/EN-036.yaml の enum の順）
 export const CAPTURE_METHODS = ["バーコード", "手入力"] as const;
 
+// 利用者.利用状態（specs/design/sales/entities/EN-004.yaml の enum の順）
+export const USER_STATUSES = [
+  { value: "利用中", tone: "完了" },
+  { value: "停止", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 利用者.利用者区分のうち、画面で選ぶ値（specs/design/sales/entities/EN-004.yaml。バッチは選べない。DC-189）
+export const USER_TYPES = ["社員", "医療機関担当者"] as const;
+
+// 操作記録.結果（specs/design/sales/entities/EN-007.yaml の enum の順）
+export const OPERATION_RESULTS = [
+  { value: "成功", tone: "完了" },
+  { value: "拒否", tone: "エラー" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 医療機関.取引状態（EN-008）の enum の順
+export const TRADE_STATUSES = [
+  { value: "取引中", tone: "完了" },
+  { value: "取引停止", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 商品.販売状態（specs/design/sales/entities の enum の順）
+export const SALES_STATUSES = [
+  { value: "販売中", tone: "完了" },
+  { value: "販売終了", tone: "取り消し" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 契約単価.承認状態（specs/design/sales/entities の enum の順）
+export const APPROVAL_STATUSES = [
+  { value: "入力", tone: "注意" },
+  { value: "承認", tone: "完了" },
+  { value: "差し戻し", tone: "エラー" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
+// 販売許可の有効期限に添える言葉（SC-21・SC-06）
+export const LICENSE_EXPIRIES = [
+  { value: "期限が近い", tone: "注意" },
+  { value: "期限切れ", tone: "エラー" },
+] as const satisfies readonly { value: string; tone: StatusTone }[];
+
 export const STATUS_TABLE = {
+  取引状態: TRADE_STATUSES,
+  販売状態: SALES_STATUSES,
+  承認状態: APPROVAL_STATUSES,
+  販売許可の期限: LICENSE_EXPIRIES,
   受注明細: ORDER_LINE_STATUSES,
+  利用状態: USER_STATUSES,
+  操作結果: OPERATION_RESULTS,
   読取方法: CAPTURE_METHODS.map((value) => ({ value })),
 } as const satisfies Readonly<Record<string, readonly { value: string; tone?: StatusTone }[]>>;
 

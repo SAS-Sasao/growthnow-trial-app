@@ -1,0 +1,14 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-標準);
+  min-width: 0;
+}
+.section + .section {
+  margin-top: var(--space-広い);
+}
+.title {
+  padding: var(--space-狭い) var(--space-標準);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}

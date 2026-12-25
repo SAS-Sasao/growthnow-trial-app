@@ -8,10 +8,12 @@ export interface DetailPaneProps {
   /** 区画の名前（受注の中身 など）。番号と並べて見出しにする */
   title: string;
   onClose: () => void;
+  /** 画面を開いたときから出している空の区画。焦点を移さない */
+  keepFocus?: boolean;
   children: ReactNode;
 }
 
-export function DetailPane({ selectedNo, title, onClose, children }: DetailPaneProps) {
+export function DetailPane({ selectedNo, title, onClose, keepFocus = false, children }: DetailPaneProps) {
   const id = useId();
   const pane = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -19,13 +21,13 @@ export function DetailPane({ selectedNo, title, onClose, children }: DetailPaneP
 
   // 行を選んだら、その行を覚えて区画の見出しへ移る
   useEffect(() => {
-    if (selectedNo === null) return;
+    if (selectedNo === null || keepFocus) return;
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body && !pane.current?.contains(active)) {
       origin.current = active;
     }
     heading.current?.focus();
-  }, [selectedNo]);
+  }, [selectedNo, keepFocus]);
 
   if (selectedNo === null) return null;
 

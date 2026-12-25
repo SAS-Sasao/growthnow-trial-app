@@ -34,9 +34,9 @@ export function MasterEntryPage({ sections, ...frame }: FrameProps & { sections:
 }
 
 /** PT-09 メニュー。入口は本体に出すので、左のメニューは持たない */
-export function MenuPage({ notices, ...frame }: FrameProps & { notices?: ReactNode }) {
+export function MenuPage({ notices, headerTools, ...frame }: FrameProps & { notices?: ReactNode; headerTools?: ReactNode }) {
   return (
-    <PageFrame {...frame} pattern="PT-09" hideMenu>
+    <PageFrame {...frame} headerTools={headerTools} pattern="PT-09" hideMenu>
       <Zone name="知らせ">{notices}</Zone>
       <Zone name="業務の入口">
         <MenuEntries />
@@ -60,9 +60,14 @@ export function LoginPage({ entry, result, ...frame }: Omit<FrameProps, "number"
 }
 
 /** PT-13 本人の入力 */
-export function SelfEntryPage({ sections, result, ...frame }: FrameProps & { sections: ReactNode; result?: ReactNode }) {
+export function SelfEntryPage({
+  sections,
+  result,
+  anonymous,
+  ...frame
+}: FrameProps & { sections: ReactNode; result?: ReactNode; anonymous?: boolean }) {
   return (
-    <PageFrame {...frame} pattern="PT-13">
+    <PageFrame {...frame} anonymous={anonymous} pattern="PT-13">
       <Zone name="入力" narrow>
         {sections}
       </Zone>

@@ -166,7 +166,7 @@ items:
   expected: 200 を返し、明細 1 の単価・単価種別・金額は返さない（販売許可の結果は返す）。受注は 0 件のまま
 - id: UT-1046
   target: {module: MD-19, function: MaintainProduct.add_standard_price}
-  fn: [FN-007]
+  fn: [FN-034, FN-007]
   technique: 同値分割
   aspect: 正常
   decided_by: [DC-182]

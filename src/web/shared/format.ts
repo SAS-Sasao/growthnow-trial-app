@@ -62,6 +62,25 @@ export function formatDate(value: FormatValue): string {
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
+/** 日本時間の今日（yyyy-mm-dd） */
+export function todayJst(): string {
+  return new Date(Date.now() + JST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** 日本時間のその日の最初の時刻（API の「から」） */
+export const dayStartJst = (day: string): string => `${day}T00:00:00+09:00`;
+
+/** 日本時間のその日の最後の時刻。API の「まで」は以下の比べなので、DB の時刻の細かさ（マイクロ秒）まで入れる */
+export const dayEndJst = (day: string): string => `${day}T23:59:59.999999+09:00`;
+
+/** years 年前の同じ月日。その年に無い日（2 月 29 日）は 2 月 28 日 */
+export function yearsBefore(day: string, years: number): string {
+  const [year, month, date] = day.split("-");
+  const before = Number(year) - years;
+  const leap = before % 4 === 0 && (before % 100 !== 0 || before % 400 === 0);
+  return `${before}-${month}-${month === "02" && date === "29" && !leap ? "28" : date}`;
+}
+
 /** 日本時間の yyyy/m/d HH:mm。時差の書かれていない値は UTC として読む */
 export function formatDateTime(value: FormatValue): string {
   if (isEmpty(value)) return EMPTY;

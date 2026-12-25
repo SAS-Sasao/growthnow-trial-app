@@ -5,6 +5,8 @@ import { ActionBar, type Action } from "../../parts/ActionBar";
 import { AppShell } from "../../parts/AppShell";
 import { ShellProvider, type MenuGroup } from "../../parts/ShellProvider";
 import { ConflictNotice, useSubmitOnce } from "../../parts/Concurrency";
+import { CalendarTable, dayOfWeek } from "../../parts/CalendarTable";
+import { TargetTabs } from "../../parts/TargetTabs";
 import { FieldList } from "../../parts/FieldList";
 import { CheckField, DateField, MultiSelectField, NumberField, PasswordField, SelectField, TextField } from "../../parts/Fields";
 import { Code, DateText, DateTimeText, Flag, Money, Quantity } from "../../parts/Formats";
@@ -15,7 +17,8 @@ import { NoticeCounts, type NoticeCount } from "../../parts/NoticeCounts";
 import { Permitted } from "../../parts/Permitted";
 import { StatusMark } from "../../parts/StatusMark";
 import { message, messageForCode } from "../../messages";
-import { ORDER_LINE_STATUSES } from "../../statuses";
+import { APPROVAL_STATUSES, LICENSE_EXPIRIES, ORDER_LINE_STATUSES, SALES_STATUSES, TRADE_STATUSES } from "../../statuses";
+import { postalCodeError } from "../../validation";
 import styles from "../Catalog.module.css";
 
 export function ActionBarSample() {
@@ -170,6 +173,20 @@ export function StatusPartSample() {
           ))}
         </tbody>
       </table>
+      <p>
+        {TRADE_STATUSES.map((s) => (
+          <StatusMark key={s.value} kind="取引状態" status={s.value} />
+        ))}
+        {SALES_STATUSES.map((s) => (
+          <StatusMark key={s.value} kind="販売状態" status={s.value} />
+        ))}
+        {APPROVAL_STATUSES.map((s) => (
+          <StatusMark key={s.value} kind="承認状態" status={s.value} />
+        ))}
+        {LICENSE_EXPIRIES.map((s) => (
+          <StatusMark key={s.value} kind="販売許可の期限" status={s.value} />
+        ))}
+      </p>
     </div>
   );
 }
@@ -200,6 +217,40 @@ const ROLES = [
   { value: "sales", label: "営業事務" },
   { value: "manager", label: "経理の課長" },
 ];
+
+export function CalendarSample() {
+  const [month, setMonth] = useState(1);
+  const [changed, setChanged] = useState<Readonly<Record<string, boolean>>>({});
+  const business = (date: string) => changed[date] ?? (dayOfWeek(date) > 0 && dayOfWeek(date) < 6);
+  return (
+    <>
+      <TargetTabs
+        items={[1, 2, 3].map((m) => ({ value: String(m), label: `${m}月` }))}
+        value={String(month)}
+        onChange={(v) => setMonth(Number(v))}
+      />
+      <CalendarTable
+        caption="営業日カレンダーの見本"
+        year={2027}
+        month={month}
+        isOff={(date) => !business(date)}
+        columns={[
+          {
+            key: "business",
+            header: "営業日",
+            render: (date) => (
+              <CheckField
+                label={business(date) ? "営業日" : "休み"}
+                checked={business(date)}
+                onChange={(next) => setChanged({ ...changed, [date]: next })}
+              />
+            ),
+          },
+        ]}
+      />
+    </>
+  );
+}
 
 export function PermittedSample() {
   const [role, setRole] = useState("sales");
@@ -275,11 +326,13 @@ export function FieldSample() {
   const [urgent, setUrgent] = useState(false);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [password, setPassword] = useState("");
+  const [postal, setPostal] = useState("1000");
   const [submitted, setSubmitted] = useState(false);
   return (
     <div className={styles.section}>
       <NumberField label="数量" required showErrors={submitted} value={quantity} onChange={setQuantity} min={1} max={9999} unit="箱" hint="1〜9,999" />
       <TextField label="備考" value={note} onChange={setNote} maxLength={200} hint="例: 午後の便で届ける" />
+      <TextField label="郵便番号" code maxLength={8} check={postalCodeError} showErrors={submitted} value={postal} onChange={setPostal} />
       <DateField label="納品希望日" required showErrors={submitted} min="2026-12-01" value={date} onChange={setDate} hint="2026/12/1 以降" />
       <SelectField
         label="物流センター"
