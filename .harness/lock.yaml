@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
-harness_version: 0.8.5
-harness_commit: a5511e94e385ac1767d1ad21ea09b46d4125c3c4
+harness_version: 0.9.0
+harness_commit: bd95172a50872d98290b7fd2044a76498e9520b4
 payload: app
 created: '2026-12-19'
 synced: '2026-12-25'
@@ -475,7 +475,7 @@ files:
   tools/ci_shard.py: f0c3faedb22980e3d44ce7c52e7c0f39f8f1248c468f8d6c6574c3c04241e305
   tools/cloud_figure.py: 66a2fa8ee541d4a758454ad677e6c508e83a42ee0bc8d919682c81ec7cff676b
   tools/common_check.py: 030d898c656f7fc2af78a59d9813f37723602c30399ca23785ab4a10fbd82cab
-  tools/common_scan.py: 8dd4ddf3adf7570f560aa7b5e5e4a659d282555982883876539a053e4126743f
+  tools/common_scan.py: bf796580def43822e8d00416683823554d1dcfcb2470939fc17fd1b764873e31
   tools/contract_plugin.py: e5f1b08ab23922779dd25166a47a706a2940781487fc45c4d7266fd9a7fbdb48
   tools/contract_tests.py: 4dbd827990fcc7aa7a947e98799136f91562273f9c1a6a7c374a91f466d5fc2b
   tools/convert_xls.py: 8af9438dbf568a8473216b7370db6523468414715db6f3a57d3cae3ece87b51c
@@ -553,7 +553,7 @@ files:
   tools/runbook_sheet.py: 8783177b6372cc6b7b3df0ad730e2a9916c4410f3674741dbb1bda5676f827c5
   tools/site_links.py: fe9a8c8375361be608767cdd03b702d1fbf070b506489e15e024ff0fe1eca7da
   tools/source_yaml.py: b5111d3c56efb6686b485b093e1227adbea4d88ca016571876f94fafb6a849ee
-  tools/spec_check.py: 55d97c38da649e79057fac0e13a4c8ea38a240f39d631318032c4ba5d7c26f3f
+  tools/spec_check.py: dcc150e9ece4d809230c0b17cf2ff83c616ed4ad96579b0a1898b9ffe905d506
   tools/subsystems.py: 827feb9f2aed703b39cfba7aad8dfcbb90214b0b5571c54ba049d6ead91cf7fa
   tools/system_flow.py: 0b92912424596ae8fde1434af1c5d9e6ff067e98d228bed0f24ad1493ddd97b6
   tools/tailor.py: 57326b08de4749f59237ebb37e6e83636f89d527a46a7f8232f9693563b3fc22
