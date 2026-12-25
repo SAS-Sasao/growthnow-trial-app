@@ -309,3 +309,12 @@ items:
     priority: 中
     status: 未対応
 
+  - id: HF-034
+    date: "2026-12-25"
+    said: "U3 がテストの関数名から UT 番号を 3 桁だけ読む（re.findall(r\"UT_?(\\d{3})\")）。4 桁の UT は頭の 3 桁と取り違える。試しの枝で数えると、4 桁の UT 204 件（UT-1013・1055・1322〜1554 など）は試験があるのに「無い」と出て、3 桁の UT 28 件（UT-101・105・106・108・132〜155）は試験が無いのに「ある」と数えられた（test_UT_1322 を UT-132 と読む）。U3 の件数は 925 件と出るが、正しく読むと 721 件"
+    target: "tools/spec_check.py（check_unit_tests の UT 番号の読み取り。1119 行）"
+    want: "UT 番号は桁で切らずに数字の続きを全部読む（例 UT_?(\\d+)(?!\\d)）。4 桁の UT を持つ仕様で、読み取りの試験を足す"
+    evidence: ["tools/spec_check.py 1119 行", "tests/unit/master/party/test_master_party_institution_change.py 162 行（test_UT_1322 が UT-132 と読まれる）", "https://github.com/SAS-Sasao/growthnow-trial-app/pull/28"]
+    workaround: "試しの枝では道具を直さない（汎用版の道具）。数え直しは手元の読み取りで行い、実行の記録に件数を残した"
+    priority: 高
+    status: 未対応
