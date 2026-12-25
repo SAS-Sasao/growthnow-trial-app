@@ -17,6 +17,7 @@ items:
     inquiry: [INQ-102]
     role: 営業
     label: 営業
+    side: 発注元
     dept: 営業本部
     location: [本社, 営業所（6 か所）]
     count: 80
@@ -39,6 +40,7 @@ items:
     inquiry: [INQ-102]
     role: 営業事務
     label: 営業事務
+    side: 発注元
     dept: 営業本部の業務課
     location: [本社（13 名）, 営業所（6 か所に 2 名ずつ。12 名）]
     count: 25
@@ -58,6 +60,7 @@ items:
   - id: SH-03
     role: 物流（物流センターの事務の担当）
     label: 物流センターの事務
+    side: 発注元
     abbr: 物流の事務
     dept: 物流部
     location: [物流センター（2 拠点）]
@@ -78,6 +81,7 @@ items:
     inquiry: [INQ-102]
     role: 経理
     label: 経理
+    side: 発注元
     dept: 経理
     location: 本社
     count: 8
@@ -103,6 +107,7 @@ items:
     inquiry: [INQ-102]
     role: 品質保証・薬事の部署（回収と販売の許可の確認の責任者）
     label: 品質保証・薬事の部署
+    side: 発注元
     abbr: 品質保証・薬事
     dept: 品質保証・薬事の部署
     location: 本社
@@ -125,6 +130,7 @@ items:
     inquiry: [INQ-102]
     role: 情報システム部（発注元で RFP を出した部署・発注の窓口）
     label: 発注元の情報システム部
+    side: 発注元
     abbr: 発注元の情シス
     dept: 情報システム部
     location: 本社
@@ -150,6 +156,7 @@ items:
     inquiry: [INQ-102]
     role: 経営層の担当役員（決裁者）
     label: 経営層の担当役員
+    side: 発注元
     dept: 経営層
     location: 本社
     count: 1
@@ -169,6 +176,7 @@ items:
   - id: SH-08
     role: 医療機関の担当者（Web で注文する）
     label: 医療機関の注文の担当者
+    side: 発注元の取引先
     dept: 医療機関（病院・診療所・調剤薬局）
     location: 医療機関（600 機関）
     count: 1500
@@ -189,6 +197,7 @@ items:
     org: 医療機関
     role: 病院の預託在庫の消費を入力する担当者（タブレット）
     label: 病院の消費の報告の担当者
+    side: 発注元の取引先
     dept: 病院（預託在庫を置いている病院）
     location: 病院（85 か所）
     count: 340
@@ -206,6 +215,7 @@ items:
     inquiry: [INQ-104]
     role: 医療機関の請求書の受け手
     label: 医療機関の請求書の受け手
+    side: 発注元の取引先
     dept: 医療機関（病院・診療所・調剤薬局）
     location: 医療機関
     count: 1800
@@ -226,6 +236,7 @@ items:
     org: 医療機関
     role: 医療機関の EDI の持ち主
     label: 病院の EDI の持ち主
+    side: 発注元の取引先
     dept: 病院（EDI で注文を出す病院）
     location: 病院（18 機関）
     count: 18
@@ -241,6 +252,7 @@ items:
     inquiry: [INQ-103]
     role: 倉庫管理のシステムの持ち主（発注元の物流部）
     label: 倉庫管理のシステムの持ち主
+    side: 発注元
     dept: 物流部（保守は外部の会社に委託）
     location: 物流センター
     count: 3
@@ -261,6 +273,7 @@ items:
     inquiry: [INQ-103]
     role: 会計のシステムの持ち主
     label: 会計のシステムの持ち主
+    side: 発注元
     dept: 経理
     location: 本社
     count: 2
@@ -278,6 +291,7 @@ items:
     inquiry: [INQ-103]
     role: 仕入と買掛の案件の担当
     label: 仕入と買掛の案件の担当
+    side: 発注元
     dept: 購買部
     location: 本社
     count: 4
@@ -295,6 +309,7 @@ items:
     inquiry: [INQ-103]
     role: いまのパッケージの保守の会社（移行の元）
     label: いまのパッケージの保守の会社
+    side: 関係する外部
     dept: 外部の会社
     location: 保守の会社の事務所（遠隔で対応し、本番の移行の 3 日間は 1 名が本社に詰める）
     count: 3
@@ -312,13 +327,14 @@ items:
   - id: SH-16
     role: 開発側の PM
     label: 開発側の PM
+    side: 開発側
     dept: GrowthNow
     location: 開発側の事務所・発注元の本社（要件定義と受入テストの期間は週 2 日）
     count: 1
     decides:
       - 要件定義の進め方と日程
       - 問合せ一覧の送付
-      - "要件の承認（タグ req/vN）を求める時期（2027-05-28）"
+      - "要件の承認（承認した版を記録する）を求める時期（2027-05-28）"
       - "受入の関門で PR を承認する（発注元の受入テストの合格を条件にする）"
     interests: [要件の網羅と、未決・問合せの解消, 稼働 2028-01-11 に間に合う計画]
     meetings: [ステアリング会議, 要件定義の定例, 外部連携の調整会議, 仕入の案件との調整会議]
@@ -330,6 +346,7 @@ items:
   - id: SH-17
     role: 開発側の要件定義チーム
     label: 開発側の要件定義チーム
+    side: 開発側
     abbr: 要件定義チーム
     dept: GrowthNow
     location: 開発側の事務所・発注元の本社（要件定義と受入テストの期間は週 2 日）
@@ -346,12 +363,13 @@ items:
   - id: SH-18
     role: 開発側の設計チーム・実装チーム
     label: 開発側の設計・実装チーム
+    side: 開発側
     abbr: 設計・実装チーム
     dept: GrowthNow
     location: 開発側の事務所
     count: 14
     decides: []
-    interests: [承認した版（req/vN）の要件, 設計に要る項目の揃い]
+    interests: [承認した版の要件, 設計に要る項目の揃い]
     meetings: [要件定義の定例]
     source: [{file: CLAUDE.md, loc: "人の関門"}]
     open:
@@ -364,6 +382,7 @@ items:
     inquiry: [INQ-102]
     role: 経理の課長（与信の承認）
     label: 経理の課長（与信の承認）
+    side: 発注元
     dept: 経理
     location: 本社
     count: 1
@@ -384,6 +403,7 @@ items:
   - id: SH-20
     role: 本社の商品部（商品のマスタの登録・変更）
     label: 本社の商品部
+    side: 発注元
     dept: 商品部
     location: 本社
     count: 3
@@ -402,6 +422,7 @@ items:
     inquiry: [INQ-104]
     role: 営業（預託在庫を病院へ置く・補充する数を決める）
     label: 預託在庫の補充を決める営業
+    side: 発注元
     abbr: 預託の営業
     dept: 営業と同じ
     location: [本社, 営業所（6 か所）]
@@ -425,6 +446,7 @@ items:
     inquiry: [INQ-104]
     role: 経理（請求書の郵送の封入・発送）
     label: 経理（郵送の封入・発送）
+    side: 発注元
     dept: 経理
     location: 本社
     count: 2
@@ -498,7 +520,7 @@ communication:
   - what: 要件の承認の依頼
     from: SH-16
     to: [SH-06, SH-07]
-    how: ステアリング会議で承認を受け、workflow req-release でタグ req/vN を打つ
+    how: ステアリング会議で承認を受け、承認した版として記録する（以後の変更は改版として扱う）
     when: 2027-05-28 のステアリング会議
     decided_by: [DC-014]
   - what: 議事録
