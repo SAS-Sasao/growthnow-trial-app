@@ -46,7 +46,7 @@ curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 docker compose down         # DB のデータは残る
 ```
 
-## DB の利用者（3 つ。DC-197）
+## DB の利用者（3 つ。DC-197。手元だけ 4 つめの a5_reader）
 
 空の DB を作るときに `docker/db/10-init.sh` が、利用者を作る（`05-roles.sql`）、`app_owner` で `db/schema.sql` を流す、権限を付ける（`20-grants.sql`）の順に流す。
 
@@ -55,6 +55,7 @@ docker compose down         # DB のデータは残る
 | `app` | ふだんの読み書き | 全部の表の SELECT・INSERT・UPDATE・DELETE。ただし `operation_log` は SELECT と INSERT だけ。TRUNCATE と表の作成・変更はできない | `PGUSER`・`PGPASSWORD` | `POSTGRES_PASSWORD` |
 | `app_owner` | 表の作成と権限の文 | 表の持ち主 | `PGUSER_OWNER`・`PGPASSWORD_OWNER` | `DB_OWNER_PASSWORD`（無ければ `POSTGRES_PASSWORD`） |
 | `app_purge` | 5 年を過ぎた操作記録の削除（BT-14） | `operation_log` の SELECT と DELETE だけ | `PGUSER_PURGE`・`PGPASSWORD_PURGE` | `DB_PURGE_PASSWORD`（無ければ `POSTGRES_PASSWORD`） |
+| `a5_reader` | A5:SQL などの道具で DB を見る（手元だけ。下の「A5:SQL で見る」） | `session` 以外の全部の表の SELECT だけ。書けない（既定で読むだけの取引） | （アプリは使わない） | `DB_A5_READER_PASSWORD` |
 
 接続先とデータベースの名前（`PGHOST`・`PGPORT`・`PGDATABASE`）は 3 つで共通。管理者 `postgres` は初期化の最後にパスワードを消すので、コンテナの中からだけ使える。
 `.env` に `POSTGRES_USER` があっても使わない（利用者の名前は固定）。
@@ -80,6 +81,43 @@ bash docker/up.sh
 ```bash
 docker compose exec db psql -U app_owner -d growthnow -f /db/init/20-grants.sql
 ```
+
+## A5:SQL で見る（手元だけ）
+
+A5:SQL Mk-2 で手元の DB を見るための、見るだけの利用者 `a5_reader` を用意してある（`docker/db/30-a5-reader.sql`）。
+空の DB を作るとき（`APP_ENV=local`）に `10-init.sh` が作る。前から使っている DB には、db を起こした状態で次の 1 回を流す（何度流してもよい）:
+
+```bash
+bash docker/a5-reader.sh
+```
+
+接続の設定（A5:SQL の [データベース]-[データベース別名の追加と削除] →「追加」→「PostgreSQL（直接接続）」）:
+
+| 項目 | 値 |
+|---|---|
+| サーバー名 | `127.0.0.1` |
+| ポート番号 | `15432`（`.env` の `DB_PORT`） |
+| データベース名 | `growthnow`（`.env` の `POSTGRES_DB`） |
+| ユーザー ID | `a5_reader` |
+| パスワード | `.env` の `DB_A5_READER_PASSWORD`（`.env.example` の例は `change-me-a5-local-only`。手元だけで使う値に変える） |
+
+表と列の日本語名（論理名）を出す:
+
+- 全部の表と列に、エンティティ定義の論理名をコメントとして付けてある（`db/schema.sql`。試験 `tests/env/test_db_comments.py` が論理名と合うことを確かめる）
+- A5:SQL は、ER 図を割り当てていないときはコメントを論理名として使う。テーブルエディタのツールバーの「論理名で表示」にチェックを付けると、列の見出しが日本語名になる
+- 表の一覧と ER 図で日本語名を見たいときは、[データベース]-[ER図のリバース生成] で ER 図を作る（コメントが論理名に入る）
+- 番号を採る列（22 列）は、コメントに番号の採り方の注記が続く（例「ロット ID。シーケンス lot_lot_id_seq から取る」）ので、見出しが長く出る見込み（未確認）
+
+`a5_reader` について:
+
+- 書けない（INSERT・UPDATE・DELETE・TRUNCATE・表の作成は権限が無く、取引も既定で読むだけ）。試験 `tests/env/test_a5_reader.py`
+- 見えない表: `session`（セッション ID ハッシュ。認証の情報なので外した）。パスワードのハッシュは DB に無い（手元の代わりの認証が `local-data/files/auth/state.json` に持つ）
+- `app_user.idp_subject`（認証連携 ID）は見える。認証の仕組みの側の利用者の番号で、それだけではログインできないため外していない
+- アプリの利用者（画面でログインする人）ではない。`APP_ENV` が `local` でないときは作らない
+
+出典（A5:SQL Mk-2 の公式の頁）: 「データベース別名の追加と削除」（help/DBTree/add_db）・「A5:SQL Mk-2 から PostgreSQL への接続手順」（tips/pgdb_connect。2.7.0 以降は直接接続を推奨）・「論理名で列名表示」（help/TableEditor/logicalName）・「コメントの編集」（help/TableEditor/editComment）・「データベースにコメントをつけよう」（tips/other_comment_on）。
+
+未確認: 実物の A5:SQL での接続と日本語名の表示は確かめていない（上の手順は公式の頁から書いた）。
 
 ## pytest を回すとき
 
