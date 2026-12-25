@@ -290,4 +290,22 @@ items:
     workaround: "試しの枝では手で直さない（db/schema.sql は生成物）。試験 tests/env/test_db_comments.py は「。」の前を論理名として比べる"
     priority: 中
     status: 未対応
+  - id: HF-032
+    date: "2026-12-25"
+    said: "凍結して確定した feature だけを見る U3 で、sales/master に、まだ作っていない機能の UT が 7 件入った。移行の UT-701・720・741・844（対象は MD-23 ImportMigrationData。移行の feature の分）は fn の先頭が FN-033・035・037・047 なので master の受け持ちになった。出荷と預託の UT-216・217・218（MD-14 ImportShipments・MD-02 の預託の一覧）は FN-016 の @ の数が master 2・shipment 2 の同数で master になった"
+    target: "tools/spec_check.py（U3 の受け持ちの決め方）"
+    want: "UT の受け持ちは fn の先頭だけで決めず、対象のモジュールと関数（target）を作る feature も見る。@ の数が同数のときは決めずに警告にする。どの feature の受け持ちと判定したかを U3 の行に出す"
+    evidence: ["specs/unit/sales/FN-016.yaml 64・74・82 行", "specs/unit/sales/FN-033.yaml 28 行・FN-035.yaml 30 行・FN-037.yaml 28 行・FN-047.yaml 102 行", "https://github.com/SAS-Sasao/growthnow-trial-app/pull/28"]
+    workaround: "検査は外さず緩めず、統括に返した"
+    priority: 高
+    status: 未対応
+  - id: HF-033
+    date: "2026-12-25"
+    said: "実装の周で、設計と合わずに起こせなかった UT 7 件を変更の確認依頼の本文にだけ書き、実行の記録と問合せに番号で残さなかった。後で番号で引いても見つからなかった。U3 が 928 件を出していたので、受け持ちの 14 件も埋もれた"
+    target: "build-loop の Skill（周の終わりの記録）・tools/spec_check.py の出力"
+    want: "起こせなかった UT は、番号・理由・根拠の行を実行の記録の決まった欄（例 unwritten_tests）に残し、仕様の誤りは問合せに起票する。U3 は、この周の受け持ちの件数を別の行で先に出す"
+    evidence: ["docs/00-project/runs/20261225-0446-build.yaml", "https://github.com/SAS-Sasao/growthnow-trial-app/pull/28"]
+    workaround: "今回は実行の記録の notes に番号と理由を書いた"
+    priority: 中
+    status: 未対応
 

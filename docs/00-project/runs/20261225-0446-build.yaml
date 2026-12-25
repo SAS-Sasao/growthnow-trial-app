@@ -51,4 +51,6 @@ notes:
   - "12-25 10 時台: 統括の承認で、確定したステップ tests/steps/master/org/test_master_org_calendar_steps.py の 99 行を message から detail に直した（試験だけの commit 986fe87）。根拠は docs/02-design/00-architecture/architecture.yaml 274 行（RFC 9457 の形 type・title・status・detail）と openapi の components.schemas.Problem（message は無い）。実装に合わせた直しではない。feature の文と期待の文字は変えていない。手元でこのファイルを回して 24 件合格。確定の一覧（test-locks/master.json）の指紋は変えていない"
   - "tests/steps/access/test_access_steps.py の 1078 行の message は、パスワードの再設定の受付（POST /api/auth/password-reset の 202）の応答で、openapi の 202 の応答に message がある。エラーの応答とは別で、誤りではない"
   - "この誤りは 05:07 に赤を確かめた試験の中にあった。赤の理由が「まだ実装が無い」でなく試験の書き間違い（応答に無い項目）だったのに赤として通った。汎用版への要望 HF-030"
+  - "12-25 11 時台: 汎用版の main の spec_check（凍結して確定した feature だけを見る U3）で残る 14 件を 1 件ずつ分けた。足す試験は 0 件。仕様の側の誤り 7 件（UT-699・715・716・950・739・740・1354）は、周の中で「API の設計と合わずに起こせなかった」と分けたが、記録は変更の確認依頼の本文だけで、この記録と問合せに番号で残していなかった。まだ作っていない機能の分 7 件（移行の UT-701・720・741・844、出荷と預託の UT-216・217・218）は、UT の fn の先頭の機能がこの feature の受け持ちと判定されて入った"
+  - "14 件が周の終わりに見つからなかった理由: 当時の spec_check の U3 は全部の feature の UT を求めて 928 件を出し、この feature の受け持ちの 14 件がその中に埋もれた。周の中では「U3 は道具の不具合」と一括りにして、受け持ちの分を数えなかった。汎用版への要望 HF-032（受け持ちの決め方）・HF-033（起こせなかった UT を番号で記録に残す）"
 
