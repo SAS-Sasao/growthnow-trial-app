@@ -11,7 +11,7 @@ items:
     text: "発行: [顧客名は伏せる] 情報システム部"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "ヘッダの表 発行"}
     kind: 前提
-    route: {out_of_scope: "提案の手続きの情報（要件定義の対象外）。発行元の部署は stakeholder-analyst の入力"}
+    route: {out_of_scope: "提案の手続きの情報（要件定義の対象外）。発行元の部署はステークホルダー一覧（DOC-R12）の入力"}
   - id: RFP-002
     text: "発行日: 2027 年 1 月 10 日"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "ヘッダの表 発行日"}
@@ -21,7 +21,7 @@ items:
     text: "提案の締め切り: 2027 年 2 月 14 日"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "ヘッダの表 提案の締め切り"}
     kind: 制約
-    route: {out_of_scope: "提案の手続きの期限（要件定義の対象外。pm-planner の入力）"}
+    route: {out_of_scope: "提案の手続きの期限（要件定義の対象外。PJ 計画書（DOC-P01）の入力）"}
 
   # ---- §1.1 当社について（文 2・表 5）
   - id: RFP-004
@@ -403,7 +403,7 @@ items:
     text: "予算の上限は提示しない"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (4)"}
     kind: 前提
-    route: {out_of_scope: "見積もりの前提で要件ではない（estimator の入力）"}
+    route: {out_of_scope: "見積もりの前提で要件ではない（見積もりの入力）"}
   - id: RFP-073
     text: "医療機関の注文の画面は、スマートフォンでも使えること"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§5 (5)"}
@@ -420,7 +420,7 @@ items:
     text: "見積もり（開発と、5 年の保守）"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§6 (2)"}
     kind: 提出物
-    route: {out_of_scope: "提案の提出物で要件定義の対象外（提案の対象。保守 5 年は estimator の前提）"}
+    route: {out_of_scope: "提案の提出物で要件定義の対象外（提案の対象。保守 5 年は見積もりの前提）"}
   - id: RFP-076
     text: "似た案件の実績"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§6 (3)"}
