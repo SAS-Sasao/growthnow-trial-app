@@ -21,7 +21,7 @@ revisions:
   - version: req/v1
     date: 2026-12-19
     docs: [DOC-R00-DS, DOC-R11-IPA]
-    summary: "初版の作成（作成: 開発側の要件定義チーム）。業務要件定義書とシステム要件定義書の原本から作った"
+    summary: "初版の作成（作成: 開発側の要件定義チーム）。業務要件定義書とシステム要件定義書の内容から作った"
     approved_by: SH-07
   - version: req/v1
     date: 2026-12-19
@@ -56,7 +56,7 @@ revisions:
   - version: req/v1
     date: 2026-12-19
     docs: [DOC-P12-DS, DOC-P13-DS]
-    summary: "初版の作成（作成: 開発側の PM）。課題とリスクの原本から公的な様式に写した"
+    summary: "初版の作成（作成: 開発側の PM）。課題とリスクの一覧から公的な様式に写した"
     approved_by: SH-06
   - version: req/v1
     date: 2026-12-19

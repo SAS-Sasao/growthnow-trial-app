@@ -95,7 +95,7 @@ items:
   rejected:
   - '仮想マシンを自分で管理: OS の修正と冗長の構成を自分で持つ手間が増える（AR-06）'
   - 'サーバーレスの関数だけで作る: 締めと請求書の PDF の作成（NF-17）が実行時間の上限にかかる恐れがある（AR-06）'
-  - 'ARM64（Graviton）: 費用は下がるが、開発の環境と別のイメージを作る手間が増える。費用の差は estimator の見積で見直す'
+  - 'ARM64（Graviton）: 費用は下がるが、開発の環境と別のイメージを作る手間が増える。費用の差は見積で見直す'
   nf: [NF-02, NF-04, NF-11, NF-36]
   br: []
   source: [AR-06, IP-12, IP-21]
@@ -218,13 +218,13 @@ items:
   note: 開発側の社内で決まるまで確定にしない（版も書かない）
 - id: TS-14
   layer: API
-  choice: FastAPI と Uvicorn（ASGI）・Pydantic 2（入力の検査）・SQLAlchemy 2.0（Core と ORM）・psycopg 3（PostgreSQL のドライバ）。DB の表の作成と変更の文は tools/gen_ddl.py が作り、アプリの側で移行の道具（Alembic）を持たない
+  choice: FastAPI と Uvicorn（ASGI）・Pydantic 2（入力の検査）・SQLAlchemy 2.0（Core と ORM）・psycopg 3（PostgreSQL のドライバ）。DB の表の作成と変更の文はデータの設計から自動で作り、アプリの側で移行の道具（Alembic）を持たない
   status: 確定
   version: FastAPI 0.168.4・Uvicorn 0.58.0・Pydantic 2.14.4・SQLAlchemy 2.0.59・psycopg 3.3.11・python-multipart 0.0.37
   note: 版は PyPI で確かめた Python 3.13 に対応する安定版で、uv.lock で固める。SQLAlchemy は 2.1 系が出ているが、方式（DC-060）の 2.0 系にそろえた。python-multipart は multipart/form-data を受ける API（API-072）に FastAPI が使う。0.0.37 は 2026-12-24 に PyPI で確かめた最新の安定版で、Python 3.11 以上が要る
   default: false
   candidates: [FastAPI + SQLAlchemy 2.0, Django]
-  reason: API の定義は OpenAPI 3.1（specs/design/sales/openapi.yaml）で、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API。crosscutting）。悲観ロック（FOR UPDATE を付けた SELECT）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
+  reason: API の定義は OpenAPI 3.1 で書き、FastAPI は同じ形で要求と応答を検査できる（入力の検査の正は API）。悲観ロック（FOR UPDATE を付けた SELECT）・アドバイザリロック・楽観ロックの版の条件を SQLAlchemy の Core で書ける（DP-03〜DP-05）
   rejected:
   - 'Django: 管理の画面と ORM を持つが、画面は React で作り（TS-04）、表の定義は gen_ddl が作るため、持つ機能の多くを使わない'
   nf: [NF-10, NF-11]
@@ -300,7 +300,7 @@ items:
   version: pytest 9.2.0・pytest-bdd 9.0.1・Playwright 1.66.1・httpx 0.28.1
   default: false
   candidates: [pytest + pytest-bdd + Playwright]
-  reason: 仕様書（specs/features の Gherkin・specs/unit）から実装チームがテストを作り、E2E のエビデンスで受入を見る流れ（CLAUDE.md の人の関門）に合わせる。対応する OS とブラウザの組（DC-053）を Playwright で回す
+  reason: 仕様書（Gherkin のシナリオと単体テストの仕様）から実装チームがテストを作り、E2E のエビデンスで受入を見る流れに合わせる。対応する OS とブラウザの組（DC-053）を Playwright で回す
   rejected: []
   nf: [NF-39, NF-40, NF-41]
   br: []

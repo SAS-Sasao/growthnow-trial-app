@@ -114,7 +114,7 @@ items:
     status: 案
     default: false
     candidates: []
-    reason: "締めの処理で医療機関ごとの請求書の PDF を作る（NF-17・DC-041）。作り方は言語（TS-01）に合わせる。製品は原本に根拠が無いので選ばない"
+    reason: "締めの処理で医療機関ごとの請求書の PDF を作る（NF-17・DC-041）。作り方は言語（TS-01）に合わせる。製品は、要件に根拠が無いので選ばない"
     rejected: []
     nf: [NF-17]
     br: []

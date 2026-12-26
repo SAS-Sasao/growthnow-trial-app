@@ -298,7 +298,7 @@ crosscutting:
   ar: [AR-15]
   decided_by: [DC-084]
 - topic: 入力の検査
-  decision: 画面でも検査するが、正は API。API の要求の形は OpenAPI 3.1（specs/design/sales/openapi.yaml）で決め、Pydantic で型・桁・必須を確かめてから業務の決まり（決定表）を見る
+  decision: 画面でも検査するが、正は API。API の要求の形は OpenAPI 3.1 の定義で決め、Pydantic で型・桁・必須を確かめてから業務の決まり（決定表）を見る
   nf: [NF-31]
 - topic: 排他
   decision: 楽観ロックを既定にし（DP-03）、残りを減らす・番号を取る・締めと同じ医療機関に来る処理だけ行の悲観ロック（DP-04）。定時のジョブとワーカーの二重の起動は DB のアドバイザリロックで止める（DP-05）
