@@ -302,7 +302,7 @@ items:
   file: docs/02-design/01-functions/functions.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直した
   by: 画面設計の担当
@@ -313,7 +313,7 @@ items:
   file: specs/features/sales/access.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -324,7 +324,7 @@ items:
   file: specs/features/sales/reports.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -335,7 +335,7 @@ items:
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -346,7 +346,7 @@ items:
   file: specs/unit/sales/FN-034.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -357,7 +357,7 @@ items:
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -368,7 +368,7 @@ items:
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -379,7 +379,7 @@ items:
   file: specs/unit/sales/FN-042.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
@@ -390,7 +390,7 @@ items:
   file: specs/unit/sales/FN-043.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7c07ec52bed2
+  fingerprint: bf8513b1212e
   from: spec/v2
   result: 直した
   by: 画面設計の担当
