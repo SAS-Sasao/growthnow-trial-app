@@ -11,7 +11,7 @@ roles: [SH-02]
 pattern: PT-06
 slots: {header: [元の受注, 出荷したロット], lines: [返品]}
 actions:
-  - {label: 返品を登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
+  - {label: 返品を登録, kind: 主, confirm: MSG-04, note: F9（帯の文字は「登録」）か Ctrl+Enter}
   - {label: 開いた画面へ戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
@@ -39,7 +39,7 @@ fields:
 events:
 - {trigger: 画面を開いた（受注照会で明細を選んだ）, action: 元の受注の明細と出荷したロットを出す, api: API-004, fn: [FN-022]}
 - {trigger: 受注番号と明細番号を入れて Enter（メニューから開いた）, action: 元の受注の明細と出荷したロットを出す。返品できない状態の明細は、欄の下にその状態を出して返品の欄を使えなくする, api: API-004, fn: [FN-022]}
-- {trigger: 返品を登録のボタン（F9・Ctrl+Enter）, action: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫を直す。明細の状態を返品確定にし、次の締めでマイナスの請求の明細にする, api: API-033, fn: [FN-022, FN-025], next: SC-17, message: MSG-01}
+- {trigger: 返品を登録のボタン（F9・Ctrl+Enter）, action: 確認の窓（MSG-04）を出してから、返品をロット番号ごとに記録し、戻し先の物流センターの在庫を直す。明細の状態を返品確定にし、次の締めでマイナスの請求の明細にする, api: API-033, fn: [FN-022, FN-025], next: SC-17, message: MSG-01}
 - {trigger: 返品数量が出荷した数を超えた, action: 登録しない, api: API-033, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-033, message: MSG-C02}
 - {trigger: 開いた画面へ戻るのボタン（Esc）・受注照会から開いた, action: 入力が残っていれば捨ててよいかを確認して、受注照会へ戻る, next: SC-17, message: MSG-C12}
@@ -47,5 +47,6 @@ events:
 messages:
 - {id: MSG-01, kind: 完了, text: "返品を登録しました（返品番号 {返品番号}）。次の締めでマイナスの請求の明細になります", when: 登録できた, own: 返品番号と次の締めでの扱いを伝える}
 - {id: MSG-02, kind: エラー, text: 返品数量が、このロットで出荷した数からこれまでの返品を引いた数を超えています。ロット番号と返品数量を確認して入れ直してください, when: RETURN_QTY_OVER}
+- {id: MSG-04, kind: 確認, text: 返品を登録します。登録した返品は、画面から取り消せません。登録しますか, when: 返品を登録のボタンか F9 か Ctrl+Enter を押した}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {ref: MSG-C12}

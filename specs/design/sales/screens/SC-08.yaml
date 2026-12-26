@@ -21,7 +21,7 @@ actions:
   - {label: 探す, kind: 通常, note: F3}
   - {label: 条件を消す, kind: 通常, note: F4}
   - {label: 契約単価を変更, kind: 通常, note: 差し戻しか入力の行を選んだときは F9 か Ctrl+Enter}
-  - {label: 承認して当てる, kind: 通常, note: 営業所長が入力の行を選んだときは F9 か Ctrl+Enter。営業事務を兼ねる人にはキーを割り当てない}
+  - {label: 承認して当てる, kind: 通常, confirm: MSG-10, note: 営業所長が入力の行を選んだときは F9 か Ctrl+Enter。営業事務を兼ねる人にはキーを割り当てない}
   - {label: 差し戻す, kind: 通常, note: キーは割り当てない}
   - {label: 新しい契約単価を入れる, kind: 通常, note: F2}
   - {label: 一覧へ戻る, kind: 戻る, note: 上の帯の左。Esc}
@@ -66,7 +66,7 @@ events:
 - {trigger: 新しい契約単価を入れるのボタン（営業事務）, action: 登録の欄を空にする。入力が残っていれば捨ててよいかを確認する, message: MSG-C25}
 - {trigger: 契約単価を登録のボタン（営業事務）, action: 契約単価を承認状態 入力で登録する（承認の前は受注に当てない）, api: API-058, fn: [FN-036], message: MSG-01}
 - {trigger: 契約単価を変更のボタン（営業事務。入力・差し戻しのものだけ）, action: 契約単価を直す。差し戻しは入力に戻る, api: API-059, fn: [FN-036], message: MSG-C14}
-- {trigger: 承認して当てるのボタン（営業所長）, action: 契約単価を承認し、同じ組で期間が重なる古い行の適用終了日を閉じる, api: API-060, fn: [FN-036, FN-007], message: MSG-03}
+- {trigger: 承認して当てるのボタン（営業所長）, action: 確認の窓（MSG-10）を出してから、契約単価を承認し、同じ組で期間が重なる古い行の適用終了日を閉じる, api: API-060, fn: [FN-036, FN-007], message: MSG-03}
 - {trigger: 差し戻すのボタン（営業所長）, action: 差し戻し理由を入れさせて差し戻す, api: API-061, fn: [FN-036], message: MSG-04}
 - {trigger: 承認のとき、同じ日かその後に始まる期間がもうある, action: 承認しない, api: API-060, message: MSG-09}
 - {trigger: 承認した契約単価を直そうとした, action: 直さない（新しい適用開始日で登録させる）, api: API-059, message: MSG-05}
@@ -86,6 +86,7 @@ messages:
 - {ref: MSG-C10, vars: {対象: 契約単価}}
 - {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります。適用開始日を変えるか、もうある契約単価を開いて直してください, when: DUPLICATE_KEY, own: 重なる組（医療機関・商品・適用開始日）を示して直せるようにする}
 - {id: MSG-09, kind: エラー, text: 同じ期間に始まる単価がもうあります。差し戻して、新しい適用開始日で登録し直すよう伝えてください, when: PRICE_PERIOD_OVERLAP}
+- {id: MSG-10, kind: 確認, text: この契約単価を承認します。承認した契約単価は直せません。承認しますか, when: 承認して当てるのボタンか F9 か Ctrl+Enter を押した}
 - {ref: MSG-C12}
 - {ref: MSG-C25}
 - {ref: MSG-C01, when: VERSION_CONFLICT}

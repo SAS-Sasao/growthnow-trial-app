@@ -12,9 +12,9 @@ basis:
 pattern: PT-14
 slots: {guide: [案内]}
 actions:
-  - {label: ヘルプ・問合せ窓口, kind: 通常, note: 社内の利用者には F1}
-  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
-  - {label: ログインに戻る, kind: 戻る, note: 操作の帯}
+  - {label: ヘルプ・問合せ窓口, kind: 通常, note: 社内の利用者には F1。ログインしていないときは出さず、F1 も受けない}
+  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc。ログインしているときだけ出す}
+  - {label: ログインに戻る, kind: 戻る, note: 操作の帯。ログインしていないときだけ出し、Esc でも動く}
 layout:
   areas:
   - {name: 見出し, items: [メニューに戻る, 画面の名前, システムの名前], note: 上の帯に出す}

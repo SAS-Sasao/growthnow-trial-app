@@ -18,7 +18,7 @@ basis:
 pattern: PT-10
 slots: {entry: [見出し, 入口], result: [結果]}
 actions:
-  - {label: ログイン, kind: 主}
+  - {label: ログイン, kind: 主, note: 欄で Enter を押しても同じ}
   - {label: パスワードを忘れた方, kind: 通常}
 layout:
   areas:

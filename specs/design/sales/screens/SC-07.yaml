@@ -10,7 +10,7 @@ slots: {sections: [商品, 単位, 管理の要否, 標準単価の履歴]}
 actions:
   - {label: 商品を登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
   - {label: 商品を変更, kind: 通常, note: 変更で開いたときは F9 か Ctrl+Enter}
-  - {label: 標準単価を足す, kind: 通常, note: 変更で開き、標準単価の履歴のタブを開いているときは F9 か Ctrl+Enter}
+  - {label: 標準単価を足す, kind: 通常, confirm: MSG-05, note: 変更で開き、標準単価の履歴のタブを開いているときは F9 か Ctrl+Enter}
   - {label: 一覧へ戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
@@ -42,9 +42,9 @@ fields:
 - {name: 標準単価, area: 標準単価の履歴, io: 入力, maps_to: 標準単価.標準単価, type: "decimal(12,2)", required: true, min: 0.01, check: 販売単位あたり・税抜・小数 2 桁（DC-182）}
 events:
 - {trigger: 画面を開いた（マスタ一覧で選んだ）, action: 商品の全部の項目と標準単価の履歴を出す, api: API-053, fn: [FN-034]}
-- {trigger: 商品を登録のボタン, action: 商品を登録する, api: API-054, fn: [FN-034], message: MSG-C13}
+- {trigger: 商品を登録のボタン, action: 商品を登録する。完了の窓を閉じると、登録した商品を変更で開いた画面に替わり、標準単価の履歴のタブが押せる, api: API-054, fn: [FN-034], message: MSG-C13}
 - {trigger: 商品を変更のボタン, action: 商品を直す, api: API-055, fn: [FN-034], message: MSG-C14}
-- {trigger: 標準単価を足すのボタン, action: 標準単価を適用開始日つきで足し、前の行を閉じる, api: API-056, fn: [FN-034, FN-007], message: MSG-C13}
+- {trigger: 標準単価を足すのボタン, action: 確認の窓（MSG-05）を出してから、標準単価を適用開始日つきで足し、前の行を閉じる, api: API-056, fn: [FN-034, FN-007], message: MSG-C13}
 - {trigger: 高度管理医療機器で GS1 バーコード番号が無い, action: 登録・変更しない, api: [API-054, API-055], message: MSG-03}
 - {trigger: 登録でコードが重なった, action: 登録しない, api: API-054, message: MSG-C16}
 - {trigger: 医療機器分類か税区分がマスタに無い, action: 保存しない, api: [API-054, API-055], message: MSG-C22}
@@ -57,6 +57,7 @@ messages:
 - {ref: MSG-C14, vars: {対象: 商品}, when: 商品を変更のボタン}
 - {id: MSG-03, kind: エラー, text: 高度管理医療機器は GS1 バーコード番号が無いと登録できません。GS1 バーコード番号を入れてください, when: GTIN_REQUIRED}
 - {id: MSG-04, kind: エラー, text: 同じ期間に始まる単価がもうあります。適用開始日を、その単価より後の日にしてください, when: PRICE_PERIOD_OVERLAP}
+- {id: MSG-05, kind: 確認, text: 標準単価を足します。足した標準単価は直せません。足しますか, when: 標準単価を足すのボタンを押した}
 - {ref: MSG-C16, vars: {対象: 商品コードか GS1 バーコード番号}, when: DUPLICATE_KEY}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}

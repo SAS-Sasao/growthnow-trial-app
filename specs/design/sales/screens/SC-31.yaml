@@ -13,16 +13,16 @@ basis:
 pattern: PT-13
 slots: {sections: [申込, 新しいパスワード], result: [結果]}
 actions:
-  - {label: 再設定を申し込む, kind: 主}
-  - {label: パスワードを設定, kind: 通常}
-  - {label: ログインに戻る, kind: 戻る, note: 上の帯の左}
+  - {label: 再設定を申し込む, kind: 主, note: 欄で Enter を押しても同じ}
+  - {label: パスワードを設定, kind: 通常, note: 欄で Enter を押しても同じ}
+  - {label: ログインに戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
   - {name: 見出し, items: [ログインに戻る, 画面の名前, システムの名前], note: 上の帯に出す}
   - {name: 申込, items: [ログイン ID, 再設定を申し込む]}
   - {name: 新しいパスワード, items: [新しいパスワード, 新しいパスワード（確認用）, パスワードを設定]}
   - {name: 結果, items: [案内]}
-  - {name: 操作, items: [], note: 下の帯に出す。キーは出さず、ボタンだけを置く}
+  - {name: 操作, items: [], note: 下の帯に出す。キーの帯は出さず、ボタンだけを置く}
 fields:
 - {name: ログイン ID, area: 申込, io: 入力, maps_to: 利用者.ログイン ID, type: string(254), required: true}
 - {name: 新しいパスワード, area: 新しいパスワード, io: 入力, type: string(64), required: true, min: 12, max: 64, check: 字数は 12〜64 文字。よく使われるパスワード・ログイン ID を含むもの・今と同じものは登録させない}
