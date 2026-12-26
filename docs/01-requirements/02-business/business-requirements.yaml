@@ -530,6 +530,8 @@ processes:
     phase: PH-02
     kind: task
     actor: SH-02
+    means: screen
+    fn: [FN-023]
     ref: BR-013
     step: 営業事務が消費の報告を翌営業日までに確かめる
     label: 消費の報告を確かめる
@@ -649,7 +651,7 @@ processes:
     means: screen
     fn: [FN-026]
     step: PDF の請求書を医療機関が画面からダウンロードする（発行の知らせをメールで送る）
-    label: PDF の請求書を渡す
+    label: 請求書をダウンロードする
     inquiry: [INQ-016]
     source: [RFP-049]
     decided_by: [DC-041]
