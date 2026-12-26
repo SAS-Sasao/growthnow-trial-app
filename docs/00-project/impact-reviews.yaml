@@ -275,3 +275,25 @@ items:
   by: 画面設計の担当
   'on': '2026-12-26'
   note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+- id: AR-05>docs/02-design/00-architecture/architecture.yaml
+  origin: AR-05
+  file: docs/02-design/00-architecture/architecture.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 5292d90013f5
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 変わったのは理由の文の言い換えだけで、選んだ物（言語と作り）は同じ。設計の側の理由に、言い換えた文は無い
+- id: TS-13>docs/02-design/00-architecture/tech-stack.yaml
+  origin: TS-13
+  file: docs/02-design/00-architecture/tech-stack.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 074f2c53c656
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 理由の文を、要件の側と同じ言い方にそろえた。選んだ物（Terraform の仮置き）は同じ
