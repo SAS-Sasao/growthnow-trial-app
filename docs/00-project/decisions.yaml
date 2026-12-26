@@ -1631,5 +1631,5 @@ items:
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: []
-    affects: []
+    affects: [DOC-R14, DOC-R05, DOC-R06, DOC-R15, DOC-R16, DOC-P17, DOC-D05, DOC-T05, DOC-P90]
     supersedes: []
