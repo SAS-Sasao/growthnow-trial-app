@@ -16,3 +16,33 @@ waivers:
     reason: 画面は保存のときも必ず年を送る。年を送らない呼び方は呼び口だけに残り、そのときは年の外の日を確かめない。年を必須にするかは次の改訂で決める（INQ-205・DC-199）
     approved_by: オーナー
     until: "2027-01-31"
+  - code: PK4
+    where: deliverables/10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.html
+    about: 5%
+    reason: 結合テストの障害の割合の上限（5% 以内）で、社内の率ではない
+    approved_by: オーナー
+    until: "2027-01-31"
+  - code: PK4
+    where: deliverables/10-PJ管理/DOC-P01_PJ計画書/DOC-P01_PJ計画書.pptx
+    about: 5%
+    reason: 結合テストの障害の割合の上限（5% 以内）で、社内の率ではない
+    approved_by: オーナー
+    until: "2027-01-31"
+  - code: PK4
+    where: deliverables/40-テスト/40-テスト計画/DOC-T01_全体テスト計画書/DOC-T01_全体テスト計画書.html
+    about: 5%
+    reason: 結合テストの障害の割合の上限（5% 以内）で、社内の率ではない
+    approved_by: オーナー
+    until: "2027-01-31"
+  - code: PK4
+    where: deliverables/40-テスト/40-テスト計画/DOC-T01_全体テスト計画書/DOC-T01_全体テスト計画書.pptx
+    about: 5%
+    reason: 結合テストの障害の割合の上限（5% 以内）で、社内の率ではない
+    approved_by: オーナー
+    until: "2027-01-31"
+  - code: PK4
+    where: deliverables/10-PJ管理/DOC-P13-DS_リスク管理簿/DOC-P13-DS_リスク管理簿.xlsx
+    about: 3%・5%
+    reason: 公的な様式にある発生確率の書式の例（1%-3%・3%-5%・5%-10%）で、社内の率ではない
+    approved_by: オーナー
+    until: "2027-01-31"
