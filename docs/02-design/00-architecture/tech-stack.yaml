@@ -192,7 +192,7 @@ items:
   decided_by: [DC-012]
 - id: TS-12
   layer: PoC の置き場所
-  choice: Vercel（画面と API）と Neon（PostgreSQL 17）の無料の枠。本番のデータは入れない（IP-15 のとおり）
+  choice: Vercel（画面と API）と Neon（PostgreSQL 17）の提供元の枠（無料か有料かは使い方の決まりを確かめて決める。有料なら開発側が持つ）。本番のデータは入れない（IP-15 のとおり）
   status: 確定
   version: Neon の PostgreSQL 17（TS-02 とそろえる）
   default: true

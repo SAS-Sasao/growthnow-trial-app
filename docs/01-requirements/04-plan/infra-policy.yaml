@@ -7,7 +7,7 @@ meta: {title: インフラ方針, renders_to: [{doc: DOC-I01, part: "1"}]}
 principles:
   - {id: IP-01, name: 国内の 2 つの地域, text: "本番は AWS の東京の地域に置き、災害のときの待機の環境を大阪の地域に置く。データは国内の地域から出さない", nf: [NF-37, NF-43, NF-06], source: [AR-20]}
   - {id: IP-02, name: 同じコードから順に上げる, text: "環境は同じコード（IaC）から作り、開発 → 検証 → 受入 → 本番の順に、前の環境で確かめたものだけを上げる", nf: [NF-30], source: [AR-23]}
-  - {id: IP-03, name: PoC は本番と分ける, text: "要件定義の間に画面の見え方を確かめる PoC は、Vercel と Neon の無料の枠で作り、本番のデータは入れない。PoC の環境は設計の承認の後に消す", nf: [NF-33]}
+  - {id: IP-03, name: PoC は本番と分ける, text: "要件定義の間に画面の見え方を確かめる PoC は、Vercel と Neon の提供元の枠（無料か有料かは使い方の決まりを確かめて決める。有料なら開発側が持つ）で作り、本番のデータは入れない。PoC の環境は設計の承認の後に消す", nf: [NF-33]}
   - {id: IP-04, name: マネージドのサービスを使う, text: "マネージドのサービスを使い、OS の修正や冗長の構成を自分で持たない。費用は止まってよい時間と戻せる時点の目標を満たす最小の大きさから始める", nf: [NF-02, NF-36], source: [AR-06, AR-07]}
 
 environments:
@@ -23,7 +23,7 @@ selection:
   - {id: IP-12, name: アプリの実行基盤, policy: "ECS on Fargate。画面と API のコンテナを 2 つのゾーンに置き、定時のジョブは別のタスクで動かす", reason: "OS の修正を基盤の側に任せられ、台数を設定で増やせる", nf: [NF-02, NF-36, NF-11], source: [AR-06], status: 決定}
   - {id: IP-13, name: DB, policy: "Aurora PostgreSQL。書き込みと読み取りの 2 台を別のゾーンに置く", reason: "PostgreSQL 互換で、ある時点への復元と別の地域への写しがマネージドで使える", nf: [NF-05, NF-06], source: [AR-07, AR-17], status: 決定}
   - {id: IP-14, name: ファイルの置き場, policy: "S3 に請求書の PDF と連携のファイルを置き、保存期間を過ぎたものを消す設定を持つ", reason: "DB を大きくしない。保存期間ごとの消し方を設定で持てる", nf: [NF-22, NF-17], source: [AR-19], status: 決定}
-  - {id: IP-15, name: PoC の環境, policy: "Vercel（画面と API）と Neon（PostgreSQL）を無料の枠で使う", reason: "要件定義の間に AWS の環境を待たずに、画面の見え方を発注元に見せられる。本番の構成とは別物と割り切る", status: 決定}
+  - {id: IP-15, name: PoC の環境, policy: "Vercel（画面と API）と Neon（PostgreSQL）を提供元の枠で使う（無料か有料かは使い方の決まりを確かめて決める。有料なら開発側が持つ）", reason: "要件定義の間に AWS の環境を待たずに、画面の見え方を発注元に見せられる。本番の構成とは別物と割り切る。提供元の規約の原文は未確認で、無料の枠を仕事で使えるかは決まっていない", status: 決定}
 
 # クラウドの構成図（本番 ENV-05）。2026-12-21 設計の段 1 で足した（設計の途中の要件の直し）。値の詳しい版はインフラ設計（area・flow・component）
 # 根拠の AR は要件定義の方式の案（03-system/architecture.yaml）の ID。設計で足した方式（連携のワーカー AR-26・メールの送信 AR-27・
