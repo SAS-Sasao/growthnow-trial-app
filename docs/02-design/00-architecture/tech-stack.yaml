@@ -2,7 +2,7 @@
 # 入力: 要件の tech-stack.yaml（TS-01〜13 の案）・設計の architecture.yaml（AR・ADR・DP）・04-plan/infra-policy.yaml（IP-NN）・docs/00-project/decisions.yaml
 # - 2026-12-21 初回の設計。要件定義の段で入れた仮の値（Python 3.99 ほか）を、要件の案から作り直した。TS の ID は要件の案を引き継ぎ、設計で足したものは TS-14 から
 # - 2026-12-24 TS-08（帳票）と TS-14（API）を確定にして版を固めた（DC-093・DC-094）
-# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。開発側の社内の未決（IaC の道具）も 案 のまま
+# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。まだ決めていない IaC の道具も 案 のまま
 # - version は主な版（メジャー・マイナー）をここで固定する。パッチの版までの固定は lock ファイル（uv.lock・package-lock.json）で、env-engineer が環境を作るときに固める。
 #   lock で固めた版がここの主な版と違ったら、この行を直して決定の記録に残す（latest は使わない）
 # - env-engineer はこのファイルだけを読んで環境（Dockerfile・compose.yaml・.devcontainer）を用意する。status: 案 の行は環境に持ち込まない
