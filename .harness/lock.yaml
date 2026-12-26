@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
-harness_version: 0.10.0
-harness_commit: 845747bf70fa5095bc5c37aacb81181e50a90439
+harness_version: 0.10.1
+harness_commit: 31648afad0b3a638e1670512873c9f506fcc7df1
 payload: app
 created: '2026-12-19'
 synced: '2026-12-26'
@@ -435,7 +435,7 @@ files:
   tests/tools/test_nightly_plan.py: 670a403dcef7c35a92d30946b427ca94decf686f548fede1a7ebd6dbf9a90800
   tests/tools/test_no_legacy_paths.py: 2e074ef99e5e591026f9f7ea2042cd9e3c8fb027204d4ca85c16daafd73bece6
   tests/tools/test_no_phase_lists.py: a085dab596cf9491be71936d32ba6e68712d5a521fa113ef0726dc86c86a5730
-  tests/tools/test_onboarding.py: 9bc7ee6b1f69dae8201a20bc2d3d9d3e4fbc84d2cd1fb9eab75c5d40e927862e
+  tests/tools/test_onboarding.py: 8800bc918b0126d1294893cca291a46a6e06742059bfa6de05336269a33cd51f
   tests/tools/test_open_points.py: dd29bff3563aa59bb6dfcb4a94fc7d72a3215704341935476e01bb1bb56268d8
   tests/tools/test_ops_catalog.py: 1ce8c537300c09ec293e79137e90192bf5ad1b7cfa439f86804dafe4ab14229e
   tests/tools/test_ops_catalog_flow.py: e8707162f49f375737d26c16e393b611fade0ab65bbcc3d4201a95542718162d
@@ -568,7 +568,7 @@ files:
   tools/naming.py: 80ceb08a6444539534d8d3405dd098db03b4613fa013a1c21153be539c5c1a03
   tools/nightly_plan.py: e2966b642bc795acac1f59708d89aa1711789a0124d6c6bd80f845443905139d
   tools/office_export.py: c849669e0220221422aa3faeb27a54a5e95ff09160cf64ab68b9adddd4fcaa6a
-  tools/onboarding.py: 3637b3117a0c0bcf416766970bb76bdcdc410c636942982991cce9a0f2801adf
+  tools/onboarding.py: 911e50c13e8690c780da07d08452bf27006454f4fa234e2761accb222199aab4
   tools/ops_docs.py: c40ede2e13a8f65c7102e51683254b574e0ec8ec131055f746e95b9cb8faf136
   tools/org_layout.py: 6d24f6e56fbae209e5f46c5c8c01c9a23e66af1802d153e87595545de9dced88
   tools/people.py: 9fd3a7d811015a82ff76b045cfcb84e6775f63d6248c5d4d1190d5b78cb0f8b4
