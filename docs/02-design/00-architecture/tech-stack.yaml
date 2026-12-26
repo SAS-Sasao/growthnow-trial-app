@@ -1,8 +1,8 @@
 # 技術スタック（system-architect・設計チームの段 1）。方式設計書（DOC-D01）の 4 章の原本
 # 入力: 要件の tech-stack.yaml（TS-01〜13 の案）・設計の architecture.yaml（AR・ADR・DP）・04-plan/infra-policy.yaml（IP-NN）・docs/00-project/decisions.yaml
 # - 2026-12-21 初回の設計。要件定義の段で入れた仮の値（Python 3.99 ほか）を、要件の案から作り直した。TS の ID は要件の案を引き継ぎ、設計で足したものは TS-14 から
-# - 2026-12-24 TS-08（帳票）と TS-14（API）を確定にして版を固めた（オーナー決定。DC-093・DC-094）
-# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。開発側の社内の未決（IaC の道具）も 案 のまま
+# - 2026-12-24 TS-08（帳票）と TS-14（API）を確定にして版を固めた（DC-093・DC-094）
+# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。まだ決めていない IaC の道具も 案 のまま
 # - version は主な版（メジャー・マイナー）をここで固定する。パッチの版までの固定は lock ファイル（uv.lock・package-lock.json）で、env-engineer が環境を作るときに固める。
 #   lock で固めた版がここの主な版と違ったら、この行を直して決定の記録に残す（latest は使わない）
 # - env-engineer はこのファイルだけを読んで環境（Dockerfile・compose.yaml・.devcontainer）を用意する。status: 案 の行は環境に持ち込まない
@@ -28,7 +28,7 @@ items:
   br: []
   source: [AR-05]
   decided_by: [DC-057, DC-060]
-  note: 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38）。この案件の問合せにはしない
+  note: 本番の案件の言語はまだ決めていない（決めるのは開発側）
 - id: TS-02
   layer: RDB
   choice: PostgreSQL 17（本番・受入・検証・開発は Amazon Aurora PostgreSQL 17、PoC は Neon の PostgreSQL 17、手元は Docker の postgres:17）
@@ -209,7 +209,7 @@ items:
   status: 案
   default: true
   candidates: [Terraform]
-  reason: クラウドの構成はコードで持つ（AR-23・IP-71）。何で書くかは開発側の社内の未決（cc-sier の N41）で、既定の Terraform を仮置きにした。この案件の問合せにはしない。IaC はインフラのリポジトリが持つ
+  reason: クラウドの構成はコードで持つ（AR-23・IP-71）。何で書くかはまだ決めておらず、Terraform を仮置きにした。IaC はインフラのリポジトリが持つ
   rejected: []
   nf: [NF-06, NF-30]
   br: []
