@@ -128,6 +128,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   input: {受注番号: 'J00000000007（今の版 3）', 画面の版: 2, 利用者: kacho01}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 3 のまま
 - id: UT-148
@@ -152,6 +153,7 @@ items:
   technique: 境界値
   aspect: 境界値
   from: API-003#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/internal/orders, 受注日: 2027-04-01〜2027-04-30, 合う受注: 1001 件, 画面の上限: 1000 件}
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う受注が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。合う受注が 1,000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す
@@ -299,6 +301,7 @@ items:
   technique: デシジョンテーブル
   aspect: 入力の誤り
   from: RL-06#R8
+  pending: INQ-153
   decided_by: [DC-193]
   input: {受注番号: 'J00000000043（受注区分 預託補充・明細は PRD-0000000000000002 を数量 2・状態 確定・版 1）', 変える数量: 2 から 3, 医療機関の販売許可: 有効期限 2027-04-04, 変更の日: 2027-04-05}
   expected: 200 を返し、R15 の確定にはせず、明細は保留・保留理由 販売許可再確認になる。単価と金額は 0 のまま・版 2

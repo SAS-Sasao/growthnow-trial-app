@@ -1,8 +1,8 @@
 # 技術スタック（system-architect・設計チームの段 1）。方式設計書（DOC-D01）の 4 章の原本
 # 入力: 要件の tech-stack.yaml（TS-01〜13 の案）・設計の architecture.yaml（AR・ADR・DP）・04-plan/infra-policy.yaml（IP-NN）・docs/00-project/decisions.yaml
 # - 2026-12-21 初回の設計。要件定義の段で入れた仮の値（Python 3.99 ほか）を、要件の案から作り直した。TS の ID は要件の案を引き継ぎ、設計で足したものは TS-14 から
-# - 2026-12-24 TS-08（帳票）と TS-14（API）を確定にして版を固めた（オーナー決定。DC-093・DC-094）
-# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。開発側の社内の未決（IaC の道具）も 案 のまま
+# - 2026-12-24 TS-08（帳票）と TS-14（API）を確定にして版を固めた（DC-093・DC-094）
+# - status: 確定 は設計で決めたもの。客先の判断が要るものは status: 案 のまま残し、問合せの候補（C-SA-NN）を指す。まだ決めていない IaC の道具も 案 のまま
 # - version は主な版（メジャー・マイナー）をここで固定する。パッチの版までの固定は lock ファイル（uv.lock・package-lock.json）で、env-engineer が環境を作るときに固める。
 #   lock で固めた版がここの主な版と違ったら、この行を直して決定の記録に残す（latest は使わない）
 # - env-engineer はこのファイルだけを読んで環境（Dockerfile・compose.yaml・.devcontainer）を用意する。status: 案 の行は環境に持ち込まない
@@ -28,7 +28,7 @@ items:
   br: []
   source: [AR-05]
   decided_by: [DC-057, DC-060]
-  note: 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38）。この案件の問合せにはしない
+  note: 本番の案件の言語はまだ決めていない（決めるのは開発側）
 - id: TS-02
   layer: RDB
   choice: PostgreSQL 17（本番・受入・検証・開発は Amazon Aurora PostgreSQL 17、PoC は Neon の PostgreSQL 17、手元は Docker の postgres:17）
@@ -79,7 +79,7 @@ items:
   rejected:
   - 'スマートフォン・タブレットのアプリ: 端末を限らない決まりに合わず、配布と版の管理の手間が増える（AR-01）'
   - 'Next.js: サーバの側の描画を使わないため、Node.js のサーバを本番に 1 つ増やす理由が無い'
-  nf: [NF-12, NF-39, NF-40, NF-41, NF-10]
+  nf: [NF-12, NF-39, NF-40, NF-41, NF-47, NF-10]
   br: []
   source: [AR-01, AR-02, AR-03, AR-04]
   decided_by: [DC-019, DC-053, DC-060, DC-066]
@@ -209,7 +209,7 @@ items:
   status: 案
   default: true
   candidates: [Terraform]
-  reason: クラウドの構成はコードで持つ（AR-23・IP-71）。何で書くかは開発側の社内の未決（cc-sier の N41）で、既定の Terraform を仮置きにした。この案件の問合せにはしない。IaC はインフラのリポジトリが持つ
+  reason: クラウドの構成はコードで持つ（AR-23・IP-71）。何で書くかはまだ決めておらず、Terraform を仮置きにした。IaC はインフラのリポジトリが持つ
   rejected: []
   nf: [NF-06, NF-30]
   br: []
@@ -302,7 +302,7 @@ items:
   candidates: [pytest + pytest-bdd + Playwright]
   reason: 仕様書（specs/features の Gherkin・specs/unit）から実装チームがテストを作り、E2E のエビデンスで受入を見る流れ（CLAUDE.md の人の関門）に合わせる。対応する OS とブラウザの組（DC-053）を Playwright で回す
   rejected: []
-  nf: [NF-39, NF-40, NF-41]
+  nf: [NF-39, NF-40, NF-41, NF-47]
   br: []
   decided_by: [DC-060, DC-197]
   note: "httpx は 2026-12-24 に PyPI で確かめた。最新は 0.29.0 だが、lock にある Starlette 1.11.2 が full の追加の依存で求める範囲は 0.27.0 以上 0.29.0 未満なので、範囲の中の新しい版 0.28.1（Python 3.8 以上）にする。Starlette 1.11.2 の TestClient は httpx2 を先に読み、httpx で使うと非推奨の知らせを出す。動きは未確認で、環境に入れるときに確かめる。httpx で試験の口が動かないときは、環境を作る担当が httpx2 に替えてこの行を直す（DC-197）"

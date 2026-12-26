@@ -167,6 +167,7 @@ items:
   aspect: 排他の衝突
   from: API-089#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0001（今の版 6）
     画面で読んだ版: 5
@@ -193,6 +194,7 @@ items:
   technique: エラー
   from: API-090#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0001（今の版 7）
     画面で読んだ版: 6
@@ -207,6 +209,7 @@ items:
   technique: エラー
   from: API-091#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0001（今の版 8）
     画面で読んだ版: 7
@@ -220,6 +223,7 @@ items:
   technique: エラー
   from: API-092#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0010（利用状態 停止・今の版 3）
     画面で読んだ版: 2
@@ -808,6 +812,7 @@ items:
   fn:
   - FN-042
   technique: 同値分割
+  pending: INQ-117
   decided_by:
   - DC-188
   input:
@@ -838,6 +843,7 @@ items:
   - FN-042
   technique: 境界値
   aspect: 境界値
+  pending: INQ-117
   decided_by:
   - DC-188
   input:
@@ -854,6 +860,7 @@ items:
   technique: 境界値
   aspect: 境界値
   error: LOGIN_FAILED
+  pending: INQ-117
   decided_by:
   - DC-188
   input:
@@ -1048,6 +1055,7 @@ items:
   - FN-042
   technique: 状態遷移
   error: RESET_TOKEN_INVALID
+  pending: INQ-115
   decided_by:
   - DC-191
   input:
@@ -1063,6 +1071,7 @@ items:
   - FN-042
   technique: 状態遷移
   error: LOGIN_FAILED
+  pending: INQ-117
   decided_by:
   - DC-191
   input:

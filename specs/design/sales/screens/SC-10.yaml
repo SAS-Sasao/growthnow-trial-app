@@ -5,22 +5,23 @@
 id: SC-10
 purpose: 受注一覧・出荷一覧・預託在庫消費一覧を、帳票ごとの条件で絞って画面に出し、CSV（預託在庫消費一覧は PDF も）で取り出す
 roles: [SH-01, SH-02, SH-03, SH-04, 営業所長]
-inquiry: [INQ-177, INQ-114]
-decided_by: [DC-071, DC-156, DC-158, DC-186]
+inquiry: [INQ-177, INQ-114, INQ-207, INQ-208]
+decided_by: [DC-071, DC-156, DC-158, DC-186, DC-200, DC-204, DC-205, DC-206]
 pattern: PT-05
 slots: {report: [帳票を選ぶ], preview: [見本]}
 actions:
-  - {label: 画面に出す, kind: 主}
+  - {label: 画面に出す, kind: 主, note: F3}
+  - {label: 条件を消す, kind: 通常, note: F4}
   - {label: CSV で出す, kind: 通常}
   - {label: PDF で出す, kind: 通常}
-  - {label: メニューに戻る, kind: 戻る}
+  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 見出し, items: [メニューに戻る, 画面の名前, ログインした人], note: 上の帯に出す}
   - {name: 帳票を選ぶ, items: [帳票]}
-  - {name: 検索条件, items: [期間, 医療機関, 受注の状態, 物流センター, 病院, 消費報告の状態]}
-  - {name: 見本, items: [件数, 先頭の 50 行]}
-  - {name: 操作, items: [画面に出す, CSV で出す, PDF で出す, メニューに戻る]}
+  - {name: 検索条件, items: [期間, 医療機関, 受注の状態, 物流センター, 病院, 消費報告の状態, 条件を消すのボタン], note: はじめに出す条件は、期間と医療機関（預託在庫消費一覧では、期間と病院）。残りは、選んだ帳票で使う物だけを「ほかの条件」に入れる}
+  - {name: 見本, items: [件数, 先頭の 50 行], note: 画面の全体は送らず、見本の表の中だけを送る}
+  - {name: 操作, items: [ファンクションキー, 画面に出す, CSV で出す, PDF で出す], note: 下の帯に出す}
 search:
 - {name: 帳票, kind: 選択, type: "enum(受注一覧,出荷一覧,預託在庫消費一覧)"}
 - {name: 受注日, kind: 範囲, maps_to: 受注ヘッダ.受注日, type: date}
@@ -34,7 +35,7 @@ search:
 list:
   columns: [帳票ごとの項目（reports.yaml）]
   sort: [{by: 期間の日付, order: 昇順}, {by: 医療機関, order: 昇順}]
-  page: {size: 50, max: 5000, over: 帳票ごとの上限（出荷一覧 3000 行・預託在庫消費一覧 5000 行・受注一覧は API の上限）を超えたら条件を絞るよう出す}
+  page: {max: 5000, over: 帳票ごとの上限（出荷一覧 3000 行・預託在庫消費一覧 5000 行・受注一覧は API の上限）を超えたら条件を絞るよう出す}
 fields:
 - {name: 帳票, area: 帳票を選ぶ, io: 入力, type: "enum(受注一覧,出荷一覧,預託在庫消費一覧)", required: true, check: 帳票を選ぶと条件の欄が帳票に合わせて変わる}
 - {name: 受注日（から）, area: 検索条件, io: 入力, maps_to: 受注ヘッダ.受注日, type: date, check: 受注一覧のとき必須}
@@ -53,6 +54,7 @@ events:
 - {trigger: 画面に出すのボタン（受注一覧）, action: 受注一覧を画面に出す, api: API-003, fn: [FN-038], message: MSG-C10}
 - {trigger: 画面に出すのボタン（出荷一覧）, action: 出荷一覧を画面に出す, api: API-021, fn: [FN-039], message: MSG-C10}
 - {trigger: 画面に出すのボタン（預託在庫消費一覧）, action: 預託在庫消費一覧を画面に出す, api: API-028, fn: [FN-040], message: MSG-C10}
+- {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
 - {trigger: CSV で出すのボタン, action: 選んだ帳票の CSV を出す（出力として操作記録に残る）, api: [API-003, API-021, API-028], message: MSG-02}
 - {trigger: PDF で出すのボタン（預託在庫消費一覧だけ）, action: 預託在庫消費一覧の PDF を出す, api: API-028, fn: [FN-040], message: MSG-02}
 - {trigger: 上限を超えた, action: 出さない, api: [API-003, API-021, API-028], message: MSG-03}

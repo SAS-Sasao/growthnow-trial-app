@@ -4,7 +4,7 @@ id: SC-31
 purpose: パスワードを忘れてログインできない人が、ログイン ID を入れて再設定を申し込み、メールのリンクから新しいパスワードを決める（ログインの前に使う）
 roles: [SH-08, SH-09, SH-10]
 inquiry: [INQ-115, INQ-119]
-decided_by: [DC-103, DC-107, DC-174, DC-175, DC-178, DC-185, DC-188]
+decided_by: [DC-103, DC-107, DC-174, DC-175, DC-178, DC-185, DC-188, DC-200, DC-201, DC-205, DC-208]
 basis:
   - 再設定のリンクは 1 回だけ使え、30 分で切れる。登録の無いログイン ID の申込でも、あるときと同じ案内を出す（DC-103）
   - 同じログイン ID へ送る案内は 1 時間に 5 通まで。超えたときも同じ案内を出し、メールは送らない（DC-188）
@@ -13,16 +13,15 @@ basis:
 pattern: PT-13
 slots: {sections: [申込, 新しいパスワード], result: [結果]}
 actions:
-  - {label: 再設定を申し込む, kind: 主}
-  - {label: パスワードを設定, kind: 通常}
-  - {label: ログインに戻る, kind: 戻る}
+  - {label: 再設定を申し込む, kind: 主, note: 欄で Enter を押しても同じ}
+  - {label: パスワードを設定, kind: 通常, note: 欄で Enter を押しても同じ}
+  - {label: ログインに戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, システムの名前]}
-  - {name: 申込, items: [ログイン ID, 再設定を申し込む]}
-  - {name: 新しいパスワード, items: [新しいパスワード, 新しいパスワード（確認用）, パスワードを設定]}
+  - {name: 見出し, items: [ログインに戻る, 画面の名前, システムの名前], note: 上の帯に出す}
+  - {name: 申込, items: [ログイン ID, 再設定を申し込む], note: ボタンは箱の中だけに置き、下の帯は出さない}
+  - {name: 新しいパスワード, items: [新しいパスワード, 新しいパスワード（確認用）, パスワードを設定], note: ボタンは箱の中だけに置き、下の帯は出さない}
   - {name: 結果, items: [案内]}
-  - {name: 操作, items: [ログインに戻る]}
 fields:
 - {name: ログイン ID, area: 申込, io: 入力, maps_to: 利用者.ログイン ID, type: string(254), required: true}
 - {name: 新しいパスワード, area: 新しいパスワード, io: 入力, type: string(64), required: true, min: 12, max: 64, check: 字数は 12〜64 文字。よく使われるパスワード・ログイン ID を含むもの・今と同じものは登録させない}
@@ -32,7 +31,7 @@ events:
 - {trigger: 画面を開く（ログインの画面から）, action: 申込の区画を出す。新しいパスワードの区画は出さない}
 - {trigger: 再設定を申し込むのボタン, action: ログイン ID を送る。登録の有無にかかわらず同じ案内を出し、登録があればメールでリンクを送る, api: API-102, fn: [FN-050], message: MSG-01}
 - {trigger: メールのリンクから画面を開く, action: 新しいパスワードの区画を出す。申込の区画は出さない}
-- {trigger: パスワードを設定のボタン, action: リンクの値と新しいパスワードを送り、決め直す, api: API-103, fn: [FN-050], message: MSG-02}
+- {trigger: パスワードを設定のボタン, action: リンクの値と新しいパスワードを送り、決め直す。完了の窓を閉じると、ログインの画面へ移る, api: API-103, fn: [FN-050], next: SC-11, message: MSG-02}
 - {trigger: 確認用のパスワードが違う, action: 送らず、欄の下に出す, message: MSG-05}
 - {trigger: パスワードが決まりに合わない（PASSWORD_POLICY_VIOLATION）, action: 登録せず、合わない理由を欄の下に出す, api: API-103, fn: [FN-050], message: MSG-04}
 - {trigger: リンクの期限が切れた・もう使った（RESET_TOKEN_INVALID）, action: 変えず、申し込み直すよう出して申込の区画へ戻す, api: API-103, fn: [FN-050], message: MSG-03}

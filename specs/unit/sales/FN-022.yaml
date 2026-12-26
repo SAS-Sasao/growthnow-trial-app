@@ -32,6 +32,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-031#登録->取り消し
+  pending: INQ-218
   input: {返品: R00000000001（状態 登録）, 利用者: jimu01, 取り消しの理由: 誤登録}
   expected: 返品の状態が取り消しになる。受注明細の返品数量は 1 から 0 に戻る
 - id: UT-255
@@ -48,6 +49,7 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   from: EN-031#取り消し->禁止
+  pending: INQ-218
   input: {返品: R00000000002（状態 取り消し）, 操作: 登録に戻す}
   expected: 不正な状態の遷移の例外を投げ、返品は取り消しのまま
 - id: UT-257
@@ -56,6 +58,7 @@ items:
   technique: 状態遷移
   aspect: 入力の誤り
   from: EN-031#請求確定->禁止
+  pending: INQ-218
   input: {返品: R00000000003（状態 請求確定）, 利用者: jimu01, 操作: 取り消し}
   expected: 不正な状態の遷移の例外を投げ、返品は請求確定のまま（先に経理が請求書を取り消す）
 - id: UT-258
@@ -167,6 +170,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   input: {消費報告: C00000000001（今の版 2）, 画面の版: 1, 明細 1 の消費数量: 2 から 3}
   expected: 409 VERSION_CONFLICT を返し、明細 1 は消費数量 2・版 2 のまま。預託在庫も変わらない
 - id: UT-272
@@ -384,6 +388,7 @@ items:
   technique: 同値分割
   aspect: 入力の誤り
   error: RETURN_QTY_OVER
+  pending: INQ-194
   decided_by: [DC-092]
   input: {受注明細: J00000000002 の明細 1（状態 一部出荷・数量 10・出荷済数量 6・返品数量 0）, 返品数量: 1（出荷済数量 6 の内）, ロット番号: LOT-A001, 利用者: jimu01}
   expected: 422 RETURN_QTY_OVER（メッセージ「返品できる数量を超えています」）を返し、返品は作らない。受注明細は一部出荷・返品数量 0 のまま（返品できるのは状態が出荷確定・請求確定・返品確定の明細だけ）

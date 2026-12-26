@@ -23,6 +23,7 @@ items:
   fn:
   - FN-043
   technique: 境界値
+  pending: INQ-177
   input:
     操作日時の範囲: 2027-10-01〜2027-10-31
     前提: 条件に合う記録 1,000
@@ -84,6 +85,7 @@ items:
   technique: 同値分割
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     業務の更新: 医療機関 H000000001 の変更（読んだ版 3・今の版 4）
   expected: VERSION_CONFLICT で業務の更新が戻り、操作記録も 0 行
@@ -226,3 +228,17 @@ items:
   input:
     操作: 利用者 byoin01 の氏名・メールアドレス・部署名を「架空 花子」「new@example.test」「用度課」に変える
   expected: 操作記録の操作内容は対象の番号と変えた項目の名前（氏名・部署名・メールアドレス）だけで、「架空 花子」「new@example.test」「用度課」の値を含まない
+# ---- 2026-12-26 改訂（DC-208）
+- id: UT-1641
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: 同値分割
+  decided_by:
+  - DC-208
+  input:
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    前提: 社員の行、医療機関担当者の行、登録の無いログイン ID nobody の失敗したログインの行（利用者 ID が空）が各 1 件
+  expected: はじめの 2 行は利用者の氏名とログイン ID を返す。3 行目は氏名とログイン ID が空で、入力ログイン ID が nobody。CSV にも氏名とログイン ID の列がある

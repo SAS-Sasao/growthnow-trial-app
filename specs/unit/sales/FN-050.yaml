@@ -365,7 +365,7 @@ items:
   aspect: 排他の衝突
   from: API-105#VERSION_CONFLICT
   error: VERSION_CONFLICT
-  pending: INQ-117
+  pending: [INQ-117, INQ-121]
   input:
     利用者: 情報システム部
     対象: byoin01（今の版 4）
@@ -379,7 +379,7 @@ items:
   - FN-050
   technique: 同値分割
   aspect: 二重登録
-  pending: INQ-117
+  pending: [INQ-117, INQ-121]
   input:
     操作: 版 3 で発行のボタンを 2 回続けて送る
   expected: 1 回目は版 4、2 回目は VERSION_CONFLICT。案内メールは 1 通
@@ -536,7 +536,7 @@ items:
   technique: 境界値
   from: API-104#ACCOUNT_LOCKED
   error: ACCOUNT_LOCKED
-  pending: INQ-116
+  pending: [INQ-116, INQ-118]
   decided_by:
   - DC-188
   input:
@@ -571,6 +571,7 @@ items:
   aspect: 途中で止まったときの戻し
   from: API-105#INTERNAL_ERROR
   error: INTERNAL_ERROR
+  pending: INQ-117
   input:
     対象: byoin01（版 3・セッション 1 つ）
     起こすこと: 認証の仕組みの依頼が失敗する

@@ -3,67 +3,74 @@
 # - create: 作成する / 作成しない / ほかで代える。show: 顧客提示 / 内部管理。pages: 出す / 出さない（書かなければ目録の既定）
 # - reason: 理由（作成しない・ほかで代える・初期値から変えたときは書く）。decided_on: 決めた日。only: その文書で作る節
 items:
-  - {doc: DOC-R01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 業務要件定義書
-  - {doc: DOC-R12, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # ステークホルダー一覧
-  - {doc: DOC-R13, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 会議体一覧
-  - {doc: DOC-R02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # システム要件定義書
-  - {doc: DOC-R04, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # データモデル（概念）
-  - {doc: DOC-X03, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # RFP 対応表
-  - {doc: DOC-P11, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 問合せ一覧
-  - {doc: DOC-X02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 用語集
-  - {doc: DOC-P01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # PJ 計画書
-  - {doc: DOC-P90, auto: true, create: 作成する, show: 内部管理, reason: '', decided_on: ''}  # 見積内訳（社内用）
-  - {doc: DOC-P14, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 決定の記録
-  - {doc: DOC-P15, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # レビュー指摘表
-  - {doc: DOC-D01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 方式設計書
-  - {doc: DOC-D02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # モジュール設計書
-  - {doc: DOC-D03, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 基本設計書
-  - {doc: DOC-D11, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 機能一覧
-  - {doc: DOC-D12, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # バッチ一覧
-  - {doc: DOC-D13, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 画面一覧
-  - {doc: DOC-D14, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 帳票一覧
-  - {doc: DOC-D15, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 外部 IF 一覧
-  - {doc: DOC-D16, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # API 一覧
-  - {doc: DOC-D17, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # エンティティ一覧
-  - {doc: DOC-D04, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行設計書
-  - {doc: DOC-D10, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # データ移行の対応表
-  - {doc: DOC-D18, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # CRUD マトリックス
-  - {doc: DOC-D19, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # テーブル一覧
-  - {doc: DOC-D21, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 機能詳細設計書
-  - {doc: DOC-D22, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # バッチ詳細設計書
-  - {doc: DOC-D23, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 画面詳細設計書
-  - {doc: DOC-D24, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 帳票詳細設計書
-  - {doc: DOC-D25, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # IF 詳細設計書
-  - {doc: DOC-D26, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # テーブル定義書
-  - {doc: DOC-D27, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行ツール詳細設計書
-  - {doc: DOC-R14, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 現行資産一覧
-  - {doc: DOC-R05, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 現行仕様書
-  - {doc: DOC-R06, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 現行踏襲の方針書
-  - {doc: DOC-R15, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # トレーサビリティマトリックス
-  - {doc: DOC-R16, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # Fit&Gap 表
-  - {doc: DOC-P17, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 現行の変更の追随台帳
-  - {doc: DOC-D05, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 非互換の一覧
-  - {doc: DOC-D06, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 変換仕様書
-  - {doc: DOC-T05, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 現新比較方針書
-  - {doc: DOC-T11, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行と現新比較の結果台帳
-  - {doc: DOC-T03, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 結合テスト仕様書
-  - {doc: DOC-T04, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 単体テスト仕様書
-  - {doc: DOC-T01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 全体テスト計画書
-  - {doc: DOC-T02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 総合テストの観点表
-  - {doc: DOC-P03, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行計画書
-  - {doc: DOC-I01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # インフラ方針書
-  - {doc: DOC-I02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # インフラ設計書
-  - {doc: DOC-I11, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 環境一覧
-  - {doc: DOC-I12, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # パラメータシート
-  - {doc: DOC-R00-DS, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 要件定義書（デジタル庁 要件定義書標準テンプレートの様式）
-  - {doc: DOC-P01-DS, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # PJ 計画書（デジタル庁 プロジェクト計画書テンプレート例の様式）
-  - {doc: DOC-P02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # WBS
-  - {doc: DOC-P02-DS, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # WBS（デジタル庁 WBS例の様式）
-  - {doc: DOC-P12-DS, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 課題管理簿
-  - {doc: DOC-P13-DS, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # リスク管理簿
-  - {doc: DOC-R11-IPA, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 非機能要求グレード活用シート
-  - {doc: DOC-P16, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # フェーズ完了台帳
-  - {doc: DOC-P06, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行手順書
+  - {doc: DOC-R01, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 業務要件定義書
+  - {doc: DOC-R12, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # ステークホルダー一覧
+  - {doc: DOC-R13, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 会議体一覧
+  - {doc: DOC-R02, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # システム要件定義書
+  - {doc: DOC-R04, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # データモデル（概念）
+  - {doc: DOC-X03, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # RFP 対応表
+  - {doc: DOC-P11, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 問合せ一覧
+  - {doc: DOC-X02, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 用語集
+  - {doc: DOC-P01, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # PJ 計画書
+  - {doc: DOC-P90, create: 作成する, decided_on: '2026-12-26', show: 内部管理}  # 見積内訳（社内用）
+  - {doc: DOC-P14, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 決定の記録
+  - {doc: DOC-P15, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # レビュー指摘表
+  - {doc: DOC-D01, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 方式設計書
+  - {doc: DOC-D02, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # モジュール設計書
+  - {doc: DOC-D03, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 基本設計書
+  - {doc: DOC-D11, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 機能一覧
+  - {doc: DOC-D12, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # バッチ一覧
+  - {doc: DOC-D13, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 画面一覧
+  - {doc: DOC-D14, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 帳票一覧
+  - {doc: DOC-D15, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 外部 IF 一覧
+  - {doc: DOC-D16, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # API 一覧
+  - {doc: DOC-D17, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # エンティティ一覧
+  - {doc: DOC-D04, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 移行設計書
+  - {doc: DOC-D10, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # データ移行の対応表
+  - {doc: DOC-D18, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # CRUD マトリックス
+  - {doc: DOC-D19, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # テーブル一覧
+  - {doc: DOC-D21, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 機能詳細設計書
+  - {doc: DOC-D22, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # バッチ詳細設計書
+  - {doc: DOC-D23, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 画面詳細設計書
+  - {doc: DOC-D24, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 帳票詳細設計書
+  - {doc: DOC-D25, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # IF 詳細設計書
+  - {doc: DOC-D26, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # テーブル定義書
+  - {doc: DOC-D27, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 移行ツール詳細設計書
+  - {doc: DOC-R14, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # 現行資産一覧
+  - {doc: DOC-R05, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # 現行仕様書
+  - {doc: DOC-R06, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # 現行踏襲の方針書
+  - {doc: DOC-R15, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # トレーサビリティマトリックス
+  - {doc: DOC-R16, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # Fit&Gap 表
+  - {doc: DOC-P17, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # 現行の変更の追随台帳
+  - {doc: DOC-D05, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # 非互換の一覧
+  - {doc: DOC-D06, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 変換仕様書
+  - {doc: DOC-T05, create: 作成しない, decided_on: '2026-12-26', show: 顧客提示, reason: 既存のシステムを作り替える作業が無いため}  # 現新比較方針書
+  - {doc: DOC-T11, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 移行と現新比較の結果台帳
+  - {doc: DOC-T03, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 内部結合テスト仕様書
+  - {doc: DOC-T04, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 単体テスト仕様書
+  - {doc: DOC-T01, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 全体テスト計画書
+  - {doc: DOC-T02, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 総合テストの観点表
+  - {doc: DOC-P03, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 移行計画書
+  - {doc: DOC-I01, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # インフラ方針書
+  - {doc: DOC-I02, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # インフラ設計書
+  - {doc: DOC-I11, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 環境一覧
+  - {doc: DOC-I12, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # パラメータシート
+  - {doc: DOC-R00-DS, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 要件定義書（デジタル庁 要件定義書標準テンプレートの様式）
+  - {doc: DOC-P01-DS, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # PJ 計画書（デジタル庁 プロジェクト計画書テンプレート例の様式）
+  - {doc: DOC-P02, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # WBS
+  - {doc: DOC-P02-DS, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # WBS（デジタル庁 WBS例の様式）
+  - {doc: DOC-P12-DS, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 課題管理簿
+  - {doc: DOC-P13-DS, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # リスク管理簿
+  - {doc: DOC-R11-IPA, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 非機能要求グレード活用シート
+  - {doc: DOC-P16, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # フェーズ完了台帳
+  - {doc: DOC-P06, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 移行手順書
+  - {doc: DOC-X04, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 成果物定義書
+  - {doc: DOC-T08, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 外部結合テスト仕様書
+  - {doc: DOC-T10, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 総合テスト仕様書
+  - {doc: DOC-T09, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 受入テスト仕様書
+  - {doc: DOC-P18, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 変更管理台帳
+  - {doc: DOC-X05, create: 作成する, show: 内部管理, decided_on: '2026-12-26'}  # 案件概要
+  - {doc: DOC-P19, create: 作成する, show: 内部管理, decided_on: '2026-12-26'}  # PJ 運営ガイドライン
 activities:
-  - {activity: データの照合, auto: true, create: 作成する, reason: '', decided_on: ''}
-  - {activity: 移行リハーサル, auto: true, create: 作成する, reason: '', decided_on: ''}
+  - {activity: データの照合, create: 作成する, decided_on: '2026-12-26'}
+  - {activity: 移行リハーサル, create: 作成する, decided_on: '2026-12-26'}

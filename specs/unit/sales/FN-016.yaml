@@ -34,6 +34,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-047#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-179]
   input: {医療機関: '1000000001', 短期限品了承の行: '了承状態 了承・今の版 2', 画面の版: 1, 了承: 取り下げ}
   expected: 409 VERSION_CONFLICT を返し、短期限品了承は了承のまま・版 2 のまま
