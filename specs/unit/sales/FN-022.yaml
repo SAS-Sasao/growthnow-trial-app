@@ -167,6 +167,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   input: {消費報告: C00000000001（今の版 2）, 画面の版: 1, 明細 1 の消費数量: 2 から 3}
   expected: 409 VERSION_CONFLICT を返し、明細 1 は消費数量 2・版 2 のまま。預託在庫も変わらない
 - id: UT-272
@@ -384,6 +385,7 @@ items:
   technique: 同値分割
   aspect: 入力の誤り
   error: RETURN_QTY_OVER
+  pending: INQ-194
   decided_by: [DC-092]
   input: {受注明細: J00000000002 の明細 1（状態 一部出荷・数量 10・出荷済数量 6・返品数量 0）, 返品数量: 1（出荷済数量 6 の内）, ロット番号: LOT-A001, 利用者: jimu01}
   expected: 422 RETURN_QTY_OVER（メッセージ「返品できる数量を超えています」）を返し、返品は作らない。受注明細は一部出荷・返品数量 0 のまま（返品できるのは状態が出荷確定・請求確定・返品確定の明細だけ）

@@ -125,6 +125,7 @@ items:
   aspect: 排他の衝突
   from: API-059#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）（承認状態 入力・今の版 3）
     画面で読んだ版: 2
@@ -150,6 +151,7 @@ items:
   technique: エラー
   from: API-060#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）（承認状態 入力・今の版 2）
     画面で読んだ版: 1
@@ -175,6 +177,7 @@ items:
   technique: エラー
   from: API-061#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     契約単価: 契約単価（H000000001 × P0000000000000000001 × 2027-10-01）（承認状態 入力・今の版 2）
     画面で読んだ版: 1
@@ -325,6 +328,7 @@ items:
   aspect: 排他の衝突
   from: API-060#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     契約単価: 差し戻しの行（今の版 2）
     画面で読んだ版: 1

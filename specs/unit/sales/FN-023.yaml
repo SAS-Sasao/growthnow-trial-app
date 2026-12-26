@@ -66,6 +66,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-029#VERSION_CONFLICT
+  pending: INQ-121
   input: {利用者: jimu01, 消費報告: C00000000001（今の版 2）, 画面の版: 1}
   expected: 409 VERSION_CONFLICT を返し、明細 1 は入力・版 2 のまま
 - id: UT-282
@@ -98,6 +99,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-030#VERSION_CONFLICT
+  pending: INQ-121
   input: {利用者: jimu01, 消費報告: C00000000001（今の版 2）, 画面の版: 1, 明細 1 の消費数量: 2 から 3}
   expected: 409 VERSION_CONFLICT を返し、明細 1 は消費数量 2・版 2 のまま
 - id: UT-286
@@ -122,6 +124,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-031#VERSION_CONFLICT
+  pending: INQ-121
   input: {利用者: jimu01, 消費報告: C00000000001（今の版 2）, 画面の版: 1}
   expected: 409 VERSION_CONFLICT を返し、明細 1 は入力・版 2 のまま。預託在庫は 23 のまま
 - id: UT-289
@@ -244,6 +247,7 @@ items:
   technique: 境界値
   aspect: 境界値
   error: VALIDATION_ERROR
+  pending: INQ-178
   input: {利用者: tablet01, 明細の行数: 51, 各行: LOT-B001（預託在庫 100）を消費数量 1}
   expected: 400 VALIDATION_ERROR（明細は 50 行まで）を返し、消費報告は作らず預託在庫は 100 のまま。50 行なら 201 で明細 50 行・預託在庫 50
 - id: UT-304

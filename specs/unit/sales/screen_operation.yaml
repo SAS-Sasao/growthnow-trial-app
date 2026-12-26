@@ -171,6 +171,7 @@ items:
   target: {module: MD-31, function: ErrorView.of}
   technique: デシジョンテーブル
   aspect: 正常
+  pending: INQ-117
   decided_by: [DC-205]
   input: "場面: 操作のボタンを押した（RESULT_LIMIT_OVER は探した）, 対象: 利用者, コード: DUPLICATE_REQUEST・RESULT_LIMIT_OVER・UNAUTHENTICATED・PASSWORD_CHANGE_REQUIRED"
   expected: "順に、注意の窓で MSG-C03・一覧の場所で MSG-C08・ログインの画面へ移って注意の窓で MSG-C06・パスワード変更の画面へ移って注意の窓で MSG-C19 を返す"
@@ -339,6 +340,7 @@ items:
   target: {module: MD-31, function: ErrorView.of}
   technique: デシジョンテーブル
   aspect: 権限
+  pending: INQ-120
   decided_by: [DC-205]
   input: "コード: FORBIDDEN・NOT_FOUND, 場面: 画面を開いた"
   expected: "どちらもエラー案内の画面（SC-33）へ移るを返す。窓は出さない"

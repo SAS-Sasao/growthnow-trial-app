@@ -108,6 +108,7 @@ items:
     name: 緊急受注を 15 時 00 分 00 秒に受けると当日出荷で 5 分以内に送る
     aspect: 境界値
     links: ["FN-010→FN-011", "FN-011→FN-012", "FN-011→FN-013"]
+    pending: INQ-145
     decided_by: [DC-091]
     precondition: テストの時計を 2028-02-15 15 時 00 分 00 秒に合わせる
     steps:
@@ -166,6 +167,7 @@ items:
     name: 数量 0 と明細 0 行は登録しない
     aspect: 入力の誤り
     error: VALIDATION_ERROR
+    pending: INQ-178
     steps:
     - 数量 0 の明細 1 行で登録する
     - 明細を 0 行にして登録する
@@ -387,6 +389,7 @@ items:
     name: 出荷指示作成が受注の行を取っている間の取消は待たされ、出荷指示ができた後は版が合わずに受けない
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     decided_by: [DC-092]
     precondition: >-
       テスト病院 A の確定した受注 J00000000033（テスト品 X 数量 2・受注の版 1）があり、出荷指示に載っていない。営業事務 1 が受注登録で J00000000033 を開いている（受注の版 1）。
@@ -478,6 +481,7 @@ items:
   - id: P27
     name: 送信エラーの出荷指示を理由をつけて送信中止にすると、同じファイルの出荷指示をまとめて止めて送らない
     aspect: 正常
+    pending: INQ-190
     decided_by: [DC-072, DC-085, DC-089]
     precondition: >-
       出荷指示 S00000000902（版 3。テスト病院 A の受注 J00000000902）と S00000000907（版 3）が同じ倉庫出荷指示のファイル 1 本に載り、
@@ -513,6 +517,7 @@ items:
     name: 2 人の情報システム部が同じ送信エラーの出荷指示を操作すると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     decided_by: [DC-072, DC-085]
     precondition: 出荷指示 S00000000904 が送信エラー（版 3）。テスト用に倉庫管理システムの置き場の書き込みを止めたままにする。情シス 1・情シス 2 が送信エラー一覧で S00000000904（版 3）を開いている
     steps:
@@ -765,6 +770,7 @@ items:
     name: 2 人の課長が同じ受注を承認すると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 課長 1 と課長 2 が保留受注承認で J00000000001 を開く（版 1）
     - 課長 1 が承認する
@@ -879,6 +885,7 @@ items:
     name: 確定の後の受注を古い版で承認すると、状態より先に版の違いを返す
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     decided_by: [DC-181]
     precondition: 受注 J00000000001 を課長 1 が承認して確定・版 2
     steps:
@@ -1037,6 +1044,7 @@ items:
     name: 2 人が同じ受注を直すと後から保存した人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 営業事務 1 と営業事務 2 が J00000000101 の受注を変更を開く（版 1）
     - 営業事務 1 が数量を 12 にして保存する
@@ -1217,6 +1225,7 @@ items:
     name: 受注検索・一覧と受注登録と受注照会を続けて行き来しながら受注を直す
     aspect: 正常
     links: ["SC-16→SC-01", "SC-01→SC-16", "SC-16→SC-17", "SC-17→SC-01", "SC-01→SC-17", "SC-17→SC-16"]
+    pending: INQ-207
     steps:
     - 営業事務 1 で受注検索・一覧を開き、医療機関 テスト病院 A で探す
     - 受注を登録を押し、開いた受注登録の数量に 3 を入れて Esc を押し、確認の窓で「はい」を選ぶ
@@ -1283,6 +1292,7 @@ items:
     name: 数量 1 は受け、0 と 10000 は受けない
     aspect: 境界値
     error: VALIDATION_ERROR
+    pending: INQ-178
     steps:
     - 数量 1 で注文する
     - 数量 0 で注文する
@@ -1354,6 +1364,7 @@ items:
     name: 同じ医療機関の 2 人が同じ注文を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     precondition: Web 注文 J00000000011 が保留（与信超過）・版 1
     steps:
     - 担当者 A1 と担当者 A2 が J00000000011 を開く
@@ -1600,6 +1611,7 @@ items:
     name: 2 人の営業事務が同じ取込エラーの注文を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     precondition: P2 の後。注文 D-002 の版 1
     steps:
     - 営業事務 1 と営業事務 2 が D-002 を開く
@@ -2074,6 +2086,7 @@ items:
     name: 倉庫の置き場から 3 回続けて受け取れないと失敗にして知らせる
     aspect: 途中で止まったときの戻し
     error: RECEIVE_FAILED
+    pending: INQ-134
     precondition: テスト用に倉庫管理システムの置き場への接続を止める。時刻は 23 時（利用時間の外）
     steps:
     - 取り込みの回を待ち、5 分おきの取り直しを 3 回分待つ
@@ -2125,6 +2138,7 @@ items:
   - id: P15
     name: 出せないまま残った受注残を営業事務が打ち切ると、与信の未出荷から外れ、出荷した分だけが請求対象になる
     aspect: 正常
+    pending: [INQ-143, INQ-192]
     decided_by: [DC-071, DC-129, DC-169]
     precondition: >-
       P2 の 1 本目の後（J00000000201 の明細 1 テスト品 Y は出荷済数量 6 で一部出荷・出荷実績明細 1 行 未請求、明細 2 テスト品 X 5 は「出荷指示済」。受注 J00000000201 の版 3）。
@@ -2160,6 +2174,7 @@ items:
     name: 打ち切れる明細と打ち切れない明細を一緒に選ぶと全部を戻し、どの明細も打ち切らない
     aspect: 入力の誤り
     error: ORDER_LINE_NOT_TERMINABLE
+    pending: INQ-192
     decided_by: [DC-071, DC-090]
     precondition: >-
       テスト病院 A の受注 J00000000203（版 2）。明細 1 テスト品 X 5 は「出荷指示済」（出荷済数量 0）、明細 2 テスト品 X 3 は「出荷確定」。
@@ -2362,6 +2377,7 @@ items:
   - id: P12
     name: 在庫照会は 1000 件まで出し、超えると条件を絞らせる
     aspect: 境界値
+    pending: INQ-177
     decided_by: [DC-156]
     precondition: センター在庫をテスト用に 1001 行（テスト品 X のロット番号 1001 個）入れる
     steps:
@@ -2510,6 +2526,7 @@ items:
     name: 2 人の営業事務が同じ消費報告を訂正すると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     precondition: P2 の後。消費報告の版 2
     steps:
     - 営業事務 1 と営業事務 2 が同じ消費報告を開く
@@ -2809,6 +2826,7 @@ items:
     name: 受注照会で選んだ明細を返品登録で開き、登録して受注照会に戻る
     aspect: 正常
     links: ["SC-17→SC-25", "SC-25→SC-17"]
+    pending: INQ-207
     steps:
     - 営業事務 1 で受注照会に J00000000301 を開き、明細 1 を選んで返品を登録を押す
     - 返品登録で返品数量に 1 を入れて Esc を押し、確認の窓で「はい」を選ぶ
@@ -2849,6 +2867,7 @@ items:
     name: 締め日の夜に締めて請求書を発行し、知らせを送る
     aspect: 正常
     links: ["FN-025→FN-026"]
+    pending: [INQ-152, INQ-164, INQ-181]
     decided_by: [DC-159]
     steps:
     - 2028-02-29 22 時の締め（BT-06）を待つ
@@ -2902,6 +2921,7 @@ items:
     name: 締めの途中に来た消費報告の訂正は締めのコミットまで待たせ、5 秒を超えると受けない
     aspect: 排他の衝突
     error: LOCK_TIMEOUT
+    pending: INQ-189
     decided_by: [DC-076]
     precondition: テスト用にテスト病院 D の請求先の締めのトランザクションを 10 秒止める
     steps:
@@ -3033,6 +3053,7 @@ items:
     name: 締めの途中に来た消費報告の訂正は締めのコミットまで待ち、締めの後は請求したので直せない
     aspect: 排他の衝突
     error: REPORT_NOT_CHANGEABLE
+    pending: INQ-189
     decided_by: [DC-076]
     precondition: テスト用にテスト病院 D の請求先の締めのトランザクションを、医療機関の行を取った後に 3 秒止める（5 秒より短い）。消費報告明細（請求対象・テスト品 Y 3・版 2）
     steps:
@@ -3046,6 +3067,7 @@ items:
     name: 締めの途中に来た受注の取消は締めのコミットまで待ち、請求した明細は取り消せず、出荷の前の明細は取り消せる
     aspect: 排他の衝突
     error: ORDER_NOT_CHANGEABLE
+    pending: INQ-189
     decided_by: [DC-076, DC-078]
     precondition: >-
       テスト用にテスト病院 A の請求先の締めのトランザクションを、医療機関の行を取った後に 3 秒止める。
@@ -3130,6 +3152,7 @@ items:
     name: 締め 1 回の売上仕訳を CSV にして翌朝 7 時までに会計の置き場へ置く
     aspect: 正常
     links: ["FN-026→FN-028", "FN-025→FN-028", "FN-028→FN-029"]
+    pending: INQ-152
     decided_by: [DC-069]
     steps:
     - 請求書一括発行に続けて動く売上仕訳作成（BT-08）の終わりを待つ
@@ -3221,6 +3244,7 @@ items:
   - id: P8
     name: 送信エラーの売上仕訳を理由をつけて送信中止にすると置かない
     aspect: 正常
+    pending: INQ-190
     decided_by: [DC-072, DC-085, DC-090]
     precondition: P4 の 3 回続けて置けない後（売上仕訳 3 行が送信エラー。置き場の書き込みは止めたまま）。情シス 1 でログイン済み
     steps:
@@ -3344,6 +3368,7 @@ items:
     name: 2 人の経理が同じ請求書を取り消すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 経理 1 と経理 2 が IV0000000001 を開く（版 1）
     - 経理 1 が取り消す
@@ -3474,7 +3499,7 @@ items:
   - id: P1
     name: 入金明細を取り込み、請求書番号と金額が合う入金だけ自動で消し込む
     aspect: 正常
-    pending: INQ-164
+    pending: [INQ-147, INQ-164]
     decided_by: [DC-133, DC-145]
     steps:
     - 入金消込を開き、入金明細のファイル「BK_20280305」（3 行）を上げる
@@ -3499,6 +3524,7 @@ items:
     name: 入金の残りと同じ消込額は受け、1 円多いと受けない
     aspect: 境界値
     error: ALLOCATION_OVER_RECEIPT
+    pending: INQ-147
     precondition: P1 の後。請求 IV0000000004（110,000 円）
     steps:
     - 入金 BK002 に消込額 109,341 円で請求 IV0000000004 を割り当てる
@@ -3547,6 +3573,7 @@ items:
     name: 2 人の経理が同じ入金を割り当てると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     precondition: P1 の後。入金 BK003 の版 1
     steps:
     - 経理 1 と経理 2 が BK003 を開く
@@ -3623,6 +3650,7 @@ items:
   - id: P14
     name: 取り込みの途中で DB の誤りが起きるとファイル全部を戻す
     aspect: 途中で止まったときの戻し
+    pending: [INQ-147, INQ-164]
     precondition: テスト用に 2 行目の入金を書くときに DB の誤りを起こす
     steps:
     - BK_20280305 を上げる
@@ -3646,6 +3674,7 @@ items:
     name: 取り込みの処理中に同じ受付の番号で上げ直すと処理中と返し、入金は 1 回だけできる
     aspect: 二重登録
     error: DUPLICATE_REQUEST
+    pending: [INQ-147, INQ-164]
     decided_by: [DC-084]
     precondition: テスト用に 1 回目の取り込みの業務のトランザクションを 3 秒止める（受付記録の処理中の行はコミット済み）
     steps:
@@ -3660,6 +3689,7 @@ items:
     name: 取り込みの途中で操作記録を書けないと入金も消込も戻す
     aspect: 途中で止まったときの戻し
     error: OPERATION_LOG_FAILED
+    pending: [INQ-147, INQ-164]
     decided_by: [DC-082, DC-084]
     precondition: テスト用に操作記録の表へ書き込めないようにする
     steps:
@@ -3781,6 +3811,7 @@ items:
     name: 2 人が同じロット番号を止めると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 品証 1 と品証 2 が LOT-Y-001 を開く（版 1）
     - 品証 1 が出荷停止を登録する
@@ -3814,6 +3845,7 @@ items:
     name: 倉庫の置き場に 3 回続けて置けないと利用時間の外でもすぐに品質保証へ知らせ、直した後に送信エラー一覧から同じ行を送り直す
     aspect: 途中で止まったときの戻し
     error: SEND_FAILED
+    pending: INQ-189
     decided_by: [DC-087, DC-089]
     precondition: テスト用に倉庫管理システムの置き場の書き込みを止める。時刻は 23 時（利用時間の外）
     steps:
@@ -3899,6 +3931,7 @@ items:
     name: 失敗でない送信待ちの行と読んだ後に変わった行は送信待ち再送で送り直せない
     aspect: 排他の衝突
     error: NOT_SEND_ERROR
+    pending: INQ-121
     decided_by: [DC-087, DC-089]
     precondition: >-
       P7 の後（LOT-Y-001 の出荷停止の送信待ちの行は済）。別に LOT-Y-003 の出荷停止の送信待ちの行が失敗（版 4）。
@@ -4057,6 +4090,7 @@ items:
   - id: P10
     name: 控えを置けないと前の晩の控えを残して知らせる
     aspect: 途中で止まったときの戻し
+    pending: INQ-136
     precondition: 2028-02-14 の控え 4 本がある。テスト用に置き場の書き込みを止める
     steps:
     - 帳票控え作成を 2028-02-15 の夜に流す
@@ -4067,6 +4101,7 @@ items:
   - id: P11
     name: 帳票控え作成を同じ日に流し直しても控えは 4 本
     aspect: 二重登録
+    pending: INQ-136
     precondition: P9 の後
     steps:
     - 帳票控え作成を同じ日にもう一度流す
@@ -4206,6 +4241,7 @@ items:
     name: 2 人が同じ医療機関を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 営業事務 1 と営業事務 2 が H000000100 を開く（版 1）
     - 営業事務 1 が担当営業を変えて保存する
@@ -4252,6 +4288,7 @@ items:
     name: 2 人の経理が同じ請求先を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 経理 1 と経理 2 が B000000100 を開く（版 1）
     - 経理 1 が振込名義カナを変えて保存し、経理 2 が版 1 のまま住所を変えて保存する
@@ -4445,6 +4482,7 @@ items:
     name: マスタ一覧から医療機関と請求先を開き、直さずに一覧へ戻る
     aspect: 正常
     links: ["SC-21→SC-06", "SC-06→SC-21", "SC-21→SC-29", "SC-29→SC-21"]
+    pending: INQ-207
     steps:
     - 営業事務 1 でマスタ一覧の医療機関のタブを開き、テスト病院 A を探して行を選ぶ
     - 医療機関マスタ登録で医療機関名の末尾に「変更」を足して Esc を押し、確認の窓で「はい」を選ぶ
@@ -4536,6 +4574,7 @@ items:
     name: 2 人の商品部が同じ商品を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 商品部 1 と商品部 2 が P0000010 を開く（版 1）
     - 商品部 1 が商品名を変えて保存し、商品部 2 が版 1 のまま入数を変えて保存する
@@ -4581,6 +4620,7 @@ items:
     name: 承認した契約単価は直せない
     aspect: 入力の誤り
     error: PRICE_NOT_EDITABLE
+    pending: INQ-121
     precondition: P8 の後
     steps:
     - 営業事務 1 が承認した契約単価を画面（SC-08）で開く
@@ -4644,6 +4684,7 @@ items:
     name: 2 人が同じ入力の契約単価を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     steps:
     - 営業事務 1 と営業事務 2 が入力の契約単価を開く（版 1）
     - 営業事務 1 が保存し、営業事務 2 が版 1 のまま保存する
@@ -4778,6 +4819,7 @@ items:
     name: マスタ一覧から商品と契約単価を開き、直さずに一覧へ戻る
     aspect: 正常
     links: ["SC-21→SC-07", "SC-07→SC-21", "SC-21→SC-08", "SC-08→SC-21"]
+    pending: INQ-207
     steps:
     - 商品部 1 でマスタ一覧の商品のタブを開き、テスト品 X を探して行を選ぶ
     - 商品マスタ登録で商品名の末尾に「変更」を足して Esc を押し、確認の窓で「はい」を選ぶ
@@ -4880,6 +4922,7 @@ items:
     name: 2 人の情報システム部が同じ利用者を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: INQ-121
     precondition: P4 の後
     steps:
     - 情シス 1 と情シス 2 が新人 1 を開く（版 1）
@@ -4942,6 +4985,7 @@ items:
     name: 操作記録の照会は 1000 件まで出し、超えると条件を絞らせる
     aspect: 境界値
     error: RESULT_LIMIT_OVER
+    pending: INQ-177
     precondition: テスト用に操作記録を 1001 行入れる
     steps:
     - 1001 行に当たる条件で探す
@@ -5500,6 +5544,7 @@ items:
     name: 営業事務は仮のパスワードを発行できない
     aspect: 権限
     error: FORBIDDEN
+    pending: INQ-117
     steps:
     - 営業事務 1 で API-105 を呼ぶ
     input:
@@ -5510,6 +5555,7 @@ items:
     name: 無い利用者と停止した利用者には仮のパスワードを発行できない
     aspect: 入力の誤り
     error: NOT_FOUND
+    pending: INQ-117
     steps:
     - 情シス 1 で、存在しない利用者 ID と、停止した担当者 A9 の利用者 ID に API-105 を呼ぶ
     input:
@@ -5520,6 +5566,7 @@ items:
     name: 仮のパスワードの発行を二度押すと 2 回目は版が合わずに受けない
     aspect: 二重登録
     error: VERSION_CONFLICT
+    pending: [INQ-117, INQ-121]
     decided_by: [DC-109]
     precondition: 担当者 A1 の版 1
     steps:
@@ -5532,6 +5579,7 @@ items:
     name: 2 人の情報システム部が同じ利用者に同時に発行すると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: [INQ-117, INQ-121]
     precondition: 情シス 1・情シス 2 が担当者 A1（版 1）を開いている
     steps:
     - 情シス 1 が発行し、続けて情シス 2 が読み直さずに版 1 のまま発行する
@@ -5543,6 +5591,7 @@ items:
     name: ログイン ID の欠けと 255 文字の申込は受けない
     aspect: 入力の誤り
     error: VALIDATION_ERROR
+    pending: INQ-115
     steps:
     - ログイン ID を空にして API-102 を呼ぶ
     - 255 文字のログイン ID で API-102 を呼ぶ
@@ -5554,6 +5603,7 @@ items:
     name: ログインしていないとパスワードを変更できない
     aspect: 権限
     error: UNAUTHENTICATED
+    pending: INQ-116
     steps:
     - セッションの無い状態で API-104 を呼ぶ
     input:
@@ -5564,6 +5614,7 @@ items:
     name: 操作記録を書けないとパスワードを変えず、認証の仕組みにも頼まない
     aspect: 途中で止まったときの戻し
     error: OPERATION_LOG_FAILED
+    pending: INQ-116
     precondition: tantou-a1 が 2 か所でログイン中。テスト用に操作記録の表へ書き込めないようにする
     steps:
     - パスワードを「kumo-yama-24」に変更する
@@ -5576,6 +5627,7 @@ items:
     name: メールアドレスの無い利用者には仮のパスワードを発行せず、再設定の申込は同じ案内を返して送らない
     aspect: 入力の誤り
     error: MAIL_NOT_REGISTERED
+    pending: [INQ-115, INQ-117]
     decided_by: [DC-178]
     precondition: 利用中の利用者「担当者 A8」（ログイン ID tantou-a8・版 1）はメールアドレスが無い
     steps:
@@ -5589,6 +5641,7 @@ items:
   - id: P18
     name: 認証の仕組みに頼んで失敗したら仮のパスワードの発行を全部戻す
     aspect: 途中で止まったときの戻し
+    pending: INQ-117
     decided_by: [DC-178]
     precondition: テスト用に認証の仕組みへの依頼を失敗させる。担当者 A1 はログイン中・版 1
     steps:
@@ -5603,6 +5656,7 @@ items:
     name: 認証の仕組みに頼んだ後のコミットに失敗するとシステムの中の誤りとして返し、やり直すと同じ結果になる
     aspect: 途中で止まったときの戻し
     error: INTERNAL_ERROR
+    pending: INQ-116
     decided_by: [DC-178]
     precondition: tantou-a1 がログイン済み。テスト用にパスワード変更の最後のコミットだけを失敗させる
     steps:
@@ -5656,6 +5710,7 @@ items:
   - id: P23
     name: 案内のメールのリンクは利用者区分に合う公開の URL で作る
     aspect: 正常
+    pending: INQ-115
     decided_by: [DC-190]
     precondition: PUBLIC_URL_INTERNAL は http://127.0.0.1:15173、PUBLIC_URL_PORTAL は http://127.0.0.1:15174。社内の利用者「営業事務 1」と担当者 A1 がいる
     steps:
@@ -5786,6 +5841,7 @@ items:
     name: 情報システム部でない人は解除できない
     aspect: 権限
     error: FORBIDDEN
+    pending: INQ-118
     precondition: P2 の後
     steps:
     - 営業事務 1 で API-106 を呼ぶ
@@ -5797,6 +5853,7 @@ items:
     name: 無い利用者の解除は見つからない
     aspect: 入力の誤り
     error: NOT_FOUND
+    pending: INQ-118
     steps:
     - 情シス 1 で、存在しない利用者 ID に API-106 を呼ぶ
     input:
@@ -5807,6 +5864,7 @@ items:
     name: 解除を二度押すと 2 回目は版が合わずに受けない
     aspect: 二重登録
     error: VERSION_CONFLICT
+    pending: [INQ-118, INQ-121]
     precondition: P2 の後
     steps:
     - 同じ版 1 で API-106 を続けて 2 回呼ぶ
@@ -5818,6 +5876,7 @@ items:
     name: 2 人の情報システム部が同じ利用者を解除すると後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
+    pending: [INQ-118, INQ-121]
     precondition: P2 の後。情シス 1・情シス 2 が担当者 A1（版 1）を開いている
     steps:
     - 情シス 1 が解除し、情シス 2 が版 1 のまま解除する
@@ -5829,6 +5888,7 @@ items:
     name: 操作記録を書けないと解除を頼まずロック中のままにする
     aspect: 途中で止まったときの戻し
     error: OPERATION_LOG_FAILED
+    pending: INQ-118
     precondition: P2 の後。テスト用に操作記録の表へ書き込めないようにする
     steps:
     - 情シス 1 が担当者 A1 のロックを解除する
@@ -5947,6 +6007,7 @@ items:
     name: ログインしていないとヘルプの中身は取れない
     aspect: 権限
     error: UNAUTHENTICATED
+    pending: INQ-122
     steps:
     - セッションの無い状態で API-112 を呼ぶ
     input:
@@ -6053,6 +6114,7 @@ items:
     name: 祝日名 40 字は保存でき、41 字は受けない
     aspect: 境界値
     error: VALIDATION_ERROR
+    pending: INQ-133
     steps:
     - 情シス 1 が祝日名を 40 字にして保存する
     - 41 字にして API-108 を呼ぶ
@@ -6065,6 +6127,7 @@ items:
     name: 無い物流センターの稼働日は登録しない
     aspect: 入力の誤り
     error: MASTER_NOT_FOUND
+    pending: INQ-133
     steps:
     - 物流 1 がセンター C99 で API-109 を呼ぶ
     input:
@@ -6075,6 +6138,7 @@ items:
     name: 同じ日の保存を二度押すと行は 1 つのまま
     aspect: 二重登録
     error: VERSION_CONFLICT
+    pending: [INQ-121, INQ-133]
     steps:
     - 情シス 1 が版を付けずに 2029-01-08 を保存する API-108 を 2 回続けて呼ぶ
     input:
@@ -6085,7 +6149,7 @@ items:
     name: 1 日でも版が違えば全部の日を戻す
     aspect: 排他の衝突
     error: VERSION_CONFLICT
-    pending: INQ-121
+    pending: [INQ-121, INQ-133]
     decided_by: [DC-109]
     precondition: 2029-01-08 と 2029-01-09 が版 1 で登録済み。情シス 1・情シス 2 が 2029 年の暦を開いている
     steps:
@@ -6100,6 +6164,7 @@ items:
     name: 保存の途中で操作記録を書けないと暦を変えない
     aspect: 途中で止まったときの戻し
     error: OPERATION_LOG_FAILED
+    pending: INQ-133
     precondition: テスト用に操作記録の表へ書き込めないようにする
     steps:
     - 情シス 1 が 2029-01-08 と 2029-01-09 を保存する
@@ -6123,6 +6188,7 @@ items:
   - id: P11
     name: 登録した日を既定に戻すと行が消え、既定の判定になる
     aspect: 正常
+    pending: INQ-133
     decided_by: [DC-183]
     precondition: 2029-01-08 を祝日「成人の日」で登録済み・版 1
     steps:
@@ -6135,6 +6201,7 @@ items:
     name: 無い物流センターの暦は出さない
     aspect: 入力の誤り
     error: MASTER_NOT_FOUND
+    pending: INQ-133
     decided_by: [DC-183]
     steps:
     - API-107 を物流センター C99 で呼ぶ
@@ -6145,6 +6212,7 @@ items:
   - id: P13
     name: 営業日カレンダーの保存は出している年を一緒に送る
     aspect: 正常
+    pending: INQ-133
     decided_by: [DC-199]
     steps:
     - 情シス 1 が営業日カレンダー登録で 2029 年を出し、2029-01-08 を営業日でない日・祝日名「成人の日」にして営業日カレンダーを保存する
@@ -6199,6 +6267,7 @@ items:
     name: 経理でない人は発行元設定を見られず保存できない
     aspect: 権限
     error: FORBIDDEN
+    pending: INQ-181
     steps:
     - 営業事務 1 で API-110 と API-111 を呼ぶ
     input:
@@ -6238,7 +6307,7 @@ items:
     name: 保存を二度押すと 2 回目は版が合わずに受けない
     aspect: 二重登録
     error: VERSION_CONFLICT
-    pending: INQ-121
+    pending: [INQ-121, INQ-181]
     decided_by: [DC-109]
     steps:
     - 版を付けずに（まだ登録が無い状態で）API-111 を 2 回続けて呼ぶ
@@ -6250,7 +6319,7 @@ items:
     name: 2 人の経理が同じ設定を直すと後の人は読み直させる
     aspect: 排他の衝突
     error: VERSION_CONFLICT
-    pending: INQ-121
+    pending: [INQ-121, INQ-181]
     decided_by: [DC-109]
     precondition: P1 の後（版 1）。経理 1・経理 2 が画面を開いている
     steps:
@@ -6263,6 +6332,7 @@ items:
     name: 保存の途中で操作記録を書けないと保存しない
     aspect: 途中で止まったときの戻し
     error: OPERATION_LOG_FAILED
+    pending: INQ-181
     precondition: P1 の後。テスト用に操作記録の表へ書き込めないようにする
     steps:
     - 経理 1 が住所を変えて保存する
@@ -6329,6 +6399,7 @@ items:
     name: 税区分の新しい版を足すと版の行が増え、期間の重なる行は入れない
     aspect: 入力の誤り
     error: INITIAL_DATA_ROW_REJECTED
+    pending: INQ-127
     decided_by: [DC-100]
     precondition: P1 の後。S10 の 2019-10-01 の版の適用終了日は空
     steps:
@@ -6357,6 +6428,7 @@ items:
     name: 前の回が動いている間に起動すると何もしないで終わる
     aspect: 排他の衝突
     error: LOCK_TIMEOUT
+    pending: INQ-127
     precondition: テスト用に前の回のタスクを止めたまま（ジョブのロックを持ったまま）にする
     steps:
     - 初期データ登録をもう 1 つ起動する
@@ -6367,6 +6439,7 @@ items:
   - id: P7
     name: 取り込みの途中の DB の誤りはそのファイルだけ戻して流し直せる
     aspect: 途中で止まったときの戻し
+    pending: INQ-127
     precondition: テスト用に物流センターの 2 行目を書くときに DB の誤りを起こす
     steps:
     - 初期データ登録を起動する
@@ -6435,6 +6508,7 @@ items:
     name: 記録した出荷実績を締めて請求書を発行し、同じ金額の売上仕訳を会計の置き場へ置く
     aspect: 正常
     links: ["FN-010→FN-025", "FN-012→FN-025", "FN-013→FN-025", "FN-014→FN-025", "FN-015→FN-025", "FN-025→FN-026", "FN-026→FN-027", "FN-025→FN-027", "FN-026→FN-028", "FN-025→FN-028", "FN-028→FN-029"]
+    pending: INQ-152
     precondition: P1 の後
     steps:
     - 2028-02-29 22 時の締め（BT-06）と、続けて動く請求書一括発行（BT-07）・売上仕訳作成（BT-08）・連携送信（BT-03）の終わりを待つ

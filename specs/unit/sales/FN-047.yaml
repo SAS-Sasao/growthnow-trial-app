@@ -25,6 +25,7 @@ items:
   aspect: 排他の衝突
   from: API-051#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     請求先: B000000001（今の版 3）
     画面で読んだ版: 2
@@ -79,6 +80,7 @@ items:
   - FN-047
   - FN-032
   technique: 同値分割
+  pending: INQ-130
   decided_by:
   - DC-192
   input:

@@ -23,6 +23,7 @@ items:
   fn:
   - FN-043
   technique: 境界値
+  pending: INQ-177
   input:
     操作日時の範囲: 2027-10-01〜2027-10-31
     前提: 条件に合う記録 1,000
@@ -84,6 +85,7 @@ items:
   technique: 同値分割
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     業務の更新: 医療機関 H000000001 の変更（読んだ版 3・今の版 4）
   expected: VERSION_CONFLICT で業務の更新が戻り、操作記録も 0 行

@@ -154,6 +154,7 @@ items:
   aspect: 排他の衝突
   from: API-075#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     入金: 入金 RC0000000001（今の版 3）
     画面で読んだ版: 2
@@ -193,6 +194,7 @@ items:
   technique: エラー
   from: API-076#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     消込: AL0002（有効）
     入金: 入金 RC0000000001（今の版 4）

@@ -25,6 +25,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-022#取込エラー->修正済
+  pending: INQ-162
   decided_by: [DC-083]
   input: {注文: E00000000002（取込エラー・版 1。前の受付結果返信では確認中）, 直した納品先: 1000000001-001, 利用者: jimu01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000061}
   expected: 200 を返し、注文の取込状態が修正済・版 2 になる。受注 1 件と受注明細 1 行（状態 確定）ができ、同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（E00000000002 は 受付・受注番号つき）
@@ -34,6 +35,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-022#取込エラー->取り消し
+  pending: INQ-162
   decided_by: [DC-083]
   input: {注文: E00000000002（取込エラー・版 1。前の受付結果返信では確認中）, 利用者: jimu01}
   expected: 200 を返し、注文の取込状態が取り消し・版 2 になる。受注は作らない。同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（E00000000002 は 不可）
@@ -111,6 +113,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-019#VERSION_CONFLICT
+  pending: INQ-121
   input: {注文: E00000000002（取込エラー・今の版 2）, 画面の版: 1, 直した納品先: 1000000001-001}
   expected: 409 VERSION_CONFLICT を返し、取込状態は取込エラー・版 2 のまま。受注は作らない
 - id: UT-072
@@ -135,6 +138,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-020#VERSION_CONFLICT
+  pending: INQ-121
   input: {注文: E00000000002（取込エラー・今の版 2）, 画面の版: 1}
   expected: 409 VERSION_CONFLICT を返し、取込状態は取込エラー・版 2 のまま
 - id: UT-075
@@ -143,6 +147,7 @@ items:
   technique: エラー
   aspect: 入力の誤り
   error: VALIDATION_ERROR
+  pending: INQ-162
   decided_by: [DC-091]
   input: {注文: E00000000004（受付。明細 1 の数量「ABC」）・E00000000006（受付。必須の納品先コードが空）・E00000000005（受付。形式に合う）}
   expected: E00000000004 と E00000000006 は 1 件ずつ取込エラー（取込エラー理由「注文の形式に合いません」）になり受注を作らず、受付結果返信には 2 件とも 確認中 で載る。E00000000005 は取込済になり受注 1 件ができ、受付 で載る（ファイル全部は止めない）
@@ -250,6 +255,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-017#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/internal/order-requests（jimu01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う取込エラーの注文が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'

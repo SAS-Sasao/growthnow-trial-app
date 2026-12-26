@@ -108,6 +108,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   input: {受注番号: 'J00000000002', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
   expected: 409 VERSION_CONFLICT を返し、受注明細は単価 1,200・金額 12,000 のまま（当て直した単価と金額は残らない）
 - id: UT-094
@@ -161,6 +162,7 @@ items:
   fn: [FN-007, FN-008]
   technique: 同値分割
   aspect: 正常
+  pending: INQ-153
   decided_by: [DC-180]
   input: {要求: POST /api/internal/order-price-checks, 受注区分: 預託補充, 医療機関: '1000000001（預託在庫有無 はい）', 明細: PRD-0000000000000001 を数量 10}
   expected: 200 を返し、明細 1 の単価・単価種別・金額は返さない（販売許可の結果は返す）。受注は 0 件のまま

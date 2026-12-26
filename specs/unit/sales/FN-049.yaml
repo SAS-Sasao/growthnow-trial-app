@@ -114,7 +114,7 @@ items:
   aspect: 排他の衝突
   from: API-108#VERSION_CONFLICT
   error: VERSION_CONFLICT
-  pending: INQ-133
+  pending: [INQ-121, INQ-133]
   input:
     日: 2 日分（2028-01-01 は画面の版 1・今の版 1、2028-01-02 は画面の版 1・今の版 2）
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、2 日とも変えない
@@ -128,7 +128,7 @@ items:
   aspect: 排他の衝突
   from: API-109#VERSION_CONFLICT
   error: VERSION_CONFLICT
-  pending: INQ-133
+  pending: [INQ-121, INQ-133]
   input:
     物流センター: '0001'
     日: 2028-01-08（画面の版 1・今の版 2）
@@ -141,7 +141,7 @@ items:
   - FN-049
   technique: 同値分割
   aspect: 二重登録
-  pending: INQ-133
+  pending: [INQ-121, INQ-133]
   input:
     操作: 版 1 の 2028-01-01 を保存するボタンを 2 回続けて送る
   expected: 1 回目は 200 で版 2。2 回目は VERSION_CONFLICT で版 2 のまま（行は 1 つ）
@@ -239,7 +239,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
-  pending: INQ-133
+  pending: [INQ-121, INQ-133]
   input:
     前提: 行の無い 2028-01-01 の画面を 2 人が開いた後、1 人目が保存した
     操作: 2 人目が版なしで保存する

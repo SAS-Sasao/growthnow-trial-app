@@ -36,6 +36,7 @@ items:
   aspect: 境界値
   error: VALIDATION_ERROR
   from: SC-02#数量
+  pending: INQ-178
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 10000}
   expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
 - id: UT-035
@@ -146,6 +147,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-013#VERSION_CONFLICT
+  pending: INQ-121
   input: {利用者: hosp01, 受注番号: 'J00000000006', 今の版: 2, 画面の版: 1, 変える数量: 3 から 2}
   expected: 409 VERSION_CONFLICT を返し、受注は版 2・数量 3 のまま
 - id: UT-048
@@ -171,6 +173,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-014#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-180]
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留）', 今の版: 3, 画面の版: 2, 取消理由: 医療機関から取り消しの連絡}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 3 のまま
@@ -246,6 +249,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-011#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/portal/orders（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
@@ -256,6 +260,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-015#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/portal/products（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり, 販売終了の商品: 数えない}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'

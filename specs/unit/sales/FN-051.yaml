@@ -90,7 +90,7 @@ items:
   aspect: 排他の衝突
   from: API-106#VERSION_CONFLICT
   error: VERSION_CONFLICT
-  pending: INQ-118
+  pending: [INQ-118, INQ-121]
   input:
     対象: byoin01（今の版 3）
     版: 2
@@ -103,7 +103,7 @@ items:
   - FN-051
   technique: 同値分割
   aspect: 二重登録
-  pending: INQ-118
+  pending: [INQ-118, INQ-121]
   input:
     操作: 版 2 で解除のボタンを 2 回続けて送る
   expected: 1 回目は 200 で版 3。2 回目は VERSION_CONFLICT で版 3 のまま

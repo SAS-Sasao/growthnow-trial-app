@@ -75,6 +75,7 @@ items:
   aspect: 排他の衝突
   from: API-055#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     商品: P0000000000000000001（今の版 3）
     画面で読んだ版: 2
