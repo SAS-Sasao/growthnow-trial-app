@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 画面を通す試験（tests/e2e/）のために、アプリを立ち上げて見本データを入れる。毎晩の CI（nightly）と、手元の両方で使う。何度流してもよい
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# 設定が無ければ例から作る（架空の値だけ。既にある設定は上書きしない）
+[ -f .env ] || cp .env.example .env
+# 起動して、全部のサービスが応えるまで待つ（応えなければ 0 でない値で終わる）
+bash docker/up.sh
+docker compose exec -T api python -m growthnow_trial.seed_local
