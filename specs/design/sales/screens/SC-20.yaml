@@ -9,7 +9,7 @@ basis:
   - 郵送を求める 240 機関の分は、締めごとに印刷用のファイルを出して封入・発送する（FN-026・SH-22・API-069）
   - 締めた後に見つかった請求の誤りは、請求書を取り消して出し直す（FN-025 の exceptions・API-066・API-067）
 pattern: PT-02
-slots: {detail: [請求書の中身]}
+slots: {detail: [請求書の中身, 請求明細, 税率ごとの税額, 消込]}
 actions:
   - {label: 探す, kind: 主, note: F3}
   - {label: 条件を消す, kind: 通常, note: F4}
@@ -24,7 +24,10 @@ layout:
     - {name: 見出し, items: [メニューに戻る, 画面の名前, ログインした人], note: 上の帯に出す}
     - {name: 検索条件, items: [締め日, 請求日, 請求先名, 医療機関, 請求書番号, 入金状態, 状態, 郵送の要る請求先だけ, 探すのボタン, 条件を消すのボタン], note: はじめに出す条件は 締め日・請求先名・入金状態。残り（請求日・医療機関・請求書番号・状態・郵送の要る請求先だけ）は「ほかの条件」に入れる}
     - {name: 一覧, items: [請求書番号, 締め日, 請求先名, 請求区分, 請求日, 税抜金額, 消費税額, 請求金額, 入金済金額, 入金状態, 状態, 発行日時], note: 一覧に出す列は 請求書番号・締め日・請求先名・請求金額・入金済金額・入金状態・状態。残り（請求区分・請求日・税抜金額・消費税額・発行日時）は、行を選んだときの請求書の中身の欄で見る}
-    - {name: 請求書の中身, items: [宛名, 出し直し元請求, 取消日, 取消理由, 明細区分, 医療機関, 売上日, 商品, ロット番号, 数量, 単価, 金額, 税区分, 税率, 税率ごとの税抜金額, 税率ごとの消費税額, 消込の入金, 消込額, 消込日, 請求書の PDF を見るのボタン, 請求書を出し直すのボタン, 入金消込へ進むのボタン, 請求書を取り消すのボタン], note: 一覧の右の登録の欄に出す。欄の中の表の列は 商品・数量・金額・消込額 に絞る}
+    - {name: 請求書の中身, items: [宛名, 請求区分, 請求日, 税抜金額, 消費税額, 発行日時, 出し直し元請求, 取消日, 取消理由, 請求書の PDF を見るのボタン, 請求書を出し直すのボタン, 入金消込へ進むのボタン, 請求書を取り消すのボタン], note: 一覧の右の登録の欄に出す。見るだけの項目は 2 列に並べ、下に請求明細・税率ごとの税額・消込をタブで切り替えて出す}
+    - {name: 請求明細, items: [明細区分, 医療機関, 売上日, 商品, ロット番号, 数量, 単価, 金額, 税区分], note: 登録の欄の中のタブ。表の列は 売上日・商品・数量・金額 にし、行を選ぶと、表の下に残り（明細区分・医療機関・ロット番号・単価・税区分）を出す}
+    - {name: 税率ごとの税額, items: [税率, 税率ごとの税抜金額, 税率ごとの消費税額], note: 登録の欄の中のタブ}
+    - {name: 消込, items: [消込の入金, 消込額, 消込日], note: 登録の欄の中のタブ。1 行が 1 つの消込}
     - {name: 操作, items: [ファンクションキー, 郵送用の請求書ファイルを出す], note: 下の帯に出す}
 search:
   - {name: 締め日, kind: 範囲, maps_to: 締め.締め日, type: date, default: 前の月の 1 日〜今日}
@@ -40,7 +43,7 @@ list:
   sort: [{by: 締め日, order: 降順}, {by: 請求先, order: 昇順}, {by: 請求書番号, order: 昇順}]
   page: {max: 1000, over: 条件を絞るよう出す（MSG-C08）}
   next: SC-12
-  note: 一覧の行を選ぶと、同じ画面の請求書の中身の区画に明細・税率ごとの税額・消込を出す（API-064）。入金消込へ進むのは選んだ請求書の請求先で入金を探す
+  note: 一覧の行を選ぶと、請求書の中身・明細・税率ごとの税額・消込を登録の欄に出す（API-064）。入金消込へ進むのは選んだ請求書の請求先で入金を探す
 fields:
   - {name: 締め日（から）, io: 入力, area: 検索条件, maps_to: 締め.締め日, type: date, check: 締め日（まで）以前であること}
   - {name: 締め日（まで）, io: 入力, area: 検索条件, maps_to: 締め.締め日, type: date, check: 締め日（から）以後であること}
@@ -59,21 +62,21 @@ fields:
   - {name: 宛名, io: 表示, area: 請求書の中身, maps_to: 請求ヘッダ.宛名, type: string(100)}
   - {name: 出し直し元請求, io: 表示, area: 請求書の中身, maps_to: 請求ヘッダ.出し直し元請求, type: string(12)}
   - {name: 取消日, io: 表示, area: 請求書の中身, maps_to: 請求ヘッダ.取消日, type: date}
-  - {name: 明細区分, io: 表示, area: 請求書の中身, maps_to: 請求明細.明細区分, type: enum}
-  - {name: 医療機関, io: 表示, area: 請求書の中身, maps_to: 請求明細.医療機関, type: string(10), format: 医療機関名で出す}
-  - {name: 売上日, io: 表示, area: 請求書の中身, maps_to: 請求明細.売上日, type: date}
-  - {name: 商品, io: 表示, area: 請求書の中身, maps_to: 請求明細.商品, type: string(20), format: コードと商品名を並べて出す}
-  - {name: ロット番号, io: 表示, area: 請求書の中身, maps_to: 請求明細.ロット番号, type: string(40)}
-  - {name: 数量, io: 表示, area: 請求書の中身, maps_to: 請求明細.数量, type: "decimal(12,3)", format: 返品はマイナス}
-  - {name: 単価, io: 表示, area: 請求書の中身, maps_to: 請求明細.単価, type: "decimal(12,2)"}
-  - {name: 金額, io: 表示, area: 請求書の中身, maps_to: 請求明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
-  - {name: 税区分, io: 表示, area: 請求書の中身, maps_to: 請求明細.税区分, type: string(4), format: 税区分名で出す}
-  - {name: 税率, io: 表示, area: 請求書の中身, maps_to: 請求税額.税率, type: "decimal(4,1)"}
-  - {name: 税率ごとの税抜金額, io: 表示, area: 請求書の中身, maps_to: 請求税額.税抜金額, type: "decimal(12,0)"}
-  - {name: 税率ごとの消費税額, io: 表示, area: 請求書の中身, maps_to: 請求税額.消費税額, type: "decimal(12,0)"}
-  - {name: 消込の入金, io: 表示, area: 請求書の中身, maps_to: 消込.入金, type: string(12)}
-  - {name: 消込額, io: 表示, area: 請求書の中身, maps_to: 消込.消込額, type: "decimal(12,0)"}
-  - {name: 消込日, io: 表示, area: 請求書の中身, maps_to: 消込.消込日, type: date}
+  - {name: 明細区分, io: 表示, area: 請求明細, maps_to: 請求明細.明細区分, type: enum}
+  - {name: 医療機関, io: 表示, area: 請求明細, maps_to: 請求明細.医療機関, type: string(10), format: 医療機関名で出す}
+  - {name: 売上日, io: 表示, area: 請求明細, maps_to: 請求明細.売上日, type: date}
+  - {name: 商品, io: 表示, area: 請求明細, maps_to: 請求明細.商品, type: string(20), format: コードと商品名を並べて出す}
+  - {name: ロット番号, io: 表示, area: 請求明細, maps_to: 請求明細.ロット番号, type: string(40)}
+  - {name: 数量, io: 表示, area: 請求明細, maps_to: 請求明細.数量, type: "decimal(12,3)", format: 返品はマイナス}
+  - {name: 単価, io: 表示, area: 請求明細, maps_to: 請求明細.単価, type: "decimal(12,2)"}
+  - {name: 金額, io: 表示, area: 請求明細, maps_to: 請求明細.金額, type: "decimal(12,0)", format: 3 桁ごとにカンマ}
+  - {name: 税区分, io: 表示, area: 請求明細, maps_to: 請求明細.税区分, type: string(4), format: 税区分名で出す}
+  - {name: 税率, io: 表示, area: 税率ごとの税額, maps_to: 請求税額.税率, type: "decimal(4,1)"}
+  - {name: 税率ごとの税抜金額, io: 表示, area: 税率ごとの税額, maps_to: 請求税額.税抜金額, type: "decimal(12,0)"}
+  - {name: 税率ごとの消費税額, io: 表示, area: 税率ごとの税額, maps_to: 請求税額.消費税額, type: "decimal(12,0)"}
+  - {name: 消込の入金, io: 表示, area: 消込, maps_to: 消込.入金, type: string(12)}
+  - {name: 消込額, io: 表示, area: 消込, maps_to: 消込.消込額, type: "decimal(12,0)"}
+  - {name: 消込日, io: 表示, area: 消込, maps_to: 消込.消込日, type: date}
   - {name: 取消理由, io: 入力, area: 請求書の中身, maps_to: 請求ヘッダ.取消理由, type: string(200), required: true, check: 請求書を取り消すときだけ入れる}
   - {name: 締め, io: 入力, area: 操作, maps_to: 締め.締め番号, type: string(12), required: true, check: 郵送用の請求書ファイルを出すときに選ぶ。処理状態が完了の締めだけ（API-068）}
 events:
@@ -95,8 +98,9 @@ events:
   - {trigger: 請求書を取り消すのボタン・請求書を出し直すのボタン（他の人が先に更新した）, action: 直さず、読み直すよう出す, api: API-066, message: MSG-C01}
   - {trigger: 請求書の PDF を見るのボタン・郵送用の請求書ファイルを出すのボタン（作れない）, action: 失敗を出す。情報システム部へは API の側が知らせる, api: API-069, message: MSG-C15}
   - {trigger: 入金消込へ進むのボタン, action: 選んだ請求書の請求先で入金消込を開く, next: SC-12}
-  - {trigger: メニューに戻るのボタン, action: 画面を閉じる, next: SC-14}
+  - {trigger: メニューに戻るのボタン, action: 取消理由の入力が残っていれば捨ててよいかを確認して、画面を閉じる, next: SC-14, message: MSG-C12}
 messages:
+  - {ref: MSG-C12}
   - {ref: MSG-C10, vars: {対象: 請求書}}
   - {ref: MSG-C08, vars: {対象: 請求書, 上限: '1,000'}, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {id: MSG-03, kind: 完了, text: 請求書を取り消しました。出し直すときは「請求書を出し直す」を押してください, when: 取り消せた, own: 次にする出し直しの操作を伝える}
