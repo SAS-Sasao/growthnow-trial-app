@@ -3,7 +3,7 @@
 # - 2026-12-21 に設計チームの入口の検査（spec_check --ready design）のために、要件の原本にある決めだけから起こした（試しのための架空の値）
 # - 要件定義の段ではすべて「案」。版と製品の細部は設計の段の技術スタック（docs/02-design/00-architecture/tech-stack.yaml。同じ TS の ID を引き継ぐ）で確定する
 # - 原本に根拠の無い製品は書かない。「仮置き」は根拠が無いまま置いた値、「設計で決める」はまだ選んでいないもの
-# - 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38。この案件の問合せではない）。試しのリポジトリの言語は Python（project.yaml）
+# - 本番の案件の言語はまだ決めていない（決めるのは開発側）。試しのリポジトリの言語は Python（project.yaml）
 
 meta:
   title: 技術スタックの案
@@ -22,7 +22,7 @@ items:
     br: []
     source: [AR-05]
     decided_by: [DC-057]
-    note: "本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38）。この案件の問合せにはしない"
+    note: "本番の案件の言語はまだ決めていない（決めるのは開発側）"
 
   - id: TS-02
     layer: RDB
@@ -106,7 +106,7 @@ items:
     source: [AR-12, AR-13, IP-41]
     decided_by: [DC-052]
     inquiry: [INQ-115, INQ-116, INQ-117, INQ-118, INQ-119]
-    note: "社内の認証の仕組みが AWS から届く場所にあるかは、インフラ方針の未決（infra-policy.yaml の open_questions）。パスワードの再設定・変更・ロックの決まりは INQ-115〜119"
+    note: "社内の認証の仕組みが AWS から届く場所にあるかは、インフラ方針の未決の一覧にある。パスワードの再設定・変更・ロックの決まりは INQ-115〜119"
 
   - id: TS-08
     layer: 帳票
@@ -162,7 +162,7 @@ items:
 
   - id: TS-12
     layer: PoC の置き場所
-    choice: "Vercel（画面と API）+ Neon（PostgreSQL）の無料の枠"
+    choice: "Vercel（画面と API）+ Neon（PostgreSQL）の提供元の枠（無料か有料かは使い方の決まりを確かめて決める。有料なら開発側が持つ）"
     status: 案
     default: true
     candidates: ["Vercel + Neon"]
@@ -178,7 +178,7 @@ items:
     status: 案
     default: true
     candidates: ["Terraform"]
-    reason: "クラウドの構成はコードで持つ（AR-23）。何で書くかは開発側の社内の未決（cc-sier の N41）で、既定の Terraform を仮置きにした。この案件の問合せにはしない"
+    reason: "クラウドの構成はコードで持つ（AR-23）。何で書くかはまだ決めておらず、Terraform を仮置きにした"
     rejected: []
     nf: []
     br: []

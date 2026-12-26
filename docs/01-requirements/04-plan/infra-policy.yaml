@@ -7,14 +7,14 @@ meta: {title: インフラ方針, renders_to: [{doc: DOC-I01, part: "1"}]}
 principles:
   - {id: IP-01, name: 国内の 2 つの地域, text: "本番は AWS の東京の地域に置き、災害のときの待機の環境を大阪の地域に置く。データは国内の地域から出さない", nf: [NF-37, NF-43, NF-06], source: [AR-20]}
   - {id: IP-02, name: 同じコードから順に上げる, text: "環境は同じコード（IaC）から作り、開発 → 検証 → 受入 → 本番の順に、前の環境で確かめたものだけを上げる", nf: [NF-30], source: [AR-23]}
-  - {id: IP-03, name: PoC は本番と分ける, text: "要件定義の間に画面の見え方を確かめる PoC は、Vercel と Neon の無料の枠で作り、本番のデータは入れない。PoC の環境は設計の承認の後に消す", nf: [NF-33]}
+  - {id: IP-03, name: PoC は本番と分ける, text: "要件定義の間に画面の見え方を確かめる PoC は、Vercel と Neon の提供元の枠（無料か有料かは使い方の決まりを確かめて決める。有料なら開発側が持つ）で作り、本番のデータは入れない。PoC の環境は設計の承認の後に消す", nf: [NF-33]}
   - {id: IP-04, name: マネージドのサービスを使う, text: "マネージドのサービスを使い、OS の修正や冗長の構成を自分で持たない。費用は止まってよい時間と戻せる時点の目標を満たす最小の大きさから始める", nf: [NF-02, NF-36], source: [AR-06, AR-07]}
 
 environments:
   - {id: ENV-01, name: PoC, role: "要件定義の間に、画面の見え方と業務の流れを発注元と確かめる", place: "Vercel ＋ Neon（東京）", built_when: "要件定義の間（2027-02〜05）", data: "架空のデータだけ", deploy_mode: poc, approval: "承認なし（開発側の判断で反映）", status: 決定, nf: [NF-33]}
   - {id: ENV-02, name: 開発, role: "実装チームが作ったものを AWS の上で動かし、単体と結合の一部を確かめる", place: "AWS 東京（開発のアカウント）", built_when: "設計の承認の後（2027-09）", data: "架空のデータだけ", deploy_mode: aws, approval: "開発側のインフラの担当が plan を見て承認", status: 決定}
   - {id: ENV-03, name: 検証, role: "結合と総合のテスト。性能のテストもここで行う", place: "AWS 東京（検証のアカウント）", built_when: "2027-10", data: "架空のデータと、個人情報を伏せた移行のデータ", promote_from: ENV-02, approval: "開発側の PM の承認", status: 決定, nf: [NF-10]}
-  - {id: ENV-04, name: 受入, role: "発注元の受入テストと、移行の予行（2 回）。本番と同じ構成と大きさにする", place: "AWS 東京（受入のアカウント）", built_when: "2027-11", data: "移行の予行のデータ（本番と同じ扱い）", promote_from: ENV-03, approval: "発注元の情報システム部の承認", status: 決定, nf: [NF-30]}
+  - {id: ENV-04, name: 受入, role: "発注元の受入テストと、移行の予行（2 回）。本番と同じ構成と大きさにする", place: "AWS 東京（受入のアカウント）", built_when: "2027-11", data: "移行の予行のデータ（伏せずに本番と同じ扱い。見られる人を本番と同じに絞る。仮置き。発注元の規程を確かめて決める。INQ-217）", promote_from: ENV-03, approval: "発注元の情報システム部の承認", status: 決定, nf: [NF-30]}
   - {id: ENV-05, name: 本番, role: "業務で使う", place: "AWS 東京（本番のアカウント）", built_when: "2027-12（稼働は 2028-01-11）", data: "本番のデータ", promote_from: ENV-04, approval: "発注元の情報システム部の承認と、開発側のインフラの担当の plan のレビュー", status: 決定, nf: [NF-02, NF-04]}
   - {id: ENV-06, name: DR の待機, role: "東京の地域ごと止まったときに、大阪で再開する。ふだんは DB とバックアップの写しだけを持つ", place: "AWS 大阪（本番のアカウント）", built_when: "2027-12", data: "本番のデータの写し", copies_from: ENV-05, approval: "切り替えは発注元の情報システム部の判断", status: 決定, nf: [NF-06, NF-43]}
 
@@ -23,7 +23,7 @@ selection:
   - {id: IP-12, name: アプリの実行基盤, policy: "ECS on Fargate。画面と API のコンテナを 2 つのゾーンに置き、定時のジョブは別のタスクで動かす", reason: "OS の修正を基盤の側に任せられ、台数を設定で増やせる", nf: [NF-02, NF-36, NF-11], source: [AR-06], status: 決定}
   - {id: IP-13, name: DB, policy: "Aurora PostgreSQL。書き込みと読み取りの 2 台を別のゾーンに置く", reason: "PostgreSQL 互換で、ある時点への復元と別の地域への写しがマネージドで使える", nf: [NF-05, NF-06], source: [AR-07, AR-17], status: 決定}
   - {id: IP-14, name: ファイルの置き場, policy: "S3 に請求書の PDF と連携のファイルを置き、保存期間を過ぎたものを消す設定を持つ", reason: "DB を大きくしない。保存期間ごとの消し方を設定で持てる", nf: [NF-22, NF-17], source: [AR-19], status: 決定}
-  - {id: IP-15, name: PoC の環境, policy: "Vercel（画面と API）と Neon（PostgreSQL）を無料の枠で使う", reason: "要件定義の間に AWS の環境を待たずに、画面の見え方を発注元に見せられる。本番の構成とは別物と割り切る", status: 決定}
+  - {id: IP-15, name: PoC の環境, policy: "Vercel（画面と API）と Neon（PostgreSQL）を提供元の枠で使う（無料か有料かは使い方の決まりを確かめて決める。有料なら開発側が持つ）", reason: "要件定義の間に AWS の環境を待たずに、画面の見え方を発注元に見せられる。本番の構成とは別物と割り切る。提供元の規約の原文は未確認で、無料の枠を仕事で使えるかは決まっていない", status: 決定}
 
 # クラウドの構成図（本番 ENV-05）。2026-12-21 設計の段 1 で足した（設計の途中の要件の直し）。値の詳しい版はインフラ設計（area・flow・component）
 # 根拠の AR は要件定義の方式の案（03-system/architecture.yaml）の ID。設計で足した方式（連携のワーカー AR-26・メールの送信 AR-27・
@@ -53,7 +53,7 @@ components:
   - {id: CP-16, name: EDI でつなぐ病院（18）, area: external, does: "EDI の注文を送り、結果を受け取る"}
   - {id: CP-17, name: 会計のシステム, area: external, does: "売上仕訳の CSV を取り込む"}
   - {id: CP-18, name: 社内の認証の仕組み, area: external, does: "社内の利用者のシングルサインオン"}
-  - {id: CP-19, name: 大阪の待機の環境, area: external, does: "DB とファイルの写し（DR。ENV-06）", source: [AR-17, AR-20]}
+  - {id: CP-19, name: 大阪の待機の環境, area: external, does: "DB とファイルの写し（ENV-06）", source: [AR-17, AR-20]}
 flows:
   - {id: FL-01, from: CP-01, to: CP-03, what: HTTPS（社内向けの画面）}
   - {id: FL-02, from: CP-02, to: CP-03, what: HTTPS（医療機関向けの画面）}
