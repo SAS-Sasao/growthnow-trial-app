@@ -120,7 +120,7 @@ items:
   result: 直した
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 画面の共通部品の関数の単体の仕様（UT-1566〜1639）を書いた。区画のタブ・ログインの前の画面のキー・移った先のメニューの分を足した
+  note: 画面の共通部品の関数の単体の仕様（UT-1566〜1639・1642〜1647）を書いた。区画のタブ・ログインの前の画面のキー・移った先のメニューの分を足した
 - id: SC-01>specs/unit/sales/FN-001.yaml
   origin: SC-01
   file: specs/unit/sales/FN-001.yaml
@@ -159,45 +159,45 @@ items:
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8c38c36af4c8
+  fingerprint: ece98f104da4
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・タブの開き方・操作の見せ方・確認の文だけ
+  note: 医療機関名カナの必須は API の必須に合わせただけ。ほかの入力の型・範囲・必須は spec/v2 と同じで、変わったのは区画の置き方と表示の項目だけ
 - id: SC-06>specs/unit/sales/FN-032.yaml
   origin: SC-06
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8c38c36af4c8
+  fingerprint: ece98f104da4
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・タブの開き方・操作の見せ方・確認の文だけ
+  note: 医療機関名カナの必須は API の必須に合わせただけ。ほかの入力の型・範囲・必須は spec/v2 と同じで、変わったのは区画の置き方と表示の項目だけ
 - id: SC-07>specs/unit/sales/FN-034.yaml
   origin: SC-07
   file: specs/unit/sales/FN-034.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 3b57029683fc
+  fingerprint: 2b06a9cd9b4a
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方と、標準単価を足す前の確認の窓だけ
+  note: 入力の型・範囲・必須は spec/v2 と同じ。変わったのは欄の並べ方・帯の文字・使えない欄の見せ方だけ
 - id: SC-08>specs/unit/sales/FN-036.yaml
   origin: SC-08
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e7840c21b9cb
+  fingerprint: 128de7876e65
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・承認の前の確認の窓・役割を兼ねる人のキーの割り当てだけ
+  note: 画面の履歴から承認日時を外しただけで、承認日時の記録と API-057 の応答は変わらない。入力の型・範囲・必須は spec/v2 と同じ
 - id: SC-12>specs/unit/sales/FN-046.yaml
   origin: SC-12
   file: specs/unit/sales/FN-046.yaml
@@ -258,23 +258,23 @@ items:
   file: specs/unit/sales/FN-050.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 0a7b1510803f
+  fingerprint: dfba0938e991
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 変わったのはボタンの置き場所・戻るの出し方・完了の後の移り先だけ。パスワードの決まりと送る値は spec/v2 と同じ
 - id: SC-32>specs/unit/sales/FN-050.yaml
   origin: SC-32
   file: specs/unit/sales/FN-050.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e659b1800c9d
+  fingerprint: ac2b2cb3e865
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 変わったのはボタンの置き場所・戻るの出し方・完了の後の移り先だけ。パスワードの決まりと送る値は spec/v2 と同じ
 - id: AR-05>docs/02-design/00-architecture/architecture.yaml
   origin: AR-05
   file: docs/02-design/00-architecture/architecture.yaml
@@ -297,3 +297,388 @@ items:
   by: 画面設計の担当
   'on': '2026-12-26'
   note: 理由の文を、要件の側と同じ言い方にそろえた。選んだ物（Terraform の仮置き）は同じ
+- id: DC-208>docs/02-design/01-functions/functions.yaml
+  origin: DC-208
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録検索の処理と出す項目に、利用者の氏名とログイン ID を足した
+- id: DC-208>specs/features/sales/access.feature
+  origin: DC-208
+  file: specs/features/sales/access.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/features/sales/reports.feature
+  origin: DC-208
+  file: specs/features/sales/reports.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/unit/sales/FN-032.yaml
+  origin: DC-208
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/unit/sales/FN-034.yaml
+  origin: DC-208
+  file: specs/unit/sales/FN-034.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/unit/sales/FN-036.yaml
+  origin: DC-208
+  file: specs/unit/sales/FN-036.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/unit/sales/FN-041.yaml
+  origin: DC-208
+  file: specs/unit/sales/FN-041.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/unit/sales/FN-042.yaml
+  origin: DC-208
+  file: specs/unit/sales/FN-042.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: DC-208>specs/unit/sales/FN-043.yaml
+  origin: DC-208
+  file: specs/unit/sales/FN-043.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c07ec52bed2
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 利用者の氏名とログイン ID を返す仕様（UT-1641）を足した。件数の上限・記録の失敗・権限の仕様は変わらない
+- id: API-049>specs/unit/sales/FN-047.yaml
+  origin: API-049
+  file: specs/unit/sales/FN-047.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 255f6029801c
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 結び付いた医療機関の締め日区分を返す仕様（UT-1640）を足した。ほかの仕様は変わらない
+- id: API-094>specs/unit/sales/FN-043.yaml
+  origin: API-094
+  file: specs/unit/sales/FN-043.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 93bd92f4f3bb
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 利用者の氏名とログイン ID を返す仕様（UT-1641）を足した。件数の上限・記録の失敗・権限の仕様は変わらない
+- id: FN-043>specs/features/sales/access.feature
+  origin: FN-043
+  file: specs/features/sales/access.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/features/sales/reports.feature
+  origin: FN-043
+  file: specs/features/sales/reports.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/unit/sales/FN-032.yaml
+  origin: FN-043
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/unit/sales/FN-034.yaml
+  origin: FN-043
+  file: specs/unit/sales/FN-034.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/unit/sales/FN-036.yaml
+  origin: FN-043
+  file: specs/unit/sales/FN-036.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/unit/sales/FN-041.yaml
+  origin: FN-043
+  file: specs/unit/sales/FN-041.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/unit/sales/FN-042.yaml
+  origin: FN-043
+  file: specs/unit/sales/FN-042.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 操作記録を残す側か、件数・権限・結果での探し方の確かめで、照会が返す利用者の氏名とログイン ID は見ていない
+- id: FN-043>specs/unit/sales/FN-043.yaml
+  origin: FN-043
+  file: specs/unit/sales/FN-043.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f6d1cccded82
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 利用者の氏名とログイン ID を返す仕様（UT-1641）を足した。件数の上限・記録の失敗・権限の仕様は変わらない
+- id: FN-047>specs/features/sales/billing.feature
+  origin: FN-047
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 請求先の登録・変更・締め日区分の確かめで、請求先照会が返す医療機関の締め日区分は見ていない
+- id: FN-047>specs/features/sales/master.feature
+  origin: FN-047
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 請求先の登録・変更・締め日区分の確かめで、請求先照会が返す医療機関の締め日区分は見ていない
+- id: FN-047>specs/unit/sales/FN-007.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-008.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-009.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-016.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-016.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-030.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-030.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-032.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-033.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-033.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-034.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-034.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-035.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-035.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-036.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-036.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-037.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-037.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-047.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-047.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 結び付いた医療機関の締め日区分を返す仕様（UT-1640）を足した。ほかの仕様は変わらない
+- id: FN-047>specs/unit/sales/FN-048.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-048.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: FN-047>specs/unit/sales/FN-049.yaml
+  origin: FN-047
+  file: specs/unit/sales/FN-049.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9719c00d8894
+  from: spec/v2
+  result: 直さなくてよい
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない

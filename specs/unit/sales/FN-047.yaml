@@ -347,3 +347,18 @@ items:
     条件: 名前に「架空」を含む
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED。一覧は返さない
+# ---- 2026-12-26 改訂（DC-208）
+- id: UT-1640
+  target:
+    module: MD-19
+    function: MaintainBillingParty.get
+  fn:
+  - FN-047
+  technique: 同値分割
+  decided_by:
+  - DC-208
+  input:
+    利用者: 経理（SH-04）
+    請求先: 法人一括（締め日区分 25 日）
+    前提: 締め日区分 25 日の医療機関 2 件が結び付いている
+  expected: 結び付いた医療機関 2 件を、医療機関コード・医療機関名・締め日区分（どちらも 25 日）で返す
