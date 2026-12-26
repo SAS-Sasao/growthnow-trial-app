@@ -80,7 +80,7 @@ parts:
   - id: PA-02
     name: 一覧の表
     wraps: ["antd#Table", "@mui/material#Table", "@mui/x-data-grid", "@tanstack/react-table", "ag-grid-react", "react-data-grid"]
-    defaults: {size: 50, max: 1000, csv_max: 60000}
+    defaults: {size: 13, max: 1000, csv_max: 60000}
     handles: [RESULT_LIMIT_OVER]
     a11y:
       - {sc: "1.3.1", rule: "見出しの行と列を表の作りで示す", checked_by: 目視}
@@ -435,7 +435,7 @@ tokens:
     base:
       大: {$value: {value: 20, unit: px}, $description: "画面の名前"}
       中: {$value: {value: 15, unit: px}, $description: "区画の見出し"}
-      小: {$value: {value: 13, unit: px}, $description: "パソコンの本文と表（社内向けと医療機関向けで同じ）"}
+      小: {$value: {value: 14, unit: px}, $description: "パソコンの本文と表（社内向けと医療機関向けで同じ）"}
       携帯: {$value: {value: 16, unit: px}, $description: "携帯の幅と指で触る端末の本文と入力の欄"}
   space:
     $type: dimension
@@ -447,7 +447,7 @@ tokens:
   size:
     $type: dimension
     base:
-      行の高さ: {$value: {value: 32, unit: px}, $description: "パソコンの表の行と入力の欄"}
+      行の高さ: {$value: {value: 28, unit: px}, $description: "パソコンの表の行と入力の欄"}
       押す所の最小: {$value: {value: 24, unit: px}, $description: "パソコンの下限"}
       指で押す所: {$value: {value: 44, unit: px}, $description: "携帯の幅と指で触る端末"}
       角の丸み: {$value: {value: 2, unit: px}}
