@@ -413,7 +413,7 @@ class Fig:
         return h
 
     def wrap(self, w, h, label, *, purpose: str | None = None, detail: str | None = None,
-             notes: list[str] | None = None, min_w: int = 640, fig_id: str = "") -> str:
+             notes: list[str] | None = None, min_w: int = 640, fig_id: str = "", max_w: float | None = None) -> str:
         notes = list(notes or [])
         if self.guessed:
             notes.append("推したもの（原本に無い）: " + "。".join(self.guessed))
@@ -424,7 +424,7 @@ class Fig:
             where = f"詳細は{detail}" if detail else "詳細は表"
             notes.append(f"図で省いたもの: {'・'.join(self.omitted)}。{where}")
         return svg_wrap(w, h, label, "\n".join(self.parts), self.uid, purpose=purpose,
-                        notes=notes, min_w=min_w, fig_id=fig_id)
+                        notes=notes, min_w=min_w, fig_id=fig_id, max_w=max_w)
 
 
 _seq = itertools.count(1)
@@ -546,8 +546,8 @@ def _linkify_html(s: str) -> str:
 
 
 def svg_wrap(w: float, h: float, label: str, body: str, uid: str, *, min_w: int = 640,
-             purpose: str | None = None, notes: list[str] | None = None, fig_id: str = "") -> str:
-    """図を figure にする。svg は行頭に置く。図の下に「この図で分かること」と注記を出す。"""
+             purpose: str | None = None, notes: list[str] | None = None, fig_id: str = "", max_w: float | None = None) -> str:
+    """図を figure にする。svg は行頭に置く。図の下に「この図で分かること」と注記を出す。max_w: 広い頁で広げる上限（既定は図の幅）。"""
     body = re.sub(r"<title>(.*?)</title>", lambda m: f"<title>{esc(reader(html.unescape(m.group(1))))}</title>", body,
                   flags=re.S)   # マウスを載せた時の文も読み手の言葉に
     nid = f' id="{esc(fig_id)}"' if fig_id else ""
@@ -555,7 +555,7 @@ def svg_wrap(w: float, h: float, label: str, body: str, uid: str, *, min_w: int 
     nt = "".join(f'<p class="fig-note">{_linkify_html(n)}</p>\n' for n in (notes or []))
     return (f'<figure class="fig"{nid}>\n<div class="fig-scroll" style="overflow-x:auto">\n'
             f'<svg viewBox="0 0 {w:.0f} {h:.0f}" role="img" aria-label="{esc(reader(label))}" '
-            f'style="width:100%;height:auto;min-width:{min(min_w, int(w))}px;max-width:{w:.0f}px;'
+            f'style="width:100%;height:auto;min-width:{min(min_w, int(w))}px;max-width:{max_w or w:.0f}px;'
             f'display:block;margin:6px auto;{FONT}">\n{defs(uid)}\n{body}\n</svg>\n</div>\n{cap}{nt}</figure>\n')
 
 
@@ -1965,8 +1965,9 @@ def fig_process_map(data: dict, *, doc_id: str, of=None, purpose=None, detail=No
     if any(c["n"] == 0 for c in cols):
         notes.append("手順の無い業務: " + "・".join(label_of(c["bp"], "name", "id") for c in cols if c["n"] == 0)
                      + "（flow も system_scope も無い）")
+    who = [f"{lanes[k]['org']} {lanes[k]['role']}" for k in order]   # 手順の記載が無い業務だけのときは空
     label = ("業務の全体の流れ。業務は " + "→".join(nid(label_of(c['bp'], 'name'), c['bp'].get('id')) for c in cols)
-             + "。行は担当で、" + "・".join(f"{lanes[k]['org']} {lanes[k]['role']}" for k in order) + "。")
+             + "。" + (f"行は担当で、{'・'.join(who)}。" if who else ""))
     return f.wrap(W, H, label, purpose=purpose, detail=detail or "各業務の業務フローと手順の表", notes=notes,
                   fig_id="fig-process-map")
 
@@ -2489,7 +2490,7 @@ def fig_states(data: dict, *, doc_id: str, of: str | None = None, purpose=None, 
                 e = edges[nd["edge"]]
                 rows = e["rows"]
                 tip = " / ".join(f"{norm(t_.get('from'))} → {norm(t_.get('to'))}: {norm(t_.get('trigger'))}"
-                                 f"（{norm(t_.get('by'))}）" + (f" 問合せ {keep_ids(t_.get('inquiry'))}"
+                                 + (f"（{norm(t_['by'])}）" if norm(t_.get("by")) else "") + (f" 問合せ {keep_ids(t_.get('inquiry'))}"
                                                               if t_.get("inquiry") else "") for t_ in rows)
                 f.add(f"<g><title>{esc(tip)}</title>")
                 yy = t + 2
@@ -2515,7 +2516,8 @@ def fig_states(data: dict, *, doc_id: str, of: str | None = None, purpose=None, 
             notes.append(f"原本の注記: {m['stt'].get('note')}")
         out.append(f.wrap(W, H, f"{nid(label_of(bp, 'name'), bp.get('id'))}の状態の遷移。状態は "
                           + "、".join(order) + f"。遷移は {len(m['trs'])} 本"
-                          + (f"、判断は {ndec} 個" if ndec else "") + "。終わりの状態は " + "・".join(m["finals"]) + "。",
+                          + (f"、判断は {ndec} 個" if ndec else "") + "。"
+                          + (f"終わりの状態は {'・'.join(m['finals'])}。" if m["finals"] else ""),
                           purpose=purpose, detail=detail, notes=notes, fig_id=f"fig-states-{bp.get('id')}"))
     return "".join(out)
 
@@ -3261,10 +3263,11 @@ def fig_influence(data: dict, *, doc_id: str, of=None, purpose=None, detail=None
 # 4. スコープ図
 # ════════════════════════════════════════════════════════════
 def fig_scope(data: dict, *, doc_id: str, of=None, purpose=None, detail=None) -> str:
+    import req_model as RM
     sc = data.get("scope")
     ins = _items(sc, "in_scope")
     outs = _items(sc, "out_of_scope")
-    qs = [q for q in _items(sc) if str(q.get("id", "")).startswith("Q-")]
+    qs = [q for q in RM.open_points(_items(sc)) if str(q.get("id", "")).startswith("Q-")]
     if not ins and not outs:
         return missing("スコープ図", "scope.yaml に in_scope・out_of_scope が無い")
     f = Fig("scope", doc_id)
@@ -4590,8 +4593,8 @@ def _fig_mgmt_flow(skey: str, data: dict, *, doc_id: str, purpose=None, detail=N
     bottom = top + h
     for i, r in enumerate(rows):
         yy = top + h + 8
-        yy += f.text(xs[i] + 2, yy, f"場: {norm(r.get('place')) or '未定'}", size=10.5, weight=700,
-                     fill=WARN if not norm(r.get("place")) else T, width=BW - 4) + 2
+        if norm(r.get("place")):   # 場も期限も、書いてある段だけに出す
+            yy += f.text(xs[i] + 2, yy, f"場: {norm(r.get('place'))}", size=10.5, weight=700, fill=T, width=BW - 4) + 2
         if norm(r.get("within")) and norm(r.get("within")) != "—":
             yy += f.text(xs[i] + 2, yy, f"期限: {norm(r.get('within'))}", size=10, fill=M, width=BW - 4) + 2
         bottom = max(bottom, yy)
