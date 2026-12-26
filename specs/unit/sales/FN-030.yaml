@@ -78,6 +78,7 @@ items:
   aspect: 排他の衝突
   from: API-037#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     ロット: LOT-A001（今の版 2）
     画面で読んだ版: 1
