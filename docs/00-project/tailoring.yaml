@@ -2,6 +2,8 @@
 # - auto: true の行は初期値の写し（印を変えると値も変わる。書いてある値は使わない）。手で直すときは auto を消す（tailor.py set は自分で消す）
 # - create: 作成する / 作成しない / ほかで代える。show: 顧客提示 / 内部管理。pages: 出す / 出さない（書かなければ目録の既定）
 # - reason: 理由（作成しない・ほかで代える・初期値から変えたときは書く）。decided_on: 決めた日。only: その文書で作る節
+# - 社内向けの文書の pages: 出す は理由と決めた日が要る。リポジトリが公開なら Pages は誰でも読める。単金・見積・個人の名前を
+#   持つ文書は、リポジトリも Pages のサイトも非公開と確かめられたときだけ載る（公開なら Pages の組み立てが止まる）
 items:
   - {doc: DOC-R01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 業務要件定義書
   - {doc: DOC-R12, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # ステークホルダー一覧
@@ -46,7 +48,7 @@ items:
   - {doc: DOC-D06, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 変換仕様書
   - {doc: DOC-T05, auto: true, create: 作成しない, show: 顧客提示, reason: マイグレのまとまりが無い, decided_on: ''}  # 現新比較方針書
   - {doc: DOC-T11, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行と現新比較の結果台帳
-  - {doc: DOC-T03, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 結合テスト仕様書
+  - {doc: DOC-T03, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 内部結合テスト仕様書
   - {doc: DOC-T04, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 単体テスト仕様書
   - {doc: DOC-T01, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 全体テスト計画書
   - {doc: DOC-T02, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 総合テストの観点表
@@ -64,6 +66,7 @@ items:
   - {doc: DOC-R11-IPA, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 非機能要求グレード活用シート
   - {doc: DOC-P16, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # フェーズ完了台帳
   - {doc: DOC-P06, auto: true, create: 作成する, show: 顧客提示, reason: '', decided_on: ''}  # 移行手順書
+  - {doc: DOC-X05, pages: 出す, reason: 架空の案件の見本として、案件に途中から入る人が読む頁を公開のサイトで見せる, decided_on: '2026-12-26'}  # 案件概要
 activities:
   - {activity: データの照合, auto: true, create: 作成する, reason: '', decided_on: ''}
   - {activity: 移行リハーサル, auto: true, create: 作成する, reason: '', decided_on: ''}
