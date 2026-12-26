@@ -95,7 +95,7 @@ services:
   - {id: SV-20, env: ENV-06, name: ファイルの写し, service: S3, size: "—", units: "2（請求書・連携のファイルの写し）", settings: "本番からのリージョンをまたぐ写しの行き先。版の管理を有効", nf: [NF-06, NF-22]}
   - {id: SV-21, env: ENV-06, name: 画面と API・定時のジョブ・入り口・認証, service: "ECS on Fargate・ALB ＋ WAF・Cognito（切り替えのときに IaC で作る）", size: "本番と同じ", units: "ふだんは 0", settings: "東京の地域ごと止まったら、本番と同じ定義（envs/aws/dr）から作る。医療機関の担当者のアカウントの移し方は DC-142", nf: [NF-06], inquiry: [INQ-159], decided_by: [DC-142]}
   - {id: SV-22, env: ENV-01, name: 画面と API・DB, service: "Vercel ＋ Neon", size: "TBD（無料か有料かは使い方の決まりを確かめて決める）", units: "1", settings: "PR ごとに Neon のブランチを作る。Vercel のパスワードの保護を有効。設計の承認の後に消す（IP-03）", nf: [NF-33]}
-  - {id: SV-23, env: 共通, component: CP-14, name: 操作の記録とログの集め先, service: "CloudTrail（組織の証跡）・CloudWatch Logs・S3（ログの保管のアカウント）", size: "—", units: "1", settings: "AWS の操作の記録とアプリのログを 1 か所に集め、1 年残す。保管のアカウントは DC-139", nf: [NF-23, NF-32], inquiry: [INQ-156], decided_by: [DC-139]}
+  - {id: SV-23, env: 共通, component: CP-14, name: 操作の記録とログの集め先, service: "CloudTrail（組織の証跡）・CloudWatch Logs・S3（ログの保管のアカウント）", size: "—", units: "1", settings: "AWS の操作の記録とアプリのログを 1 か所に集め、1 年残す。保管のアカウントは発注元が用意する（仮置き。DC-139）", nf: [NF-23, NF-32], inquiry: [INQ-156], decided_by: [DC-139]}
 
 # 人は IAM Identity Center（多要素認証）から入る。本番と受入は人に変更の権限を与えない（IP-42）
 iam:
