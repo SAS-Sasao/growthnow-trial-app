@@ -26,7 +26,7 @@ fields:
 - {name: 問合せの窓口, area: 案内, io: 表示, type: string(200), check: ヘルプ・問合せ窓口と同じ窓口}
 events:
 - {trigger: 画面を使う権限が無い（FORBIDDEN）, action: 権限が無い場合の文言を出す, fn: [FN-042], message: MSG-C05}
-- {trigger: 対象の画面やデータが見つからない, action: 見つからない場合の文言を出す, message: MSG-01}
+- {trigger: 対象の画面やデータが見つからない（準備中の画面の URL を直に開いたときを含む）, action: 見つからない場合の文言を出す, message: MSG-01}
 - {trigger: システムが止まっている・想定外の失敗, action: 止まっている場合の文言を出す, message: MSG-C17}
 - {trigger: メニューに戻るのボタン（社内の利用者）, action: メニューへ戻る, next: SC-14}
 - {trigger: メニューに戻るのボタン（医療機関の担当者）, action: メニューへ戻る, next: SC-15}
