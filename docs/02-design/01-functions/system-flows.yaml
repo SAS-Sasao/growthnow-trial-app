@@ -83,6 +83,9 @@ items:
 - step: BP-04-S02                  # タブレットで消費の報告を入力する（単価もここで当てる）
   actions:
   - {screen: SC-04, operation: 使った分を報告, fn: [FN-023, FN-007], writes: [受付記録, 消費報告ヘッダ, 消費報告明細, 預託在庫]}
+- step: BP-04-S03                  # 営業事務が消費の報告を画面で確かめる（ここでは何も書かない。確定は次の手順）
+  actions:
+  - {screen: SC-28, operation: 探す, fn: FN-023, writes: []}
 - step: BP-04-S04                  # 確かめた消費の報告を請求対象にする
   actions:
   - {screen: SC-28, operation: 確認して請求対象に確定, fn: FN-023, writes: [消費報告明細]}
