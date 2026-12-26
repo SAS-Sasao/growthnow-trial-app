@@ -22,6 +22,8 @@ docker compose exec -T api python -m growthnow_trial.seed_local   # 見本デー
 curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 ```
 
+画面を通す試験（`tests/e2e/`）の前に使う `docker/e2e-up.sh` は、上の 3 つ（`.env` が無ければ作る・起動・見本データ）を 1 回で行う。試験は 1 フォルダずつ回す（`uv run pytest tests/e2e/access` のように。まとめて回すと、2 つ目のフォルダから先がブラウザの取り合いで落ちる）。
+
 起動したら、ブラウザで次を開いてログインする（ログイン ID は `@example.com` まで入れる。コードは画面の「パスワード」の欄に入れる）。
 
 - 社内: http://127.0.0.1:15173/login に `local-staff01@example.com`・`111111`（情報システム部。利用者と権限・操作記録・営業日カレンダー）。メニューから画面を開く
