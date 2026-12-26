@@ -15,14 +15,14 @@ gate:
   open_questions: INQ-207（キー）・INQ-208（画面の大きさ）・INQ-209（よく使う機能）は仮置きのまま始めてよい。値は 1 か所（キーの割り当て・行の高さと区画の高さ・役割ごとの並び）に置き、回答が来たらそこだけを直す
 steps:
   - order: 1
-    what: 字の大きさ・行の高さの値
-    where: [src/web/shared/styles, src/web/shared/parts/DataTable.tsx]
+    what: 字の大きさ・行の高さの値。先に、自動の検査に Node 24 を版を固定して入れる段を足す（単体の試験が Node で動くため）
+    where: [.github/workflows/ci.yml, src/web/shared/styles, src/web/shared/parts/DataTable.tsx]
     first_red: 「字と押す所の大きさは、…」の例、次に tests/web/test_shared_tables.py（字の大きさ・行の高さ・1 ページの件数）
     unit: []
     affects: 全部の画面の字の大きさ
   - order: 2
     what: メッセージの窓（PA-23）。完了・エラー・注意・確認の 4 種類を 1 つの部品にし、今の知らせ・エラー・入力を捨てる確認の 3 つの入口をこの部品に向ける
-    where: [src/web/shared/parts/Message.tsx, src/web/shared/app/notify.tsx, src/web/shared/app/failure.tsx, src/web/shared/app/discard.tsx, src/web/shared/parts/ShellProvider.tsx, src/web/shared/messages.json, src/web/shared/app/Login.tsx, src/web/internal/src/screens/Users.tsx, "新しい .ts: MessageWindow・MessageQueue・ReturnTarget・ErrorView"]
+    where: [src/web/shared/parts/Message.tsx, src/web/shared/app/notify.tsx, src/web/shared/app/failure.tsx, src/web/shared/app/discard.tsx, src/web/shared/parts/ShellProvider.tsx, src/web/shared/messages.json, src/web/shared/catalog（部品の見本に PA-23 を足す）, src/web/shared/app/Login.tsx, src/web/internal/src/screens/Users.tsx, "新しい .ts: MessageWindow・MessageQueue・ReturnTarget・ErrorView"]
     first_red: 「メッセージの窓」の 15 本のうち、「読み直す」の 2 本を除く 13 本。次に unit
     unit: [UT-1576〜1590, UT-1607〜1613, UT-1623, UT-1628]
     affects: 実装済みの画面の全部（登録・変更・止める・エラー）。画面の側も直す。確認のボタンの名前（いいえ・はい）、完了の窓に出す対象の名前と番号、直す所の一覧は、画面から渡す。はじめに SC-22 と、期限切れの知らせを出すログインの画面を直し、ほかの画面は入口だけを替えて順 6 で直す
@@ -40,7 +40,7 @@ steps:
     affects: 一覧のある画面。1 ページの件数はサーバーに渡す（サーバーの既定 50 件・最大 100 件は変えない）
   - order: 5
     what: ログインの箱と目のアイコン（PA-26）、メニューの行とよく使う機能（PA-24・25）
-    where: [src/web/shared/app/Login.tsx, src/web/shared/app/PasswordReset.tsx, src/web/shared/app/PasswordChange.tsx, src/web/shared/parts/Fields.tsx, src/web/shared/app/MenuScreen.tsx, src/web/shared/parts/MenuEntries.tsx, src/web/internal/src/screens/InternalMenu.tsx, src/web/portal/src/screens/PortalMenu.tsx, "新しい .ts: MenuRows"]
+    where: [src/web/shared/app/Login.tsx, src/web/shared/app/PasswordReset.tsx, src/web/shared/app/PasswordChange.tsx, src/web/shared/parts/Fields.tsx, src/web/shared/app/MenuScreen.tsx, src/web/shared/parts/MenuEntries.tsx, src/web/internal/src/screens/InternalMenu.tsx, src/web/portal/src/screens/PortalMenu.tsx, src/web/shared/catalog（部品の見本に PA-24〜26 を足す）, "新しい .ts: MenuRows"]
     first_red: 「メニュー」の 6 本のうち「機能が全部使えるときは…」を除く 5 本、「ログイン」の 5 本、「社内向けのログインの前の画面も…」、収まりの例のうちメニュー（社内）とパスワード変更の行。次に unit
     unit: [UT-1597〜1600, UT-1615〜1618, UT-1624〜1627]
     affects: [SC-11, SC-14, SC-15, SC-31, SC-32]
@@ -77,7 +77,7 @@ unit_tests:
   how: MD-31 の関数は、画面の部品（.tsx）から分けた .ts に置き、Node の型を外して読む働きで直に呼ぶ。ブラウザも DB も使わない
   failure: Node の側の失敗（関数が無い・例外）は値で受けて、試験の assert で落とす。例外のまま落とすと、赤の確認で「未実装」でなく「試験の誤り」に分けられる
   count: UT-1566〜1628 の 63 件は受け持ちの機能（fn）が無いので、試験の抜けを見る検査は全部の feature が確定するまで止めない。順ごとに、単体テスト仕様の番号と試験の名前の番号を突き合わせ、抜け 0 件を実行の記録に書く
-  check_first: 自動の検査の環境に Node 24 があるか（未確認。無ければ、Node を入れる段を先に足す）
+  check_first: 自動の検査で Node 24 が動くこと。入れる段は順 1 で足し、版を出力に残す。ci.yml はひな形から来た設定で指紋を取っているので、足した後にひな形の照合が通ることも確かめる
 may_pass_before_build:
   note: 今の実装でもはじめから緑になる見込みのシナリオ（未確認）。赤の確認で緑だった物だけを、下の理由を付けて実行の記録の red_allow に書く
   items:
@@ -88,7 +88,8 @@ may_pass_before_build:
     - {scenario: "メニューは、役割で使える機能を分類ごとに全部出す", reason: "今も全部出す。行の形に替えても壊さないことを見る"}
     - {scenario: "収まりの例の、パスワード変更・エラー案内・ヘルプ・ログイン・パスワードの再設定の行", reason: "欄が少なく、今も収まる見込み。帯を替えても壊さないことを見る"}
     - {scenario: "ログインに失敗すると、パスワードは伏せ字に戻る", reason: "今の動きを確かめていない"}
-    - {scenario: "字と押す所の大きさは、…（スマートフォンの行）", reason: "今も 16px・44px。パソコンの行が赤になることで、例の全体は確かめられる"}
+    - {scenario: "字と押す所の大きさは、…（スマートフォンとタブレットの行）", reason: "今も 16px・44px。パソコンの行が赤になることで、例の全体は確かめられる"}
+    - {scenario: "医療機関向けの画面には、キーの帯を出さない", reason: "今はどの画面にもキーの帯が無い。社内向けに足した後に、医療機関向けに出ないことを見る"}
     - {scenario: "日本語の変換の途中は、…（変換しているの行）", reason: "今は F9 を受けないので緑になる。変換し終えているの行が赤になる"}
     - {scenario: "使えないキーは、帯に…", reason: "画面が変わらない所だけは今も同じ。帯の見た目の期待で赤になる見込み"}
     - {scenario: "捨てないと答えると、入力の途中へ戻る", reason: "今の確認の窓でも同じ。部品を替えても壊さないことを見る"}

@@ -192,12 +192,12 @@ items:
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 79efbabebcc9
+  fingerprint: 9ae4f40e67c8
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文と、役割を兼ねる人のキーの割り当てだけ
 - id: SC-12>specs/unit/sales/FN-046.yaml
   origin: SC-12
   file: specs/unit/sales/FN-046.yaml
