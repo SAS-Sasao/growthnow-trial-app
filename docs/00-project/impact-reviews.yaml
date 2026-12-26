@@ -682,3 +682,14 @@ items:
   by: 画面設計の担当
   'on': '2026-12-26'
   note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+- id: SC-35>specs/unit/sales/FN-049.yaml
+  origin: SC-35
+  file: specs/unit/sales/FN-049.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ae65d8ec839c
+  from: spec/v2
+  result: 直した
+  by: 画面設計の担当
+  'on': '2026-12-26'
+  note: 対象の年の範囲（2000〜9999）の内と外の単体の仕様（UT-1648・1649）を足した。保存の仕様は変わらない
