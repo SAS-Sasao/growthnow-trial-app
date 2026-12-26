@@ -5,23 +5,23 @@ items:
   file: docs/02-design/00-architecture/tech-stack.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 7307b9585839
+  fingerprint: 1d60d9e385a1
   from: spec/v2
   result: 直した
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 画面の技術の行に NF-47 を結び付けた
+  note: 画面の技術の行に NF-47 を結び付けた。測り方の文を足したことによる直しは無い
 - id: NF-47>specs/features/sales/screen_operation.feature
   origin: NF-47
   file: specs/features/sales/screen_operation.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 7307b9585839
+  fingerprint: 1d60d9e385a1
   from: spec/v2
   result: 直した
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 画面に収まることのシナリオを新しく書いた
+  note: 画面に収まることのシナリオに、タブを開いた後・行を選んだ後・誤りの文が出た後・ログインの前の画面を足した
 - id: SH-06>docs/02-design/01-functions/batches.yaml
   origin: SH-06
   file: docs/02-design/01-functions/batches.yaml
@@ -120,18 +120,18 @@ items:
   result: 直した
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: 画面の共通部品の関数の単体の仕様（UT-1566〜1618）を新しく書いた
+  note: 画面の共通部品の関数の単体の仕様（UT-1566〜1628）を書いた
 - id: SC-01>specs/unit/sales/FN-001.yaml
   origin: SC-01
   file: specs/unit/sales/FN-001.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: d90aa0822bf0
+  fingerprint: aa8956bd999b
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
 - id: SC-02>specs/unit/sales/FN-003.yaml
   origin: SC-02
   file: specs/unit/sales/FN-003.yaml
@@ -159,23 +159,23 @@ items:
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: ce10be86bbcc
+  fingerprint: c6d12bb58d9e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
 - id: SC-06>specs/unit/sales/FN-032.yaml
   origin: SC-06
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: ce10be86bbcc
+  fingerprint: c6d12bb58d9e
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
 - id: SC-07>specs/unit/sales/FN-034.yaml
   origin: SC-07
   file: specs/unit/sales/FN-034.yaml
@@ -192,34 +192,34 @@ items:
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9866e6b1c6f6
+  fingerprint: 79efbabebcc9
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
 - id: SC-12>specs/unit/sales/FN-046.yaml
   origin: SC-12
   file: specs/unit/sales/FN-046.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 12eb823786df
+  fingerprint: 946c15ab039d
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
 - id: SC-25>specs/unit/sales/FN-022.yaml
   origin: SC-25
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 511ab427f4c4
+  fingerprint: 48523bcbfc3b
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 変わったのは、メニューから開いたときに受注番号と明細番号を入れて元の受注を引けるようにしたこと。返品登録に渡す値と範囲は spec/v2 と同じ
 - id: SC-26>specs/unit/sales/FN-022.yaml
   origin: SC-26
   file: specs/unit/sales/FN-022.yaml
@@ -236,23 +236,23 @@ items:
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: a1feadd05851
+  fingerprint: 651e727cbcf2
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 入力の項目の型・範囲・必須は spec/v2 と同じ（項目ごとに比べた）。変わったのは区画の置き方・操作の見せ方・確認の文だけ
 - id: SC-28>specs/unit/sales/FN-023.yaml
   origin: SC-28
   file: specs/unit/sales/FN-023.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f7d232a72fb
+  fingerprint: 1be4df25f0ec
   from: spec/v2
   result: 直さなくてよい
   by: 画面設計の担当
   'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  note: 足したのは一覧の「選ぶ」の列だけ。確認に渡す明細の選び方の見せ方で、訂正の項目の型・範囲は spec/v2 と同じ
 - id: SC-31>specs/unit/sales/FN-050.yaml
   origin: SC-31
   file: specs/unit/sales/FN-050.yaml

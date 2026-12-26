@@ -7,6 +7,7 @@ roles: [SH-01, SH-02, SH-03, 営業所長]
 inquiry: [INQ-177, INQ-207, INQ-208]
 decided_by: [DC-156, DC-186, DC-200, DC-204, DC-205, DC-206]
 pattern: PT-01
+slots: {extra: [選んだ在庫]}
 actions:
   - {label: 在庫を探す, kind: 主, note: F3}
   - {label: 条件を消す, kind: 通常, note: F4}
@@ -53,6 +54,7 @@ events:
 - {trigger: 1000 件を超えた, action: 一覧を出さない, api: [API-022, API-023], message: MSG-C08}
 - {trigger: 最後に受け取った時刻から 1 時間を超えた, action: 見出しに知らせを出す, message: MSG-03}
 - {trigger: 条件を消すのボタン, action: 条件を初めの値に戻す}
+- {trigger: 一覧の行を選ぶ, action: 一覧の右に見るだけの欄を重ねる。Esc か「閉じる」で閉じて元の行へ戻る}
 - {trigger: メニューに戻るのボタン（Esc）, action: 画面を閉じる, next: SC-14}
 messages:
 - {ref: MSG-C10, vars: {対象: 在庫}}

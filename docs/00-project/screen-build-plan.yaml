@@ -7,7 +7,7 @@ meta:
   spec: [DC-200, DC-201, DC-202, DC-203, DC-204, DC-205, DC-206, NF-47, INQ-207, INQ-208, INQ-209]
 principles:
   - 部品を先に直し、画面は部品の差し替えだけにする。画面の中に窓・キーの振り分け・件数の計算を書かない
-  - 外の輪は specs/features/sales/screen_operation.feature のシナリオ 1 本ずつ。内の輪は specs/unit/sales/screen_operation.yaml（UT-1566〜1618）を MD-31 の関数の試験にする。赤を確かめて記録してから実装する
+  - 外の輪は specs/features/sales/screen_operation.feature のシナリオ 1 本ずつ。内の輪は specs/unit/sales/screen_operation.yaml（UT-1566〜1628）を MD-31 の関数の試験にする。赤を確かめて記録してから実装する
   - 確定済みの試験は、新しい版の仕様で確定を外してから、仕様に合わせて直す。実装に合わせて期待値を直さない
   - 画面を 1 枚直すたびに、1366×633・1278×956 と 390 の幅で縦横の送りと重なりを確かめ、画像を残す
 gate:
@@ -22,27 +22,27 @@ steps:
     affects: 全部の画面の字の大きさ
   - order: 2
     what: メッセージの窓（PA-23）。完了・エラー・注意・確認の 4 種類を 1 つの部品にし、今の知らせ・エラー・入力を捨てる確認の 3 つの入口をこの部品に向ける
-    where: [src/web/shared/parts/Message.tsx, src/web/shared/app/notify.tsx, src/web/shared/app/failure.tsx, src/web/shared/app/discard.tsx, src/web/shared/parts/ShellProvider.tsx, "新しい .ts: MessageWindow・MessageQueue・ReturnTarget・ErrorView"]
-    first_red: 「メッセージの窓」の 13 本のうち、「読み直す」の 2 本を除く 11 本。次に unit
-    unit: [UT-1576〜1590, UT-1607〜1613]
-    affects: 実装済みの画面の全部（登録・変更・止める・エラー）。入口の呼び方を変えなければ画面の側は直さない
+    where: [src/web/shared/parts/Message.tsx, src/web/shared/app/notify.tsx, src/web/shared/app/failure.tsx, src/web/shared/app/discard.tsx, src/web/shared/parts/ShellProvider.tsx, src/web/shared/messages.json, src/web/shared/app/Login.tsx, src/web/internal/src/screens/Users.tsx, "新しい .ts: MessageWindow・MessageQueue・ReturnTarget・ErrorView"]
+    first_red: 「メッセージの窓」の 15 本のうち、「読み直す」の 2 本を除く 13 本。次に unit
+    unit: [UT-1576〜1590, UT-1607〜1613, UT-1623, UT-1628]
+    affects: 実装済みの画面の全部（登録・変更・止める・エラー）。画面の側も直す。確認のボタンの名前（いいえ・はい）、完了の窓に出す対象の名前と番号、直す所の一覧は、画面から渡す。はじめに SC-22 と、期限切れの知らせを出すログインの画面を直し、ほかの画面は入口だけを替えて順 6 で直す
   - order: 3
     what: 上の帯（PA-14）とキーの帯（PA-01）。左の縦のメニューと「メニューを開く」をなくす
-    where: [src/web/shared/parts/AppShell.tsx, src/web/shared/parts/ActionBar.tsx, src/web/shared/patterns/PageFrame.tsx, "新しい .ts: KeyBar"]
-    first_red: 「上の帯と戻る」の 3 本と、「ファンクションキー」の 11 本のうち、「F2 で登録の欄を空にする」「窓が開いている間は…」「見るだけの欄が開いているとき…」を除く 8 本。次に unit
-    unit: [UT-1566〜1575, UT-1601〜1606]
+    where: [src/web/shared/parts/AppShell.tsx, src/web/shared/parts/ActionBar.tsx, src/web/shared/patterns/PageFrame.tsx, src/web/internal/src/screens/Users.tsx, src/web/internal/src/screens/OperationLogs.tsx, "新しい .ts: KeyBar"]
+    first_red: 「上の帯と戻る」の 6 本のうち、「…ほかの物を出そうとすると…」「捨てると答えると、選んだ物を出す」を除く 4 本と、「ファンクションキー」の 11 本のうち、「F2 で登録の欄を空にする」「窓が開いている間は…」「見るだけの欄が開いているとき…」を除く 8 本。次に unit
+    unit: [UT-1566〜1575, UT-1601〜1606, UT-1619〜1622]
     affects: 実装済みの画面の全部。画面は、キーに当てる操作（新規・探す・条件を消す・主な操作）を渡すだけにする
   - order: 4
     what: 一覧の件数（PA-02）・ほかの条件（PA-03）・登録の欄（PA-22）。部品を作り、利用者・権限管理（SC-22）に当てる
     where: [src/web/shared/parts/DataTable.tsx, src/web/shared/parts/SearchPanel.tsx, src/web/shared/parts/DetailPane.tsx, src/web/shared/parts/Concurrency.tsx, src/web/shared/patterns/lists.tsx, src/web/internal/src/screens/Users.tsx, "新しい .ts: ListPage・SearchConditions"]
-    first_red: 「画面に収まること」の一覧の件数・ほかの条件の 2 本・欄が一番多いときと、収まりの例のうち利用者・権限管理の行。順 2・3 で残した「読み直す」の 2 本・「F2 で登録の欄を空にする」・「窓が開いている間は…」。次に unit
+    first_red: 「画面に収まること」の一覧の件数・ほかの条件の 2 本・欄が一番多いとき・誤りの文で高さを超えたときと、収まりの例（開いた直後と行を選んだ後）のうち利用者・権限管理の行。順 2・3 で残した「読み直す」の 2 本・「F2 で登録の欄を空にする」・「窓が開いている間は…」・「…ほかの物を出そうとすると…」の利用者・権限管理の行・「捨てると答えると、選んだ物を出す」。次に unit
     unit: [UT-1591〜1596, UT-1614]
     affects: 一覧のある画面。1 ページの件数はサーバーに渡す（サーバーの既定 50 件・最大 100 件は変えない）
   - order: 5
     what: ログインの箱と目のアイコン（PA-26）、メニューの行とよく使う機能（PA-24・25）
     where: [src/web/shared/app/Login.tsx, src/web/shared/app/PasswordReset.tsx, src/web/shared/app/PasswordChange.tsx, src/web/shared/parts/Fields.tsx, src/web/shared/app/MenuScreen.tsx, src/web/shared/parts/MenuEntries.tsx, src/web/internal/src/screens/InternalMenu.tsx, src/web/portal/src/screens/PortalMenu.tsx, "新しい .ts: MenuRows"]
-    first_red: 「メニュー」の 5 本のうち「機能が全部使えるときは…」を除く 4 本、「ログイン」の 3 本、収まりの例のうちメニュー（社内）とパスワード変更の行。次に unit
-    unit: [UT-1597〜1600, UT-1615〜1618]
+    first_red: 「メニュー」の 6 本のうち「機能が全部使えるときは…」を除く 5 本、「ログイン」の 5 本、「社内向けのログインの前の画面も…」、収まりの例のうちメニュー（社内）とパスワード変更の行。次に unit
+    unit: [UT-1597〜1600, UT-1615〜1618, UT-1624〜1627]
     affects: [SC-11, SC-14, SC-15, SC-31, SC-32]
   - order: 6
     what: 実装済みのほかの画面を、見本に近い順に直す。1 枚ごとに 1366×633 と 1278×956 に収まることを確かめる
@@ -54,22 +54,40 @@ steps:
       - "SC-07・SC-08（SC-07 は案 B、SC-08 は案 A で、右に契約単価の登録の欄）"
       - "SC-06（案 B。欄が 36 あり、タブで分ける。いちばん収まりにくい）"
       - "SC-33・SC-34（上の帯だけ替わる）"
-    first_red: 収まりの 2 つの例の表（1366×633・1278×956）のうち、直す画面の行。SC-23 では「見るだけの欄が開いているとき…」も
+    first_red: 収まりの 3 つの例の表（1366×633・1278×956・タブを開いた後と行を選んだ後）のうち、直す画面の行。SC-35 では「…ほかの物を出そうとすると…」の営業日カレンダー登録の行、SC-23 では「見るだけの欄が開いているとき…」も
     unit: []
     affects: tests/e2e/access・tests/e2e/master の画面の試験
   - order: 7
     what: まだ無い画面（受注・在庫と回収・請求・医療機関向け）は、はじめから新しい部品と案の割り当てで作る
     where: [SC-01, SC-02, SC-03, SC-04, SC-05, SC-09, SC-10, SC-12, SC-13, SC-16, SC-17, SC-18, SC-19, SC-20, SC-24, SC-25, SC-26, SC-27, SC-28, SC-30]
-    first_red: 各業務の feature と、「まだ作っていない社内の画面も…」の例のうち作る画面の行、「機能が全部使えるときは…」
+    first_red: 各業務の feature と、「まだ作っていない社内の画面」の 3 本（1366×633・1278×956・行を選んだ後）の例のうち作る画面の行、「機能が全部使えるときは…」
     unit: []
-    affects: 直しは無い（新しく作る）。順 6 までは、この 2 つのシナリオを赤のまま残す（結び付けだけを作り、理由を実行の記録に書く）
+    affects: 直しは無い（新しく作る）。順 6 までは、この 4 つのシナリオを赤のまま残す（結び付けだけを作り、理由を実行の記録に書く）。準備中を前提にするシナリオは、画面の側の登録の一覧を試験用に差し替えて前提を作るので、画面を作り終えた後も同じに通る
+scenario_steps:
+  place: tests/e2e/screen_operation（全部 @e2e なので、結び付けはここに置く）
+  red_record: 順の検査と赤の記録の検査は tests/steps と tests/unit だけを見て、tests/e2e を見ない。先にシナリオの結び付けだけを commit し、赤を確かめた commit・動かした命令・落ちた期待の文を、実行の記録に 1 本ずつ書く。単体の試験と実装は、その後の commit に分ける
+  data: 前提で作る利用者（「社員 E3」など）は、前提の中で前の回の分を片付けてから作る。同じ DB で繰り返しても 1 件になるようにする
+  not_built: 「準備中」は、画面の側の登録の一覧（画面の番号と部品の対）に無いことで決める。試験では、この一覧から前提の画面を外して起動する
+return_target_table:
+  place: tests/web/test_return_targets.py（ブラウザも DB も使わない。毎回の自動の検査で回る）
+  what: 画面一覧の「サーバーのエラーと出し方」と「業務のエラーの戻り先」の表を読み、実装の表と全部の行を照合する。tests/web/test_shared_tables.py と同じ形にする。行の抜けと余りの両方を不合格にする
+  order: 順 2 で、UT-1607〜1609・1628 と一緒に赤にする
 unit_tests:
   place: tests/unit/screen_operation（tests/e2e に置くと、毎回の自動の検査で回らない）
   how: MD-31 の関数は、画面の部品（.tsx）から分けた .ts に置き、Node の型を外して読む働きで直に呼ぶ。ブラウザも DB も使わない
+  failure: Node の側の失敗（関数が無い・例外）は値で受けて、試験の assert で落とす。例外のまま落とすと、赤の確認で「未実装」でなく「試験の誤り」に分けられる
+  count: UT-1566〜1628 の 63 件は受け持ちの機能（fn）が無いので、試験の抜けを見る検査は全部の feature が確定するまで止めない。順ごとに、単体テスト仕様の番号と試験の名前の番号を突き合わせ、抜け 0 件を実行の記録に書く
   check_first: 自動の検査の環境に Node 24 があるか（未確認。無ければ、Node を入れる段を先に足す）
 may_pass_before_build:
   note: 今の実装でもはじめから緑になる見込みのシナリオ（未確認）。赤の確認で緑だった物だけを、下の理由を付けて実行の記録の red_allow に書く
   items:
+    - {scenario: "Esc でメニューに戻る", reason: "今も Esc で戻る。帯を替えても壊さないことを見る"}
+    - {scenario: "確認の窓は「いいえ」が初めに選ばれ、…", reason: "今の窓も取り消す側が初めに選ばれる。ボタンの名前まで見る書き方なら赤になる"}
+    - {scenario: "確認の窓は、窓の外を押しても閉じない", reason: "今の窓の動きを確かめていない。緑なら、部品を替えても壊さないことを見る"}
+    - {scenario: "直した欄の誤りだけが消える", reason: "今も欄ごとに消える。窓に替えても壊さないことを見る"}
+    - {scenario: "メニューは、役割で使える機能を分類ごとに全部出す", reason: "今も全部出す。行の形に替えても壊さないことを見る"}
+    - {scenario: "収まりの例の、パスワード変更・エラー案内・ヘルプ・ログイン・パスワードの再設定の行", reason: "欄が少なく、今も収まる見込み。帯を替えても壊さないことを見る"}
+    - {scenario: "ログインに失敗すると、パスワードは伏せ字に戻る", reason: "今の動きを確かめていない"}
     - {scenario: "字と押す所の大きさは、…（スマートフォンの行）", reason: "今も 16px・44px。パソコンの行が赤になることで、例の全体は確かめられる"}
     - {scenario: "日本語の変換の途中は、…（変換しているの行）", reason: "今は F9 を受けないので緑になる。変換し終えているの行が赤になる"}
     - {scenario: "使えないキーは、帯に…", reason: "画面が変わらない所だけは今も同じ。帯の見た目の期待で赤になる見込み"}
@@ -80,7 +98,7 @@ may_pass_before_build:
 locked_tests:
   note: 確定済みで、この改訂に当たる試験。コードを読んで拾った（画面を通す試験は、今回は回していない）。確定を外した後に、仕様に合わせて直す
   ci:
-    - "tests/web/test_shared_tables.py の 3 本（字の大きさ・行の高さ・1 ページの件数の既定値）。原本の値が変わったので、実装が済むまで赤になる"
+    - "tests/web/test_shared_tables.py の 4 本（字の大きさ・行の高さ・1 ページの件数の既定値・メッセージの文）。メッセージは MSG-C25 を足した。原本の値が変わったので、実装が済むまで赤になる"
   local:
     - "tests/e2e/shared/test_parts.py: pa01（2 本。帯の並びと字の大きさ）・pa02（見出しと頁送り・390px で横に送る・1 ページ目に戻る）・pa05・pa06（ページ送り）・pa07（完了は 5 秒で消える）・pa12・pa13・pa14・pa15（パスワードの表示）・pa18・pa22"
     - "tests/e2e/shared/test_states_patterns.py: state_error・state_confirm・state_conflict・仮のパスワード・暗い配色の覆い・入口から一覧へ・開けて横送りが無い"

@@ -24,7 +24,7 @@ layout:
   areas:
   - {name: 見出し, items: [システムの名前, 社内向けか医療機関向けか]}
   - {name: 入口, items: [ログイン ID, パスワード, ログイン, パスワードを忘れた方, 利用の時間の案内], note: 幅 416px の箱にまとめ、画面の中央に置く。携帯の幅では幅いっぱいにし、押す所を大きくする}
-  - {name: 結果, items: [ログインできなかった理由]}
+  - {name: 結果, items: [ログインできなかった理由], note: 理由は窓で出し、閉じた後も、次にログインを押すまで同じ文を箱の中に残す}
 fields:
 - {name: ログイン ID, area: 入口, io: 入力, maps_to: 利用者.ログイン ID, type: string(254), required: true, check: 本番では認証の基盤の画面で受ける。手元の代わりの部品ではこの画面で受ける}
 - {name: パスワード, area: 入口, io: 入力, type: string(64), required: true, check: 本番では認証の基盤の画面で受ける。手元では認証コードか、利用者が決めたパスワード。業務の DB には持たない（DC-174）}
@@ -39,7 +39,7 @@ events:
 - {trigger: 認証から戻った・社内の利用者, action: セッションを作り、ログインを操作記録に残して社内のメニューへ進める, api: API-078, fn: [FN-042, FN-043], next: SC-14}
 - {trigger: 認証から戻った・医療機関の担当者, action: セッションを作り、ログインを操作記録に残して医療機関のメニューへ進める, api: API-082, fn: [FN-042, FN-043], next: SC-15}
 - {trigger: 仮のパスワードでログインした（PASSWORD_CHANGE_REQUIRED）, action: メニューへ進めず、パスワード変更の画面へ進める, api: [API-078, API-082, API-113], fn: [FN-050], next: SC-32, message: MSG-C19}
-- {trigger: 認証に失敗した, action: 入口に戻して理由を出す（本番は認証の基盤から、理由の印 reason を付けてこの画面へ戻る）, api: [API-078, API-082, API-113], message: MSG-01}
+- {trigger: 認証に失敗した, action: 入口に戻して、エラーの窓で理由を出す（本番は認証の基盤から、理由の印 reason を付けてこの画面へ戻る）, api: [API-078, API-082, API-113], message: MSG-01}
 - {trigger: 停止した利用者だった, action: 入れない, api: [API-078, API-082, API-113], message: MSG-02}
 - {trigger: 続けて 5 回失敗してロック中だった（ACCOUNT_LOCKED）, action: 入れず、時間をおくか解除を頼むよう出す, api: [API-078, API-082, API-113], fn: [FN-042, FN-051], message: MSG-04}
 - {trigger: 操作が無いまま 30 分たってログアウトした, action: 入口に戻して案内を出す, message: MSG-C06}

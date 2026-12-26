@@ -63,7 +63,7 @@ events:
 - {trigger: 探すのボタン, action: 条件を入れて探すと、合う契約単価と同じ組の履歴を出す。営業所長には自分の営業所の分だけを出す（DC-186）, api: API-057, fn: [FN-036], message: MSG-C10}
 - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
 - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-057, message: MSG-C08}
-- {trigger: 新しい契約単価を入れるのボタン（営業事務）, action: 登録の欄を空にする。入力が残っていれば捨ててよいかを確認する, message: MSG-C12}
+- {trigger: 新しい契約単価を入れるのボタン（営業事務）, action: 登録の欄を空にする。入力が残っていれば捨ててよいかを確認する, message: MSG-C25}
 - {trigger: 契約単価を登録のボタン（営業事務）, action: 契約単価を承認状態 入力で登録する（承認の前は受注に当てない）, api: API-058, fn: [FN-036], message: MSG-01}
 - {trigger: 契約単価を変更のボタン（営業事務。入力・差し戻しのものだけ）, action: 契約単価を直す。差し戻しは入力に戻る, api: API-059, fn: [FN-036], message: MSG-C14}
 - {trigger: 承認して当てるのボタン（営業所長）, action: 契約単価を承認し、同じ組で期間が重なる古い行の適用終了日を閉じる, api: API-060, fn: [FN-036, FN-007], message: MSG-03}
@@ -87,6 +87,7 @@ messages:
 - {id: MSG-08, kind: エラー, text: 同じ医療機関・商品・適用開始日の契約単価がもうあります。適用開始日を変えるか、もうある契約単価を開いて直してください, when: DUPLICATE_KEY, own: 重なる組（医療機関・商品・適用開始日）を示して直せるようにする}
 - {id: MSG-09, kind: エラー, text: 同じ期間に始まる単価がもうあります。差し戻して、新しい適用開始日で登録し直すよう伝えてください, when: PRICE_PERIOD_OVERLAP}
 - {ref: MSG-C12}
+- {ref: MSG-C25}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C05, when: 別の営業所の契約単価（FORBIDDEN）}
 - {ref: MSG-C22, vars: {対象: 医療機関か商品}, when: 契約単価の登録で引けない（MASTER_NOT_FOUND）}

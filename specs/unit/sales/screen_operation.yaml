@@ -41,7 +41,7 @@ items:
   aspect: 入力の誤り
   pending: INQ-207
   decided_by: [DC-204]
-  input: "日本語の変換の途中: はい, 押したキー: F6・F9・F10・Enter・Esc を 1 つずつ"
+  input: "日本語の変換の途中: はい, 押したキー: F1・F2・F3・F4・F6・F9・F10・Enter・Ctrl+Enter・Esc を 1 つずつ"
   expected: "どれも操作を返さず、ブラウザの動きを止める印も付けない（変換に使わせる）"
 - id: UT-1571
   target: {module: MD-31, function: KeyBar.resolve}
@@ -49,7 +49,7 @@ items:
   aspect: 二重登録
   pending: INQ-207
   decided_by: [DC-204]
-  input: "窓が開いている: はい, 押したキー: F2・F3・F9 を 1 つずつ"
+  input: "窓が開いている: はい, 押したキー: F1・F2・F3・F4・F9・Ctrl+Enter を 1 つずつ"
   expected: "どれも操作を返さない。ブラウザの動きは止める"
 - id: UT-1572
   target: {module: MD-31, function: KeyBar.resolve}
@@ -179,7 +179,7 @@ items:
   technique: エラー
   aspect: 途中で止まったときの戻し
   decided_by: [DC-205]
-  input: "コード: 表に無い UNKNOWN_CODE・コードの無い 500 の返事・返事なし（通信が切れた）"
+  input: "場面: 操作のボタンを押した, コード: INTERNAL_ERROR・表に無い UNKNOWN_CODE・コードの無い 500 の返事・返事なし（通信が切れた）"
   expected: "どれもエラーの窓で MSG-C17 を返す。元のコードは画面に出さない"
 - id: UT-1590
   target: {module: MD-31, function: ErrorView.of}
@@ -202,8 +202,8 @@ items:
   aspect: 境界値
   pending: INQ-208
   decided_by: [DC-206]
-  input: "一覧の区画の高さ: 205・206・2866・2900"
-  expected: "5・5・100・100 を返す（下限 5・上限 100）"
+  input: "一覧の区画の高さ: 205・206・2865・2866・2900"
+  expected: "5・5・99・100・100 を返す（下限 5・上限 100）"
 - id: UT-1593
   target: {module: MD-31, function: ListPage.page_for}
   technique: 同値分割
@@ -241,7 +241,7 @@ items:
   technique: 権限
   aspect: 権限
   decided_by: [DC-202]
-  input: "使える画面: 情報システム部の役割の画面, 準備中の画面: 送信エラー一覧"
+  input: "使える画面: 情報システム部の役割の画面, 画面の側の登録の一覧: 送信エラー一覧だけが無い"
   expected: "分類は 帳票とマスタ・管理・本人 の順。管理の送信エラー一覧に準備中の印が付く。使えるボタンの無い 受注・在庫と回収・請求 の行は返さない"
 - id: UT-1598
   target: {module: MD-31, function: MenuRows.favorites}
@@ -250,7 +250,7 @@ items:
   pending: INQ-209
   decided_by: [DC-202]
   input: "役割: 営業事務, 準備中の画面: 帳票出力"
-  expected: "受注登録・受注検索・一覧・在庫照会 の 3 つをこの順に返す（準備中の帳票出力は出さない）"
+  expected: "「受注登録」「受注検索・一覧」「在庫照会」の 3 つをこの順に返す（準備中の帳票出力は出さない）"
 - id: UT-1599
   target: {module: MD-31, function: MenuRows.favorites}
   technique: 境界値
@@ -258,7 +258,7 @@ items:
   pending: INQ-209
   decided_by: [DC-202]
   input: "役割: 営業事務と経理と営業所長（決めた機能を合わせて重なりを除くと 8 つ）, 準備中の画面: なし"
-  expected: "受注登録・受注検索・一覧・在庫照会・帳票出力・入金消込・請求書検索・一覧 の 6 つをこの順に返す（預託在庫消費一覧 と マスタ一覧 は出さない）"
+  expected: "「受注登録」「受注検索・一覧」「在庫照会」「帳票出力」「入金消込」「請求書検索・一覧」の 6 つをこの順に返す（「預託在庫消費一覧」と「マスタ一覧」は出さない）"
 - id: UT-1600
   target: {module: MD-31, function: MenuRows.move}
   technique: 状態遷移
@@ -340,8 +340,8 @@ items:
   technique: デシジョンテーブル
   aspect: 権限
   decided_by: [DC-205]
-  input: "コード: FORBIDDEN・NOT_FOUND, 場面: 画面を開いた"
-  expected: "どちらもエラー案内の画面（SC-33）へ移るを返す。窓は出さない"
+  input: "場面: 画面を開いた, コード: FORBIDDEN・NOT_FOUND・INTERNAL_ERROR・表に無い UNKNOWN_CODE・返事なし（通信が切れた）"
+  expected: "どれもエラー案内の画面（SC-33）へ移るを返し、窓は出さない。文は順に MSG-C05・SC-33 の MSG-01・残りの 3 つは MSG-C17"
 - id: UT-1611
   target: {module: MD-31, function: ErrorView.of}
   technique: デシジョンテーブル
@@ -378,7 +378,7 @@ items:
   pending: INQ-209
   decided_by: [DC-202]
   input: "役割: 営業事務と経理と営業所長, 準備中の画面: 帳票出力"
-  expected: "受注登録・受注検索・一覧・在庫照会・入金消込・請求書検索・一覧・預託在庫消費一覧 の 6 つをこの順に返す（準備中を除いてから 6 つに切る）"
+  expected: "「受注登録」「受注検索・一覧」「在庫照会」「入金消込」「請求書検索・一覧」「預託在庫消費一覧」の 6 つをこの順に返す（準備中を除いてから 6 つに切る）"
 - id: UT-1616
   target: {module: MD-31, function: MenuRows.build}
   technique: 境界値
@@ -400,3 +400,79 @@ items:
   decided_by: [DC-202]
   input: "選んでいるボタン: 準備中の送信エラー一覧, 押したキー: Enter"
   expected: "どの画面へも移らない。矢印のキーでは選べる"
+- id: UT-1619
+  target: {module: MD-31, function: KeyBar.resolve}
+  technique: 同値分割
+  aspect: 正常
+  pending: INQ-207
+  decided_by: [DC-204]
+  input: "向き: 社内向け, 画面の幅: 390（携帯の幅）, 押したキー: F1・F2・F3・F4・F9・Esc・Ctrl+Enter を 1 つずつ"
+  expected: "F1〜F9 は操作を返さず、ブラウザの動きも止めない。Esc は戻る、Ctrl+Enter は主な操作を返す"
+- id: UT-1620
+  target: {module: MD-31, function: KeyBar.items}
+  technique: 同値分割
+  aspect: 権限
+  pending: INQ-207
+  decided_by: [DC-204]
+  input: "向き: 社内向け, 画面: 利用者・権限管理で利用中の利用者を選んだ（取り返せない操作「利用者を止める」が使える）"
+  expected: "どのキーにも「利用者を止める」を当てない。F9 は「利用者を変更」"
+- id: UT-1621
+  target: {module: MD-31, function: KeyBar.resolve}
+  technique: デシジョンテーブル
+  aspect: 正常
+  pending: INQ-207
+  decided_by: [DC-204]
+  input: "画面: 利用者・権限管理, 押したキー: F9 と Ctrl+Enter, 状態: 新しく入れている・一覧の利用者を選んだ"
+  expected: "新しく入れているときは利用者を登録、選んだときは利用者を変更を、どちらのキーでも返す"
+- id: UT-1622
+  target: {module: MD-31, function: KeyBar.resolve}
+  technique: デシジョンテーブル
+  aspect: 権限
+  pending: INQ-207
+  decided_by: [DC-204]
+  input: "画面: 契約単価登録, 押したキー: F9, 役割と行: (1) 営業事務で新しく入れている (2) 営業事務で差し戻しの行 (3) 営業所長で入力の行 (4) 営業事務で承認済の行"
+  expected: "(1) 契約単価を登録 (2) 契約単価を変更 (3) 承認して当てる (4) 操作を返さず、ブラウザの動きは止める"
+- id: UT-1623
+  target: {module: MD-31, function: MessageWindow.press}
+  technique: 状態遷移
+  aspect: 二重登録
+  decided_by: [DC-205]
+  input: "種類: 完了・エラー・注意 を 1 つずつ, 押したキー: 前の窓から押したままの Enter（repeat の印つき）, 次に離して押し直した Enter"
+  expected: "押したままの Enter では何も返さず窓は開いたまま。押し直した Enter で「閉じる」を返す"
+- id: UT-1624
+  target: {module: MD-31, function: MenuRows.build}
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-202]
+  input: "使える画面: 情報システム部の役割の画面, 選んでいるボタン: なし（開いた直後）"
+  expected: "初めに選ぶボタンに、最初の行の最初のボタンを返す"
+- id: UT-1625
+  target: {module: MD-31, function: MenuRows.build}
+  technique: 境界値
+  aspect: 境界値
+  decided_by: [DC-202]
+  input: "使える画面: 1 つの分類に 2 つ, 画面の側の登録の一覧: その 2 つとも無い"
+  expected: "分類の行を返し、2 つとも準備中の印を付ける（行ごと消さない）"
+- id: UT-1626
+  target: {module: MD-31, function: MenuRows.favorites}
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-209
+  decided_by: [DC-202]
+  input: "役割: 情報システム部と内部監査, 準備中の画面: 利用者・権限管理・操作記録照会・送信エラー一覧"
+  expected: "空を返し、区画を出さない印を付ける"
+- id: UT-1627
+  target: {module: MD-31, function: MenuRows.favorites}
+  technique: 境界値
+  aspect: 境界値
+  pending: INQ-209
+  decided_by: [DC-202]
+  input: "役割: 営業事務と経理（重なりを除くとちょうど 6 つ）, 準備中の画面: なし"
+  expected: "「受注登録」「受注検索・一覧」「在庫照会」「帳票出力」「入金消込」「請求書検索・一覧」の 6 つを全部、この順に返す"
+- id: UT-1628
+  target: {module: MD-31, function: ReturnTarget.of}
+  technique: デシジョンテーブル
+  aspect: 途中で止まったときの戻し
+  decided_by: [DC-205]
+  input: "(1) 操作記録照会の CSV を出すのボタンで RESULT_LIMIT_OVER (2) 利用者・権限管理の再開で VALIDATION_ERROR（社員） (3) 同じ（医療機関担当者） (4) 画面に当たるメッセージのある NOT_FOUND"
+  expected: "(1) CSV を出すのボタン (2) 在籍状態 (3) 担当状態 (4) 一覧 を返す"

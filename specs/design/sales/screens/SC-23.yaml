@@ -9,6 +9,7 @@ basis:
   - 内部監査の担当の役割は INTERNAL_AUDIT（API-094 の x-roles。DC-177）
 decided_by: [DC-158, DC-186, DC-187, DC-200, DC-204, DC-205, DC-206]
 pattern: PT-01
+slots: {extra: [選んだ操作記録]}
 actions:
   - {label: 探す, kind: 主, note: F3}
   - {label: 条件を消す, kind: 通常, note: F4}

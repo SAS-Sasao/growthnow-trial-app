@@ -1599,7 +1599,7 @@ items:
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: [DC-200]
-    affects: [PA-22, PT-02, PT-03, PT-11, PT-12, SC-01, SC-02, SC-04, SC-05, SC-06, SC-07, SC-08, SC-09, SC-12, SC-18, SC-20, SC-22, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
+    affects: [PA-22, PT-01, PT-02, PT-03, PT-11, PT-12, SC-01, SC-02, SC-04, SC-05, SC-06, SC-07, SC-08, SC-09, SC-12, SC-18, SC-20, SC-22, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
     supersedes: []
   - id: DC-204
     area: 方式
@@ -1607,7 +1607,7 @@ items:
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: [DC-200]
-    affects: [PA-01, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
+    affects: [PA-01, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-32, SC-33, SC-34, SC-35, SC-36]
     supersedes: []
   - id: DC-205
     area: 方式
@@ -1623,7 +1623,7 @@ items:
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: [DC-156, DC-200, DC-203]
-    affects: [INQ-177, PA-02, PA-03, NF-41, NF-47, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
+    affects: [INQ-177, NF-41, NF-47, PA-02, PA-03, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-32, SC-33, SC-34, SC-35, SC-36]
     supersedes: []
   - id: DC-207
     area: 進め方
