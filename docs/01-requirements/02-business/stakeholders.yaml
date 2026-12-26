@@ -10,7 +10,7 @@
 #   role は誰か分かる呼び名にし、図や表で使う短い名前を label（20 字以内）に置いた。答えの出た問合せは open から外し、変えた行に decided_by を付けた。
 #   SH-19 は「経理の課長（与信の承認）」、SH-20 は「本社の商品部」、SH-21 は「営業」、SH-22 は「経理」に決まった。ID は使い回さず残す
 
-meta: {title: ステークホルダーと会議体, renders_to: [{doc: DOC-R01, part: "2"}]}
+meta: {title: ステークホルダーと会議体, names: fictional, renders_to: [{doc: DOC-R01, part: "2"}]}
 items:
   # ---- 発注元の社内の利用者（RFP §1.1 の利用者） ----
   - id: SH-01
