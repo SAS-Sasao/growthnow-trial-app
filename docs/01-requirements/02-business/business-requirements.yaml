@@ -985,7 +985,7 @@ items:
   terms: [TM-009, TM-010]
   inquiry: [INQ-002, INQ-045, INQ-043, INQ-050]
   question: [Q-12, Q-15]
-  note: 医療機関の担当者（Web で注文する）（医療機関の担当者）は Web で出した注文の受注に単価が当たるため target_roles に入れた
+  note: 医療機関の担当者（Web で注文する）は、Web で出した注文の受注に単価が当たるため対象の利用者に含めた
   source: [RFP-017, RFP-033, RFP-034]
   decided_by: [DC-024, DC-025, DC-028, DC-033, DC-050, DC-054, DC-055, DC-056]
 - id: BR-005
@@ -1008,7 +1008,7 @@ items:
   terms: [TM-016, TM-017, TM-015]
   inquiry: [INQ-003, INQ-004, INQ-034, INQ-091, INQ-043, INQ-050, INQ-105, INQ-109]
   question: [Q-07, Q-12, Q-15]
-  note: 医療機関の担当者（Web で注文する）（医療機関の担当者）は Web で出した注文の受注でも販売の許可の確認を受けるため target_roles に入れた
+  note: 医療機関の担当者（Web で注文する）は、Web で出した注文の受注でも販売の許可の確認を受けるため対象の利用者に含めた
   source: [RFP-035]
   decided_by: [DC-016, DC-022, DC-024, DC-025, DC-033, DC-050, DC-054, DC-056, DC-128]
 - id: BR-006
@@ -1074,7 +1074,7 @@ items:
   terms: [TM-005, TM-012, TM-013, TM-014, TM-006]
   inquiry: [INQ-029, INQ-004, INQ-024, INQ-040, INQ-044, INQ-050, INQ-109, INQ-110]
   question: [Q-07, Q-05, Q-04, Q-15, Q-12]
-  note: 倉庫管理システムの持ち主（発注元の物流部）（倉庫管理システムの持ち主）は出荷の実績を送る側のため target_roles に入れた
+  note: 倉庫管理システムの持ち主（発注元の物流部）は、出荷の実績を送る側のため対象の利用者に含めた
   source: [RFP-015, RFP-039, RFP-063]
   decided_by: [DC-008, DC-009, DC-016, DC-024, DC-025, DC-031, DC-033, DC-034, DC-050, DC-054, DC-056]
 - id: BR-009
@@ -1143,7 +1143,7 @@ items:
   terms: [TM-012, TM-014, TM-026, TM-006]
   inquiry: [INQ-011, INQ-012, INQ-041, INQ-050, INQ-094, INQ-106, INQ-111]
   question: [Q-04, Q-06, Q-12, Q-15]
-  note: 倉庫管理システムの持ち主（発注元の物流部）（倉庫管理システムの持ち主）は在庫を送る側のため target_roles に入れた
+  note: 倉庫管理システムの持ち主（発注元の物流部）は、在庫を送る側のため対象の利用者に含めた
   source: [RFP-023, RFP-042, RFP-046]
   decided_by: [DC-024, DC-025, DC-031, DC-032, DC-033, DC-034, DC-046, DC-050, DC-054, DC-056]
 - id: BR-012
@@ -1278,7 +1278,7 @@ items:
   terms: [TM-017, TM-020]
   inquiry: [INQ-003, INQ-034, INQ-091, INQ-050, INQ-108, INQ-109, INQ-110, INQ-111, INQ-112]
   question: [Q-07, Q-12, Q-15]
-  note: 高度管理医療機器の受注の販売の許可の確認 は 医療機関の担当者（Web で注文する）（医療機関の担当者）を roles に持つが、医療機関の担当者（Web で注文する） は販売の許可をマスタに持つ・登録する業務を持たない。医療機関の担当者（Web で注文する） が受ける確認は 販売の許可を確かめていない医療機関から高度管理医療機器の受注を受けない で扱うため、ここの target_roles には入れない
+  note: 医療機関の担当者（Web で注文する）は、販売の許可をマスタに登録する業務を持たないため、ここの対象の利用者に含めない。医療機関の担当者が受ける確認は「販売の許可を確かめていない医療機関から高度管理医療機器の受注を受けない」で扱う
   source: [RFP-025, RFP-054]
   decided_by: [DC-016, DC-022, DC-024, DC-025, DC-033, DC-050, DC-054, DC-056]
 - id: BR-018

@@ -106,7 +106,7 @@ items:
     source: [AR-12, AR-13, IP-41]
     decided_by: [DC-052]
     inquiry: [INQ-115, INQ-116, INQ-117, INQ-118, INQ-119]
-    note: "社内の認証の仕組みが AWS から届く場所にあるかは、インフラ方針の未決（infra-policy.yaml の open_questions）。パスワードの再設定・変更・ロックの決まりは INQ-115〜119"
+    note: "社内の認証の仕組みが AWS から届く場所にあるかは、インフラ方針の未決の一覧にある。パスワードの再設定・変更・ロックの決まりは INQ-115〜119"
 
   - id: TS-08
     layer: 帳票
