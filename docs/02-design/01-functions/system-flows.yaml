@@ -1,0 +1,173 @@
+# システム化業務フローの操作（業務ごとの基本設計書 DOC-D03 のシステム化業務フローの図と対の表の元）
+# 業務フロー（business-requirements.yaml の processes[].flow）の手順のうちシステムに触れるもの全部に、画面の操作・バッチを書く
+# - operation は画面の詳細（specs/design/sales/screens/SC-NN.yaml）の操作の名前のまま。呼び口（API）は画面の詳細の動きから引けるのでここには書かない
+# - 書くテーブルと C・U・D は機能の処理の段（functions.yaml の backend.steps）から引く。writes はこの操作で書く表に絞るときだけ書く（[] は何も書かない）
+meta:
+  title: システム化業務フローの操作
+  renders_to:
+  - {doc: DOC-D03, part: "1"}
+
+items:
+# ---- BP-01 受注
+- step: BP-01-S03                  # 電話・FAX・メールの注文を画面から登録する
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-001}
+- step: BP-01-S04                  # 医療機関が Web で注文を出す
+  actions:
+  - {screen: SC-02, operation: 注文を出す, fn: FN-003}
+- step: BP-01-S05                  # EDI の注文を取り込む。取り込めなかった注文は画面で直して登録する
+  actions:
+  - {batch: BT-01, fn: [FN-005, FN-006]}
+  - {screen: SC-01, operation: 受注を登録, fn: FN-006, writes: [受付記録, 受注ヘッダ, 受注明細, 注文ヘッダ, 注文明細, 送信待ち]}
+- step: BP-01-S06                  # 契約の単価・標準の単価を当てる
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-007, writes: [受注明細]}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-007, writes: [受注明細]}
+  - {batch: BT-01, fn: FN-007, writes: [受注明細]}
+- step: BP-01-S07                  # 販売の許可は有効か（判定だけで、何も書かない）
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-008, writes: []}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-008, writes: []}
+  - {batch: BT-01, fn: FN-008, writes: []}
+- step: BP-01-S08                  # 与信の限度を超えるか
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-009, writes: [受注ヘッダ, 受注明細]}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-009, writes: [受注ヘッダ, 受注明細]}
+  - {batch: BT-01, fn: FN-009, writes: [受注ヘッダ, 受注明細]}
+- step: BP-01-S09                  # 許可の無い明細は作らない
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-008, writes: []}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-008, writes: []}
+  - {batch: BT-01, fn: FN-008, writes: []}
+- step: BP-01-S10                  # 受注を確定する
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-010}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-010}
+  - {batch: BT-01, fn: FN-010}
+  - {screen: SC-09, operation: 承認して確定, fn: FN-010}
+- step: BP-01-S12                  # 与信の超過を承認する。2 営業日たった保留は知らせる
+  actions:
+  - {screen: SC-09, operation: 承認して確定, fn: [FN-009, FN-010], writes: [受付記録, 受注ヘッダ, 受注明細]}
+  - {batch: BT-12, fn: FN-009, writes: [送信待ち, ジョブ記録]}
+
+# ---- BP-02 出荷指示・出荷実績
+- step: BP-02-S02                  # 当日出荷の緊急の受注か（受注の時点で決める）
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-011}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-011}
+  - {batch: BT-01, fn: FN-011}
+- step: BP-02-S03                  # 出荷の指示を作り、1 時間ごとに送る
+  actions:
+  - {batch: BT-02, fn: FN-012}
+  - {batch: BT-03, fn: FN-013, writes: [出荷指示ヘッダ, 送信待ち, 連携記録, ジョブ記録]}
+- step: BP-02-S04                  # 緊急の受注は確定と同じ処理で指示を作り、5 分以内に送る
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-012, writes: [出荷指示ヘッダ, 出荷指示明細, 受注ヘッダ, 受注明細]}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-012, writes: [出荷指示ヘッダ, 出荷指示明細, 受注ヘッダ, 受注明細]}
+  - {batch: BT-01, fn: FN-012, writes: [出荷指示ヘッダ, 出荷指示明細, 受注ヘッダ, 受注明細]}
+  - {screen: SC-09, operation: 承認して確定, fn: FN-012, writes: [出荷指示ヘッダ, 出荷指示明細, 受注ヘッダ, 受注明細]}
+  - {batch: BT-03, fn: FN-013, writes: [出荷指示ヘッダ, 送信待ち, 連携記録, ジョブ記録]}
+- step: BP-02-S07                  # 出荷の実績を受け取り、記録する
+  actions:
+  - {batch: BT-04, fn: [FN-015, FN-014]}
+
+# ---- BP-03 物流センター在庫
+- step: BP-03-S02                  # 在庫の写しを持つ
+  actions:
+  - {batch: BT-05, fn: [FN-019, FN-018]}
+- step: BP-03-S03                  # 在庫を画面で見る
+  actions:
+  - {screen: SC-03, operation: 在庫を探す, fn: FN-020}
+
+# ---- BP-04 預託在庫・消費報告
+- step: BP-04-S02                  # タブレットで消費の報告を入力する（単価もここで当てる）
+  actions:
+  - {screen: SC-04, operation: 使った分を報告, fn: [FN-023, FN-007], writes: [受付記録, 消費報告ヘッダ, 消費報告明細, 預託在庫]}
+- step: BP-04-S04                  # 確かめた消費の報告を請求対象にする
+  actions:
+  - {screen: SC-28, operation: 確認して請求対象に確定, fn: FN-023, writes: [消費報告明細]}
+
+# ---- BP-05 締め・請求
+- step: BP-05-S02                  # 締め日に締める
+  actions:
+  - {batch: BT-06, fn: FN-025}
+- step: BP-05-S03                  # 請求書を PDF で発行する
+  actions:
+  - {batch: BT-07, fn: [FN-026, FN-027]}
+- step: BP-05-S06                  # 発行をメールで知らせ、医療機関が PDF をダウンロードする
+  actions:
+  - {batch: BT-03, fn: FN-026, writes: [送信待ち]}
+  - {screen: SC-13, operation: PDF をダウンロード, fn: FN-026, writes: []}
+- step: BP-05-S07                  # 売上の仕訳の CSV を作り、会計のシステムへ送る
+  actions:
+  - {batch: BT-08, fn: FN-028}
+  - {batch: BT-03, fn: FN-029}
+- step: BP-05-S08                  # 入金の明細を取り込み、合う入金を消し込む
+  actions:
+  - {screen: SC-12, operation: 明細を取り込む, fn: FN-045}
+- step: BP-05-S10                  # 合わない入金を請求書に結び付けて消し込む
+  actions:
+  - {screen: SC-12, operation: 消し込む, fn: FN-046}
+
+# ---- BP-06 回収
+- step: BP-06-S02                  # 商品とロット番号を指定して探し、対象のロットを出荷停止にする
+  actions:
+  - {screen: SC-05, operation: 回収の対象を探す, fn: FN-030, writes: []}
+  - {screen: SC-05, operation: このロットを出荷停止, fn: FN-030}
+  - {batch: BT-03, fn: FN-013, writes: [ロット, 送信待ち, ジョブ記録]}
+- step: BP-06-S03                  # 出荷先と預託在庫の残りの一覧を出す（控えは毎晩作る）
+  actions:
+  - {screen: SC-05, operation: 回収の対象を探す, fn: [FN-030, FN-031], writes: []}
+  - {batch: BT-09, fn: FN-031}
+
+# ---- BP-07 マスタ管理
+- step: BP-07-S03                  # 医療機関のマスタ（販売の許可・了承・与信の限度・納品先）。許可の期限は毎週知らせる
+  actions:
+  - {screen: SC-06, operation: 医療機関を登録, fn: FN-032, writes: [医療機関]}
+  - {screen: SC-06, operation: 医療機関を変更, fn: FN-032, writes: [医療機関]}
+  - {screen: SC-06, operation: 販売許可を登録, fn: FN-032, writes: [販売許可]}
+  - {screen: SC-06, operation: 販売許可を変更, fn: FN-032, writes: [販売許可]}
+  - {screen: SC-06, operation: 了承を登録, fn: FN-032, writes: [短期限品了承]}
+  - {screen: SC-06, operation: 与信限度を設定, fn: FN-032, writes: [与信限度]}
+  - {screen: SC-06, operation: 納品先を足す, fn: FN-032, writes: [納品先]}
+  - {screen: SC-06, operation: 納品先を変更, fn: FN-032, writes: [納品先]}
+  - {batch: BT-10, fn: [FN-008, FN-032], writes: [送信待ち, ジョブ記録]}
+- step: BP-07-S04                  # 商品のマスタ
+  actions:
+  - {screen: SC-07, operation: 商品を登録, fn: FN-034, writes: [商品, ロット]}
+  - {screen: SC-07, operation: 商品を変更, fn: FN-034, writes: [商品, ロット]}
+  - {screen: SC-07, operation: 標準単価を足す, fn: FN-034, writes: [標準単価]}
+- step: BP-07-S05                  # 契約の単価を営業事務が入力し、営業所長が承認する
+  actions:
+  - {screen: SC-08, operation: 契約単価を登録, fn: FN-036}
+  - {screen: SC-08, operation: 契約単価を変更, fn: FN-036}
+  - {screen: SC-08, operation: 承認して当てる, fn: FN-036}
+  - {screen: SC-08, operation: 差し戻す, fn: FN-036}
+- step: BP-07-S07                  # 請求先のマスタ
+  actions:
+  - {screen: SC-29, operation: 請求先を登録, fn: FN-047, writes: [請求先]}
+  - {screen: SC-29, operation: 請求先を変更, fn: FN-047}
+
+# ---- BP-08 移行・切替
+- step: BP-08-S03                  # 取り出したデータを取り込み、突き合わせる
+  actions:
+  - {batch: BT-15, fn: FN-044}
+
+# ---- BP-09 全体（受注から請求まで）
+- step: BP-09-S02                  # 受注を確定し、出荷の指示を送る
+  actions:
+  - {screen: SC-01, operation: 受注を登録, fn: FN-010}
+  - {screen: SC-02, operation: 注文を出す, fn: FN-010}
+  - {batch: BT-01, fn: FN-010}
+  - {screen: SC-09, operation: 承認して確定, fn: FN-010}
+  - {batch: BT-02, fn: FN-012}
+  - {batch: BT-03, fn: FN-013, writes: [出荷指示ヘッダ, 送信待ち, 連携記録, ジョブ記録]}
+- step: BP-09-S04                  # 締めて請求書を出し、売上の仕訳を送る
+  actions:
+  - {batch: BT-06, fn: FN-025}
+  - {batch: BT-07, fn: FN-026}
+  - {batch: BT-08, fn: FN-028}
+  - {batch: BT-03, fn: FN-029}
+- step: BP-09-S05                  # 入金を消し込む
+  actions:
+  - {screen: SC-12, operation: 消し込む, fn: FN-046}
