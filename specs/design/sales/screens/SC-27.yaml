@@ -33,7 +33,7 @@ fields:
 - {name: 数えた数, area: 数えた数, io: 入力, type: integer, min: 0, check: 最小単位。空の行は差なしとして扱う}
 - {name: 差, area: 数えた数, io: 表示, maps_to: 消費報告明細.消費数量, type: integer, check: 預託数量 − 数えた数。正の差（足りない分）を消費として登録する。数えた数が多いとき（負の差）は印を付けて登録の対象から外し、原因を調べて元の消費報告を直す（DC-155）}
 events:
-- {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を全部のロットで出す, api: API-023, fn: [FN-022], message: MSG-04}
+- {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を全部のロットで出す。数えた数の入力が残っていれば、先に MSG-C25 で確認する, api: API-023, fn: [FN-022], message: MSG-04}
 - {trigger: 棚卸差を登録のボタン（F9・Ctrl+Enter）, action: 差のある行を消費報告（報告区分 棚卸差）として登録し、預託在庫を減らし、最終棚卸日を入れる。単価は棚卸日で当てる, api: API-032, fn: [FN-022, FN-023, FN-007], message: MSG-01}
 - {trigger: 預託在庫に無い・残りを超えた, action: 登録しない, api: API-032, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-032, message: MSG-C02}
@@ -48,3 +48,4 @@ messages:
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}
 - {id: MSG-05, kind: 注意, text: 数えた数がシステムの残りより多い行があります。この行は登録しません。原因を調べて、元の消費報告を直してください, when: 負の差がある}
 - {ref: MSG-C12}
+- {ref: MSG-C25}

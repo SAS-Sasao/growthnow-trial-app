@@ -10,7 +10,7 @@ slots: {sections: [商品, 単位, 管理の要否, 標準単価の履歴]}
 actions:
   - {label: 商品を登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
   - {label: 商品を変更, kind: 通常, note: 変更で開いたときは F9 か Ctrl+Enter}
-  - {label: 標準単価を足す, kind: 通常, note: 標準単価の履歴のタブを開いているときは F9 か Ctrl+Enter}
+  - {label: 標準単価を足す, kind: 通常, note: 変更で開き、標準単価の履歴のタブを開いているときは F9 か Ctrl+Enter}
   - {label: 一覧へ戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
@@ -18,7 +18,7 @@ layout:
   - {name: 商品, items: [商品コード, 商品名, 商品名カナ, 規格, メーカー名, 医療機器分類, GS1 バーコード番号, 税区分, 販売状態, 販売終了日], note: 商品・単位・管理の要否を 1 つ目のタブ、標準単価の履歴を 2 つ目のタブに出す}
   - {name: 単位, items: [販売単位, 最小単位, 入数]}
   - {name: 管理の要否, items: [ロット番号管理要否, シリアル番号管理要否, 使用期限管理要否]}
-  - {name: 標準単価の履歴, items: [適用開始日, 適用終了日, 標準単価]}
+  - {name: 標準単価の履歴, items: [適用開始日, 適用終了日, 標準単価], note: 新規の間は、商品を登録するまでタブを押せない見た目にする}
   - {name: 操作, items: [ファンクションキー, 商品を登録, 商品を変更, 標準単価を足す], note: 下の帯に出す}
 fields:
 - {name: 商品コード, area: 商品, io: 入力, maps_to: 商品.商品コード, type: string(20), required: true, check: 登録のときだけ入れる。重ならないこと}

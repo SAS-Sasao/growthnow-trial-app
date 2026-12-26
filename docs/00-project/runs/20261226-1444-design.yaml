@@ -1,0 +1,31 @@
+run_id: 20261226-1444-design
+started: "2026-12-26T14:44:00+09:00"
+ended: null
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [docs/02-design/02-screens/, specs/design/sales/screens/]
+trigger: 改訂（画面の見やすさと操作。共通部品・登録の欄の置き方・ファンクションキー・メッセージの窓・画面に収まること）
+read_versions: {req: "6aca269e3f5876796e0e3d28c57bc3ee1cd9b511", req_tag: null, spec: spec/v2}
+stages:
+  - name: 1 決めと原本の改訂
+    result: "決定 DC-200〜206、非機能 NF-47、問合せ INQ-207〜209（仮置き）を起こし、共通部品と 36 画面の原本を直した"
+  - name: 2 シナリオと単体の仕様
+    result: "画面の共通の動きのシナリオ 56 本と、単体の仕様 63 件（UT-1566〜1628）を書いた。実装の計画は screen-build-plan.yaml"
+  - name: 3 レビューと直し
+    result: "2 つの観点を採点し、どちらも 0.85 未満だった。指摘を直して 1 回採り直した（0.79・0.83）。まだ 0.85 未満だったので、採り直しの指摘も直した。直した後の 3 回目の採点はしていない（採り直しは 1 回までの決まり）"
+reviews:
+  - {viewpoint: 画面の揃い, scores: [0.66, 0.79]}
+  - {viewpoint: テストのしやすさ, scores: [0.71, 0.83]}
+changed_ids: [DC-200, DC-201, DC-202, DC-203, DC-204, DC-205, DC-206, DC-207, INQ-177, INQ-207, INQ-208, INQ-209, IT-07, MD-31, NF-47, SH-07, SH-16, SH-19, SC-01, SC-02, SC-03, SC-04, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-17, SC-18, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-31, SC-32, SC-33, SC-34, SC-35, SC-36, TS-04, TS-19]
+decisions: [DC-200, DC-201, DC-202, DC-203, DC-204, DC-205, DC-206, DC-207]
+notes:
+  - "はじめの時刻は、最初の検査の記録の時刻"
+  - "INQ-207〜209 は客先の回答待ちの仮置き。DC-200〜206 は仕様の確定の前"
+  - "使える高さ 633px に収まるかを見本で測ったのは、ログイン・メニュー・メッセージの窓・利用者・権限管理だけ"
+  - "確定済みの試験と src/ は変えていない。字の大きさ・行の高さ・1 ページの件数の値で、tests/web/test_shared_tables.py の 3 本が、足したメッセージ MSG-C25 で同じ試験のもう 1 本が赤になる"
+result: "下書きの PR を出した（マージしない。確定はしていない）"
+pr: "https://github.com/SAS-Sasao/growthnow-trial-app/pull/33"

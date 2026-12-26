@@ -1599,15 +1599,15 @@ items:
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: [DC-200]
-    affects: [PA-22, PT-02, PT-03, PT-11, PT-12, SC-01, SC-02, SC-04, SC-05, SC-06, SC-07, SC-08, SC-09, SC-12, SC-18, SC-20, SC-22, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
+    affects: [PA-22, PT-01, PT-02, PT-03, PT-11, PT-12, SC-01, SC-02, SC-04, SC-05, SC-06, SC-07, SC-08, SC-09, SC-12, SC-18, SC-20, SC-22, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
     supersedes: []
   - id: DC-204
     area: 方式
-    decision: "社内向けの画面の下の帯に、ファンクションキーの割り当てを出す。Esc 戻る・F1 ヘルプ・F2 新規・F3 探す・F4 条件を消す・F9 登録とし、Ctrl+Enter も F9 と同じに動かす。F5・F11・F12 は使わない。日本語の変換の途中は F6〜F10 を画面で受けない。その画面で使えないキーは、使えない見た目で同じ位置に残す。取り返せない操作にはキーを割り当てない。医療機関向けの画面はキーの帯を出さず、ボタンを置く。割り当ては客先の回答まで仮とする（INQ-207）"
+    decision: "社内向けの画面の下の帯に、ファンクションキーの割り当てを出す。Esc 戻る・F1 ヘルプ・F2 新規・F3 探す・F4 条件を消す・F9 登録とし、Ctrl+Enter も F9 と同じに動かす。F5・F11・F12 は使わない。日本語の変換の途中は、どのキーも画面で受けない。その画面で使えないキーは、使えない見た目で同じ位置に残す。取り返せない操作にはキーを割り当てない。主な操作が 2 つ当たる人には、影響の小さい方だけに F9 を割り当てる。医療機関向けの画面はキーの帯を出さず、ボタンを置く。割り当ては客先の回答まで仮とする（INQ-207）"
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: [DC-200]
-    affects: [PA-01, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
+    affects: [PA-01, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-32, SC-33, SC-34, SC-35, SC-36]
     supersedes: []
   - id: DC-205
     area: 方式
@@ -1623,5 +1623,13 @@ items:
     decided_on: "2026-12-26"
     decided_by: "開発側の責任者の決め"
     basis: [DC-156, DC-200, DC-203]
-    affects: [INQ-177, PA-02, PA-03, NF-41, NF-47, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-35, SC-36]
+    affects: [INQ-177, NF-41, NF-47, PA-02, PA-03, SC-01, SC-03, SC-05, SC-06, SC-07, SC-08, SC-09, SC-10, SC-12, SC-14, SC-16, SC-17, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-26, SC-27, SC-28, SC-29, SC-30, SC-32, SC-33, SC-34, SC-35, SC-36]
+    supersedes: []
+  - id: DC-207
+    area: 進め方
+    decision: "作成する成果物を、案件の種別から決まる初期値のとおりに確定する。既存のシステムを作り替える作業が無いため、現行資産一覧・現行仕様書・現行踏襲の方針書・トレーサビリティマトリックス・Fit&Gap 表・現行の変更の追随台帳・非互換の一覧・現新比較方針書の 8 件は作らない。見積内訳は内部の管理用とし、発注元には出さない"
+    decided_on: "2026-12-26"
+    decided_by: "開発側の責任者の決め"
+    basis: []
+    affects: [DOC-R14, DOC-R05, DOC-R06, DOC-R15, DOC-R16, DOC-P17, DOC-D05, DOC-T05, DOC-P90]
     supersedes: []

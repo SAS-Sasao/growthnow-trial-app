@@ -9,6 +9,7 @@ basis:
   - 内部監査の担当の役割は INTERNAL_AUDIT（API-094 の x-roles。DC-177）
 decided_by: [DC-158, DC-186, DC-187, DC-200, DC-204, DC-205, DC-206]
 pattern: PT-01
+slots: {extra: [選んだ操作記録]}
 actions:
   - {label: 探す, kind: 主, note: F3}
   - {label: 条件を消す, kind: 通常, note: F4}
@@ -53,6 +54,7 @@ events:
   - {trigger: 探すのボタン, action: 条件で操作の記録を探す, api: API-094, message: MSG-C10}
   - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
   - {trigger: '探すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-094, message: MSG-C08}
+  - {trigger: 探すのボタン（利用者の欄に入れた文字が利用者に結び付いていない）, action: 探さずに、エラーの窓を出す。閉じると利用者の欄へ戻る（そのまま探すと全員の記録が出るため）, message: MSG-05}
   - {trigger: 一覧の行を選ぶ, action: 一覧の右に見るだけの欄を重ね、操作記録の全部の項目を出す。Esc か「閉じる」で閉じて元の行へ戻る}
   - {trigger: 操作記録の CSV を出すのボタン, action: 今の条件で CSV を出す。出力として操作記録に残る, api: API-094, fn: FN-043, message: MSG-C18}
   - {trigger: 操作記録の CSV を出すのボタン（上限を超える）, action: 出さず、条件を絞るよう出す, api: API-094, message: MSG-04}
@@ -62,3 +64,4 @@ messages:
   - {ref: MSG-C08, vars: {対象: 操作記録, 上限: '1,000'}, when: 画面の上限を超えた（RESULT_LIMIT_OVER）}
   - {ref: MSG-C18, vars: {対象: 操作記録の CSV}, when: 出せた}
   - {id: MSG-04, kind: 注意, text: '操作記録の CSV は 100,000 行までです。条件を絞ってください', when: CSV の上限を超えた（RESULT_LIMIT_OVER）, own: CSV の上限（画面の上限と違う行数。DC-158）を伝える}
+  - {id: MSG-05, kind: エラー, text: 利用者が決まっていません。候補から選ぶか、欄を空にしてください, when: 利用者の欄の文字が利用者に結び付いていない（画面で確かめる）, own: 小窓から選ばずに文字だけを入れたことを伝える}
