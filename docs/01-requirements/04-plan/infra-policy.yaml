@@ -14,7 +14,7 @@ environments:
   - {id: ENV-01, name: PoC, role: "要件定義の間に、画面の見え方と業務の流れを発注元と確かめる", place: "Vercel ＋ Neon（東京）", built_when: "要件定義の間（2027-02〜05）", data: "架空のデータだけ", deploy_mode: poc, approval: "承認なし（開発側の判断で反映）", status: 決定, nf: [NF-33]}
   - {id: ENV-02, name: 開発, role: "実装チームが作ったものを AWS の上で動かし、単体と結合の一部を確かめる", place: "AWS 東京（開発のアカウント）", built_when: "設計の承認の後（2027-09）", data: "架空のデータだけ", deploy_mode: aws, approval: "開発側のインフラの担当が plan を見て承認", status: 決定}
   - {id: ENV-03, name: 検証, role: "結合と総合のテスト。性能のテストもここで行う", place: "AWS 東京（検証のアカウント）", built_when: "2027-10", data: "架空のデータと、個人情報を伏せた移行のデータ", promote_from: ENV-02, approval: "開発側の PM の承認", status: 決定, nf: [NF-10]}
-  - {id: ENV-04, name: 受入, role: "発注元の受入テストと、移行の予行（2 回）。本番と同じ構成と大きさにする", place: "AWS 東京（受入のアカウント）", built_when: "2027-11", data: "移行の予行のデータ（伏せずに本番と同じ扱いで、見られる人も絞る。仮置き（INQ-217）。発注元の規程で決める）", promote_from: ENV-03, approval: "発注元の情報システム部の承認", status: 決定, nf: [NF-30]}
+  - {id: ENV-04, name: 受入, role: "発注元の受入テストと、移行の予行（2 回）。本番と同じ構成と大きさにする", place: "AWS 東京（受入のアカウント）", built_when: "2027-11", data: "移行の予行のデータ（伏せずに本番と同じ扱いで、見られる人も絞る。仮置き。発注元の規程で決める）（INQ-217）", promote_from: ENV-03, approval: "発注元の情報システム部の承認", status: 決定, nf: [NF-30]}
   - {id: ENV-05, name: 本番, role: "業務で使う", place: "AWS 東京（本番のアカウント）", built_when: "2027-12（稼働は 2028-01-11）", data: "本番のデータ", promote_from: ENV-04, approval: "発注元の情報システム部の承認と、開発側のインフラの担当の plan のレビュー", status: 決定, nf: [NF-02, NF-04]}
   - {id: ENV-06, name: DR の待機, role: "東京の地域ごと止まったときに、大阪で再開する。ふだんは DB とバックアップの写しだけを持つ", place: "AWS 大阪（本番のアカウント）", built_when: "2027-12", data: "本番のデータの写し", copies_from: ENV-05, approval: "切り替えは発注元の情報システム部の判断", status: 決定, nf: [NF-06, NF-43]}
 
