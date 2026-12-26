@@ -12,9 +12,9 @@ basis:
 pattern: PT-14
 slots: {guide: [案内]}
 actions:
-  - {label: ヘルプ・問合せ窓口, kind: 通常, note: 社内の利用者には F1}
-  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
-  - {label: ログインに戻る, kind: 戻る, note: 操作の帯}
+  - {label: ヘルプ・問合せ窓口, kind: 通常, note: 社内の利用者には F1。ログインしていないときは出さず、F1 も受けない}
+  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc。ログインしているときだけ出す}
+  - {label: ログインに戻る, kind: 戻る, note: 操作の帯。ログインしていないときだけ出し、Esc でも動く}
 layout:
   areas:
   - {name: 見出し, items: [メニューに戻る, 画面の名前, システムの名前], note: 上の帯に出す}
@@ -26,7 +26,7 @@ fields:
 - {name: 問合せの窓口, area: 案内, io: 表示, type: string(200), check: ヘルプ・問合せ窓口と同じ窓口}
 events:
 - {trigger: 画面を使う権限が無い（FORBIDDEN）, action: 権限が無い場合の文言を出す, fn: [FN-042], message: MSG-C05}
-- {trigger: 対象の画面やデータが見つからない, action: 見つからない場合の文言を出す, message: MSG-01}
+- {trigger: 対象の画面やデータが見つからない（準備中の画面の URL を直に開いたときを含む）, action: 見つからない場合の文言を出す, message: MSG-01}
 - {trigger: システムが止まっている・想定外の失敗, action: 止まっている場合の文言を出す, message: MSG-C17}
 - {trigger: メニューに戻るのボタン（社内の利用者）, action: メニューへ戻る, next: SC-14}
 - {trigger: メニューに戻るのボタン（医療機関の担当者）, action: メニューへ戻る, next: SC-15}

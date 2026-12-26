@@ -10,7 +10,7 @@ decided_by: [DC-156, DC-186, DC-200, DC-203, DC-204, DC-205, DC-206]
 pattern: PT-02
 slots: {detail: [引き上げ]}
 actions:
-  - {label: 引き上げを登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
+  - {label: 引き上げを登録, kind: 主, confirm: MSG-05, note: F9（帯の文字は「登録」）か Ctrl+Enter}
   - {label: 預託在庫を出す, kind: 通常, note: F3}
   - {label: 条件を消す, kind: 通常, note: F4}
   - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
@@ -46,7 +46,7 @@ events:
 - {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を出す, api: API-023, fn: [FN-022], message: MSG-04}
 - {trigger: 条件を消すのボタン, action: 条件を既定に戻す}
 - {trigger: '預託在庫を出すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-023, message: MSG-C08}
-- {trigger: 引き上げを登録のボタン（F9・Ctrl+Enter）, action: 引き上げをロット番号ごとに記録し、預託在庫を減らす, api: API-034, fn: [FN-022], message: MSG-01}
+- {trigger: 引き上げを登録のボタン（F9・Ctrl+Enter）, action: 確認の窓（MSG-05）を出してから、引き上げをロット番号ごとに記録し、預託在庫を減らす, api: API-034, fn: [FN-022], message: MSG-01}
 - {trigger: 預託在庫に無い・預託数量を超えた, action: 登録しない, api: API-034, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-034, message: MSG-C02}
 - {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
@@ -55,5 +55,6 @@ messages:
 - {id: MSG-02, kind: エラー, text: この病院の預託在庫に無いか、預託数量を超えています。預託在庫を出し直して、ロット番号と引き上げ数量を確認してください, when: NOT_IN_CONSIGNMENT・CONSIGNMENT_SHORTAGE}
 - {ref: MSG-C02, when: LOCK_TIMEOUT}
 - {id: MSG-04, kind: 案内, text: この病院の預託在庫はありません, when: 0 件, own: 病院を指定して出すので、病院の預託在庫が無いと伝える}
+- {id: MSG-05, kind: 確認, text: 引き上げを登録します。預託在庫が減り、画面から取り消せません。登録しますか, when: 引き上げを登録のボタンか F9 か Ctrl+Enter を押した}
 - {ref: MSG-C12}
 - {ref: MSG-C08, vars: {対象: 預託在庫, 上限: '1,000'}, when: RESULT_LIMIT_OVER}

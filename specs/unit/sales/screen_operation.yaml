@@ -432,7 +432,7 @@ items:
   aspect: 権限
   pending: INQ-207
   decided_by: [DC-204]
-  input: "画面: 契約単価登録, 押したキー: F9, 役割と行: (1) 営業事務で新しく入れている (2) 営業事務で差し戻しの行 (3) 営業所長で入力の行 (4) 営業事務で承認済の行 (5) 営業事務と営業所長を兼ねる人で入力の行"
+  input: "画面: 契約単価登録, 押したキー: F9, 役割と行: (1) 営業事務で新しく入れている (2) 営業事務で差し戻しの行 (3) 営業所長で入力の行 (4) 営業事務で承認の行 (5) 営業事務と営業所長を兼ねる人で入力の行"
   expected: "(1) 契約単価を登録 (2) 契約単価を変更 (3) 承認して当てる (4) 操作を返さず、ブラウザの動きは止める (5) 契約単価を変更（承認して当てる は返さない）"
 - id: UT-1623
   target: {module: MD-31, function: MessageWindow.press}
@@ -478,3 +478,80 @@ items:
   decided_by: [DC-205]
   input: "(1) 操作記録照会の CSV を出すのボタンで RESULT_LIMIT_OVER (2) 利用者・権限管理の再開で VALIDATION_ERROR（社員） (3) 同じ（医療機関担当者） (4) 画面に当たるメッセージのある NOT_FOUND"
   expected: "(1) CSV を出すのボタン (2) 在籍状態 (3) 担当状態 (4) 一覧 を返す"
+- id: UT-1629
+  target: {module: MD-31, function: ReturnTarget.of}
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  decided_by: [DC-205]
+  input: "入力の誤りのある欄: (1) 開いていない「請求の設定」のタブの中だけ (2) 開いている「基本」のタブの中と「請求の設定」のタブの中 (3) 閉じている「ほかの条件」の中だけ (4) 「請求の設定」と「納品先」のタブの中で、開いているのは「納品先」"
+  expected: "(1) 「請求の設定」のタブを開く印と、その中の最初の誤りの欄 (2) 「基本」のタブの最初の誤りの欄で、開く物は無し (3) 「ほかの条件」を開く印と、その中の最初の誤りの欄 (4) 「請求の設定」のタブを開く印と、その中の最初の誤りの欄"
+- id: UT-1630
+  target: {module: MD-31, function: ReturnTarget.of}
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-205]
+  input: "窓を閉じた後にいる画面: (1) ログインの後に移ったメニュー (2) パスワードを変えた後に移ったメニュー (3) 仮のパスワードで移ったパスワード変更"
+  expected: "(1) と (2) はメニューの最初のボタン (3) は今のパスワードの欄を返す"
+- id: UT-1631
+  target: {module: MD-31, function: MenuRows.move}
+  technique: 境界値
+  aspect: 境界値
+  decided_by: [DC-202]
+  input: "幅: 720px（1 列）, 行: 注文 2 つ・本人 2 つ。選んでいるボタンとキー: (1) 注文の 1 つ目で下と右 (2) 本人の 1 つ目で上と左 (3) 最初のボタンで上と左 (4) 最後のボタンで下と右"
+  expected: "(1) 注文の 2 つ目 (2) 注文の 2 つ目 (3) と (4) は動かない"
+- id: UT-1632
+  target: {module: MD-31, function: MenuRows.build}
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-202]
+  input: "使える画面: 「パスワード変更」「ヘルプ・問合せ窓口」「送信エラー一覧」, 画面の側の登録の一覧: どれも無い"
+  expected: "「パスワード変更」と「ヘルプ・問合せ窓口」には準備中の印を付けず、送信エラー一覧だけに付ける"
+- id: UT-1633
+  target: {module: MD-31, function: MenuRows.notices}
+  technique: デシジョンテーブル
+  aspect: 境界値
+  decided_by: [DC-202]
+  input: "送信エラーの連携の件数と送信エラー一覧の画面: (1) 3 件・使える (2) 3 件・準備中 (3) 0 件・使える"
+  expected: "(1) 件数と行き先を返す (2) 件数だけを返し、押せない印を付ける (3) 返さない"
+- id: UT-1634
+  target: {module: MD-31, function: SectionTabs.first}
+  technique: デシジョンテーブル
+  aspect: 権限
+  decided_by: [DC-205]
+  input: "画面と役割: (1) 医療機関マスタ登録・営業事務 (2) 同じ・情報システム部 (3) 同じ・経理 (4) 同じ・品質保証・薬事 (5) 同じ・営業（見るだけ） (6) 営業日カレンダー登録・物流"
+  expected: "順に、基本・Web 注文と EDI・請求の設定・販売許可・基本・センター稼働日 を返す"
+- id: UT-1635
+  target: {module: MD-31, function: SectionTabs.marks}
+  technique: デシジョンテーブル
+  aspect: 境界値
+  decided_by: [DC-205]
+  input: "タブの状態: (1) 入力なし・誤りなし (2) 入力あり・誤りなし (3) 入力あり・誤り 1 件 (4) 入力なし・誤り 2 件"
+  expected: "(1) 印なし (2) 「入力中」 (3) ✕ と 1、読み上げは「誤り 1 件」 (4) ✕ と 2、読み上げは「誤り 2 件」を返す"
+- id: UT-1636
+  target: {module: MD-31, function: SectionTabs.discard}
+  technique: デシジョンテーブル
+  aspect: 途中で止まったときの戻し
+  decided_by: [DC-205]
+  input: "入力の残るタブと操作: (1) 基本と納品先・画面を戻る (2) どれも無し・画面を戻る (3) 基本だけ・納品先のほかの行を選ぶ (4) 納品先・納品先のほかの行を選ぶ (5) 基本だけ・タブを替える (6) 営業日カレンダーとセンター稼働日・暦を出す"
+  expected: "(1) MSG-C12 で 1 回聞き、対象は基本と納品先 (2) 聞かない (3) 聞かない (4) MSG-C25 で聞く (5) 聞かない (6) MSG-C25 で 1 回聞き、対象は営業日カレンダーとセンター稼働日"
+- id: UT-1637
+  target: {module: MD-31, function: KeyBar.resolve}
+  technique: デシジョンテーブル
+  aspect: 正常
+  decided_by: [DC-204]
+  input: "画面: ログイン・パスワード再設定 を 1 つずつ, 押したキー: (1) 欄で Enter (2) F9 と Ctrl+Enter (3) F1 (4) Esc"
+  expected: "(1) その区画のボタンの操作 (2) と (3) は操作を返さず、ブラウザの動きも止める (4) ログインの画面では操作を返さず、パスワード再設定ではログインに戻る"
+- id: UT-1638
+  target: {module: MD-31, function: SectionTabs.saved}
+  technique: デシジョンテーブル
+  aspect: 途中で止まったときの戻し
+  decided_by: [DC-205]
+  input: "医療機関マスタ登録で、基本・Web 注文と EDI・納品先に入力が残っている。(1) 医療機関を変更で保存できた (2) 納品先を変更で保存できた (3) 医療機関を変更で VERSION_CONFLICT の後に「読み直す」を押した (4) 納品先を変更が失敗した"
+  expected: "(1) 基本と Web 注文と EDI を最新に替えて印を消し、納品先の入力と印は残す (2) 納品先だけを替え、ほかの 2 つは残す (3) は (1) と同じ (4) どれも替えない"
+- id: UT-1639
+  target: {module: MD-31, function: SectionTabs.errors}
+  technique: デシジョンテーブル
+  aspect: 入力の誤り
+  decided_by: [DC-205]
+  input: "医療機関マスタ登録で、誤りは 基本 1 件・請求の設定 1 件・納品先 1 件。押した操作: (1) 医療機関を登録 (2) 医療機関を変更（営業事務） (3) 納品先を変更"
+  expected: "(1) 基本と請求の設定に印を付ける (2) 基本だけに付ける (3) 納品先だけに付ける"
