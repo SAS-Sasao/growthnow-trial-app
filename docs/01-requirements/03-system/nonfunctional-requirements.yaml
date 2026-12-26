@@ -375,8 +375,8 @@ items:
     measure: "持つ個人情報の項目の一覧をデータの定義と突き合わせ、一覧に無い項目を持っていないことと、規程の決まり（見られる役割）を満たすことを、設定の確認と役割ごとの試験で確かめる。持つ項目は設計で決める"
     br: [BR-023]
     source: [RFP-064]
-    inquiry: [INQ-063, INQ-210]
-    decided_by: [DC-052, DC-208]
+    inquiry: [INQ-063, INQ-217]
+    decided_by: [DC-052, DC-215]
 
   - id: NF-34
     label: ログインの方式
