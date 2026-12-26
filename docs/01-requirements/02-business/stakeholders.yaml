@@ -1,7 +1,7 @@
 # ステークホルダー一覧・会議体・コミュニケーション計画
 # 書く担当: stakeholder-analyst
 # 入力: samples/rfp/medical-sales-rfp.md（架空の RFP）・business-requirements.yaml・inquiries.yaml・glossary.yaml・docs/00-project/decisions.yaml
-# 人は役割で書く。人名・会社名・メールアドレスは書かない。
+# 人は役割で書く。決める人と窓口の 3 人（SH-07・SH-16・SH-19）だけに架空の名前を付けた（meta.names: fictional。実在の人ではない）。会社名・メールアドレスは書かない。
 # 決まっていない値は TBD。open: に問合せ（INQ）を書く。新しい問合せの候補は「候補」と書き、採番はリード。
 # 用語は glossary.yaml の term に寄せた（avoid・customer_terms の言い方は使わない）。
 # 段 2: business-requirements.yaml の target_roles と突き合わせ、SH-19〜22 を足した。
@@ -10,7 +10,7 @@
 #   role は誰か分かる呼び名にし、図や表で使う短い名前を label（20 字以内）に置いた。答えの出た問合せは open から外し、変えた行に decided_by を付けた。
 #   SH-19 は「経理の課長（与信の承認）」、SH-20 は「本社の商品部」、SH-21 は「営業」、SH-22 は「経理」に決まった。ID は使い回さず残す
 
-meta: {title: ステークホルダーと会議体, renders_to: [{doc: DOC-R01, part: "2"}]}
+meta: {title: ステークホルダーと会議体, renders_to: [{doc: DOC-R01, part: "2"}], names: fictional}
 items:
   # ---- 発注元の社内の利用者（RFP §1.1 の利用者） ----
   - id: SH-01
@@ -155,6 +155,7 @@ items:
   - id: SH-07
     inquiry: [INQ-102]
     role: 経営層の担当役員（決裁者）
+    name: 架空 太郎
     label: 経営層の担当役員
     side: 発注元
     dept: 経営層
@@ -326,6 +327,7 @@ items:
   # ---- 開発側 ----
   - id: SH-16
     role: 開発側の PM
+    name: 架空 花子
     label: 開発側の PM
     side: 開発側
     dept: GrowthNow
@@ -381,6 +383,7 @@ items:
   - id: SH-19
     inquiry: [INQ-102]
     role: 経理の課長（与信の承認）
+    name: 架空 次郎
     label: 経理の課長（与信の承認）
     side: 発注元
     dept: 経理

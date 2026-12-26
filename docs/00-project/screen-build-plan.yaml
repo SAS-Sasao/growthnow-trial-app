@@ -88,7 +88,7 @@ locked_tests:
     - "tests/e2e/access/conftest.py: 知らせの文を読む所と、確認の窓を押す所（窓の役割が alertdialog になる）。ここを直すと IT-18・21・22・23 の多くはそのまま通る見込み（未確認）"
     - "tests/e2e/access: IT-18（メニューの並び・新しい利用者を入れるボタンの名前）・IT-23（本体の中の「メニューに戻る」）・画面の見かけ（1280×800 から 1366×633 へ）"
     - "ほかの条件に隠れる対象キーを使う試験: tests/e2e/access/test_screens_behaviour.py の 62 行・test_access_it18.py の 299 行・tests/e2e/master/test_master_it16_billing.py の 330 行"
-    - "メニューのボタンを名前で探す試験（menu_link・menu_names。test_access_scenarios.py も含む）: よく使う機能に同じ名前のボタンが出るので、分類の行の中で探すように直す"
+    - "メニューのボタンを名前で探す試験（menu_link・menu_names。test_access_scenarios.py も含む）: よく使う機能に同じ名前のボタンが出るので、分類の行の中で探すように直す。IT-18 P1 は、知らせ（販売許可の期限が近い など。SC-14・DC-124・DC-191）のリンクまで画面の入口に数えていて、今の実装でも落ちる。入口は分類の行の中だけで数え、知らせは別の期待として「出ること」を確かめる（数から外すだけにしない）。よく使う機能の同じ名前も数えない。仕様は変えない"
     - "tests/e2e/master/master_e2e.py（知らせの文を読む所。press・pressed の後は、完了の窓を閉じてから次の操作に進む）と、IT-17 の「承認して当てる」の窓の 3 か所・画面の見かけ（1280×800）"
 order_of_tests: 単体（MD-31）→ 部品の見本の画面（tests/e2e/shared）→ screen_operation.feature → 直した画面の結合（IT）→ 画面の見かけ → 全部の結合
 risks:
