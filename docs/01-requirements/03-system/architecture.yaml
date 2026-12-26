@@ -2,7 +2,7 @@
 # 入力: nonfunctional-requirements.yaml（NF-01〜44）・business-requirements.yaml の volume・functional-requirements.yaml の外部IF（FN-005・013・015・019・029）
 #       scope.yaml（constraints）・inquiries.yaml・project.yaml・docs/00-project/decisions.yaml
 # - 要件定義の段の構成の案。製品・サービスの名前は確定ではない。choice の頭に「案:」とあるものは開発側の案（確定は設計チーム）
-# - 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38。この案件の Q ではない）。試しのリポジトリの言語は Python（project.yaml）
+# - 本番の案件の言語はまだ決めていない（決めるのは開発側）。試しのリポジトリの言語は Python（project.yaml）
 # - rejected は捨てた案と捨てた理由。nf は根拠の非機能要件、fn は関わる機能要件
 # - 2026-12-19: 問合せの回答（試しのために作った架空の回答）と決定（DC-012・DC-031・DC-052・DC-020 ほか）で、答えを待っていた構成を埋めた
 #   技術の選択は「案」のまま（決まったのは発注元の条件で、製品は設計で決める）。変えた行に decided_by を付け、図に出す短い名前を label に置いた
@@ -100,7 +100,7 @@ items:
     fn: [FN-001, FN-003, FN-006, FN-007, FN-008]
     source: [RFP-067]
     decided_by: [DC-057]
-    note: "決めるのは開発側（開発側の社内の未決。GrowthNow 台帳 Q38。この案件の Q ではない）。問合せではない"
+    note: "本番の案件の言語はまだ決めていない（決めるのは開発側）"
 
   - id: AR-06
     label: コンテナの実行基盤

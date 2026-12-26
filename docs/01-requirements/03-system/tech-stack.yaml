@@ -3,7 +3,7 @@
 # - 2026-12-21 に設計チームの入口の検査（spec_check --ready design）のために、要件の原本にある決めだけから起こした（試しのための架空の値）
 # - 要件定義の段ではすべて「案」。版と製品の細部は設計の段の技術スタック（docs/02-design/00-architecture/tech-stack.yaml。同じ TS の ID を引き継ぐ）で確定する
 # - 原本に根拠の無い製品は書かない。「仮置き」は根拠が無いまま置いた値、「設計で決める」はまだ選んでいないもの
-# - 本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38。この案件の問合せではない）。試しのリポジトリの言語は Python（project.yaml）
+# - 本番の案件の言語はまだ決めていない（決めるのは開発側）。試しのリポジトリの言語は Python（project.yaml）
 
 meta:
   title: 技術スタックの案
@@ -22,7 +22,7 @@ items:
     br: []
     source: [AR-05]
     decided_by: [DC-057]
-    note: "本番の案件の言語は開発側の社内の未決（GrowthNow 台帳 Q38）。この案件の問合せにはしない"
+    note: "本番の案件の言語はまだ決めていない（決めるのは開発側）"
 
   - id: TS-02
     layer: RDB
@@ -178,7 +178,7 @@ items:
     status: 案
     default: true
     candidates: ["Terraform"]
-    reason: "クラウドの構成はコードで持つ（AR-23）。何で書くかは開発側の社内の未決（cc-sier の N41）で、既定の Terraform を仮置きにした。この案件の問合せにはしない"
+    reason: "クラウドの構成はコードで持つ（AR-23）。何で書くかはまだ決めておらず、Terraform を仮置きにした"
     rejected: []
     nf: []
     br: []
