@@ -97,7 +97,7 @@ items:
     measure: "業務ごとの代わりの手段と、復旧の後に登録し直す手順があることを、稼働の前の業務の継続の訓練で確かめる。様式と復旧の後の登録の手順は設計で決める"
     br: [BR-022, BR-001, BR-002, BR-007, BR-013, BR-016]
     source: [RFP-060]
-    inquiry: [INQ-050]
+    inquiry: [INQ-050, INQ-214]
     question: [Q-12]
     decided_by: [DC-050]
 
