@@ -4,21 +4,22 @@
 #       返品の状態の遷移（登録 → 取り消し by SH-02 は締めの前）・API-033/004/062
 # 開き方: 受注照会（SC-17）で出荷確定・請求確定の明細を選んで開く（元の受注と明細が入った状態）。電話で「先週届いた○○のロット」と言われたときは受注検索から探す
 id: SC-25
-decided_by: [DC-071, DC-091, DC-171]
+inquiry: [INQ-207, INQ-208]
+decided_by: [DC-071, DC-091, DC-171, DC-200, DC-203, DC-204, DC-205, DC-206]
 purpose: 医療機関から戻った商品を、元の受注の明細に結び付けてロット番号ごとに記録し、戻し先の物流センターの在庫を直す。次の締めでマイナスの請求の明細になる
 roles: [SH-02]
 pattern: PT-06
 slots: {header: [元の受注, 出荷したロット], lines: [返品]}
 actions:
-  - {label: 返品を登録, kind: 主}
-  - {label: 開いた画面へ戻る, kind: 戻る}
+  - {label: 返品を登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
+  - {label: 開いた画面へ戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 見出し, items: [開いた画面へ戻る, 画面の名前, ログインした人], note: 上の帯に出す}
   - {name: 元の受注, items: [受注番号, 明細番号, 医療機関名, 商品, 商品名, 数量, 出荷済数量, 返品数量（これまで）, 状態]}
   - {name: 出荷したロット, items: [ロット番号, 使用期限, 出荷数量, 出荷日]}
-  - {name: 返品, items: [ロット番号, 返品日, 返品数量, 戻し先物流センター, 返品理由]}
-  - {name: 操作, items: [返品を登録, 開いた画面へ戻る]}
+  - {name: 返品, items: [ロット番号, 返品日, 返品数量, 戻し先物流センター, 返品理由], note: 元の受注を上に 2 行で出し、出荷したロットの行を選んで返品の欄を入れる}
+  - {name: 操作, items: [ファンクションキー, 返品を登録], note: 下の帯に出す}
 fields:
 - {name: 受注番号, area: 元の受注, io: 表示, maps_to: 受注ヘッダ.受注番号, type: string(12), required: true}
 - {name: 明細番号, area: 元の受注, io: 表示, maps_to: 受注明細.明細番号, type: integer, required: true}
@@ -37,7 +38,7 @@ fields:
 - {name: 返品理由, area: 返品, io: 入力, maps_to: 返品.返品理由, type: string(200), check: 回収で引き上げた商品は「回収」と書く}
 events:
 - {trigger: 画面を開いた（受注照会で明細を選んだ）, action: 元の受注の明細と出荷したロットを出す, api: API-004, fn: [FN-022]}
-- {trigger: 返品を登録のボタン（Ctrl+Enter）, action: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫を直す。明細の状態を返品確定にし、次の締めでマイナスの請求の明細にする, api: API-033, fn: [FN-022, FN-025], next: SC-17, message: MSG-01}
+- {trigger: 返品を登録のボタン（F9・Ctrl+Enter）, action: 返品をロット番号ごとに記録し、戻し先の物流センターの在庫を直す。明細の状態を返品確定にし、次の締めでマイナスの請求の明細にする, api: API-033, fn: [FN-022, FN-025], next: SC-17, message: MSG-01}
 - {trigger: 返品数量が出荷した数を超えた, action: 登録しない, api: API-033, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-033, message: MSG-C02}
 - {trigger: 開いた画面へ戻るのボタン（Esc）・受注照会から開いた, action: 入力が残っていれば捨ててよいかを確認して、受注照会へ戻る, next: SC-17, message: MSG-C12}

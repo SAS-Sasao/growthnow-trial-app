@@ -5,21 +5,21 @@
 id: SC-27
 purpose: 営業が棚卸で数えた病院の預託在庫の数を営業事務が入れ、システムの残りとの差を見て確認、差を消費報告（報告区分 棚卸差）として登録して請求対象にする
 roles: [SH-02]
-inquiry: [INQ-176]
-decided_by: [DC-155]
+inquiry: [INQ-176, INQ-207, INQ-208]
+decided_by: [DC-155, DC-200, DC-203, DC-204, DC-205, DC-206]
 pattern: PT-06
 slots: {header: [病院と棚卸の日], lines: [数えた数]}
 actions:
-  - {label: 棚卸差を登録, kind: 主}
-  - {label: 預託在庫を出す, kind: 通常}
+  - {label: 棚卸差を登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
+  - {label: 預託在庫を出す, kind: 通常, note: F3}
   - {label: 消費報告確認へ, kind: 通常}
-  - {label: メニューに戻る, kind: 戻る}
+  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 見出し, items: [メニューに戻る, 画面の名前, ログインした人], note: 上の帯に出す}
   - {name: 病院と棚卸の日, items: [病院, 病院名, 棚卸日, 前回の棚卸日]}
-  - {name: 数えた数, items: [商品, 商品名, ロット番号, 使用期限, 預託数量, 数えた数, 差]}
-  - {name: 操作, items: [棚卸差を登録, 預託在庫を出す, 消費報告確認へ, メニューに戻る]}
+  - {name: 数えた数, items: [商品, 商品名, ロット番号, 使用期限, 預託数量, 数えた数, 差], note: 行が増えたら表の中だけを送る}
+  - {name: 操作, items: [ファンクションキー, 棚卸差を登録, 預託在庫を出す, 消費報告確認へ], note: 下の帯に出す}
 fields:
 - {name: 病院, area: 病院と棚卸の日, io: 入力, maps_to: 消費報告ヘッダ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院（85 か所）から名前で選ぶ}
 - {name: 病院名, area: 病院と棚卸の日, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
@@ -34,7 +34,7 @@ fields:
 - {name: 差, area: 数えた数, io: 表示, maps_to: 消費報告明細.消費数量, type: integer, check: 預託数量 − 数えた数。正の差（足りない分）を消費として登録する。数えた数が多いとき（負の差）は印を付けて登録の対象から外し、原因を調べて元の消費報告を直す（DC-155）}
 events:
 - {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を全部のロットで出す, api: API-023, fn: [FN-022], message: MSG-04}
-- {trigger: 棚卸差を登録のボタン（Ctrl+Enter）, action: 差のある行を消費報告（報告区分 棚卸差）として登録し、預託在庫を減らし、最終棚卸日を入れる。単価は棚卸日で当てる, api: API-032, fn: [FN-022, FN-023, FN-007], message: MSG-01}
+- {trigger: 棚卸差を登録のボタン（F9・Ctrl+Enter）, action: 差のある行を消費報告（報告区分 棚卸差）として登録し、預託在庫を減らし、最終棚卸日を入れる。単価は棚卸日で当てる, api: API-032, fn: [FN-022, FN-023, FN-007], message: MSG-01}
 - {trigger: 預託在庫に無い・残りを超えた, action: 登録しない, api: API-032, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-032, message: MSG-C02}
 - {trigger: 数えた数が預託数量より多い行がある, action: その行を登録の対象から外し、印を付ける, message: MSG-05}

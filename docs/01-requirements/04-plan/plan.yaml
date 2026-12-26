@@ -1281,6 +1281,8 @@ wbs:
     - {key: 'it:IT-16:P28', from: 設計, phase: "6", area: アプリ, scope: 医療機関マスタ登録, task: 医療機関マスタと請求先マスタの保守から販売許可期限通知まで, deliverable: 販売許可を直すと操作記録の操作内容に変えた項目の前後の値が残る, by: SH-18, start: '2027-11-01', end: '2027-11-09', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
     - {key: 'it:IT-18:P23', from: 設計, phase: "6", area: アプリ, scope: 共通, task: 利用者と権限の管理・ログインと操作記録の照会, deliverable: 社内向けの画面は登録した固定の IP アドレスからだけ開ける（検証の環境で確かめる）, by: SH-18, start: '2027-11-01', end: '2027-11-08', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 結果のレビュー]}
     - {key: 'st:NF-38', from: 設計, phase: "8", area: 共通, scope: 非機能, task: NF-38, deliverable: 拠点からのつなぎ方, note: 社内向けの画面が、本社・営業所・物流センターの固定の IP アドレスからだけ開けるか, by: SH-18, start: "2027-11-18", end: "2027-12-10", steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 内部レビュー, 客先レビュー]}
+    - {key: 'dd:MD-31', from: 設計, phase: '4', area: アプリ, scope: 共通, task: モジュール設計書, deliverable: モジュール設計書（web_shared）, by: SH-18, start: '2027-07-15', end: '2027-08-27', steps: [作成, 内部レビュー, 内部指摘の修正]}
+    - {key: 'st:NF-47', from: 設計, phase: '8', area: 共通, scope: 非機能, task: NF-47, deliverable: 画面に収まる, note: 社内の画面が、1366×768 の画面で縦にも横にも送らずに使えるか, by: SH-18, start: '2027-11-18', end: '2027-12-10', steps: [テストの準備, テスト実施, 不具合の修正, 再テスト, 内部レビュー, 客先レビュー]}
 
 deliverables:
   - {what: "要件定義書一式", wbs: "2", gate: req/v1}

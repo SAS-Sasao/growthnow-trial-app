@@ -4,7 +4,7 @@ id: SC-34
 purpose: 画面ごとの使い方と、問合せの窓口（連絡先と受付の時間）を見る
 roles: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-08, SH-09, SH-10, SH-19, SH-20, SH-21, SH-22, 営業所長, 内部監査]
 inquiry: [INQ-122]
-decided_by: [DC-110, DC-175, DC-186]
+decided_by: [DC-110, DC-175, DC-186, DC-200, DC-204, DC-205, DC-206]
 basis:
   - どの画面の見出しからも開ける。開いた元の画面の入力は残し、「開いた画面へ戻る」（Esc）で入力の途中へ戻れる
   - 使い方は画面ごとに出し、利用者の役割で使える画面の分を出す
@@ -12,14 +12,14 @@ basis:
 pattern: PT-14
 slots: {guide: [画面の使い方, 問合せの窓口]}
 actions:
-  - {label: 開いた画面へ戻る, kind: 戻る}
-  - {label: メニューに戻る, kind: 戻る}
+  - {label: 開いた画面へ戻る, kind: 戻る, note: 上の帯の左。Esc}
+  - {label: メニューに戻る, kind: 戻る, note: 操作の帯}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人]}
+  - {name: 見出し, items: [開いた画面へ戻る, 画面の名前, ログインした人], note: 上の帯に出す}
   - {name: 画面の使い方, items: [画面の一覧, 使い方]}
   - {name: 問合せの窓口, items: [電話番号, メールアドレス, 受付の時間]}
-  - {name: 操作, items: [開いた画面へ戻る, メニューに戻る]}
+  - {name: 操作, items: [ファンクションキー, メニューに戻る], note: 下の帯に出す。医療機関向けはキーを出さず、ボタンだけを置く}
 fields:
 - {name: 画面の一覧, area: 画面の使い方, io: 入力, type: string(16), check: 利用者の役割で使える画面だけを選べる。開いた元の画面を初めに選んでおく}
 - {name: 使い方, area: 画面の使い方, io: 表示, type: string(2000)}

@@ -493,3 +493,20 @@ items:
   - {name: AdapterAssembler, kind: アダプタ, note: 設定に合わせてポートに実装を渡す。手元だけの道（手元のログイン API-113・期限つきの URL の道）は stub のときだけ登録する。seed-local は APP_ENV=local のときだけ起動できる}
   - {name: HelpDeskSettings, kind: 値オブジェクト, note: "問合せの窓口の連絡先。環境の変数 HELP_DESK_PHONE・HELP_DESK_EMAIL で持ち、手元は架空の値（DC-110）"}
   - {name: LocalSeedData, kind: アダプタ, note: "手元で動かすときの架空の見本データを入れる道具 seed-local。起動は python -m growthnow_trial.seed_local（1 回だけ流すコマンド）。APP_ENV=local のときだけ動き、ほかの環境では起動を止める。手元の見本データはこの道具 1 つに寄せる（SQL と別の見本の CSV は置かない）。社員にも架空のメールアドレスを入れる。seeds/ はコンテナから読めるように読み取りで載せる。CSV はリポジトリの seeds/local/{テーブルの物理名}.csv（架空の値だけ。Git に入れる。形は BT-16 と同じ UTF-8・1 行目は列の物理名・真偽は true/false・日付は YYYY-MM-DD・区分は設計の値のまま・空は空文字）。入れる順は、初期データ登録（FN-048 と同じ処理）→ 社員 → 請求先 → 医療機関 → 納品先 → 医療機関担当者 → 利用者と利用者役割（15 の役割の全部に 1 人以上）→ 与信限度 → 販売許可 → 商品 → 標準単価 → 契約単価 → ロットと在庫 → 営業日カレンダーとセンター稼働日 → 請求書発行元設定。主キーで足すか更新するので、何度流しても同じ結果になる。利用者の一覧（local-users.csv）の login_id は利用者とそろえ、local-users.csv は Git に入れずに見本の local-users.csv.example を置く（DC-101・DC-177・DC-189・DC-190）"}
+- id: MD-31
+  name: web_shared
+  label: 画面の共通部品
+  layer: adapter
+  depends_on: []
+  fn: []
+  decided_by: [DC-200, DC-202, DC-204, DC-205, DC-206]
+  note: 社内向けと医療機関向けの画面が使う共通部品（画面の型と共通部品の PA-01〜26）のうち、画面に描かずに確かめられる決まりを持つ関数の集まり。置き場所は src/web/shared。業務の画面は部品を使うだけで、キーの振り分け・窓の順・件数の計算を自分で書かない
+  classes:
+  - {name: KeyBar, kind: アダプタ, note: "押されたキーと画面の状態から、動かす操作か、何もしないか、ブラウザに任せるかを決める（PA-01）"}
+  - {name: MessageWindow, kind: アダプタ, note: "種類から、見出し・ボタン・初めに選ぶボタン・Enter と Esc の動き・読み上げの役割を決める（PA-23）"}
+  - {name: MessageQueue, kind: アダプタ, note: "重なった知らせの順と、同じ知らせのまとめ方を決める（PA-23）"}
+  - {name: ReturnTarget, kind: アダプタ, note: "窓を閉じた後に戻る欄を決める（PA-23）"}
+  - {name: ErrorView, kind: アダプタ, note: "サーバーのエラーのコードから、出し方（窓・一覧の場所・画面を移る）とメッセージを決める（PA-07・08・23）"}
+  - {name: ListPage, kind: アダプタ, note: "一覧の高さから 1 ページの件数を数え、件数が変わったときのページを決める（PA-02）"}
+  - {name: SearchConditions, kind: アダプタ, note: "はじめに出す条件とほかの条件を分け、閉じているほかの条件に入っている数を数える（PA-03）"}
+  - {name: MenuRows, kind: アダプタ, note: "使える画面から、分類の行・準備中のボタン・よく使う機能を作る（PA-24・25）"}

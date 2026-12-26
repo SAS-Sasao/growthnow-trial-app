@@ -5,21 +5,21 @@
 id: SC-26
 purpose: 病院に置いた預託在庫を持ち帰った分を、ロット番号ごとに記録して預託在庫を減らし、戻し先の物流センターを残す
 roles: [SH-02, SH-21, 営業所長]
-inquiry: [INQ-175, INQ-177]
-decided_by: [DC-156, DC-186]
+inquiry: [INQ-175, INQ-177, INQ-207, INQ-208]
+decided_by: [DC-156, DC-186, DC-200, DC-203, DC-204, DC-205, DC-206]
 pattern: PT-02
 slots: {detail: [引き上げ]}
 actions:
-  - {label: 引き上げを登録, kind: 主}
-  - {label: 預託在庫を出す, kind: 通常}
-  - {label: メニューに戻る, kind: 戻る}
+  - {label: 引き上げを登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
+  - {label: 預託在庫を出す, kind: 通常, note: F3}
+  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人]}
-  - {name: 検索条件, items: [病院, 病院名, 商品, ロット番号, 使用期限, 預託在庫を出すのボタン]}
+  - {name: 見出し, items: [メニューに戻る, 画面の名前, ログインした人], note: 上の帯に出す}
+  - {name: 検索条件, items: [病院, 病院名, 商品, ロット番号, 使用期限, 預託在庫を出すのボタン], note: はじめに出す条件は 病院・商品・ロット番号。残り（使用期限）は「ほかの条件」に入れる}
   - {name: 一覧, items: [商品, 商品名, ロット番号, 使用期限, 出荷停止, 預託数量]}
-  - {name: 引き上げ, items: [商品, ロット番号, 引き上げ日, 引き上げ数量, 戻し先物流センター, 引き上げ理由]}
-  - {name: 操作, items: [引き上げを登録, メニューに戻る]}
+  - {name: 引き上げ, items: [商品, ロット番号, 引き上げ日, 引き上げ数量, 戻し先物流センター, 引き上げ理由], note: 一覧の右の登録の欄に出す}
+  - {name: 操作, items: [ファンクションキー, 引き上げを登録], note: 下の帯に出す}
 search:
 - {name: 病院, kind: 一致, maps_to: 預託在庫.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 商品, kind: 一致, maps_to: ロット.商品}
@@ -28,7 +28,7 @@ search:
 list:
   columns: [商品, 商品名, ロット番号, 使用期限, 出荷停止, 預託数量]
   sort: [{by: 使用期限, order: 昇順}, {by: 商品, order: 昇順}]
-  page: {size: 50, max: 1000, over: 条件を絞るよう出す（DC-156）}
+  page: {max: 1000, over: 条件を絞るよう出す（DC-156）}
 fields:
 - {name: 病院, area: 検索条件, io: 入力, maps_to: 引き上げ.医療機関, type: string(10), required: true, check: 預託在庫を置く病院から名前で選ぶ}
 - {name: 病院名, area: 検索条件, io: 表示, maps_to: 医療機関.医療機関名, type: string(100)}
@@ -44,7 +44,7 @@ fields:
 events:
 - {trigger: 預託在庫を出すのボタン, action: 選んだ病院の預託在庫を出す, api: API-023, fn: [FN-022], message: MSG-04}
 - {trigger: '預託在庫を出すのボタン（1,000 件を超える）', action: 一覧を出さず、条件を絞るよう出す, api: API-023, message: MSG-C08}
-- {trigger: 引き上げを登録のボタン（Ctrl+Enter）, action: 引き上げをロット番号ごとに記録し、預託在庫を減らす, api: API-034, fn: [FN-022], message: MSG-01}
+- {trigger: 引き上げを登録のボタン（F9・Ctrl+Enter）, action: 引き上げをロット番号ごとに記録し、預託在庫を減らす, api: API-034, fn: [FN-022], message: MSG-01}
 - {trigger: 預託在庫に無い・預託数量を超えた, action: 登録しない, api: API-034, message: MSG-02}
 - {trigger: 混み合って行を取れない, action: 登録せず、もう一度押させる（同じ受付の番号で二重にならない）, api: API-034, message: MSG-C02}
 - {trigger: メニューに戻るのボタン（Esc）, action: 入力が残っていれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}

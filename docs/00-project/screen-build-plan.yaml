@@ -1,0 +1,97 @@
+# 画面の設計の改訂（DC-200〜206。2026-12-26）を実装する順の計画。設計の改訂では src/ と試験を変えていない。ここは実装のループに渡す入口で、仕様の正は各原本
+# 列: order（順）・what（すること）・where（変える所）・first_red（先に赤にする試験）・affects（影響する所）
+meta:
+  title: 画面の改訂の実装の計画
+  made: "2026-12-26"
+  base: spec/v2
+  spec: [DC-200, DC-201, DC-202, DC-203, DC-204, DC-205, DC-206, NF-47, INQ-207, INQ-208, INQ-209]
+principles:
+  - 部品を先に直し、画面は部品の差し替えだけにする。画面の中に窓・キーの振り分け・件数の計算を書かない
+  - 外の輪は specs/features/sales/screen_operation.feature のシナリオ 1 本ずつ。内の輪は specs/unit/sales/screen_operation.yaml（UT-1566〜1618）を MD-31 の関数の試験にする。赤を確かめて記録してから実装する
+  - 確定済みの試験は、新しい版の仕様で確定を外してから、仕様に合わせて直す。実装に合わせて期待値を直さない
+  - 画面を 1 枚直すたびに、1366×633・1278×956 と 390 の幅で縦横の送りと重なりを確かめ、画像を残す
+gate:
+  before_start: 画面の改訂を含む版の仕様が確定していること。確定するまでは、確定済みの試験も src/ も変えない
+  open_questions: INQ-207（キー）・INQ-208（画面の大きさ）・INQ-209（よく使う機能）は仮置きのまま始めてよい。値は 1 か所（キーの割り当て・行の高さと区画の高さ・役割ごとの並び）に置き、回答が来たらそこだけを直す
+steps:
+  - order: 1
+    what: 字の大きさ・行の高さの値
+    where: [src/web/shared/styles, src/web/shared/parts/DataTable.tsx]
+    first_red: 「字と押す所の大きさは、…」の例、次に tests/web/test_shared_tables.py（字の大きさ・行の高さ・1 ページの件数）
+    unit: []
+    affects: 全部の画面の字の大きさ
+  - order: 2
+    what: メッセージの窓（PA-23）。完了・エラー・注意・確認の 4 種類を 1 つの部品にし、今の知らせ・エラー・入力を捨てる確認の 3 つの入口をこの部品に向ける
+    where: [src/web/shared/parts/Message.tsx, src/web/shared/app/notify.tsx, src/web/shared/app/failure.tsx, src/web/shared/app/discard.tsx, src/web/shared/parts/ShellProvider.tsx, "新しい .ts: MessageWindow・MessageQueue・ReturnTarget・ErrorView"]
+    first_red: 「メッセージの窓」の 13 本のうち、「読み直す」の 2 本を除く 11 本。次に unit
+    unit: [UT-1576〜1590, UT-1607〜1613]
+    affects: 実装済みの画面の全部（登録・変更・止める・エラー）。入口の呼び方を変えなければ画面の側は直さない
+  - order: 3
+    what: 上の帯（PA-14）とキーの帯（PA-01）。左の縦のメニューと「メニューを開く」をなくす
+    where: [src/web/shared/parts/AppShell.tsx, src/web/shared/parts/ActionBar.tsx, src/web/shared/patterns/PageFrame.tsx, "新しい .ts: KeyBar"]
+    first_red: 「上の帯と戻る」の 3 本と、「ファンクションキー」の 11 本のうち、「F2 で登録の欄を空にする」「窓が開いている間は…」「見るだけの欄が開いているとき…」を除く 8 本。次に unit
+    unit: [UT-1566〜1575, UT-1601〜1606]
+    affects: 実装済みの画面の全部。画面は、キーに当てる操作（新規・探す・条件を消す・主な操作）を渡すだけにする
+  - order: 4
+    what: 一覧の件数（PA-02）・ほかの条件（PA-03）・登録の欄（PA-22）。部品を作り、利用者・権限管理（SC-22）に当てる
+    where: [src/web/shared/parts/DataTable.tsx, src/web/shared/parts/SearchPanel.tsx, src/web/shared/parts/DetailPane.tsx, src/web/shared/parts/Concurrency.tsx, src/web/shared/patterns/lists.tsx, src/web/internal/src/screens/Users.tsx, "新しい .ts: ListPage・SearchConditions"]
+    first_red: 「画面に収まること」の一覧の件数・ほかの条件の 2 本・欄が一番多いときと、収まりの例のうち利用者・権限管理の行。順 2・3 で残した「読み直す」の 2 本・「F2 で登録の欄を空にする」・「窓が開いている間は…」。次に unit
+    unit: [UT-1591〜1596, UT-1614]
+    affects: 一覧のある画面。1 ページの件数はサーバーに渡す（サーバーの既定 50 件・最大 100 件は変えない）
+  - order: 5
+    what: ログインの箱と目のアイコン（PA-26）、メニューの行とよく使う機能（PA-24・25）
+    where: [src/web/shared/app/Login.tsx, src/web/shared/app/PasswordReset.tsx, src/web/shared/app/PasswordChange.tsx, src/web/shared/parts/Fields.tsx, src/web/shared/app/MenuScreen.tsx, src/web/shared/parts/MenuEntries.tsx, src/web/internal/src/screens/InternalMenu.tsx, src/web/portal/src/screens/PortalMenu.tsx, "新しい .ts: MenuRows"]
+    first_red: 「メニュー」の 5 本のうち「機能が全部使えるときは…」を除く 4 本、「ログイン」の 3 本、収まりの例のうちメニュー（社内）とパスワード変更の行。次に unit
+    unit: [UT-1597〜1600, UT-1615〜1618]
+    affects: [SC-11, SC-14, SC-15, SC-31, SC-32]
+  - order: 6
+    what: 実装済みのほかの画面を、見本に近い順に直す。1 枚ごとに 1366×633 と 1278×956 に収まることを確かめる
+    where:
+      - "SC-23（登録の欄なし。右は見るだけの欄）"
+      - "SC-21（タブと一覧）"
+      - "SC-36・SC-35（案 B。SC-35 の暦は 1 か月を 3 列に並べる）"
+      - "SC-29（案 B）"
+      - "SC-07・SC-08（SC-07 は案 B、SC-08 は案 A で、右に契約単価の登録の欄）"
+      - "SC-06（案 B。欄が 36 あり、タブで分ける。いちばん収まりにくい）"
+      - "SC-33・SC-34（上の帯だけ替わる）"
+    first_red: 収まりの 2 つの例の表（1366×633・1278×956）のうち、直す画面の行。SC-23 では「見るだけの欄が開いているとき…」も
+    unit: []
+    affects: tests/e2e/access・tests/e2e/master の画面の試験
+  - order: 7
+    what: まだ無い画面（受注・在庫と回収・請求・医療機関向け）は、はじめから新しい部品と案の割り当てで作る
+    where: [SC-01, SC-02, SC-03, SC-04, SC-05, SC-09, SC-10, SC-12, SC-13, SC-16, SC-17, SC-18, SC-19, SC-20, SC-24, SC-25, SC-26, SC-27, SC-28, SC-30]
+    first_red: 各業務の feature と、「まだ作っていない社内の画面も…」の例のうち作る画面の行、「機能が全部使えるときは…」
+    unit: []
+    affects: 直しは無い（新しく作る）。順 6 までは、この 2 つのシナリオを赤のまま残す（結び付けだけを作り、理由を実行の記録に書く）
+unit_tests:
+  place: tests/unit/screen_operation（tests/e2e に置くと、毎回の自動の検査で回らない）
+  how: MD-31 の関数は、画面の部品（.tsx）から分けた .ts に置き、Node の型を外して読む働きで直に呼ぶ。ブラウザも DB も使わない
+  check_first: 自動の検査の環境に Node 24 があるか（未確認。無ければ、Node を入れる段を先に足す）
+may_pass_before_build:
+  note: 今の実装でもはじめから緑になる見込みのシナリオ（未確認）。赤の確認で緑だった物だけを、下の理由を付けて実行の記録の red_allow に書く
+  items:
+    - {scenario: "字と押す所の大きさは、…（スマートフォンの行）", reason: "今も 16px・44px。パソコンの行が赤になることで、例の全体は確かめられる"}
+    - {scenario: "日本語の変換の途中は、…（変換しているの行）", reason: "今は F9 を受けないので緑になる。変換し終えているの行が赤になる"}
+    - {scenario: "使えないキーは、帯に…", reason: "画面が変わらない所だけは今も同じ。帯の見た目の期待で赤になる見込み"}
+    - {scenario: "捨てないと答えると、入力の途中へ戻る", reason: "今の確認の窓でも同じ。部品を替えても壊さないことを見る"}
+    - {scenario: "窓が開いている間は、下の帯のキーを受けない", reason: "今はキーを受けない。キーの帯を足した後に壊れないことを見る"}
+    - {scenario: "探した結果が 0 件のときは、…", reason: "今も一覧の場所に出す。窓に変えないことを見る"}
+    - {scenario: "もう一度押すと、パスワードが伏せ字に戻る", reason: "今の表示の切り替えでも同じ。アイコンに替えても壊さないことを見る"}
+locked_tests:
+  note: 確定済みで、この改訂に当たる試験。コードを読んで拾った（画面を通す試験は、今回は回していない）。確定を外した後に、仕様に合わせて直す
+  ci:
+    - "tests/web/test_shared_tables.py の 3 本（字の大きさ・行の高さ・1 ページの件数の既定値）。原本の値が変わったので、実装が済むまで赤になる"
+  local:
+    - "tests/e2e/shared/test_parts.py: pa01（2 本。帯の並びと字の大きさ）・pa02（見出しと頁送り・390px で横に送る・1 ページ目に戻る）・pa05・pa06（ページ送り）・pa07（完了は 5 秒で消える）・pa12・pa13・pa14・pa15（パスワードの表示）・pa18・pa22"
+    - "tests/e2e/shared/test_states_patterns.py: state_error・state_confirm・state_conflict・仮のパスワード・暗い配色の覆い・入口から一覧へ・開けて横送りが無い"
+    - "tests/e2e/shared/test_formats_messages.py: メッセージの種類の出し方"
+    - "tests/e2e/access/conftest.py: 知らせの文を読む所と、確認の窓を押す所（窓の役割が alertdialog になる）。ここを直すと IT-18・21・22・23 の多くはそのまま通る見込み（未確認）"
+    - "tests/e2e/access: IT-18（メニューの並び・新しい利用者を入れるボタンの名前）・IT-23（本体の中の「メニューに戻る」）・画面の見かけ（1280×800 から 1366×633 へ）"
+    - "ほかの条件に隠れる対象キーを使う試験: tests/e2e/access/test_screens_behaviour.py の 62 行・test_access_it18.py の 299 行・tests/e2e/master/test_master_it16_billing.py の 330 行"
+    - "メニューのボタンを名前で探す試験（menu_link・menu_names。test_access_scenarios.py も含む）: よく使う機能に同じ名前のボタンが出るので、分類の行の中で探すように直す"
+    - "tests/e2e/master/master_e2e.py（知らせの文を読む所。press・pressed の後は、完了の窓を閉じてから次の操作に進む）と、IT-17 の「承認して当てる」の窓の 3 か所・画面の見かけ（1280×800）"
+order_of_tests: 単体（MD-31）→ 部品の見本の画面（tests/e2e/shared）→ screen_operation.feature → 直した画面の結合（IT）→ 画面の見かけ → 全部の結合
+risks:
+  - 633px に収まることを測ったのは利用者・権限管理の見本だけ。SC-06・SC-07・SC-12・SC-35 は、はじめに骨組みだけを置いて高さを測ってから中身を作る
+  - F1〜F4・F9・Esc は、開発側の Windows の Edge では画面の側で受けられた。Chrome と客先の端末は未確認（INQ-207）。取られても、帯のボタンと Ctrl+Enter・Esc で同じ操作ができる
+  - 完了の窓を毎回閉じる手間が増える。Enter 1 回で閉じて元の欄に戻るが、続けて登録する受注登録では、実際に使ってもらって確かめる
