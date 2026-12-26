@@ -1,0 +1,26 @@
+run_id: 20261226-2203-design
+started: "2026-12-26T22:03:00+09:00"
+ended: "2026-12-26T22:25:00+09:00"
+team: design
+answers:
+  mode: 改訂
+  until: design
+  env: none
+  deploy: local
+  inputs: [汎用版 0.10.0 の同期, docs/02-design/01-functions/functions.yaml, docs/02-design/01-functions/system-flows.yaml]
+  limit_minutes: null
+trigger: 改訂（汎用版 0.10.0 の同期で足りないと分かった、処理の段と業務フローの操作を足す）
+previous_run: 20261224-1944-design
+stages:
+  - name: 処理の段
+    result: "作ると変えるを 1 つに書いていた段を、作る・変える・消すに分けた（11 段を足した）。文に根拠の無い組は足していない"
+  - name: システム化業務フロー
+    result: "消費の報告を確かめる手順に、消費報告確認の画面の操作を足した"
+  - name: 設計の課題の棚卸し
+    result: "20261221-0554-design の 10 件を原本で確かめた。直っていた 6 件と、道具の側の 1 件を外した。残る 3 件のうち 2 件は、今も残るかを確かめていない"
+design_issues:
+  - "医療機関ごとの EDI の置き場と医療機関の対応を、どの表で持つかが決まっていない（IF-05）"
+  - "架空のテストデータが、結合テスト・受け入れのシナリオ・単体テストで別の組になっている（今も残るかは未確認）"
+  - "全体図の外部システムと外部 IF の一覧の対応、画面遷移図の並びを見直す（今も残るかは未確認）"
+changed_ids: [FN-014, FN-016, FN-018, FN-032, FN-034, FN-046, FN-047, BP-04-S03]
+result: "同期の PR に入れた"
