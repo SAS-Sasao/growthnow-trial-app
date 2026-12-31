@@ -126,8 +126,8 @@ items:
 - {fn: FN-013, entity: 納品先, ops: R}
 - {fn: FN-013, entity: 物流センター, ops: R}
 - {fn: FN-013, entity: ロット, ops: RU}
-- {fn: FN-014, entity: 出荷実績ヘッダ, ops: CRU}
-- {fn: FN-014, entity: 出荷実績明細, ops: CRU}
+- {fn: FN-014, entity: 出荷実績ヘッダ, ops: CR}
+- {fn: FN-014, entity: 出荷実績明細, ops: CR}
 - {fn: FN-014, entity: ロット, ops: CR}
 - {fn: FN-014, entity: 出荷指示ヘッダ, ops: R}
 - {fn: FN-014, entity: 出荷指示明細, ops: RU, decided_by: [DC-071]}   # 引当結果を入れる（DC-071・INQ-173）
@@ -140,8 +140,8 @@ items:
 - {fn: FN-016, entity: 短期限品了承, ops: CRU}
 - {fn: FN-016, entity: 医療機関, ops: R}
 - {fn: FN-016, entity: 出荷指示ヘッダ, ops: R}
-- {fn: FN-017, entity: 出荷実績ヘッダ, ops: CRU}
-- {fn: FN-017, entity: 出荷実績明細, ops: CRU}
+- {fn: FN-017, entity: 出荷実績ヘッダ, ops: CR}
+- {fn: FN-017, entity: 出荷実績明細, ops: CR}
 - {fn: FN-017, entity: 保管出荷実績, ops: CR}
 - {fn: FN-018, entity: センター在庫, ops: CRUD}
 - {fn: FN-018, entity: ロット, ops: CR}

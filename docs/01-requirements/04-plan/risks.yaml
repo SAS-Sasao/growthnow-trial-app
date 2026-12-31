@@ -440,3 +440,13 @@ items:
     owner: SH-18
     status: 未着手
     source: [DC-096]
+  - id: IS-09
+    kind: 課題
+    text: "記録した使用期限の誤りを直す画面は当面作らないが、直すための保守の手順がまだ書かれていない"
+    label: "使用期限の誤りを直す手順が無い"
+    response: "開発側が、運用手順書に保守の作業として書く"
+    due: "2027-10-29"
+    owner: SH-18
+    status: 未着手
+    source: [DC-235]
+    decision: [DC-235]

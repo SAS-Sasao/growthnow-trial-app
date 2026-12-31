@@ -470,6 +470,24 @@ items:
       - "経理 8 名のうち何名が受け持つかは問合せで聞いていない"
     note: "経理の中の役割"
     decided_by: [DC-041]
+  - id: SH-23
+    inquiry: [INQ-223]
+    role: 営業所長
+    label: 営業所長
+    side: 発注元
+    dept: 営業本部
+    location: 営業所（6 か所）
+    count: TBD
+    decides:
+      - "自分の営業所の医療機関の契約単価の承認と差し戻し"
+    interests:
+      - 自分の営業所の医療機関の受注・在庫・預託在庫をまとめて見られること
+    meetings: []
+    source:
+      - {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1（営業所 6 か所）"}
+    open:
+      - "人数は問合せ中（INQ-223）"
+    decided_by: [DC-183, DC-237]
 
 # ---- 会議体（頻度は plan.yaml の meetings と同じ） ----
 meetings:

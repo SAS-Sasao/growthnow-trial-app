@@ -3391,3 +3391,102 @@ items:
     reflected_to: []
     needed_by: 設計
     answer_by: 顧客
+  - id: INQ-219
+    source: [DC-177]
+    kind: 不明確
+    question: "利用者の役割は、営業所長と内部監査を含む 15 種類に固定してよいですか（はい・いいえ）？"
+    proposal: "はい。15 種類に固定する"
+    alternatives:
+    - "いいえ。役割を画面で足せるようにする"
+    reason: "役割は初期データとして入れる設計で、後から足すには改修が要る"
+    blocks: [FN-048, EN-005]
+    stage: 設計
+    due: "2027-04-30"
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "答えが来るまでは、15 種類に固定する"
+      answered_on: "2027-01-01"
+      by: 開発側
+    reflected_to: []
+    needed_by: 設計
+    answer_by: 顧客
+
+  - id: INQ-220
+    source: [DC-179]
+    kind: 不明確
+    question: "医療機関の新規の登録は営業事務が 1 人で行い、登録の後に請求先・締め日区分・郵送の要否・ロット番号の記載の要否を直せるのは経理だけ、でよいですか（はい・いいえ）？"
+    proposal: "はい"
+    alternatives:
+    - "いいえ。新規の登録にも別の人の承認を置く"
+    reason: "請求の中身を左右する項目を、だれが直せるかを決める"
+    blocks: [FN-032, SC-06]
+    stage: 設計
+    due: TBD
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "答えが来るまでは、登録の後に直せるのは経理だけにする"
+      answered_on: "2027-01-01"
+      by: 開発側
+    reflected_to: []
+    needed_by: 設計
+    answer_by: 顧客
+
+  - id: INQ-221
+    source: [DC-180]
+    kind: 不明確
+    question: "受注の取消は明細ごとに行い、取消の理由を必須にしてよいですか（はい・いいえ）？ 受注の変更は、出荷の指示を送った後の明細を直せない形でよいですか（はい・いいえ）？"
+    proposal: "どちらも、はい"
+    alternatives:
+    - "取消の理由は任意にする"
+    reason: "画面の必須の項目と、直せる範囲が変わる"
+    blocks: [FN-001, RL-06]
+    stage: 設計
+    due: TBD
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "答えが来るまでは、取消の理由を必須にし、出荷の指示を送った後の明細は直せないようにする"
+      answered_on: "2027-01-01"
+      by: 開発側
+    reflected_to: []
+    needed_by: 設計
+    answer_by: 顧客
+
+  - id: INQ-222
+    source: [DC-188]
+    kind: 不明確
+    question: "パスワードの再設定の案内は同じログイン ID へ 1 時間に 5 通まで、仮のパスワードは発行から 7 日で使えなくする、でよいですか（はい・いいえ）？ 違うときは回数と日数を教えてください"
+    proposal: "はい。5 通と 7 日"
+    alternatives:
+    - "回数と日数を貴社の社内の決まりに合わせる"
+    reason: "どちらも開発側の仮の値で、貴社の社内の決まりは確かめていない"
+    blocks: [FN-050, FN-051]
+    stage: 設計
+    due: TBD
+    status: 仮置き
+    answer:
+      source: "仮置き（試しのため開発側が置いた。客先の回答で改訂する）"
+      text: "答えが来るまでは、1 時間に 5 通まで、仮のパスワードは 7 日にする"
+      answered_on: "2027-01-01"
+      by: 開発側
+    reflected_to: []
+    needed_by: 設計
+    answer_by: 顧客
+
+  - id: INQ-223
+    source: [SH-23]
+    kind: 抜け
+    question: "営業所長は何人ですか？ 営業所 6 か所に 1 人ずつの 6 人でよいですか（はい・いいえ）？"
+    proposal: "営業所ごとに 1 人で 6 人"
+    alternatives:
+    - "兼ねる人や代理があるため、人数を示してもらう"
+    reason: "利用者の数と、体制図の人数に使う"
+    blocks: [SH-23]
+    stage: 要件
+    due: TBD
+    status: 下書き
+    reflected_to: []
+    needed_by: 設計
+    answer_by: 顧客
