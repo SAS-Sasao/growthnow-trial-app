@@ -1148,6 +1148,7 @@ screens:
 - id: SC-19
   name: 預託在庫消費一覧
   users: [SH-01, SH-21, SH-23]
+  to: []
   purpose: 病院ごとの預託在庫の消費の報告を探して見る
   summary: 預託在庫の消費を一覧で見る
   group: 在庫・預託
