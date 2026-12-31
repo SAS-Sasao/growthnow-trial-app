@@ -108,7 +108,7 @@ items:
     role: 品質保証・薬事の部署（回収と販売の許可の確認の責任者）
     label: 品質保証・薬事の部署
     side: 発注元
-    abbr: 品質保証・薬事
+    abbr: 品証・薬事
     dept: 品質保証・薬事の部署
     location: 本社
     count: 4
@@ -131,7 +131,7 @@ items:
     role: 情報システム部（発注元で RFP を出した部署・発注の窓口）
     label: 発注元の情報システム部
     side: 発注元
-    abbr: 発注元の情シス
+    abbr: 情シス
     dept: 情報システム部
     location: 本社
     count: 9
@@ -177,6 +177,7 @@ items:
     role: 医療機関の担当者（Web で注文する）
     label: 医療機関の注文の担当者
     side: 発注元の取引先
+    abbr: 注文の担当者
     dept: 医療機関（病院・診療所・調剤薬局）
     location: 医療機関（600 機関）
     count: 1500
@@ -198,6 +199,7 @@ items:
     role: 病院の預託在庫の消費を入力する担当者（タブレット）
     label: 病院の消費の報告の担当者
     side: 発注元の取引先
+    abbr: 消費報告の担当者
     dept: 病院（預託在庫を置いている病院）
     location: 病院（85 か所）
     count: 340
@@ -216,6 +218,7 @@ items:
     role: 医療機関の請求書の受け手
     label: 医療機関の請求書の受け手
     side: 発注元の取引先
+    abbr: 請求書の受け手
     dept: 医療機関（病院・診療所・調剤薬局）
     location: 医療機関
     count: 1800
@@ -383,6 +386,7 @@ items:
     role: 経理の課長（与信の承認）
     label: 経理の課長（与信の承認）
     side: 発注元
+    abbr: 経理課長
     dept: 経理
     location: 本社
     count: 1
@@ -404,6 +408,7 @@ items:
     role: 本社の商品部（商品のマスタの登録・変更）
     label: 本社の商品部
     side: 発注元
+    abbr: 商品部
     dept: 商品部
     location: 本社
     count: 3
@@ -423,7 +428,7 @@ items:
     role: 営業（預託在庫を病院へ置く・補充する数を決める）
     label: 預託在庫の補充を決める営業
     side: 発注元
-    abbr: 預託の営業
+    abbr: 補充営業
     dept: 営業と同じ
     location: [本社, 営業所（6 か所）]
     count: 24
@@ -447,6 +452,7 @@ items:
     role: 経理（請求書の郵送の封入・発送）
     label: 経理（郵送の封入・発送）
     side: 発注元
+    abbr: 経理発送
     dept: 経理
     location: 本社
     count: 2
