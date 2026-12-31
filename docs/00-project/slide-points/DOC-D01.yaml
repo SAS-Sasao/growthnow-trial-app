@@ -11,7 +11,6 @@ points:
     ファイルの置き場｜Amazon S3｜請求書の PDF: fc68c2bf
 - section: 構成要素
   text: 医療機関の担当者は多要素認証で本人を確かめる。外部とはファイルで受け渡し、ジョブと連携の失敗は監視して知らせる。
-  before: 医療機関の担当者は多要素認証、社内の利用者は社内の認証の仕組みで本人を確かめる。外部とはファイルで受け渡し、停止や連携の失敗は監視して知らせる。
   rows:
     見出し 構成要素｜技術｜受け持ち: 6b53ad61
     認証｜Amazon Cognito｜医療機関担当者のアカウント・多要素認証・パス: 6d322f11
@@ -173,7 +172,7 @@ points:
   rows:
     見出し 層｜技術｜版｜状態｜決定｜非機能｜ID: 3f4d47e7
     開発の環境｜Ubuntu 24.04 LTS と Docke｜Ubuntu24.: 3c88a3b3
-    画面｜React 19・TypeScript 5・Vi｜React 19・Vit: c9fc4ae0
+    画面｜React 19・TypeScript 5・Vi｜React 19・Vit: fe46f81a
 - section: 技術スタック（確定）
   text: 画面と業務の処理は 2 つの場所に分けて動かし、台数を増やせる。決まった時刻の処理と外部への送りは、画面とは別に自動で動かす。
   rows:
@@ -224,7 +223,7 @@ points:
   rows:
     見出し 層｜技術｜版｜状態｜決定｜非機能｜ID: 3f4d47e7
     ファイルの受け渡しの口｜AWS Transfer Family｜マネージドで版を: 1f8cde6d
-    テスト｜pytest・pytest-bdd｜pytest9.2.0・pytest: 99877d08
+    テスト｜pytest・pytest-bdd｜pytest9.2.0・pytest: '33934708'
 - section: 方式の決定
   text: 決まった時刻の処理は二重に動かないようにし、失敗は監視で知らせる。社内の利用者と医療機関の担当者のログインは、分けて管理する。
   rows:
