@@ -1270,276 +1270,276 @@ items:
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/features/sales/consignment.feature
   origin: FN-014
   file: specs/features/sales/consignment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/features/sales/shipment.feature
   origin: FN-014
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
-  result: 直さなくてよい
+  fingerprint: 2da1310b5779
+  from: 864975ee
+  result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限の無い出荷実績が通るシナリオと、止まるシナリオを足した
 - id: FN-014>specs/unit/sales/FN-010.yaml
   origin: FN-014
   file: specs/unit/sales/FN-010.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-012.yaml
   origin: FN-014
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-013.yaml
   origin: FN-014
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-014.yaml
   origin: FN-014
   file: specs/unit/sales/FN-014.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: UT-1679 に知らせの通数を足し、UT-1684 を足した。ほかの行は両方を管理する商品か、両方を管理しない商品で、期待は変わらない
+  'on': '2027-01-01'
+  note: 通る UT-1685 と止まる UT-1686 を足した。UT-196 はロット番号が空の例で、期待は変わらない
 - id: FN-014>specs/unit/sales/FN-016.yaml
   origin: FN-014
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-017.yaml
   origin: FN-014
   file: specs/unit/sales/FN-017.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-022.yaml
   origin: FN-014
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-030.yaml
   origin: FN-014
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-032.yaml
   origin: FN-014
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-039.yaml
   origin: FN-014
   file: specs/unit/sales/FN-039.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-014>specs/unit/sales/FN-041.yaml
   origin: FN-014
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2f4f68dec853
-  from: ecfa41b5
+  fingerprint: 2da1310b5779
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 出荷実績で使用期限を見る条件を両方の管理が要る商品にそろえた変更。この文書の行にロット番号を管理せず使用期限だけ管理する商品は無く、期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>docs/02-design/01-functions/batches.yaml
   origin: DC-229
   file: docs/02-design/01-functions/batches.yaml
   stage: 設計
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 使用期限を見る条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
 - id: DC-229>docs/02-design/01-functions/functions.yaml
   origin: DC-229
   file: docs/02-design/01-functions/functions.yaml
   stage: 設計
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 使用期限を見る条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
 - id: DC-229>specs/features/sales/billing.feature
   origin: DC-229
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>specs/features/sales/inventory.feature
   origin: DC-229
   file: specs/features/sales/inventory.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>specs/features/sales/master.feature
   origin: DC-229
   file: specs/features/sales/master.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>specs/features/sales/shipment.feature
   origin: DC-229
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
-  result: 直さなくてよい
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
+  result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限の無い出荷実績が通るシナリオと、止まるシナリオを足した
 - id: DC-229>specs/unit/sales/FN-007.yaml
   origin: DC-229
   file: specs/unit/sales/FN-007.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>specs/unit/sales/FN-010.yaml
   origin: DC-229
   file: specs/unit/sales/FN-010.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>specs/unit/sales/FN-014.yaml
   origin: DC-229
   file: specs/unit/sales/FN-014.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: UT-1684 を足した
+  'on': '2027-01-01'
+  note: 通る UT-1685 と止まる UT-1686 を足した。UT-196 はロット番号が空の例で、期待は変わらない
 - id: DC-229>specs/unit/sales/FN-018.yaml
   origin: DC-229
   file: specs/unit/sales/FN-018.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
-  result: 直した
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
+  result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: UT-1683 を足した
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: DC-229>specs/unit/sales/FN-034.yaml
   origin: DC-229
   file: specs/unit/sales/FN-034.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e752dfaee99f
-  from: ecfa41b5
+  fingerprint: bc9dbb7d277c
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否に触れる行を検索した。ロット番号を管理せず使用期限だけ管理する商品を前提にする行と、その登録を断る行は無い
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
 - id: FN-019>specs/features/sales/inventory.feature
   origin: FN-019
   file: specs/features/sales/inventory.feature
@@ -1677,163 +1677,339 @@ items:
   file: specs/features/sales/master.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-007.yaml
   origin: FN-034
   file: specs/unit/sales/FN-007.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-008.yaml
   origin: FN-034
   file: specs/unit/sales/FN-008.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-009.yaml
   origin: FN-034
   file: specs/unit/sales/FN-009.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-016.yaml
   origin: FN-034
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-030.yaml
   origin: FN-034
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-032.yaml
   origin: FN-034
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-033.yaml
   origin: FN-034
   file: specs/unit/sales/FN-033.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-034.yaml
   origin: FN-034
   file: specs/unit/sales/FN-034.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-035.yaml
   origin: FN-034
   file: specs/unit/sales/FN-035.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-036.yaml
   origin: FN-034
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-037.yaml
   origin: FN-034
   file: specs/unit/sales/FN-037.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-047.yaml
   origin: FN-034
   file: specs/unit/sales/FN-047.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-048.yaml
   origin: FN-034
   file: specs/unit/sales/FN-048.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
 - id: FN-034>specs/unit/sales/FN-049.yaml
   origin: FN-034
   file: specs/unit/sales/FN-049.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 8abf805ceafc
-  from: ecfa41b5
+  fingerprint: 1022f87032fd
+  from: 864975ee
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 管理の要否の組み合わせの意味を機能の説明に 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+  'on': '2027-01-01'
+  note: 機能の説明に注意を 1 文足しただけで、登録の画面・API・登録の動きは変わらない
+- id: DC-230>docs/02-design/01-functions/batches.yaml
+  origin: DC-230
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 6c1da0522890
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+- id: DC-230>docs/02-design/01-functions/functions.yaml
+  origin: DC-230
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 6c1da0522890
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+- id: DC-230>specs/features/sales/billing.feature
+  origin: DC-230
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 6c1da0522890
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: DC-230>specs/features/sales/shipment.feature
+  origin: DC-230
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 6c1da0522890
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の無い出荷実績が通るシナリオと、止まるシナリオを足した
+- id: DC-230>specs/unit/sales/FN-010.yaml
+  origin: DC-230
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 6c1da0522890
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: DC-230>specs/unit/sales/FN-014.yaml
+  origin: DC-230
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 6c1da0522890
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 通る UT-1685 と止まる UT-1686 を足した。UT-196 はロット番号が空の例で、期待は変わらない
+- id: FN-014>docs/02-design/00-architecture/architecture.yaml
+  origin: FN-014
+  file: docs/02-design/00-architecture/architecture.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: FN-014>docs/02-design/01-functions/batches.yaml
+  origin: FN-014
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+- id: FN-014>docs/02-design/01-functions/functions.yaml
+  origin: FN-014
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+- id: FN-014>docs/02-design/02-screens/screens.yaml
+  origin: FN-014
+  file: docs/02-design/02-screens/screens.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: FN-014>docs/02-design/03-interfaces/interfaces.yaml
+  origin: FN-014
+  file: docs/02-design/03-interfaces/interfaces.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+- id: FN-014>docs/02-design/05-modules/modules.yaml
+  origin: FN-014
+  file: docs/02-design/05-modules/modules.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: FN-014>docs/02-design/06-tests/external-tests.yaml
+  origin: FN-014
+  file: docs/02-design/06-tests/external-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: FN-014>docs/02-design/06-tests/integration-tests.yaml
+  origin: FN-014
+  file: docs/02-design/06-tests/integration-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+- id: FN-014>specs/design/sales/openapi.yaml
+  origin: FN-014
+  file: specs/design/sales/openapi.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+- id: FN-014>specs/design/sales/rules/RL-05.yaml
+  origin: FN-014
+  file: specs/design/sales/rules/RL-05.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 00c04e5e1173
+  from: 864975ee
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
