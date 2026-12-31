@@ -1038,6 +1038,7 @@ screens:
   source: [RFP-057]
   inquiry: [INQ-020]
   decided_by: [DC-045, DC-156]
+  note: 営業所長も使う。参画者の番号が無いため、使う人の列に出していない
 - id: SC-11
   name: ログイン
   users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20, SH-04, SH-06, SH-10, SH-21, SH-22]
@@ -1119,6 +1120,7 @@ screens:
   bp: [BP-01]
   status: 想定
   to: [SC-17]
+  note: 営業所長も使う。参画者の番号が無いため、使う人の列に出していない
 - id: SC-17
   name: 受注照会
   users: [SH-01, SH-02, SH-03, SH-19]
