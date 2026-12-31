@@ -27,89 +27,89 @@ items:
   file: docs/02-design/01-functions/batches.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>docs/02-design/01-functions/functions.yaml
   origin: SH-06
   file: docs/02-design/01-functions/functions.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>specs/features/sales/billing.feature
   origin: SH-06
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>specs/features/sales/nonfunctional.feature
   origin: SH-06
   file: specs/features/sales/nonfunctional.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>specs/features/sales/shipment.feature
   origin: SH-06
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>specs/unit/sales/FN-013.yaml
   origin: SH-06
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>specs/unit/sales/FN-029.yaml
   origin: SH-06
   file: specs/unit/sales/FN-029.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: SH-06>specs/unit/sales/FN-030.yaml
   origin: SH-06
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 99abbd2ea5d8
-  from: spec/v2
+  fingerprint: 456468b537e8
+  from: b84ecc0c
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 変わったのは関係者の側の欄（発注元）を足したことだけ。spec/v2 と比べ、役割と権限は同じ。機能・バッチ・試験の中身に影響しない
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 状態の普段の流れの並びと文の言い換えの足しで、役割の受け持ちと下流の期待は変えていない
 - id: MD-31>specs/unit/sales/screen_operation.yaml
   origin: MD-31
   file: specs/unit/sales/screen_operation.yaml
@@ -863,56 +863,56 @@ items:
   file: specs/features/sales/inventory.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 4a95c4413567
-  from: ecfa41b5
-  result: 直さなくてよい
+  fingerprint: ea2aa6c6552e
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 知らせが出ない場合の説明と、使用期限を見る条件の変更。この文書の行の期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-018>specs/unit/sales/FN-012.yaml
   origin: FN-018
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 4a95c4413567
-  from: ecfa41b5
+  fingerprint: ea2aa6c6552e
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 知らせが出ない場合の説明と、使用期限を見る条件の変更。この文書の行の期待は変わらない
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-018>specs/unit/sales/FN-018.yaml
   origin: FN-018
   file: specs/unit/sales/FN-018.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 4a95c4413567
-  from: ecfa41b5
+  fingerprint: ea2aa6c6552e
+  from: b84ecc0c
   result: 直した
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: UT-1682・1683 を足した。ほかの行の期待は変わらない
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-018>specs/unit/sales/FN-020.yaml
   origin: FN-018
   file: specs/unit/sales/FN-020.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 4a95c4413567
-  from: ecfa41b5
+  fingerprint: ea2aa6c6552e
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 知らせが出ない場合の説明と、使用期限を見る条件の変更。この文書の行の期待は変わらない
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-018>specs/unit/sales/FN-041.yaml
   origin: FN-018
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 4a95c4413567
-  from: ecfa41b5
+  fingerprint: ea2aa6c6552e
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
-  'on': '2026-12-31'
-  note: 知らせが出ない場合の説明と、使用期限を見る条件の変更。この文書の行の期待は変わらない
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-023>specs/features/sales/access.feature
   origin: FN-023
   file: specs/features/sales/access.feature
@@ -1270,155 +1270,155 @@ items:
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/features/sales/consignment.feature
   origin: FN-014
   file: specs/features/sales/consignment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/features/sales/shipment.feature
   origin: FN-014
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 567eed04f861
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>specs/unit/sales/FN-010.yaml
   origin: FN-014
   file: specs/unit/sales/FN-010.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-012.yaml
   origin: FN-014
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-013.yaml
   origin: FN-014
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-014.yaml
   origin: FN-014
   file: specs/unit/sales/FN-014.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 567eed04f861
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>specs/unit/sales/FN-016.yaml
   origin: FN-014
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-017.yaml
   origin: FN-014
   file: specs/unit/sales/FN-017.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-022.yaml
   origin: FN-014
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-030.yaml
   origin: FN-014
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-032.yaml
   origin: FN-014
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-039.yaml
   origin: FN-014
   file: specs/unit/sales/FN-039.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>specs/unit/sales/FN-041.yaml
   origin: FN-014
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 856050b13e74
-  from: 5f0309b8
+  fingerprint: 567eed04f861
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: DC-229>docs/02-design/01-functions/batches.yaml
   origin: DC-229
   file: docs/02-design/01-functions/batches.yaml
@@ -1908,111 +1908,111 @@ items:
   file: docs/02-design/00-architecture/architecture.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>docs/02-design/01-functions/batches.yaml
   origin: FN-014
   file: docs/02-design/01-functions/batches.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>docs/02-design/01-functions/functions.yaml
   origin: FN-014
   file: docs/02-design/01-functions/functions.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>docs/02-design/02-screens/screens.yaml
   origin: FN-014
   file: docs/02-design/02-screens/screens.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>docs/02-design/03-interfaces/interfaces.yaml
   origin: FN-014
   file: docs/02-design/03-interfaces/interfaces.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>docs/02-design/05-modules/modules.yaml
   origin: FN-014
   file: docs/02-design/05-modules/modules.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>docs/02-design/06-tests/external-tests.yaml
   origin: FN-014
   file: docs/02-design/06-tests/external-tests.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: FN-014>docs/02-design/06-tests/integration-tests.yaml
   origin: FN-014
   file: docs/02-design/06-tests/integration-tests.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>specs/design/sales/openapi.yaml
   origin: FN-014
   file: specs/design/sales/openapi.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
-  result: 直さなくてよい
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
 - id: FN-014>specs/design/sales/rules/RL-05.yaml
   origin: FN-014
   file: specs/design/sales/rules/RL-05.yaml
   stage: 設計
   status: 確認済
-  fingerprint: bb7670b68127
-  from: 5f0309b8
+  fingerprint: 0030bb4f88f8
+  from: b84ecc0c
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
 - id: DC-231>docs/01-requirements/03-system/functional-requirements.yaml
   origin: DC-231
   file: docs/01-requirements/03-system/functional-requirements.yaml
@@ -2288,3 +2288,1642 @@ items:
   by: 単体の仕様の担当
   'on': '2027-01-01'
   note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-177>docs/02-design/01-functions/batches.yaml
+  origin: DC-177
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 748f2a56ade1
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-177>docs/02-design/01-functions/functions.yaml
+  origin: DC-177
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 748f2a56ade1
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-177>specs/features/sales/master.feature
+  origin: DC-177
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 748f2a56ade1
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-177>specs/unit/sales/FN-048.yaml
+  origin: DC-177
+  file: specs/unit/sales/FN-048.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 748f2a56ade1
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>docs/02-design/01-functions/functions.yaml
+  origin: DC-179
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/billing.feature
+  origin: DC-179
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/consignment.feature
+  origin: DC-179
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/master.feature
+  origin: DC-179
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/nonfunctional.feature
+  origin: DC-179
+  file: specs/features/sales/nonfunctional.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/order.feature
+  origin: DC-179
+  file: specs/features/sales/order.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/order_rules.feature
+  origin: DC-179
+  file: specs/features/sales/order_rules.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/screen_operation.feature
+  origin: DC-179
+  file: specs/features/sales/screen_operation.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/features/sales/shipment.feature
+  origin: DC-179
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-003.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-008.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-009.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-014.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-016.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-016.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-032.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-179>specs/unit/sales/FN-047.yaml
+  origin: DC-179
+  file: specs/unit/sales/FN-047.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 1b311108c00c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>docs/02-design/01-functions/functions.yaml
+  origin: DC-180
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/billing.feature
+  origin: DC-180
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/consignment.feature
+  origin: DC-180
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/edi.feature
+  origin: DC-180
+  file: specs/features/sales/edi.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/master.feature
+  origin: DC-180
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/nonfunctional.feature
+  origin: DC-180
+  file: specs/features/sales/nonfunctional.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/order.feature
+  origin: DC-180
+  file: specs/features/sales/order.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/order_rules.feature
+  origin: DC-180
+  file: specs/features/sales/order_rules.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/payment.feature
+  origin: DC-180
+  file: specs/features/sales/payment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/reports.feature
+  origin: DC-180
+  file: specs/features/sales/reports.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/features/sales/shipment.feature
+  origin: DC-180
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-001.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-003.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-006.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-006.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-007.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-008.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-009.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-010.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-011.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-011.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-012.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-013.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-013.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-022.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-032.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-180>specs/unit/sales/FN-034.yaml
+  origin: DC-180
+  file: specs/unit/sales/FN-034.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 541275479caf
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>docs/02-design/01-functions/functions.yaml
+  origin: DC-188
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/access.feature
+  origin: DC-188
+  file: specs/features/sales/access.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/inventory.feature
+  origin: DC-188
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/master.feature
+  origin: DC-188
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/nonfunctional.feature
+  origin: DC-188
+  file: specs/features/sales/nonfunctional.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/order.feature
+  origin: DC-188
+  file: specs/features/sales/order.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/reports.feature
+  origin: DC-188
+  file: specs/features/sales/reports.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/features/sales/screen_operation.feature
+  origin: DC-188
+  file: specs/features/sales/screen_operation.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/unit/sales/FN-036.yaml
+  origin: DC-188
+  file: specs/unit/sales/FN-036.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/unit/sales/FN-042.yaml
+  origin: DC-188
+  file: specs/unit/sales/FN-042.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/unit/sales/FN-043.yaml
+  origin: DC-188
+  file: specs/unit/sales/FN-043.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/unit/sales/FN-048.yaml
+  origin: DC-188
+  file: specs/unit/sales/FN-048.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/unit/sales/FN-050.yaml
+  origin: DC-188
+  file: specs/unit/sales/FN-050.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-188>specs/unit/sales/FN-051.yaml
+  origin: DC-188
+  file: specs/unit/sales/FN-051.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e9cebf668b2f
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 決めの根拠に問合せを足し、了承の記録を付けただけで、決めの中身は変えていない
+- id: DC-234>docs/02-design/01-functions/batches.yaml
+  origin: DC-234
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: DC-234>docs/02-design/01-functions/functions.yaml
+  origin: DC-234
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: DC-234>specs/features/sales/billing.feature
+  origin: DC-234
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
+- id: DC-234>specs/features/sales/inventory.feature
+  origin: DC-234
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: DC-234>specs/features/sales/shipment.feature
+  origin: DC-234
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: DC-234>specs/unit/sales/FN-010.yaml
+  origin: DC-234
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
+- id: DC-234>specs/unit/sales/FN-014.yaml
+  origin: DC-234
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: DC-234>specs/unit/sales/FN-018.yaml
+  origin: DC-234
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: bad1b9e3b1ce
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: FN-017>docs/02-design/00-architecture/architecture.yaml
+  origin: FN-017
+  file: docs/02-design/00-architecture/architecture.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 738f64f6ab59
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>docs/02-design/01-functions/batches.yaml
+  origin: FN-017
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 738f64f6ab59
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績は画面で直さないことを反映した
+- id: FN-017>docs/02-design/01-functions/functions.yaml
+  origin: FN-017
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 738f64f6ab59
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績は画面で直さないことを反映した
+- id: FN-017>docs/02-design/05-modules/modules.yaml
+  origin: FN-017
+  file: docs/02-design/05-modules/modules.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 738f64f6ab59
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>docs/02-design/06-tests/integration-tests.yaml
+  origin: FN-017
+  file: docs/02-design/06-tests/integration-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 738f64f6ab59
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績は画面で直さないことを反映した
+- id: FN-017>specs/features/sales/migration.feature
+  origin: FN-017
+  file: specs/features/sales/migration.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/features/sales/recall.feature
+  origin: FN-017
+  file: specs/features/sales/recall.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/features/sales/shipment.feature
+  origin: FN-017
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績は画面で直さないことを反映した
+- id: FN-017>specs/unit/sales/FN-012.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-013.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-013.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-014.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績は画面で直さないことを反映した
+- id: FN-017>specs/unit/sales/FN-016.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-016.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-017.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-017.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-022.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-030.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-030.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-032.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-017>specs/unit/sales/FN-039.yaml
+  origin: FN-017
+  file: specs/unit/sales/FN-039.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: fe12e164659e
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 出荷の実績を直す操作を前提にした記載は下流に無い
+- id: FN-018>docs/02-design/00-architecture/architecture.yaml
+  origin: FN-018
+  file: docs/02-design/00-architecture/architecture.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
+- id: FN-018>docs/02-design/01-functions/batches.yaml
+  origin: FN-018
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: FN-018>docs/02-design/01-functions/functions.yaml
+  origin: FN-018
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: FN-018>docs/02-design/03-interfaces/interfaces.yaml
+  origin: FN-018
+  file: docs/02-design/03-interfaces/interfaces.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: FN-018>docs/02-design/05-modules/modules.yaml
+  origin: FN-018
+  file: docs/02-design/05-modules/modules.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
+- id: FN-018>docs/02-design/06-tests/external-tests.yaml
+  origin: FN-018
+  file: docs/02-design/06-tests/external-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 足したのは知らせの宛先・朝のまとめ・初回だけの扱いで、この下流には知らせ方の記載が無い
+- id: FN-018>docs/02-design/06-tests/integration-tests.yaml
+  origin: FN-018
+  file: docs/02-design/06-tests/integration-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: FN-018>specs/design/sales/openapi.yaml
+  origin: FN-018
+  file: specs/design/sales/openapi.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 47587623c35c
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限の違いと商品の未登録の知らせ方を反映した
+- id: FN-038>docs/02-design/01-functions/batches.yaml
+  origin: FN-038
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>docs/02-design/01-functions/functions.yaml
+  origin: FN-038
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>docs/02-design/02-screens/reports.yaml
+  origin: FN-038
+  file: docs/02-design/02-screens/reports.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>docs/02-design/02-screens/screens.yaml
+  origin: FN-038
+  file: docs/02-design/02-screens/screens.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>docs/02-design/05-modules/modules.yaml
+  origin: FN-038
+  file: docs/02-design/05-modules/modules.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>docs/02-design/06-tests/integration-tests.yaml
+  origin: FN-038
+  file: docs/02-design/06-tests/integration-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/design/sales/openapi.yaml
+  origin: FN-038
+  file: specs/design/sales/openapi.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/design/sales/screens/SC-10.yaml
+  origin: FN-038
+  file: specs/design/sales/screens/SC-10.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/design/sales/screens/SC-16.yaml
+  origin: FN-038
+  file: specs/design/sales/screens/SC-16.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: e934c6ab5dc4
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/features/sales/reports.feature
+  origin: FN-038
+  file: specs/features/sales/reports.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-001.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-003.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-005.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-005.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-006.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-006.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-007.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-008.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-009.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-010.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-011.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-011.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-012.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-014.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-022.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-026.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-026.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-027.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-027.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-031.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-031.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-038.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-038.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-039.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-039.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: FN-038>specs/unit/sales/FN-040.yaml
+  origin: FN-038
+  file: specs/unit/sales/FN-040.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: f12ab66fd7eb
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: あいまいな言葉を言い換えただけで、受注一覧の使う時と使う人は変えていない
+- id: EN-025>specs/unit/sales/FN-001.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-003.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-009.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-010.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-012.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-014.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-022.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: EN-025>specs/unit/sales/FN-025.yaml
+  origin: EN-025
+  file: specs/unit/sales/FN-025.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3cd7b951b286
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細が 1 行以上である根拠の記載を足しただけで、明細が 0 行の要求を受けない今の決まりと同じ
+- id: FN-001>specs/features/sales/billing.feature
+  origin: FN-001
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/features/sales/consignment.feature
+  origin: FN-001
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/features/sales/edi.feature
+  origin: FN-001
+  file: specs/features/sales/edi.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/features/sales/master.feature
+  origin: FN-001
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/features/sales/order.feature
+  origin: FN-001
+  file: specs/features/sales/order.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/features/sales/order_rules.feature
+  origin: FN-001
+  file: specs/features/sales/order_rules.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/features/sales/shipment.feature
+  origin: FN-001
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則 1 の確かめ方に単体の仕様を結び付けた
+- id: FN-001>specs/unit/sales/FN-001.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則 1 の確かめ方に単体の仕様を結び付けた
+- id: FN-001>specs/unit/sales/FN-003.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-005.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-005.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-006.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-006.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-007.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-008.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-009.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-010.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-011.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-011.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-012.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-014.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則 1 の確かめ方に単体の仕様を結び付けた
+- id: FN-001>specs/unit/sales/FN-022.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-032.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-034.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-034.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない
+- id: FN-001>specs/unit/sales/FN-038.yaml
+  origin: FN-001
+  file: specs/unit/sales/FN-038.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7c0e29d238ad
+  from: b84ecc0c
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 原則の確かめ方の結び付けと単体の仕様の追加だけで、受注の動きは変えていない

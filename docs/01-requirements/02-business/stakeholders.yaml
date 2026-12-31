@@ -478,13 +478,13 @@ items:
     dept: 営業本部
     location: 営業所（6 か所）
     count: TBD
-    decides:
-      - "自分の営業所の医療機関の契約単価の承認と差し戻し"
+    decides: []
     interests:
       - 自分の営業所の医療機関の受注・在庫・預託在庫をまとめて見られること
     meetings: []
     source:
       - {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1（営業所 6 か所）"}
+    note: "自分の営業所の医療機関の契約単価の承認と差し戻しを画面で行う。営業所ごとに置く役割"
     open:
       - "人数は問合せ中（INQ-223）"
     decided_by: [DC-183, DC-237]
