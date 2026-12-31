@@ -202,6 +202,7 @@ items:
   name: 出荷指示作成
   label: 出荷の指示の作成
   kind: 機能
+  no_screen: 処理のみ
   br: [BR-007, BR-010]
   description: 確定した受注から出荷の指示を作り、倉庫管理システムへ送る
   inputs: [確定した受注, 出荷する物流センター, 緊急の受注の印, 使用期限 90 日の条件, 出荷を止めるロット番号（回収の対象）]
@@ -235,6 +236,7 @@ items:
   name: 出荷実績記録
   label: 出荷の実績の記録
   kind: 機能
+  no_screen: 処理のみ
   br: [BR-008]
   description: 倉庫管理システムから受け取った出荷の実績を、出荷の明細ごとにロット番号・シリアル番号・使用期限と一緒に記録する
   inputs: [出荷の指示の番号, 出荷の明細（商品・数量・ロット番号・シリアル番号・使用期限）, 出荷日]
@@ -299,6 +301,7 @@ items:
   name: 物流センター在庫取込
   label: 物流センターの在庫の取り込み
   kind: 機能
+  no_screen: 処理のみ
   br: [BR-011]
   description: 物流センターの在庫をロット番号・使用期限ごとに持つ。在庫の正は倉庫管理システムで、その在庫を受け取って写しとして持つ
   inputs: [倉庫管理システムの在庫（物流センター・商品・ロット番号・使用期限・数量）]
@@ -462,6 +465,7 @@ items:
   name: 売上仕訳作成
   label: 売上の仕訳の作成
   kind: 機能
+  no_screen: 処理のみ
   br: [BR-015]
   description: 売上の仕訳を作り、会計のシステムへ送る CSVにする
   inputs: [売上（物流センターからの出荷は出荷の実績の日、預託在庫は使った日を売上の日にする）]
@@ -708,6 +712,7 @@ items:
   name: 移行データ取込
   label: 移行のデータの取り込み
   kind: 機能
+  no_screen: 処理のみ
   br: [BR-024]
   description: いまのパッケージから取り出したマスタと過去 5 年の取引を新しいシステムへ取り込み、取り込んだ件数と取り込めなかったデータを出す
   inputs: [いまのパッケージから取り出したマスタと取引のデータ（取り出しはいまのパッケージの保守の会社が行う）]
@@ -775,6 +780,7 @@ items:
   name: 初期データ登録（組織・コード・採番）
   label: 初期データ登録
   kind: 機能
+  no_screen: 処理のみ
   br: [BR-024, BR-021]
   description: 営業所・物流センター・医療機器分類・販売許可種別・税区分・採番の初めの値を、決まった形の CSV のファイルから入れる。保守の画面は持たない。稼働の後に値を変えるときは、情報システム部が保守の窓口に頼み、同じ機能で入れ替える
   inputs: [決まった形の CSV のファイル（営業所・物流センター・医療機器分類・販売許可種別・税区分・採番）]
@@ -935,7 +941,7 @@ screens:
   group: マスタ
   type: 登録・更新
   device: [PC]
-  functions: [FN-032, FN-047, FN-016]
+  functions: [FN-032, FN-047, FN-016, FN-033]
   bp: [BP-07]
   status: 想定
   source: [RFP-054]
@@ -950,7 +956,7 @@ screens:
   group: マスタ
   type: 登録・更新
   device: [PC]
-  functions: [FN-034]
+  functions: [FN-034, FN-035]
   bp: [BP-07]
   status: 想定
   source: [RFP-055]
@@ -965,7 +971,7 @@ screens:
   group: マスタ
   type: 登録・更新
   device: [PC]
-  functions: [FN-036]
+  functions: [FN-036, FN-037]
   bp: [BP-07]
   status: 想定
   source: [RFP-056]
@@ -1039,7 +1045,7 @@ screens:
   group: 請求
   type: 帳票の出力
   device: [PC]
-  functions: [FN-026]
+  functions: [FN-026, FN-027]
   bp: [BP-05]
   status: 想定
   source: [RFP-049]
@@ -1127,7 +1133,7 @@ screens:
   group: 請求・入金
   type: 検索と一覧
   device: [PC]
-  functions: [FN-026]
+  functions: [FN-026, FN-027]
   bp: [BP-05]
   status: 想定
   to: [SC-12]
