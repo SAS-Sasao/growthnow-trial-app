@@ -33,7 +33,36 @@ items:
   inquiry: [INQ-028, INQ-081, INQ-008, INQ-003, INQ-005, INQ-035, INQ-037, INQ-043, INQ-071, INQ-072, INQ-083, INQ-084, INQ-086, INQ-092, INQ-153, INQ-154, INQ-192]
   question: [Q-01, Q-02, Q-15]
   source: [RFP-013, RFP-029, RFP-021]
-  decided_by: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-033, DC-054, DC-056, DC-109, DC-137, DC-138, DC-157, DC-169, DC-171, DC-172]
+  decided_by: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-033, DC-054, DC-056, DC-109, DC-137, DC-138, DC-157, DC-169, DC-171, DC-172, DC-230]
+  when: ['出荷指示を送る前に、変更か取り消しの連絡を受けたとき。', '出荷指示を送った後に、出せなくなった明細を打ち切るとき。']
+  principles:
+  - number: 1
+    text: 単価・販売許可・与信は、登録のときにシステムが確かめる。営業事務は単価を書き換えない。
+    basis:
+    - {name: 契約の単価の承認, inquiry: [INQ-035], decided_by: [DC-028, DC-024]}
+    status: 採用
+  - number: 2
+    text: 高度管理医療機器は、販売許可が有効な医療機関からだけ受ける。登録では、許可の無い明細だけを断り、ほかの明細は受ける。
+    basis:
+    - {name: 販売許可の確認, inquiry: [INQ-003], decided_by: [DC-022]}
+    status: 採用
+  - number: 3
+    text: 与信の限度を超えた受注は、断らずに保留にする。経理の課長が承認するか、直して限度の内に収まるまで確定しない。
+    basis:
+    - {name: 与信の限度, inquiry: [INQ-005], decided_by: [DC-023]}
+    - {name: 直した後の確定, inquiry: [INQ-195], decided_by: [DC-172]}
+    status: 採用
+  - number: 4
+    text: 変更と取り消しは、出荷指示を送る前の明細だけにする。送った後は消さず、打ち切りか返品で記録を残す。
+    basis:
+    - {name: 変更と取り消し, inquiry: [INQ-072], decided_by: [DC-026]}
+    - {name: 打ち切り, inquiry: [INQ-192], decided_by: [DC-169]}
+    status: 採用
+  - number: 5
+    text: 先に保存した人の変更を消さない。同じ注文を 2 件にしない。
+    basis:
+    - {name: 同時の更新と二重の登録, inquiry: [INQ-121], decided_by: [DC-109, DC-084, DC-088]}
+    status: 採用
 - id: FN-002
   name: 受注の登録の画面（営業事務向け）
   label: 受注の登録の画面
@@ -625,12 +654,14 @@ items:
   outputs: [受注の一覧（画面・CSV）]
   rules: [受注の一覧は画面と CSV で出す。項目は発注元が 2027-06-30 までに示し、設計で確定する, 絞り込みに使う受注の状態は明細ごと（案。）, 'CSV は 1 か月分（60,000 明細）まで。画面の一覧は 1 ページ 50 件で 1,000 件まで出し、超えたら条件を絞るよう出す']
   volume: 受注は 1 日平均 2,500 明細（月末は 3,750 明細）
-  roles: [営業, 営業事務]
+  roles: [営業, 営業事務, 物流, 営業所長]
   exceptions: [条件に合う受注が無いときは、無いことを画面に出す。出せなかったときは画面に失敗を出して情報システム部へ知らせ、急ぐときは毎晩作る控えのファイルを使う]
   inquiry: [INQ-020, INQ-081, INQ-114, INQ-179, INQ-180]
   question: [Q-08]
   source: [RFP-057]
-  decided_by: [DC-003, DC-030, DC-045, DC-156, DC-158]
+  decided_by: [DC-003, DC-030, DC-045, DC-156, DC-158, DC-231]
+  when: ['日々、受注の状態（保留・受注残など）を確かめるとき。', '締め日の翌営業日と月末に、受注をまとめて出すとき。']
+  main_br: BR-020
 - id: FN-039
   name: 出荷一覧
   label: 出荷の一覧

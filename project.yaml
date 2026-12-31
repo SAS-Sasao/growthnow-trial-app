@@ -7,6 +7,7 @@ project:
   # 混在（スクラッチとマイグレが混ざる）のとき、まとまりごとの種別を書く。混在でなければ空
   scopes: []
   data_migration: 有            # 有 / 無（既定は有。無にするのは人だけで、理由を決定の記録 DC に残す）
+  anchor_businesses: [受注]     # 機能要件（誰が・いつ・何のためにと守る原則）の形にする業務の名前
   business: sales              # specs/{features,design,unit}/{業務}/ の業務の名前
   language: python             # 試しのリポジトリの言語（本番の案件の言語は GrowthNow の Q-38 で未決）
 # 検査の強さ（未決の論点は台帳の N 番号）
