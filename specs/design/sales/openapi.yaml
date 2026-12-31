@@ -294,7 +294,7 @@ x-error-catalog:
   group: バッチ（API の x-error-codes には入れない）
 - code: SHIPMENT_LOT_MISSING
   status: なし（バッチの中。知らせと記録に使う）
-  when: ロット番号・使用期限の管理が要る商品で、出荷実績にそれらが欠けた（IF-02）
+  when: 出荷実績で、ロット番号の管理が要る商品でロット番号が欠けたか、ロット番号と使用期限の両方の管理が要る商品で使用期限が欠けた（IF-02。DC-230）
   message: ロット番号か使用期限が欠けた出荷実績です
   group: バッチ（API の x-error-codes には入れない）
 - code: SHIPMENT_QTY_OVER
