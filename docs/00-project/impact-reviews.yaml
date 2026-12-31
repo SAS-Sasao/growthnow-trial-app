@@ -863,7 +863,7 @@ items:
   file: specs/features/sales/inventory.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 1c392ea9f6f0
+  fingerprint: 2041bb32ad76
   from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
@@ -874,7 +874,7 @@ items:
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 1c392ea9f6f0
+  fingerprint: 2041bb32ad76
   from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
@@ -885,7 +885,7 @@ items:
   file: specs/unit/sales/FN-018.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 1c392ea9f6f0
+  fingerprint: 2041bb32ad76
   from: 429a3f6
   result: 直した
   by: 単体の仕様の担当
@@ -896,7 +896,7 @@ items:
   file: specs/unit/sales/FN-020.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 1c392ea9f6f0
+  fingerprint: 2041bb32ad76
   from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
@@ -907,7 +907,7 @@ items:
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 1c392ea9f6f0
+  fingerprint: 2041bb32ad76
   from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
