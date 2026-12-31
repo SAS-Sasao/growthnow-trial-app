@@ -17,6 +17,7 @@ specs/unit/ の単体テスト仕様、specs/features/ の受け入れのシナ�
 """
 from __future__ import annotations
 
+import copy
 import html
 import pathlib
 import posixpath
@@ -32,6 +33,7 @@ import doc_layout as DL
 import doc_map
 import doc_style as ST
 import func_design as FD
+import line_breaks as LB
 import mig_books as MIG
 import tailor
 import common_scan as UIP  # 画面の型と共通部品（DOC-D13 の 3・4 章・画面詳細設計書）
@@ -330,12 +332,11 @@ class Model:
         return sorted(got, key=lambda a: (0, order[a[0]]) if a[0] in order else ((2, 0) if not a[0] else (1, a[0])))
 
     def multiplicity(self, e: dict, a: dict) -> tuple[str, str]:
-        """外部キー a の関連の多重度 (指す側, 指される側)。主キーと同じ列なら 1 対 1、そうでなければ 多 対 1。
-        外部キーが必須でなければ指される側は 0..1。"""
-        pk = [s(x.get("name")) for x in e.get("attributes") or [] if isinstance(x, dict) and x.get("pk")]
-        fks = [s(x.get("name")) for x in e.get("attributes") or [] if isinstance(x, dict) and _fk(x)[0] == _fk(a)[0]]
-        one = bool(pk) and sorted(pk) == sorted(fks)
-        return ("1" if one else "多"), ("1" if a.get("required") or a.get("pk") else "0..1")
+        """外部キー a の関連の多重度 (指す側, 指される側)。決め方は ER 図と同じ（tools/er_diagram.py）。"""
+        import er_diagram as ER
+        group = next((g for _, g, _ in ER.groups_of(self, e) if any(x is a for x in g)), [a])
+        mine, theirs, _ = ER.ends_of(e, group)
+        return ER.WORDS[mine], ER.WORDS[theirs]
 
     def kind_items(self, kind: str) -> list[dict]:
         if kind == "entities":
@@ -1066,18 +1067,8 @@ def view_rows(m: Model, view: str) -> tuple[list[tuple[str, float, str]], list[l
         if m.concepts and not cons:
             note = "どのエンティティにも元の概念のエンティティが書かれていない（要件定義のデータモデル（概念）とのつながりが追えない）。"
     elif view == "relations":
-        cols = [("No.", 5, "short"), ("エンティティ", 22, "text"), ("指す先", 22, "text"), ("多重度", 12, "short"), ("属性", 22, "text"), ("必須", 6, "short")]
-        rows, k = [], 0
-        for e in m.entities:
-            for a in e.get("attributes") or []:
-                en, _ = _fk(a)
-                if en:
-                    k += 1
-                    tgt = m.entity(en)
-                    mine, theirs = m.multiplicity(e, a)
-                    rows.append([str(k), s(e.get("name")), s(tgt.get("name")) if tgt else en, f"{mine} 対 {theirs}", s(a.get("name")),
-                                 "○" if a.get("required") or a.get("pk") else ""])
-        note = "多重度は「このエンティティ 対 指す先」。指す先は外部キーの行き先で、図の矢印は指す向き。0..1 は指さないこともある関連。"
+        import er_sheets
+        cols, rows, note = er_sheets.relation_rows(m)
     elif view == "tables":
         # 物理データモデル（詳細設計）: テーブルの一覧。列・型・桁・キーはテーブル定義書
         cols = [("No.", 5, "short"), ("テーブル", 18, "text"), ("エンティティ", 20, "text"), ("主題領域", 14, "text"), ("列の数", 7, "short"),
@@ -1103,7 +1094,7 @@ def view_rows(m: Model, view: str) -> tuple[list[tuple[str, float, str]], list[l
                 rows.append(["", h["table"], h["name"], m.area_of(e)[1], str(len(h["attributes"]) + len(h["_common"])), "history_no", "—",
                              _link(m, "entities", e.get("id")), s(e.get("id"))])
         com = [s(c.get("name")) for c in std.get("common_columns") or [] if isinstance(c, dict)]
-        note = ("並びは主題領域ごと。物理 ER 図も主題領域ごとに 1 枚。表の作成の文（DDL）は、この定義から機械で作る（詳細設計の終わり）。"
+        note = ("並びは主題領域ごと。物理 ER 図も主題領域ごと（1 頁に入りきらないときは頁を分ける）。表の作成の文（DDL）は、この定義から機械で作る（詳細設計の終わり）。"
                 f"列の数は、どのテーブルにも付く共通の列 {len(com)} 個（{'・'.join(com)}）を含む。"
                 + (f"履歴テーブル {n_hist} 個は、元のテーブルの次の行に置いた（直すたびに直した後の行の写しを足す）。" if n_hist else ""))
     elif view == "crud":
@@ -1323,6 +1314,7 @@ class Book:
         self.cover_ws = self.wb.active
         self.cover_ws.title = TOC_SHEET
         self.drawings: dict = {}   # シート名 → system_flow.Drawing（保存した後に部品を足す）
+        self.scales: dict = {}     # シート名 → (印刷の縮尺 %, 用紙)。図の字の大きさを決めて刷るシート（er_sheets）
 
     def _new(self, name: str, lead: str, sub: int = 0):
         """sub は 1 つの章を何枚かに分けるときの枝番（1 始まり。1 枚目で章の番号が進む）。"""
@@ -1475,6 +1467,64 @@ class Book:
             ST.excel_label(ws.cell(row=i, column=1))
         DL.fit_rows(ws, 5, ws.max_row)
 
+    def items(self, name: str, lead: str, groups: list[tuple[str, list[tuple]]], sub: int = 0) -> None:
+        """1 件を 1 行にする項目と内容のシート。groups = [(項目, 行の並び)]。行は ("full", 文)・("no", 番号, 文)・("pair", 見出し, 内容)。
+        項目の列は、その項目の行の数だけ縦に結合する。改行はスライドの決まり（line_breaks.wrap）。1 行の高さの上限（409pt）を超える文は、
+        番号と見出しを付けない続きの行に分ける。"""
+        from openpyxl.styles import Alignment
+        from openpyxl.utils import get_column_letter
+        ws, lead = self._new(name, lead, sub)
+        for j, w in enumerate(ITEM_WIDTHS, 1):
+            ws.column_dimensions[get_column_letter(j)].width = w
+        ws.merge_cells("A1:D1")
+        self._lead(ws, lead, len(ITEM_WIDTHS), most=DL.ITEM_LEAD)
+        ws["A4"], ws["B4"] = "項目", "内容"
+        ws.merge_cells("B4:D4")
+        size = float(ST.excel_fonts()[0].sz)
+        most = int((DL.MAX_ROW_PT - DL.PAD_PT) / (size * DL.LINE))
+        r, spans, marks = 5, [], []
+        for label, rows in groups:
+            top = r
+            for kind, *parts in rows or [("full", EMPTY)]:
+                cells = []   # 列のかたまりごとの (左の列, 右の列, 行に分けた中身)
+                for (c1, c2, per), text in zip(DL.ITEM_PARTS[kind], parts):
+                    text = str(text) if str(text).strip() else EMPTY
+                    width = DL.text_width_pt(ws, sum(ITEM_WIDTHS[c1 - 1:c2]), 0 if per is None else ST.excel_pad())
+                    lines = [str(text)] if per is None else _item_lines(text, per)
+                    cells.append((c1, c2, _row_chunks(lines, [DL.text_lines(x, width, size) for x in lines], most)))
+                for k in range(max(len(chunks) for _, _, chunks in cells)):
+                    high = 1
+                    for c1, c2, chunks in cells:
+                        text, n = chunks[k] if k < len(chunks) else ([], 0)
+                        cell = ws.cell(row=r, column=c1, value="\n".join(text) or None)
+                        if cell.data_type == "f":   # 「=」で始まる文を数式にしない
+                            cell.data_type = "s"
+                        if c2 > c1:
+                            ws.merge_cells(start_row=r, end_row=r, start_column=c1, end_column=c2)
+                        high = max(high, n)
+                    ws.row_dimensions[r].height = DL.row_height_pt(high, size)
+                    if kind == "no":
+                        marks.append(r)
+                    r += 1
+            ws.cell(row=top, column=1, value=label)
+            if r - 1 > top:
+                ws.merge_cells(start_row=top, end_row=r - 1, start_column=1, end_column=1)
+                spans.append((top, r - 1))
+        ST.mark_items(ws)
+        ST.excel_table(ws, 4, 1, r - 1, len(ITEM_WIDTHS), label_col=True, kind="items")
+        for i in range(5, r):
+            for c in range(2, len(ITEM_WIDTHS) + 1):
+                ws.cell(row=i, column=c).alignment = Alignment(wrap_text=True, vertical="top", horizontal="left", indent=ST.excel_pad())
+        # 項目の列は列の幅が狭くても内容の列と同じ字下げにする（字が枠の線に寄らないように）
+        ws["A4"].alignment = Alignment(wrap_text=True, vertical="center", horizontal="left", indent=ST.excel_pad())
+        for i in range(5, r):
+            ws.cell(row=i, column=1).alignment = Alignment(wrap_text=True, vertical="top", horizontal="left", indent=ST.excel_pad())
+        for i in marks:
+            ws.cell(row=i, column=2).alignment = Alignment(wrap_text=True, vertical="top", horizontal="center")
+        for top, last in spans:   # openpyxl は読むときに結合の左上の線を端のセルへ写すので、下の線は最後の行と同じにしておく
+            ws.cell(row=top, column=1).border = copy.copy(ws.cell(row=last, column=1).border)
+        DL.print_setup(ws, (4, 4), {"orientation": "landscape", "fit_width": True}, freeze="A5")
+
     def extras(self, items: list[tuple]) -> None:
         """直前の項目と内容のシート（kv の sub=1）の後に、言葉の説明を補う図と表を 1 つ 1 枚のシートで足す
         （("figure", 見出し, PNG, (幅, 高さ), シートの名前) / ("table", 見出し, [(項目, 内容)], シートの名前)）。
@@ -1562,10 +1612,10 @@ class Book:
             r += 1
         DL.print_setup(ws, None, {"orientation": "portrait", "fit_width": True})
 
-    def _lead(self, ws, lead: str, ncol: int) -> None:
+    def _lead(self, ws, lead: str, ncol: int, most: float | None = None) -> None:
         from openpyxl.styles import Alignment
         width = max(60.0, sum(ws.column_dimensions[c].width or 9 for c in "ABCDEFGH"[:max(1, min(ncol, 8))]))
-        text = DL.hard_wrap(lead, width * 0.9)
+        text = DL.hard_wrap(lead, min(width * 0.9, most or width))
         c = ws.cell(row=2, column=1, value=text)
         c.alignment = Alignment(wrap_text=True, vertical="top")
         ws.merge_cells(start_row=2, end_row=2, start_column=1, end_column=max(1, min(ncol, 8)))
@@ -1577,6 +1627,9 @@ class Book:
         extra = [n for n in ("改版履歴", "出典と生成") if n in self.wb.sheetnames]
         self._cover(extra)
         render_forms.finish_book(self.wb, lay or {})
+        for name, (scale, paper) in self.scales.items():
+            import er_sheets
+            er_sheets.page_setup(self.wb[name], scale, paper)
         self.wb.properties.creator = self.wb.properties.lastModifiedBy = render_forms.GENERATOR
         self.wb.properties.created = self.wb.properties.modified = render_forms.stamp(today)
         self.wb.properties.title = self.title
@@ -1644,6 +1697,31 @@ class Book:
             ws.cell(row=rr, column=1).font = Font(name=f.name, sz=f.sz, color=ST.color("indigo"), underline="single")
         DL.fit_rows(ws, 3, top + len(self.cover) - 1, [1, 2])
         DL.print_setup(ws, None, {"orientation": "portrait", "fit_width": True}, freeze="A2")   # 目次が長くても文書の名前が見えるように
+
+
+# 1 件 1 行のシート（Book.items）の列の幅（項目・番号・見出し・内容）。行の形ごとの列と 1 行の字数は doc_layout.ITEM_PARTS（検査も使う）
+ITEM_WIDTHS = (17.5, 5.25, 24.5, 68.25)   # 紙の幅に合わせて印刷するので、合計を大きくすると紙の字が小さくなる
+
+
+def _item_lines(text: str, per: float) -> list[str]:
+    """1 件の文を行にする。原本の折り返しが残した「。」の後の空白は落とす。折った所のほかの空白は前の行の末尾に残す。"""
+    return [x for para in str(text).split("\n") for x in LB.wrap_keeping_urls(re.sub(r"。[ 　]+", "。", para.strip()), per)]
+
+
+def _row_chunks(lines: list[str], counts: list[int], most: int) -> list[tuple[list[str], int]]:
+    """行の並びを、描いたときの行数 counts の合計が most 以下のかたまりにする。切るのはなるべく「。」で終わる行の後。"""
+    out, start = [], 0
+    while start < len(lines):
+        end, used = start, 0
+        while end < len(lines) and used + counts[end] <= most:
+            used += counts[end]
+            end += 1
+        end = max(end, start + 1)
+        if end < len(lines):
+            end = next((e for e in range(end, start, -1) if lines[e - 1].rstrip(LB.CLOSE_BR).endswith("。")), end)
+        out.append((lines[start:end], sum(counts[start:end])))
+        start = end
+    return out
 
 
 def _split_tall(ws, rows: list, width: float) -> list:
@@ -1806,11 +1884,16 @@ def list_book(m: Model, d: dict, path: pathlib.Path, rel: str, today: str, ver: 
         if p["view"] == "ui_design":
             ui_sheets(bk, m, p, rel)
             continue
+        name, lead = str(p["name"]), str(p.get("lead") or "")
+        if p["view"] in ("relations", "tables"):   # 主題領域ごとの ER 図のシート（図と表）を先に
+            import er_sheets
+            if er_sheets.area_sheets(bk, m, p["view"], rel):
+                name, lead = er_sheets.TABLE_NAMES[p["view"]], er_sheets.TABLE_LEADS[p["view"]]
         cols, rows, note = view_rows(m, str(p["view"]))
         if p["view"] in RECORD_COLS:   # テストの時に記入する列（成績）
             cols = cols + RECORD_COLS[p["view"]]
             rows = [r + [""] * len(RECORD_COLS[p["view"]]) for r in rows]
-        bk.table(str(p["name"]), str(p.get("lead") or ""), cols, rows, note=note, base=rel)
+        bk.table(name, lead, cols, rows, note=note, base=rel)
     bk.finish(path, today, f"本表（{d['name']}）は、基本設計と詳細の設計の内容から作った。個別の設計書はリンクの列から開く。")
     return []
 
@@ -2122,6 +2205,8 @@ def entity_book(m: Model, e: dict, path, rel, today, ver, d, map_model, project_
              "表の作成の文（DDL）はこの定義から機械で作る。",
              [("No.", 5, "short"), ("列", 16, "text"), ("属性（論理名）", 18, "text"), ("型", 10, "text"), ("桁", 7, "short"), ("主キー", 7, "short"),
               ("必須", 6, "short"), ("外部キーの参照先", 24, "text"), ("説明", 30, "text")], rows, base=rel)
+    import er_sheets
+    er_sheets.entity_sheet(bk, m, e, bk.toc[-1][1], rel)
     bk.table("状態の遷移", "状態がどこからどこへ移れるかを示す。ここに無い移り方は禁止で、単体テストで禁止も確かめる。",
              [("No.", 5, "short"), ("遷移元", 16, "text"), ("遷移先", 16, "text"), ("誰が", 22, "text"), ("条件", 34, "text")],
              [[str(k), s(t.get("from")), s(t.get("to")), m.who(t.get("by")) or "—", s(t.get("when")) or "—"]
@@ -2292,11 +2377,10 @@ def business_book(m: Model, g: dict, path, rel, today, ver, d, map_model, projec
     # 1. 機能仕様: この業務（受注機能・出荷機能・商品マスタ機能など）を言葉で説明する（オーナー指摘 2026-12-21。表の羅列だけにしない）
     sp = FD.spec_of(m, g)
     extras = FD.spec_extras(m, g, sp) if sp else []
-    bk.kv("機能仕様", f"業務「{g['name']}」の機能を、目的・使う人と場面・処理の流れ・扱うデータ・業務ルール・他の機能との関わり・例外の順に言葉で説明する。"
-          + ("言葉で伝わりにくい所は、この後の図と表のシートで補う（処理の流れの F1… は図と表と同じ ID）。" if extras else "")
-          + "1 つずつの機能・画面の中身は、この後のシートと詳細設計書にある。",
-          [(n, (FD.flow_lines(sp) if k == "flow" else FD.text_lines(sp.get(k))) or EMPTY) for k, n in FD.SPEC_ITEMS], base=rel,
-          sub=1 if extras else 0)
+    bk.items("機能仕様", f"業務「{g['name']}」の機能を、目的・使う人と場面・処理の流れ・扱うデータ・業務ルール・他の機能との関わり・例外の順に言葉で説明する。"
+             + ("言葉で伝わりにくい所は、この後の図と表のシートで補う（処理の流れの F1… は図と表と同じ ID）。" if extras else "")
+             + "1 つずつの機能・画面の中身は、この後のシートと詳細設計書にある。",
+             FD.spec_rows(sp), sub=1 if extras else 0)
     bk.extras(extras)
     # 2. 業務の概要: この業務に入るものの一覧と要件との対応
     rows = []
@@ -2324,22 +2408,30 @@ def business_book(m: Model, g: dict, path, rel, today, ver, d, map_model, projec
                                                 ("関わる要件", 30, "text"), ("詳細設計書", 30, "link")], rows, base=rel)
     system_flow_sheet(bk, m, g)
     # 2. 機能: 機能ごとの節
+    def uses(rid: str) -> str:
+        did = lambda ops: "・".join(n for c, n in OPS if c in ops.get(rid, ""))  # noqa: E731
+        return "・".join(en + (f"（{did(ops)}）" if did(ops) else "") for en, ops in ents if ops.get(rid))
+
+    import function_anchor
+    anchored = g["name"] in function_anchor.scope_of(m.project)   # 範囲に入れた業務は「機能要件」のシートにする（無ければ今までどおり）
     blocks = []
     for k, rid in enumerate(g["functions"], 1):
         f = fns.get(rid) or {}
         fr = m.fr.get(rid) or {}
-        did = lambda ops: "・".join(n for c, n in OPS if c in ops.get(rid, ""))  # noqa: E731
-        uses = "・".join(en + (f"（{did(ops)}）" if did(ops) else "") for en, ops in ents if ops.get(rid))
         pairs = [("処理の概要", _fn_summary(m, f) or "—"), ("使う人", m.who(fr.get("roles")) or "—"),
                  ("入力", _io_names(f.get("input")) or "—"), ("出力", _io_names(f.get("output")) or "—"),
                  ("業務ルール", _names_inline(m, f.get("rules")) or "—"),
                  ("動かす画面・バッチ", _names_inline(m, as_list(f.get("screens")) + as_list(f.get("batches"))) or "—"),
-                 ("使うデータ", uses or "—"), ("関わる要件", "・".join([m.name(b) for b in as_list(fr.get("br"))]) or "—"),
+                 ("使うデータ", uses(rid) or "—"), ("関わる要件", "・".join([m.name(b) for b in as_list(fr.get("br"))]) or "—"),
                  (m.set_name("functions", "機能詳細設計書"), _link(m, "functions", rid))]
         blocks.append((f"{k}. {m.ref(rid)}", pairs))
-    if blocks:
+    if blocks and anchored:
+        import anchor_sheet
+        anchor_sheet.add(bk, m, g, fns, uses, rel)
+    elif blocks:
         bk.sections("機能", "機能ごとに、何を受け取り何を作るか（処理の概要・入力・出力）と、当てはめる業務ルールの名前を示す。"
                     "処理の手順・決定表・エラーの扱いは詳細設計書にある。", blocks, base=rel)
+    if blocks:
         bk.sections("バックエンドの処理", "機能ごとに、サーバーの側で行う処理を、入力の検査 → 業務ルール → 計算 → データの更新（どのテーブルをどの順で）"
                     "→ 外部 IF → 結果の返し方の順に示し、トランザクションの範囲と、方式設計書の異常とデータの保護のどの決め事を使うかを添える。"
                     "段ごとの条件・更新のキー・失敗したときの扱いは機能詳細設計書にある。", backend_blocks(m, [fns.get(r) or {"id": r} for r in g["functions"]]),

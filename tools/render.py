@@ -66,6 +66,7 @@ import deliverable_paths as DP
 import doc_layout as DL
 import doc_style as ST
 import fig_zoom
+import function_anchor
 import made_files as MF
 import render_forms
 
@@ -120,13 +121,16 @@ LABELS = {
     "kpi": "指標", "continuity": "業務の継続", "phase": "フェーズ", "dept": "部署", "location": "場所",
     "decides": "決めること", "interests": "関心", "related": "関連", "days": "日数", "per": "単位", "what": "何を",
     "frequency": "頻度", "items": "項目", "duty": "役目", "attendees": "出る人", "ref": "参照", "gate": "フェーズゲート",
-    "unit": "単位", "how": "どう", "states": "状態", "of": "対象", "order": "順", "transitions": "状態の遷移",
+    "unit": "単位", "how": "どう", "states": "状態", "of": "対象", "order": "順", "transitions": "状態の遷移", "main_path": "普段の流れ",
     "date": "日付", "examples": "例", "rfp": "RFP", "transitions_note": "遷移の注記", "communication": "連絡の方法",
     "processes": "業務フロー", "method": "方法", "fn_count": "機能の数", "coefficients": "係数",
     "common_assumptions": "共通の前提", "assumed_total": "仮の合計", "dates": "日付", "decides_here": "ここで決めること",
     "deliverables": "成果物", "milestones": "マイルストーン", "quality": "品質", "subject": "状態を持つ単位",
     "deliverable": "成果物", "cadence": "頻度", "members": "出る人", "minutes": "議事録", "reviews": "レビュー",
     "from_candidate": "元の候補", "from_check": "点検の項目", "alternatives": "代案", "no": "番号",
+    # 機能要件の守る原則（tools/function_anchor.py）
+    "gap": "足りないテスト", "main_br": "主の業務要件", "number": "番号", "principle": "原則の番号", "principle_checks": "原則の確かめ方",
+    "principles_retired": "やめた原則",
     # 2026-12-20 試しの作り直しで見出しに項目名が出ていた分（人が読む面に YAML の項目名を出さない）
     "label": "短い名前", "abbr": "略称", "answered_on": "回答の日", "amount": "金額", "ar": "構成要素", "bp": "業務", "branch": "分岐",
     "cost_basis": "費用の根拠", "costs": "費用", "currency": "通貨", "day_rate": "1 人日の単価", "days_per_month": "1 か月の日数",
@@ -156,6 +160,7 @@ FILE_LABELS["glossary.yaml"] = {"yes": "当てはまる例", "no": "当てはま
 FILE_LABELS["migration-design.yaml"] = {"no": "段"}
 FILE_LABELS["impact-reviews.yaml"] = {"on": "確かめた日"}   # 影響の確かめの記録
 # フェーズ完了台帳（tools/phase_close.py）。phases は業務要件では「業務の区分」なので、このファイルでは別の見出し
+FILE_LABELS["functional-requirements.yaml"] = {"summary": "できること", "group": "業務の組", "no_screen": "画面が無い理由"}   # 画面と使う人の表の任意の欄
 FILE_LABELS["phases.yaml"] = {
     "phases": "フェーズ", "conditions": "完了の条件", "phase": "フェーズ", "status": "状態", "gate": "フェーズゲート",
     "plan_start": "開始（予定）", "plan_end": "完了（予定）", "actual_start": "開始（実績）", "actual_end": "完了（実績）",
@@ -194,7 +199,7 @@ SCHEMA_LABELS = {
     "actual_end": "完了（実績）", "actual_start": "開始（実績）", "address": "住所", "addressed": "対応内容", "api": "API",
     "applied_on": "反映日", "applies": "適用先", "approach": "進め方", "approve": "承認者", "approved_by": "承認者",
     "approved_on": "承認日", "approver": "承認者", "areas": "領域", "as_of": "基準の日", "asked": "問合せ先", "aspect": "観点",
-    "assess": "評価の仕方", "asset": "資産", "assets": "資産", "at": "日時", "attr": "属性", "attributes": "属性",
+    "assess": "評価の仕方", "asset": "資産", "assets": "資産", "at": "日時", "at_least_one": "必ず 1 件以上ある根拠", "attr": "属性", "attributes": "属性",
     "author": "作成者", "auto_note": "ツールの注記", "automation": "自動化の方針", "backend": "バックエンドの処理",
     "baseline_commit": "基準のコミット", "baseline_on": "基準を取った日", "behavior": "振る舞い", "behaviors": "現行の振る舞い",
     "business": "業務の名前", "by_phase": "工程ごとの内訳", "by_type": "種類ごとの内訳", "calculated": "算出結果",
@@ -208,7 +213,7 @@ SCHEMA_LABELS = {
     "defect_rate": "障害の割合と密度", "defects": "障害管理", "delay_days": "遅延日数", "density": "密度", "diagram": "図",
     "dictionary": "データ項目の辞書", "direction": "送受の区分", "docs": "対象の文書", "done": "完了の条件", "downtime": "停止時間",
     "encoding": "文字コード", "entities": "エンティティ", "entity": "エンティティ", "entry": "開始の条件", "env_id": "環境の ID",
-    "environment": "環境", "error": "エラー", "escalation": "エスカレーション", "events": "画面の操作と処理", "evidence": "根拠",
+    "environment": "環境", "er_columns": "図の箱の置き場所", "er_layout": "ER 図の箱の置き場所", "error": "エラー", "escalation": "エスカレーション", "events": "画面の操作と処理", "evidence": "根拠",
     "exit": "終了の条件", "expected": "期待する結果", "fallback": "切り戻し", "field": "項目", "fields": "入出力の項目",
     "findings": "指摘", "fix_by": "是正期限", "fk": "外部キー", "floor": "下限", "folder": "フォルダ", "folders": "フォルダ",
     "format": "形式", "function": "関数の名前", "functions_excluded": "要らないとした共通の機能", "fx": "為替",
@@ -1632,7 +1637,7 @@ def figures_html(p: dict, data: dict, doc_id: str) -> tuple[str, int]:
         if kind == "swimlane" and not f.get("of"):
             bps = (data.get("business-requirements") or {}).get("processes") if isinstance(data.get("business-requirements"), dict) else None
             targets = [str(bp.get("id")) for bp in bps or [] if isinstance(bp, dict) and bp.get("id")] or [None]
-        elif kind in ("er", "er_physical") and not f.get("of"):   # ER 図は主題領域ごと（論理は多いときだけ）
+        elif kind in ("er", "er_physical") and not f.get("of"):   # ER 図は主題領域ごと
             import design_figs
             targets = design_figs.er_targets(kind, data)
         for of in targets:
@@ -2909,6 +2914,7 @@ def render(root: pathlib.Path, out: pathlib.Path, today: str | None = None, slid
     dropped: list[str] = []          # 要らなくなって消した社内用のファイル
     internal_files: list[str] = []   # 社内用のファイル（一覧には出さないが、古い生成物として消さない）
     srcs = {rel: INQ.client_view(v) if rel.endswith("inquiries.yaml") else v for rel, v in srcs.items()}   # 客先向けの成果物に内部の行を出さない
+    srcs = {rel: function_anchor.plain_view(rel, v) for rel, v in srcs.items()}   # 守る原則などの欄は「機能要件」のシートにだけ出す
     parts, no_meta = assign(catalog, srcs)
     pj_manage.use_origins(root, catalog.get("documents"))   # PJ 計画書の文書管理のフォルダ構成（分ける前の目録）と開発計画の環境（インフラ方針）
     catalog, parts, views = SUBSYS.expand(catalog, parts, srcs)   # サブシステムごとに分ける（定義が無ければ 1 冊のまま）
