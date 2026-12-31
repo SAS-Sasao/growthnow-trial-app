@@ -1270,155 +1270,155 @@ items:
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/features/sales/consignment.feature
   origin: FN-014
   file: specs/features/sales/consignment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/features/sales/shipment.feature
   origin: FN-014
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
-  result: 直した
+  fingerprint: 856050b13e74
+  from: 5f0309b8
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限の無い出荷実績が通るシナリオと、止まるシナリオを足した
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-010.yaml
   origin: FN-014
   file: specs/unit/sales/FN-010.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-012.yaml
   origin: FN-014
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-013.yaml
   origin: FN-014
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-014.yaml
   origin: FN-014
   file: specs/unit/sales/FN-014.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
-  result: 直した
+  fingerprint: 856050b13e74
+  from: 5f0309b8
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 通る UT-1685 と止まる UT-1686 を足した。UT-196 はロット番号が空の例で、期待は変わらない
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-016.yaml
   origin: FN-014
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-017.yaml
   origin: FN-014
   file: specs/unit/sales/FN-017.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-022.yaml
   origin: FN-014
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-030.yaml
   origin: FN-014
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-032.yaml
   origin: FN-014
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-039.yaml
   origin: FN-014
   file: specs/unit/sales/FN-039.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/unit/sales/FN-041.yaml
   origin: FN-014
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2da1310b5779
-  from: 864975ee
+  fingerprint: 856050b13e74
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: DC-229>docs/02-design/01-functions/batches.yaml
   origin: DC-229
   file: docs/02-design/01-functions/batches.yaml
@@ -1908,108 +1908,383 @@ items:
   file: docs/02-design/00-architecture/architecture.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
+  fingerprint: bb7670b68127
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/01-functions/batches.yaml
   origin: FN-014
   file: docs/02-design/01-functions/batches.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
-  result: 直した
+  fingerprint: bb7670b68127
+  from: 5f0309b8
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/01-functions/functions.yaml
   origin: FN-014
   file: docs/02-design/01-functions/functions.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
-  result: 直した
+  fingerprint: bb7670b68127
+  from: 5f0309b8
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/02-screens/screens.yaml
   origin: FN-014
   file: docs/02-design/02-screens/screens.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
+  fingerprint: bb7670b68127
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/03-interfaces/interfaces.yaml
   origin: FN-014
   file: docs/02-design/03-interfaces/interfaces.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
-  result: 直した
+  fingerprint: bb7670b68127
+  from: 5f0309b8
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/05-modules/modules.yaml
   origin: FN-014
   file: docs/02-design/05-modules/modules.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
+  fingerprint: bb7670b68127
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/06-tests/external-tests.yaml
   origin: FN-014
   file: docs/02-design/06-tests/external-tests.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
+  fingerprint: bb7670b68127
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>docs/02-design/06-tests/integration-tests.yaml
   origin: FN-014
   file: docs/02-design/06-tests/integration-tests.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
+  fingerprint: bb7670b68127
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/design/sales/openapi.yaml
   origin: FN-014
   file: specs/design/sales/openapi.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
-  result: 直した
+  fingerprint: bb7670b68127
+  from: 5f0309b8
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 出荷実績で使用期限が欠けたら止める条件を、ロット番号と使用期限の両方の管理が要る商品にそろえた
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
 - id: FN-014>specs/design/sales/rules/RL-05.yaml
   origin: FN-014
   file: specs/design/sales/rules/RL-05.yaml
   stage: 設計
   status: 確認済
-  fingerprint: 00c04e5e1173
-  from: 864975ee
+  fingerprint: bb7670b68127
+  from: 5f0309b8
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 使用期限が空のときに止まる行と欠けの扱いの行を検索した。今回の条件と食い違う行は無い
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/01-requirements/03-system/functional-requirements.yaml
+  origin: DC-231
+  file: docs/01-requirements/03-system/functional-requirements.yaml
+  stage: 要件
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 使用期限を記録する要件と指標の対象から、使用期限だけを管理する商品を外した
+- id: DC-231>docs/02-design/00-architecture/architecture.yaml
+  origin: DC-231
+  file: docs/02-design/00-architecture/architecture.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/02-design/01-functions/batches.yaml
+  origin: DC-231
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/02-design/02-screens/screens.yaml
+  origin: DC-231
+  file: docs/02-design/02-screens/screens.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/02-design/03-interfaces/interfaces.yaml
+  origin: DC-231
+  file: docs/02-design/03-interfaces/interfaces.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/02-design/05-modules/modules.yaml
+  origin: DC-231
+  file: docs/02-design/05-modules/modules.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/02-design/06-tests/external-tests.yaml
+  origin: DC-231
+  file: docs/02-design/06-tests/external-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>docs/02-design/06-tests/integration-tests.yaml
+  origin: DC-231
+  file: docs/02-design/06-tests/integration-tests.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/design/sales/openapi.yaml
+  origin: DC-231
+  file: specs/design/sales/openapi.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/design/sales/rules/RL-05.yaml
+  origin: DC-231
+  file: specs/design/sales/rules/RL-05.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/features/sales/billing.feature
+  origin: DC-231
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/features/sales/consignment.feature
+  origin: DC-231
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/features/sales/shipment.feature
+  origin: DC-231
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-010.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-012.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-013.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-013.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-014.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-016.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-016.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-017.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-017.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-022.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-030.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-030.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-032.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-039.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-039.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: DC-231>specs/unit/sales/FN-041.yaml
+  origin: DC-231
+  file: specs/unit/sales/FN-041.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 487fa70a779b
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
+- id: BR-008>specs/features/sales/shipment.feature
+  origin: BR-008
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: a91f29bde90f
+  from: 5f0309b8
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 記録の対象から外すのは、DC-229 でそろえた今の動き（ロットなしの行に付け、使用期限を持たない）のままで、下流の期待は変わらない。この商品の使用期限が残ることを期待する行は無い
