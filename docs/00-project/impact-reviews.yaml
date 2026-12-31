@@ -511,177 +511,177 @@ items:
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 請求先の登録・変更・締め日区分の確かめで、請求先照会が返す医療機関の締め日区分は見ていない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 締めの側のシナリオだけで、請求先の行を先に取る段と矛盾しない
 - id: FN-047>specs/features/sales/master.feature
   origin: FN-047
   file: specs/features/sales/master.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 請求先の登録・変更・締め日区分の確かめで、請求先照会が返す医療機関の締め日区分は見ていない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 請求先の登録・結び付け・版の衝突・締め日区分の一括の変更のシナリオを開いた。行を取る段の順と、行を取れないときの誤りに矛盾が無い
 - id: FN-047>specs/unit/sales/FN-007.yaml
   origin: FN-047
   file: specs/unit/sales/FN-007.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-008.yaml
   origin: FN-047
   file: specs/unit/sales/FN-008.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-009.yaml
   origin: FN-047
   file: specs/unit/sales/FN-009.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-016.yaml
   origin: FN-047
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 共通の検索の窓の件数と表示だけを確かめる行で、請求先の段に関わらない
 - id: FN-047>specs/unit/sales/FN-030.yaml
   origin: FN-047
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-032.yaml
   origin: FN-047
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-033.yaml
   origin: FN-047
   file: specs/unit/sales/FN-033.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-034.yaml
   origin: FN-047
   file: specs/unit/sales/FN-034.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-035.yaml
   origin: FN-047
   file: specs/unit/sales/FN-035.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-036.yaml
   origin: FN-047
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-037.yaml
   origin: FN-047
   file: specs/unit/sales/FN-037.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-047.yaml
   origin: FN-047
   file: specs/unit/sales/FN-047.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直した
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 結び付いた医療機関の締め日区分を返す仕様（UT-1640）を足した。ほかの仕様は変わらない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 締め日区分のほかの変更で請求先の行を取れないときの仕様（UT-1673）を足した。ほかの行は段の順と矛盾しない
 - id: FN-047>specs/unit/sales/FN-048.yaml
   origin: FN-047
   file: specs/unit/sales/FN-048.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: FN-047>specs/unit/sales/FN-049.yaml
   origin: FN-047
   file: specs/unit/sales/FN-049.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9719c00d8894
-  from: spec/v2
+  fingerprint: 05b29e1e4354
+  from: 46d5d830
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: 同じモジュールを使うだけで、請求先照会（足した締め日区分）は呼ばない
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じモジュールを使うだけで、請求先マスタの登録・変更の段を通らない。行ごとに開いて、版・行の取り方・誤りのコードの食い違いが無いことを確かめた
 - id: SC-35>specs/unit/sales/FN-049.yaml
   origin: SC-35
   file: specs/unit/sales/FN-049.yaml
@@ -814,3 +814,212 @@ items:
   by: 単体の仕様の担当
   'on': '2026-12-31'
   note: UT-1668 を足した
+- id: DC-222>docs/02-design/01-functions/batches.yaml
+  origin: DC-222
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 40f0e4bb9ed4
+  from: 46d5d830
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 在庫の取り込みの手順と誤りの扱いに、同じロットの行をまとめる決めを入れた
+- id: DC-222>docs/02-design/01-functions/functions.yaml
+  origin: DC-222
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 40f0e4bb9ed4
+  from: 46d5d830
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 在庫の取り込みの処理の段に、数量を足し、使用期限を決める段を入れた
+- id: DC-222>specs/features/sales/inventory.feature
+  origin: DC-222
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 40f0e4bb9ed4
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: どのシナリオもロットは 1 行ずつ。2 行以上のときは単体の仕様で確かめる
+- id: DC-222>specs/unit/sales/FN-018.yaml
+  origin: DC-222
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 40f0e4bb9ed4
+  from: 46d5d830
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1670〜1672 を足した
+- id: FN-018>specs/features/sales/inventory.feature
+  origin: FN-018
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e693032d3386
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: どのシナリオもロットは 1 行ずつで、1 行のときの取り込みは変わらない
+- id: FN-018>specs/unit/sales/FN-012.yaml
+  origin: FN-018
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e693032d3386
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: ジョブの起動と記録の共通の動きだけを確かめる行で、在庫の行のまとめ方に関わらない
+- id: FN-018>specs/unit/sales/FN-018.yaml
+  origin: FN-018
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e693032d3386
+  from: 46d5d830
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1670〜1672 を足した。ほかの行はロットが 1 行ずつで変わらない
+- id: FN-018>specs/unit/sales/FN-020.yaml
+  origin: FN-018
+  file: specs/unit/sales/FN-020.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e693032d3386
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 在庫の照会の行で、物流センターとロットごとに 1 行の在庫を読む。まとめた後の形と同じ
+- id: FN-018>specs/unit/sales/FN-041.yaml
+  origin: FN-018
+  file: specs/unit/sales/FN-041.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e693032d3386
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 保存期間を過ぎた行を消すジョブの行で、在庫の取り込みに関わらない
+- id: FN-023>specs/features/sales/access.feature
+  origin: FN-023
+  file: specs/features/sales/access.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 見える範囲のシナリオで、版に関わらない
+- id: FN-023>specs/features/sales/consignment.feature
+  origin: FN-023
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 版の衝突のシナリオ（版 1 → 訂正で 2）と、単価なしの行のシナリオが、足した段と合う
+- id: FN-023>specs/features/sales/master.feature
+  origin: FN-023
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 契約単価の承認のシナリオで、消費報告の版に関わらない
+- id: FN-023>specs/features/sales/order_rules.feature
+  origin: FN-023
+  file: specs/features/sales/order_rules.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 受注の単価の決め方と与信のシナリオで、消費報告の版に関わらない
+- id: FN-023>specs/features/sales/reports.feature
+  origin: FN-023
+  file: specs/features/sales/reports.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 操作記録を書けないときに CSV を返さないシナリオで、版に関わらない
+- id: FN-023>specs/unit/sales/FN-007.yaml
+  origin: FN-023
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 単価の決め方の行で、消費報告の版に関わらない
+- id: FN-023>specs/unit/sales/FN-020.yaml
+  origin: FN-023
+  file: specs/unit/sales/FN-020.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 在庫の照会と新しい消費報告の登録の行で、直すときの版に関わらない
+- id: FN-023>specs/unit/sales/FN-022.yaml
+  origin: FN-023
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 返品・引き上げ・棚卸差の登録の行と、古い版で直すと衝突になる行（UT-271）で、足した段と合う
+- id: FN-023>specs/unit/sales/FN-023.yaml
+  origin: FN-023
+  file: specs/unit/sales/FN-023.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 訂正の後に版 2 になる行（UT-322・324）、戻したときに版 1 のままの行、単価なしで残った報告を版 1 のまま確認する行（UT-1302）が、足した段と合う
+- id: FN-023>specs/unit/sales/FN-040.yaml
+  origin: FN-023
+  file: specs/unit/sales/FN-040.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: a1a7c2e7d903
+  from: 46d5d830
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 一覧の件数の上限と条件の誤りの行で、版に関わらない
