@@ -727,3 +727,13 @@ items:
   decided_by: [DC-180, DC-218]
   input: {利用者: jimu01, 要求: PUT /api/internal/orders/J00000000002, 受注: 受注日 2027-04-05・明細 1 は確定・PRD-0000000000000001 を数量 10・単価 1200・契約単価（版 1）, 変える数量: 明細 1 を 10 から 12, 契約単価: 1200（承認・2027-04-01 から）, 明細に足して送る項目: unit_price 1・amount 12, 与信: 限度内, 版: 1}
   expected: '400 VALIDATION_ERROR を返し、明細 1 は数量 10・単価 1,200・確定のまま、税抜合計金額も版 1 も変わらない'
+# ---- 2027-01-01 改訂（守る原則 1「営業事務は単価を書き換えない」。DC-232）
+- id: UT-1696
+  target: {module: MD-28, function: InternalRouter}
+  fn: [FN-001, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-218, DC-232]
+  input: {利用者: jimu01（営業事務）, 要求: 営業事務が使える受注の書き込みの 7 本（API-001・API-005・API-006・API-009・API-019・API-020・API-095）のそれぞれに、要る項目をそろえ、単価 unit_price 1・単価種別 price_type 標準単価・金額 amount 1 を足して送る（明細のある要求は明細の行に足す）}
+  expected: 7 本とも 400 VALIDATION_ERROR を返し、受注は 0 件のまま
