@@ -158,7 +158,8 @@ def test_プルダウンは隠しシートのリストを名前で指す(tmp_pat
     lst = wb[DL.LIST_SHEET]
     dv = ws.data_validations.dataValidation[0]
     assert dv.type == "list" and dv.formula1 == "L_risk_status" and "B2:B50" in str(dv.sqref)
-    assert dv.showErrorMessage and "docs/lists.yaml" in dv.error
+    # 客先も開く表なので、案内に作る側のファイルの名前を出さず、一覧の名前で伝える
+    assert dv.showErrorMessage and lists["risk_status"]["label"] in dv.error and ".yaml" not in dv.error
     ref = wb.defined_names["L_risk_status"].attr_text
     assert ref.startswith("'リスト'!$") and [c.value for c in next(lst.iter_cols(min_col=1, max_col=1))][1:5] == \
         lists["risk_status"]["values"][:4]
@@ -421,7 +422,7 @@ def test_業務が多く名前が長い案件の_render_の表は列が潰れな
     render.render(root, root / "deliverables", today="2026-12-19")
     # 撮る物に、潰れる形の表が入っていること（入っていなければ、下の 0 件は何も確かめていない）
     r02 = next((root / "deliverables").rglob("DOC-R02_*.html")).read_text(encoding="utf-8")
-    pair = r02[r02.index("図の対の表（業務 × 担当）"):]
+    pair = r02[r02.index("図の対の表（業務ごと）"):]
     pair = pair[:pair.index("</table>")]
     assert all(f"<td>{n}</td>" in pair for n in LONG_BUSINESS)
     assert 'class="flow-table bo-table"' in "".join(p.read_text(encoding="utf-8") for p in (root / "deliverables").rglob("DOC-R0*.html"))

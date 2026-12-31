@@ -84,6 +84,8 @@ services:
       context: .
       target: app
     image: ${COMPOSE_PROJECT_NAME}-api:dev
+    # 下の local-data に書くファイルの持ち主。既定はイメージの利用者（UID 1000）。UID の違う機械では docker/e2e-up.sh が .env に書く
+    user: "${API_UID:-1000}:${API_GID:-1000}"
     mem_limit: ${API_MEM_LIMIT:-512m}
     cpus: ${API_CPUS:-1}
     environment:

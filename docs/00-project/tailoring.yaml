@@ -2,6 +2,8 @@
 # - auto: true の行は初期値の写し（印を変えると値も変わる。書いてある値は使わない）。手で直すときは auto を消す（tailor.py set は自分で消す）
 # - create: 作成する / 作成しない / ほかで代える。show: 顧客提示 / 内部管理。pages: 出す / 出さない（書かなければ目録の既定）
 # - reason: 理由（作成しない・ほかで代える・初期値から変えたときは書く）。decided_on: 決めた日。only: その文書で作る節
+# - 社内向けの文書の pages: 出す は理由と決めた日が要る。リポジトリが公開なら Pages は誰でも読める。単金・見積・個人の名前を
+#   持つ文書は、リポジトリも Pages のサイトも非公開と確かめられたときだけ載る（公開なら Pages の組み立てが止まる）
 items:
   - {doc: DOC-R01, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # 業務要件定義書
   - {doc: DOC-R12, create: 作成する, decided_on: '2026-12-26', show: 顧客提示}  # ステークホルダー一覧
@@ -69,7 +71,7 @@ items:
   - {doc: DOC-T10, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 総合テスト仕様書
   - {doc: DOC-T09, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 受入テスト仕様書
   - {doc: DOC-P18, create: 作成する, show: 顧客提示, decided_on: '2026-12-26'}  # 変更管理台帳
-  - {doc: DOC-X05, create: 作成する, show: 内部管理, decided_on: '2026-12-26'}  # 案件概要
+  - {doc: DOC-X05, create: 作成する, show: 内部管理, pages: 出す, reason: 架空の案件の見本として、案件に途中から入る人が読む頁を公開のサイトで見せる, decided_on: '2026-12-26'}  # 案件概要
   - {doc: DOC-P19, create: 作成する, show: 内部管理, decided_on: '2026-12-26'}  # PJ 運営ガイドライン
 activities:
   - {activity: データの照合, create: 作成する, decided_on: '2026-12-26'}

@@ -28,12 +28,12 @@ items:
     text: "当社は医療機器と医療用の消耗品を扱う卸である。"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 第 1 文"}
     kind: 前提
-    route: {out_of_scope: "背景の説明で要望ではない（前提として intake の IN-001 に記録し、用語集の候補に反映）"}
+    route: {out_of_scope: "背景の説明で要望ではない（前提として入力の整理（IN-001）に記録し、用語集の候補に反映）"}
   - id: RFP-005
     text: "販売先は病院・診療所・調剤薬局で、取引はすべて企業間（BtoB）。"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 第 2 文"}
     kind: 前提
-    route: {out_of_scope: "背景の説明で要望ではない（前提として intake の IN-001 に記録し、用語集の候補 TM-020 に反映）"}
+    route: {out_of_scope: "背景の説明で要望ではない（前提として入力の整理（IN-001）に記録し、用語集の候補 TM-020 に反映）"}
   - id: RFP-006
     text: "取引先の医療機関: 約 1,200"
     source: {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1 表 取引先の医療機関"}
