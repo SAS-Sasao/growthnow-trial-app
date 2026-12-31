@@ -25,7 +25,7 @@ items:
   aspect: 入力の誤り
   error: MASTER_NOT_FOUND
   input: {ファイル: ST_0001_20270405_1115.csv（3 行のうち 1 行の商品 PRD-0000000000009999 がマスタに無い）}
-  expected: その 1 行を飛ばし、受け取りの記録に理由「マスタに無いコードです」を残す。ほかの 2 行は入れ替える。情報システム部へ 1 通知らせる
+  expected: その 1 行を飛ばし、受け取りの記録に理由「マスタに無いコードです」を残す。ほかの 2 行は入れ替える。情報システム部と本社の商品部へ 1 通知らせる
 - id: UT-231
   target: {module: MD-15, function: ImportCenterStock.execute}
   fn: [FN-018]
@@ -64,3 +64,13 @@ items:
   decided_by: [DC-194]
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/center-stocks}
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、センター在庫を返さない
+# ---- 2026-12-31 改訂（登録済みのロットと使用期限が違う行は、今のロットのまま取り込んで知らせる。DC-220）
+- id: UT-1668
+  target: {module: MD-15, function: ImportCenterStock.execute}
+  fn: [FN-018]
+  technique: 同値分割
+  aspect: 入力の誤り
+  error: LOT_EXPIRY_MISMATCH
+  decided_by: [DC-220]
+  input: {登録済みのロット: PRD-0000000000000002 × LOT-A001・使用期限 2028-03-31, ファイル: ST_0001_20270405_1100.csv（3 行。LOT-A001 の行だけ使用期限が 2028-04-30）}
+  expected: 3 行とも入れ替え、0001 × LOT-A001 は 40 になる。LOT-A001 は 1 行のまま・使用期限 2028-03-31 のまま。受け取りの記録は件数 3・状態 済で、結果に 0001・PRD-0000000000000002・LOT-A001・登録済み 2028-03-31・届いた 2028-04-30・在庫数量 40 を残す。情報システム部と本社の商品部へ 1 通知らせる

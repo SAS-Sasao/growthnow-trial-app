@@ -1656,3 +1656,43 @@ items:
     basis: []
     affects: [DOC-T01, DOC-P01]
     supersedes: []
+  - id: DC-217
+    area: 機能
+    decision: "倉庫管理システムのファイルにマスタに無いコードがあったときの知らせる先は、出荷実績では物流部と情報システム部、在庫では情報システム部と本社の商品部とする。機能の設計だけが情報システム部だけになっていたのを、バッチ・連携・テストの資料に合わせる"
+    decided_on: "2026-12-31"
+    decided_by: "開発側の責任者の決め"
+    basis: [FN-014, FN-018]
+    affects: [FN-014, FN-018, BT-04, BT-05, IF-02, IF-03, UT-197, UT-230]
+    supersedes: []
+  - id: DC-218
+    area: 方式
+    decision: "API の要求の本文に、その API の要求に無い項目（明細の中の項目も含む）があれば、読み捨てずに VALIDATION_ERROR（400）で断り、何も変えない。本文を受ける全部の API に当て、API の定義では additionalProperties: false で表す。送り手の誤りに気づけるようにするため。受注の単価と金額を送っても同じに断る"
+    decided_on: "2026-12-31"
+    decided_by: "開発側の責任者の決め"
+    basis: [NF-31]
+    affects: [MD-28, FN-001, FN-003, API-001, API-005, API-010, API-013, UT-1656, UT-1657, UT-1658, UT-1659, UT-1660, UT-1661, UT-1662]
+    supersedes: []
+  - id: DC-219
+    area: 機能
+    decision: "在庫照会の「最後に受け取った時刻」は、検索条件の物流センター（指定が無ければ全部）のセンター在庫の受信日時のうち最も新しい値とする。商品などほかの条件では変わらず、一覧が 0 件でも返す。一度も受け取っていなければ空で返し、画面は「－」と出す"
+    decided_on: "2026-12-31"
+    decided_by: "開発側の責任者の決め"
+    basis: [FN-020]
+    affects: [FN-020, API-022, SC-03, UT-1663, UT-1664, UT-1665]
+    supersedes: []
+  - id: DC-220
+    area: 機能
+    decision: "倉庫管理システムの出荷実績か在庫のファイルに、商品とロット番号が同じ登録済みのロットと使用期限が違う行があれば、取り込みは止めず、今のロットのまま取り込む（ロットの使用期限は変えない）。違う行の一覧を連携記録の結果に残し、メールで知らせる。知らせる先は DC-217 と同じ（出荷実績は物流部と情報システム部、在庫は情報システム部と本社の商品部）"
+    decided_on: "2026-12-31"
+    decided_by: "開発側の責任者の決め"
+    basis: [DC-164, DC-217]
+    affects: [FN-014, FN-018, BT-04, BT-05, IF-02, IF-03, EN-047, UT-1666, UT-1667, UT-1668]
+    supersedes: []
+  - id: DC-221
+    area: 機能
+    decision: "入金消込の割り当ては 1 行以上とし、0 行の要求は VALIDATION_ERROR（400）で断る"
+    decided_on: "2026-12-31"
+    decided_by: "開発側の責任者の決め"
+    basis: [DC-084]
+    affects: [FN-046, API-075, UT-1669]
+    supersedes: []

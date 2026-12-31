@@ -395,4 +395,22 @@ items:
   decided_by: [DC-199]
   input: {利用者: 'hosp01（医療機関「架空総合病院」H000000001 の注文の担当者 SH-08）', 要求: 'GET /api/portal/products?product_code=P0000000000000000001', 契約単価: 'P0000000000000000001 に H000000001 の 1,200（承認）と H000000002 の 1,100（承認）がある'}
   expected: 200 を返し、商品 P0000000000000000001 の単価に H000000001 の契約単価 1,200 だけを出す（H000000002 の 1,100 は返さない）
-
+# ---- 2026-12-31 改訂（単価は API-010・API-013 の要求に無い項目。社内の受注登録と同じに断る。DC-218）
+- id: UT-1659
+  target: {module: MD-28, function: PortalRouter.post_orders}
+  fn: [FN-003]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-218]
+  input: {利用者: hosp01, 要求: POST /api/portal/orders, 納品先: 1000000001-001, 明細: PRD-0000000000000001 を数量 10, 明細に足して送る項目: unit_price 1}
+  expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）を返し、受注は 0 件のまま。受付記録の処理中の行も残らない
+- id: UT-1660
+  target: {module: MD-28, function: PortalRouter.put_order}
+  fn: [FN-003]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-180, DC-218]
+  input: {利用者: hosp01, 要求: PUT /api/portal/orders/J00000000006, 受注: 明細 1 は保留・PRD-0000000000000001 を数量 3・単価 1200（版 1）, 変える数量: 明細 1 を 3 から 2, 明細に足して送る項目: unit_price 1, 版: 1}
+  expected: 400 VALIDATION_ERROR を返し、明細 1 は数量 3・単価 1,200・保留のまま、版 1 のまま

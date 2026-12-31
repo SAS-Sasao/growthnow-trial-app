@@ -25,7 +25,7 @@ fields:
 - {name: 病院名, area: 見出し, io: 表示, maps_to: 医療機関.医療機関名, type: string(100), check: ログインした人の所属の病院}
 - {name: GS1 バーコード番号, area: 読み取り, io: 入力, maps_to: 商品.GS1 バーコード番号, type: string(14), check: カメラで読む。読めなければ手で入れる（読取方法が手入力になる。DC-149）}
 - {name: ロット番号, area: 読み取り, io: 入力, maps_to: ロット.ロット番号, type: string(40), check: ロット番号を管理しない商品は空}
-- {name: 使用期限, area: 読み取り, io: 入力, maps_to: ロット.使用期限, type: date}
+- {name: 使用期限, area: 読み取り, io: 入力, maps_to: ロット.使用期限, type: date, check: 画面で読み合わせるための欄。消費報告（API-025）では送らない}
 - {name: シリアル番号, area: 読み取り, io: 入力, maps_to: 消費報告明細.シリアル番号, type: string(40), check: シリアル番号のある商品だけ}
 - {name: 商品名, area: 使った分, io: 表示, maps_to: 商品.商品名, type: string(200)}
 - {name: 預託在庫の残り, area: 使った分, io: 表示, maps_to: 預託在庫.預託数量, type: integer, check: 最小単位}

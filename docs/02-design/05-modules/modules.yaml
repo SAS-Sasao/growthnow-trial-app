@@ -463,6 +463,7 @@ items:
   - {name: InternalRouter, kind: アダプタ, note: 社内向けの API}
   - {name: PortalRouter, kind: アダプタ, note: 医療機関向けの API}
   - {name: IdempotencyKeyHeader, kind: アダプタ, note: Idempotency-Key の見出しを受けてユースケースへ渡す（DP-09）}
+  - {name: RequestBody, kind: アダプタ, note: 要求の本文の型の元。要求に無い項目（明細の中も）があれば VALIDATION_ERROR で断る。本文を受ける全部の API の型がこれを継ぐ（DC-218）}
   - {name: OriginGuard, kind: アダプタ, note: "更新の API で、Origin の見出しを比べる。/api/internal は PUBLIC_URL_INTERNAL だけ、/api/portal は PUBLIC_URL_PORTAL だけ、両方が使う API は 2 つとも許す。違うときと見出しが無いときは 403 FORBIDDEN。Host の見出しとは比べない（DC-188・DC-190・DC-191）"}
   - {name: ResponseHeaders, kind: アダプタ, note: "応答の見出し（Content-Security-Policy・X-Content-Type-Options・Cache-Control no-store。本番は HTTP Strict Transport Security も）を付ける（DC-191）"}
   - {name: ClientAddress, kind: アダプタ, note: "接続元のアドレスを決める。本番はロードバランサーが付けた X-Forwarded-For の最後の値、手元は接続の相手（DC-191）"}

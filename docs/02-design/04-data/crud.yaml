@@ -124,7 +124,7 @@ items:
 - {fn: FN-014, entity: ロット, ops: CR}
 - {fn: FN-014, entity: 出荷指示ヘッダ, ops: R}
 - {fn: FN-014, entity: 出荷指示明細, ops: RU, decided_by: [DC-071]}   # 引当結果を入れる（DC-071・INQ-173）
-- {fn: FN-014, entity: 送信待ち, ops: C, decided_by: [DC-070, DC-071]}   # 短期限品の違反・欠品・打ち切った明細・取り込まずに止めたファイルの知らせのメール
+- {fn: FN-014, entity: 送信待ち, ops: C, decided_by: [DC-070, DC-071]}   # 短期限品の違反・欠品・打ち切った明細・取り込まずに止めたファイル・使用期限が違う行の知らせのメール
 - {fn: FN-014, entity: 受注明細, ops: RU}
 - {fn: FN-014, entity: 預託在庫, ops: CRU}
 - {fn: FN-014, entity: 商品, ops: R}
@@ -140,7 +140,7 @@ items:
 - {fn: FN-018, entity: ロット, ops: CR}
 - {fn: FN-018, entity: 商品, ops: R}
 - {fn: FN-018, entity: 物流センター, ops: R}
-- {fn: FN-018, entity: 送信待ち, ops: C}   # マスタに無い行を飛ばした知らせのメール
+- {fn: FN-018, entity: 送信待ち, ops: C}   # マスタに無い行を飛ばした知らせと、使用期限が違う行の知らせのメール
 - {fn: FN-019, entity: センター在庫, ops: C}
 - {fn: FN-019, entity: ロット, ops: C}
 - {fn: FN-020, entity: センター在庫, ops: R}

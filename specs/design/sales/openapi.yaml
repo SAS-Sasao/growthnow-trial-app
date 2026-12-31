@@ -16,6 +16,8 @@
 # 2026-12-24: 改訂の 6 回目（仮置きの答え DC-103〜175 の反映と要件の追加 DC-175）。パスワード API-102〜106・営業日カレンダー API-107〜109・請求書発行元設定 API-110・111・ヘルプ API-112 を足した。
 #   ログインのロックと仮のパスワード、病院部署コード・税区分の版・請求先ごとの与信限度・単価なし・欠品・締め日区分の確認、一覧と CSV の上限を反映した
 # 2026-12-26: 改訂の 8 回目（DC-208）。請求先照会 API-049 の結び付いた医療機関に締め日区分、操作記録検索 API-094 に利用者の氏名とログイン ID を足した（今ある項目は変えない）
+# 2026-12-31: 改訂の 9 回目（DC-218〜221）。要求の本文の全部に additionalProperties: false を付けた（要求に無い項目は VALIDATION_ERROR）。
+#   センター在庫照会 API-022 の最後に受け取った時刻に空を許し、入金消込 API-075 の割り当てを 1 行以上にし、取り込みの知らせのコード LOT_EXPIRY_MISMATCH を足した
 openapi: 3.1.0
 info:
   title: 販売管理の API
@@ -67,7 +69,7 @@ tags:
 x-error-catalog:
 - code: VALIDATION_ERROR
   status: 400
-  when: 入力の形の誤り（型・桁・必須・範囲）
+  when: 入力の形の誤り（型・桁・必須・範囲・要求に無い項目）
   message: 入力に誤りがあります。印の付いた欄を直してください
   group: 共通
 - code: UNAUTHENTICATED
@@ -410,6 +412,11 @@ x-error-catalog:
   when: 打ち切った受注明細の出荷実績が届いた
   message: 打ち切った明細の出荷実績が届きました
   group: バッチ（API の x-error-codes には入れない）
+- code: LOT_EXPIRY_MISMATCH
+  status: なし（バッチの中。知らせと記録に使う）
+  when: 出荷実績か在庫のファイルの行の使用期限が、商品とロット番号が同じ登録済みのロットの使用期限と違う（IF-02・IF-03。DC-220）
+  message: 登録済みのロットと使用期限が違います
+  group: バッチ（API の x-error-codes には入れない）
 paths:
   /api/internal/orders:
     post:
@@ -435,6 +442,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 institution_code:
                   type: string
@@ -490,6 +498,7 @@ paths:
                   maxItems: 99
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       product_code:
                         type: string
@@ -964,6 +973,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -1504,6 +1514,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -1541,6 +1552,7 @@ paths:
                   description: 1〜99 行（DC-079）
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       line_no:
                         type: integer
@@ -1749,6 +1761,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -1952,6 +1965,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -2096,6 +2110,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -2496,6 +2511,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 institution_code:
                   type: string
@@ -2526,6 +2542,7 @@ paths:
                   description: 1〜99 行（受注登録の明細と同じ。DC-079）
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       product_code:
                         type: string
@@ -2636,6 +2653,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 destination_code:
                   type: string
@@ -2668,6 +2686,7 @@ paths:
                   maxItems: 99
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       product_code:
                         type: string
@@ -3286,6 +3305,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -3323,6 +3343,7 @@ paths:
                   description: 1〜99 行（DC-079）
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       line_no:
                         type: integer
@@ -3514,6 +3535,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -4201,6 +4223,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -4239,6 +4262,7 @@ paths:
                   description: 1〜99 行（受注登録と同じ。DC-079）
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       product_code:
                         type: string
@@ -4444,6 +4468,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -4747,7 +4772,7 @@ paths:
       - FN-020
       - FN-018
       summary: センター在庫照会
-      description: 物流センターの在庫をロット番号・使用期限ごとに見る（在庫照会 SC-03）。最後に受け取った時刻を必ず返す（受け取れていないときの FN-020 の例外）。画面は条件を入れてから呼ぶ（DC-156）
+      description: 物流センターの在庫をロット番号・使用期限ごとに見る（在庫照会 SC-03）。最後に受け取った時刻を必ず添える（受け取れていないときの FN-020 の例外。一度も受け取っていなければ空）。画面は条件を入れてから呼ぶ（DC-156）
       tags:
       - 社内向け
       x-roles:
@@ -4879,10 +4904,12 @@ paths:
                     type: integer
                     title: 条件に合う件数
                   last_received_at:
-                    type: string
+                    type:
+                    - string
+                    - 'null'
                     title: 最後に受け取った時刻
                     format: date-time
-                    description: センター在庫.受信日時
+                    description: センター在庫.受信日時。絞った物流センター（指定が無ければ全部）の中で最も新しい値。商品などほかの条件では変わらず、一覧が 0 行でも返す。一度も受け取っていなければ空（DC-219）
                     x-maps-to: センター在庫.受信日時
                 required:
                 - items
@@ -5215,12 +5242,14 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 lines:
                   type: array
                   title: 明細
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       product_code:
                         type: string
@@ -5931,12 +5960,14 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 reports:
                   type: array
                   title: 確かめる消費報告
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       report_no:
                         type: string
@@ -6077,6 +6108,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -6247,6 +6279,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -6389,6 +6422,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 institution_code:
                   type: string
@@ -6405,6 +6439,7 @@ paths:
                   title: 差の明細
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       product_code:
                         type: string
@@ -6549,6 +6584,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 order_no:
                   type: string
@@ -6673,6 +6709,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 institution_code:
                   type: string
@@ -6782,6 +6819,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 product_code:
                   type: string
@@ -7028,6 +7066,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -7330,6 +7369,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 institution_code:
                   type: string
@@ -7883,6 +7923,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -8082,6 +8123,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 destination_code:
                   type: string
@@ -8207,6 +8249,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -8329,6 +8372,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 license_type_code:
                   type: string
@@ -8452,6 +8496,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -8538,6 +8583,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -8628,6 +8674,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -8830,6 +8877,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 billing_code:
                   type: string
@@ -9101,6 +9149,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -9435,6 +9484,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 product_code:
                   type: string
@@ -9771,6 +9821,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -9944,6 +9995,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 valid_from:
                   type: string
@@ -10222,6 +10274,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 institution_code:
                   type: string
@@ -10339,6 +10392,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -10443,6 +10497,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -10543,6 +10598,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -11380,6 +11436,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -11482,6 +11539,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -11937,6 +11995,7 @@ paths:
           multipart/form-data:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 file:
                   type: string
@@ -12351,6 +12410,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -12360,8 +12420,10 @@ paths:
                 allocations:
                   type: array
                   title: 割り当て
+                  minItems: 1
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       invoice_no:
                         type: string
@@ -12508,6 +12570,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -12705,6 +12768,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 login_id:
                   type: string
@@ -12791,6 +12855,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 reason:
                   type: string
@@ -12996,6 +13061,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 reason:
                   type: string
@@ -13339,6 +13405,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 user_type:
                   type: string
@@ -13362,6 +13429,7 @@ paths:
                   x-maps-to: 利用者.ログイン ID
                 employee:
                   type: object
+                  additionalProperties: false
                   title: 社員の項目（利用者区分が社員のとき。社員番号の社員があれば直し、無ければ作る）
                   properties:
                     employee_name:
@@ -13384,6 +13452,7 @@ paths:
                       x-maps-to: 社員.メールアドレス
                 contact:
                   type: object
+                  additionalProperties: false
                   title: 医療機関担当者（区分が医療機関担当者のとき）
                   properties:
                     institution_code:
@@ -13724,6 +13793,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -13738,6 +13808,7 @@ paths:
                   x-maps-to: 利用者.ログイン ID
                 contact:
                   type: object
+                  additionalProperties: false
                   title: 医療機関担当者の項目（利用者区分が医療機関担当者のときだけ。送らない項目は変えない）
                   properties:
                     contact_status:
@@ -13773,6 +13844,7 @@ paths:
                       x-maps-to: 医療機関担当者.請求書受取
                 employee:
                   type: object
+                  additionalProperties: false
                   title: 社員の項目（利用者区分が社員のときだけ。送らない項目は変えない）
                   properties:
                     employment_status:
@@ -13875,6 +13947,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -13954,6 +14027,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -14033,6 +14107,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -14570,6 +14645,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -14663,6 +14739,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -14758,6 +14835,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 journals:
                   type: array
@@ -14765,6 +14843,7 @@ paths:
                   minItems: 1
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       journal_no:
                         type: string
@@ -14836,6 +14915,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 journals:
                   type: array
@@ -14843,6 +14923,7 @@ paths:
                   minItems: 1
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       journal_no:
                         type: string
@@ -14924,6 +15005,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -15016,6 +15098,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 login_id:
                   type: string
@@ -15062,6 +15145,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 token:
                   type: string
@@ -15126,6 +15210,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 current_password:
                   type: string
@@ -15191,6 +15276,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -15268,6 +15354,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer
@@ -15473,6 +15560,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 year:
                   type: integer
@@ -15487,6 +15575,7 @@ paths:
                   maxItems: 366
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       calendar_date:
                         type: string
@@ -15585,6 +15674,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 center_code:
                   type: string
@@ -15599,6 +15689,7 @@ paths:
                   maxItems: 366
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       calendar_date:
                         type: string
@@ -15823,6 +15914,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 version:
                   type: integer

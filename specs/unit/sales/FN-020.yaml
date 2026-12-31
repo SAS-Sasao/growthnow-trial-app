@@ -104,3 +104,28 @@ items:
   decided_by: [DC-156]
   input: {要求: GET /api/portal/consignment-stocks（tablet01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う在庫が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
+# ---- 2026-12-31 改訂（最後に受け取った時刻は、絞った物流センターの受信日時の最大。一度も無ければ空。DC-219）
+- id: UT-1663
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-219]
+  input: {利用者: jimu01, 要求: GET /api/internal/center-stocks, 商品: PRD-0000000000000003（在庫が無い）, 物流センター: '0001'}
+  expected: 200 で 0 行と、最後に受け取った時刻 2027-04-05T11:00:00+09:00 を返す（商品の条件では時刻は変わらない）
+- id: UT-1664
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-219]
+  input: {利用者: jimu01, 要求: GET /api/internal/center-stocks, センター在庫の受信日時: 0001 は 2027-04-05T11:00:00+09:00・0002 は 2027-04-05T09:30:00+09:00, 物流センターの条件: 0002 と、指定なしの 2 とおり}
+  expected: 0002 で絞ると 2027-04-05T09:30:00+09:00、指定なしなら 2 つのうち新しい 2027-04-05T11:00:00+09:00 を、最後に受け取った時刻に返す
+- id: UT-1665
+  target: {module: MD-15, function: QueryStock.execute}
+  fn: [FN-020]
+  technique: 境界値
+  aspect: 境界値
+  decided_by: [DC-219]
+  input: {利用者: jimu01, 要求: GET /api/internal/center-stocks, センター在庫: 0 件（在庫のファイルを一度も受け取っていない）}
+  expected: 200 で 0 行を返し、最後に受け取った時刻の項目は省かずに空（null）で返す
