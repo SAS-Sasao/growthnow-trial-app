@@ -79,7 +79,7 @@ items:
   - {name: SHIP_DATE, type: date, required: true, to: 出荷実績ヘッダ.出荷日, convert: YYYYMMDD（形は仮）。短期限品の確かめ（使用期限 − 出荷日 ＜ 90 日。DC-070）に使う, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: ロット.商品, convert: 商品のコードの体系は INQ-161, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: 出荷実績明細.出荷数量, convert: 単位は INQ-161, note: 仮の名前}
-  - {name: LOT_NO, type: string(40), required: false, to: ロット.ロット番号, convert: 商品とロット番号と使用期限でロットを引き、無ければ作る。ロット番号管理要否が「要る」の商品で空ならファイルを取り込まない。管理しない商品はロット区分「ロットなし」のロットに付ける, note: 仮の名前}
+  - {name: LOT_NO, type: string(40), required: false, to: ロット.ロット番号, convert: 商品とロット番号でロットを引き、無ければ使用期限を入れて作る。ロット番号管理要否が「要る」の商品で空ならファイルを取り込まない。管理しない商品はロット区分「ロットなし」のロットに付ける, note: 仮の名前}
   - {name: EXPIRY_DATE, type: date, required: false, to: ロット.使用期限, convert: 使用期限管理要否が「要る」の商品で空ならファイルを取り込まない。短期限品の確かめ（使用期限 − 出荷日 ＜ 90 日。DC-070）に使う, note: 仮の名前}
   - {name: SHORTAGE_FLG, type: string(1), required: true, to: 出荷指示明細.引当結果, convert: "欠品の印。欠品の行（出荷数量 0）は引当結果を欠品にし、出荷した行は引当済にする（DC-154。印の値は仮）", note: 仮の名前}
   - {name: SERIAL_NO, type: string(40), required: false, to: 出荷実績明細.シリアル番号, convert: シリアル番号のある商品は 1 個 1 行で受ける案（送られ方は INQ-161）, note: 仮の名前}
@@ -108,7 +108,7 @@ items:
   fields:
   - {name: CENTER_CD, type: string(20), required: true, to: センター在庫.物流センター, convert: 倉庫拠点コードで物流センターを引く, note: 仮の名前}
   - {name: ITEM_CD, type: string(20), required: true, to: ロット.商品, convert: 商品のコードの体系は INQ-161, note: 仮の名前}
-  - {name: LOT_NO, type: string(40), required: false, to: ロット.ロット番号, convert: 商品とロット番号と使用期限でロットを引き、無ければ作る。空ならロット区分「ロットなし」のロット, note: 仮の名前}
+  - {name: LOT_NO, type: string(40), required: false, to: ロット.ロット番号, convert: 商品とロット番号でロットを引き、無ければ使用期限を入れて作る。空ならロット区分「ロットなし」のロット, note: 仮の名前}
   - {name: EXPIRY_DATE, type: date, required: false, to: ロット.使用期限, note: 仮の名前}
   - {name: QTY, type: integer, required: true, to: センター在庫.在庫数量, convert: 単位は INQ-161, note: 仮の名前}
   - {name: AS_OF, type: timestamp, required: true, to: センター在庫.在庫基準日時, convert: 相手が在庫を数えた時刻（JST）, note: 仮の名前}
