@@ -863,19 +863,19 @@ items:
   file: specs/features/sales/inventory.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e693032d3386
-  from: 46d5d830
+  fingerprint: 1c392ea9f6f0
+  from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2026-12-31'
-  note: どのシナリオもロットは 1 行ずつで、1 行のときの取り込みは変わらない
+  note: 同じロットの行が 2 つ以上のシナリオと、使用期限が違うシナリオは無く、1 行のときの取り込みは変わらない
 - id: FN-018>specs/unit/sales/FN-012.yaml
   origin: FN-018
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e693032d3386
-  from: 46d5d830
+  fingerprint: 1c392ea9f6f0
+  from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2026-12-31'
@@ -885,19 +885,19 @@ items:
   file: specs/unit/sales/FN-018.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e693032d3386
-  from: 46d5d830
+  fingerprint: 1c392ea9f6f0
+  from: 429a3f6
   result: 直した
   by: 単体の仕様の担当
   'on': '2026-12-31'
-  note: UT-1670〜1672 を足した。ほかの行はロットが 1 行ずつで変わらない
+  note: UT-1674〜1677・1680・1681 を足した。UT-1668・1671・1672 は前に同じ違いが無い例で、1 通知らせる期待のままでよい
 - id: FN-018>specs/unit/sales/FN-020.yaml
   origin: FN-018
   file: specs/unit/sales/FN-020.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e693032d3386
-  from: 46d5d830
+  fingerprint: 1c392ea9f6f0
+  from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2026-12-31'
@@ -907,12 +907,12 @@ items:
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e693032d3386
-  from: 46d5d830
+  fingerprint: 1c392ea9f6f0
+  from: 429a3f6
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2026-12-31'
-  note: 保存期間を過ぎた行を消すジョブの行で、在庫の取り込みに関わらない
+  note: 保存期間を過ぎた行を消すジョブの行。連携記録は消す対象に無く、初回の見分けに使う行は残る
 - id: FN-023>specs/features/sales/access.feature
   origin: FN-023
   file: specs/features/sales/access.feature
@@ -1023,3 +1023,399 @@ items:
   by: 単体の仕様の担当
   'on': '2026-12-31'
   note: 一覧の件数の上限と条件の誤りの行で、版に関わらない
+- id: DC-224>docs/02-design/01-functions/batches.yaml
+  origin: DC-224
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 25d00b2377a8
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: BT-05 の手順に、ロットなしの行の数量を足すことを入れた
+- id: DC-224>docs/02-design/01-functions/functions.yaml
+  origin: DC-224
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 25d00b2377a8
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: FN-018 のまとめる段に、ロットなしの行を入れた
+- id: DC-224>specs/features/sales/inventory.feature
+  origin: DC-224
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 25d00b2377a8
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 「消耗品 Z」は 1 行だけのシナリオで、期待と矛盾しない。2 行のときは UT-1674 で確かめる
+- id: DC-224>specs/unit/sales/FN-018.yaml
+  origin: DC-224
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 25d00b2377a8
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1674 を足した。ほかの行は前に同じ違いが無い・同じロットが 1 行の例で、期待は変わらない
+- id: DC-225>docs/02-design/01-functions/batches.yaml
+  origin: DC-225
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 0532f21eda76
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: BT-05 の手順と誤りの扱いに、全部の物流センターの行で使用期限を決めることを入れた
+- id: DC-225>docs/02-design/01-functions/functions.yaml
+  origin: DC-225
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 0532f21eda76
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: FN-018 で、数量をまとめる段と使用期限を決める段を分け、使用期限はファイル全部の行で決めるようにした
+- id: DC-225>specs/features/sales/inventory.feature
+  origin: DC-225
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 0532f21eda76
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 同じロットが 2 つの物流センターに出るシナリオは無い。UT-1675 で確かめる
+- id: DC-225>specs/unit/sales/FN-018.yaml
+  origin: DC-225
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 0532f21eda76
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1675 を足した。ほかの行は前に同じ違いが無い・同じロットが 1 行の例で、期待は変わらない
+- id: DC-226>docs/02-design/01-functions/batches.yaml
+  origin: DC-226
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 248906a481ec
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: BT-05 の手順と誤りの扱いに、使用期限が空の行と混じるときの扱いを入れた
+- id: DC-226>docs/02-design/01-functions/functions.yaml
+  origin: DC-226
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 248906a481ec
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: FN-018 の使用期限を決める段と、違う行を集める段に、空の行の扱いを入れた
+- id: DC-226>specs/features/sales/inventory.feature
+  origin: DC-226
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 248906a481ec
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 管理する商品の行はどれも使用期限が入っている。空と混じるときは UT-1676・1677 で確かめる
+- id: DC-226>specs/unit/sales/FN-018.yaml
+  origin: DC-226
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 248906a481ec
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1676・1677 を足した。ほかの行は前に同じ違いが無い・同じロットが 1 行の例で、期待は変わらない
+- id: DC-227>docs/02-design/01-functions/batches.yaml
+  origin: DC-227
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 14ec3114155a
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: BT-04 の手順と誤りの扱いに、まだ無いロットの使用期限の決め方を入れた
+- id: DC-227>docs/02-design/01-functions/functions.yaml
+  origin: DC-227
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 14ec3114155a
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: FN-014 に使用期限を決める段を足し、短期限品の確かめ・違う行の確かめ・ロットを作る段をその値に合わせた
+- id: DC-227>specs/features/sales/billing.feature
+  origin: DC-227
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 14ec3114155a
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 一部出荷を出荷した締めで請求するシナリオで、ロットの使用期限に関わらない
+- id: DC-227>specs/features/sales/shipment.feature
+  origin: DC-227
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 14ec3114155a
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 出荷実績のシナリオを開いた。同じロットの 2 行（シリアル番号の例）は使用期限が同じで、ほかは 1 行ずつなので期待は変わらない。短期限品の 89 日・90 日の例もロットは 1 行
+- id: DC-227>specs/unit/sales/FN-010.yaml
+  origin: DC-227
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 14ec3114155a
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 打ち切った明細の照会の行（UT-1035）で、出荷実績の取り込みに関わらない
+- id: DC-227>specs/unit/sales/FN-014.yaml
+  origin: DC-227
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 14ec3114155a
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1678・1679 を足した。ほかの行はまだ無いロットが 1 行ずつか、使用期限が同じ行で、期待は変わらない
+- id: DC-228>docs/02-design/01-functions/batches.yaml
+  origin: DC-228
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 88e6f42e068a
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: BT-05 の手順・誤りの扱い・流し直しに、初回だけ知らせることを入れた
+- id: DC-228>docs/02-design/01-functions/functions.yaml
+  origin: DC-228
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 88e6f42e068a
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: FN-018 に前の連携記録を読む段を足し、知らせの段を初回の組だけにした
+- id: DC-228>specs/features/sales/inventory.feature
+  origin: DC-228
+  file: specs/features/sales/inventory.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 88e6f42e068a
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 使用期限の違いを知らせるシナリオは無い。UT-1680・1681 で確かめる
+- id: DC-228>specs/unit/sales/FN-018.yaml
+  origin: DC-228
+  file: specs/unit/sales/FN-018.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 88e6f42e068a
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1680・1681 を足した。ほかの行は前に同じ違いが無い・同じロットが 1 行の例で、期待は変わらない
+- id: FN-014>specs/features/sales/billing.feature
+  origin: FN-014
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 一部出荷を出荷した締めで請求するシナリオで、ロットの使用期限に関わらない
+- id: FN-014>specs/features/sales/consignment.feature
+  origin: FN-014
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 短期限の預託在庫を営業へ知らせるシナリオで、今のロットの使用期限を読むだけ。取り込みの段に関わらない
+- id: FN-014>specs/features/sales/shipment.feature
+  origin: FN-014
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 出荷実績のシナリオを開いた。同じロットの 2 行（シリアル番号の例）は使用期限が同じで、ほかは 1 行ずつなので期待は変わらない。短期限品の 89 日・90 日の例もロットは 1 行
+- id: FN-014>specs/unit/sales/FN-010.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 打ち切った明細の照会の行（UT-1035）で、出荷実績の取り込みに関わらない
+- id: FN-014>specs/unit/sales/FN-012.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 出荷指示の作成とジョブ記録の行で、出荷実績の取り込みに関わらない
+- id: FN-014>specs/unit/sales/FN-013.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-013.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 出荷指示の送り・送り直し・送信中止・出荷停止の行で、出荷実績の取り込みに関わらない
+- id: FN-014>specs/unit/sales/FN-014.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: UT-1678・1679 を足した。ほかの行はまだ無いロットが 1 行ずつか、使用期限が同じ行で、期待は変わらない
+- id: FN-014>specs/unit/sales/FN-016.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-016.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 了承の登録・欠品の反映・短期限の預託在庫の一覧の行で、まだ無いロットを作る段に関わらない
+- id: FN-014>specs/unit/sales/FN-017.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-017.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 保管へ移す行と請求状態の行で、使用期限はロットの値を写すだけ
+- id: FN-014>specs/unit/sales/FN-022.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 返品の状態の行で、出荷実績の取り込みに関わらない
+- id: FN-014>specs/unit/sales/FN-030.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-030.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 出荷停止の登録の行で、使用期限に関わらない
+- id: FN-014>specs/unit/sales/FN-032.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-032.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 短期限品了承の版の衝突と医療機関が無いときの行で、取り込みに関わらない
+- id: FN-014>specs/unit/sales/FN-039.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-039.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 出荷一覧の件数の上限・条件の誤り・操作記録の行で、取り込みに関わらない
+- id: FN-014>specs/unit/sales/FN-041.yaml
+  origin: FN-014
+  file: specs/unit/sales/FN-041.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: ffdd9c09ef64
+  from: 429a3f6
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 保存期間を過ぎた行を消すジョブの行で、取り込みに関わらない
