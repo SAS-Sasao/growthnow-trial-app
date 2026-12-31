@@ -33,7 +33,7 @@ items:
   inquiry: [INQ-028, INQ-081, INQ-008, INQ-003, INQ-005, INQ-035, INQ-037, INQ-043, INQ-071, INQ-072, INQ-083, INQ-084, INQ-086, INQ-092, INQ-153, INQ-154, INQ-192]
   question: [Q-01, Q-02, Q-15]
   source: [RFP-013, RFP-029, RFP-021]
-  decided_by: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-033, DC-054, DC-056, DC-109, DC-137, DC-138, DC-157, DC-169, DC-171, DC-172, DC-230]
+  decided_by: [DC-021, DC-022, DC-023, DC-024, DC-025, DC-026, DC-027, DC-028, DC-029, DC-030, DC-033, DC-054, DC-056, DC-109, DC-137, DC-138, DC-157, DC-169, DC-171, DC-172, DC-232]
   when: ['出荷指示を送る前に、変更か取り消しの連絡を受けたとき。', '出荷指示を送った後に、出せなくなった明細を打ち切るとき。']
   principles:
   - number: 1
@@ -659,7 +659,7 @@ items:
   inquiry: [INQ-020, INQ-081, INQ-114, INQ-179, INQ-180]
   question: [Q-08]
   source: [RFP-057]
-  decided_by: [DC-003, DC-030, DC-045, DC-156, DC-158, DC-231]
+  decided_by: [DC-003, DC-030, DC-045, DC-156, DC-158, DC-233]
   when: ['日々、受注の状態（保留・受注残など）を確かめるとき。', '締め日の翌営業日と月末に、受注をまとめて出すとき。']
   main_br: BR-020
 - id: FN-039
