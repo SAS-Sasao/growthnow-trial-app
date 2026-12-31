@@ -857,6 +857,8 @@ screens:
   label: 受注登録
   users: [SH-02]
   purpose: 営業事務が電話・FAX で受けた注文を受注として登録する。契約の単価・販売の許可・緊急の受注の見分けは登録のときにシステムが当てる
+  summary: 電話・FAX の注文を登録
+  group: 受注
   type: 登録・更新
   device: [PC]
   functions: [FN-001, FN-007, FN-008, FN-011]
@@ -870,6 +872,8 @@ screens:
   label: Web 注文
   users: [SH-08]
   purpose: 医療機関の担当者が Web から注文を出す（スマートフォンでも使う）
+  summary: Web で注文する
+  group: 注文
   type: 登録・更新
   device: [PC, スマートフォン]
   functions: [FN-003, FN-007, FN-008, FN-011]
@@ -882,6 +886,8 @@ screens:
   name: 在庫照会
   users: [SH-01, SH-02, SH-03]
   purpose: 物流センターの在庫をロット番号・使用期限ごとに見る
+  summary: 在庫の数を見る
+  group: 在庫・預託
   type: 照会
   device: [PC]
   functions: [FN-020]
@@ -895,6 +901,8 @@ screens:
   label: 消費報告
   users: [SH-09]
   purpose: 医療機関の担当者（預託在庫を置く病院）が預託在庫を使った分をタブレットで入力し、請求対象にする
+  summary: 預託在庫の消費を報告する
+  group: 預託
   type: 登録・更新
   device: [タブレット]
   functions: [FN-023]
@@ -907,6 +915,8 @@ screens:
   name: 回収対象検索
   users: [SH-05, SH-01]
   purpose: 商品とロット番号を指定して、出荷した医療機関・数量・出荷日と預託在庫の残りの一覧を出す
+  summary: 回収の対象の納入先を探す
+  group: 回収
   type: 照会
   device: [PC]
   functions: [FN-030, FN-031]
@@ -921,6 +931,8 @@ screens:
   label: 医療機関マスタ
   users: [SH-02, SH-04, SH-05, SH-01, SH-06]
   purpose: 医療機関に販売の許可の種類と有効期限・90 日未満の了承・与信の限度・請求先を登録・変更する
+  summary: 医療機関と出荷の了承を登録
+  group: マスタ
   type: 登録・更新
   device: [PC]
   functions: [FN-032, FN-047, FN-016]
@@ -934,6 +946,8 @@ screens:
   label: 商品マスタ
   users: [SH-20]
   purpose: 商品に医療機器の分類と GS1 のバーコードの番号を登録・変更する
+  summary: 商品を登録
+  group: マスタ
   type: 登録・更新
   device: [PC]
   functions: [FN-034]
@@ -947,6 +961,8 @@ screens:
   label: 契約単価
   users: [SH-02, SH-01]
   purpose: 契約の単価を医療機関 × 商品 × 期間で入力し、営業所長が承認する
+  summary: 医療機関ごとの契約単価を登録
+  group: マスタ
   type: 登録・更新
   device: [PC]
   functions: [FN-036]
@@ -960,6 +976,8 @@ screens:
   label: 保留受注承認
   users: [SH-19]
   purpose: 与信の限度を超えた・販売の許可を確かめられない受注を、承認して確定するか、承認せずに取り消す
+  summary: 与信の限度を超えた受注の承認
+  group: 受注
   type: 承認
   device: [PC]
   functions: [FN-009]
@@ -973,6 +991,8 @@ screens:
   label: 帳票出力
   users: [SH-01, SH-02, SH-03, SH-04]
   purpose: 受注の一覧・出荷の一覧・預託在庫の消費の一覧を出す
+  summary: 受注・出荷・消費の一覧を出す
+  group: 帳票
   type: 帳票の出力
   device: [PC]
   functions: [FN-038, FN-039, FN-040]
@@ -985,6 +1005,7 @@ screens:
   name: ログイン
   users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20, SH-04, SH-06, SH-10, SH-21, SH-22]
   purpose: 使う人を確かめ、役割で見られる・できる範囲を絞る
+  summary: ログインする
   type: ログイン・認証
   to: [SC-14, SC-15, SC-31, SC-32]
   device: [PC, スマートフォン, タブレット]
@@ -999,6 +1020,8 @@ screens:
   label: 入金消込
   users: [SH-04]
   purpose: 銀行の入金の明細を取り込み、請求書の番号と金額が合わない入金を請求書に結び付けて消し込む
+  summary: 入金の明細を取り込み、請求に当てる
+  group: 請求・入金
   type: 登録・更新
   device: [PC]
   functions: [FN-045, FN-046]
@@ -1012,6 +1035,8 @@ screens:
   label: 請求書ダウンロード
   users: [SH-10]
   purpose: 医療機関の請求書の受け手が、発行の知らせを受けて自分の請求先の請求書の PDF を取り出す
+  summary: 請求書を受け取る
+  group: 請求
   type: 帳票の出力
   device: [PC]
   functions: [FN-026]
@@ -1026,6 +1051,7 @@ screens:
   label: 社内メニュー
   users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-21, SH-22]
   purpose: 社内の利用者がログインの後に開き、役割で使える画面へ進む。承認待ちの受注と取り込めなかった注文の知らせを出す
+  summary: 社内の画面の入口
   type: メニュー
   device: [PC]
   functions: [FN-042]
@@ -1037,6 +1063,7 @@ screens:
   label: 医療機関メニュー
   users: [SH-08, SH-09, SH-10]
   purpose: 医療機関の担当者がログインの後に開き、注文・消費の報告・請求書へ進む
+  summary: 医療機関の画面の入口
   type: メニュー
   device: [PC, スマートフォン, タブレット]
   functions: [FN-042]
@@ -1047,6 +1074,8 @@ screens:
   name: 受注検索・一覧
   users: [SH-01, SH-02, SH-03]
   purpose: 受注を医療機関・商品・日付・状態で探し、選んで中身を見る
+  summary: 受注を探して一覧で見る
+  group: 受注
   type: 検索と一覧
   device: [PC]
   functions: [FN-010]
@@ -1057,6 +1086,8 @@ screens:
   name: 受注照会
   users: [SH-01, SH-02, SH-03, SH-19]
   purpose: 受注の明細・状態・出荷の実績を見る。確定の前なら直しへ、保留なら承認へ進む
+  summary: 受注 1 件の内容と状態を見る
+  group: 受注
   type: 照会
   device: [PC]
   functions: [FN-010]
@@ -1069,6 +1100,8 @@ screens:
   label: 注文履歴
   users: [SH-08]
   purpose: 医療機関の担当者が自分の医療機関の注文と状態を探して見る。確定の前なら直しへ進む
+  summary: 出した注文を見る
+  group: 注文
   type: 検索と一覧
   device: [PC, スマートフォン]
   functions: [FN-003]
@@ -1079,6 +1112,8 @@ screens:
   name: 預託在庫消費一覧
   users: [SH-01, SH-21]
   purpose: 病院ごとの預託在庫の消費の報告を探して見る
+  summary: 預託在庫の消費を一覧で見る
+  group: 在庫・預託
   type: 検索と一覧
   device: [PC]
   functions: [FN-022]
@@ -1088,6 +1123,8 @@ screens:
   name: 請求書検索・一覧
   users: [SH-04, SH-22]
   purpose: 請求書を請求先・締めの日・入金の状態で探し、入金の消し込みへ進む
+  summary: 請求書を探して出す
+  group: 請求・入金
   type: 検索と一覧
   device: [PC]
   functions: [FN-026]
@@ -1098,6 +1135,8 @@ screens:
   name: マスタ一覧
   users: [SH-02, SH-04, SH-20, SH-01, SH-05, SH-06]
   purpose: 医療機関・商品・契約の単価のマスタを探して選び、登録・変更へ進む
+  summary: マスタの一覧から各マスタを開く
+  group: マスタ
   type: マスタの保守
   device: [PC]
   functions: [FN-032, FN-034, FN-036, FN-047]
@@ -1109,6 +1148,8 @@ screens:
   name: 利用者・権限管理
   users: [SH-06]
   purpose: 利用者の登録・停止と、役割（見られる・できる範囲）の割り当てをする。仮のパスワードの発行と、ログイン失敗ロックの解除もここで行う
+  summary: 利用者と権限の登録、ロックの解除
+  group: 設定・管理
   type: 利用者と権限
   device: [PC]
   functions: [FN-042, FN-050, FN-051]
@@ -1119,6 +1160,8 @@ screens:
   name: 操作記録照会
   users: [SH-06]
   purpose: 誰がいつ何をしたかの記録を条件で探して見る
+  summary: 操作の記録を探す
+  group: 設定・管理
   type: 照会
   device: [PC]
   functions: [FN-043]
@@ -1129,6 +1172,8 @@ screens:
   label: 取込エラー注文
   users: [SH-02]
   purpose: EDI から取り込めなかった注文のデータと理由を見て、受注の登録で直す
+  summary: 取り込めなかった EDI の注文を直す
+  group: 受注
   type: 取り込み
   device: [PC]
   functions: [FN-006]
@@ -1141,6 +1186,8 @@ screens:
   name: 返品登録
   users: [SH-02]
   purpose: 医療機関から戻った商品を、元の受注の明細に結び付けてロット番号ごとに記録し、物流センターの在庫を直す。次の締めでマイナスの請求の明細にする
+  summary: 返品を登録
+  group: 在庫・預託
   type: 登録・更新
   device: [PC]
   functions: [FN-022, FN-025]
@@ -1154,6 +1201,8 @@ screens:
   name: 引き上げ登録
   users: [TBD]
   purpose: 病院に置いた預託在庫を持ち帰った分を、ロット番号ごとに記録して預託在庫を直す
+  summary: 預託在庫の引き上げを登録
+  group: 在庫・預託
   type: 登録・更新
   device: [PC]
   functions: [FN-022]
@@ -1167,6 +1216,8 @@ screens:
   name: 棚卸差登録
   users: [SH-02]
   purpose: 営業が月 1 回の棚卸で数えた預託在庫の差を、営業事務が確かめてから消費報告として登録し、請求対象にする
+  summary: 預託在庫の棚卸の差を登録
+  group: 在庫・預託
   type: 登録・更新
   device: [PC]
   functions: [FN-022, FN-023, FN-007]
@@ -1181,6 +1232,8 @@ screens:
   name: 消費報告確認
   users: [SH-02]
   purpose: 病院が入力した消費報告を営業事務が翌営業日までに確かめて請求対象にする。締めの前なら訂正・取り消しをする
+  summary: 病院から届いた消費の報告を確かめる
+  group: 在庫・預託
   type: 承認
   device: [PC]
   functions: [FN-023, FN-022]
@@ -1195,6 +1248,8 @@ screens:
   label: 請求先マスタ
   users: [SH-04]
   purpose: 請求先（法人で一括の請求をする 12 法人を含む）を登録・変更する
+  summary: 請求先を登録
+  group: マスタ
   type: 登録・更新
   device: [PC]
   functions: [FN-047]
@@ -1208,6 +1263,7 @@ screens:
   name: パスワード再設定
   users: [SH-08, SH-09, SH-10]
   purpose: パスワードを忘れてログインできない人が再設定を申し込み、メールのリンクから新しいパスワードを決める
+  summary: 忘れたパスワードを作り直す
   type: ログイン・認証
   device: [PC, スマートフォン, タブレット]
   functions: [FN-050]
@@ -1221,6 +1277,7 @@ screens:
   name: パスワード変更
   users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22]
   purpose: ログインした本人が今のパスワードと新しいパスワードを入れて変える。仮のパスワードで最初にログインした人は、ここで変えてから使い始める。社内の認証の仕組みにつなぐ社内の利用者は、その仕組みで変える
+  summary: パスワードを変える
   type: 設定
   device: [PC, スマートフォン, タブレット]
   functions: [FN-050]
@@ -1234,6 +1291,7 @@ screens:
   name: エラー案内
   users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22]
   purpose: 権限が無い・見つからない・システムが止まっている場合に、何が起きたかと次にすること（戻る・問合せの窓口）を示す
+  summary: エラーのときの案内を見る
   type: 通知
   device: [PC, スマートフォン, タブレット]
   functions: [FN-042]
@@ -1247,6 +1305,7 @@ screens:
   name: ヘルプ・問合せ窓口
   users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22]
   purpose: 画面ごとの使い方と、問合せの窓口（連絡先と受付の時間）を見る
+  summary: 使い方と問合せ窓口を見る
   type: 照会
   device: [PC, スマートフォン, タブレット]
   functions: [FN-042]
@@ -1259,6 +1318,8 @@ screens:
   name: 営業日カレンダー登録
   users: [SH-06, SH-03]
   purpose: 祝日・卸の休みの日と、物流センターの稼働日を登録・変更する
+  summary: 営業日と休みの日を登録
+  group: 設定・管理
   type: 設定
   device: [PC]
   functions: [FN-049]
@@ -1271,6 +1332,8 @@ screens:
   name: 請求書発行元設定
   users: [SH-04]
   purpose: 請求書に載せる発注元の名称・住所・電話番号・登録番号と振込先の口座を登録・変更する
+  summary: 請求書に載せる発行元を登録
+  group: 設定・管理
   type: 設定
   device: [PC]
   functions: [FN-052]
