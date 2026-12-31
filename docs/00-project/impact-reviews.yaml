@@ -148,12 +148,12 @@ items:
   file: specs/unit/sales/FN-023.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 79452a895feb
-  from: spec/v2
+  fingerprint: 4cd897e7e00c
+  from: 5aea4a6
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  by: 単体の仕様の担当
+  'on': '2026-12-31'
+  note: 使用期限の欄に、消費報告では送らないと書いた。消費報告の仕様は使用期限を送る例を持たない
 - id: SC-06>specs/unit/sales/FN-016.yaml
   origin: SC-06
   file: specs/unit/sales/FN-016.yaml
