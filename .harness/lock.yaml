@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
-harness_version: 0.10.1
-harness_commit: b968929887f17194a5251eaedbb5076447c20c83
+harness_version: 0.11.0
+harness_commit: cce53d3af05cb05c043ca43275d1b77e29eb278a
 payload: app
 created: '2026-12-19'
 synced: '2027-01-01'
