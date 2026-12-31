@@ -10,7 +10,7 @@ tenant: false
 description: 請求の行。元は出荷実績明細・消費報告明細・返品のどれか 1 つ（明細区分で分ける）。請求書に載せた値をその時点の値で持つ
 history: {way: 持たない, reason: 締めで作った後は直さない。誤りは請求ごと取り消して新しい請求で出し直す}
 attributes:
-  - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, fk: EN-038.invoice_no}
+  - {name: 請求書番号, column: invoice_no, type: string(12), pk: true, fk: EN-038.invoice_no, at_least_one: 載せる明細が 1 つも無い請求先には請求を作らない（締めの対象の決定表）}
   - {name: 明細番号, column: line_no, type: integer, pk: true}
   - {name: 明細区分, column: line_type, type: "enum(出荷,消費,返品)", required: true}
   - {name: 出荷実績明細, column: shipment_line_id, type: bigint, fk: EN-029.shipment_line_id}

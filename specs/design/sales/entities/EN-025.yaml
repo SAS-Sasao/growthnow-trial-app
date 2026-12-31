@@ -15,7 +15,7 @@ decided_by: [DC-071, DC-074, DC-096, DC-097, DC-137, DC-146, DC-154, DC-157, DC-
 inquiry: [INQ-154, INQ-161, INQ-173, INQ-183, INQ-192, INQ-194, INQ-195]
 history: {way: 履歴テーブル}
 attributes:
-  - {name: 受注番号, column: order_no, type: string(12), pk: true, fk: EN-024.order_no}
+  - {name: 受注番号, column: order_no, type: string(12), pk: true, fk: EN-024.order_no, at_least_one: 明細が 1 行も無い受注は受け付けない（受注の登録と変更の入力の決まり）}
   - {name: 明細番号, column: line_no, type: integer, pk: true, decided_by: [DC-157], description: 1 つの受注の明細は 99 行まで}
   - {name: 受注明細 ID, column: order_line_id, type: bigint, required: true, unique: true, decided_by: [DC-088], numbering: {way: シーケンス}, description: 内部の連番（DB のシーケンス。移した受注明細は投入のときに振り、投入の後にシーケンスを進める）}
   - {name: 商品, column: product_code, type: string(20), required: true, fk: EN-018.product_code}
