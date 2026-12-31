@@ -1040,7 +1040,7 @@ screens:
   decided_by: [DC-045, DC-156]
 - id: SC-11
   name: ログイン
-  users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20, SH-04, SH-06, SH-10, SH-21, SH-22]
+  users: [SH-01, SH-02, SH-03, SH-05, SH-08, SH-09, SH-19, SH-20, SH-04, SH-06, SH-10, SH-21, SH-22, SH-23]
   purpose: 使う人を確かめ、役割で見られる・できる範囲を絞る
   summary: ログインする
   type: ログイン・認証
@@ -1086,7 +1086,7 @@ screens:
 - id: SC-14
   name: メニュー（社内）
   label: 社内メニュー
-  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-21, SH-22]
+  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-21, SH-22, SH-23]
   purpose: 社内の利用者がログインの後に開き、役割で使える画面へ進む。承認待ちの受注と取り込めなかった注文の知らせを出す
   summary: 社内の画面の入口
   type: メニュー
@@ -1312,7 +1312,7 @@ screens:
   decided_by: [DC-103, DC-107, DC-175]
 - id: SC-32
   name: パスワード変更
-  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22]
+  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22, SH-23]
   purpose: ログインした本人が今のパスワードと新しいパスワードを入れて変える。仮のパスワードで最初にログインした人は、ここで変えてから使い始める。社内の認証の仕組みにつなぐ社内の利用者は、その仕組みで変える
   summary: パスワードを変える
   type: 設定
@@ -1326,7 +1326,7 @@ screens:
   decided_by: [DC-104, DC-105, DC-107, DC-175]
 - id: SC-33
   name: エラー案内
-  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22]
+  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22, SH-23]
   purpose: 権限が無い・見つからない・システムが止まっている場合に、何が起きたかと次にすること（戻る・問合せの窓口）を示す
   summary: エラーのときの案内を見る
   type: 通知
@@ -1340,7 +1340,7 @@ screens:
   decided_by: [DC-108, DC-175]
 - id: SC-34
   name: ヘルプ・問合せ窓口
-  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22]
+  users: [SH-01, SH-02, SH-03, SH-04, SH-05, SH-06, SH-19, SH-20, SH-08, SH-09, SH-10, SH-21, SH-22, SH-23]
   purpose: 画面ごとの使い方と、問合せの窓口（連絡先と受付の時間）を見る
   summary: 使い方と問合せ窓口を見る
   type: 照会
