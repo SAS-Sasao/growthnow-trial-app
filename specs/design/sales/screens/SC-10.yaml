@@ -33,7 +33,7 @@ search:
 - {name: 病院, kind: 一致, maps_to: 消費報告ヘッダ.医療機関, note: 医療機関名・カナで探す小窓（PA-06。API-038。預託在庫有無が有る医療機関）から選ぶ}
 - {name: 消費報告の状態, kind: 複数選択, maps_to: 消費報告明細.状態}
 list:
-  columns: [帳票ごとの項目（reports.yaml）]
+  columns: [帳票ごとの項目（帳票一覧のとおり）]
   sort: [{by: 期間の日付, order: 昇順}, {by: 医療機関, order: 昇順}]
   page: {max: 5000, over: 帳票ごとの上限（出荷一覧 3000 行・預託在庫消費一覧 5000 行・受注一覧は API の上限）を超えたら条件を絞るよう出す}
 fields:
