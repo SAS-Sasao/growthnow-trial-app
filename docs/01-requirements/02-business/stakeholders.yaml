@@ -131,7 +131,7 @@ items:
     role: 情報システム部（発注元で RFP を出した部署・発注の窓口）
     label: 発注元の情報システム部
     side: 発注元
-    abbr: 発注元の情シス
+    abbr: 情シス
     dept: 情報システム部
     location: 本社
     count: 9
