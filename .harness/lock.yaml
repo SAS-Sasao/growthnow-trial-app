@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
 harness_version: 0.10.1
-harness_commit: cd41d3be7b07177d548bac9bead0d23be541eca5
+harness_commit: b968929887f17194a5251eaedbb5076447c20c83
 payload: app
 created: '2026-12-19'
 synced: '2027-01-01'
@@ -382,7 +382,7 @@ files:
   tests/tools/test_design_books.py: 01e9ce79126c88ffe97cadfa78673f7fed7b43f0d015d34966c3d26dd9134db0
   tests/tools/test_design_conflicts.py: 68c881f93141346f73505cafd5fa9ccccdd7f8e6a07f9410075860c06d4c460c
   tests/tools/test_design_trace.py: 4525a83b382d59eca9e69e2bb3b488218d88d2f7d75040f094ade5254e3d9ab4
-  tests/tools/test_diagrams.py: 88686c7b1a93083492161e9b9c623e88cf8e6b03f9031a3cb82891621091e75d
+  tests/tools/test_diagrams.py: 5f0106e97e27c5c55f8fbae5c877265e5ad0b8a3b4b2198e88b125b014c559aa
   tests/tools/test_doc_due.py: 6d48893bdde1354d748108f56fe96ff9aee4b42826b6cb589aa947d03f0564d3
   tests/tools/test_doc_import.py: 9a722d8a014b715a0c866620d25e27894195f4a1d4b710a4048376e73bf3cf3a
   tests/tools/test_doc_map_fit.py: 257c4aa82b26f6abed27214af0ebbaf1e5bc3f2de92dc563c2bad3c32adbb22a
@@ -541,7 +541,7 @@ files:
   tools/design_conflicts.py: c1678f08dfa7917b53e4f482d2353a72137667e76e579b8984b5bd34e9b4ff14
   tools/design_figs.py: c4390e7d0739bfdff99c9ef3ea4b9d7a9895895b913623cf2cac5daad4a78364
   tools/design_trace.py: b9b88d092cbfdc58e56a938ec95376966ab2ab17e835fad968c887beaf665d8e
-  tools/diagrams.py: 7b40a5f77b9955baaf086f603f35f40fd16c91105660092e56b485924f5e25bd
+  tools/diagrams.py: 6fe588181451992d74fbd0c5fe4235269d71dda89d567a983d413b598d526fc8
   tools/doc_due.py: 49bf4b7181c72caeeb0db4c482cfc97e2185f0c2c19dd9453d08d71f1ebc92d6
   tools/doc_import.py: 0adc14520fc0f540e43f0ea157ea1fbf3912de4b33cf376aad5f97b70d30d107
   tools/doc_layout.py: a2ddcaad939bc53771aa8ed77122f4504c9a3829cae4fd3f6591689ff80e5058
