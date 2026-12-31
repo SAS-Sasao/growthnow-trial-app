@@ -18,6 +18,7 @@ import pytest
 import relayout_case as C
 import yaml
 
+pytestmark = pytest.mark.listing   # 一覧への載せ忘れは push の前に見つける（目印の説明は tests/conftest.py）
 CATALOG = yaml.safe_load(C.CATALOG.read_text(encoding="utf-8"))
 DOCS = {d["id"]: d for d in CATALOG["documents"] if d.get("status") != "廃止"}
 TABLE = yaml.safe_load((pathlib.Path(__file__).parent / "data/deliverable_paths_expected.yaml").read_text(encoding="utf-8"))["documents"]
@@ -354,6 +355,11 @@ def test_置き場所を差し替えると_設計の道具と_WBS_の道具が�
         assert W.has_file(base, ref), rel
 
 
+# 配る雛形の中身の確かめ。案件は自分の原本や設定を書き換えるので、汎用版でだけ行う
+GENERIC = pytest.mark.skipif(not (pathlib.Path(__file__).resolve().parents[2].parent / "bin/sync_projects.py").exists(), reason="汎用版のリポジトリでだけ確認する")
+
+
+@GENERIC
 def test_案件の様式の手引きに_段を決める項目_phase_と_test_level_を書く():
     """案件が足した設計とテストの文書に phase・test_level が無いと段が決まらず工程の直下に置く（独立レビュー 9）。"""
     text = (pathlib.Path(__file__).resolve().parents[2] / "docs/templates/README.md").read_text(encoding="utf-8")
