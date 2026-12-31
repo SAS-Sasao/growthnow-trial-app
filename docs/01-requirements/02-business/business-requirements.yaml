@@ -78,7 +78,7 @@ processes:
       decided_by: [DC-026]
     - from: 確定
       to: 取り消し
-      trigger: 出荷の指示を送る前に取り消した
+      trigger: 出荷の指示を作る前に取り消した
       by: SH-02
       decided_by: [DC-026]
     - from: 確定
@@ -286,7 +286,7 @@ processes:
       decided_by: [DC-024, DC-025]
     - from: 確定
       to: 取り消し
-      trigger: 出荷の指示を送る前に取り消した
+      trigger: 出荷の指示を作る前に取り消した
       by: SH-02
       decided_by: [DC-026]
     - from: 出荷指示済

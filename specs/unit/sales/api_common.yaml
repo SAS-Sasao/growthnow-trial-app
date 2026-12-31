@@ -1,4 +1,5 @@
 # 単体テスト仕様（API の共通の決まり。2026-12-31 初回。DC-218）
+# 共通の決まり: 必須の文字の欄は空（0 文字）を断り、400 VALIDATION_ERROR を返す。API の定義の minLength: 1 で表す（DC-240）
 # API の入口（MD-28）のうち、どの API にも同じに当てる決まり。1 つの機能（FN）に属さないので fn を書かない（screen_operation.yaml と同じ扱い）
 # 正は architecture.yaml の「入力の検査」と、openapi.yaml の要求の本文の additionalProperties: false
 items:

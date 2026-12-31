@@ -298,9 +298,9 @@ crosscutting:
   ar: [AR-15]
   decided_by: [DC-084]
 - topic: 入力の検査
-  decision: "画面でも検査するが、正は API。API の要求の形は OpenAPI 3.1 の形式で書いた定義のファイルで決め、Pydantic で型・桁・必須を確かめてから業務の決まり（決定表）を見る。要求の本文に、その API の要求に無い項目（明細の中の項目も含む）が 1 つでもあれば VALIDATION_ERROR（400）で断り、何も変えない。送り手の誤りに気づけるようにするためで、本文を受ける全部の API に当てる。定義のファイルでは additionalProperties: false で表す"
+  decision: "画面でも検査するが、正は API。API の要求の形は OpenAPI 3.1 の形式で書いた定義のファイルで決め、Pydantic で型・桁・必須を確かめてから業務の決まり（決定表）を見る。要求の本文に、その API の要求に無い項目（明細の中の項目も含む）が 1 つでもあれば VALIDATION_ERROR（400）で断り、何も変えない。送り手の誤りに気づけるようにするためで、本文を受ける全部の API に当てる。定義のファイルでは additionalProperties: false で表す。必須の文字の欄は、空（0 文字）も断る。定義のファイルでは minLength: 1 で表す"
   nf: [NF-31]
-  decided_by: [DC-218]
+  decided_by: [DC-218, DC-240]
 - topic: 排他
   decision: 楽観ロックを既定にし（DP-03）、残りを減らす・番号を取る・締めと同じ医療機関に来る処理だけ行の悲観ロック（DP-04）。定時のジョブとワーカーの二重の起動は DB のアドバイザリロックで止める（DP-05）
   ar: [AR-07]

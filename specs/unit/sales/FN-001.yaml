@@ -737,3 +737,46 @@ items:
   decided_by: [DC-218, DC-232]
   input: {利用者: jimu01（営業事務）, 要求: 営業事務が使える受注の書き込みの 7 本（API-001・API-005・API-006・API-009・API-019・API-020・API-095）のそれぞれに、要る項目をそろえ、単価 unit_price 1・単価種別 price_type 標準単価・金額 amount 1 を足して送る（明細のある要求は明細の行に足す）}
   expected: 7 本とも 400 VALIDATION_ERROR を返し、受注は 0 件のまま
+# ---- 2027-01-01 改訂（受注の変更の明細の上限と、送らない項目・null。DC-238・DC-239）
+- id: UT-1697
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  decided_by: [DC-238]
+  input: {受注番号: 'J00000000002（明細 98 行。うち明細 1 は取り消し・版 1）', 足す明細: PRD-0000000000000001 を数量 1（明細番号は空）, 送る明細: 足す 1 行だけ}
+  expected: 200 を返し、明細は 99 行になる。足した行の明細番号は 99
+- id: UT-1698
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  decided_by: [DC-238]
+  input: {受注番号: 'J00000000002（明細 99 行。うち明細 1 は取り消し・版 1）', 足す明細: PRD-0000000000000001 を数量 1（明細番号は空）, 送る明細: 足す 1 行だけ}
+  expected: 400 VALIDATION_ERROR（取り消しの行も 99 行に数える）を返し、明細は 99 行・版 1 のまま
+- id: UT-1699
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-239]
+  input: {受注: 'J00000000002（希望納品日 2027-04-08・緊急受注 はい・備考 午前着・明細 1 は数量 1・版 1）', 変える数量: 明細 1 を 1 から 2, 送らない項目: 希望納品日・緊急受注・備考}
+  expected: 200 を返し、明細 1 は数量 2。希望納品日 2027-04-08・緊急受注 はい・備考 午前着のまま
+- id: UT-1700
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-239]
+  input: {受注: 'J00000000002（希望納品日 2027-04-08・緊急受注 はい・備考 午前着・版 1）', 送る項目: 希望納品日 null・備考 null・緊急受注は送らない}
+  expected: 200 を返し、希望納品日と備考は空になる。緊急受注は はい のまま
+- id: UT-1701
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-239]
+  input: {受注: 'J00000000002（緊急受注 はい・版 1）', 送る項目: 緊急受注 null}
+  expected: 400 VALIDATION_ERROR を返し、緊急受注は はい・版 1 のまま

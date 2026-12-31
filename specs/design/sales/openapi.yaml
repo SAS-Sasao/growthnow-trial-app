@@ -24,7 +24,7 @@ info:
   version: 0.1.0
   description: '業務の API（方式 AR-01・ADR-003）。社内向けは /api/internal、医療機関向けは /api/portal。
 
-    - 操作ごとに x-id（API-NNN）・x-fn（受け持つ機能）・x-roles（呼べる役割。ステークホルダーの SH の ID と、SH に無い役割は役割コード BRANCH_MANAGER・INTERNAL_AUDIT。SH の ID は役割の表（EN-005）の対応で役割コードに読み替える（SH-01 SALES・SH-02 SALES_ADMIN・SH-03 LOGISTICS・SH-04 ACCOUNTING・SH-05 QA_REGULATORY・SH-06 IT_ADMIN・SH-08 HOSPITAL_ORDER・SH-09 HOSPITAL_CONSUMPTION・SH-10 HOSPITAL_INVOICE・SH-19 ACCOUNTING_MANAGER・SH-20 PRODUCT・SH-21 CONSIGNMENT_SALES・SH-22 INVOICE_MAILING。DC-177）。役割の一覧の客先の確認は 2027-04-30 まで）・x-data-scope（見られるデータの範囲。方式の横断「権限」）・x-error-codes（業務のエラーのコード。単体テスト仕様の網羅の出どころ）
+    - 操作ごとに x-id（API-NNN）・x-fn（受け持つ機能）・x-roles（呼べる役割。ステークホルダーの SH の ID と、営業所長（SH-23）と SH に無い内部監査は役割コード BRANCH_MANAGER・INTERNAL_AUDIT。SH の ID は役割の表（EN-005）の対応で役割コードに読み替える（SH-01 SALES・SH-02 SALES_ADMIN・SH-03 LOGISTICS・SH-04 ACCOUNTING・SH-05 QA_REGULATORY・SH-06 IT_ADMIN・SH-08 HOSPITAL_ORDER・SH-09 HOSPITAL_CONSUMPTION・SH-10 HOSPITAL_INVOICE・SH-19 ACCOUNTING_MANAGER・SH-20 PRODUCT・SH-21 CONSIGNMENT_SALES・SH-22 INVOICE_MAILING。DC-177）。役割の一覧の客先の確認は 2027-04-30 まで）・x-data-scope（見られるデータの範囲。方式の横断「権限」）・x-error-codes（業務のエラーのコード。単体テスト仕様の網羅の出どころ）
 
     - 項目の名前はエンティティの属性の column、title は属性の名前、x-maps-to はエンティティ.属性
 
@@ -414,7 +414,7 @@ x-error-catalog:
   group: バッチ（API の x-error-codes には入れない）
 - code: LOT_EXPIRY_MISMATCH
   status: なし（バッチの中。知らせと記録に使う）
-  when: 出荷実績か在庫のファイルの行の使用期限が、商品とロット番号が同じ登録済みのロットの使用期限と違う（IF-02・IF-03。DC-220）。1 つのファイルの中で、まだ無いロットの行どうしの使用期限が違うとき（IF-02・IF-03。DC-222・DC-225・DC-227）と、在庫のファイルの同じロットの行に使用期限が空の行と入っている行が混じるとき（IF-03。DC-226）も使う。在庫の知らせは、物流センター・商品・ロット番号・届いた使用期限が同じ組につき初回だけで、残っている行は毎営業日の朝にまとめて知らせる（DC-228・DC-234）。出荷実績で、届いた使用期限かロットの使用期限が出荷日から 90 日未満の行は、品質保証・薬事の部署にも知らせる（DC-234）
+  when: 出荷実績か在庫のファイルの行の使用期限が、商品とロット番号が同じ登録済みのロットの使用期限と違う（IF-02・IF-03。DC-220）。1 つのファイルの中で、まだ無いロットの行どうしの使用期限が違うとき（IF-02・IF-03。DC-222・DC-225・DC-227）と、在庫のファイルの同じロットの行に使用期限が空の行と入っている行が混じるとき（IF-03。DC-226）と、在庫のファイルのまだ無いロットの行が全部使用期限が空のとき（IF-03。DC-234）も使う。在庫の知らせは、物流センター・商品・ロット番号・届いた使用期限が同じ組につき初回だけで、残っている行は毎営業日の朝にまとめて知らせる（DC-228・DC-234）。出荷実績で、届いた使用期限かロットの使用期限が出荷日から 90 日未満の行は、品質保証・薬事の部署にも知らせる（DC-234）
   message: 登録済みのロットと使用期限が違います
   group: バッチ（API の x-error-codes には入れない）
 paths:
@@ -1495,7 +1495,7 @@ paths:
       - FN-008
       - FN-009
       summary: 受注変更
-      description: 出荷指示を作る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）。明細の扱い（DC-180）は、送らない明細と同じ中身の明細は変えず検査もしない。商品か数量を変えた 登録・保留・確定 の明細は確認し直し、通らなければ保留にする。足した明細は新しい登録と同じ検査（販売許可が通らなければ LICENSE_INVALID で変更の全部を戻し、単価・与信は保留）。出荷指示済より後の明細を変えたら ORDER_NOT_CHANGEABLE で全部を戻す。緊急受注の印は出荷指示済より後の明細が 1 つも無いときだけ変えられる。取引停止の医療機関は INSTITUTION_SUSPENDED。与信はこの受注の分を残りの計算から除いて比べる。与信超過の保留の受注を直して与信の内になれば確定にする（DC-189）。出荷指示済より後の明細が 1 つでもある受注は、納品先と希望納品日を変えられない（ORDER_NOT_CHANGEABLE）。変えられるときに納品先か希望納品日を変えたら、当日出荷対象を判定し直す（DC-193）
+      description: 出荷指示を作る前の受注を直す。数量・商品を変えたら販売許可と与信の確認をやり直し、通らなければ保留に戻す。版で守る（DP-03）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。保留（マスタ未登録・単価なし・販売許可再確認）の受注は、直して登録し直すと判定をやり直す。販売許可再確認とほかの理由の両方に当たるときは販売許可の再確認を先にする（DC-172）。受けた後に商品が販売終了になった明細は、確認し直すと保留（マスタ未登録）になる（DC-138）。明細の扱い（DC-180）は、送らない明細と同じ中身の明細は変えず検査もしない。商品か数量を変えた 登録・保留・確定 の明細は確認し直し、通らなければ保留にする。足した明細は新しい登録と同じ検査（販売許可が通らなければ LICENSE_INVALID で変更の全部を戻し、単価・与信は保留）。出荷指示済より後の明細を変えたら ORDER_NOT_CHANGEABLE で全部を戻す。緊急受注の印は出荷指示済より後の明細が 1 つも無いときだけ変えられる。取引停止の医療機関は INSTITUTION_SUSPENDED。与信はこの受注の分を残りの計算から除いて比べる。与信超過の保留の受注を直して与信の内になれば確定にする（DC-189）。出荷指示済より後の明細が 1 つでもある受注は、納品先と希望納品日を変えられない（ORDER_NOT_CHANGEABLE）。変えられるときに納品先か希望納品日を変えたら、当日出荷対象を判定し直す（DC-193）。1 つの受注の明細は、取り消し・打ち切りの行も数えて 99 行まで（明細番号は続きから振り、使い直さない）。変更で合計が 99 行を超えるときは VALIDATION_ERROR で全部を戻す（DC-238）。希望納品日・緊急受注・備考は、送らなければ変えない。希望納品日と備考は null で空にし、緊急受注の null は VALIDATION_ERROR（DC-239）
       tags:
       - 社内向け
       x-roles:
@@ -1528,28 +1528,32 @@ paths:
                   description: 受注ヘッダ.納品先
                   x-maps-to: 受注ヘッダ.納品先
                 requested_date:
-                  type: string
+                  type:
+                  - string
+                  - 'null'
                   title: 希望納品日
                   format: date
-                  description: 受注ヘッダ.希望納品日
+                  description: 受注ヘッダ.希望納品日。送らなければ変えない。null で空にする
                   x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注ヘッダ.緊急受注
+                  description: 受注ヘッダ.緊急受注。送らなければ変えない。true か false で、null は断る
                   x-maps-to: 受注ヘッダ.緊急受注
                 remarks:
-                  type: string
+                  type:
+                  - string
+                  - 'null'
                   title: 備考
                   maxLength: 400
-                  description: 受注ヘッダ.備考
+                  description: 受注ヘッダ.備考。送らなければ変えない。null で空にする
                   x-maps-to: 受注ヘッダ.備考
                 lines:
                   type: array
                   title: 明細（送らない明細は変えない。取消は API-006）
                   minItems: 1
                   maxItems: 99
-                  description: 1〜99 行（DC-079）
+                  description: 要求の行は 1〜99 行。受注の全体の数え方は API の説明（DC-079・DC-238）
                   items:
                     type: object
                     additionalProperties: false
@@ -1984,6 +1988,7 @@ paths:
                 cutoff_reason:
                   type: string
                   title: 打ち切り理由
+                  minLength: 1
                   maxLength: 200
                   description: 欠品で出せない・病院が要らなくなった など。受注明細.打ち切り理由（DC-071）
                   x-maps-to: 受注明細.打ち切り理由
@@ -3285,7 +3290,7 @@ paths:
       - FN-008
       - FN-009
       summary: Web 注文変更
-      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）。他の医療機関の受注番号は 404 NOT_FOUND で、何も変えない（DC-191）。出荷指示済より後の明細が 1 つでもある受注は、納品先と希望納品日を変えられない（ORDER_NOT_CHANGEABLE）。変えられるときに納品先か希望納品日を変えたら、当日出荷対象を判定し直す（DC-193）
+      description: 確定の前（登録・保留）の注文だけ直せる。確定の後は営業事務に連絡する（ORDER_NOT_CHANGEABLE）。納品先を必須にし、明細の行数を機能の入力に揃えた（DC-079）。Web 注文可否が いいえ の医療機関は WEB_ORDER_NOT_ALLOWED（DC-179）。送らない明細は変えない（取消は API-014）。取引停止の医療機関は INSTITUTION_SUSPENDED、他の医療機関の納品先は MASTER_NOT_FOUND。明細の扱いは受注変更（API-005）と同じ（DC-180）。与信超過の保留の注文を直して与信の内になれば確定にする（DC-189）。他の医療機関の受注番号は 404 NOT_FOUND で、何も変えない（DC-191）。出荷指示済より後の明細が 1 つでもある受注は、納品先と希望納品日を変えられない（ORDER_NOT_CHANGEABLE）。変えられるときに納品先か希望納品日を変えたら、当日出荷対象を判定し直す（DC-193）。1 つの受注の明細は、取り消し・打ち切りの行も数えて 99 行まで（明細番号は続きから振り、使い直さない）。変更で合計が 99 行を超えるときは VALIDATION_ERROR で全部を戻す（DC-238）。希望納品日・緊急受注・備考は、送らなければ変えない。希望納品日と備考は null で空にし、緊急受注の null は VALIDATION_ERROR（DC-239）
       tags:
       - 医療機関向け
       x-roles:
@@ -3319,28 +3324,32 @@ paths:
                   description: 受注ヘッダ.納品先
                   x-maps-to: 受注ヘッダ.納品先
                 requested_date:
-                  type: string
+                  type:
+                  - string
+                  - 'null'
                   title: 希望納品日
                   format: date
-                  description: 受注ヘッダ.希望納品日
+                  description: 受注ヘッダ.希望納品日。送らなければ変えない。null で空にする
                   x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
-                  description: 受注ヘッダ.緊急受注
+                  description: 受注ヘッダ.緊急受注。送らなければ変えない。true か false で、null は断る
                   x-maps-to: 受注ヘッダ.緊急受注
                 remarks:
-                  type: string
+                  type:
+                  - string
+                  - 'null'
                   title: 備考
                   maxLength: 400
-                  description: 受注ヘッダ.備考
+                  description: 受注ヘッダ.備考。送らなければ変えない。null で空にする
                   x-maps-to: 受注ヘッダ.備考
                 lines:
                   type: array
                   title: 明細（送らない明細は変えない。取消は API-014）
                   minItems: 1
                   maxItems: 99
-                  description: 1〜99 行（DC-079）
+                  description: 要求の行は 1〜99 行。受注の全体の数え方は API の説明（DC-079・DC-238）
                   items:
                     type: object
                     additionalProperties: false
@@ -4478,6 +4487,7 @@ paths:
                 reason:
                   type: string
                   title: 取り消しの理由
+                  minLength: 1
                   maxLength: 200
               required:
               - version
@@ -6297,6 +6307,7 @@ paths:
                 reason:
                   type: string
                   title: 取り消しの理由
+                  minLength: 1
                   maxLength: 200
               required:
               - version
@@ -6624,6 +6635,7 @@ paths:
                 reason:
                   type: string
                   title: 返品理由
+                  minLength: 1
                   maxLength: 200
                   description: 返品.返品理由
                   x-maps-to: 返品.返品理由
@@ -7076,6 +7088,7 @@ paths:
                 stop_reason:
                   type: string
                   title: 出荷停止理由
+                  minLength: 1
                   maxLength: 200
                   description: 出荷停止にするときは必須（画面 SC-05 の項目の決め。機能 FN-030 の入力は回収対象検索にも使うため必須でない。DC-079）。ロット.出荷停止理由
                   x-maps-to: ロット.出荷停止理由
@@ -10608,6 +10621,7 @@ paths:
                 reject_reason:
                   type: string
                   title: 差し戻し理由
+                  minLength: 1
                   maxLength: 200
                   description: 契約単価.差し戻し理由
                   x-maps-to: 契約単価.差し戻し理由
@@ -11446,6 +11460,7 @@ paths:
                 cancel_reason:
                   type: string
                   title: 取消理由
+                  minLength: 1
                   maxLength: 200
                   description: 請求ヘッダ.取消理由
                   x-maps-to: 請求ヘッダ.取消理由
@@ -12580,6 +12595,7 @@ paths:
                 reason:
                   type: string
                   title: 取り消しの理由
+                  minLength: 1
                   maxLength: 200
               required:
               - version
@@ -14749,6 +14765,7 @@ paths:
                 send_stop_reason:
                   type: string
                   title: 送信中止理由
+                  minLength: 1
                   maxLength: 200
                   description: 送らないと決めた理由。同じファイルで止めた出荷指示の全部に入れる。出荷指示ヘッダ.送信中止理由（DC-072・DC-089）
                   x-maps-to: 出荷指示ヘッダ.送信中止理由
@@ -14942,6 +14959,7 @@ paths:
                 send_stop_reason:
                   type: string
                   title: 送信中止理由
+                  minLength: 1
                   maxLength: 200
                   description: 送らないと決めた理由（経理が手で入れる、など）。売上仕訳.送信中止理由（DC-072）
                   x-maps-to: 売上仕訳.送信中止理由

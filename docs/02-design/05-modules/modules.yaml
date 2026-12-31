@@ -202,7 +202,7 @@ items:
     受注の変更・取消は読んだ版で更新する（DP-03）。保留受注の承認・却下は、請求先 → 医療機関 → 受注 の順に行を取ってから版を比べる（DC-181）。受注の変更で与信を比べるときは、その受注の分を残りの計算から除く（DC-180）。EDI の受注の受付者はバッチ用の利用者 BATCH。確定日時は受注明細に確定にした時刻を入れる（自動の確定も同じ）。与信超過の保留は、変更で判定をやり直して与信の内なら確定にする（DC-189）。EDI は 1 本のファイルの注文 1 件ずつコミット（DP-02）。確定の後の出荷指示の作成（MD-14）は送信待ちを通して後で行う
   classes:
   - {name: RegisterOrder, kind: ユースケース, term: TM-044, note: FN-001。マスタを読み、PriceApplication・SalesLicenseCheck を通して受注を作る}
-  - {name: ChangeOrCancelOrder, kind: ユースケース, note: FN-001。出荷指示を送る前まで。確かめをやり直し、通らなければ保留に戻す}
+  - {name: ChangeOrCancelOrder, kind: ユースケース, note: FN-001。出荷指示を作る前まで。確かめをやり直し、通らなければ保留に戻す}
   - {name: PlaceWebOrder, kind: ユースケース, note: FN-003。注文を作り受注にする}
   - {name: ReceiveEdiOrderFile, kind: ユースケース, term: TM-024, note: FN-005。受け取りの記録を付けて取り込みへ渡す}
   - {name: ImportEdiOrders, kind: ユースケース, note: FN-006。取り込めない注文は保留にして取込エラーに残す}

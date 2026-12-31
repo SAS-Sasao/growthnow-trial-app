@@ -6,6 +6,42 @@ meta:
   title: 決定の記録
   renders_to: [{doc: DOC-P14, part: "1"}, {doc: DOC-R01, part: "7"}]
 items:
+  - id: DC-241
+    area: 機能
+    decision: "ロットの使用期限が空のときは、短期限品の確かめ（出荷実績の取り込みで、90 日未満を出さない出荷指示に 90 日未満のロットが出ていないか）を、届いた出荷実績の行の使用期限で行う。取り込みは止めない。対象の商品の行は使用期限が空だと取り込みが止まるので（DC-230）、ロットと行の両方が空のまま確かめに来ることはない。空のロットに後から使用期限を入れるかは未決"
+    decided_on: "2027-01-01"
+    decided_by: "開発側の決め・発注元の了承待ち"
+    basis: [DC-226, DC-230, DC-234]
+    affects: [RL-05, FN-014]
+    supersedes: []
+
+  - id: DC-240
+    area: 方式
+    decision: "API の必須の文字の欄は、空（0 文字）も VALIDATION_ERROR で断る。理由の欄で定義の抜けていた 10 本に minLength: 1 を足した。ほかの欄は、その API を作る順の作業とする"
+    decided_on: "2027-01-01"
+    decided_by: "開発側の決め・発注元の了承待ち"
+    basis: [DC-218]
+    affects: [API-020, API-095]
+    supersedes: []
+
+  - id: DC-239
+    area: 機能
+    decision: "受注の変更（社内・Web）で、希望納品日・緊急受注の印・備考は、要求に無ければ変えない。希望納品日と備考は null で空にする。緊急受注の印の null は断る"
+    decided_on: "2027-01-01"
+    decided_by: "開発側の決め・発注元の了承待ち"
+    basis: [DC-180]
+    affects: [API-005, API-013, FN-001, FN-003]
+    supersedes: []
+
+  - id: DC-238
+    area: 機能
+    decision: "受注の明細の 99 行は、取り消し・打ち切りの行も数える。明細番号は続きから振り、使い直さない。変更で合計が 99 行を超えるときは VALIDATION_ERROR で全部を戻す"
+    decided_on: "2027-01-01"
+    decided_by: "開発側の決め・発注元の了承待ち"
+    basis: [DC-079, DC-157]
+    affects: [API-005, API-013, EN-025, FN-001, FN-003]
+    supersedes: []
+
   - id: DC-237
     area: 体制・会議体
     decision: "営業所長を参画者の一覧に足す。契約単価の承認と、自分の営業所の分を見る画面を使う人で、一覧に無かったため。人数は分からないので発注元に聞く（INQ-223）"
