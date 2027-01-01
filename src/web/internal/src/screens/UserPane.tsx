@@ -1,10 +1,10 @@
 // SC-22 の右の区画の中身（利用者・社員・医療機関担当者・役割）
 import {
-  ActionButton,
   CheckField,
   CodeField,
   DateField,
   MultiSelectField,
+  PaneActions,
   PaneFacts,
   PaneGroup,
   PaneOperations,
@@ -26,7 +26,7 @@ import { institutionCodePicker, lookupInstitution } from "./institutions";
 import type { UserForm } from "./userForm";
 
 /** 選んだ 1 件だけに使う操作。出さない物は渡さない */
-export type PaneActions = Partial<Record<"roles" | "temporary" | "unlock" | "resume" | "suspend", Action>>;
+export type UserOperations = Partial<Record<"roles" | "temporary" | "unlock" | "resume" | "suspend", Action>>;
 
 export interface UserPaneProps {
   /** null は新しい利用者 */
@@ -41,7 +41,7 @@ export interface UserPaneProps {
   suspendedOn: string;
   onSuspendedOn: (value: string) => void;
   today: string;
-  actions: PaneActions;
+  actions: UserOperations;
 }
 
 /** 見るだけの項目。利用者 ID は欄の見出しに出す */
@@ -246,7 +246,7 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
         )}
       </PaneGroup>
 
-      <PaneGroup label="役割" action={actions.roles && <ActionButton action={actions.roles} />}>
+      <PaneGroup label="役割" action={actions.roles && <PaneActions actions={[actions.roles]} />}>
         <MultiSelectField
           label="役割の選択"
           required
@@ -260,17 +260,11 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
 
       {detail && (
         <PaneGroup label="この利用者への操作">
-          {(actions.temporary ?? actions.unlock ?? actions.resume) && (
-            <PaneOperations>
-              {actions.temporary && <ActionButton action={actions.temporary} />}
-              {actions.unlock && <ActionButton action={actions.unlock} />}
-              {actions.resume && <ActionButton action={actions.resume} />}
-            </PaneOperations>
-          )}
+          <PaneActions actions={[actions.temporary, actions.unlock, actions.resume].filter((a) => a !== undefined)} />
           {actions.suspend && (
             <PaneOperations>
               <DateField label="停止日" max={today} value={suspendedOn} onChange={onSuspendedOn} />
-              <ActionButton action={actions.suspend} />
+              <PaneActions actions={[actions.suspend]} />
             </PaneOperations>
           )}
         </PaneGroup>

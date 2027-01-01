@@ -32,6 +32,7 @@ import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
+import { primaryOf } from "../../../shared/screen/KeyBar";
 import { institutionCodePicker, lookupInstitution, useOffices } from "./institutions";
 import {
   CHANGE_FIELDS,
@@ -45,7 +46,7 @@ import {
   updateBody,
   type UserForm,
 } from "./userForm";
-import { UserPane, type PaneActions } from "./UserPane";
+import { UserPane, type UserOperations } from "./UserPane";
 
 interface Conditions {
   userType: string;
@@ -242,18 +243,22 @@ export function UsersScreen() {
   };
 
   const cautions = detail ? changeCautions(form, saved) : [];
+  // actions は上下の帯に出す操作、operations は登録の欄の中に出す操作
   const actions: Action[] = [];
-  /** 選んだ 1 件だけに使う操作。登録の欄の中の当たる項目のそばに置く */
-  const operations: PaneActions = {};
+  const operations: UserOperations = {};
   const busy = act.busy;
+  // F9 と Ctrl+Enter に当てる操作は、新しく入れているか選んだかで替わる
+  const primary = primaryOf({ screen: "SC-22", selected: detail?.user_status ?? null });
+  const kindOf = (label: string) => (label === primary ? "primary" : "normal");
 
   if (selected.isNew) {
-    actions.push({ id: "create", kind: "primary", label: "利用者を登録", onClick: create, busy });
+    actions.push({ id: "create", kind: kindOf("利用者を登録"), label: "利用者を登録", short: "登録", onClick: create, busy });
   }
   actions.push({
     id: "new",
     kind: "normal",
     label: "新しい利用者を入れる",
+    fkey: "F2",
     onClick: () => discard.guard({ confirmLabel: "捨てて入れる", cancelLabel: "入れない" }, openNew),
   });
   if (detail) {
@@ -261,8 +266,9 @@ export function UsersScreen() {
     const active = detail.user_status === "利用中";
     actions.push({
       id: "change",
-      kind: "normal",
+      kind: kindOf("利用者を変更"),
       label: "利用者を変更",
+      short: "変更",
       busy,
       onClick: () => change(detail),
       confirm:
@@ -354,17 +360,24 @@ export function UsersScreen() {
     confirm: dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
   });
 
+  const search = () => {
+    if (users.searching) return;
+    failure.clear();
+    users.search(cond);
+  };
+  const main = actions.find((a) => a.kind === "primary");
+
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
   const roleNames = new Map(roles.map((r) => [r.role_code, r.role_name]));
   const columns: (RemoteColumn<UserRow> & { sortable?: false })[] = [
-    { key: "user_type", header: "利用者区分", width: 116, render: (r) => r.user_type },
-    { key: "display_name", header: "氏名", width: 106, pinned: true, render: (r) => r.display_name },
-    { key: "login_id", header: "ログイン ID", width: 204, mono: true, render: (r) => r.login_id },
-    { key: "roles", header: "役割", width: 140, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
-    { key: "user_status", header: "利用状態", width: 92, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
-    { key: "locked", header: "ロック中", width: 76, render: (r) => (r.locked ? "ロック中" : "") },
-    { key: "last_login_at", header: "最終ログイン日時", width: 160, render: (r) => formatDateTime(r.last_login_at) },
+    { key: "user_type", header: "利用者区分", width: 114, render: (r) => r.user_type },
+    { key: "display_name", header: "氏名", width: 92, pinned: true, render: (r) => r.display_name },
+    { key: "login_id", header: "ログイン ID", width: 201, mono: true, render: (r) => r.login_id },
+    { key: "roles", header: "役割", width: 84, stretch: true, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
+    { key: "user_status", header: "利用状態", width: 88, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
+    { key: "locked", header: "ロック中", width: 70, render: (r) => (r.locked ? "ロック中" : "") },
+    { key: "last_login_at", header: "最終ログイン日時", width: 159, render: (r) => formatDateTime(r.last_login_at) },
   ];
 
   const moreFields = (
@@ -399,13 +412,12 @@ export function UsersScreen() {
           if (detail) void reload(detail.user_id, []);
         })}
         actions={actions}
+        keys={{ search, clear: users.clear }}
+        tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={
           <SearchPanel
             searching={users.searching}
-            onSearch={() => {
-              failure.clear();
-              users.search(cond);
-            }}
+            onSearch={search}
             onClear={users.clear}
             more={{
               values: moreOf(cond),
@@ -421,7 +433,7 @@ export function UsersScreen() {
               value={cond.userType}
               onChange={(userType) => setCond({ ...cond, userType })}
             />
-            <TextField label="氏名" hint="かログイン ID の一部" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
+            <TextField label="氏名" hint="ログイン ID の一部も可" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
             <SelectField
               label="役割"
               placeholder="指定なし"

@@ -13,6 +13,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-標準);
+  min-height: calc(var(--size-行の高さ) + var(--space-狭い));
   padding-inline-end: var(--space-狭い);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
 }
@@ -75,8 +76,7 @@
   inset-block-start: var(--space-標準);
   inset-inline-end: 0;
 }
-.groupAction button,
-.operations button {
+.body button {
   padding: 0 calc(var(--space-標準) + var(--size-焦点の枠の太さ));
 }
 .operations {
@@ -85,11 +85,8 @@
   align-items: center;
   gap: var(--space-狭い) var(--space-標準);
 }
-.reason {
-  flex-basis: 100%;
-  color: var(--color-補足の文字);
-}
 .facts {
+  --印の幅: 5.4em;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-広い);
@@ -114,7 +111,7 @@
   flex-wrap: wrap;
   gap: var(--space-狭い) var(--space-標準);
 }
-.pair > * {
+.pair > :first-child {
   flex: 1;
 }
 /* 右の欄の名前は、列をそろえずに詰める */

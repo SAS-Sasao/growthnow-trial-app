@@ -80,6 +80,7 @@
   }
 
   [data-names="left"] .field > .label {
+    gap: 0;
     justify-content: space-between;
     align-items: center;
     white-space: nowrap;
@@ -139,7 +140,7 @@
   [data-names="top"] .field {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 var(--space-狭い);
+    gap: var(--size-焦点の枠の太さ) var(--space-狭い);
   }
 
   [data-names="top"] .field > .label,

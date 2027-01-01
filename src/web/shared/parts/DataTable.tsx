@@ -21,6 +21,8 @@ interface ColumnBase<Row> {
   width?: number;
   /** 狭い幅で表を横に送るとき左に固定する列（番号・名前）。どの列にも無ければ先頭の列 */
   pinned?: boolean;
+  /** fit のとき、ほかの列を width の幅に保ち、この列だけを区画の幅に合わせて伸び縮みさせる。どの列にも無ければ、全部の列を同じ割合で伸び縮みさせる */
+  stretch?: boolean;
 }
 
 /** 表の中で並べ替える列。並べ替えてよい列（sortable）は比べ方が要る */
@@ -267,6 +269,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   // 幅を変えるまでは、列を区画の幅の割合で分けて横に送らない
   const within = fit && Object.keys(widths).length === 0;
+  const stretched = within && columns.some((column) => column.stretch);
   const totalWidth = columns.reduce((sum, column) => sum + widthOf(column), 0);
   const from = (current - 1) * perPage + 1;
 
@@ -289,14 +292,18 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       {loading && <TableSkeleton columns={columns.length} label="" />}
       {showTable && (
           <div className={styles.frame}>
-            <table className={styles.table} data-multiple={multiple || undefined} data-within={within || undefined}>
+            <table
+              className={styles.table}
+              data-multiple={multiple || undefined} data-within={stretched ? "stretch" : within ? "share" : undefined}
+              style={{ "--表の幅": totalWidth / BASE_FONT } as CSSProperties}
+            >
               <caption className={styles.hidden}>{caption}</caption>
               <colgroup>
                 {multiple && <col className={styles.checkColumn} />}
                 {columns.map((column) => (
                   <col
                     key={column.key}
-                    className={styles.column}
+                    className={stretched && column.stretch ? undefined : styles.column}
                     style={{ "--幅": widthOf(column) / BASE_FONT, "--割合": `${(widthOf(column) / totalWidth) * 100}%` } as CSSProperties}
                   />
                 ))}
@@ -363,6 +370,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               <tbody ref={body}>
                 {shown.map((row) => {
                   const key = rowKey(row);
+                  // 入り切らない文字は末尾を省くので、全部の文字を吹き出しで見せる
+                  const cells = columns.map((column) => ({ column, content: column.render(row) ?? EMPTY }));
                   const selected = selectedKeys.includes(key);
                   const reason = selection ? blockedReason(row) : null;
                   const reasonId = reason ? `${uid}-reason-${key}` : undefined;
@@ -391,10 +400,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                           </label>
                         </td>
                       )}
-                      {columns.map((column, index) => (
-                        <td key={column.key} className={cellClass(column, column.mono ? styles.mono : "")}>
+                      {cells.map(({ column, content }, index) => (
+                        <td key={column.key} title={typeof content === "string" ? content : undefined} className={cellClass(column, column.mono ? styles.mono : "")}>
                           {index === 0 && selected && <span className="ui-visually-hidden">選択中</span>}
-                          {column.render(row) ?? EMPTY}
+                          {content}
                           {index === 0 && reason && (
                             <span id={reasonId} className={styles.reason}>{reason}</span>
                           )}

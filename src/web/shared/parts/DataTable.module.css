@@ -137,6 +137,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+@media (max-width: 720px) {
+  .pager {
+    padding-block: var(--space-標準);
+  }
+  .count {
+    flex-basis: 100%;
+  }
+}
 /* 狭い幅では、何の行か分かる列（番号・名前）を左に固定して横に送る */
 @media (max-width: 720px) {
   .table .pinned {
@@ -191,13 +199,24 @@
     border: 0;
   }
   .table[data-within] {
+    --印の幅: 5.4em;
     width: 100%;
   }
-  .table[data-within] .column {
+  .table[data-within="stretch"] {
+    min-width: calc(var(--ui-字) * var(--表の幅));
+  }
+  .table[data-within] :is(th, td) {
+    padding-inline: calc(var(--space-標準) - var(--size-焦点の枠の太さ));
+  }
+  /* 行の頭の罫線の分だけ、見出しの字もそろえる */
+  .table[data-within]:not([data-multiple]) th:first-child {
+    padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+  .table[data-within="share"] .column {
     width: var(--割合);
   }
   /* 幅のつまみは名前の右の端に重ね、名前を省かずに出す */
-  .table[data-within] th:not([aria-sort]) {
-    padding-inline-end: var(--space-標準);
+  .table[data-within] th[aria-sort] {
+    padding-inline-end: calc(var(--ui-押す所) + var(--space-狭い));
   }
 }

@@ -23,10 +23,6 @@
   flex: 1;
   gap: var(--space-標準) calc(var(--space-標準) + var(--size-焦点の枠の太さ));
 }
-/* 条件が長いときは、折り返さずに欄を縮める */
-.conditions > * {
-  flex: 0 1 auto;
-}
 .conditions > button,
 .actions {
   flex: none;
@@ -34,8 +30,13 @@
 .moreConditions {
   flex-basis: 100%;
   gap: var(--space-標準) var(--space-広い);
-  padding-top: var(--space-標準);
+  padding-top: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
   border-top: var(--size-罫線の太さ) dashed var(--color-罫線);
+}
+/* 選ぶ欄は、隣の条件と同じ行に入る幅まで縮め、余れば中身の幅まで広げる */
+.moreConditions > :has(> div > select) {
+  flex: 1 1 6.6em;
+  max-width: max-content;
 }
 .moreConditions[hidden] {
   display: none;
@@ -50,7 +51,7 @@
 .range {
   display: grid;
   grid-template-columns: auto auto 1fr;
-  gap: 0 var(--space-標準);
+  gap: var(--size-焦点の枠の太さ) var(--space-標準);
   min-width: 0;
   max-width: 100%;
   margin: 0;
@@ -91,7 +92,27 @@
   align-items: center;
   gap: var(--space-狭い);
 }
+.date input[type="date"] {
+  width: 9.3em;
+  padding: 0 var(--space-狭い);
+}
 .number {
   font-family: var(--family-番号の書体);
   text-align: end;
+}
+/* 「ほかの条件」を持つ画面は、はじめに出す条件を 1 行に収める。幅が足りなければ選ぶ欄を縮める */
+@media (min-width: 721px) {
+  .oneLine {
+    flex-wrap: nowrap;
+  }
+  .oneLine > * {
+    flex: 0 0 auto;
+  }
+  .oneLine > :has(> div > select) {
+    flex-shrink: 1;
+    min-width: 6.5em;
+  }
+  .oneLine input[type="text"] {
+    width: 12.3em;
+  }
 }

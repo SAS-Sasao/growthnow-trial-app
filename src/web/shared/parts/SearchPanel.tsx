@@ -209,7 +209,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
         if (event.key === "Enter" && isComposing(event)) event.preventDefault();
       }}
     >
-      <div className={styles.conditions}>
+      <div className={more ? `${styles.conditions} ${styles.oneLine}` : styles.conditions}>
         {ranges("", dateRanges, numberRanges)}
         {children}
         {more && (
