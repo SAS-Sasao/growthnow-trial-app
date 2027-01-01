@@ -34,6 +34,7 @@ export function MenuScreen({ menu, built, notices }: MenuScreenProps) {
       <MenuPage
         title={side === "internal" ? "メニュー（社内）" : "メニュー（医療機関向け）"}
         notices={notices}
+        tip="矢印のキーで選ぶ・Enter で開く"
         alerts={failure && <Message kind={failure.kind} text={failure.text} />}
         headerTools={
           <>

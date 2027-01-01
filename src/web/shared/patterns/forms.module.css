@@ -1,0 +1,31 @@
+/* メニュー。広い画面では、分類の枠とよく使う機能を下の帯のすぐ上まで伸ばし、よく使う機能を知らせと同じ高さから始める */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-狭い) * 3);
+}
+
+@media screen and (min-width: 721px) {
+  .menu {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+  }
+
+  /* 知らせ。無いときは場所を取らない */
+  .menu > :not(:last-child) {
+    margin-bottom: calc(var(--space-狭い) * 3);
+  }
+
+  /* 業務の入口の中の 2 つの枠（MenuEntries）を、この升目にじかに並べる */
+  .menu > :last-child {
+    display: contents;
+  }
+
+  /* 下の帯が無い医療機関向けは、下の端に余白を空ける */
+  .menu:last-child {
+    margin-bottom: calc(var(--space-狭い) * 3);
+  }
+}

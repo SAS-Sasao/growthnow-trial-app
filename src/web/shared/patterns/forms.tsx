@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { MenuEntries } from "../parts/MenuEntries";
 import { PageFrame, Zone, type FrameProps } from "./PageFrame";
+import styles from "./forms.module.css";
 
 /** PT-06 伝票型の登録 */
 export function SlipEntryPage({ header, lines, summary, ...frame }: FrameProps & { header: ReactNode; lines: ReactNode; summary?: ReactNode }) {
@@ -37,10 +38,12 @@ export function MasterEntryPage({ sections, ...frame }: FrameProps & { sections:
 export function MenuPage({ notices, headerTools, ...frame }: FrameProps & { notices?: ReactNode; headerTools?: ReactNode }) {
   return (
     <PageFrame {...frame} headerTools={headerTools} pattern="PT-09" hideMenu>
-      <Zone name="知らせ">{notices}</Zone>
-      <Zone name="業務の入口">
-        <MenuEntries />
-      </Zone>
+      <div className={styles.menu}>
+        <Zone name="知らせ">{notices}</Zone>
+        <Zone name="業務の入口">
+          <MenuEntries />
+        </Zone>
+      </div>
     </PageFrame>
   );
 }
