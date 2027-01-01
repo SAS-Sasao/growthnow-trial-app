@@ -60,7 +60,15 @@ export function DetailPane({ selectedNo, title, onClose, keepFocus = false, newC
           <span className={styles.title}>{title}</span>
         </h2>
         {onReload && (
-          <button type="button" aria-describedby={`${id}-reload`} onClick={onReload}>
+          <button
+            type="button"
+            aria-describedby={`${id}-reload`}
+            onClick={() => {
+              // 押すとボタンは消えるので、先に見出しへ移る
+              heading.current?.focus();
+              onReload();
+            }}
+          >
             読み直す
           </button>
         )}

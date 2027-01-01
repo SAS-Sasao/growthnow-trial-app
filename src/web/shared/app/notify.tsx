@@ -1,25 +1,90 @@
-// 画面を移っても出る知らせ（完了は短い時間で消える）。右上の 1 か所に出す
-import { createContext, useCallback, useContext, type ReactNode } from "react";
-import { ToastRegion, useToasts, type WindowNote } from "../parts/Message";
+// PA-23 メッセージの窓を、画面より上の 1 か所で 1 つずつ出す。画面を移っても続き、閉じるまで消えない
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
+import { MessageWindow, useAsking, type WindowNote } from "../parts/Message";
+import { arrive, returnTo } from "../parts/returning";
+import { next, push } from "../screen/MessageQueue";
+import { of as returnOf } from "../screen/ReturnTarget";
+import { screenOf } from "./paths";
 
 export type Notify = (note: WindowNote) => void;
 
+/** ログインの期限切れ。出ている窓とほかの知らせを捨てて、先に出す */
+const EXPIRED = "MSG-C06";
+
 const NotifyContext = createContext<Notify>(() => {});
 
+interface Shown {
+  /** 出している窓。番号は窓ごとに変わり、続けて出しても開き直す */
+  now: { no: number; note: WindowNote } | null;
+  waiting: readonly WindowNote[];
+}
+
+function take({ now }: Shown, all: readonly WindowNote[]): Shown {
+  const { message, rest } = next(all);
+  return { now: message && { no: (now?.no ?? 0) + 1, note: message }, waiting: rest };
+}
+
+/** 同じ回に届いた物は、並べ終わってから先の物を出す（出すのは NotifyProvider の中） */
+function add(shown: Shown, note: WindowNote): Shown {
+  const { now, waiting } = shown;
+  if (note.id === EXPIRED) return take(shown, push(waiting, note));
+  return { now, waiting: now ? push([now.note, ...waiting], note).slice(1) : push(waiting, note) };
+}
+
+function hintOf({ items, returnTo: name, onClose }: WindowNote): string {
+  if (!name) return onClose ? "Enter か Esc で閉じます。" : "Enter か Esc で閉じ、元の欄へ戻ります。";
+  return `Enter か Esc で閉じ、${items?.length ? `最初の誤りの欄（${name}）` : name}へ戻ります。`;
+}
+
 export function NotifyProvider({ children }: { children: ReactNode }) {
-  const { toasts, show, dismiss } = useToasts();
-  // 窓に替わるまでは、閉じるのを待たずに続きへ進む
-  const notify = useCallback<Notify>(
-    (note) => {
-      show(note);
-      note.onClose?.();
-    },
-    [show],
-  );
+  const [shown, setShown] = useState<Shown>({ now: null, waiting: [] });
+  const asking = useAsking();
+  const { pathname } = useLocation();
+  /** 閉じた窓の戻り先。続けて窓が出る間は待ち、先に閉じた方の戻り先を使う */
+  const closed = useRef<{ name?: string; from: string; moves: boolean } | null>(null);
+  const notify = useCallback<Notify>((note) => setShown((now) => add(now, note)), []);
+  const note = shown.now?.note;
+  const quiet = !note && shown.waiting.length === 0;
+
+  useLayoutEffect(() => {
+    if (!note && !quiet) setShown((now) => (now.now ? now : take(now, now.waiting)));
+  }, [note, quiet]);
+
+  useEffect(() => {
+    const back = closed.current;
+    if (!quiet || !back) return;
+    if (back.from === pathname) {
+      returnTo(back.name);
+      // 閉じた後に画面を移る知らせは、移り終わるのを待つ
+      if (!back.moves) closed.current = null;
+      return;
+    }
+    closed.current = null;
+    const movedTo = screenOf(pathname, "internal");
+    arrive(movedTo ? returnOf({ kind: "完了", screen: movedTo, movedTo }).to : null);
+  }, [quiet, pathname]);
+
   return (
     <NotifyContext.Provider value={notify}>
       {children}
-      <ToastRegion toasts={toasts} onDismiss={dismiss} />
+      {shown.now && note && !asking && (
+        <MessageWindow
+          key={shown.now.no}
+          kind={note.kind}
+          text={note.text}
+          target={note.target}
+          items={note.items}
+          hint={hintOf(note)}
+          onAnswer={() => {
+            if (!closed.current?.name) {
+              closed.current = { name: note.returnTo, from: pathname, moves: note.onClose !== undefined && !note.returnTo };
+            }
+            setShown((now) => (now.now?.note === note ? take(now, now.waiting) : now));
+            note.onClose?.();
+          }}
+        />
+      )}
     </NotifyContext.Provider>
   );
 }

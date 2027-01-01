@@ -71,7 +71,7 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   const { form } = draft;
   const errors = context.errorsOf("destination");
   const select = (code: string) =>
-    discard.guard({ confirmLabel: "捨てて開く", cancelLabel: "開かない" }, () => {
+    discard.guard(() => {
       setSelectedCode(code);
       setShowErrors(false);
     });

@@ -26,7 +26,7 @@ import {
 } from "../../../shared";
 import { request, type Query } from "../../../shared/app/api";
 import { useDirty } from "../../../shared/app/dirty";
-import { useDiscardConfirm } from "../../../shared/app/discard";
+import { DISCARD_BACK, useDiscardConfirm } from "../../../shared/app/discard";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
@@ -35,6 +35,7 @@ import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../s
 import { primaryOf } from "../../../shared/screen/KeyBar";
 import { institutionCodePicker, lookupInstitution, useOffices } from "./institutions";
 import {
+  API_NAMES,
   CHANGE_FIELDS,
   EMPTY_FORM,
   changeCautions,
@@ -90,23 +91,30 @@ function fetchUsers(c: Conditions, page: number, size: number) {
 
 const readUser = (userId: string) => request<UserDetail>(`/api/internal/users/${encodeURIComponent(userId)}`);
 
-const NOT_ALLOWED: ScreenText = { kind: "エラー", text: "この利用者には付けられない役割です。利用者区分に合う役割を選び直してください" };
+const NOT_ALLOWED: ScreenText = {
+  kind: "エラー",
+  text: "この利用者には付けられない役割です。利用者区分に合う役割を選び直してください",
+  field: "role_codes",
+};
 const DUPLICATE = message("MSG-C16", { 対象: "ログイン ID か社員番号" });
 const NO_MASTER = message("MSG-C22", { 対象: "所属営業所か医療機関" });
 const NO_MAIL_CREATE: ScreenText = {
   kind: "エラー",
   text: "メールアドレスが登録されていないため、利用者を登録できません。メールアドレスを入れてください",
+  field: "email",
 };
 const NO_MAIL_ISSUE: ScreenText = {
   kind: "エラー",
   text: "メールアドレスが登録されていないため、発行できません。メールアドレスを入れて利用者を変更してから、もう一度発行してください",
+  field: "email",
 };
 const CANNOT_RESUME: ScreenText = {
   kind: "エラー",
   text: "退職か担当外の利用者は再開できません。在籍状態か担当状態を直して利用者を変更してから、もう一度再開してください",
 };
 
-type Selected = { isNew: true; atOpen?: boolean } | { isNew: false; detail: UserDetail };
+/** still は、欄の中身を替えても焦点を見出しへ移さない（画面を開いたとき・登録した後） */
+type Selected = { isNew: true; still?: boolean } | { isNew: false; detail: UserDetail; still?: boolean };
 
 export function UsersScreen() {
   const navigate = useNavigate();
@@ -118,11 +126,11 @@ export function UsersScreen() {
     defaults: () => DEFAULTS,
     fetch: fetchUsers,
     fitted: true,
-    onError: (error) => failure.report(error, { load: true }),
+    onError: (error, on) => failure.report(error, { on }),
   });
   const { cond, setCond } = users;
   const [roles, setRoles] = useState<readonly RoleRow[]>([]);
-  const [selected, setSelected] = useState<Selected>({ isNew: true, atOpen: true });
+  const [selected, setSelected] = useState<Selected>({ isNew: true, still: true });
   // form は区画に入れている値、saved は読んだ値
   const [{ form, saved }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM });
   const [showErrors, setShowErrors] = useState(false);
@@ -157,14 +165,14 @@ export function UsersScreen() {
     setSuspendedOn(todayJst());
   };
 
-  const open = async (userId: string) => {
+  const open = async (userId: string, still = false) => {
     failure.clear();
     const asked = ++pane.current;
     try {
       const found = await readUser(userId);
-      if (asked === pane.current) show({ isNew: false, detail: found }, formOf(found));
+      if (asked === pane.current) show({ isNew: false, detail: found, still }, formOf(found));
     } catch (error) {
-      failure.report(error, { load: true });
+      failure.report(error);
     }
   };
 
@@ -175,11 +183,11 @@ export function UsersScreen() {
       const found = await readUser(userId);
       if (asked !== pane.current) return;
       const loaded = formOf(found);
-      setSelected({ isNew: false, detail: found });
+      setSelected({ isNew: false, detail: found, still: true });
       setValues((now) => ({ form: keepEdits(now.form, now.saved, loaded, sent), saved: loaded }));
       setShowErrors(false);
     } catch (error) {
-      failure.report(error, { load: true });
+      failure.report(error);
     }
   };
 
@@ -189,7 +197,7 @@ export function UsersScreen() {
     setNewCount((count) => count + 1);
   };
 
-  /** 操作を 1 回呼び、できたら知らせて、区画と一覧を読み直す。sent は区画の値のうち送った項目 */
+  /** 操作を 1 回呼び、できたら区画と一覧を読み直してから、結果の窓を 1 つ出す。sent は区画の値のうち送った項目 */
   const operate = (
     call: () => Promise<string>,
     done: string,
@@ -199,14 +207,15 @@ export function UsersScreen() {
     void act.submit(async () => {
       failure.clear();
       const asked = pane.current;
+      const name = form.userType === "社員" ? form.employeeName : form.contactName;
       try {
         const userId = await call();
-        notify({ kind: "完了", text: done });
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
-        if (asked === pane.current) await (detail ? reload(userId, sent) : open(userId));
+        if (asked === pane.current) await (detail ? reload(userId, sent) : open(userId, true));
         await users.reload();
+        notify({ kind: "完了", text: done, target: `${name}（${userId}）` });
       } catch (error) {
-        failure.report(error, { texts });
+        failure.report(error, { texts, userType: form.userType });
       }
     });
 
@@ -259,7 +268,7 @@ export function UsersScreen() {
     kind: "normal",
     label: "新しい利用者を入れる",
     fkey: "F2",
-    onClick: () => discard.guard({ confirmLabel: "捨てて入れる", cancelLabel: "入れない" }, openNew),
+    onClick: () => discard.guard(openNew),
   });
   if (detail) {
     const { user_id: id, version } = detail;
@@ -275,8 +284,8 @@ export function UsersScreen() {
         cautions.length > 0
           ? {
               message: `この利用者を変更します。${cautions.join("")} 変更しますか`,
-              confirmLabel: "利用者を変更",
-              cancelLabel: "変更しない",
+              confirmLabel: "はい（変更する）",
+              cancelLabel: "いいえ（変更しない）",
             }
           : undefined,
     });
@@ -287,8 +296,8 @@ export function UsersScreen() {
       busy,
       confirm: {
         message: "役割を全部入れ替えます。この人の今のログインはすべて切れます。割り当てますか",
-        confirmLabel: "役割を割り当てる",
-        cancelLabel: "割り当てない",
+        confirmLabel: "はい（割り当てる）",
+        cancelLabel: "いいえ（割り当てない）",
       },
       onClick: () =>
         operate(
@@ -306,8 +315,8 @@ export function UsersScreen() {
         busy,
         confirm: {
           message: "仮のパスワードを発行して本人へメールで送ります。使えるのは 7 日間です。今のログインは切れます。発行しますか",
-          confirmLabel: "仮のパスワードを発行",
-          cancelLabel: "発行しない",
+          confirmLabel: "はい（発行する）",
+          cancelLabel: "いいえ（発行しない）",
         },
         onClick: () =>
           operate(
@@ -323,7 +332,7 @@ export function UsersScreen() {
         kind: "normal",
         label: "ロックを解除",
         busy,
-        confirm: { message: "この利用者のロックを解除します。解除しますか", confirmLabel: "ロックを解除", cancelLabel: "解除しない" },
+        confirm: { message: "この利用者のロックを解除します。解除しますか", confirmLabel: "はい（解除する）", cancelLabel: "いいえ（解除しない）" },
         onClick: () => operate(() => post(id, "/unlock", { version }), "ロックを解除しました。すぐにログインできます"),
       };
     }
@@ -345,8 +354,8 @@ export function UsersScreen() {
         disabledReason: suspendedOn === "" || suspendedOn > todayJst() ? "停止日に今日以前の日を入れてください。" : undefined,
         confirm: {
           message: "この利用者を止めます。今のログインはすべて切れます。止めますか",
-          confirmLabel: "利用者を止める",
-          cancelLabel: "止めない",
+          confirmLabel: "はい（止める）",
+          cancelLabel: "いいえ（止めない）",
         },
         onClick: () => operate(() => post(id, "/suspend", { version, suspended_on: suspendedOn }), "利用者を止めました"),
       };
@@ -357,7 +366,7 @@ export function UsersScreen() {
     kind: "back",
     label: "メニューに戻る",
     onClick: () => navigate("/menu"),
-    confirm: dirty ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" } : undefined,
+    confirm: dirty ? DISCARD_BACK : undefined,
   });
 
   const search = () => {
@@ -408,9 +417,6 @@ export function UsersScreen() {
     <>
       <SearchDetailPage
         title="利用者・権限管理"
-        alerts={failure.notice(() => {
-          if (detail) void reload(detail.user_id, []);
-        })}
         actions={actions}
         keys={{ search, clear: users.clear }}
         tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
@@ -468,20 +474,24 @@ export function UsersScreen() {
             selection="single"
             selectedKeys={detail ? [detail.user_id] : []}
             onSelectionChange={() => {}}
-            onActivate={(r) => discard.guard({ confirmLabel: "捨てて開く", cancelLabel: "開かない" }, () => void open(r.user_id))}
+            onActivate={(r) => discard.guard(() => void open(r.user_id))}
           />
         }
         detail={
             <DetailPane
               selectedNo={selected.isNew ? "新規" : selected.detail.user_id}
               title="利用者"
-              keepFocus={selected.isNew && selected.atOpen}
+              keepFocus={selected.still}
               newCount={newCount}
+              onReload={detail && failure.stale ? () => void open(detail.user_id, true) : undefined}
             >
               <UserPane
                 detail={detail}
                 form={form}
-                onChange={(patch) => setValues((now) => ({ ...now, form: { ...now.form, ...patch } }))}
+                onChange={(patch) => {
+                  setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
+                  failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
+                }}
                 roles={roles}
                 offices={offices}
                 showErrors={showErrors}

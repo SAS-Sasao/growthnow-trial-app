@@ -48,33 +48,56 @@
   width: min(32em, calc(100% - var(--space-区画の間)));
 }
 
-.dialog {
-  width: min(32em, calc(100% - var(--space-区画の間)));
-  padding: var(--space-区画の間);
+.window {
+  /* 幅 460px（字 14px のとき）。狭い画面では左右に余白を残す */
+  width: calc(460em / 14);
+  max-width: calc(100% - var(--space-広い) * 2);
+  padding: 0;
   background: var(--color-面);
   color: var(--color-文字);
   border: var(--size-焦点の枠の太さ) solid var(--color-文字);
   border-radius: var(--size-角の丸み);
 }
 
-.dialog::backdrop {
+.window::backdrop {
   background: color-mix(in srgb, var(--color-文字) 45%, transparent);
 }
 
 /* 暗い配色では文字の色が明るいので、後ろは地の色で沈める */
 @media screen and (prefers-color-scheme: dark) {
-  .dialog::backdrop {
+  .window::backdrop {
     background: color-mix(in srgb, var(--color-地) 70%, transparent);
   }
 }
 
-.title {
-  padding-bottom: var(--space-標準);
+.heading {
+  padding: var(--space-標準) calc(var(--space-広い) + var(--space-狭い));
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+  font-size: var(--font-中);
+  line-height: 1.7;
+}
+
+.window[data-kind="エラー"] .heading {
+  color: var(--color-エラー);
+}
+
+.window[data-kind="注意"] .heading {
+  color: var(--color-注意);
+}
+
+.window[data-kind="完了"] .heading {
+  color: var(--color-完了);
 }
 
 .body {
-  padding: var(--space-広い) 0;
+  padding: var(--space-広い) calc(var(--space-広い) + var(--space-狭い)) 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.body ul {
+  margin: var(--space-狭い) 0 0;
+  padding-left: 1.5em;
 }
 
 .buttons {
@@ -82,4 +105,22 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-広い);
+  padding: var(--space-広い) calc(var(--space-広い) + var(--space-狭い));
+}
+
+.buttons button {
+  min-width: 8.5em;
+  min-height: max(2.4em, var(--ui-押す所));
+}
+
+/* どちらが選ばれているかを、マウスで開いたときも見せる */
+.buttons button:focus {
+  outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
+  outline-offset: var(--size-焦点の枠の太さ);
+}
+
+.keys {
+  padding: var(--space-標準) calc(var(--space-広い) + var(--space-狭い));
+  border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
+  color: var(--color-補足の文字);
 }
