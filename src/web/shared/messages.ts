@@ -26,13 +26,15 @@ const UNEXPECTED_ID = "MSG-C17";
 // 差し込みが足りないときは足りない名前を返す（例外にするか、別の文言に落とすかは呼ぶ側が決める）
 function fill(entry: Entry, values: MessageValues): CommonMessage | string {
   let missing = "";
-  const text = entry.text.replace(/\{([^{}]+)\}/g, (_, name: string) => {
+  const text = entry.text.replace(/\{([^{}]+)\}([ぁ-んァ-ヶ一-龠])?/g, (_, name: string, next = "") => {
     const value = values[name];
     if (value === undefined || value === "") {
       missing = name;
       return "";
     }
-    return typeof value === "number" ? value.toLocaleString("ja-JP") : value;
+    const shown = typeof value === "number" ? value.toLocaleString("ja-JP") : value;
+    // 英字で終わる値（操作記録の CSV）と、続く日本語の間は 1 字空ける
+    return next && /[A-Za-z]$/.test(shown) ? `${shown} ${next}` : `${shown}${next}`;
   });
   return missing || { id: entry.id, kind: entry.kind, text };
 }
