@@ -42,6 +42,11 @@ def under(box):
                         ".map(i => document.getElementById(i)).filter(e => e?.matches('[data-field-error]')).map(e => e.innerText).join(' ')")
 
 
+def conditions(server):
+    """探した条件。1 ページの件数は、誤りの行が出て一覧の高さが変わっても替わるので、数えない（PA-02）。"""
+    return {re.sub(r"&?\b(page|size)=\d+", "", url) for _, url, _ in server.calls}
+
+
 # ---------------------------------------------------------------- 保存する欄
 def half_price(sign_in, who):
     """標準単価を足すタブ。"""
@@ -78,7 +83,7 @@ def _half(sign_in, who, screen):
 
 @when(parsers.re(r"その人が (?P<key>F\d) を押す"))
 def _press(half_done, key):
-    half_done.before = len(half_done.server.calls)
+    half_done.before = conditions(half_done.server)
     press(half_done.page, key)
 
 
@@ -208,7 +213,7 @@ def _not_searched(half_done, text):
     expect(search_area(half_done.page)).to_contain_text(text)
     assert text in under(half_done.box)
     half_done.page.wait_for_timeout(300)
-    assert len(half_done.server.calls) == half_done.before
+    assert conditions(half_done.server) == half_done.before
     assert half(half_done.box)
 
 
