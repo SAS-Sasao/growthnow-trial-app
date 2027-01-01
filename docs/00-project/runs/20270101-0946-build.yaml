@@ -153,6 +153,16 @@ loop_allow:
   - {rule: DL5, target: "sales/screen_operation.feature: 空にできる日付を途中まで入れたときは、終わりなしで送らずに誤りにする", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
   - {rule: DL5, target: "sales/screen_operation.feature: 探す条件の日付が途中までのときは、その条件を外して探さない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
   - {rule: DL5, target: "sales/screen_operation.feature: 承認した後は、途中まで入れた差し戻し理由を捨ててよいかを聞かない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL6, commit: "29b4b72", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "981dc50", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 直しかけの欄が、ほかの人の直しと重なっていたら、上書きせずに知らせる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: ほかの操作で版が上がっただけなら、直しかけの欄をそのまま保存できる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 登録した利用者を読み込めなかったときも、「読み直す」で開ける", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 登録した契約単価を読み込めなくても、エラー案内の画面に替わらず、「読み直す」で開ける", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 操作の後に一覧だけ読み込めなくても、一覧の行は残り、「読み直す」で最新になる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 「読み直す」で一覧だけ読み込めなかったときは、窓で知らせ、もう一度読み直せる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 探して読み込めなかったときは、0 件と言わずに、もう一度探せる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 与信限度額は、カンマ付きでも全角でも入れられ、数字だけで送る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
 escalations: []
 changed_ids: []
 decisions: []
