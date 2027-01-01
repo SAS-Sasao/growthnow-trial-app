@@ -18,16 +18,14 @@ LOOK = """e => { const s = getComputedStyle(e.cells[0]);
 TEXT_LEFT = """e => { const r = document.createRange(); r.selectNodeContents(e.cells[0]); return r.getBoundingClientRect().left }"""
 
 
-def chosen_look(page):
-    """右に登録の欄のある一覧（契約単価登録）の、選んだ行の見た目。"""
-    other = page.context.new_page()
+def chosen_look(sign_in):
+    """右に登録の欄のある一覧（契約単価登録）の、選んだ行の見た目。どの役割の試験でも、この画面を使える営業事務で開く。"""
+    other = sign_in(LOGINS["営業事務"], "SC-14")
     Server(other).on("GET", r"/api/internal/contract-prices\?", lambda _: page_of(rows_of("契約単価")[:3]))
     other.goto(URLS["internal"] + "/sc-08?institution=K001&product=P0000001&from=2027-04-01")
     row = other.get_by_role("region", name="一覧", exact=True).locator("tbody tr[aria-selected=true]")
     expect(row).to_have_count(1)
-    look = row.evaluate(LOOK)
-    other.close()
-    return look
+    return row.evaluate(LOOK)
 
 
 @pytest.mark.e2e
@@ -45,7 +43,7 @@ def test_戻った行に_選んだ行と同じ印が付く(sign_in, who, tab, ho
     expect(row).to_have_attribute("aria-current", "true")
     expect(page.locator("tbody tr[aria-current]")).to_have_count(1)
     plain = table_rows(page).nth(3)
-    assert row.evaluate(LOOK) == chosen_look(page) != plain.evaluate(LOOK)
+    assert row.evaluate(LOOK) == chosen_look(sign_in) != plain.evaluate(LOOK)
     assert abs(row.evaluate(TEXT_LEFT) - plain.evaluate(TEXT_LEFT)) < 0.5     # 印の分で字を動かさない
 
 
