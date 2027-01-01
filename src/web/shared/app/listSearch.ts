@@ -41,10 +41,12 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   const [loading, setLoading] = useState(false);
   const turn = useRef(0);
   const started = useRef(false);
+  /** 一覧に出している条件で読んである行（1 行目からの番号ごと）。件数を数え直したときに、読み直さずに使う */
+  const read = useRef<{ cond: C; total: number; rows: Map<number, Row> } | null>(null);
   // 操作の後の読み直しが、その間に探し直した条件を戻さないように、最後に探した条件を持つ
   const latest = useRef(query);
 
-  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" | "again" = "search"): Promise<unknown> => {
+  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" | "page" | "again" = "search"): Promise<unknown> => {
     const current = ++turn.current;
     latest.current = next;
     setQuery(next);
@@ -52,14 +54,19 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     onStart?.();
     try {
       const found = await fetch(next.cond, next.page, next.size);
-      if (current === turn.current) setList({ rows: found.items, total: found.total, over: false });
+      if (current !== turn.current) return null;
+      const start = (next.page - 1) * next.size + 1;
+      const kept = on === "page" && read.current?.cond === next.cond && read.current.total === found.total ? read.current.rows : [];
+      read.current = { cond: next.cond, total: found.total, rows: new Map([...kept, ...found.items.map((row, i) => [start + i, row] as const)]) };
+      setList({ rows: found.items, total: found.total, over: false });
       return null;
     } catch (error) {
       if (current !== turn.current) return null;
+      read.current = null;
       const over = error instanceof ApiError && error.code === "RESULT_LIMIT_OVER";
       setList({ rows: [], total: 0, over });
       if (over) return null;
-      if (on !== "again") onError(error, on);
+      if (on !== "again") onError(error, on === "open" ? on : "search");
       return error;
     } finally {
       if (current === turn.current) setLoading(false);
@@ -73,16 +80,36 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     // 使い始めたときの 1 回だけ
   }, [enabled, fitted]);
 
-  /** 1 ページの件数が決まった・変わった。今の 1 行目が入るページを出し直す */
+  /** 読んである行だけで、その 1 ページを出せるなら、その行 */
+  const readRows = (cond: C, page: number, size: number): Row[] | null => {
+    const now = read.current;
+    if (!now || now.cond !== cond) return null;
+    const start = (page - 1) * size + 1;
+    const rows = Array.from({ length: Math.max(0, Math.min(size, now.total - start + 1)) }, (_, i) => now.rows.get(start + i));
+    return rows.some((row) => row === undefined) ? null : (rows as Row[]);
+  };
+
+  /**
+   * 1 ページの件数が決まった・変わった。今の 1 行目が入るページを出し直す。
+   * 読むたびにサーバーが参照の記録を残す一覧があるので、読んである行で足りるなら読まない（DC-251）
+   */
   const fit = (size: number) => {
     const now = latest.current;
     if (started.current && size === now.size) return;
-    const on = started.current ? "search" : "open";
+    const on = started.current ? "page" : "open";
     started.current = true;
     const first = (now.page - 1) * now.size + 1;
     // 全部の件数が分かる前（画面に戻ったとき）は、残しておいたページをそのまま信じる
     const total = list && !list.over ? list.total : Math.max(first, now.page * size);
-    void run({ ...now, size, page: page_for(first, size, total) }, on);
+    const next = { ...now, size, page: page_for(first, size, total) };
+    const rows = loading ? null : readRows(next.cond, next.page, size);
+    if (rows === null) {
+      void run(next, on);
+      return;
+    }
+    latest.current = next;
+    setQuery(next);
+    setList({ rows, total, over: false });
   };
 
   return {
@@ -105,7 +132,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
       started.current = true;
       void run({ cond: next, page: 1, size: latest.current.size });
     },
-    goPage: (page: number) => void run({ ...latest.current, page }),
+    goPage: (page: number) => void run({ ...latest.current, page }, "page"),
     fit,
     /** 操作の後の読み直し。読めなければ失敗を返し、知らせるのは呼んだ側（結果の窓を 1 つにするため） */
     reload: () => run(latest.current, "again"),
