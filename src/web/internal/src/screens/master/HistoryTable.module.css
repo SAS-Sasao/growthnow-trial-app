@@ -1,0 +1,48 @@
+/* 選ばない履歴の表。表の中だけを縦に送り、見出しは残す */
+.rows {
+  overflow-x: auto;
+}
+.rows:focus-visible {
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
+}
+.rows table {
+  --印の幅: 5.4em;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.rows :is(th, td) {
+  height: var(--size-行の高さ);
+  padding: 0 calc(var(--space-標準) - var(--size-焦点の枠の太さ));
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.rows :is(th, td):first-child {
+  padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+}
+/* 隣の欄の見出しと同じ 30px */
+.rows th {
+  height: calc(var(--size-行の高さ) + var(--size-罫線の太さ) * 2);
+  position: sticky;
+  top: 0;
+  background: var(--color-見出しの面);
+  border-bottom-color: var(--color-罫線);
+}
+.rows :is(th, td).number {
+  text-align: end;
+}
+.code,
+.number {
+  font-family: var(--family-番号の書体);
+}
+@media (min-width: 721px) {
+  .rows {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

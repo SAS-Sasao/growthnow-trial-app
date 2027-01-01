@@ -7,7 +7,8 @@ import uuid
 
 from playwright.sync_api import expect
 
-from e2e_access_kit import (MESSAGES, button, close_window, confirm_dialog, field, log_count, menu_buttons, menu_link, open_screen, psql, q,
+from e2e_access_kit import (MESSAGES, button, close_window, confirm_dialog, field, log_count, menu_buttons, menu_link, more_field, open_screen,
+                            psql, q,
                             sample_clerk, screen_message, sees, select_user, session_count, settled, shown_text,
                             ui_login, user_row, fill_login)
 from evidence import Evidence
@@ -29,7 +30,7 @@ def search_logs(page, **values):
         if name == "結果":
             field(search, name).select_option(label=value)
         else:
-            field(search, name).fill(value)
+            more_field(search, name).fill(value)
     button(search, "探す").click()
 
 
@@ -276,7 +277,7 @@ def test_IT_18_P11(page, new_api, make_user):
     ev.step(page, 1)
     expect(log_rows(page).first).to_be_visible()
     # 登録・変更は操作種別の欄で数える。準備で情シス 1 が仮のパスワードを変えた 1 行は P4 の分でないので除く
-    found = [[log_rows(page).nth(i).get_by_role("cell").nth(n).inner_text().strip() for n in (3, 8)]
+    found = [[log_rows(page).nth(i).get_by_role("cell").nth(n).inner_text().strip() for n in (2, 7)]
              for i in range(log_rows(page).count())]
     setup = [r for r in found if r[1] == "パスワードの変更"]
     rows = [r for r in found if r[0] in ("登録", "変更") and r not in setup]
@@ -384,11 +385,23 @@ def test_IT_18_P16(new_page, new_api, make_user):
     ev.step(it, 3)
     expect(log_rows(it).first).to_be_visible()
     texts = log_rows(it).all_inner_texts()
-    # 照会の応答は利用者 ID だけなので、他人の行は利用者 ID で探す
-    of_clerk = [t for t in texts if clerk.user_id in t]
-    of_nobody = [t for t in texts if nobody in t]
-    found = log_rows(it).filter(has_text=nobody)
-    empty_user = [found.nth(i).get_by_role("cell").nth(1).inner_text().strip() for i in range(len(of_nobody))]
+    # 一覧の利用者は氏名とログイン ID で出る
+    of_clerk = [t for t in texts if clerk.login_id in t]
+    # 入力ログイン ID は、行を選んだときの見るだけの欄に出る
+    empty_user, of_nobody = [], []
+    for i in range(log_rows(it).count()):
+        line = log_rows(it).nth(i)
+        user = line.get_by_role("cell").nth(1).inner_text().strip()
+        if user:
+            continue
+        line.click()
+        view = it.get_by_role("region", name="操作記録")
+        expect(view).to_be_visible()
+        if nobody in view.inner_text():
+            of_nobody.append(i)
+            empty_user.append(user)
+        it.keyboard.press("Escape")
+        expect(view).to_have_count(0)
     ev.expect(it, 2, len(of_clerk) == 1 and len(of_nobody) == 1 and empty_user == [""],
               f"営業事務の拒否 {len(of_clerk)} 件・{nobody} の失敗 {len(of_nobody)} 件（利用者の欄 {empty_user}）")
 

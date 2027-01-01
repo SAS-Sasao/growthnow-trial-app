@@ -110,6 +110,9 @@ export interface OperationLog {
   log_no: number;
   operated_at: string;
   user_id?: string;
+  /** 登録の無いログイン ID の操作では、利用者 ID と一緒に項目ごと無い */
+  display_name?: string;
+  login_id?: string;
   login_id_input?: string;
   operation_type: OperationType;
   result: OperationResult;

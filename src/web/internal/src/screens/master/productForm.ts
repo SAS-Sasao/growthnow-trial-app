@@ -95,24 +95,36 @@ export function productFormOf(d: ProductDetail): ProductForm {
 export const gtinError = (value: string): string | undefined =>
   /^\d{0,14}$/.test(value) ? undefined : "半角の数字 14 桁までで入れてください。";
 
-/** 画面の確認（必須の空と形）。重なりや GS1 バーコード番号の必須は API が確かめる */
-export function productValid(form: ProductForm): boolean {
-  const required = [
-    form.productCode,
-    form.productName,
-    form.classCode,
-    form.taxCode,
-    form.salesUnit,
-    form.baseUnit,
-    form.unitsPerSalesUnit,
-  ];
-  if (form.salesStatus === "販売終了") required.push(form.discontinuedOn);
-  return (
-    !required.includes("") &&
-    !fullKanaError(form.productNameKana) &&
-    !gtinError(form.gtin) &&
-    !numberError(form.unitsPerSalesUnit, { min: 1 })
-  );
+/** 入力の値と、API での欄の名前 */
+export const PRODUCT_API_NAMES: Readonly<Record<keyof ProductForm, string>> = {
+  productCode: "product_code",
+  productName: "product_name",
+  productNameKana: "product_name_kana",
+  specification: "specification",
+  makerName: "maker_name",
+  classCode: "class_code",
+  gtin: "gtin",
+  taxCode: "tax_code",
+  salesStatus: "sales_status",
+  discontinuedOn: "discontinued_on",
+  salesUnit: "sales_unit",
+  baseUnit: "base_unit",
+  unitsPerSalesUnit: "units_per_sales_unit",
+  lotManaged: "lot_managed",
+  serialManaged: "serial_managed",
+  expiryManaged: "expiry_managed",
+};
+
+const REQUIRED = ["productCode", "productName", "classCode", "taxCode", "salesUnit", "baseUnit", "unitsPerSalesUnit"] as const;
+
+/** 画面の確認で誤りのある欄（必須の空と形）。重なりや GS1 バーコード番号の必須は API が確かめる */
+export function productWrong(form: ProductForm): string[] {
+  const wrong: (keyof ProductForm)[] = REQUIRED.filter((name) => form[name] === "");
+  if (form.salesStatus === "販売終了" && form.discontinuedOn === "") wrong.push("discontinuedOn");
+  if (fullKanaError(form.productNameKana)) wrong.push("productNameKana");
+  if (gtinError(form.gtin)) wrong.push("gtin");
+  if (form.unitsPerSalesUnit !== "" && numberError(form.unitsPerSalesUnit, { min: 1 })) wrong.push("unitsPerSalesUnit");
+  return wrong.map((name) => PRODUCT_API_NAMES[name]);
 }
 
 function commonBody(form: ProductForm) {
@@ -146,8 +158,19 @@ export interface PriceForm {
 
 export const EMPTY_PRICE: PriceForm = { validFrom: "", validTo: "", price: "" };
 
-export const priceValid = (form: PriceForm): boolean =>
-  form.validFrom !== "" && form.price !== "" && !numberError(form.price, PRICE_RULE) && !endError(form.validFrom, form.validTo);
+export const PRICE_API_NAMES: Readonly<Record<keyof PriceForm, string>> = {
+  validFrom: "valid_from",
+  validTo: "valid_to",
+  price: "standard_price",
+};
+
+export function priceWrong(form: PriceForm): string[] {
+  const wrong: string[] = [];
+  if (form.validFrom === "") wrong.push("valid_from");
+  if (endError(form.validFrom, form.validTo)) wrong.push("valid_to");
+  if (form.price === "" || numberError(form.price, PRICE_RULE)) wrong.push("standard_price");
+  return wrong;
+}
 
 export const priceBody = (form: PriceForm) => ({
   valid_from: form.validFrom,

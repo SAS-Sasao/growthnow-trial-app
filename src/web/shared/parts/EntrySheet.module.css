@@ -1,0 +1,157 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-広い);
+  min-height: calc(var(--size-行の高さ) + var(--space-狭い));
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.head h2 {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  min-width: 0;
+}
+.head h2:focus-visible {
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
+}
+.head button {
+  margin-inline-end: var(--space-標準);
+}
+.number,
+.title {
+  padding: var(--space-狭い) calc(var(--space-狭い) * 3);
+}
+.number {
+  flex: none;
+  background: var(--color-見出しの面);
+  border-inline-end: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note {
+  padding-inline-end: var(--space-標準);
+  color: var(--color-補足の文字);
+}
+.body {
+  min-width: 0;
+  padding: calc(var(--space-狭い) * 2.5) calc(var(--space-狭い) * 5) var(--space-標準);
+}
+.grid {
+  display: grid;
+  gap: calc(var(--space-狭い) * 2.5) calc(var(--space-狭い) * 7);
+}
+.grid > *,
+.wide {
+  min-width: 0;
+}
+.fact {
+  min-width: 0;
+  margin: 0;
+}
+.fact dt {
+  font-weight: 700;
+}
+.fact dd {
+  min-width: 0;
+  min-height: var(--ui-欄の高さ);
+  margin: 0;
+  padding-inline: var(--space-標準);
+  overflow: hidden;
+  line-height: var(--ui-欄の高さ);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.code {
+  font-family: var(--family-番号の書体);
+}
+.split {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.side h3 {
+  padding: var(--space-狭い) var(--space-標準);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.sideBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  padding: var(--space-標準) calc(var(--space-狭い) * 3);
+}
+@media (min-width: 721px) {
+  .sheet {
+    flex: 1;
+    min-height: 0;
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .grid[data-columns="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid[data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid[data-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wide[data-span="2"] {
+    grid-column: span 2;
+  }
+  .wide[data-span="3"] {
+    grid-column: span 3;
+  }
+  .wide[data-span="4"] {
+    grid-column: span 4;
+  }
+  .split {
+    flex: 1;
+    flex-direction: row;
+    min-height: 0;
+  }
+  .list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .side {
+    --名前の列: calc(var(--space-標準) * 21 + var(--size-焦点の枠の太さ));
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: calc(var(--space-標準) * 70);
+    min-height: 0;
+    border-inline-start: var(--size-罫線の太さ) solid var(--color-罫線);
+  }
+  .sideBody {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .sideBody .fact {
+    display: grid;
+    grid-template-columns: var(--名前の列) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-標準);
+  }
+}

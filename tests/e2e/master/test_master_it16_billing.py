@@ -11,7 +11,7 @@ import datetime as dt
 from playwright.sync_api import expect
 
 from master_e2e import (BUSY, Case, browser, button, check, choose, code, field, fill, held, in_api, login, make_user,
-                        message, new_api, new_page, open_path, paper, playwright, press, pressed, problem, psql, q, row,
+                        message, more_field, new_api, new_page, open_path, paper, playwright, press, pressed, problem, psql, q, row,
                         scalar, section, setup, writes, exclusive)
 from test_master_it16_institution import INSTITUTIONS, add_license, count, fill_institution, open_institution
 
@@ -327,7 +327,7 @@ def test_IT_16_P28(setup, new_page):
         key, _, detail = lines[-1].partition("|") if added else ("", "", "")
         page = login(new_page, admin)
         open_path(page, "/operation-logs")
-        fill(page, "対象キー", key)
+        more_field(page, "対象キー").fill(key)
         press(page, "探す")
         page.get_by_role("row").filter(has_text="変更").first.click()
         message(page, "2031-12-31")

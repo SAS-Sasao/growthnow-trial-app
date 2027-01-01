@@ -1,6 +1,7 @@
 // 一覧を持つ型（PT-01〜05・11・12）。slots は ui-parts.yaml の patterns のとおり。省ける口は、渡さなければ区画ごと出ない
-import type { ReactNode } from "react";
-import { TargetTabs, type TargetTabsProps } from "../parts/TargetTabs";
+import { useId, type ReactNode } from "react";
+import { SectionTabs, TabPanel } from "../parts/SectionTabs";
+import type { TargetTabsProps } from "../parts/TargetTabs";
 import styles from "./lists.module.css";
 import { PageFrame, Zone, type FrameProps } from "./PageFrame";
 
@@ -33,11 +34,14 @@ function ListWithPane({ search, list, detail }: ListSlots & { detail?: ReactNode
   );
 }
 
-/** PT-01 検索と一覧 */
-export function SearchListPage({ search, list, extra, ...frame }: FrameProps & ListSlots & { extra?: ReactNode }) {
+/** PT-01 検索と一覧。view は、行を選んだときに条件と一覧の右へ重ねる見るだけの欄（ViewPane） */
+export function SearchListPage({ search, list, view, extra, ...frame }: FrameProps & ListSlots & { view?: ReactNode; extra?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-01">
-      <SearchAndList search={search} list={list} />
+      <div className={styles.stack}>
+        <SearchAndList search={search} list={list} />
+        {view}
+      </div>
       <Zone name="追加の内容">{extra}</Zone>
     </PageFrame>
   );
@@ -62,14 +66,35 @@ export function BulkListPage({ search, list, bulk, ...frame }: FrameProps & List
   );
 }
 
-/** PT-04 対象を切り替える一覧 */
+/** PT-04 対象を切り替える一覧。タブは検索条件の区画の上に続けて置く */
 export function TabbedListPage({ tabs, search, list, ...frame }: FrameProps & ListSlots & { tabs: TargetTabsProps }) {
+  const id = useId();
+  const nameOf = (value: string) => tabs.items.find((item) => item.value === value)?.label ?? "";
   return (
     <PageFrame {...frame} pattern="PT-04">
-      <Zone name="対象の切り替え">
-        <TargetTabs {...tabs} />
-      </Zone>
-      <SearchAndList search={search} list={list} />
+      <div className={styles.tabbed}>
+        <div className={styles.tabbar}>
+          <SectionTabs
+            id={id}
+            label="対象"
+            tabs={tabs.items.map(({ label }) => ({ name: label }))}
+            current={nameOf(tabs.value)}
+            onSelect={(name) => {
+              const next = tabs.items.find((item) => item.label === name);
+              if (next) tabs.onChange(next.value);
+            }}
+          />
+        </div>
+        {tabs.items.map(({ value, label }) => (
+          <TabPanel key={value} tabs={id} name={label} current={nameOf(tabs.value)}>
+            {value === tabs.value && (
+              <div className={styles.stack}>
+                <SearchAndList search={search} list={list} />
+              </div>
+            )}
+          </TabPanel>
+        ))}
+      </div>
     </PageFrame>
   );
 }

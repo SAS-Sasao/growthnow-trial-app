@@ -1,10 +1,10 @@
-// SC-08 の下の区画の状態（開いている 1 件と同じ組の履歴・入力の値）。読み込みと入れかけは他の登録の画面と同じ仕組み
+// SC-08 の登録の欄の状態（開いている 1 件と同じ組の履歴・入力の値）。読み込みと入れかけは他の登録の画面と同じ仕組み
 import { useState } from "react";
 import { contractFormOf, EMPTY_CONTRACT, readPair, rowKeyOf, type ContractKey, type ContractRow } from "./contractData";
 import { useDraft } from "./masterDraft";
 import { useRecord } from "./useRecord";
 
-/** 開いている区画。"new" は新しい契約単価、null は閉じている */
+/** 開いている区画。"new" は新しい契約単価、null は何も選んでいない */
 export type Opened = "new" | ContractKey | null;
 
 interface Pair {
@@ -24,15 +24,18 @@ export function useContractPane(initial: Opened) {
   });
   const row = key ? (record.data?.row ?? null) : null;
   const draft = useDraft(row ? contractFormOf(row) : EMPTY_CONTRACT, row ? rowKeyOf(row) : "new");
-  const shown = opened === "new" || row !== null;
+  const isNew = opened === "new";
 
   return {
     record,
     draft,
-    shown,
+    /** 新しい契約単価を入れている */
+    isNew,
+    /** 開こうとしている 1 件。まだ読めていないか、見つからなければ row が無い */
+    key,
     row,
     history: row ? record.data!.history : [],
-    dirty: shown && draft.dirty,
+    dirty: (isNew || row !== null) && draft.dirty,
     /** 区画を替える。入れかけは捨てる。同じ 1 件をもう一度開いたときは読み直す */
     show(next: Opened) {
       draft.reset();

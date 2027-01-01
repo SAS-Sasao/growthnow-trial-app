@@ -149,6 +149,19 @@
     white-space: nowrap;
   }
 
+  /* 選ぶ印の並びも、ほかの欄と名前の高さと欄の高さをそろえる */
+  [data-names="top"] .group {
+    gap: var(--size-焦点の枠の太さ);
+  }
+
+  [data-names="top"] .group > .choices {
+    column-gap: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+
+  [data-names="top"] .group > .choices > .check {
+    min-height: var(--ui-欄の高さ);
+  }
+
   [data-names="top"] .field > :not(.label, .hint) {
     grid-column: 1 / -1;
   }

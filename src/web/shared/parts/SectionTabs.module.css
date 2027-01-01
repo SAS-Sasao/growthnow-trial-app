@@ -1,0 +1,59 @@
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-広い);
+  padding: var(--space-狭い) calc(var(--space-狭い) * 3) 0;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-狭い);
+}
+.tabs button {
+  min-height: calc(var(--ui-欄の高さ) + var(--size-罫線の太さ) * 3);
+  padding: 0 calc(var(--space-狭い) * 3);
+  white-space: pre;
+  border-bottom: 0;
+  border-radius: var(--size-角の丸み) var(--size-角の丸み) 0 0;
+}
+/* 開いているタブは、面の色・太字・下の太い線で示す */
+.tabs button[aria-selected="true"] {
+  background: var(--color-見出しの面);
+  box-shadow: inset 0 calc(var(--size-罫線の太さ) * -3) var(--color-文字);
+  font-weight: 700;
+}
+.tabs button[aria-disabled="true"] {
+  color: var(--color-補足の文字);
+  background: none;
+  border-style: dashed;
+}
+.tabs button:focus-visible {
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
+}
+.wrong {
+  color: var(--color-エラー);
+  font-weight: 700;
+}
+.typing {
+  color: var(--color-注意);
+}
+.note {
+  margin-inline-start: auto;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.panel[hidden] {
+  display: none;
+}
+@media (min-width: 721px) {
+  .panel {
+    flex: 1;
+    min-height: 0;
+  }
+}

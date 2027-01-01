@@ -3,7 +3,6 @@ import { numberError, type DateRange, type StatusValue } from "../../../../share
 import { readAll, request } from "../../../../shared/app/api";
 import type { Page } from "../../../../shared/app/types";
 import { NO_END, PRICE_RULE, endDateOf, endError } from "./edits";
-import { PAGE_SIZE } from "./listCommon";
 
 export interface ContractRow {
   institution_code: string;
@@ -17,8 +16,6 @@ export interface ContractRow {
   approval_status: StatusValue<"承認状態">;
   entered_by?: string | null;
   approved_by?: string | null;
-  /** API-057 の形にはまだ無い（画面の設計は承認日時を出す） */
-  approved_at?: string | null;
   reject_reason?: string | null;
   version: number;
 }
@@ -46,7 +43,7 @@ export const DEFAULT_CONDITIONS: ContractConditions = {
 
 const CONTRACTS = "/api/internal/contract-prices";
 
-export const searchContracts = (c: ContractConditions, page: number, sort?: string) =>
+export const searchContracts = (c: ContractConditions, page: number, size: number, sort?: string) =>
   request<Page<ContractRow>>(CONTRACTS, {
     query: {
       institution_code: c.institution,
@@ -57,7 +54,7 @@ export const searchContracts = (c: ContractConditions, page: number, sort?: stri
       approval_status: c.statuses,
       entered_by: c.enteredBy,
       page,
-      size: PAGE_SIZE,
+      size,
       sort,
     },
   });
