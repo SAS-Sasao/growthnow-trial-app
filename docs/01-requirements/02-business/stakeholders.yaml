@@ -1,7 +1,7 @@
 # ステークホルダー一覧・会議体・コミュニケーション計画
 # 書く担当: stakeholder-analyst
 # 入力: samples/rfp/medical-sales-rfp.md（架空の RFP）・business-requirements.yaml・inquiries.yaml・glossary.yaml・docs/00-project/decisions.yaml
-# 人は役割で書く。人名・会社名・メールアドレスは書かない。
+# 人は役割で書く。決める人と窓口の 3 人（SH-07・SH-16・SH-19）だけに架空の名前を付けた（meta.names: fictional。実在の人ではない）。会社名・メールアドレスは書かない。
 # 決まっていない値は TBD。open: に問合せ（INQ）を書く。新しい問合せの候補は「候補」と書き、採番はリード。
 # 用語は glossary.yaml の term に寄せた（avoid・customer_terms の言い方は使わない）。
 # 段 2: business-requirements.yaml の target_roles と突き合わせ、SH-19〜22 を足した。
@@ -155,6 +155,7 @@ items:
   - id: SH-07
     inquiry: [INQ-102]
     role: 経営層の担当役員（決裁者）
+    name: 架空 太郎
     label: 経営層の担当役員
     side: 発注元
     dept: 経営層
@@ -329,6 +330,7 @@ items:
   # ---- 開発側 ----
   - id: SH-16
     role: 開発側の PM
+    name: 架空 花子
     label: 開発側の PM
     side: 開発側
     dept: GrowthNow
@@ -384,6 +386,7 @@ items:
   - id: SH-19
     inquiry: [INQ-102]
     role: 経理の課長（与信の承認）
+    name: 架空 次郎
     label: 経理の課長（与信の承認）
     side: 発注元
     abbr: 経理課長
@@ -467,6 +470,24 @@ items:
       - "経理 8 名のうち何名が受け持つかは問合せで聞いていない"
     note: "経理の中の役割"
     decided_by: [DC-041]
+  - id: SH-23
+    inquiry: [INQ-223]
+    role: 営業所長
+    label: 営業所長
+    side: 発注元
+    dept: 営業本部
+    location: 営業所（6 か所）
+    count: TBD
+    decides: []
+    interests:
+      - 自分の営業所の医療機関の受注・在庫・預託在庫をまとめて見られること
+    meetings: []
+    source:
+      - {file: samples/rfp/medical-sales-rfp.md, loc: "§1.1（営業所 6 か所）"}
+    note: "自分の営業所の医療機関の契約単価の承認と差し戻しを画面で行う。営業所ごとに置く役割"
+    open:
+      - "人数は問合せ中（INQ-223）"
+    decided_by: [DC-183, DC-237]
 
 # ---- 会議体（頻度は plan.yaml の meetings と同じ） ----
 meetings:

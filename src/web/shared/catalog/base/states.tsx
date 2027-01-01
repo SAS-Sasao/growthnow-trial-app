@@ -103,8 +103,8 @@ export function ConfirmState() {
         open={asking}
         danger
         message={message("MSG-C11", { 対象: "受注", 番号: "000000000120" }).text}
-        confirmLabel="受注を取り消す"
-        cancelLabel="取り消さない"
+        confirmLabel="はい（取り消す）"
+        cancelLabel="いいえ（取り消さない）"
         onCancel={() => setAsking(false)}
         onConfirm={() => {
           setAsking(false);

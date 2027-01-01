@@ -55,6 +55,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-025#保留->取り消し
+  pending: INQ-165
   input: {明細の状態: 保留, 保留理由: 与信超過, 却下: kacho01, 却下の理由: 支払いの遅れ}
   expected: 明細の状態が取り消しになり、取消理由に「支払いの遅れ」が入る
 - id: UT-121
@@ -80,6 +81,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-002#VERSION_CONFLICT
+  pending: INQ-121
   input: {受注番号: 'J00000000007（今の版 2）', 画面の版: 1, 利用者: kacho01}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・与信承認者は空・版 2 のまま
 - id: UT-124
@@ -105,6 +107,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-007#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-181]
   input: {受注番号: 'J00000000007（今の版 2）', 画面の版: 1, 利用者: kacho01, 取消理由: 支払いの遅れ}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 2 のまま
@@ -156,6 +159,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-046#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-179]
   input: {医療機関: '1000000001', 与信限度の行の今の版: 5, 画面の版: 4, 変える与信限度額: 5000000 から 6000000}
   expected: 409 VERSION_CONFLICT を返し、請求先の与信限度の行は限度額 5,000,000・版 5 のまま（医療機関の版は使わない）
@@ -220,6 +224,7 @@ items:
   fn: [FN-009]
   technique: 同値分割
   aspect: 正常
+  pending: INQ-143
   decided_by: [DC-071, DC-129]
   input: {与信限度額: 5000000, 売掛の残り（税込）: 2000000, 未請求の出荷（税抜）: 500000, 消費税率: 10%, 未出荷の明細 a: 確定・数量 46・単価 10000, 未出荷の明細 b: 一部出荷の残りを打ち切って出荷確定・数量 10・出荷済数量 6・打ち切り数量 4・単価 10000, 未出荷の明細 c: 打ち切り・数量 5・打ち切り数量 5・単価 20000, 受注の金額（税抜）: 1767273}
   expected: '確定した受注の未出荷は税抜 460,000（税込 506,000。明細 a だけ。打ち切った数量の 40,000 と 100,000 は数えない）、与信の残り 5,000,000 − (2,000,000 + 550,000 + 506,000) = 1,944,000。受注の金額は税込 1,944,000（1,767,273 + 消費税 176,727）で同じなので与信判定 限度内'
@@ -278,6 +283,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-008#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/internal/order-holds（kacho01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う保留受注が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
@@ -306,6 +312,7 @@ items:
   fn: [FN-009]
   technique: デシジョンテーブル
   aspect: 排他の衝突
+  pending: INQ-121
   decided_by: [DC-181]
   input: {受注番号: 'J00000000008（明細の状態 確定・今の版 2）', 利用者: kacho01, 画面の版: '1 と 2 の 2 とおり'}
   expected: '版 1 は 409 VERSION_CONFLICT（版を状態より先に比べる）。版 2 は 422 NOT_ON_HOLD。どちらも明細は確定・版 2 のまま'

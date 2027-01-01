@@ -1,50 +1,35 @@
 .shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
+/* 上の端に固定する帯。高さは指で押す所と同じ 44px */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
+  flex: none;
   flex-wrap: wrap;
-  align-items: stretch;
+  align-items: center;
+  gap: var(--space-狭い) var(--space-広い);
+  min-height: var(--size-指で押す所);
+  padding: var(--space-狭い) var(--space-広い);
   background: var(--color-面);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 
-.number {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 11em;
-  margin: 0;
-  padding: var(--space-狭い) var(--space-広い);
-  background: var(--color-見出しの面);
-  border-right: var(--size-罫線の太さ) solid var(--color-罫線);
+.slot:empty {
+  display: none;
 }
 
-.number dt {
-  color: var(--color-補足の文字);
-}
-
-.number dd {
-  margin: 0;
-  font-family: var(--family-番号の書体);
-  font-size: var(--font-中);
-  font-weight: 700;
-}
-
-.heading,
 .who {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-標準) var(--space-広い);
-  padding: var(--space-標準) var(--space-広い);
-}
-
-.heading {
-  flex: 1 1 auto;
+  gap: var(--space-狭い) var(--space-広い);
+  margin-left: auto;
 }
 
 .role {
@@ -58,72 +43,60 @@
   gap: var(--space-標準);
 }
 
-.body {
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.menu {
-  flex: 0 0 14em;
-  padding: var(--space-広い);
-  border-right: var(--size-罫線の太さ) solid var(--color-罫線);
-}
-
-.menu[hidden] {
-  display: none;
-}
-
-.group + .group {
-  margin-top: var(--space-広い);
-  padding-top: var(--space-広い);
-  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
-}
-
-.groupName {
-  font-weight: 700;
-}
-
-.menu ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.menu a {
-  display: flex;
-  align-items: center;
-  min-height: var(--ui-押す所);
-  padding: 0 var(--space-標準);
-}
-
-.menu a[aria-current="page"] {
-  background: var(--color-見出しの面);
-  font-weight: 700;
-}
-
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-広い);
+  gap: calc(var(--space-狭い) * 3);
   min-width: 0;
-  padding: var(--space-広い) var(--space-広い) 0;
+  padding: calc(var(--space-狭い) * 3) var(--space-広い) 0;
 }
 
-@media (max-width: 720px) {
-  .who {
-    flex-basis: 100%;
+/* 余りを上と下に分ける。入り切らないときは上から出る。下の帯は幅いっぱいのまま下の端に置く */
+.main[data-centered] {
+  align-items: center;
+}
+
+.main[data-centered] > :first-child {
+  margin-top: auto;
+}
+
+.main[data-centered] > :last-child {
+  margin-bottom: auto;
+}
+
+.main[data-centered] > [role="group"] {
+  align-self: stretch;
+  margin-bottom: 0;
+}
+
+.number {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-標準);
+  margin: 0;
+}
+
+.number dt {
+  color: var(--color-補足の文字);
+}
+
+.number dd {
+  margin: 0;
+  font-family: var(--family-番号の書体);
+  font-size: var(--font-中);
+  font-weight: 700;
+}
+
+/* 広い画面では、帯を動かさずに本体だけを送る */
+@media screen and (min-width: 721px) {
+  .shell {
+    height: 100dvh;
   }
 
-  .body {
-    flex-direction: column;
-  }
-
-  .menu {
-    flex-basis: auto;
-    border-right: 0;
-    border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+  .main {
+    min-height: 0;
+    overflow: auto;
+    scroll-padding-bottom: calc(var(--size-指で押す所) + var(--space-標準));
   }
 }

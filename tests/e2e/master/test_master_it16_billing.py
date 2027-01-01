@@ -10,9 +10,9 @@ import datetime as dt
 
 from playwright.sync_api import expect
 
-from master_e2e import (BUSY, Case, browser, button, check, choose, code, field, fill, held, in_api, login, make_user,
-                        message, new_api, new_page, open_path, paper, playwright, press, pressed, problem, psql, q, row,
-                        scalar, section, setup, writes, exclusive)
+from master_e2e import (BUSY, Case, browser, button, check, choose, close_window, code, field, fill, held, in_api, login, make_user,
+                        message, more_field, new_api, new_page, open_path, open_tab, panel, paper, playwright, press,
+                        pressed, problem, psql, q, row, scalar, setup, writes, exclusive)
 from test_master_it16_institution import INSTITUTIONS, add_license, count, fill_institution, open_institution
 
 _KEYS = ("version", "institution_name", "institution_name_kana", "institution_type", "billing_code", "office_code",
@@ -195,6 +195,7 @@ def test_IT_16_P21(setup, new_page):
         case.expect(page, 1, (status, error) == (403, "FORBIDDEN") and stored() == ["f", "1"],
                     f"{status} {error}・郵送要否と版 {stored()}")
         page = open_institution(new_page, accountant, institution)
+        open_tab(page, "請求の設定")
         check(page, "請求書郵送要否")
         press(page, "請求の設定を変更")
         case.step(page, 2)
@@ -226,6 +227,7 @@ def test_IT_16_P23(setup, new_page):
     with Case("IT-16", "P23") as case:
         clerk_page = open_institution(new_page, clerk, institution)
         page = open_institution(new_page, accountant, institution)
+        open_tab(page, "与信限度")
         fill(page, "与信限度額", "600000")
         press(page, "与信限度を設定")
         case.step(page, 1)
@@ -247,11 +249,13 @@ def test_IT_16_P24(setup, new_page):
         open_path(page, "/sc-06")
         fill_institution(page, institution, billing)
         # 請求先の締め日区分が欄に写ってから登録する
-        expect(section(page, "請求の設定").get_by_label("締め日区分")).to_have_value("20日")
+        expect(panel(page, "請求の設定").get_by_label("締め日区分")).to_have_value("20日")
         press(page, "医療機関を登録")
-        expect(section(page, "納品先")).to_be_visible()
+        close_window(page)
+        open_tab(page, "納品先")     # 登録できると押せるようになる
+        open_tab(page, "請求の設定")
         case.step(page, 1)
-        billing_section = section(page, "請求の設定")
+        billing_section = panel(page, "請求の設定")
         billing_section.scroll_into_view_if_needed()
         selected = billing_section.get_by_label("締め日区分")
         shown = (selected.input_value() if selected.count() else billing_section.inner_text().replace("\n", " "))
@@ -271,6 +275,7 @@ def test_IT_16_P26(setup, new_page):
 
     with Case("IT-16", "P26") as case:
         page = open_institution(new_page, admin, institution)
+        open_tab(page, "Web 注文と EDI")
         check(page, "Web 注文可否")
         press(page, "医療機関を変更")
         case.step(page, 1)
@@ -293,6 +298,7 @@ def test_IT_16_P27(setup, new_page):
     institution = setup.institution()
     with Case("IT-16", "P27") as case:
         page = open_institution(new_page, clerk, institution)
+        open_tab(page, "Web 注文と EDI")
         check(page, "EDI 接続有無")
         fill(page, "EDI 取引先コード", partner)
         status, error = pressed(page, "医療機関を変更", "PUT")
@@ -316,18 +322,19 @@ def test_IT_16_P28(setup, new_page):
     before = len(logged().splitlines())
     with Case("IT-16", "P28") as case:
         page = open_institution(new_page, qa, institution)
-        section(page, "販売許可").locator("tbody tr").first.click()
+        open_tab(page, "販売許可")
+        panel(page, "販売許可").locator("tbody tr").first.click()
         expect(button(page, "販売許可を変更")).to_be_visible()
         fill(page, "有効期限", "2031-12-31")
         press(page, "販売許可を変更")
-        section(page, "販売許可").scroll_into_view_if_needed()
+        panel(page, "販売許可").scroll_into_view_if_needed()
         case.step(page, 1)
         lines = logged().splitlines()
         added = len(lines) - before
         key, _, detail = lines[-1].partition("|") if added else ("", "", "")
         page = login(new_page, admin)
         open_path(page, "/operation-logs")
-        fill(page, "対象キー", key)
+        more_field(page, "対象キー").fill(key)
         press(page, "探す")
         page.get_by_role("row").filter(has_text="変更").first.click()
         message(page, "2031-12-31")

@@ -37,3 +37,96 @@ input.code {
 .candidates li {
   margin-block-end: var(--space-狭い);
 }
+
+/* 名前の置き方は Fields.module.css と同じ。引けた名前は、左に名前を置くときは欄の右、上に置くときは名前の右に出す */
+@media (min-width: 721px) {
+  [data-names="left"] .root {
+    display: grid;
+    grid-template-columns: var(--名前の列, calc(var(--space-標準) * 16 + var(--size-焦点の枠の太さ))) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-狭い) var(--space-標準);
+  }
+  [data-names="left"] .root > .label {
+    align-self: center;
+    gap: 0;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
+  }
+  [data-names="left"] .root > :not(.label, .row) {
+    grid-column: 2;
+  }
+  [data-names="left"] .row {
+    flex-wrap: nowrap;
+  }
+  [data-names="left"] .row > input.code {
+    flex: none;
+    width: 7em;
+  }
+  [data-names] .row > button {
+    flex: none;
+    padding: 0 calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+  /* 誤りが無いときの読み上げの領域で、行の間を取らない */
+  [data-names] .root > :empty {
+    position: absolute;
+  }
+  [data-names] .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-names="top"] .root {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: var(--size-焦点の枠の太さ) var(--space-狭い);
+  }
+  [data-names="top"] .row {
+    display: contents;
+  }
+  [data-names="top"] .row > input.code {
+    grid-row: 2;
+    width: 7em;
+  }
+  [data-names="top"] .row > button {
+    grid-row: 2;
+  }
+  [data-names="top"] .name {
+    grid-row: 1;
+    grid-column: 2;
+    width: 0;
+    min-width: 100%;
+  }
+  [data-names="top"] .root > :not(.label, .row) {
+    grid-column: 1 / -1;
+  }
+  /* 別の画面の登録では、欄・探すのボタン・名前を 1 行に並べる */
+  [data-names="above"] .row {
+    flex-wrap: nowrap;
+  }
+  [data-names="above"] .row > input.code {
+    flex: none;
+  }
+}
+/* 検索条件では、入れ方の例も引けた名前も名前の右に出す。引けた後は例を出さない */
+@media (min-width: 721px) {
+  [data-names="top"] .root > .hint {
+    grid-row: 1;
+    grid-column: 2;
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-names="top"] .root:has(.name:not(:empty)) > .hint {
+    visibility: hidden;
+  }
+}
+/* 登録の欄を並べる画面の左の区画（810px）でも、はじめに出す条件を 1 行に収める */
+@media (min-width: 721px) and (max-width: 1300px) {
+  [data-names="top"] .row > input.code {
+    width: 6.5em;
+  }
+}

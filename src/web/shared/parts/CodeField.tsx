@@ -1,13 +1,14 @@
 // PA-05 コードで名前を引く欄
 import { useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { message, messageFromError } from "../messages";
-import { requiredError } from "../validation";
+import { following, requiredError } from "../validation";
 import styles from "./CodeField.module.css";
 import { FieldError } from "./FieldError";
 import { RequiredMark } from "./Fields";
 import { isComposing } from "./ime";
 import { PickerDialog, type PickerDialogProps, type PickerOptions } from "./PickerDialog";
 import type { PickerDefinition, PickerRow } from "./pickers";
+import { useWorking } from "./working";
 
 export interface CodeMatch {
   code: string;
@@ -32,6 +33,10 @@ export interface CodeFieldProps<C extends string, R extends string> {
   /** 引けた結果。値が変わった時点・空・引けない・失敗では null（前の名前や単価を残さない） */
   onResolved?: (match: CodeMatch | null) => void;
   picker?: CodePicker<C, R>;
+  /** 小窓を開くボタンの文字を「探す」にする（幅の狭い登録の欄）。読み上げの名前は小窓の題のまま */
+  shortPicker?: boolean;
+  /** 引けた名前を欄のそばに出さない（読み上げには残す）。名前を別の行に出す画面で使う */
+  hideName?: boolean;
   hint?: string;
   required?: boolean;
   /** 画面の確認で出た誤り */
@@ -51,9 +56,10 @@ type State =
   | { kind: "error"; text: string };
 
 export function CodeField<C extends string = never, R extends string = never>({
-  label, subject, value, onChange, lookup, onResolved, picker, hint, required = false, error, showErrors, hideLabel, inputProps,
+  label, subject, value, onChange, lookup, onResolved, picker, shortPicker = false, hideName = false, hint, required = false, error, showErrors, hideLabel, inputProps,
 }: CodeFieldProps<C, R>) {
   const id = useId();
+  const { working, typed: locked } = useWorking();
   const input = useRef<HTMLInputElement>(null);
   const sequence = useRef(0);
   const typed = useRef(false);
@@ -123,6 +129,7 @@ export function CodeField<C extends string = never, R extends string = never>({
       </label>
       <div className={styles.row}>
         <input
+          {...locked}
           ref={input}
           id={id}
           type="text"
@@ -158,21 +165,24 @@ export function CodeField<C extends string = never, R extends string = never>({
           }}
         />
         {picker && (
-          <button type="button" onClick={() => setOpen(true)}>{picker.definition.title}</button>
+          <button type="button" aria-label={shortPicker ? picker.definition.title : undefined} onClick={() => !working && setOpen(true)}>
+            {shortPicker ? "探す" : picker.definition.title}
+          </button>
         )}
-        <span id={`${id}-name`} className={styles.name} aria-live="polite">
+        <span id={`${id}-name`} className={hideName ? "ui-visually-hidden" : styles.name} aria-live="polite">
           {state.kind === "found" ? state.match.name : state.kind === "loading" ? "名前を引いています。" : ""}
         </span>
       </div>
       {hint && <span id={`${id}-hint`} className={styles.hint}>{hint}</span>}
       <FieldError id={`${id}-error`} text={errorText} aria-live="polite" />
       {state.kind === "candidates" && (
-        <ul className={styles.candidates} aria-label={`${label}の候補`}>
+        <ul className={styles.candidates} aria-label={following(label, "の候補")}>
           {state.matches.map((match) => (
             <li key={match.code}>
               <button
                 type="button"
                 onClick={() => {
+                  if (working) return;
                   sequence.current += 1;
                   typed.current = false;
                   setState({ kind: "found", match });

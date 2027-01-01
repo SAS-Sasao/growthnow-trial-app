@@ -24,3 +24,6 @@ design_issues:
   - "全体図の外部システムと外部 IF の一覧の対応、画面遷移図の並びを見直す（今も残るかは未確認）"
 changed_ids: [FN-014, FN-016, FN-018, FN-032, FN-034, FN-046, FN-047, BP-04-S03]
 result: "同期の PR に入れた"
+loop_allow:   # 二重の輪の検査（tools/loop_check.py）で許す行と理由
+  - {rule: DL4, commit: "a7ccc7c", reason: "テストのコミットの本文に赤の記録の行を写し忘れた。送った後なので履歴は書き換えない。同じ試験から xfail の目印を外して red_check を流し、Red-Check: exit=0 対象=7 未実装=7 テストの誤り=0 未確認=0 通る=0 許した=0 を確かめた（UT-1696。7 件とも口が無く 404）"}
+  - {rule: DL6, commit: "a7ccc7c", reason: "テストのコミットの題が「test: 赤 UT-1696」の形でなかった。送った後なので履歴は書き換えない"}

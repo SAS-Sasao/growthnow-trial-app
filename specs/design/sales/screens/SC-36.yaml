@@ -3,8 +3,8 @@
 id: SC-36
 purpose: 経理が、請求書に載せる発注元の名前・住所・電話番号・登録番号と振込先の口座を登録・変更する
 roles: [SH-04]
-inquiry: [INQ-181]
-decided_by: [DC-109, DC-159, DC-175]
+inquiry: [INQ-181, INQ-207, INQ-208]
+decided_by: [DC-109, DC-159, DC-175, DC-200, DC-203, DC-204, DC-205, DC-206, DC-208]
 basis:
   - 振込先の口座は 1 つ。支払期限は締め日の翌月の末日が初めの値（DC-159）
   - 発行した請求書は発行の時点の値を写して持つので、ここを直しても発行済の請求書は変わらない
@@ -12,15 +12,15 @@ basis:
 pattern: PT-08
 slots: {sections: [発行元, 振込先, 支払期限]}
 actions:
-  - {label: 発行元設定を保存, kind: 主}
-  - {label: メニューに戻る, kind: 戻る}
+  - {label: 発行元設定を保存, kind: 主, note: F9（帯の文字は「保存」）か Ctrl+Enter}
+  - {label: メニューに戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人]}
-  - {name: 発行元, items: [発行元名, 郵便番号, 住所, 電話番号, 適格請求書登録番号]}
-  - {name: 振込先, items: [振込先銀行名, 振込先支店名, 預金種別, 口座番号, 口座名義]}
-  - {name: 支払期限, items: [支払期限月数]}
-  - {name: 操作, items: [発行元設定を保存, メニューに戻る]}
+  - {name: 見出し, items: [メニューに戻る, 画面の名前, ログインした人], note: 上の帯に出す}
+  - {name: 発行元, items: [発行元名, 郵便番号, 住所, 電話番号, 適格請求書登録番号], note: 左の列の上に置く。郵便番号と電話番号は横に並べる。他の人が先に更新したときは、見出しの帯の右の端に、添える文と「読み直す」を出す。まだ登録していないときの案内も、同じ場所に出す（行は足さない）}
+  - {name: 振込先, items: [振込先銀行名, 振込先支店名, 預金種別, 口座番号, 口座名義], note: 右の列に置く。預金種別と口座番号は横に並べる}
+  - {name: 支払期限, items: [支払期限月数], note: 左の列の、発行元の下に置く}
+  - {name: 操作, items: [ファンクションキー, 発行元設定を保存], note: 下の帯に出す}
 fields:
 - {name: 発行元名, area: 発行元, io: 入力, maps_to: 請求書発行元設定.発行元名, type: string(100), required: true}
 - {name: 郵便番号, area: 発行元, io: 入力, maps_to: 請求書発行元設定.郵便番号, type: string(8), required: true}
@@ -35,10 +35,12 @@ fields:
 - {name: 支払期限月数, area: 支払期限, io: 入力, maps_to: 請求書発行元設定.支払期限月数, type: integer, required: true, default: "1", check: 締め日の属する月の何か月後の月の末日を支払期限にするか}
 events:
 - {trigger: 画面を開く, action: 今の設定を出す, api: API-110, fn: [FN-052]}
-- {trigger: 発行元設定を保存のボタン（Ctrl+Enter）, action: 版を付けて保存する。操作の記録に残る, api: API-111, fn: [FN-052], message: MSG-C14}
+- {trigger: 画面を開く（まだ一度も登録していない）, action: 欄を空で出し、案内を出す, api: API-110, fn: [FN-052], message: MSG-01}
+- {trigger: 発行元設定を保存のボタン（F9・Ctrl+Enter）, action: 版を付けて保存する。操作の記録に残る, api: API-111, fn: [FN-052], message: MSG-C14}
 - {trigger: 他の人が先に更新した（版が違う）, action: 保存せず、読み直す操作を出し、入力は残す, api: API-111, message: MSG-C01}
 - {trigger: メニューに戻るのボタン（Esc）, action: 保存していない変更があれば捨ててよいかを確認して戻る, next: SC-14, message: MSG-C12}
 messages:
+- {id: MSG-01, kind: 案内, text: 発行元はまだ登録されていません。全部の欄を入れて保存してください, when: 発行元の設定がまだ無い}
 - {ref: MSG-C14, vars: {対象: 発行元設定}}
 - {ref: MSG-C01}
 - {ref: MSG-C12}

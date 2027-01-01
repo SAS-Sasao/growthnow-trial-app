@@ -1,24 +1,26 @@
 # 画面の詳細（ux-designer A・2026-12-21 の初回の設計）。画面詳細設計書 DOC-D23 の元
 # 根拠: FN-034・FN-035・BP-07-S04・INQ-113（GS1 の番号が無い商品は、高度管理医療機器なら登録を止める）・API-053〜056・API-062
 id: SC-07
+inquiry: [INQ-207, INQ-208]
 purpose: 本社の商品部が商品マスタを登録・変更する。医療機器分類・GS1 バーコード番号・単位と入数・ロット番号/シリアル番号/使用期限の管理の要否と、標準単価（適用の開始日つき）を持つ
 roles: [SH-20]
-decided_by: [DC-109, DC-182]
+decided_by: [DC-109, DC-182, DC-200, DC-203, DC-204, DC-205, DC-206, DC-208]
 pattern: PT-08
-slots: {sections: [商品, 単位, 管理の要否, 標準単価の履歴]}
+slots: {sections: [本体の見出し, 商品, 単位, 管理の要否, 標準単価の履歴]}
 actions:
-  - {label: 商品を登録, kind: 主}
-  - {label: 商品を変更, kind: 通常}
-  - {label: 標準単価を足す, kind: 通常}
-  - {label: 一覧へ戻る, kind: 戻る}
+  - {label: 商品を登録, kind: 主, note: F9（帯の文字は「登録」）か Ctrl+Enter}
+  - {label: 商品を変更, kind: 通常, note: 変更で開いたときは F9（帯の文字は「変更」）か Ctrl+Enter}
+  - {label: 標準単価を足す, kind: 通常, confirm: MSG-05, note: 変更で開き、標準単価の履歴のタブを開いているときは F9（帯の文字は「足す」）か Ctrl+Enter}
+  - {label: 一覧へ戻る, kind: 戻る, note: 上の帯の左。Esc}
 layout:
   areas:
-  - {name: 見出し, items: [画面の名前, ログインした人, 商品コード, 商品名]}
-  - {name: 商品, items: [商品コード, 商品名, 商品名カナ, 規格, メーカー名, 医療機器分類, GS1 バーコード番号, 税区分, 販売状態, 販売終了日]}
-  - {name: 単位, items: [販売単位, 最小単位, 入数]}
-  - {name: 管理の要否, items: [ロット番号管理要否, シリアル番号管理要否, 使用期限管理要否]}
-  - {name: 標準単価の履歴, items: [適用開始日, 適用終了日, 標準単価]}
-  - {name: 操作, items: [商品を登録, 商品を変更, 標準単価を足す, 一覧へ戻る]}
+  - {name: 見出し, items: [一覧へ戻る, 画面の名前, ログインした人], note: 上の帯に出す}
+  - {name: 本体の見出し, items: [商品コード, 商品名], note: タブの上に出す。新しく登録する間は「新規」と出す。他の人が先に更新したときは、右の端に「読み直す」を出す}
+  - {name: 商品, items: [商品コード, 商品名, 商品名カナ, 規格, メーカー名, 医療機器分類, GS1 バーコード番号, 税区分, 販売状態, 販売終了日], note: 商品・単位・管理の要否を 1 つ目のタブ、標準単価の履歴を 2 つ目のタブに出す。1 つ目のタブは見出しの帯を付けずに 4 列で並べる。1 行目は 商品コード・商品名（3 列分）、2 行目は 商品名カナ（2 列分）・規格（2 列分）、3 行目は メーカー名（2 列分）・医療機器分類・税区分、4 行目は GS1 バーコード番号（2 列分）・販売状態・販売終了日}
+  - {name: 単位, items: [販売単位, 最小単位, 入数], note: 商品の欄の下に細い線で区切り、5 行目の左の 2 列分に 3 つを並べる}
+  - {name: 管理の要否, items: [ロット番号管理要否, シリアル番号管理要否, 使用期限管理要否], note: 5 行目の右の 2 列分に、3 つのチェックを横に並べる}
+  - {name: 標準単価の履歴, items: [適用開始日, 適用終了日, 標準単価], note: 左に履歴の表、右に足す標準単価の欄を出す。表の行は選べず、足すだけにする（F2 は使えない見た目）。新規の間は、商品を登録するまでタブを押せない見た目にする}
+  - {name: 操作, items: [ファンクションキー, 商品を登録, 商品を変更, 標準単価を足す], note: 下の帯に出す}
 fields:
 - {name: 商品コード, area: 商品, io: 入力, maps_to: 商品.商品コード, type: string(20), required: true, check: 登録のときだけ入れる。重ならないこと}
 - {name: 商品名, area: 商品, io: 入力, maps_to: 商品.商品名, type: string(200), required: true}
@@ -29,7 +31,7 @@ fields:
 - {name: GS1 バーコード番号, area: 商品, io: 入力, maps_to: 商品.GS1 バーコード番号, type: string(14), check: 数字 14 桁まで。重ならないこと。医療機器分類が高度管理医療機器なら必須（無ければ登録しない）}
 - {name: 税区分, area: 商品, io: 入力, maps_to: 商品.税区分, type: string(4), required: true, check: 税区分の表から選ぶ}
 - {name: 販売状態, area: 商品, io: 入力, maps_to: 商品.販売状態, type: enum, required: true, default: 販売中}
-- {name: 販売終了日, area: 商品, io: 入力, maps_to: 商品.販売終了日, type: date, check: 販売状態が販売終了のとき必須}
+- {name: 販売終了日, area: 商品, io: 入力, maps_to: 商品.販売終了日, type: date, check: 販売状態が販売終了のとき必須。ほかのときも欄は隠さず、使えない見た目にする}
 - {name: 販売単位, area: 単位, io: 入力, maps_to: 商品.販売単位, type: string(10), required: true}
 - {name: 最小単位, area: 単位, io: 入力, maps_to: 商品.最小単位, type: string(10), required: true}
 - {name: 入数, area: 単位, io: 入力, maps_to: 商品.入数, type: integer, required: true, min: 1, check: 販売単位 1 つに入る最小単位の数}
@@ -41,9 +43,9 @@ fields:
 - {name: 標準単価, area: 標準単価の履歴, io: 入力, maps_to: 標準単価.標準単価, type: "decimal(12,2)", required: true, min: 0.01, check: 販売単位あたり・税抜・小数 2 桁（DC-182）}
 events:
 - {trigger: 画面を開いた（マスタ一覧で選んだ）, action: 商品の全部の項目と標準単価の履歴を出す, api: API-053, fn: [FN-034]}
-- {trigger: 商品を登録のボタン, action: 商品を登録する, api: API-054, fn: [FN-034], message: MSG-C13}
+- {trigger: 商品を登録のボタン, action: 商品を登録する。完了の窓を閉じると、登録した商品を変更で開いた画面に替わり、標準単価の履歴のタブが押せる, api: API-054, fn: [FN-034], message: MSG-C13}
 - {trigger: 商品を変更のボタン, action: 商品を直す, api: API-055, fn: [FN-034], message: MSG-C14}
-- {trigger: 標準単価を足すのボタン, action: 標準単価を適用開始日つきで足し、前の行を閉じる, api: API-056, fn: [FN-034, FN-007], message: MSG-C13}
+- {trigger: 標準単価を足すのボタン, action: 確認の窓（MSG-05）を出してから、標準単価を適用開始日つきで足し、前の行を閉じる, api: API-056, fn: [FN-034, FN-007], message: MSG-C13}
 - {trigger: 高度管理医療機器で GS1 バーコード番号が無い, action: 登録・変更しない, api: [API-054, API-055], message: MSG-03}
 - {trigger: 登録でコードが重なった, action: 登録しない, api: API-054, message: MSG-C16}
 - {trigger: 医療機器分類か税区分がマスタに無い, action: 保存しない, api: [API-054, API-055], message: MSG-C22}
@@ -56,6 +58,7 @@ messages:
 - {ref: MSG-C14, vars: {対象: 商品}, when: 商品を変更のボタン}
 - {id: MSG-03, kind: エラー, text: 高度管理医療機器は GS1 バーコード番号が無いと登録できません。GS1 バーコード番号を入れてください, when: GTIN_REQUIRED}
 - {id: MSG-04, kind: エラー, text: 同じ期間に始まる単価がもうあります。適用開始日を、その単価より後の日にしてください, when: PRICE_PERIOD_OVERLAP}
+- {id: MSG-05, kind: 確認, text: 標準単価を足します。足した標準単価は直せません。足しますか, when: 標準単価を足すのボタンを押した}
 - {ref: MSG-C16, vars: {対象: 商品コードか GS1 バーコード番号}, when: DUPLICATE_KEY}
 - {ref: MSG-C01, when: VERSION_CONFLICT}
 - {ref: MSG-C12}

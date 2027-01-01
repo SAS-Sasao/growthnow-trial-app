@@ -1,10 +1,12 @@
 // SC-32 パスワード変更。仮のパスワードの間はメニューに戻れず、ログインに戻る（ログアウト）だけを出す。
-// 仮のパスワードの案内（MSG-C19）は見出しの下に画面の枠が出す
-import { useState } from "react";
+// 仮のパスワードの案内（MSG-C19）は、窓を閉じた後も箱の中に残す
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { message } from "../messages";
 import { useSubmitOnce } from "../parts/Concurrency";
 import { EntryForm } from "../parts/EntryForm";
 import { PasswordField } from "../parts/Fields";
+import { Message } from "../parts/Message";
 import { SelfEntryPage } from "../patterns/forms";
 import { ApiError, request } from "./api";
 import { useDirty } from "./dirty";
@@ -17,7 +19,7 @@ import { useMe, useSession } from "./session";
 const CURRENT_WRONG = "今のパスワードが違います。確認して入れ直してください";
 
 export function PasswordChangeScreen() {
-  const { refresh, logout, end } = useSession();
+  const { side, refresh, logout, end } = useSession();
   const me = useMe();
   const navigate = useNavigate();
   const notify = useNotify();
@@ -29,22 +31,37 @@ export function PasswordChangeScreen() {
   const [wrong, setWrong] = useState<"current" | "policy" | "mismatch" | null>(null);
   const restricted = me.password_change_required === true;
   useDirty(current !== "" || next !== "" || confirm !== "");
+  const [sent, setSent] = useState(0);
+
+  // 仮のパスワードの案内は注意の窓で出す（閉じた後も、同じ文を箱の中に残す）
+  const told = useRef(false);
+  useEffect(() => {
+    if (!restricted || told.current) return;
+    told.current = true;
+    notify({ kind: "注意", id: "MSG-C19", text: message("MSG-C19").text, returnTo: "今のパスワード" });
+  }, [restricted, notify]);
 
   const { submit, busy } = useSubmitOnce(async () => {
     setShowErrors(true);
     setWrong(null);
+    setSent((n) => n + 1);
     failure.clear();
-    if (!current || !next || !confirm) return;
+    if (!current || !next || !confirm) return failure.invalid();
     if (next !== confirm) {
       setWrong("mismatch");
-      return;
+      return failure.invalid();
     }
     try {
       await request("/api/auth/password", { method: "POST", body: { current_password: current, new_password: next } });
     } catch (error) {
       const code = error instanceof ApiError ? error.code : "";
-      if (code === "CURRENT_PASSWORD_MISMATCH") setWrong("current");
-      else if (code === "PASSWORD_POLICY_VIOLATION") setWrong("policy");
+      // 欄の下の文は残し、同じ文を窓でも出して、閉じたら直す欄へ戻る
+      const refuse = (field: "current" | "policy", text: string, returnTo: string) => {
+        setWrong(field);
+        notify({ kind: "エラー", text, returnTo });
+      };
+      if (code === "CURRENT_PASSWORD_MISMATCH") refuse("current", CURRENT_WRONG, "今のパスワード");
+      else if (code === "PASSWORD_POLICY_VIOLATION") refuse("policy", PASSWORD_POLICY, "新しいパスワード");
       else if (code === "ACCOUNT_LOCKED") end("PASSWORD_LOCKED");
       else failure.report(error);
       return;
@@ -64,15 +81,27 @@ export function PasswordChangeScreen() {
   return (
     <SelfEntryPage
       title="パスワード変更"
+      ownNotice
       alerts={failure.notice(() => failure.clear())}
       actions={[
-        { id: "change", kind: "primary", label: "パスワードを変更", onClick: () => void submit(), busy },
+        { id: "change", kind: "primary", label: "パスワードを変更", short: "変更", onClick: () => void submit(), busy },
         restricted
-          ? { id: "logout", kind: "back", label: "ログインに戻る", onClick: leave }
+          ? // 押し間違いでログアウトしないように、戻る（Esc）にはしない（SC-32）
+            { id: "logout", kind: "normal", label: "ログインに戻る", onClick: leave }
           : { id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") },
       ]}
       sections={
-        <EntryForm label="パスワード" onSubmit={() => void submit()}>
+        <EntryForm
+          label="パスワード"
+          onSubmit={() => void submit()}
+          heading={
+            <>
+              <h2>パスワード</h2>
+              <p>販売管理（{side === "portal" ? "医療機関向け" : "社内向け"}）</p>
+            </>
+          }
+          notice={restricted && <Message {...message("MSG-C19")} />}
+        >
           <PasswordField
             label="今のパスワード"
             value={current}
@@ -81,6 +110,7 @@ export function PasswordChangeScreen() {
             showErrors={showErrors}
             error={wrong === "current" ? CURRENT_WRONG : undefined}
             autoComplete="current-password"
+            sendKey={sent}
           />
           <PasswordField
             label="新しいパスワード"
@@ -90,6 +120,7 @@ export function PasswordChangeScreen() {
             showErrors={showErrors}
             error={wrong === "policy" ? PASSWORD_POLICY : undefined}
             autoComplete="new-password"
+            sendKey={sent}
             hint={PASSWORD_HINT}
           />
           <PasswordField
@@ -100,6 +131,7 @@ export function PasswordChangeScreen() {
             showErrors={showErrors}
             error={wrong === "mismatch" ? PASSWORD_MISMATCH : undefined}
             autoComplete="new-password"
+            sendKey={sent}
           />
         </EntryForm>
       }

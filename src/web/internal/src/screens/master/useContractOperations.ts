@@ -1,7 +1,6 @@
-// SC-08 の登録・変更・承認・差し戻しと、操作の帯
+// SC-08 の登録・変更・承認・差し戻し
 import { useState } from "react";
-import { message } from "../../../../shared";
-import { ApiError } from "../../../../shared/app/api";
+import { formatDate, message } from "../../../../shared";
 import type { ScreenText } from "../../../../shared/app/failure";
 import { contractActions } from "./contractActions";
 import {
@@ -22,30 +21,47 @@ const TEXTS: Readonly<Record<string, ScreenText>> = {
   DUPLICATE_KEY: {
     kind: "エラー",
     text: "同じ医療機関・商品・適用開始日の契約単価がもうあります。適用開始日を変えるか、もうある契約単価を開いて直してください",
+    field: "valid_from",
   },
   PRICE_PERIOD_OVERLAP: {
     kind: "エラー",
     text: "同じ期間に始まる単価がもうあります。差し戻して、新しい適用開始日で登録し直すよう伝えてください",
+    field: "reject_reason",
   },
   FORBIDDEN: message("MSG-C05"),
   MASTER_NOT_FOUND: message("MSG-C22", { 対象: "医療機関か商品" }),
 };
 
-/** 状態が変わっていた 1 件は、知らせを残して最新の内容にする */
-const STALE = ["NOT_PENDING_APPROVAL", "PRICE_NOT_EDITABLE"];
+/** 契約単価を変更のときに送る項目 */
+const CHANGE_FIELDS = ["price", "validTo"] as const;
+
+/** 入力の値と、API での欄の名前 */
+const API_NAMES: Readonly<Record<keyof ContractForm, string>> = {
+  institution: "institution_code",
+  product: "product_code",
+  validFrom: "valid_from",
+  validTo: "valid_to",
+  price: "contract_price",
+  rejectReason: "reject_reason",
+};
+
+/** 確認と完了の窓に出す、何についてかの行 */
+const targetOf = (row: ContractRow) =>
+  `${row.institution_name ?? row.institution_code}・${row.product_name ?? row.product_code}・${formatDate(row.valid_from)} から`;
 
 export interface ContractOperationInput {
   pane: ReturnType<typeof useContractPane>;
+  roles: readonly string[];
   canEnter: boolean;
   canApprove: boolean;
-  /** 保存できた後（一覧の読み直し） */
-  onSaved: () => void;
+  /** 保存できた後（一覧の読み直し）。読めなければ失敗を返す */
+  onSaved: () => Promise<unknown> | void;
   onOpenNew: () => void;
   onBack: () => void;
 }
 
-export function useContractOperations({ pane, canEnter, canApprove, onSaved, onOpenNew, onBack }: ContractOperationInput) {
-  const { record, draft, row, shown, dirty } = pane;
+export function useContractOperations({ pane, roles, canEnter, canApprove, onSaved, onOpenNew, onBack }: ContractOperationInput) {
+  const { record, draft, row, isNew, dirty } = pane;
   const { form, saved } = draft;
   const [showErrors, setShowErrors] = useState(false);
   /** 理由が空のまま差し戻そうとした（ふだんは必須の印を付けない） */
@@ -56,24 +72,19 @@ export function useContractOperations({ pane, canEnter, canApprove, onSaved, onO
     setRejectTried(false);
   };
 
-  const run = (call: () => Promise<unknown>, done: string, sent: readonly (keyof ContractForm)[], after?: () => void) =>
+  const run = (call: () => Promise<unknown>, done: string, sent: readonly (keyof ContractForm)[], target: string, after?: () => void) =>
     record.operate(
       "contract",
       async () => {
-        try {
-          await call();
-        } catch (error) {
-          if (error instanceof ApiError && STALE.includes(error.code)) await record.reload();
-          throw error;
-        }
-        return done;
+        await call();
+        return { text: done, target };
       },
       TEXTS,
       () => {
         clearChecks();
         draft.settle(sent);
         after?.();
-        onSaved();
+        return onSaved();
       },
     );
 
@@ -90,14 +101,25 @@ export function useContractOperations({ pane, canEnter, canApprove, onSaved, onO
         () => createContract(form),
         "契約単価を登録しました。営業所長の承認の後に受注に当たります",
         CONTRACT_FIELDS,
+        `${form.institution}・${form.product}・${formatDate(form.validFrom)} から`,
         () => pane.openSaved({ institution: form.institution, product: form.product, validFrom: form.validFrom }),
       ),
     );
 
   const update = (target: ContractRow) =>
-    checked(() => run(() => updateContract(target, form), message("MSG-C14", { 対象: "契約単価" }).text, ["price", "validTo"]));
+    checked(() =>
+      run(
+        () => updateContract(target, form, draft.versionOf(CHANGE_FIELDS)),
+        message("MSG-C14", { 対象: "契約単価" }).text,
+        CHANGE_FIELDS,
+        targetOf(target),
+      ),
+    );
 
-  const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", []);
+  const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", [], targetOf(target), () =>
+      // 承認した契約単価は差し戻せないので、途中まで入れた理由は捨てる
+      draft.reset(["rejectReason"]),
+    );
 
   const reject = (target: ContractRow) => {
     if (form.rejectReason.trim() === "") {
@@ -105,16 +127,19 @@ export function useContractOperations({ pane, canEnter, canApprove, onSaved, onO
       record.failure.invalid();
       return;
     }
-    run(() => rejectContract(target, form.rejectReason), "差し戻しました", ["rejectReason"]);
+    run(() => rejectContract(target, form.rejectReason), "差し戻しました", ["rejectReason"], targetOf(target));
   };
 
   const actions = contractActions({
-    pane: shown ? { row } : null,
+    row,
+    isNew,
+    roles,
     canEnter,
     canApprove,
     dirty,
     unsaved: form.price !== saved.price || form.validTo !== saved.validTo,
     busy: record.busy,
+    target: row ? targetOf(row) : undefined,
     onOpenNew,
     onCreate: create,
     onUpdate: update,
@@ -123,8 +148,15 @@ export function useContractOperations({ pane, canEnter, canApprove, onSaved, onO
     onBack,
   });
 
+  /** 直した欄の、サーバーが返した誤りを消す */
+  const change = (patch: Partial<ContractForm>) => {
+    record.failure.fix((Object.keys(patch) as (keyof ContractForm)[]).map((name) => API_NAMES[name]));
+    draft.set(patch);
+  };
+
   return {
     actions,
+    change,
     showErrors,
     rejectError: rejectTried && form.rejectReason.trim() === "" ? "差し戻し理由を入れてください。" : undefined,
     clearChecks,

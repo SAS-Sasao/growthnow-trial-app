@@ -1,0 +1,48 @@
+/* SC-07 の 1 つ目のタブの 5 行目と、2 つ目のタブの置き方 */
+.line {
+  grid-column: 1 / -1;
+  border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.units {
+  display: grid;
+  gap: calc(var(--space-狭い) * 2.5) var(--space-広い);
+}
+.checks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.checks legend {
+  padding: 0;
+  font-weight: 700;
+}
+.checks > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--space-狭い) * 5);
+  min-height: var(--ui-欄の高さ);
+}
+.fill {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.total {
+  flex: none;
+  padding: var(--space-標準) calc(var(--space-狭い) * 3);
+  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.help {
+  color: var(--color-補足の文字);
+}
+@media (min-width: 721px) {
+  .units {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fill {
+    flex: 1;
+    min-height: 0;
+  }
+}

@@ -1,31 +1,110 @@
+/* 下の端に固定する帯。本体の左右の余白の分だけ外へ広げ、画面の端から端まで敷く */
 .bar {
   position: sticky;
   bottom: 0;
   z-index: 2;
   display: flex;
+  flex: none;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-標準) var(--space-広い);
-  margin-top: auto;
-  padding: var(--space-標準) var(--space-広い);
+  align-items: center;
+  gap: var(--space-狭い) var(--space-標準);
+  min-height: var(--size-指で押す所);
+  margin: auto calc(var(--space-広い) * -1) 0;
+  padding: var(--space-狭い) var(--space-広い);
   background: var(--color-面);
   border-top: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 
-.item,
-.back {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-狭い);
-  max-width: 100%;
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-標準);
+  padding: 0 var(--space-広い) 0 var(--space-狭い);
 }
 
-.back {
-  margin-left: auto;
+.key kbd {
+  min-width: 2.4em;
+  background: var(--color-見出しの面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-radius: var(--size-角の丸み);
+  font-family: var(--family-番号の書体);
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.reason {
-  flex-basis: 100%;
+.key[data-variant="primary"] kbd {
+  background: var(--color-面);
+  border-color: var(--color-面);
+  color: var(--color-操作);
+}
+
+.key[aria-disabled="true"] kbd {
+  background: none;
+  border-style: dashed;
+  font-weight: 400;
+}
+
+.busy {
+  min-width: var(--space-標準);
+  font-weight: 700;
+}
+
+/* 中身が無いときは、キーの帯の F4 と操作のボタンの間だけを空ける。ボタンの帯では場所を取らない */
+.bar:not([data-keys]) .busy:empty {
+  position: absolute;
+}
+
+.reason,
+.tip {
   color: var(--color-補足の文字);
+}
+
+/* 出力のボタンは右の端から動かさない。出力の途中と終わりの知らせは、ボタンの左に出す */
+.tools {
+  min-width: 0;
+  margin-inline-start: auto;
+}
+.tools > * {
+  justify-content: flex-end;
+}
+.tools > * > :not(button) {
+  order: -1;
+}
+
+/* 残りの幅に入る分だけ出す */
+.tip {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-標準);
+  padding: 0 var(--space-広い) 0 var(--space-標準);
+  border-color: var(--color-操作);
+  color: var(--color-操作);
+  font-weight: 700;
+}
+
+.back svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.pane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-標準);
 }

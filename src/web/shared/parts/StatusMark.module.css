@@ -2,7 +2,7 @@
   display: inline-flex;
   justify-content: center;
   gap: var(--space-狭い);
-  min-width: 8em;
+  min-width: var(--印の幅, 8em);
   padding: 0 var(--space-狭い);
   border: var(--size-罫線の太さ) solid currentcolor;
   border-radius: var(--size-角の丸み);

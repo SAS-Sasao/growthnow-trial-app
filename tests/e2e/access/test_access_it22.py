@@ -7,8 +7,8 @@ import uuid
 
 from playwright.sync_api import expect
 
-from e2e_access_kit import (MESSAGES, NEW_PASSWORD, URLS, button, confirm_dialog, field, fill_login, log_count,
-                            open_screen, q, reset_link, route, sample_clerk, screen_message, sees, select_user,
+from e2e_access_kit import (MESSAGES, NEW_PASSWORD, URLS, button, close_window, confirm_dialog, field, fill_login,
+                            log_count, open_screen, q, reset_link, route, sample_clerk, screen_message, sees, select_user,
                             session_count, ui_login, user_row)
 from evidence import Evidence
 
@@ -253,7 +253,9 @@ def test_IT_22_P13(page, new_api, make_user):
     ev.expect(page, 2, rows == 1, f"{nobody} の操作記録（利用者 ID 空）{rows} 件")
 
 
-def change_wrong(page, new_password):
+def change_wrong(page, new_password, again=False):
+    if again:
+        close_window(page)   # 前の誤りの窓（PA-23）
     field(page, "今のパスワード").fill(WRONG)
     field(page, "新しいパスワード").fill(new_password)
     field(page, "新しいパスワード（確認用）").fill(new_password)
@@ -268,12 +270,12 @@ def test_IT_22_P14(new_page, new_api, make_user):
     pc = ui_login(new_page(), user)
     ui_login(new_page(), user)
     open_screen(pc, "SC-32", "portal")
-    four = [change_wrong(pc, NEW_PASSWORD) for _ in range(4)]
+    four = [change_wrong(pc, NEW_PASSWORD, again=n > 0) for n in range(4)]
     ev.step(pc, 1)
     alive = session_count(user.user_id)
     ev.expect(pc, 1, {c for _, c in four} == {"CURRENT_PASSWORD_MISMATCH"} and alive == 2 and
               pc.url.endswith(route("SC-32")), f"4 回 {sorted(set(four))}・セッション {alive} 行")
-    fifth = change_wrong(pc, NEW_PASSWORD)
+    fifth = change_wrong(pc, NEW_PASSWORD, again=True)
     expect(pc).to_have_url(re.compile(re.escape(URLS["portal"]) + r"/login"))
     ev.step(pc, 2)
     sessions = session_count(user.user_id)

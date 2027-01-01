@@ -124,10 +124,15 @@ select,
 textarea {
   min-height: var(--ui-欄の高さ);
   max-width: 100%;
-  padding: var(--space-狭い) var(--space-標準);
+  /* 1 行の欄は欄の高さの中央に字を置く。上下の余白で高さを増やさない */
+  padding: 0 var(--space-標準);
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
   border-radius: var(--size-角の丸み);
+}
+
+textarea {
+  padding-block: var(--space-狭い);
 }
 
 input[type="checkbox"],
@@ -145,7 +150,8 @@ textarea[aria-invalid="true"] {
   border-width: var(--size-焦点の枠の太さ);
 }
 
-input:read-only:not([type="checkbox"], [type="radio"], [type="file"]) {
+/* サーバーの返事を待つ間だけ直せない欄（data-working）は、見た目を変えない */
+input:read-only:not([type="checkbox"], [type="radio"], [type="file"]):where(:not([data-working])) {
   background: var(--color-地);
 }
 

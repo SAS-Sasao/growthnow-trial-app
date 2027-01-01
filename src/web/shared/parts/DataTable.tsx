@@ -1,12 +1,15 @@
 // PA-02 一覧の表
-import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { EMPTY, formatQuantity } from "../format";
 import { message } from "../messages";
+import { page_for, size as sizeOf } from "../screen/ListPage";
 import { SYMBOLS } from "../symbols";
 import styles from "./DataTable.module.css";
 import { isComposing } from "./ime";
 import { TableSkeleton } from "./Loading";
 import { Message } from "./Message";
+import { useRetainedState } from "./retained";
+import { useWorking } from "./working";
 
 interface ColumnBase<Row> {
   key: string;
@@ -20,6 +23,8 @@ interface ColumnBase<Row> {
   width?: number;
   /** 狭い幅で表を横に送るとき左に固定する列（番号・名前）。どの列にも無ければ先頭の列 */
   pinned?: boolean;
+  /** fit のとき、ほかの列を width の幅に保ち、この列だけを区画の幅に合わせて伸び縮みさせる。どの列にも無ければ、全部の列を同じ割合で伸び縮みさせる */
+  stretch?: boolean;
 }
 
 /** 表の中で並べ替える列。並べ替えてよい列（sortable）は比べ方が要る */
@@ -38,17 +43,23 @@ export interface SortState {
 type AllRows = {
   total?: never;
   page?: never;
+  unread?: never;
   onPageChange?: never;
   /** 値が変わったら 1 頁目に戻る（探し直すたびに変える） */
   resetKey?: string | number;
+  onSizeChange?: never;
 };
 
 /** 呼び出し側がページを切る。rows は今のページの行。探し直したら呼び出し側が page を 1 にする */
 type PagedRows = {
   total: number;
   page: number;
+  /** 探したが読み込めなかった。0 件とは言わない */
+  unread: boolean;
   onPageChange: (page: number) => void;
   resetKey?: never;
+  /** fit のとき、区画に入る件数が決まったときと変わったときに呼ぶ。呼び出し側は pageSize を替え、今の 1 行目が入るページを出す */
+  onSizeChange?: (size: number) => void;
 };
 
 type Sorting<Row> = { columns: readonly RemoteColumn<Row>[]; sort: SortState | null; onSortChange: (sort: SortState) => void };
@@ -91,23 +102,40 @@ export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
   overLimitMode?: "hide" | "rows";
   /** 上限超えの知らせの文の差し替え */
   limitText?: string;
+  /** 区画の高さの全部を使い、入る件数だけを 1 ページに出す。列も区画の幅に収める（高さの決まった区画に置く） */
+  fit?: boolean;
+  /** 区画の高さの全部を使い、ページに分けずに全部の行を表の中で送る（1 件の中の明細の表）。文字を渡すと、件数の後に添える */
+  scroll?: boolean | string;
+  /** 行を開いて別の画面へ移る一覧で、開いた行を覚える名前。戻ったときにその行を選ぶ（一覧ごとに変える） */
+  returnKey?: string;
 };
 
-// 列の幅は「社内の字（13）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
-const BASE_FONT = 13;
+// 列の幅は「パソコンの字（14）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
+const BASE_FONT = 14;
 const DEFAULT_WIDTH = 160;
 const MIN_WIDTH = 64;
 const STEP = 16;
+/** 携帯の幅。画面を縦に送るので、区画の高さから件数を決めない */
+const NARROW = "(max-width: 720px)";
+const NARROW_SIZE = 13;
+const scaleOf = (element: Element) => parseFloat(getComputedStyle(element).fontSize) / BASE_FONT;
 const SORT_MARKS = { ascending: ` ${SYMBOLS.昇順}`, descending: ` ${SYMBOLS.降順}` } as const;
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
-    caption, subject, rows, rowKey, pageSize = 50, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
+    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, unread = false, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
-    overLimitMode = "hide", limitText,
+    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange, returnKey,
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
   const uid = useId();
+  const { busy } = useWorking();
+  const root = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLTableSectionElement>(null);
+  const refocus = useRef(false);
+  const [opened, setOpened, forgetOpened] = useRetainedState<string | null>(`${returnKey}-opened`, null);
+  /** 区画に入る件数。測るまでと、fit でないときは null */
+  const [fitted, setFitted] = useState<number | null>(null);
   const [widths, setWidths] = useState<Record<string, number>>({});
   const [paging, setPaging] = useState({ resetKey, page: 1 });
   const [ownSort, setOwnSort] = useState<SortState | null>(null);
@@ -121,7 +149,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const showTable = !loading && !hidden && count > 0;
 
   const activeSort = sort === undefined ? ownSort : sort;
-  const pages = Math.max(1, Math.ceil(count / pageSize));
+  const perPage = scroll ? Math.max(1, count) : onPageChange ? pageSize : (fitted ?? pageSize);
+  const pages = Math.max(1, Math.ceil(count / perPage));
   const current = Math.min(page ?? ownPage, pages);
 
   let shown: readonly Row[] = over && !onPageChange ? rows.slice(0, max) : rows;
@@ -131,8 +160,31 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       const sign = activeSort?.direction === "descending" ? -1 : 1;
       shown = [...shown].sort((a, b) => sign * compare(a, b));
     }
-    shown = shown.slice((current - 1) * pageSize, current * pageSize);
+    shown = shown.slice((current - 1) * perPage, current * perPage);
   }
+
+  // 窓の大きさが変わったときと「ほかの条件」を開いたときに、件数を数え直す
+  const resized = useRef<(next: number) => void>(() => {});
+  resized.current = (next) => {
+    if (next === fitted) return;
+    setFitted(next);
+    if (onPageChange) onSizeChange?.(next);
+    else setPaging({ resetKey, page: page_for((current - 1) * perPage + 1, next, count) });
+  };
+  useLayoutEffect(() => {
+    const area = root.current;
+    if (!fit || !area) return;
+    const narrow = window.matchMedia(NARROW);
+    const measure = () => resized.current(narrow.matches ? NARROW_SIZE : sizeOf(area.clientHeight));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    narrow.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      narrow.removeEventListener("change", measure);
+    };
+  }, [fit]);
 
   const goTo = (next: number) => {
     setPaging({ resetKey, page: next });
@@ -149,14 +201,22 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   };
 
   const widthOf = (column: RemoteColumn<Row>) => widths[column.key] ?? column.width ?? DEFAULT_WIDTH;
-  const resize = (key: string, width: number) => setWidths((w) => ({ ...w, [key]: Math.max(MIN_WIDTH, Math.round(width)) }));
+  // 区画の幅に収めている列は、初めて幅を変えるときに、今の見えている幅を覚えてから変える
+  const freeze = (from: Element): Record<string, number> => {
+    if (!(fit || scroll) || Object.keys(widths).length > 0) return {};
+    const cells = [...(from.closest("tr")?.cells ?? [])].slice(multiple ? 1 : 0);
+    return Object.fromEntries(columns.map((c, i) => [c.key, Math.round((cells[i]?.offsetWidth ?? DEFAULT_WIDTH) / scaleOf(from))]));
+  };
+  const resize = (key: string, width: number, frozen: Record<string, number> = {}) =>
+    setWidths((w) => ({ ...frozen, ...w, [key]: Math.max(MIN_WIDTH, Math.round(width)) }));
   const startDrag = (column: RemoteColumn<Row>, event: PointerEvent<HTMLSpanElement>) => {
     const handle = event.currentTarget;
     const startX = event.clientX;
-    const startWidth = widthOf(column);
+    const frozen = freeze(handle);
+    const startWidth = frozen[column.key] ?? widthOf(column);
     handle.setPointerCapture(event.pointerId);
-    const scale = parseFloat(getComputedStyle(handle).fontSize) / BASE_FONT;
-    const move = (e: globalThis.PointerEvent) => resize(column.key, startWidth + (e.clientX - startX) / scale);
+    const scale = scaleOf(handle);
+    const move = (e: globalThis.PointerEvent) => resize(column.key, startWidth + (e.clientX - startX) / scale, frozen);
     const end = () => {
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("lostpointercapture", end);
@@ -172,16 +232,18 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   };
   const multiple = selection === "multiple";
   const toggle = (row: Row) => {
-    if (blockedReason(row) !== null) return;
+    if (busy || blockedReason(row) !== null) return;
     const key = rowKey(row);
     onSelectionChange?.(selectedKeys.includes(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);
   };
   const activate = (row: Row) => {
+    if (busy) return;
     if (multiple) toggle(row);
     else if (selection === "single") {
       if (blockedReason(row) !== null) return;
       onSelectionChange?.([rowKey(row)]);
     }
+    if (returnKey !== undefined) setOpened(rowKey(row));
     onActivate?.(row);
   };
 
@@ -201,8 +263,37 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         event.preventDefault();
         sibling.focus();
       }
+    } else if (event.key === "PageDown" || event.key === "PageUp") {
+      event.preventDefault();
+      const next = current + (event.key === "PageDown" ? 1 : -1);
+      if (next < 1 || next > pages) return;
+      refocus.current = true;
+      goTo(next);
     }
   };
+  // キーでページを送ったら、出てきたページの 1 行目へ移る
+  const first = shown[0];
+  const firstKey = showTable && first !== undefined ? rowKey(first) : null;
+  useEffect(() => {
+    if (!refocus.current || firstKey === null) return;
+    refocus.current = false;
+    body.current?.rows[0]?.focus();
+  }, [firstKey]);
+
+  // 開いた画面から戻ったら、開いていた行へ 1 回だけ移る。読み込みの間に選んだ所（欄・窓のボタン）からは動かさない
+  useEffect(() => {
+    if (!showTable || opened === null) return;
+    forgetOpened();
+    if (document.activeElement !== document.body) return;
+    [...(body.current?.rows ?? [])].find((row) => row.dataset.rowKey === opened)?.focus();
+  }, [showTable]);
+
+  // 幅を変えるまでは、列を区画の幅の割合で分けて横に送らない
+  const filling = fit || Boolean(scroll);
+  const within = filling && Object.keys(widths).length === 0;
+  const stretched = within && columns.some((column) => column.stretch);
+  const totalWidth = columns.reduce((sum, column) => sum + widthOf(column), 0);
+  const from = (current - 1) * perPage + 1;
 
   const pinnedKey = (columns.find((c) => c.pinned) ?? columns[0])?.key;
   const cellClass = (column: RemoteColumn<Row>, font?: string) =>
@@ -213,34 +304,30 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const allChecked = pageKeys.length > 0 && pageKeys.every((k) => selectedKeys.includes(k));
 
   return (
-    <div className={styles.root}>
+    <div ref={root} className={filling ? `${styles.root} ${styles.fit}` : styles.root}>
       {/* 上限超えは、ほかの注意と同じ見た目の知らせ（読み上げの領域は Message が持つ） */}
       {over && !loading && (
         <div className={styles.caution}>
           <Message kind="注意" text={limitText ?? message("MSG-C08", { 対象: subject, 上限: max }).text} />
         </div>
       )}
-      {/* 読み込み中・件数・0 件は、ずっと在るこの 1 つの領域の文を差し替えて伝える */}
-      <div role="status" className={showTable ? styles.count : loading || over ? undefined : styles.empty}>
-        {loading ? (
-          <span className="ui-visually-hidden">読み込み中</span>
-        ) : (
-          <>
-            {showTable && <p>{formatQuantity(count, "件")}</p>}
-            {!over && count === 0 && <p>{message("MSG-C10", { 対象: subject }).text}</p>}
-          </>
-        )}
-      </div>
       {loading && <TableSkeleton columns={columns.length} label="" />}
       {showTable && (
-        <>
           <div className={styles.frame}>
-            <table className={styles.table} data-multiple={multiple || undefined}>
+            <table
+              className={styles.table}
+              data-multiple={multiple || undefined} data-within={stretched ? "stretch" : within ? "share" : undefined}
+              style={{ "--表の幅": totalWidth / BASE_FONT } as CSSProperties}
+            >
               <caption className={styles.hidden}>{caption}</caption>
               <colgroup>
                 {multiple && <col className={styles.checkColumn} />}
                 {columns.map((column) => (
-                  <col key={column.key} style={{ width: `calc(var(--ui-字) * ${widthOf(column) / BASE_FONT})` }} />
+                  <col
+                    key={column.key}
+                    className={stretched && column.stretch ? undefined : styles.column}
+                    style={{ "--幅": widthOf(column) / BASE_FONT, "--割合": `${(widthOf(column) / totalWidth) * 100}%` } as CSSProperties}
+                  />
                 ))}
               </colgroup>
               <thead>
@@ -254,7 +341,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                           disabled={pageKeys.length === 0}
                           aria-label="このページの行をすべて選ぶ"
                           onChange={() =>
-                            onSelectionChange?.(
+                            !busy && onSelectionChange?.(
                               allChecked
                                 ? selectedKeys.filter((k) => !pageKeys.includes(k))
                                 : [...new Set([...selectedKeys, ...pageKeys])],
@@ -293,7 +380,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                           onKeyDown={(e) => {
                             if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
                             e.preventDefault();
-                            resize(column.key, widthOf(column) + (e.key === "ArrowRight" ? STEP : -STEP));
+                            const frozen = freeze(e.currentTarget);
+                            resize(column.key, (frozen[column.key] ?? widthOf(column)) + (e.key === "ArrowRight" ? STEP : -STEP), frozen);
                           }}
                         />
                       </th>
@@ -301,9 +389,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   })}
                 </tr>
               </thead>
-              <tbody>
+              <tbody ref={body}>
                 {shown.map((row) => {
                   const key = rowKey(row);
+                  // 入り切らない文字は末尾を省くので、全部の文字を吹き出しで見せる
+                  const cells = columns.map((column) => ({ column, content: column.render(row) ?? EMPTY }));
                   const selected = selectedKeys.includes(key);
                   const reason = selection ? blockedReason(row) : null;
                   const reasonId = reason ? `${uid}-reason-${key}` : undefined;
@@ -332,10 +422,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                           </label>
                         </td>
                       )}
-                      {columns.map((column, index) => (
-                        <td key={column.key} className={cellClass(column, column.mono ? styles.mono : "")}>
+                      {cells.map(({ column, content }, index) => (
+                        <td key={column.key} title={typeof content === "string" ? content : undefined} className={cellClass(column, column.mono ? styles.mono : "")}>
                           {index === 0 && selected && <span className="ui-visually-hidden">選択中</span>}
-                          {column.render(row) ?? EMPTY}
+                          {content}
                           {index === 0 && reason && (
                             <span id={reasonId} className={styles.reason}>{reason}</span>
                           )}
@@ -347,7 +437,25 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               </tbody>
             </table>
           </div>
-          <div className={styles.pager}>
+      )}
+      {/* 読み込み中・件数・0 件は、ずっと在るこの 1 つの領域の文を差し替えて伝える */}
+      <div className={showTable ? styles.pager : undefined}>
+        <div role="status" className={showTable ? styles.count : loading || over ? undefined : styles.empty}>
+          {loading ? (
+            <span className="ui-visually-hidden">読み込み中</span>
+          ) : (
+            <>
+              {showTable && (
+                <p>
+                  {scroll ? `全 ${formatQuantity(count, " 件")}${typeof scroll === "string" ? `（${scroll}）` : ""}` : <>{formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜{formatQuantity(Math.min(count, from + shown.length - 1), "件目")}</>}
+                </p>
+              )}
+              {!over && count === 0 && <p>{unread ? message("MSG-C27").text : message("MSG-C10", { 対象: subject }).text}</p>}
+            </>
+          )}
+        </div>
+        {showTable && !scroll && (
+          <>
             <span>
               {current} / {pages}ページ
             </span>
@@ -357,9 +465,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             <button type="button" aria-disabled={current >= pages} onClick={() => current < pages && goTo(current + 1)}>
               次へ
             </button>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

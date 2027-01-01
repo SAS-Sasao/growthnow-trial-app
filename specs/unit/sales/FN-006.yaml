@@ -25,6 +25,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-022#取込エラー->修正済
+  pending: INQ-162
   decided_by: [DC-083]
   input: {注文: E00000000002（取込エラー・版 1。前の受付結果返信では確認中）, 直した納品先: 1000000001-001, 利用者: jimu01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000061}
   expected: 200 を返し、注文の取込状態が修正済・版 2 になる。受注 1 件と受注明細 1 行（状態 確定）ができ、同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（E00000000002 は 受付・受注番号つき）
@@ -34,6 +35,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-022#取込エラー->取り消し
+  pending: INQ-162
   decided_by: [DC-083]
   input: {注文: E00000000002（取込エラー・版 1。前の受付結果返信では確認中）, 利用者: jimu01}
   expected: 200 を返し、注文の取込状態が取り消し・版 2 になる。受注は作らない。同じトランザクションで受付結果返信（IF-06）の送信待ちが 1 行増える（E00000000002 は 不可）
@@ -111,6 +113,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-019#VERSION_CONFLICT
+  pending: INQ-121
   input: {注文: E00000000002（取込エラー・今の版 2）, 画面の版: 1, 直した納品先: 1000000001-001}
   expected: 409 VERSION_CONFLICT を返し、取込状態は取込エラー・版 2 のまま。受注は作らない
 - id: UT-072
@@ -135,6 +138,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-020#VERSION_CONFLICT
+  pending: INQ-121
   input: {注文: E00000000002（取込エラー・今の版 2）, 画面の版: 1}
   expected: 409 VERSION_CONFLICT を返し、取込状態は取込エラー・版 2 のまま
 - id: UT-075
@@ -143,6 +147,7 @@ items:
   technique: エラー
   aspect: 入力の誤り
   error: VALIDATION_ERROR
+  pending: INQ-162
   decided_by: [DC-091]
   input: {注文: E00000000004（受付。明細 1 の数量「ABC」）・E00000000006（受付。必須の納品先コードが空）・E00000000005（受付。形式に合う）}
   expected: E00000000004 と E00000000006 は 1 件ずつ取込エラー（取込エラー理由「注文の形式に合いません」）になり受注を作らず、受付結果返信には 2 件とも 確認中 で載る。E00000000005 は取込済になり受注 1 件ができ、受付 で載る（ファイル全部は止めない）
@@ -250,6 +255,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-017#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/internal/order-requests（jimu01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う取込エラーの注文が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
@@ -280,3 +286,47 @@ items:
   decided_by: [DC-189]
   input: {注文: E00000000011（受付・受信日時 2027-04-05T09:00:00+09:00。確認は通る）, 取込の日時: '2027-04-05T09:15:00+09:00'}
   expected: 受注 1 件の受付者は BATCH。受注明細は確定・確定日時 2027-04-05T09:15:00+09:00（受付日時 09:00 は使わない）。作成者・更新者は BATCH
+# ---- 2027-01-01 改訂（取込エラーの修正は納品先ごとに受注を分ける。DC-242）
+- id: UT-1704
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-120, DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 明細 1 は納品先 D000000001・明細 2 は納品先 D000000002（どちらも確認は通る）}
+  expected: 201 を返し、応答の受注の並びは納品先ごとに 2 件。受注ヘッダは 2 件（どちらも注文番号 E00000000002）で、注文は修正済
+- id: UT-1705
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006, FN-010]
+  technique: 組み合わせ
+  aspect: 正常
+  decided_by: [DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 納品先 D000000001 は数量 1・納品先 D000000002 は数量 9999, 与信: 1 件目は限度内・2 件目を足すと限度を超える}
+  expected: 201 を返し、受注は 2 件。与信判定は 1 件目が限度内・2 件目が超過で、明細は 1 件目が確定・2 件目が保留
+- id: UT-1706
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: MASTER_NOT_FOUND
+  decided_by: [DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 納品先 D000000001 と、マスタに無い納品先 D999999999}
+  expected: 422 MASTER_NOT_FOUND を返し、受注は 0 件。注文は取込エラー・版 1 のまま、受付結果返信の送信待ちは 0 行
+- id: UT-1707
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 2 行とも納品先 D000000001 で、希望納品日が 2027-04-08 と 2027-04-09}
+  expected: 400 VALIDATION_ERROR を返し、受注は 0 件。注文は取込エラーのまま
+- id: UT-1711
+  target: {module: MD-28, function: InternalRouter.post_order_request_cancel}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-244]
+  input: {要求: 取込エラーの注文の取り消し（API-020）で、理由が空白だけ（半角と全角の空白）}
+  expected: 400 VALIDATION_ERROR を返し、注文は取り消されない

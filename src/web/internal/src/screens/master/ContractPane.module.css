@@ -1,0 +1,107 @@
+/* SC-08 の登録の欄の中。上に契約単価の欄、残りの高さに同じ組の履歴を置き、履歴の表の中だけを送る */
+.fields {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  min-width: 0;
+}
+.value {
+  --印の幅: 5.4em;
+  min-width: 0;
+  margin: 0;
+}
+.value dt {
+  font-weight: 700;
+}
+.value dd {
+  min-width: 0;
+  min-height: var(--ui-欄の高さ);
+  margin: 0;
+  padding-inline: var(--space-標準);
+  overflow: hidden;
+  line-height: calc(var(--ui-欄の高さ) - var(--size-罫線の太さ));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.value dd[data-plain] {
+  padding-inline: 0;
+  border-bottom: 0;
+}
+.code,
+.number {
+  font-family: var(--family-番号の書体);
+}
+.number {
+  text-align: end;
+}
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-狭い);
+}
+.reasonHead,
+.historyHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-標準);
+  min-height: var(--ui-欄の高さ);
+}
+.reasonHead > :first-child,
+.historyHead > * {
+  line-height: var(--ui-欄の高さ);
+}
+.reasonHead > :first-child,
+.historyHead h3 {
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 700;
+}
+.reasonHead > * {
+  justify-content: flex-end;
+}
+/* 2 行分の箱。長い文は箱の中を送る */
+.box {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--space-標準) * 6 - var(--size-焦点の枠の太さ));
+  padding: calc(var(--space-狭い) - var(--size-罫線の太さ)) var(--space-標準);
+  overflow-y: auto;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+div.box {
+  background: var(--color-地);
+  border: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0 calc(var(--space-狭い) * -3) calc(var(--space-標準) * -1);
+  border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.historyHead {
+  flex: none;
+  padding-inline: calc(var(--space-狭い) * 3);
+}
+.total {
+  color: var(--color-補足の文字);
+}
+@media (min-width: 721px) {
+  .value {
+    display: grid;
+    grid-template-columns: calc(var(--space-標準) * 16 + var(--size-焦点の枠の太さ)) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-標準);
+  }
+  /* 見出しと 2 行は必ず見せる */
+  .history {
+    flex: 1;
+    min-height: calc(var(--ui-欄の高さ) + var(--size-行の高さ) * 3 + var(--size-焦点の枠の太さ));
+  }
+}

@@ -4,9 +4,7 @@ import { useNavigate } from "react-router";
 import {
   CodeField,
   DataTable,
-  DetailPane,
   ExportButtons,
-  FieldList,
   MultiSelectField,
   SearchListPage,
   SearchPanel,
@@ -14,13 +12,17 @@ import {
   OPERATION_RESULTS,
   StatusMark,
   TextField,
+  ViewFacts,
+  ViewPane,
+  ViewText,
   USER_STATUSES,
   USER_TYPES,
   choicesOf,
-  dayEndJst,
-  dayStartJst,
   formatDate,
   formatDateTime,
+  minuteEndJst,
+  minuteStartJst,
+  nowJst,
   todayJst,
   userPicker,
   yearsBefore,
@@ -32,8 +34,8 @@ import {
 import { request, send, type Query } from "../../../shared/app/api";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure } from "../../../shared/app/failure";
-import { useListSearch } from "../../../shared/app/listSearch";
-import { useMe } from "../../../shared/app/session";
+import { stopAtHalfDate, useListSearch } from "../../../shared/app/listSearch";
+import { useNotify } from "../../../shared/app/notify";
 import type { OperationLog, Page, UserRow } from "../../../shared/app/types";
 import { FUNCTION_NAMES, TABLE_NAMES } from "./logNames";
 
@@ -50,11 +52,10 @@ interface Conditions {
   address: string;
 }
 
-const PAGE_SIZE = 50;
 const TYPES = ["登録", "変更", "取り消し", "出力", "参照", "ログイン", "ログアウト"];
 const fiveYearsAgo = () => yearsBefore(todayJst(), 5);
 const defaults = (): Conditions => ({
-  range: { from: todayJst(), to: todayJst() },
+  range: { from: `${todayJst()}T00:00`, to: nowJst() },
   login: "",
   user: null,
   types: [],
@@ -64,6 +65,8 @@ const defaults = (): Conditions => ({
   key: "",
   address: "",
 });
+/** 「ほかの条件」に入れる条件 */
+const moreOf = ({ types, functionId, table, key, address }: Conditions) => ({ types, functionId, table, key, address });
 const options = (names: Readonly<Record<string, string>>, withCode: boolean) =>
   Object.entries(names).map(([value, label]) => ({ value, label: withCode ? `${label}（${value}）` : label }));
 
@@ -106,8 +109,8 @@ const picker: CodePicker<Picker["conditions"][number]["key"], Picker["columns"][
 
 function paramsOf(c: Conditions): Query {
   return {
-    operated_at_from: dayStartJst(c.range.from),
-    operated_at_to: dayEndJst(c.range.to),
+    operated_at_from: minuteStartJst(c.range.from),
+    operated_at_to: minuteEndJst(c.range.to),
     user_id: c.user?.id,
     operation_type: c.types,
     result: c.result,
@@ -120,40 +123,53 @@ function paramsOf(c: Conditions): Query {
 
 function rangeError({ from, to }: DateRange): string | undefined {
   if (!from || !to) return "操作日時の「から」と「まで」を入れてください。";
-  if (from > to) return "「まで」は「から」以後の日を入れてください。";
-  if (from <= fiveYearsAgo()) return `${formatDate(fiveYearsAgo())} より後の日を入れてください。`;
+  if (from > to) return "「まで」は「から」以後の日時を入れてください。";
+  if (from.slice(0, 10) <= fiveYearsAgo()) return `${formatDate(fiveYearsAgo())} より後の日を入れてください。`;
   return undefined;
 }
 
 export function OperationLogsScreen() {
   const navigate = useNavigate();
   const failure = useFailure();
-  const me = useMe();
+  const notify = useNotify();
   const [invalid, setInvalid] = useState<string | undefined>(undefined);
-  const [opened, setOpened] = useState<OperationLog | null>(null);
+  // 選んだ行は、見るだけの欄を閉じた後も選んだままにする
+  const [chosen, setChosen] = useState<OperationLog | null>(null);
+  const [viewing, setViewing] = useState(false);
+  const close = () => setViewing(false);
   const logs = useListSearch<Conditions, OperationLog>({
     key: "logs",
     defaults,
-    fetch: (c, page) =>
+    fetch: (c, page, size) =>
       request<Page<OperationLog>>("/api/internal/operation-logs", {
-        query: { ...paramsOf(c), page, size: PAGE_SIZE, sort: "-operated_at,-log_no" },
+        query: { ...paramsOf(c), page, size, sort: "-operated_at,-log_no" },
       }),
-    onError: (error) => failure.report(error, { load: true }),
-    onStart: () => setOpened(null),
+    fitted: true,
+    onError: (error, on) => failure.report(error, { on }),
+    onStart: () => {
+      setChosen(null);
+      close();
+    },
   });
   const { cond, setCond, query } = logs;
 
   const submit = () => {
+    if (logs.searching || stopAtHalfDate(cond)) return;
     const error = rangeError(cond.range);
     setInvalid(error);
     failure.clear();
     if (error) return;
     // 利用者の欄に入れた文字が利用者に結び付かないまま探すと、全員の記録が出てしまう
     if (cond.login && cond.user?.login !== cond.login) {
-      failure.show({ kind: "エラー", text: "利用者が決まっていません。候補から選ぶか、欄を空にしてください。" });
+      notify({ kind: "エラー", text: "利用者が決まっていません。候補から選ぶか、欄を空にしてください", returnTo: "利用者" });
       return;
     }
     logs.search(cond);
+  };
+
+  const clear = () => {
+    logs.clear();
+    setInvalid(undefined);
   };
 
   const exportCsv = async (_format: string, signal: AbortSignal) => {
@@ -161,7 +177,9 @@ export function OperationLogsScreen() {
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement("a");
     link.href = url;
-    link.download = `操作記録_${query.cond.range.from}_${query.cond.range.to}.csv`;
+    // ファイルの名前に使えない「:」を除く
+    const { from, to } = query.cond.range;
+    link.download = `操作記録_${from}_${to}.csv`.replaceAll(":", "");
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -170,39 +188,39 @@ export function OperationLogsScreen() {
 
   const userOf = (row: OperationLog) => {
     if (!row.user_id) return "";
-    // 記録の応答は利用者 ID だけなので、名前は自分と条件で選んだ利用者の分だけ出せる
-    if (row.user_id === me.user_id) return `${me.display_name}`;
-    const chosen = query.cond.user;
-    return chosen?.id === row.user_id ? `${chosen.name}（${chosen.login}）` : row.user_id;
+    return row.display_name ? `${row.display_name}（${row.login_id ?? ""}）` : row.user_id;
   };
   const functionOf = (id?: string) => (id ? `${FUNCTION_NAMES[id] ?? ""} ${id}`.trim() : "");
   const tableOf = (name?: string) => (name ? (TABLE_NAMES[name] ?? name) : "");
 
   const columns: (RemoteColumn<OperationLog> & { sortable?: false })[] = [
     { key: "operated_at", header: "操作日時", width: 150, pinned: true, mono: true, render: (r) => formatDateTime(r.operated_at) },
-    { key: "user", header: "利用者", width: 200, render: userOf },
-    { key: "login_id_input", header: "入力ログイン ID", width: 140, mono: true, render: (r) => (r.user_id ? "" : r.login_id_input) },
-    { key: "operation_type", header: "操作種別", width: 90, render: (r) => r.operation_type },
-    { key: "result", header: "結果", width: 90, render: (r) => <StatusMark kind="操作結果" status={r.result} /> },
-    { key: "function_id", header: "機能 ID", width: 200, render: (r) => functionOf(r.function_id) },
-    { key: "target_table", header: "対象データ", width: 130, render: (r) => tableOf(r.target_table) },
-    { key: "target_key", header: "対象キー", width: 140, mono: true, render: (r) => r.target_key },
-    { key: "operation_detail", header: "操作内容", width: 260, render: (r) => r.operation_detail },
-    { key: "client_address", header: "接続元", width: 130, mono: true, render: (r) => r.client_address },
+    { key: "user", header: "利用者", width: 190, render: userOf },
+    { key: "operation_type", header: "操作種別", width: 80, render: (r) => r.operation_type },
+    { key: "result", header: "結果", width: 92, render: (r) => <StatusMark kind="操作結果" status={r.result} /> },
+    { key: "function_id", header: "機能 ID", width: 196, render: (r) => functionOf(r.function_id) },
+    { key: "target_table", header: "対象データ", width: 112, render: (r) => tableOf(r.target_table) },
+    { key: "target_key", header: "対象キー", width: 132, mono: true, render: (r) => r.target_key },
+    { key: "operation_detail", header: "操作内容", width: 200, stretch: true, render: (r) => r.operation_detail },
   ];
 
   return (
     <SearchListPage
       title="操作記録照会"
-      alerts={failure.notice(() => void logs.reload())}
       actions={[{ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") }]}
+      keys={{
+        search: submit,
+        clear,
+        primary: true,
+        closeView: viewing ? close : undefined,
+      }}
       tools={
         <ExportButtons
           subject="操作記録"
           doneSubject="操作記録の CSV"
           formats={["csv"]}
           labels={{ csv: "操作記録の CSV を出す" }}
-          total={logs.found && !logs.over ? logs.total : undefined}
+          total={logs.found && !logs.over && !logs.unread ? logs.total : undefined}
           csvMax={100000}
           limitText="操作記録の CSV は 100,000 行までです。条件を絞ってください"
           onExport={exportCsv}
@@ -213,16 +231,42 @@ export function OperationLogsScreen() {
           primary
           searching={logs.searching}
           onSearch={submit}
-          onClear={() => {
-            logs.clear();
-            setInvalid(undefined);
+          onClear={clear}
+          dateRanges={[{ label: "操作日時", time: true, value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
+          more={{
+            values: moreOf(cond),
+            defaults: moreOf(defaults()),
+            children: (
+              <>
+                <MultiSelectField
+                  label="操作種別"
+                  options={TYPES.map((v) => ({ value: v, label: v }))}
+                  values={cond.types}
+                  onChange={(types) => setCond({ ...cond, types })}
+                />
+                <SelectField
+                  label="機能"
+                  placeholder="指定なし"
+                  options={options(FUNCTION_NAMES, true)}
+                  value={cond.functionId}
+                  onChange={(functionId) => setCond({ ...cond, functionId })}
+                />
+                <SelectField
+                  label="対象データ"
+                  placeholder="指定なし"
+                  options={options(TABLE_NAMES, false)}
+                  value={cond.table}
+                  onChange={(table) => setCond({ ...cond, table })}
+                />
+                <TextField label="対象キー" code maxLength={100} hint="受注番号・医療機関コードなど" value={cond.key} onChange={(key) => setCond({ ...cond, key })} />
+                <TextField label="接続元" code maxLength={45} value={cond.address} onChange={(address) => setCond({ ...cond, address })} />
+              </>
+            ),
           }}
-          dateRanges={[{ label: "操作日時", value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
         >
           <CodeField
             label="利用者"
             subject="利用者"
-            hint="氏名かログイン ID"
             value={cond.login}
             onChange={(login) => setCond({ ...cond, login, user: cond.user?.login === login ? cond.user : null })}
             lookup={lookupUser}
@@ -232,12 +276,7 @@ export function OperationLogsScreen() {
               setCond({ ...cond, login: code, user: { id: userId, login: code, name } });
             }}
             picker={picker}
-          />
-          <MultiSelectField
-            label="操作種別"
-            options={TYPES.map((v) => ({ value: v, label: v }))}
-            values={cond.types}
-            onChange={(types) => setCond({ ...cond, types })}
+            shortPicker
           />
           <SelectField
             label="結果"
@@ -246,22 +285,6 @@ export function OperationLogsScreen() {
             value={cond.result}
             onChange={(result) => setCond({ ...cond, result })}
           />
-          <SelectField
-            label="機能"
-            placeholder="指定なし"
-            options={options(FUNCTION_NAMES, true)}
-            value={cond.functionId}
-            onChange={(functionId) => setCond({ ...cond, functionId })}
-          />
-          <SelectField
-            label="対象データ"
-            placeholder="指定なし"
-            options={options(TABLE_NAMES, false)}
-            value={cond.table}
-            onChange={(table) => setCond({ ...cond, table })}
-          />
-          <TextField label="対象キー" code maxLength={100} hint="受注番号・医療機関コードなど" value={cond.key} onChange={(key) => setCond({ ...cond, key })} />
-          <TextField label="接続元" code maxLength={45} value={cond.address} onChange={(address) => setCond({ ...cond, address })} />
         </SearchPanel>
       }
       list={
@@ -272,32 +295,41 @@ export function OperationLogsScreen() {
           rows={logs.rows}
           total={logs.total}
           page={query.page}
-          pageSize={PAGE_SIZE}
+          pageSize={query.size}
+          fit
+          onSizeChange={logs.fit}
           onPageChange={logs.goPage}
           loading={logs.loading}
           overLimit={logs.over}
+          unread={logs.unread}
           rowKey={(r) => String(r.log_no)}
-          onActivate={setOpened}
+          selection="single"
+          selectedKeys={chosen ? [String(chosen.log_no)] : []}
+          onSelectionChange={() => {}}
+          onActivate={(row) => {
+            setChosen(row);
+            setViewing(true);
+          }}
         />
       }
-      extra={
-        opened ? (
-          <DetailPane selectedNo={String(opened.log_no)} title="操作記録" onClose={() => setOpened(null)}>
-            <FieldList
+      view={
+        viewing && chosen ? (
+          <ViewPane rowKey={String(chosen.log_no)} title="操作記録" wide onClose={close}>
+            <ViewFacts
               items={[
-                { label: "操作日時", value: formatDateTime(opened.operated_at), kind: "code" },
-                { label: "利用者", value: userOf(opened) },
-                { label: "入力ログイン ID", value: opened.user_id ? "" : opened.login_id_input, kind: "code" },
-                { label: "操作種別", value: opened.operation_type },
-                { label: "結果", value: <StatusMark kind="操作結果" status={opened.result} /> },
-                { label: "機能 ID", value: functionOf(opened.function_id) },
-                { label: "対象データ", value: tableOf(opened.target_table) },
-                { label: "対象キー", value: opened.target_key, kind: "code" },
-                { label: "接続元", value: opened.client_address, kind: "code" },
-                { label: "操作内容", value: opened.operation_detail },
+                { label: "操作日時", value: formatDateTime(chosen.operated_at), code: true },
+                { label: "利用者", value: userOf(chosen) },
+                { label: "入力ログイン ID", value: chosen.user_id ? "" : chosen.login_id_input, code: true },
+                { label: "操作種別", value: chosen.operation_type },
+                { label: "結果", value: <StatusMark kind="操作結果" status={chosen.result} /> },
+                { label: "機能 ID", value: functionOf(chosen.function_id) },
+                { label: "対象データ", value: tableOf(chosen.target_table) },
+                { label: "対象キー", value: chosen.target_key, code: true },
+                { label: "接続元", value: chosen.client_address, code: true },
               ]}
             />
-          </DetailPane>
+            <ViewText label="操作内容" text={chosen.operation_detail} />
+          </ViewPane>
         ) : undefined
       }
     />

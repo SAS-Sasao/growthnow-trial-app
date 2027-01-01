@@ -1,9 +1,10 @@
 // 契約単価の行・条件・区画の入力の値と、API の呼び出し（API-057〜061。SC-08・21）。商品と請求先の引き口は masterLookups.ts
+import { incomplete } from "../../../../shared/screen/DateEntry";
+import type { Version } from "../../../../shared/screen/DraftVersion";
 import { numberError, type DateRange, type StatusValue } from "../../../../shared";
 import { readAll, request } from "../../../../shared/app/api";
 import type { Page } from "../../../../shared/app/types";
 import { NO_END, PRICE_RULE, endDateOf, endError } from "./edits";
-import { PAGE_SIZE } from "./listCommon";
 
 export interface ContractRow {
   institution_code: string;
@@ -17,8 +18,6 @@ export interface ContractRow {
   approval_status: StatusValue<"承認状態">;
   entered_by?: string | null;
   approved_by?: string | null;
-  /** API-057 の形にはまだ無い（画面の設計は承認日時を出す） */
-  approved_at?: string | null;
   reject_reason?: string | null;
   version: number;
 }
@@ -46,7 +45,7 @@ export const DEFAULT_CONDITIONS: ContractConditions = {
 
 const CONTRACTS = "/api/internal/contract-prices";
 
-export const searchContracts = (c: ContractConditions, page: number, sort?: string) =>
+export const searchContracts = (c: ContractConditions, page: number, size: number, sort?: string) =>
   request<Page<ContractRow>>(CONTRACTS, {
     query: {
       institution_code: c.institution,
@@ -57,7 +56,7 @@ export const searchContracts = (c: ContractConditions, page: number, sort?: stri
       approval_status: c.statuses,
       entered_by: c.enteredBy,
       page,
-      size: PAGE_SIZE,
+      size,
       sort,
     },
   });
@@ -106,6 +105,7 @@ export const contractFormOf = (r: ContractRow): ContractForm => ({
 export const contractValid = (form: ContractForm): boolean =>
   ![form.institution, form.product, form.validFrom, form.price].includes("") &&
   !numberError(form.price, PRICE_RULE) &&
+  !incomplete(form) &&
   !endError(form.validFrom, form.validTo);
 
 export const createContract = (form: ContractForm) =>
@@ -123,10 +123,10 @@ export const createContract = (form: ContractForm) =>
 const pathOf = (r: ContractRow) =>
   `${CONTRACTS}/${encodeURIComponent(r.institution_code)}/${encodeURIComponent(r.product_code)}/${r.valid_from}`;
 
-export const updateContract = (r: ContractRow, form: ContractForm) =>
+export const updateContract = (r: ContractRow, form: ContractForm, version: Version) =>
   request(pathOf(r), {
     method: "PUT",
-    body: { version: r.version, valid_to: form.validTo || NO_END, contract_price: Number(form.price) },
+    body: { version, valid_to: form.validTo || NO_END, contract_price: Number(form.price) },
   });
 
 export const approveContract = (r: ContractRow) =>

@@ -62,6 +62,8 @@ function Missing({ side }: { side: Side }) {
   const { pathname } = useLocation();
   const screenId = screenOf(pathname, side);
   const allowed = state.status !== "authed" || !screenId || state.me.screens.includes(screenId);
+  // ログインしていない人がどの画面でもない道筋を開いたら、ログインへ送らずに案内を出す（SC-33）。ログアウトと期限切れは理由があるのでログインへ
+  if (state.status === "anonymous" && !state.reason && !screenId) return <ErrorGuide key={pathname} kind="notfound" />;
   return (
     <Guarded>
       <ErrorGuide key={pathname} kind={allowed ? "notfound" : "forbidden"} />
@@ -130,6 +132,7 @@ function Screens({ side, audience, menuScreen, screens = [], catalog }: AppRootP
 /** 見出しとメニューの土台に、ログインしている人と使える画面を渡す */
 function Shell(props: AppRootProps) {
   const { state } = useSession();
+  const { pathname } = useLocation();
   const me = state.status === "authed" ? state.me : null;
   return (
     <ShellProvider
@@ -144,6 +147,7 @@ function Shell(props: AppRootProps) {
       }
       passwordChangeTo="/password"
       loginTo="/login"
+      screenId={screenOf(pathname, props.side)}
       helpHidden={!me}
       menu={props.menu.map((group) => ({
         label: group.label,

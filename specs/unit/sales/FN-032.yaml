@@ -51,6 +51,7 @@ items:
   aspect: 排他の衝突
   from: API-041#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     医療機関: H000000001（今の版 4）
     画面で読んだ版: 3
@@ -103,6 +104,7 @@ items:
   aspect: 排他の衝突
   from: API-043#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     納品先: D000000001（今の版 5）
     画面で読んだ版: 4
@@ -146,6 +148,7 @@ items:
   aspect: 排他の衝突
   from: API-045#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     販売許可: H000000001・L01・2025-04-01（販売許可の今の版 6）
     画面で読んだ版: 5
@@ -160,7 +163,7 @@ items:
   technique: エラー
   from: API-046#VERSION_CONFLICT
   error: VERSION_CONFLICT
-  pending: INQ-148
+  pending: [INQ-121, INQ-148]
   input:
     医療機関: H000000001（与信限度は請求先 B000000001 の行・税込。その行の今の版 7）
     画面で読んだ版: 6
@@ -176,6 +179,7 @@ items:
   technique: エラー
   from: API-047#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     医療機関: H000000001（短期限品了承の行は 1 件。今の版 3）
     画面で読んだ了承の行の版: 2
@@ -681,6 +685,7 @@ items:
   fn:
   - FN-032
   technique: 同値分割
+  pending: INQ-130
   decided_by:
   - DC-192
   input:
@@ -695,6 +700,7 @@ items:
   fn:
   - FN-032
   technique: 同値分割
+  pending: INQ-130
   decided_by:
   - DC-192
   input:

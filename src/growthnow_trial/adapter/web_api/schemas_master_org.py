@@ -4,9 +4,9 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StrictBool, StringConstraints
+from pydantic import Field, StrictBool, StringConstraints
 
-from .schemas import BlankAsAbsent, PhoneNo, PostalCode, Version, line_field
+from .schemas import BlankAsAbsent, PhoneNo, PostalCode, RequestBody, Version, line_field
 
 HolidayName = line_field(40)
 Days = Field(default_factory=list, max_length=366)
@@ -19,25 +19,25 @@ class BusinessDay(BlankAsAbsent):
     version: Version | None = None
 
 
-class CenterDay(BaseModel):
+class CenterDay(RequestBody):
     calendar_date: dt.date
     is_operating: StrictBool
     version: Version | None = None
 
 
-class BusinessCalendarSave(BaseModel):
+class BusinessCalendarSave(RequestBody):
     year: Annotated[int, Field(ge=2000, le=9999)] | None = None
     days: list[BusinessDay] = Days
     delete_dates: list[dt.date] = Days
 
 
-class CenterDaysSave(BaseModel):
+class CenterDaysSave(RequestBody):
     center_code: line_field(4)
     days: list[CenterDay] = Days
     delete_dates: list[dt.date] = Days
 
 
-class InvoiceIssuerSave(BaseModel):
+class InvoiceIssuerSave(RequestBody):
     version: Version | None = None
     issuer_name: line_field(100)
     postal_code: PostalCode

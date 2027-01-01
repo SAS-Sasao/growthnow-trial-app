@@ -126,7 +126,7 @@ def _billing_routes(router: APIRouter, cases: PartyCases) -> None:
         found = cases.billing_parties.view(billing_code, **actor(request))
         keys = ("billing_code", "billing_name", "billing_type", "closing_day_type", "attention", "postal_code",
                 "address", "phone_no", "invoice_email", "payer_name_kana", "version")
-        return {**_pick(found["billing"], keys), "institutions": found["institutions"]}
+        return {**_pick(found["billing"], keys), "institutions": [without_none(row) for row in found["institutions"]]}
 
     @router.put(_BILLING + "/{billing_code}")
     def change(billing_code: str, body: schemas.BillingChange, request: Request):

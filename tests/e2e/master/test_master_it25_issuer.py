@@ -8,8 +8,8 @@ from __future__ import annotations
 import pytest
 from playwright.sync_api import expect
 
-from master_e2e import (CONFLICT, INVALID, NOT_RECORDED, Case, browser, choose, exclusive, field, fill, login,
-                        make_user, message, new_api, new_page, no_operation_log, open_path, paper, playwright, press,
+from master_e2e import (CONFLICT, INVALID, NOT_RECORDED, Case, browser, choose, close_window, exclusive, field, fill,
+                        login, make_user, message, new_api, new_page, no_operation_log, open_path, paper, playwright, press,
                         pressed, problem, psql, q, row, scalar, setup, writes)
 
 ISSUER = "/api/internal/invoice-issuer"
@@ -94,6 +94,7 @@ def test_IT_25_P02(setup, new_page):
             shown, actual = message(page, INVALID)
             case.step(page, number)
             seen.append(shown)
+            close_window(page)
         api = setup.keiri()
         answers = [problem(api.call("PUT", ISSUER, VALUES | changes))[:2] for changes in
                    ({"registration_no": "T12345"}, {"account_no": "12a4567"}, {"payment_due_months": -1})]

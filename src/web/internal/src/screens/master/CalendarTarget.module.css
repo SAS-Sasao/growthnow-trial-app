@@ -1,0 +1,78 @@
+.target {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-標準) calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  padding: var(--space-標準) calc(var(--space-狭い) * 3) calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.target button {
+  padding: 0 calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+}
+.month {
+  display: flex;
+  align-items: center;
+  gap: var(--space-広い);
+}
+.reload {
+  display: flex;
+  align-items: center;
+  gap: var(--space-標準);
+  margin-inline-start: auto;
+  color: var(--color-補足の文字);
+}
+.errors {
+  display: none;
+}
+/* 暦の 1 枚。タブの下に、表を送らずに置く */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.calendar {
+  padding: var(--space-狭い) calc(var(--space-狭い) * 3);
+}
+.value {
+  display: block;
+  min-height: var(--size-押す所の最小);
+  padding-inline: var(--space-標準);
+  overflow: hidden;
+  line-height: var(--size-押す所の最小);
+  text-overflow: ellipsis;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+@media (min-width: 721px) {
+  .sheet {
+    flex: 1;
+    min-height: 0;
+  }
+  .calendar {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .year {
+    width: calc(var(--space-標準) * 9);
+  }
+  .center {
+    width: calc(var(--space-標準) * 27.5);
+  }
+  .month {
+    margin-inline-start: calc(var(--space-標準) * 3);
+  }
+  /* 欄の下の誤りは、行の下の 1 行にまとめて出す */
+  .year [data-field-error],
+  .center [data-field-error] {
+    display: none;
+  }
+  .errors {
+    display: flex;
+    flex-basis: 100%;
+    gap: var(--space-広い);
+  }
+}

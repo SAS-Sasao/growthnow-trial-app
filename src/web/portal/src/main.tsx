@@ -13,6 +13,6 @@ const Catalog = import.meta.env.DEV ? lazy(() => import("../../shared/catalog/Ca
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AppRoot side="portal" audience="医療機関向け" menu={PORTAL_MENU} menuScreen={<MenuScreen />} catalog={Catalog} />
+    <AppRoot side="portal" audience="医療機関向け" menu={PORTAL_MENU} menuScreen={<MenuScreen menu={PORTAL_MENU} built={[]} />} catalog={Catalog} />
   </StrictMode>,
 );

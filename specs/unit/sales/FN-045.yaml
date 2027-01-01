@@ -10,6 +10,7 @@ items:
   - FN-045
   technique: デシジョンテーブル
   from: RL-08#R1
+  pending: INQ-164
   input:
     摘要: 'IV0000000001'
     入金額: 110000
@@ -37,6 +38,7 @@ items:
   - FN-045
   technique: デシジョンテーブル
   from: RL-08#R3
+  pending: INQ-147
   input:
     摘要: IV0000000001 IV0000000002
     入金額: 220000
@@ -49,6 +51,7 @@ items:
   - FN-045
   technique: 境界値
   from: RL-08#R4
+  pending: INQ-147
   input:
     摘要: 'IV0000000001'
     入金額: 109999

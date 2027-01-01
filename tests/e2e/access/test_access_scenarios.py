@@ -90,6 +90,8 @@ def _contact_with_mail(seen, make_user):
 def _apply_reset(page, seen):
     open_screen(page, "SC-11", "portal")
     control(page, "パスワードを忘れた方").click()
+    # ログインの画面にも同じ名前の欄があるので、再設定の画面に替わってから入れる
+    expect(page.get_by_role("heading", level=1)).to_have_text("パスワード再設定")
     field(page, "ログイン ID").fill(seen["user"].login_id)
     button(page, "再設定を申し込む").click()
     expect(page.get_by_text(screen_message("SC-31", "MSG-01"))).to_be_visible()
@@ -144,7 +146,7 @@ def _error_guide(page, text):
 
 @then("メニューに戻る操作と、問合せの窓口の案内が出る")
 def _back_and_contact(page):
-    expect(control(page.locator("main"), "メニューに戻る")).to_be_visible()
+    expect(control(page.get_by_role("banner"), "メニューに戻る")).to_be_visible()
     expect(page.locator("main")).to_contain_text("問合せ")
 
 

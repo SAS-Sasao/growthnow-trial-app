@@ -1,19 +1,22 @@
-.frame {
-  max-width: 100%;
-  overflow-x: auto;
+.parts {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: 0 calc(var(--space-狭い) * 3);
+  min-width: 0;
   background: var(--color-面);
-  border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 
 .table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
 .table th,
 .table td {
   height: var(--size-行の高さ);
-  padding: var(--space-狭い) var(--space-標準);
+  padding: 0 calc(var(--space-狭い) + var(--size-焦点の枠の太さ));
   text-align: start;
   white-space: nowrap;
   border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
@@ -24,14 +27,31 @@
   border-bottom-color: var(--color-罫線);
 }
 
-.table tbody th {
+.table tbody .date {
+  padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
   font-weight: 400;
-}
-
-.table .date {
   font-family: var(--family-番号の書体);
 }
 
 .table tr[data-off] {
   background: var(--color-見出しの面);
+}
+
+.table tr[data-changed] .date {
+  box-shadow: inset var(--space-狭い) 0 var(--color-注意);
+}
+
+@media (min-width: 721px) {
+  .parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* 行の高さ 28px に収める */
+  .table td label {
+    min-height: 0;
+  }
+  .table td input[type="text"] {
+    width: 100%;
+    height: var(--size-押す所の最小);
+    min-height: 0;
+  }
 }

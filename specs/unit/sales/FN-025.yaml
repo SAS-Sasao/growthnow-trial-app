@@ -361,6 +361,7 @@ items:
   aspect: 排他の衝突
   from: API-066#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     請求: IV0000000001（今の版 3）
     画面で読んだ版: 2
@@ -401,6 +402,7 @@ items:
   aspect: 排他の衝突
   from: API-067#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     請求: IV0000000001（状態 取り消し・今の版 4）
     画面で読んだ版: 3

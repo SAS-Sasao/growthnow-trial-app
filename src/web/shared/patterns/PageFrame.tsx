@@ -1,45 +1,50 @@
-// 画面の型の土台。見出し → 知らせ → 型ごとの区画 → 下に固定した操作の帯の順。データの取得はしない。
+// 画面の型の土台。上の帯 → 知らせ → 型ごとの区画 → 下に固定した操作の帯の順。データの取得はしない。
 // 利用者・メニュー・仮のパスワードの制限は ShellProvider から AppShell が読む
 import type { ReactNode } from "react";
-import { ActionBar, type Action } from "../parts/ActionBar";
+import { ActionBar, type Action, type SearchKeys } from "../parts/ActionBar";
 import { AppShell, type AppShellProps } from "../parts/AppShell";
-import { ToastRegion, type Toast } from "../parts/Message";
+import { WorkingContext } from "../parts/working";
 import styles from "./PageFrame.module.css";
 
 export interface FrameProps {
   title: string;
-  /** 伝票の番号の欄（見出しの左上） */
+  /** 選んだ 1 件の番号の欄（本体の上） */
   number?: AppShellProps["number"];
   /** 操作の帯に置く部品（CSV と PDF の出力） */
   tools?: ReactNode;
   /** 画面の中に残す知らせ（注意・エラー・同時更新）。見出しのすぐ下に出る */
   alerts?: ReactNode;
-  /** 右上に重ねる知らせ（完了は消える） */
-  toasts?: { items: readonly Toast[]; onDismiss: (id: Toast["id"]) => void };
-  /** 操作の帯 */
+  /** 操作。戻るは上の帯の左、ほかは下の帯に出る */
   actions?: readonly Action[];
+  /** 検索条件の操作（F3 探す・F4 条件を消す） */
+  keys?: SearchKeys;
+  /** 下の帯の右の端に出す短い案内 */
+  tip?: string;
+  /** 登録の欄に出す別の 1 件を読んでいる間 true。読み終わると替わるので、欄を直せなくする */
+  reading?: boolean;
 }
 
-type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "hideMenu" | "headerTools"> & { pattern: string; children: ReactNode };
+type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "ownNotice" | "screenId"> & { pattern: string; children: ReactNode };
 
-export function PageFrame({ pattern, alerts, toasts, actions, tools, children, ...shell }: PageFrameProps) {
+export function PageFrame({ pattern, alerts, actions = [], tools, keys, tip, reading, children, ...shell }: PageFrameProps) {
   return (
     <div data-pattern={pattern}>
       <AppShell {...shell}>
-        {alerts && <div className={styles.alerts}>{alerts}</div>}
-        {children}
-        {(actions || tools) && <ActionBar actions={actions ?? []} tools={tools} />}
-        {toasts && <ToastRegion toasts={toasts.items} onDismiss={toasts.onDismiss} />}
+        <WorkingContext.Provider value={actions.some((a) => a.busy) ? "busy" : reading ? "reading" : ""}>
+          {alerts && <div className={styles.alerts}>{alerts}</div>}
+          {children}
+        </WorkingContext.Provider>
+        <ActionBar actions={actions} tools={tools} keys={keys} tip={tip} anonymous={shell.anonymous} />
       </AppShell>
     </div>
   );
 }
 
 /** 型の区画。名前は読み上げに伝える。中身が無ければ区画ごと出さない */
-export function Zone({ name, children, narrow }: { name: string; children?: ReactNode; narrow?: boolean }) {
+export function Zone({ name, children, narrow, fill }: { name: string; children?: ReactNode; narrow?: boolean; fill?: boolean }) {
   if (children === undefined || children === null || children === false || children === "") return null;
   return (
-    <section aria-label={name} className={narrow ? `${styles.zone} ${styles.narrow}` : styles.zone}>
+    <section aria-label={name} className={[styles.zone, narrow && styles.narrow, fill && styles.fill].filter(Boolean).join(" ")}>
       {children}
     </section>
   );

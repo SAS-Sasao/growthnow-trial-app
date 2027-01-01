@@ -39,6 +39,7 @@ items:
   aspect: 境界値
   error: VALIDATION_ERROR
   from: SC-01#数量
+  pending: INQ-178
   input: {医療機関: '1000000001', 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 10000, 受け方: 電話}
   expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
 - id: UT-005
@@ -47,6 +48,7 @@ items:
   technique: 境界値
   aspect: 境界値
   error: VALIDATION_ERROR
+  pending: INQ-178
   input: {医療機関: '1000000001', 納品先: 1000000001-001, 明細の行数: 100, 各行: PRD-0000000000000001 を数量 1}
   expected: 400 VALIDATION_ERROR（明細は 99 行まで）を返し、受注は 0 件のまま。99 行なら 201 で受注明細 99 行ができる
 - id: UT-006
@@ -148,6 +150,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-005#VERSION_CONFLICT
+  pending: INQ-121
   input: {受注番号: 'J00000000002', 今の版: 3, 画面の版: 2, 変える数量: 10 から 20}
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、受注は版 3・数量 10 のまま
 - id: UT-018
@@ -173,6 +176,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-006#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-180]
   input: {受注番号: 'J00000000002', 今の版: 2, 画面の版: 1, 取消理由: 医療機関から取り消しの連絡}
   expected: 409 VERSION_CONFLICT を返し、明細は状態 確定・受注は版 2 のまま
@@ -315,6 +319,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-095#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-071]
   input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1 の状態: 出荷指示済, 今の版: 3, 画面の版: 2, 打ち切り理由: 欠品で出せない}
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、明細 1 は出荷指示済・打ち切り数量 空・受注は版 3 のまま
@@ -342,6 +347,7 @@ items:
   technique: 状態遷移
   aspect: 正常
   from: EN-025#出荷指示済->打ち切り
+  pending: INQ-192
   decided_by: [DC-071]
   input: {明細の状態: 出荷指示済, 数量: 10, 出荷済数量: 0, 打ち切り理由: 欠品で出せない, 操作した人: jimu01, 打ち切り日時: '2027-04-06T10:00:00+09:00'}
   expected: 明細の状態が打ち切りになり、打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切り日時 2027-04-06T10:00:00+09:00・打ち切った人 jimu01 が入る。受注の版が 1 増える
@@ -370,6 +376,7 @@ items:
   technique: デシジョンテーブル
   aspect: 正常
   from: RL-06#R11
+  pending: INQ-192
   decided_by: [DC-071]
   input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 出荷指示済・数量 10・出荷済数量 0, 打ち切り理由: 欠品で出せない, 利用者: jimu01, 版: 2}
   expected: 200 を返し、明細 1 は打ち切り・打ち切り数量 10・打ち切り理由「欠品で出せない」・打ち切った人 jimu01 になる。受注は版 3、操作記録 1 件。締めの請求対象にしない
@@ -379,6 +386,7 @@ items:
   technique: デシジョンテーブル
   aspect: 正常
   from: RL-06#R12
+  pending: INQ-192
   decided_by: [DC-071]
   input: {受注番号: 'J00000000002', 打ち切る明細: 1, 明細 1: 一部出荷・数量 10・出荷済数量 6, 打ち切り理由: 残りは病院が要らない, 利用者: jimu01, 版: 3}
   expected: 200 を返し、明細 1 は出荷確定・出荷済数量 6・打ち切り数量 4（10 − 6）・打ち切り理由「残りは病院が要らない」になる。締めで請求するのは出荷した 6 だけ。受注は版 4
@@ -434,6 +442,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   error: VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-076, DC-192, DC-184, DC-180, DC-196]
   input: {受注番号: 'J00000000002', 取り消す明細: 1, 版: 1, 起こすこと: 受注 J00000000002 の行を出荷指示作成のトランザクションが持っていて 3 秒待つ。待つ間に明細 1 が出荷指示済になる, 取消理由: 医療機関から取り消しの連絡}
   expected: 請求先 → 医療機関 → 受注の行の取得で出荷指示作成のコミットまで待たされ、コミットの後は版が合わないので 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返す。明細 1 は出荷指示済のまま・取消理由 空、受注は版 2
@@ -614,6 +623,7 @@ items:
   technique: 境界値
   aspect: 境界値
   from: RL-06#R5
+  pending: INQ-143
   decided_by: [DC-189]
   input: {利用者: jimu01, 受注番号: 'J00000000023（保留 与信超過・明細 1 は PRD-0000000000000001 を数量 100・単価 1,200・版 1）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 100 から 80, 版: 1}
   expected: '200 を返し、税込 105,600 は与信の残り 100,000 を超えるので明細 1 は保留・保留理由 与信超過のまま・確定日時 空・版 2'
@@ -689,3 +699,94 @@ items:
   decided_by: [DC-195]
   input: {利用者: jimu01, 受注番号: 'J00000000052（明細 1 は取り消し・取消理由「数量の誤り」、明細 2 は確定・数量 10・単価 1,200・版 2）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 明細 2 を 10 から 100, 版: 2}
   expected: '200 を返し、明細 2 は保留・保留理由 与信超過になる。明細 1 は取り消しのまま・取消理由「数量の誤り」も変わらない。版 3'
+# ---- 2026-12-31 改訂（単価・金額は API-001・API-005 の要求に無い項目。送られたら読み捨てずに断る。DC-218）
+- id: UT-1656
+  target: {module: MD-28, function: InternalRouter.post_orders}
+  fn: [FN-001, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-218]
+  input: {利用者: jimu01, 要求: POST /api/internal/orders, 医療機関: '1000000001', 納品先: 1000000001-001, 受け方: 電話, 受注日: 2027-04-05, 明細: PRD-0000000000000001 を数量 10, 契約単価: 1200（承認・2027-04-01 から）, 明細に足して送る項目: unit_price 1・price_type 標準単価・amount 10}
+  expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）を返し、受注は 0 件のまま。受付記録の処理中の行も残らない。3 つの項目を外して送り直すと 201 を返す
+- id: UT-1657
+  target: {module: MD-28, function: InternalRouter.put_order}
+  fn: [FN-001, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-180, DC-218]
+  input: {利用者: jimu01, 要求: PUT /api/internal/orders/J00000000002, 受注: 明細 1 は確定・PRD-0000000000000001 を数量 10・単価 1200・契約単価・金額 12000（版 1）, 変える項目: 備考だけ, 送る明細: 明細 1 を同じ商品・同じ数量で, 明細に足して送る項目: unit_price 1・amount 10, 版: 1}
+  expected: '400 VALIDATION_ERROR を返し、備考も変わらず版 1 のまま。明細 1 は単価 1,200・単価種別 契約単価・金額 12,000・確定のまま'
+- id: UT-1658
+  target: {module: MD-28, function: InternalRouter.put_order}
+  fn: [FN-001, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-180, DC-218]
+  input: {利用者: jimu01, 要求: PUT /api/internal/orders/J00000000002, 受注: 受注日 2027-04-05・明細 1 は確定・PRD-0000000000000001 を数量 10・単価 1200・契約単価（版 1）, 変える数量: 明細 1 を 10 から 12, 契約単価: 1200（承認・2027-04-01 から）, 明細に足して送る項目: unit_price 1・amount 12, 与信: 限度内, 版: 1}
+  expected: '400 VALIDATION_ERROR を返し、明細 1 は数量 10・単価 1,200・確定のまま、税抜合計金額も版 1 も変わらない'
+# ---- 2027-01-01 改訂（守る原則 1「営業事務は単価を書き換えない」。DC-232）
+- id: UT-1696
+  target: {module: MD-28, function: InternalRouter}
+  fn: [FN-001, FN-007]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-218, DC-232]
+  input: {利用者: jimu01（営業事務）, 要求: 営業事務が使える受注の書き込みの 7 本（API-001・API-005・API-006・API-009・API-019・API-020・API-095）のそれぞれに、要る項目をそろえ、単価 unit_price 1・単価種別 price_type 標準単価・金額 amount 1 を足して送る（明細のある要求は明細の行に足す）}
+  expected: 7 本とも 400 VALIDATION_ERROR を返し、受注は 0 件のまま
+# ---- 2027-01-01 改訂（受注の変更の明細の上限と、送らない項目・null。DC-238・DC-239）
+- id: UT-1697
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  decided_by: [DC-238]
+  input: {受注番号: 'J00000000002（明細 98 行。うち明細 1 は取り消し・版 1）', 足す明細: PRD-0000000000000001 を数量 1（明細番号は空）, 送る明細: 足す 1 行だけ}
+  expected: 200 を返し、明細は 99 行になる。足した行の明細番号は 99
+- id: UT-1698
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  decided_by: [DC-238]
+  input: {受注番号: 'J00000000002（明細 99 行。うち明細 1 は取り消し・版 1）', 足す明細: PRD-0000000000000001 を数量 1（明細番号は空）, 送る明細: 足す 1 行だけ}
+  expected: 400 VALIDATION_ERROR（取り消しの行も 99 行に数える）を返し、明細は 99 行・版 1 のまま
+- id: UT-1699
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-239]
+  input: {受注: 'J00000000002（希望納品日 2027-04-08・緊急受注 はい・備考 午前着・明細 1 は数量 1・版 1）', 変える数量: 明細 1 を 1 から 2, 送らない項目: 希望納品日・緊急受注・備考}
+  expected: 200 を返し、明細 1 は数量 2。希望納品日 2027-04-08・緊急受注 はい・備考 午前着のまま
+- id: UT-1700
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-239]
+  input: {受注: 'J00000000002（希望納品日 2027-04-08・緊急受注 はい・備考 午前着・版 1）', 送る項目: 希望納品日 null・備考 null・緊急受注は送らない}
+  expected: 200 を返し、希望納品日と備考は空になる。緊急受注は はい のまま
+- id: UT-1701
+  target: {module: MD-13, function: ChangeOrCancelOrder.change}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-239]
+  input: {受注: 'J00000000002（緊急受注 はい・版 1）', 送る項目: 緊急受注 null}
+  expected: 400 VALIDATION_ERROR を返し、緊急受注は はい・版 1 のまま
+# ---- 2027-01-01 改訂（受注の必須の文字の欄と理由の欄。DC-240・DC-244）
+- id: UT-1710
+  target: {module: MD-28, function: InternalRouter.post_orders}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-240, DC-244]
+  input: {要求: 受注の API（API-001・005・009・010・013・019）の必須の医療機関・納品先・商品（14 か所）を 1 つずつ空（0 文字）にする}
+  expected: どれも 400 VALIDATION_ERROR を返し、受注は作られない

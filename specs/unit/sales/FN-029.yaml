@@ -141,6 +141,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-099#VERSION_CONFLICT
+  pending: INQ-121
   decided_by:
   - DC-072
   input:
@@ -189,6 +190,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-100#VERSION_CONFLICT
+  pending: INQ-121
   decided_by:
   - DC-072
   input:

@@ -1,7 +1,9 @@
-// 土台・部品（PA-01・07〜12・14〜17・19）・状態の見本の一覧
+// 土台・部品（PA-01・07〜12・14〜17・19・24〜26）・状態の見本の一覧
 import type { CatalogPage } from "../types";
 import { EntryFormSample, NoticeTextSample, SearchLabelSample, SectionSample, TextBlockSample } from "./entry";
 import { Formats, Messages, Statuses, Tokens } from "./foundations";
+import { FavoritesSample, MenuRowsSample, PasswordFieldSample, SectionTabsSample } from "./menu";
+import { MessageWindowSample } from "./windows";
 import {
   ActionBarSample,
   AppShellSample,
@@ -38,12 +40,17 @@ export const basePages: CatalogPage[] = [
   { path: "pa-16", title: "項目の表示", group: "表示", element: <FieldListSample /> },
   { path: "pa-19", title: "案内の区画", group: "表示", element: <GuideSample /> },
   { path: "pa-01", title: "操作の帯", group: "操作と知らせ", element: <ActionBarSample /> },
-  { path: "pa-07", title: "知らせと確認の窓", group: "操作と知らせ", element: <MessageSample /> },
+  { path: "pa-07", title: "画面の中の知らせ", group: "操作と知らせ", element: <MessageSample /> },
+  { path: "pa-23", title: "メッセージの窓", group: "操作と知らせ", element: <MessageWindowSample /> },
   { path: "pa-08", title: "同時に操作したときの扱い", group: "操作と知らせ", element: <ConflictSample /> },
   { path: "pa-11", title: "読み込み中", group: "操作と知らせ", element: <LoadingSample /> },
   { path: "pa-12", title: "権限での出し分け", group: "操作と知らせ", element: <PermittedSample /> },
   { path: "pa-17", title: "知らせの件数", group: "操作と知らせ", element: <NoticeCountSample /> },
   { path: "pa-14", title: "見出しとメニュー", group: "画面の骨組み", element: <AppShellSample />, bare: true },
+  { path: "pa-24", title: "メニューの行", group: "画面の骨組み", element: <MenuRowsSample /> },
+  { path: "pa-25", title: "よく使う機能", group: "画面の骨組み", element: <FavoritesSample /> },
+  { path: "pa-27", title: "区画のタブ", group: "画面の骨組み", element: <SectionTabsSample /> },
+  { path: "pa-26", title: "パスワードの欄", group: "入力", element: <PasswordFieldSample /> },
   { path: "state-empty", title: "探した結果が無いとき", group: "状態", element: <EmptyState /> },
   { path: "state-limit", title: "件数が上限を超えたとき", group: "状態", element: <LimitState /> },
   { path: "state-limit-rows", title: "上限を超えても行を出す一覧", group: "状態", element: <LimitRowsState /> },

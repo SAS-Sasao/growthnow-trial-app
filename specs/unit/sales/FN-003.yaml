@@ -36,6 +36,7 @@ items:
   aspect: 境界値
   error: VALIDATION_ERROR
   from: SC-02#数量
+  pending: INQ-178
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 10000}
   expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
 - id: UT-035
@@ -146,6 +147,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-013#VERSION_CONFLICT
+  pending: INQ-121
   input: {利用者: hosp01, 受注番号: 'J00000000006', 今の版: 2, 画面の版: 1, 変える数量: 3 から 2}
   expected: 409 VERSION_CONFLICT を返し、受注は版 2・数量 3 のまま
 - id: UT-048
@@ -171,6 +173,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-014#VERSION_CONFLICT
+  pending: INQ-121
   decided_by: [DC-180]
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留）', 今の版: 3, 画面の版: 2, 取消理由: 医療機関から取り消しの連絡}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 3 のまま
@@ -246,6 +249,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-011#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/portal/orders（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
@@ -256,6 +260,7 @@ items:
   aspect: 境界値
   error: RESULT_LIMIT_OVER
   from: API-015#RESULT_LIMIT_OVER
+  pending: INQ-177
   decided_by: [DC-156]
   input: {要求: GET /api/portal/products（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり, 販売終了の商品: 数えない}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
@@ -390,4 +395,40 @@ items:
   decided_by: [DC-199]
   input: {利用者: 'hosp01（医療機関「架空総合病院」H000000001 の注文の担当者 SH-08）', 要求: 'GET /api/portal/products?product_code=P0000000000000000001', 契約単価: 'P0000000000000000001 に H000000001 の 1,200（承認）と H000000002 の 1,100（承認）がある'}
   expected: 200 を返し、商品 P0000000000000000001 の単価に H000000001 の契約単価 1,200 だけを出す（H000000002 の 1,100 は返さない）
-
+# ---- 2026-12-31 改訂（単価は API-010・API-013 の要求に無い項目。社内の受注登録と同じに断る。DC-218）
+- id: UT-1659
+  target: {module: MD-28, function: PortalRouter.post_orders}
+  fn: [FN-003]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-218]
+  input: {利用者: hosp01, 要求: POST /api/portal/orders, 納品先: 1000000001-001, 明細: PRD-0000000000000001 を数量 10, 明細に足して送る項目: unit_price 1}
+  expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）を返し、受注は 0 件のまま。受付記録の処理中の行も残らない
+- id: UT-1660
+  target: {module: MD-28, function: PortalRouter.put_order}
+  fn: [FN-003]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-180, DC-218]
+  input: {利用者: hosp01, 要求: PUT /api/portal/orders/J00000000006, 受注: 明細 1 は保留・PRD-0000000000000001 を数量 3・単価 1200（版 1）, 変える数量: 明細 1 を 3 から 2, 明細に足して送る項目: unit_price 1, 版: 1}
+  expected: 400 VALIDATION_ERROR を返し、明細 1 は数量 3・単価 1,200・保留のまま、版 1 のまま
+# ---- 2027-01-01 改訂（Web の注文の変更の明細の上限と、送らない項目・null。DC-238・DC-239）
+- id: UT-1708
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  decided_by: [DC-238]
+  input: {受注番号: J00000000003（Web・保留・明細 99 行。うち明細 1 は取り消し・版 1）, 足す明細: PRD-0000000000000001 を数量 1}
+  expected: 400 VALIDATION_ERROR（取り消しの行も 99 行に数える）を返し、明細は 99 行・版 1 のまま
+- id: UT-1709
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-239]
+  input: {受注: J00000000003（Web・保留・希望納品日 2027-04-08・備考 午前着・版 1）, 送る項目: 希望納品日 null・備考は送らない}
+  expected: 200 を返し、希望納品日は空になる。備考は 午前着 のまま

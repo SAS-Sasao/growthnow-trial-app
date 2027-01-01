@@ -67,11 +67,22 @@ export function todayJst(): string {
   return new Date(Date.now() + JST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** 日本時間の今の日時（yyyy-mm-ddThh:mm） */
+export function nowJst(): string {
+  return new Date(Date.now() + JST_OFFSET_MS).toISOString().slice(0, 16);
+}
+
 /** 日本時間のその日の最初の時刻（API の「から」） */
 export const dayStartJst = (day: string): string => `${day}T00:00:00+09:00`;
 
 /** 日本時間のその日の最後の時刻。API の「まで」は以下の比べなので、DB の時刻の細かさ（マイクロ秒）まで入れる */
 export const dayEndJst = (day: string): string => `${day}T23:59:59.999999+09:00`;
+
+/** 分まで入れた日時（yyyy-mm-ddThh:mm）の始まり（API の「から」） */
+export const minuteStartJst = (minute: string): string => `${minute}:00+09:00`;
+
+/** 分まで入れた日時の終わり（API の「まで」）。その分の中の記録を落とさない */
+export const minuteEndJst = (minute: string): string => `${minute}:59.999999+09:00`;
 
 /** years 年前の同じ月日。その年に無い日（2 月 29 日）は 2 月 28 日 */
 export function yearsBefore(day: string, years: number): string {

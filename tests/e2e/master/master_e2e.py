@@ -41,6 +41,7 @@ def _load(name, path):
 if str(ACCESS) not in sys.path:
     sys.path.append(str(ACCESS))     # access の補助が読み込む evidence を引けるようにする
 base = sys.modules.get("e2e_access_kit") or _load("e2e_access_base", ACCESS / "conftest.py")
+confirm_dialog, close_window, more_field = base.confirm_dialog, base.close_window, base.more_field
 
 # access のエビデンスの書き方を、別の読み込みとして master の置き場所に向ける
 ev_module = _load("master_evidence", ACCESS / "evidence.py")
@@ -373,6 +374,22 @@ def check(page, name, on=True):
 
 def section(page, title):
     return page.get_by_role("region", name=title, exact=True)
+
+
+def _tab(page, name):
+    """区画のタブ（PA-27）。名前の後に「入力中」か「誤り N 件」が続くことがある。"""
+    return page.get_by_role("tab", name=re.compile("^" + re.escape(name)))
+
+
+def open_tab(page, name):
+    """押せるようになったタブを開く。"""
+    expect(_tab(page, name)).not_to_have_attribute("aria-disabled", "true")
+    _tab(page, name).click()
+    expect(_tab(page, name)).to_have_attribute("aria-selected", "true")
+
+
+def panel(page, name):
+    return page.get_by_role("tabpanel", name=re.compile("^" + re.escape(name)))
 
 
 def press(page, name):

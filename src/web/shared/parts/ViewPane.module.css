@@ -1,0 +1,68 @@
+/* 携帯の幅では、一覧の下に続けて置く */
+.view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+@media (min-width: 721px) {
+  .view {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 2;
+    width: calc(var(--space-標準) * 53);
+    max-width: 100%;
+  }
+  .wide {
+    width: calc(var(--space-標準) * 70);
+  }
+}
+.facts {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  margin: 0;
+}
+.fact {
+  display: grid;
+  grid-template-columns: calc(var(--space-標準) * 16 + var(--size-焦点の枠の太さ)) minmax(0, 1fr);
+  column-gap: var(--space-標準);
+  line-height: 1.5;
+}
+.fact dt {
+  font-weight: 700;
+}
+.fact dd {
+  --印の幅: 5.4em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.code {
+  font-family: var(--family-番号の書体);
+}
+.long {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  min-height: 6em;
+  padding-top: var(--space-標準);
+  border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.long h3 {
+  flex: none;
+  font-size: inherit;
+}
+.text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.text:focus-visible {
+  outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
+}

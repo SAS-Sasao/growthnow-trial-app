@@ -1,5 +1,6 @@
 // SC-29 の請求先の項目。読んだ値との変換・送る本文・画面の確認
 import { emailError, kanaError, phoneNumberError, postalCodeError } from "../../../../shared";
+import type { Version } from "../../../../shared/screen/DraftVersion";
 import type { BillingDetail } from "./masterTypes";
 
 export interface BillingForm {
@@ -56,10 +57,24 @@ function body(f: BillingForm) {
 }
 
 export const createBody = (f: BillingForm) => ({ billing_code: f.code, ...body(f) });
-export const updateBody = (f: BillingForm, version: number) => ({ version, ...body(f) });
+export const updateBody = (f: BillingForm, version: Version) => ({ version, ...body(f) });
 
 export function hasProblem(f: BillingForm): boolean {
   const required = [f.code, f.name, f.type, f.postalCode, f.address];
   if (f.type === "法人一括") required.push(f.closing);
   return required.includes("") || [postalCodeError(f.postalCode), phoneNumberError(f.phone), emailError(f.email), kanaError(f.kana)].some(Boolean);
 }
+
+/** API の項目の名前。直した欄の、API が返した誤りを消すために使う */
+export const API_NAMES: Readonly<Record<keyof BillingForm, string>> = {
+  code: "billing_code",
+  name: "billing_name",
+  type: "billing_type",
+  attention: "attention",
+  postalCode: "postal_code",
+  address: "address",
+  phone: "phone_no",
+  email: "invoice_email",
+  kana: "payer_name_kana",
+  closing: "closing_day_type",
+};

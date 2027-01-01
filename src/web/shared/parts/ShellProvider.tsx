@@ -31,6 +31,8 @@ export interface ShellSettings {
   notices?: ReactNode;
   /** ヘルプ・問合せ窓口の行き先 */
   helpTo?: string;
+  /** いま開いている画面の番号。ヘルプを開くときに渡す */
+  screenId?: string;
   /** 問合せ窓口の入口を出さない（ログインしていないと開けないとき） */
   helpHidden?: boolean;
   /** ログインの期限切れ（UNAUTHENTICATED）を受けたら true */

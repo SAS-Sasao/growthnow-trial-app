@@ -1,53 +1,147 @@
+/* 閉じているとき 71px、「ほかの条件」が 1 行で開いているとき 143px（PA-03） */
 .panel {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
   min-width: 0;
-  padding: var(--space-広い);
+  padding: var(--space-標準) calc(var(--space-狭い) * 3) calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  line-height: 1.5;
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
-.conditions {
+.conditions,
+.moreConditions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-広い) var(--space-区画の間);
+  align-items: flex-end;
+  min-width: 0;
+}
+.conditions {
+  flex: 1;
+  gap: var(--space-標準) calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+}
+.conditions > button,
+.actions {
+  flex: none;
+}
+.moreConditions {
+  flex-basis: 100%;
+  gap: var(--space-標準) var(--space-広い);
+  padding-top: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  border-top: var(--size-罫線の太さ) dashed var(--color-罫線);
+}
+/* 選ぶ欄は、隣の条件と同じ行に入る幅まで縮め、余れば中身の幅まで広げる */
+.moreConditions > :has(> div > select) {
+  flex: 1 1 6.6em;
+  max-width: max-content;
+}
+.moreConditions[hidden] {
+  display: none;
+}
+.more::after {
+  content: "▼" / "";
+  margin-inline-start: var(--space-狭い);
+}
+.more[aria-expanded="true"]::after {
+  content: "▲" / "";
 }
 .range {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--size-焦点の枠の太さ) var(--space-標準);
   min-width: 0;
   max-width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
 }
+/* fieldset の枠の上でなく、中の 1 行目に置く */
 .range legend {
+  float: left;
   padding: 0;
   font-weight: bold;
 }
+.hint {
+  grid-row: 1;
+  grid-column: 2 / -1;
+  color: var(--color-補足の文字);
+}
+.controls {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.error {
+  grid-column: 1 / -1;
+}
+.controls,
 .dates,
 .shortcuts,
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-標準);
+  gap: calc(var(--space-狭い) + var(--size-焦点の枠の太さ));
 }
-.shortcuts {
-  margin-block: var(--space-狭い);
+.panel button {
+  padding: 0 calc(var(--space-標準) + var(--size-焦点の枠の太さ));
 }
 .date {
   display: flex;
   align-items: center;
   gap: var(--space-狭い);
 }
+.date input[type="date"] {
+  width: 9.3em;
+  padding: 0 var(--space-狭い);
+}
+/* 分までがカレンダーの印に隠れないように、幅の狭い番号の書体で出す */
+.date input[type="datetime-local"] {
+  width: 12.7em;
+  padding: 0 var(--space-標準);
+  font-family: var(--family-番号の書体);
+}
+.date > span {
+  white-space: nowrap;
+}
 .number {
   font-family: var(--family-番号の書体);
   text-align: end;
 }
-.hint {
-  display: block;
-  color: var(--color-補足の文字);
+/* 「ほかの条件」を持つ画面は、はじめに出す条件を 1 行に収める。幅が足りなければ選ぶ欄を縮める */
+@media (min-width: 721px) {
+  .oneLine {
+    flex-wrap: nowrap;
+  }
+  .oneLine > * {
+    flex: 0 0 auto;
+  }
+  .oneLine > :has(> div > select) {
+    flex-shrink: 1;
+    min-width: 6.5em;
+  }
+  .oneLine input[type="text"] {
+    width: 12.3em;
+  }
 }
-.error {
-  display: block;
+/* 右に登録の欄がある画面（区画の幅 810px）でも、「ほかの条件」を 1 行に収める */
+@media (min-width: 721px) and (max-width: 1300px) {
+  .moreConditions {
+    column-gap: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+  .moreConditions .date input[type="date"] {
+    width: 8.2em;
+    font-family: var(--family-番号の書体);
+  }
+  .moreConditions button {
+    padding: 0 calc(var(--space-狭い) + var(--size-焦点の枠の太さ));
+  }
 }
-.actions {
-  justify-content: flex-end;
-  margin-top: var(--space-広い);
+@media (max-width: 720px) {
+  .conditions > *,
+  .moreConditions > * {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
 }

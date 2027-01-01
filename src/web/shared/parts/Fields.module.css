@@ -68,3 +68,152 @@
   gap: var(--space-狭い);
   min-height: var(--ui-押す所);
 }
+
+/* 名前の置き方は、区画を置く型が data-names で決める。携帯の幅では、どれも欄の上に置く（PA-15） */
+@media (min-width: 721px) {
+  /* 左: 一覧の右の登録の欄。幅 130px の名前の列を欄の左に置く */
+  [data-names="left"] .field {
+    display: grid;
+    grid-template-columns: var(--名前の列, calc(var(--space-標準) * 16 + var(--size-焦点の枠の太さ))) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-狭い) var(--space-標準);
+  }
+
+  [data-names="left"] .field > .label {
+    gap: 0;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  [data-names="left"] .field > :not(.label, .control, .check) {
+    grid-column: 2;
+  }
+
+  [data-names="left"] .control {
+    flex-wrap: nowrap;
+  }
+
+  [data-names="left"] .control > :is(input, select) {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* チェックの欄も、名前は左の列に置く。2 つの欄を 1 行に並べるとき（data-pair）は、チェックのすぐ右に置く */
+  [data-names="left"] .field > .check {
+    grid-column: 1 / -1;
+  }
+
+  [data-names="left"] :not([data-pair]) > .field > .check > .checkName {
+    flex: 0 0 var(--名前の列, calc(var(--space-標準) * 16 + var(--size-焦点の枠の太さ)));
+    margin-inline-end: var(--space-狭い);
+    font-weight: 700;
+  }
+
+  [data-names="left"] :not([data-pair]) > .field > .check > :not(.checkName) {
+    order: 1;
+  }
+
+  [data-names="left"] .group {
+    gap: 0;
+  }
+
+  [data-names="left"] .group > .label {
+    align-items: center;
+    min-height: var(--ui-欄の高さ);
+  }
+
+  [data-names="left"] .choices {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 0 var(--space-標準);
+  }
+
+  [data-names="left"] .choices > .check {
+    white-space: nowrap;
+  }
+
+  /* 上: 検索条件（top）と、別の画面の登録（above。PA-15）。入れ方の例は名前の右に続け、1 行に収める */
+  :is([data-names="top"], [data-names="above"]) .field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--size-焦点の枠の太さ) var(--space-狭い);
+  }
+
+  :is([data-names="top"], [data-names="above"]) .field > .label,
+  :is([data-names="top"], [data-names="above"]) .field > .hint {
+    grid-row: 1;
+    white-space: nowrap;
+  }
+
+  /* チェックの欄の補足は、名前の上に出さず、チェックの右に続ける */
+  [data-names="above"] .field > .check:has(~ .hint) {
+    grid-column: 1;
+  }
+
+  [data-names="above"] .field > .check ~ .hint {
+    grid-column: 2;
+    align-self: end;
+    line-height: var(--ui-欄の高さ);
+  }
+
+  /* 選ぶ印の並びも、ほかの欄と名前の高さと欄の高さをそろえる */
+  [data-names="top"] .group {
+    gap: var(--size-焦点の枠の太さ);
+  }
+
+  [data-names="top"] .group > .choices {
+    column-gap: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+
+  [data-names="top"] .group > .choices > .check {
+    min-height: var(--ui-欄の高さ);
+  }
+
+  :is([data-names="top"], [data-names="above"]) .field > :not(.label, .hint) {
+    grid-column: 1 / -1;
+  }
+
+  :is([data-names="top"], [data-names="above"]) .control > :is(input, select) {
+    width: 100%;
+  }
+}
+
+/* PA-26 目のアイコンは欄の右の端の中に置く */
+.password {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.password input {
+  flex: 1;
+  min-width: 0;
+  padding-right: calc(var(--size-指で押す所) + var(--space-狭い));
+}
+
+.password .eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-指で押す所);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-left: var(--size-罫線の太さ) solid var(--color-細い罫線);
+  background: none;
+  color: var(--color-操作);
+}
+
+.eye svg {
+  width: calc(var(--space-広い) + var(--space-狭い));
+  height: calc(var(--space-広い) + var(--space-狭い));
+}

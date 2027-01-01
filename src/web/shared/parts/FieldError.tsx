@@ -10,7 +10,7 @@ export type FieldErrorProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
 
 export function FieldError({ text, className, ...rest }: FieldErrorProps) {
   return (
-    <span {...rest} className={[styles.error, className].filter(Boolean).join(" ")}>
+    <span data-field-error {...rest} className={[styles.error, className].filter(Boolean).join(" ")}>
       {text && (
         <>
           <span aria-hidden="true">{SYMBOLS.エラー} </span>

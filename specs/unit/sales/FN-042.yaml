@@ -167,6 +167,7 @@ items:
   aspect: 排他の衝突
   from: API-089#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0001（今の版 6）
     画面で読んだ版: 5
@@ -193,6 +194,7 @@ items:
   technique: エラー
   from: API-090#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0001（今の版 7）
     画面で読んだ版: 6
@@ -207,6 +209,7 @@ items:
   technique: エラー
   from: API-091#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0001（今の版 8）
     画面で読んだ版: 7
@@ -220,6 +223,7 @@ items:
   technique: エラー
   from: API-092#VERSION_CONFLICT
   error: VERSION_CONFLICT
+  pending: INQ-121
   input:
     利用者: U0010（利用状態 停止・今の版 3）
     画面で読んだ版: 2
@@ -759,15 +763,19 @@ items:
     function: ManageUsersAndRoles.register
   fn:
   - FN-042
-  technique: 同値分割
+  technique: エラー
   aspect: 入力の誤り
+  from: API-088#VALIDATION_ERROR
+  error: VALIDATION_ERROR
   decided_by:
   - DC-188
+  - DC-218
+  - DC-245
   input:
     呼び方: 'API-088。要求に mfa_required: false を付ける'
     利用者区分: 医療機関担当者
     ログイン ID: byoin10@example.test
-  expected: 利用者は登録し、多要素認証要否は はい（要求の値は使わない）
+  expected: 400 VALIDATION_ERROR で登録しない（要求に無い項目は断る）。利用者・役割・医療機関担当者は増えず、認証のアカウントも作らない
 - id: UT-1479
   target:
     module: MD-21
@@ -808,6 +816,7 @@ items:
   fn:
   - FN-042
   technique: 同値分割
+  pending: INQ-117
   decided_by:
   - DC-188
   input:
@@ -838,6 +847,7 @@ items:
   - FN-042
   technique: 境界値
   aspect: 境界値
+  pending: INQ-117
   decided_by:
   - DC-188
   input:
@@ -854,6 +864,7 @@ items:
   technique: 境界値
   aspect: 境界値
   error: LOGIN_FAILED
+  pending: INQ-117
   decided_by:
   - DC-188
   input:
@@ -1048,6 +1059,7 @@ items:
   - FN-042
   technique: 状態遷移
   error: RESET_TOKEN_INVALID
+  pending: INQ-115
   decided_by:
   - DC-191
   input:
@@ -1063,6 +1075,7 @@ items:
   - FN-042
   technique: 状態遷移
   error: LOGIN_FAILED
+  pending: INQ-117
   decided_by:
   - DC-191
   input:
@@ -1346,3 +1359,19 @@ items:
   input:
     操作: 社員番号 E000000030 の利用者の登録を、ログイン ID を変えて同時に 2 件送る
   expected: 1 件だけ登録し、もう 1 件は 409 DUPLICATE_KEY。社員も利用者も 1 件
+# ---- 2027-01-01 改訂（DC-245）
+- id: UT-1712
+  target:
+    module: MD-21
+    function: ManageUsersAndRoles.register
+  fn:
+  - FN-042
+  technique: 同値分割
+  decided_by:
+  - DC-188
+  - DC-245
+  input:
+    呼び方: API-088。要求に多要素認証要否の項目を付けない
+    利用者区分: 医療機関担当者
+    ログイン ID: byoin12@example.test
+  expected: 利用者を登録し、多要素認証要否は はい

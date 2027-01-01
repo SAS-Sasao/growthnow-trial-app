@@ -19,5 +19,5 @@ attributes:
   - {name: 内容ハッシュ, column: content_hash, type: string(64), required: true, unique: true, description: SHA-256。同じファイルの 2 度目の取り込みを弾く}
   - {name: 件数, column: record_count, type: integer}
   - {name: 処理状態, column: process_status, type: "enum(受信確定,処理中,済,エラー)", required: true}
-  - {name: 結果, column: result_detail, type: text, decided_by: [DC-164], description: "取り込みの結果。取り込みを止めずに記録した違反の行（販売許可などの確認に通らない出荷実績の行）もここに残し、物流部と品質保証・薬事の部署へメールで知らせる"}
+  - {name: 結果, column: result_detail, type: text, decided_by: [DC-164, DC-220, DC-222, DC-225, DC-226, DC-227, DC-228], description: "取り込みの結果。取り込みを止めずに記録した違反の行（販売許可などの確認に通らない出荷実績の行）もここに残し、物流部と品質保証・薬事の部署へメールで知らせる。登録済みのロットと使用期限が違う行もここに残す（知らせる先は、出荷実績は物流部と情報システム部、在庫は情報システム部と本社の商品部）。在庫か出荷実績の 1 つのファイルで同じロットの行の使用期限が違うときも、ロットの使用期限と違う行（在庫では、使用期限が入っている行と混じった空の行を含む）を全部ここに残す。在庫の使用期限が違う行は、物流センター・商品・ロット番号・登録済みの使用期限・届いた使用期限・在庫数量を 1 件ずつ項目に分けて読める形で書き、知らせない回も残す。次からの在庫の取り込みが、物流センター・商品・ロット番号・届いた使用期限の同じ組が前にあったかをここで見て、初回だけ知らせる"}
   - {name: 処理した時刻, column: processed_at, type: timestamp}

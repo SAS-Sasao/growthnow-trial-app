@@ -25,6 +25,7 @@ items:
   technique: 境界値
   aspect: 境界値
   from: RL-02#R2
+  pending: INQ-142
   input: {商品: PRD-0000000000000002, 医療機関の販売許可: L-01（2026-04-01〜2032-03-31）, 受注日: 2032-03-31（有効期限と同じ日）}
   expected: 受けてよい
 - id: UT-101
@@ -138,6 +139,7 @@ items:
   technique: エラー
   aspect: 排他の衝突
   from: API-045#VERSION_CONFLICT
+  pending: INQ-121
   input: {医療機関: '1000000001', 販売許可: L-01（今の版 2）, 画面の版: 1, 変える有効期限: 2032-03-31 から 2033-03-31}
   expected: 409 VERSION_CONFLICT を返し、L-01 は有効期限 2032-03-31・版 2 のまま
 # ---- 2026-12-21 改訂（RL-02 の R7・R8。販売許可期限通知 BT-10。U1 の抜け）

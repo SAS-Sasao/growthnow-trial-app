@@ -1,21 +1,8 @@
 // SC-35 営業日カレンダー登録。年と物流センターを選んで暦を出し、月ごとに直してまとめて保存する。
 // 営業日カレンダーは情報システム部、センター稼働日は物流センターの事務が直せる（DC-121）
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import {
-  MasterEntryPage,
-  Message,
-  SearchPanel,
-  Section,
-  SelectField,
-  TableSkeleton,
-  TargetTabs,
-  TextField,
-  message,
-  todayJst,
-  useSubmitOnce,
-  type Action,
-} from "../../../../shared";
+import { MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, todayJst, useSubmitOnce, type Action } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction, useDiscardConfirm } from "../../../../shared/app/discard";
 import { screenPath } from "../../../../shared/app/paths";
@@ -23,8 +10,11 @@ import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../../shared/app/failure";
 import { useNotify } from "../../../../shared/app/notify";
 import { useMe } from "../../../../shared/app/session";
+import { first, saved } from "../../../../shared/screen/SectionTabs";
 import {
   NO_EDITS,
+  changedText,
+  holdCalendar,
   keepCalendarEdits,
   readCalendar,
   saveBusiness,
@@ -33,36 +23,42 @@ import {
   type CalendarEdits,
 } from "./calendarData";
 import { BusinessSection, CenterSection } from "./CalendarSections";
+import { CalendarTarget } from "./CalendarTarget";
+import styles from "./CalendarTarget.module.css";
 import { optionsOf, useCodes } from "./masterCodes";
 import { IT_ADMIN, LOGISTICS, hasRole } from "./masterRoles";
 
-const NOT_REGISTERED = "この年の暦はまだ登録されていません。既定の営業日を出しています。違う日を直して保存してください";
+/** MSG-01（直せる人）と MSG-02（見るだけの人）。SC-35.yaml */
+const NOT_REGISTERED = "この年の暦はまだ登録されていません。既定の営業日を出しています";
+const NOT_REGISTERED_EDITOR = `${NOT_REGISTERED}。違う日を直して保存してください`;
+const VIEW_ONLY = "この区画は見るだけです";
+const BUSINESS = "営業日カレンダー";
+const CENTER = "センター稼働日";
 const TEXTS: Readonly<Record<string, ScreenText>> = { MASTER_NOT_FOUND: message("MSG-C22", { 対象: "物流センター" }) };
 const NOTHING_CHANGED = "変えた日がありません。";
-const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-const yearError = (value: string) => (/^[2-9]\d{3}$/.test(value) ? undefined : "西暦 4 桁で入れてください。");
+const yearError = (value: string) => (/^[2-9]\d{3}$/.test(value) ? undefined : "年は 2000〜9999 で入れてください。");
 
 /** 出している暦と入れかけ */
-function useCalendar(onError: (error: unknown) => void) {
+function useCalendar() {
   const [calendar, setCalendar] = useState<Calendar | null>(null);
   const [edits, setEdits] = useState<CalendarEdits>(NO_EDITS);
   const [loading, setLoading] = useState(false);
   const turn = useRef(0);
 
-  /** keep は読み直し（入れかけを残す） */
-  const load = async (year: number, center: string, keep = false) => {
+  /** 読めなければ、出している暦と入れかけを残して、その失敗を返す。keep は保存した後と読み直し。drop の部分の入れかけだけを捨てる */
+  const load = async (year: number, center: string, keep = false, drop: readonly (keyof CalendarEdits)[] = []): Promise<unknown> => {
     const asked = ++turn.current;
     setLoading(true);
     try {
       const found = await readCalendar(year, center);
-      if (asked !== turn.current) return;
-      setCalendar(found);
-      setEdits((now) => (keep ? keepCalendarEdits(now, found) : NO_EDITS));
+      if (asked !== turn.current) return null;
+      const kept = keep ? keepCalendarEdits({ ...edits, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found) : NO_EDITS;
+      setCalendar(calendar && keep ? holdCalendar(calendar, found, kept) : found);
+      setEdits(kept);
+      return null;
     } catch (error) {
-      if (asked !== turn.current) return;
-      if (!keep) setCalendar(null);
-      onError(error);
+      return asked === turn.current ? error : null;
     } finally {
       if (asked === turn.current) setLoading(false);
     }
@@ -75,19 +71,33 @@ export function BusinessCalendarScreen() {
   const navigate = useNavigate();
   const notify = useNotify();
   const failure = useFailure();
-  const report = (error: unknown) => failure.report(error, { load: true, texts: TEXTS });
+  /** 読めなければ知らせる。画面を開いたときのほかは、画面を替えずに窓で出す */
+  const told = async (loading: Promise<unknown>, load = false) => {
+    const error = await loading;
+    if (error === null) return true;
+    failure.report(error, { load, texts: TEXTS });
+    return false;
+  };
   const me = useMe();
-  const editsBusiness = hasRole(me.roles, IT_ADMIN);
-  const editsCenter = hasRole(me.roles, LOGISTICS);
+  const tabs = useId();
   const centers = useCodes("distribution-centers");
-  const { calendar, edits, setEdits, loading, load } = useCalendar(report);
+  const { calendar, edits, setEdits, loading, load } = useCalendar();
   const [year, setYear] = useState(() => String(Number(todayJst().slice(0, 4)) + 1));
   const [center, setCenter] = useState("");
   const [month, setMonth] = useState(1);
-  const act = useSubmitOnce((run: () => Promise<void>) => run());
-  const businessChanged = Object.keys(edits.business).length > 0;
-  const centerChanged = Object.keys(edits.center).length > 0;
-  const dirty = businessChanged || centerChanged;
+  const [tab, setTab] = useState(() => first({ screen: "SC-35", roles: me.roles }));
+  const [checked, setChecked] = useState(false);
+  /** 保存に失敗した操作（ボタンの名前）。読み直すと、この操作が保存するタブの入れかけだけを捨てる */
+  const [failed, setFailed] = useState("");
+  const act = useSubmitOnce((run: () => Promise<unknown>) => run());
+
+  const parts = [
+    { tab: BUSINESS, part: "business" as const, editable: hasRole(me.roles, IT_ADMIN), put: saveBusiness },
+    { tab: CENTER, part: "center" as const, editable: hasRole(me.roles, LOGISTICS), put: saveCenter },
+  ].map((p) => ({ ...p, changed: changedText(edits[p.part]) }));
+  const open = parts.find((p) => p.tab === tab) ?? parts[0];
+  const changed = parts.filter((p) => p.changed !== "").map((p) => p.tab);
+  const dirty = changed.length > 0;
   useDirty(dirty);
   const discard = useDiscardConfirm(dirty);
 
@@ -97,95 +107,120 @@ export function BusinessCalendarScreen() {
     if (started.current || centers.length === 0) return;
     started.current = true;
     setCenter(centers[0].code);
-    void load(Number(year), centers[0].code);
+    void told(load(Number(year), centers[0].code), true);
   }, [centers]);
 
+  const errors = { year: yearError(year), center: center === "" ? "物流センターを選んでください。" : undefined };
   const show = () => {
     failure.clear();
-    if (yearError(year) || center === "") {
+    if (errors.year || errors.center) {
+      setChecked(true);
       failure.invalid();
       return;
     }
-    discard.guard({ confirmLabel: "捨てて出す", cancelLabel: "出さない" }, () => void load(Number(year), center));
+    discard.guard(() => void act.submit(() => told(load(Number(year), center))));
   };
 
-  const save = (call: (shown: Calendar) => Promise<unknown>, part: keyof CalendarEdits) => {
+  /** 操作が保存するタブだけを最新に替え、ほかのタブの入れかけは残す */
+  const refresh = (at: Calendar, action: string, result: "ok" | "reload") => {
+    const { refresh: done } = saved({ dirty: changed, action, result });
+    return load(at.year, at.center, true, parts.filter((p) => done.includes(p.tab)).map((p) => p.part));
+  };
+
+  const action = `${open.tab}を保存`;
+  const save = () => {
     if (!calendar) return;
     void act.submit(async () => {
       failure.clear();
+      setFailed("");
       try {
-        await call(calendar);
-        notify({ kind: "完了", text: message("MSG-C14", { 対象: "暦" }).text });
-        setEdits((now) => ({ ...now, [part]: {} }));
-        await load(calendar.year, calendar.center, true);
+        await open.put(calendar, edits);
+        const error = await refresh(calendar, action, "ok");
+        const done = { text: message("MSG-C14", { 対象: "暦" }).text, target: `${calendar.year} 年の${open.tab}` };
+        if (error === null) notify({ kind: "完了", ...done });
+        else failure.unread(error, done);
       } catch (error) {
+        setFailed(action);
         failure.report(error, { texts: TEXTS });
       }
     });
   };
 
+  // 帯に出すのは、開いているタブの操作だけ
   const actions: Action[] = [];
-  if (editsBusiness) {
+  if (open.editable) {
     actions.push({
-      id: "business",
+      id: open.part,
       kind: "primary",
-      label: "営業日カレンダーを保存",
+      label: action,
+      short: "保存",
       busy: act.busy,
-      disabledReason: businessChanged ? undefined : NOTHING_CHANGED,
-      onClick: () => save((shown) => saveBusiness(shown, edits), "business"),
+      disabledReason: open.changed ? undefined : NOTHING_CHANGED,
+      onClick: save,
     });
   }
-  if (editsCenter) {
-    actions.push({
-      id: "center",
-      kind: editsBusiness ? "normal" : "primary",
-      label: "センター稼働日を保存",
-      busy: act.busy,
-      disabledReason: centerChanged ? undefined : NOTHING_CHANGED,
-      onClick: () => save((shown) => saveCenter(shown, edits), "center"),
-    });
-  }
-  actions.push(backAction("メニューに戻る", dirty, () => navigate(screenPath("SC-14"))));
+  actions.push(backAction("メニューに戻る", changed, () => navigate(screenPath("SC-14"))));
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
   const unregistered = calendar !== null && [...calendar.business.values()].every((d) => d.is_default);
   const centerName = centers.find((c) => c.code === calendar?.center)?.name ?? calendar?.center ?? "";
-  const changedMonths = new Set([...Object.keys(edits.business), ...Object.keys(edits.center)].map((d) => Number(d.slice(5, 7))));
   const section = calendar && { calendar, month, edits, onEdit: setEdits };
 
   return (
     <>
       <MasterEntryPage
         title="営業日カレンダー登録"
-        alerts={failure.notice(() => {
-          if (calendar) {
-            failure.clear();
-            void load(calendar.year, calendar.center, true);
-          }
-        })}
         actions={actions}
+        keys={{ search: show }}
+        tip={open.editable ? open.changed || undefined : VIEW_ONLY}
         sections={
           <>
-            <Section title="対象の年">
-              <SearchPanel searchLabel="暦を出す" searching={loading} onSearch={show}>
-                <TextField label="年" required code maxLength={4} inputMode="numeric" check={yearError} value={year} onChange={setYear} />
-                <SelectField label="物流センター" required placeholder="選んでください" options={optionsOf(centers, center)}
-                  value={center} onChange={setCenter} />
-              </SearchPanel>
-            </Section>
+            <CalendarTarget
+              year={year}
+              center={center}
+              centers={optionsOf(centers, center)}
+              errors={checked ? errors : {}}
+              shownYear={calendar?.year}
+              month={month}
+              onYear={setYear}
+              onCenter={setCenter}
+              onLeave={() => centers.length > 0 && setChecked(true)}
+              onShow={show}
+              onMonth={setMonth}
+              onReload={
+                calendar && failure.stale
+                  ? () => {
+                      void act.submit(async () => {
+                        if (await told(refresh(calendar, failed, "reload"))) failure.clear();
+                      });
+                    }
+                  : undefined
+              }
+            />
             {loading && !calendar && <TableSkeleton />}
             {section && (
-              <>
-                {unregistered && <Message kind="情報" text={NOT_REGISTERED} />}
-                <TargetTabs
-                  items={MONTHS.map((m) => ({ value: String(m), label: changedMonths.has(m) ? `${m}月（変更あり）` : `${m}月` }))}
-                  value={String(month)}
-                  onChange={(value) => setMonth(Number(value))}
+              <section className={styles.sheet} aria-label="暦" data-sheet="">
+                <SectionTabs
+                  id={tabs}
+                  label="暦の区画"
+                  tabs={parts.map((p) => ({ name: p.tab, input: p.changed !== "" }))}
+                  current={tab}
+                  onSelect={setTab}
+                  note={unregistered && (open.editable ? NOT_REGISTERED_EDITOR : NOT_REGISTERED)}
                 />
-                <BusinessSection {...section} editable={editsBusiness} />
-                <CenterSection {...section} editable={editsCenter} centerName={centerName} />
-              </>
+                {parts.map((p) => (
+                  <TabPanel key={p.part} tabs={tabs} name={p.tab} current={tab}>
+                    <div className={styles.calendar}>
+                      {p.part === "business" ? (
+                        <BusinessSection {...section} editable={p.editable} />
+                      ) : (
+                        <CenterSection {...section} editable={p.editable} centerName={centerName} />
+                      )}
+                    </div>
+                  </TabPanel>
+                ))}
+              </section>
             )}
           </>
         }
