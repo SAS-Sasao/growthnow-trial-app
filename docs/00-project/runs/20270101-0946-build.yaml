@@ -13,8 +13,29 @@ read_versions: {req: null, req_tag: null, spec: spec/v4}
 ready: null
 stages:
   - {stage: "順 0 単体の試験と戻り先の表を先に（順 2〜4 の分）", red: "対象 63 件。未実装 62・テストの誤り 0・未確認 0・許した 1"}
+  - {stage: "順 0 画面の試験を先に（字の大きさ・窓・帯とキー・登録の欄・収まり。順 1〜4 と、収まりの例の順 5・6 の行）", red: "対象 88 件。未実装 68・テストの誤り 0・許した 20", note: "1 回目は 88 件のうち 11 件が待ち時間切れ、1 件が試験の中の表の名前の誤りだった。無い部品を期待の文で落とす形と、正しい表の名前に直し、当たる 13 件を回し直して全部が未実装になった"}
 red_allow:
   - {test: "tests/web/test_return_targets.py::test_業務のエラーの戻り先は画面のメッセージに出る組だけ", reason: "画面一覧の表と画面詳細のメッセージという、仕様どうしの照合。仕様の側がそろったので実装の前から通る。実装の表との照合は同じファイルのほかの 2 本で見る"}
+  - {test: "tests/e2e/screen_operation/test_bars_and_keys.py::test_Escで戻る", reason: "今も Esc でメニューに戻る。帯を替えても壊さないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_bars_and_keys.py::test_医療機関向けはキーの帯なし", reason: "今はどの画面にもキーの帯が無い。社内向けに足した後に、医療機関向けに出ないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_bars_and_keys.py::test_変換の途中[\u5909\u63db\u3057\u3066\u3044\u308b-\u51fa\u306a\u3044]", reason: "今は F9 を受けないので出ない。同じシナリオの「変換し終えている」の行が赤になる"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u55b6\u696d\u4e8b\u52d9-\u30de\u30b9\u30bf\u4e00\u89a7]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u55b6\u696d\u4e8b\u52d9-\u533b\u7642\u6a5f\u95a2\u30de\u30b9\u30bf\u767b\u9332]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u55b6\u696d\u4e8b\u52d9-\u5951\u7d04\u5358\u4fa1\u767b\u9332]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u60c5\u5831\u30b7\u30b9\u30c6\u30e0\u90e8-\u30a8\u30e9\u30fc\u6848\u5185]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u60c5\u5831\u30b7\u30b9\u30c6\u30e0\u90e8-\u30d1\u30b9\u30ef\u30fc\u30c9\u5909\u66f4]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u60c5\u5831\u30b7\u30b9\u30c6\u30e0\u90e8-\u30d8\u30eb\u30d7\u30fb\u554f\u5408\u305b\u7a93\u53e3]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u672c\u793e\u306e\u5546\u54c1\u90e8-\u5546\u54c1\u30de\u30b9\u30bf\u767b\u9332]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u7d4c\u7406-\u8acb\u6c42\u5148\u30de\u30b9\u30bf\u767b\u9332]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1278で収まる[\u7d4c\u7406-\u8acb\u6c42\u66f8\u767a\u884c\u5143\u8a2d\u5b9a]", reason: "今の画面は高さ 956px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1366で収まる[\u55b6\u696d\u4e8b\u52d9-\u30de\u30b9\u30bf\u4e00\u89a7]", reason: "今の画面は高さ 633px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1366で収まる[\u60c5\u5831\u30b7\u30b9\u30c6\u30e0\u90e8-\u30a8\u30e9\u30fc\u6848\u5185]", reason: "今の画面は高さ 633px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1366で収まる[\u60c5\u5831\u30b7\u30b9\u30c6\u30e0\u90e8-\u30d1\u30b9\u30ef\u30fc\u30c9\u5909\u66f4]", reason: "今の画面は高さ 633px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1366で収まる[\u60c5\u5831\u30b7\u30b9\u30c6\u30e0\u90e8-\u30d8\u30eb\u30d7\u30fb\u554f\u5408\u305b\u7a93\u53e3]", reason: "今の画面は高さ 633px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_fit.py::test_1366で収まる[\u7d4c\u7406-\u8acb\u6c42\u5148\u30de\u30b9\u30bf\u767b\u9332]", reason: "今の画面は高さ 633px に収まっている。部品と画面を替えた後も収まることを見る"}
+  - {test: "tests/e2e/screen_operation/test_message_window.py::test_0件は一覧の場所に出す", reason: "今も一覧の場所に出す。窓に変えないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_sizes.py::test_字と押す所の大きさ[\u533b\u7642\u6a5f\u95a2\u62c5\u5f53\u8005-\u30b9\u30de\u30fc\u30c8\u30d5\u30a9\u30f3-16px-44px]", reason: "今も 16px・44px。同じシナリオのパソコンの 2 行が赤になる"}
+  - {test: "tests/e2e/screen_operation/test_sizes.py::test_字と押す所の大きさ[\u533b\u7642\u6a5f\u95a2\u62c5\u5f53\u8005-\u30bf\u30d6\u30ec\u30c3\u30c8-16px-44px]", reason: "今も 16px・44px。同じシナリオのパソコンの 2 行が赤になる"}
 loop_allow:
   - {rule: DL5, target: "sales/screen_operation.feature: まだ作っていない社内の画面も、縦にも横にも送らずに使える", reason: "順 7（まだ無い画面）の分。この周では作らない"}
   - {rule: DL5, target: "sales/screen_operation.feature: 幅が 1278px の端末でも、まだ作っていない社内の画面を横に送らずに使える", reason: "順 7（まだ無い画面）の分。この周では作らない"}

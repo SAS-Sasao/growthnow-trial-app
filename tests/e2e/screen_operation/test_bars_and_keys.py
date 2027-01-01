@@ -138,8 +138,11 @@ def _new_name(users_screen, name):
 @then("ヘルプ・問合せ窓口の画面が新しいタブで開く")
 def _help_tab(work):
     context = work.page.context
-    if len(context.pages) == 1:
-        context.wait_for_event("page")
+    for _ in range(50):
+        if len(context.pages) > 1:
+            break
+        work.page.wait_for_timeout(100)
+    assert len(context.pages) == 2, "新しいタブが開かない"
     tab = context.pages[-1]
     expect(tab).to_have_url(URLS["internal"] + route("SC-34"))
     expect(tab.get_by_role("heading", level=1)).to_have_text("ヘルプ・問合せ窓口")
