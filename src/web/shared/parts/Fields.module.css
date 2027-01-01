@@ -149,6 +149,17 @@
     white-space: nowrap;
   }
 
+  /* チェックの欄の補足は、名前の上に出さず、チェックの右に続ける */
+  [data-names="above"] .field > .check:has(~ .hint) {
+    grid-column: 1;
+  }
+
+  [data-names="above"] .field > .check ~ .hint {
+    grid-column: 2;
+    align-self: end;
+    line-height: var(--ui-欄の高さ);
+  }
+
   /* 選ぶ印の並びも、ほかの欄と名前の高さと欄の高さをそろえる */
   [data-names="top"] .group {
     gap: var(--size-焦点の枠の太さ);

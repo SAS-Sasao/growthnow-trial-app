@@ -83,9 +83,9 @@ export function ProductSections({ isNew, form, onChange, deviceClasses, taxCateg
         <fieldset className={styles.checks}>
           <legend>管理の要否</legend>
           <div>
-            <CheckField label="ロット番号管理要否" checked={form.lotManaged} onChange={(lotManaged) => onChange({ lotManaged })} />
-            <CheckField label="シリアル番号管理要否" checked={form.serialManaged} onChange={(serialManaged) => onChange({ serialManaged })} />
-            <CheckField label="使用期限管理要否" checked={form.expiryManaged} onChange={(expiryManaged) => onChange({ expiryManaged })} />
+            <CheckField label="ロット番号管理要否" text="要" checked={form.lotManaged} onChange={(lotManaged) => onChange({ lotManaged })} />
+            <CheckField label="シリアル番号管理要否" text="要" checked={form.serialManaged} onChange={(serialManaged) => onChange({ serialManaged })} />
+            <CheckField label="使用期限管理要否" text="要" checked={form.expiryManaged} onChange={(expiryManaged) => onChange({ expiryManaged })} />
           </div>
         </fieldset>
       </EntryWide>
