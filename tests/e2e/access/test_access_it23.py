@@ -25,7 +25,7 @@ def test_IT_23_P01(page, make_user):
     ev.step(page, 1)
     main = page.locator("main").inner_text()
     ev.expect(page, 1, ok and "問合せ" in main and "IT_ADMIN" not in main and "情報システム" not in main, main[:300])
-    control(page.locator("main"), "メニューに戻る").click()
+    control(page.get_by_role("banner"), "メニューに戻る").click()     # 戻るは上の帯の左（PA-14・DC-200）
     ev.step(page, 2)
     expect(page).to_have_url(URLS["internal"] + route("SC-14"))
     ev.expect(page, 2, True, "メニュー: " + page.locator("h1").inner_text())

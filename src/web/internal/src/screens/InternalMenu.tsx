@@ -5,6 +5,7 @@ import { request } from "../../../shared/app/api";
 import { MenuScreen } from "../../../shared/app/MenuScreen";
 import { screenPath } from "../../../shared/app/paths";
 import { useMe } from "../../../shared/app/session";
+import * as MenuRows from "../../../shared/screen/MenuRows";
 import type { MenuNotices } from "../../../shared/app/types";
 
 export const INTERNAL_MENU = [
@@ -92,7 +93,7 @@ const NOTICES: readonly { key: keyof MenuNotices; screenId: string; label: strin
 /** 件数から開くときに、行き先の画面へ渡す条件 */
 const QUERIES: Partial<Record<keyof MenuNotices, string>> = { expiring_licenses: "?license=expiring" };
 
-export function InternalMenu() {
+export function InternalMenu({ built }: { built: readonly string[] }) {
   const me = useMe();
   const [counts, setCounts] = useState<MenuNotices | null>(null);
   const started = useRef(false);
@@ -105,12 +106,16 @@ export function InternalMenu() {
     request<MenuNotices>("/api/internal/menu-notices").then(setCounts, () => {});
   }, [asks]);
 
-  const items: NoticeCount[] = NOTICES.flatMap(({ key, screenId, label, text }) => {
-    const count = counts?.[key] ?? 0;
-    return count > 0
-      ? [{ label, count, to: screenPath(screenId) + (QUERIES[key] ?? ""), kind: "注意" as const, text: text(count.toLocaleString("ja-JP")) }]
-      : [];
-  });
+  // 行き先の画面が準備中のときは、件数だけを出して押せなくする（SC-14）
+  const items: NoticeCount[] = NOTICES.flatMap(({ key, screenId, label, text }) =>
+    MenuRows.notices({ notices: [{ screen: screenId, count: counts?.[key] ?? 0 }], built }).map(({ count, ready }) => ({
+      label,
+      count,
+      to: ready ? screenPath(screenId) + (QUERIES[key] ?? "") : null,
+      kind: "注意" as const,
+      text: text(count.toLocaleString("ja-JP")),
+    })),
+  );
 
-  return <MenuScreen notices={items.length > 0 ? <NoticeCounts items={items} /> : undefined} />;
+  return <MenuScreen menu={INTERNAL_MENU} built={built} notices={items.length > 0 ? <NoticeCounts title="知らせ" items={items} /> : undefined} />;
 }

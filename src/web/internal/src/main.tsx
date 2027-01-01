@@ -19,24 +19,27 @@ document.documentElement.dataset.side = "internal";
 // 部品の見本は開発のサーバだけ。本番のビルドでは条件が偽になり、読み込みごと落ちる
 const Catalog = import.meta.env.DEV ? lazy(() => import("../../shared/catalog/Catalog")) : null;
 
+// 作ってある画面の登録の一覧。メニューはここに無い画面を「準備中」にする
+const SCREENS = [
+  { screenId: "SC-06", element: <InstitutionScreen /> },
+  { screenId: "SC-21", element: <MasterListScreen /> },
+  { screenId: "SC-29", element: <BillingPartyScreen /> },
+  { screenId: "SC-07", element: <ProductScreen /> },
+  { screenId: "SC-08", element: <ContractPriceScreen /> },
+  { screenId: "SC-35", element: <BusinessCalendarScreen /> },
+  { screenId: "SC-36", element: <InvoiceIssuerScreen /> },
+  { screenId: "SC-22", element: <UsersScreen /> },
+  { screenId: "SC-23", element: <OperationLogsScreen /> },
+];
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppRoot
       side="internal"
       audience="社内向け"
       menu={INTERNAL_MENU}
-      menuScreen={<InternalMenu />}
-      screens={[
-        { screenId: "SC-06", element: <InstitutionScreen /> },
-        { screenId: "SC-21", element: <MasterListScreen /> },
-        { screenId: "SC-29", element: <BillingPartyScreen /> },
-        { screenId: "SC-07", element: <ProductScreen /> },
-        { screenId: "SC-08", element: <ContractPriceScreen /> },
-        { screenId: "SC-35", element: <BusinessCalendarScreen /> },
-        { screenId: "SC-36", element: <InvoiceIssuerScreen /> },
-        { screenId: "SC-22", element: <UsersScreen /> },
-        { screenId: "SC-23", element: <OperationLogsScreen /> },
-      ]}
+      menuScreen={<InternalMenu built={SCREENS.map((screen) => screen.screenId)} />}
+      screens={SCREENS}
       catalog={Catalog}
     />
   </StrictMode>,

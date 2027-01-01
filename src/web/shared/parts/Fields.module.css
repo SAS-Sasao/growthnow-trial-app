@@ -157,3 +157,39 @@
     width: 100%;
   }
 }
+
+/* PA-26 目のアイコンは欄の右の端の中に置く */
+.password {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.password input {
+  flex: 1;
+  min-width: 0;
+  padding-right: calc(var(--size-指で押す所) + var(--space-狭い));
+}
+
+.password .eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-指で押す所);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-left: var(--size-罫線の太さ) solid var(--color-細い罫線);
+  background: none;
+  color: var(--color-操作);
+}
+
+.eye svg {
+  width: calc(var(--space-広い) + var(--space-狭い));
+  height: calc(var(--space-広い) + var(--space-狭い));
+}
