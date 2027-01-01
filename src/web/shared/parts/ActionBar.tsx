@@ -4,7 +4,7 @@ import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, t
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { items, resolve, type KeyOp, type KeyPress, type ResolvedOp, type ScreenState } from "../screen/KeyBar";
-import { BackSlot, newTabHelp } from "./AppShell";
+import { BackSlot, HelpAddress } from "./AppShell";
 import { ConfirmDialog } from "./Message";
 import { NARROW, useShell } from "./ShellProvider";
 import styles from "./ActionBar.module.css";
@@ -145,6 +145,7 @@ export interface ActionBarProps {
 export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionBarProps) {
   const id = useId();
   const slot = useContext(BackSlot);
+  const helpAddress = useContext(HelpAddress);
   const { helpTo, helpHidden } = useShell();
   const { pathname } = useLocation();
   useSyncExternalStore(watchNarrow, () => window.matchMedia(NARROW).matches);
@@ -177,7 +178,7 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
 
   const run: Partial<Record<ResolvedOp, () => void>> = {
     back: back && (() => press(back)),
-    help: () => window.open(newTabHelp(helpTo), "_blank", "noopener"),
+    help: () => window.open(helpAddress, "_blank", "noopener"),
     new: fresh && (() => press(fresh)),
     search: keys.search,
     clear: keys.clear,

@@ -83,7 +83,7 @@ export function GuidePage({
   guide,
   fill,
   ...frame
-}: FrameProps & { guide: ReactNode; anonymous?: boolean; centered?: boolean; headerTools?: ReactNode; fill?: boolean }) {
+}: FrameProps & { guide: ReactNode; anonymous?: boolean; centered?: boolean; headerTools?: ReactNode; screenId?: string; fill?: boolean }) {
   return (
     <PageFrame {...frame} pattern="PT-14">
       <Zone name="案内" fill={fill}>

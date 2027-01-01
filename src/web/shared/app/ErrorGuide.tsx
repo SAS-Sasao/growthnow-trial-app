@@ -11,6 +11,7 @@ import { cachedHelp, loadHelp } from "./helpData";
 import { useSession } from "./session";
 import type { Help } from "./types";
 
+const SCREEN = "SC-33";
 const TITLES: Readonly<Record<GuideKind, string>> = {
   forbidden: "権限がありません",
   notfound: "見つかりません",
@@ -67,7 +68,7 @@ export function ErrorGuide({ kind }: { kind: GuideKind }) {
   const actions: Action[] = [];
   if (signedIn) {
     actions.push({ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => void toMenu() });
-    if (!keyBar) actions.push({ id: "help", kind: "normal", label: "ヘルプ・問合せ窓口", onClick: () => navigate("/help", { state: { back: true } }) });
+    if (!keyBar) actions.push({ id: "help", kind: "normal", label: "ヘルプ・問合せ窓口", onClick: () => navigate("/help", { state: { back: true, screen: SCREEN } }) });
   } else {
     // 上の帯でなく下の帯に置き、Esc でも動かす
     actions.push({ id: "login", kind: "normal", label: "ログインに戻る", onClick: toLogin });
@@ -76,6 +77,7 @@ export function ErrorGuide({ kind }: { kind: GuideKind }) {
   return (
     <GuidePage
       title="エラー案内"
+      screenId={SCREEN}
       anonymous={!signedIn}
       centered
       headerTools={signedIn ? undefined : <span>販売管理（{side === "portal" ? "医療機関向け" : "社内向け"}）</span>}

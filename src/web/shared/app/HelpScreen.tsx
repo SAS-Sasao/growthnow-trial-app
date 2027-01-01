@@ -28,12 +28,13 @@ export function HelpScreen({ from }: { from?: Location }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const started = useRef(false);
   const report = failure.report;
-  // 新しいタブで開いた印（tab）は、読んだら URL から消す。エラー案内からは同じタブで開き、印（back）を持つ
+  // 新しいタブで開いた印（tab）と元の画面の番号は、読んだら URL から履歴の印へ移す（読み直しても残る）。
+  // エラー案内からは同じタブで開き、印（back）を持つ
   const [params, setParams] = useSearchParams();
-  const { state: passed } = useLocation() as Location<{ back?: boolean } | null>;
-  const [ownTab] = useState(() => params.has("tab"));
+  const { state: passed } = useLocation() as Location<{ back?: boolean; tab?: boolean; screen?: string } | null>;
+  const [ownTab] = useState(() => params.has("tab") || passed?.tab === true);
   useEffect(() => {
-    if (params.has("tab")) setParams({}, { replace: true, state: passed });
+    if (params.has("tab")) setParams({}, { replace: true, state: { ...passed, tab: true, screen: params.get("tab") } });
   }, [params, setParams, passed]);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export function HelpScreen({ from }: { from?: Location }) {
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
-  const opened = from ? screenOf(from.pathname, side) : undefined;
+  const opened = from ? screenOf(from.pathname, side) : (params.get("tab") ?? passed?.screen);
   const screens = help?.screens ?? [];
   const selected = screens.find((s) => s.screen_id === (chosen ?? opened)) ?? screens[0];
   const restricted = me.password_change_required === true;
