@@ -1,5 +1,5 @@
 // SC-36 の入力の値と、送る形・画面の確認（API-110・111）
-import { numberError } from "../../../../shared/validation";
+import { numberError, phoneNumberError, postalCodeError } from "../../../../shared/validation";
 
 /** API-110。登録していなければ registered が偽で、項目と版は空 */
 export interface Issuer {
@@ -74,6 +74,8 @@ export const accountNoError = (value: string): string | undefined =>
 
 export const issuerValid = (form: IssuerForm): boolean =>
   !Object.values(form).includes("") &&
+  !postalCodeError(form.postalCode) &&
+  !phoneNumberError(form.phoneNo) &&
   !registrationNoError(form.registrationNo) &&
   !accountNoError(form.accountNo) &&
   !numberError(form.paymentDueMonths, { min: 0 });
@@ -92,3 +94,18 @@ export const issuerBody = (form: IssuerForm, version: number | null | undefined)
   account_holder: form.accountHolder,
   payment_due_months: Number(form.paymentDueMonths),
 });
+
+/** API の項目の名前。直した欄の、API が返した誤りを消すために使う */
+export const API_NAMES: Readonly<Record<keyof IssuerForm, string>> = {
+  issuerName: "issuer_name",
+  postalCode: "postal_code",
+  address: "address",
+  phoneNo: "phone_no",
+  registrationNo: "registration_no",
+  bankName: "bank_name",
+  bankBranchName: "bank_branch_name",
+  depositType: "deposit_type",
+  accountNo: "account_no",
+  accountHolder: "account_holder",
+  paymentDueMonths: "payment_due_months",
+};

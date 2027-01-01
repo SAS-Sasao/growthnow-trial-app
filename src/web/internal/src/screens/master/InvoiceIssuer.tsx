@@ -1,18 +1,20 @@
 // SC-36 請求書発行元設定。行は 1 つ。版を付けて保存する
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { MasterEntryPage, TableSkeleton, message, type Action } from "../../../../shared";
+import { EntrySheet, MasterEntryPage, TableSkeleton, message, type Action } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { screenPath } from "../../../../shared/app/paths";
-import { EMPTY_ISSUER, ISSUER_FIELDS, issuerBody, issuerFormOf, issuerValid, type Issuer } from "./issuerForm";
+import { API_NAMES, EMPTY_ISSUER, ISSUER_FIELDS, issuerBody, issuerFormOf, issuerValid, type Issuer } from "./issuerForm";
 import { IssuerSections } from "./IssuerSections";
 import { useDraft } from "./masterDraft";
 import { useRecord } from "./useRecord";
 
 const ISSUER = "/api/internal/invoice-issuer";
+/** MSG-01（SC-36.yaml） */
+const NOT_REGISTERED = "発行元はまだ登録されていません。全部の欄を入れて保存してください";
 
 export function InvoiceIssuerScreen() {
   const navigate = useNavigate();
@@ -25,14 +27,14 @@ export function InvoiceIssuerScreen() {
   const save = (current: Issuer) => {
     if (!issuerValid(draft.form)) {
       setShowErrors(true);
-      record.failure.invalid();
+      record.invalid("issuer");
       return;
     }
     record.operate(
       "issuer",
       async () => {
         await request(ISSUER, { method: "PUT", body: issuerBody(draft.form, current.version) });
-        return message("MSG-C14", { 対象: "発行元設定" }).text;
+        return { text: message("MSG-C14", { 対象: "発行元設定" }).text, target: draft.form.issuerName };
       },
       {},
       () => {
@@ -43,22 +45,37 @@ export function InvoiceIssuerScreen() {
   };
 
   const actions: Action[] = [];
-  if (found) actions.push({ id: "save", kind: "primary", label: "発行元設定を保存", busy: record.busy, onClick: () => save(found) });
+  if (found) actions.push({ id: "save", kind: "primary", label: "発行元設定を保存", short: "保存", busy: record.busy, onClick: () => save(found) });
   actions.push(backAction("メニューに戻る", draft.dirty, () => navigate(screenPath("SC-14"))));
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
 
+  const reload = async () => {
+    record.failure.clear();
+    await record.reload();
+    draft.reset();
+    setShowErrors(false);
+  };
+
   return (
     <MasterEntryPage
       title="請求書発行元設定"
-      alerts={record.failure.notice(() => {
-        record.failure.clear();
-        void record.reload();
-      })}
       actions={actions}
       sections={
         found ? (
-          <IssuerSections form={draft.form} onChange={draft.set} showErrors={showErrors} errors={record.errorsOf("issuer")} />
+          <EntrySheet label="請求書発行元設定">
+            <IssuerSections
+              form={draft.form}
+              onChange={(patch) => {
+                draft.set(patch);
+                record.failure.fix((Object.keys(patch) as (keyof typeof patch)[]).map((key) => API_NAMES[key]));
+              }}
+              showErrors={showErrors}
+              errors={record.errorsOf("issuer")}
+              onReload={record.failure.stale ? () => void reload() : undefined}
+              note={found.registered ? undefined : NOT_REGISTERED}
+            />
+          </EntrySheet>
         ) : (
           <TableSkeleton />
         )
