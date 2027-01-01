@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import pytest
 from playwright.sync_api import expect
+from pytest_bdd import parsers, scenario, then, when
 
-from e2e_screen_operation_kit import (CLERK, CONTACT, PC, URLS, bottom_bar, button, not_scrollable, nothing_covered,
-                                      route)
+from e2e_screen_operation_kit import (CLERK, CONTACT, PC, SCREENS, URLS, bottom_bar, button, field, not_scrollable,
+                                      nothing_covered, route)
 
 LONG = "使い方の長い文です。" * 200      # 使い方の欄の上限（2000 字）
 
@@ -113,3 +114,38 @@ def test_本人の入力の箱は幅416で中央に置く(new_page, sign_in, scr
     centered(form, 416)
     not_scrollable(page)
     nothing_covered(page)
+
+
+@pytest.mark.e2e
+@scenario("sales/screen_operation.feature", "医療機関の担当者も使う共通の画面は、携帯の幅で横に送らずに使える")
+def test_携帯の幅の共通の画面():
+    pass
+
+
+@when(parsers.re(r"医療機関担当者が医療機関向けの(?P<screen>パスワード再設定|パスワード変更|エラー案内|ヘルプ・問合せ窓口)を開く"))
+def _open_common(new_page, sign_in, work, screen):
+    options = {"viewport": work.size, "has_touch": True, "is_mobile": True}
+    if screen == "パスワード再設定":
+        page = new_page(**options)
+        page.goto(URLS["portal"] + route(SCREENS[screen]))
+        expect(field(page, "ログイン ID")).to_be_visible()
+    else:
+        page = sign_in(CONTACT, "SC-15", side="portal", has_touch=True, is_mobile=True)
+        page.goto(URLS["portal"] + ("/mada-nai-gamen" if screen == "エラー案内" else route(SCREENS[screen])))
+    expect(page.get_by_role("heading", level=1)).to_have_text(screen)
+    page.wait_for_load_state("networkidle")
+    work.page = page
+
+
+@then("画面の全体は横に送れない")
+def _no_side_scroll(work):
+    over = work.page.evaluate("document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth")
+    assert over <= 0, over
+
+
+@then("入力の欄とボタンは、横にはみ出さない")
+def _inside_width(work):
+    out = work.page.evaluate("""() => [...document.querySelectorAll('header button, header a[href], main input, main select, main button, main a[href]')]
+        .filter(e => e.checkVisibility({ visibilityProperty: true })).filter(e => { const r = e.getBoundingClientRect();
+        return r.width >= 2 && (r.left < -1 || r.right > innerWidth + 1) }).map(e => (e.textContent || e.tagName).trim())""")
+    assert out == [], out
