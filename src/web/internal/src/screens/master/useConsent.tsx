@@ -30,7 +30,7 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
   const wrong = countWrong(errors, showErrors, found);
   const set = (patch: Partial<typeof form>, name: string) => {
     draft.set(patch);
-    context.fix([name]);
+    context.fix("90 日未満の了承", [name]);
   };
 
   const submit = () => {

@@ -4,13 +4,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, todayJst, useSubmitOnce, type Action } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
-import { DISCARD_BACK, useDiscardConfirm } from "../../../../shared/app/discard";
+import { backAction, useDiscardConfirm } from "../../../../shared/app/discard";
 import { screenPath } from "../../../../shared/app/paths";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../../shared/app/failure";
 import { useNotify } from "../../../../shared/app/notify";
 import { useMe } from "../../../../shared/app/session";
-import { discard as discardOf, first, saved } from "../../../../shared/screen/SectionTabs";
+import { first, saved } from "../../../../shared/screen/SectionTabs";
 import {
   NO_EDITS,
   changedText,
@@ -95,7 +95,6 @@ export function BusinessCalendarScreen() {
   ].map((p) => ({ ...p, changed: changedText(edits[p.part]) }));
   const open = parts.find((p) => p.tab === tab) ?? parts[0];
   const changed = parts.filter((p) => p.changed !== "").map((p) => p.tab);
-  const leaving = discardOf({ dirty: changed, operation: "back" });
   const dirty = changed.length > 0;
   useDirty(dirty);
   const discard = useDiscardConfirm(dirty);
@@ -158,13 +157,7 @@ export function BusinessCalendarScreen() {
       onClick: save,
     });
   }
-  actions.push({
-    id: "back",
-    kind: "back",
-    label: "メニューに戻る",
-    onClick: () => navigate(screenPath("SC-14")),
-    confirm: leaving.message ? { ...DISCARD_BACK, target: leaving.targets.join("・") } : undefined,
-  });
+  actions.push(backAction("メニューに戻る", changed, () => navigate(screenPath("SC-14"))));
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 

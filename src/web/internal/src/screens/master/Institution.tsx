@@ -3,12 +3,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, type Action } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
-import { DISCARD_BACK } from "../../../../shared/app/discard";
+import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
-import { discard, first, saved } from "../../../../shared/screen/SectionTabs";
+import { first, saved } from "../../../../shared/screen/SectionTabs";
 import { institutionUrl, type BlockContext } from "./block";
 import { useCodes } from "./masterCodes";
 import { ACCOUNTING, QA, SALES_ADMIN, hasRole } from "./masterRoles";
@@ -46,7 +46,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
     operate: record.operate,
     errorsOf: record.errorsOf,
     invalid: record.invalid,
-    fix: failure.fix,
+    fix: record.fix,
   };
   const salesAdmin = hasRole(me.roles, SALES_ADMIN);
 
@@ -61,8 +61,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   // タブの順は画面の設計の区画の順（与信限度と販売許可は、了承と納品先より前）
   const sections = all.flatMap((block) => block.sections);
   const edited = sections.filter((s) => s.dirty).map((s) => s.tab);
-  const leaving = discard({ dirty: edited, operation: "back" });
-  useDirty(leaving.message !== null);
+  useDirty(edited.length > 0);
 
   // 操作が失敗したら、誤りのある最初のタブを開く。エラーの窓を閉じると、その中の最初の誤りの欄へ戻る
   const seen = useRef(failures);
@@ -85,13 +84,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
         ...all.flatMap((block) => block.actions).filter((a) => a.label === primary).map((a): Action => ({ ...a, kind: "primary", confirm: undefined })),
         ...own.filter((a) => a.fkey === "F2"),
       ];
-  actions.push({
-    id: "back",
-    kind: "back",
-    label: "一覧へ戻る",
-    onClick: () => navigate(screenPath("SC-21")),
-    confirm: leaving.message ? { ...DISCARD_BACK, target: leaving.targets.join("・") } : undefined,
-  });
+  actions.push(backAction("一覧へ戻る", edited, () => navigate(screenPath("SC-21"))));
 
   /** 読み直すと、失敗した操作が保存するタブだけを最新の中身に替える */
   const reload = () => {

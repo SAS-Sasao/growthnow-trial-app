@@ -64,7 +64,8 @@ export function useInstitutionMain(
     form: draft.form,
     set: (patch: Partial<typeof draft.form>) => {
       draft.set(patch);
-      context.fix((Object.keys(patch) as FormKey[]).map((key) => API_NAMES[key]));
+      const names = (Object.keys(patch) as FormKey[]).map((key) => API_NAMES[key]);
+      for (const tab of ["基本", "Web 注文と EDI", "請求の設定"]) context.fix(tab, names);
     },
   };
   const editableKeys: FormKey[] = [...(can.basic ? BASIC_KEYS : []), ...(can.web ? WEB_KEYS : [])];

@@ -78,7 +78,8 @@ function ProductEntry({ code }: { code: string }) {
   /** 画面の確認で誤りがあった操作のタブ */
   const [checkedTab, setCheckedTab] = useState<Tab | null>(null);
   const drafts = { [PRODUCT_TAB]: product, [PRICE_TAB]: price };
-  const dirty = product.dirty || price.dirty;
+  const edited = TABS.filter((name) => drafts[name].dirty);
+  const dirty = edited.length > 0;
   const isNew = code === "";
   useDirty(dirty);
 
@@ -155,7 +156,6 @@ function ProductEntry({ code }: { code: string }) {
 
   /** 読み直すと、失敗した操作が保存するタブだけを最新の中身に替える */
   const reload = () => {
-    const edited = TABS.filter((name) => drafts[name].dirty);
     const { refresh } = saved({ dirty: edited, action: record.failed, result: "reload" });
     record.reload(() => {
       setCheckedTab(null);
@@ -189,7 +189,7 @@ function ProductEntry({ code }: { code: string }) {
             },
     });
   }
-  actions.push(backAction("一覧へ戻る", dirty, () => navigate(screenPath("SC-21"))));
+  actions.push(backAction("一覧へ戻る", edited, () => navigate(screenPath("SC-21"))));
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
@@ -221,7 +221,7 @@ function ProductEntry({ code }: { code: string }) {
                 isNew={isNew}
                 form={product.form}
                 onChange={(patch) => {
-                  failure.fix((Object.keys(patch) as (keyof ProductForm)[]).map((name) => PRODUCT_API_NAMES[name]));
+                  record.fix(PRODUCT_TAB, (Object.keys(patch) as (keyof ProductForm)[]).map((name) => PRODUCT_API_NAMES[name]));
                   product.set(patch);
                 }}
                 deviceClasses={deviceClasses}
@@ -236,7 +236,7 @@ function ProductEntry({ code }: { code: string }) {
                   rows={detail.standard_prices ?? []}
                   form={price.form}
                   onChange={(patch) => {
-                    failure.fix((Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
+                    record.fix(PRICE_TAB, (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
                     price.set(patch);
                   }}
                   showErrors={checkedTab === PRICE_TAB}

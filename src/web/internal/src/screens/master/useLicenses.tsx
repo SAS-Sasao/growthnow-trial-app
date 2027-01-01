@@ -96,14 +96,14 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   };
   const set = (patch: Partial<typeof form>, name: string) => {
     draft.set(patch);
-    context.fix([name]);
+    context.fix("販売許可", [name]);
   };
   const select = (key: string, fresh = false) =>
     discard.guard(() => {
       draft.reset();
       setSelectedKey(key);
       setShowErrors(false);
-      context.fix(Object.keys(found));
+      context.fix("販売許可", Object.keys(found));
       if (fresh) setNewCount((count) => count + 1);
     });
 

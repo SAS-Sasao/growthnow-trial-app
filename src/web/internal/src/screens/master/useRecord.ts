@@ -76,9 +76,16 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
       }
     });
 
+  /** 失敗した操作が name（操作の名前か、保存するタブ）の欄に当たるか */
+  const failedOn = (name: string) => name === failed || name in savedBy({ errors: { [name]: 1 }, action: failed });
+
   /** API が返した項目ごとの誤り。name は operate に渡した名前か、その操作が保存するタブ */
-  const errorsOf = (name: string): Readonly<Record<string, string>> =>
-    name === failed || name in savedBy({ errors: { [name]: 1 }, action: failed }) ? failure.fields : {};
+  const errorsOf = (name: string): Readonly<Record<string, string>> => (failedOn(name) ? failure.fields : {});
+
+  /** 直した欄の、API が返した誤りを消す。ほかのタブに同じ名前の欄があっても、そちらの誤りは残す */
+  const fix = (name: string, fields: readonly string[]) => {
+    if (failedOn(name)) failure.fix(fields);
+  };
 
   /** 「読み直す」を押したとき。読む間は、操作の途中と同じに欄を直せなくする。読めたら after で入れかけを捨てる */
   const reload = (after?: () => void) =>
@@ -108,6 +115,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     busy: act.busy,
     operate,
     errorsOf,
+    fix,
     invalid,
     failed,
     failures,

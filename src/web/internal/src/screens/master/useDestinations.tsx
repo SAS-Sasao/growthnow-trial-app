@@ -78,14 +78,14 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   };
   const set = (patch: Partial<Form>, name: string) => {
     draft.set(patch);
-    context.fix([name]);
+    context.fix("納品先", [name]);
   };
   const select = (code: string, fresh = false) =>
     discard.guard(() => {
       draft.reset();
       setSelectedCode(code);
       setShowErrors(false);
-      context.fix(Object.keys(found));
+      context.fix("納品先", Object.keys(found));
       if (fresh) setNewCount((count) => count + 1);
     });
 

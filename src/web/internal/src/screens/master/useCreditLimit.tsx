@@ -54,7 +54,7 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
           value={amount}
           onChange={(next) => {
             draft.set({ amount: next });
-            context.fix(["credit_limit"]);
+            context.fix("与信限度", ["credit_limit"]);
           }}
         />
       ) : (
