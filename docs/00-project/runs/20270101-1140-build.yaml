@@ -13,6 +13,7 @@ read_versions: {req: null, req_tag: null, spec: spec/v4}
 ready: null
 stages:
   - {stage: "試験を先に（UT-1478・1712・1713 と、部品 PA-01・PA-03）", red: "単体は対象 3 件で未実装 1・許した 2。部品は足した 5 件が未実装"}
+  - {stage: "実装", green: "直に当たる単体 45 件、部品の見本の試験 25 件、画面の関数と表の試験 118 件が緑。画面ごとの試験（tests/e2e/screen_operation に足した 14 件）は、合流の後に回す"}
 red_allow:
   - {test: "tests/unit/access/test_access_users_register.py::test_UT_1478_多要素認証要否を付けた要求は登録しない", reason: "要求に無い項目を断る実装（DC-218）が先にあり、期待の側が古かった。DC-245 で直した期待を固定する"}
   - {test: "tests/unit/access/test_access_users_register.py::test_UT_1712_医療機関担当者の多要素認証要否はいつもはい", reason: "DC-188 の実装が先にある。UT-1478 の期待を直すと、はい になることを見る単体が無くなるので足す"}
