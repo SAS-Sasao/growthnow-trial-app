@@ -31,6 +31,12 @@ const key = (name: string) => name.replace(/\s+/g, "_");
 const tabId = (id: string, name: string) => `${id}-tab-${key(name)}`;
 const panelId = (id: string, name: string) => `${id}-panel-${key(name)}`;
 
+/** タブを開き、その名前を選ぶ（矢印のキーと、帯の F7・F8） */
+export function openTab({ id, onSelect }: Pick<SectionTabsProps, "id" | "onSelect">, name: string) {
+  onSelect(name);
+  document.getElementById(tabId(id, name))?.focus();
+}
+
 export function SectionTabs({ id, label, tabs, current, onSelect, note }: SectionTabsProps) {
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
@@ -42,8 +48,7 @@ export function SectionTabs({ id, label, tabs, current, onSelect, note }: Sectio
     });
     if (next === current) return;
     e.preventDefault();
-    onSelect(next);
-    document.getElementById(tabId(id, next))?.focus();
+    openTab({ id, onSelect }, next);
   };
   return (
     <div className={styles.bar}>

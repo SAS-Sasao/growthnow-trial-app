@@ -1,7 +1,7 @@
 // SC-06 医療機関マスタ登録。区画をタブで切り替え、区画ごとに直せる役割が違う。直せない区画は表示だけにする
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, type Action } from "../../../../shared";
+import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, type Action, type SectionTabsProps } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
@@ -94,9 +94,18 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
     });
   };
 
+  const sectionTabs: SectionTabsProps = {
+    id: tabs,
+    label: "医療機関の区画",
+    tabs: sections.map((s) => ({ name: s.tab, input: s.dirty, errors: s.errors, disabled: record.loading || (!code && AFTER_CREATED.includes(s.tab)) })),
+    current: tab,
+    onSelect: onTab,
+  };
+
   return (
     <MasterEntryPage
       title="医療機関マスタ登録"
+      sectionTabs={sectionTabs}
       actions={actions}
       sections={
         record.loading ? (
@@ -107,13 +116,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
             title={detail?.institution_name ?? "医療機関"}
             onReload={detail && failure.stale ? reload : undefined}
           >
-            <SectionTabs
-              id={tabs}
-              label="医療機関の区画"
-              tabs={sections.map((s) => ({ name: s.tab, input: s.dirty, errors: s.errors, disabled: !code && AFTER_CREATED.includes(s.tab) }))}
-              current={tab}
-              onSelect={onTab}
-            />
+            <SectionTabs {...sectionTabs} />
             {sections.map((s) => (
               <TabPanel key={s.tab} tabs={tabs} name={s.tab} current={tab}>
                 {s.view}

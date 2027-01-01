@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ActionBar, type Action, type SearchKeys } from "../parts/ActionBar";
 import { AppShell, type AppShellProps } from "../parts/AppShell";
+import type { SectionTabsProps } from "../parts/SectionTabs";
 import { WorkingContext } from "../parts/working";
 import styles from "./PageFrame.module.css";
 
@@ -18,6 +19,8 @@ export interface FrameProps {
   actions?: readonly Action[];
   /** 検索条件の操作（F3 探す・F4 条件を消す） */
   keys?: SearchKeys;
+  /** 画面の区画のタブ（F7 前のタブ・F8 次のタブ）。SectionTabs に渡す物と同じ。区画がまだ出ていない間は、どのタブも disabled にする */
+  sectionTabs?: SectionTabsProps;
   /** 下の帯の右の端に出す短い案内 */
   tip?: string;
   /** 登録の欄に出す別の 1 件を読んでいる間 true。読み終わると替わるので、欄を直せなくする */
@@ -26,7 +29,7 @@ export interface FrameProps {
 
 type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "ownNotice" | "screenId"> & { pattern: string; children: ReactNode };
 
-export function PageFrame({ pattern, alerts, actions = [], tools, keys, tip, reading, children, ...shell }: PageFrameProps) {
+export function PageFrame({ pattern, alerts, actions = [], tools, keys, sectionTabs, tip, reading, children, ...shell }: PageFrameProps) {
   return (
     <div data-pattern={pattern}>
       <AppShell {...shell}>
@@ -34,7 +37,7 @@ export function PageFrame({ pattern, alerts, actions = [], tools, keys, tip, rea
           {alerts && <div className={styles.alerts}>{alerts}</div>}
           {children}
         </WorkingContext.Provider>
-        <ActionBar actions={actions} tools={tools} keys={keys} tip={tip} anonymous={shell.anonymous} />
+        <ActionBar actions={actions} tools={tools} keys={keys} tabs={sectionTabs} tip={tip} anonymous={shell.anonymous} />
       </AppShell>
     </div>
   );
