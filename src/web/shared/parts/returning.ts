@@ -18,8 +18,9 @@ if (typeof document !== "undefined") {
 }
 
 const shows = (e: Element) => e.isConnected && e.checkVisibility({ visibilityProperty: true });
+// 返事を待つ間だけ直せない欄（data-working）は、戻り先に数える
 const usable = (e: Element | null | undefined): e is HTMLElement =>
-  e instanceof HTMLElement && shows(e) && !e.matches(":disabled, [aria-disabled=true], [readonly]");
+  e instanceof HTMLElement && shows(e) && !e.matches(":disabled, [aria-disabled=true], [readonly]:not([data-working])");
 const firstIn = (scope: ParentNode, selector: string) => [...scope.querySelectorAll(selector)].find(usable) ?? null;
 const entry = () => [...document.querySelectorAll(ENTRY)].find(shows) ?? null;
 
@@ -58,6 +59,8 @@ function goTo(target: HTMLElement | null | undefined): boolean {
   // 欄の下の誤りの文まで見えるように送ってから、欄を選ぶ
   errorOf(target)?.scrollIntoView({ block: "nearest" });
   target.scrollIntoView({ block: "nearest" });
+  // 窓のボタンをマウスで押すと、文字の位置が閉じた窓に残り、欄に戻っても打った字が入らない
+  getSelection()?.removeAllRanges();
   target.focus({ preventScroll: true });
   return document.activeElement === target;
 }
@@ -76,6 +79,14 @@ export function arrive(name: string | null): void {
   const main = document.querySelector("main") ?? document.body;
   if (name !== null && goTo(named(name))) return;
   goTo(firstIn(main, FIELDS) ?? firstIn(main, "button, a[href]"));
+}
+
+/** 検索条件の、途中まで入れた日付の欄へ移る。一度離れて、欄の下に誤りを出させる */
+export function toHalfDate(): void {
+  const field = firstIn(document, "main [role=search] [data-half]");
+  if (!goTo(field)) return;
+  field?.blur();
+  goTo(field);
 }
 
 export interface WrongShown {

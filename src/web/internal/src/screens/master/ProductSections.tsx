@@ -130,7 +130,7 @@ export function PriceSection({ rows, form, onChange, showErrors, errors }: Price
       >
         <DateField label="適用開始日" required showErrors={showErrors} error={errors.valid_from || undefined}
           value={form.validFrom} onChange={(validFrom) => onChange({ validFrom })} />
-        <DateField label="適用終了日" error={errors.valid_to || endError(form.validFrom, form.validTo)}
+        <DateField label="適用終了日" showErrors={showErrors} error={errors.valid_to || endError(form.validFrom, form.validTo)}
           value={form.validTo} onChange={(validTo) => onChange({ validTo })} />
         <NumberField label="標準単価" required showErrors={showErrors} error={errors.standard_price || undefined} {...PRICE_RULE}
           unit="円" value={form.price} onChange={(price) => onChange({ price })} />

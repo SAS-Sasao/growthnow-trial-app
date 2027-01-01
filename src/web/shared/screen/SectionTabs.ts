@@ -9,6 +9,8 @@ const CONSENT = "90 日未満の了承";
 const DESTINATION = "納品先";
 const CALENDAR = "営業日カレンダー";
 const CENTER = "センター稼働日";
+const PRODUCT = "商品";
+const PRICE = "標準単価の履歴";
 
 /** 画面ごとのタブの順と、直せる役割（SC-06・SC-35） */
 const TABS: Readonly<Record<string, readonly (readonly [string, readonly string[]])[]>> = {
@@ -27,7 +29,7 @@ const TABS: Readonly<Record<string, readonly (readonly [string, readonly string[
   ],
 };
 
-/** 操作が保存するタブ */
+/** 操作（ボタンの名前）が保存するタブ */
 const SAVES: Readonly<Record<string, readonly string[]>> = {
   医療機関を登録: [BASIC, EDI, BILLING],
   医療機関を変更: [BASIC, EDI],
@@ -38,6 +40,9 @@ const SAVES: Readonly<Record<string, readonly string[]>> = {
   了承を登録: [CONSENT],
   納品先を足す: [DESTINATION],
   納品先を変更: [DESTINATION],
+  商品を登録: [PRODUCT],
+  商品を変更: [PRODUCT],
+  標準単価を足す: [PRICE],
   営業日カレンダーを保存: [CALENDAR],
   センター稼働日を保存: [CENTER],
 };

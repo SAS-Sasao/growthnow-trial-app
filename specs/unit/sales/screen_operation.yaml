@@ -597,3 +597,24 @@ items:
   decided_by: [DC-208]
   input: "パスワード再設定で新しいパスワードを設定でき、完了の窓を閉じてログインの画面へ移った"
   expected: "ログイン ID の欄を返す"
+- id: UT-1714
+  target: {module: MD-31, function: SectionTabs.saved}
+  technique: デシジョンテーブル
+  aspect: 途中で止まったときの戻し
+  decided_by: [DC-205, DC-250]
+  input: "(1) 商品マスタ登録で商品と標準単価の履歴に入力が残っていて、商品を変更で VERSION_CONFLICT の後に「読み直す」を押した (2) 同じ画面で標準単価を足すで保存できた (3) 営業日カレンダー登録で 2 つのタブに入力が残っていて、営業日カレンダーを保存で VERSION_CONFLICT の後に「読み直す」を押した"
+  expected: "(1) 商品だけを最新に替えて印を消し、標準単価の履歴の入力と印は残す (2) 標準単価の履歴だけを替え、商品は残す (3) 営業日カレンダーだけを替え、センター稼働日は残す"
+- id: UT-1715
+  target: {module: MD-31, function: DateEntry.read}
+  technique: 同値分割
+  aspect: 入力の誤り
+  decided_by: [DC-250]
+  input: "日付の欄の値と、ブラウザが途中までと知らせるか: (1) 2027-04-01・知らせない (2) 空・知らせない (3) 空・知らせる（年だけを入れた）"
+  expected: "(1) 2027-04-01 (2) 空 (3) 空でも日付でもない、途中までの印の値を返す"
+- id: UT-1716
+  target: {module: MD-31, function: DateEntry.incomplete}
+  technique: 同値分割
+  aspect: 入力の誤り
+  decided_by: [DC-250]
+  input: "調べる値: (1) 日付 (2) 空 (3) 途中までの印の値 (4) 医療機関と、から が途中まで・まで が空の範囲を持つ検索の条件 (5) 途中までの物が無い検索の条件 (6) 選んだ状態の並びと空（null）を持つ条件"
+  expected: "(3) と (4) だけを はい にする"

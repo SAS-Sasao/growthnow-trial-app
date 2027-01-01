@@ -8,6 +8,7 @@ import { ORIGIN, wrongFields } from "../parts/returning";
 import { of as shownOf, type ErrorCase, type NoticeKind } from "../screen/ErrorView";
 import { RELOAD, of as returnOf } from "../screen/ReturnTarget";
 import { ApiError } from "./api";
+import { isDirty } from "./dirty";
 import { useNotify } from "./notify";
 import { screenOf } from "./paths";
 import { useSession } from "./session";
@@ -99,7 +100,8 @@ export function useFailure() {
     const own = code === null ? undefined : texts[code];
     const shown = shownOf({
       code,
-      on,
+      // 入力が残っている間は、後から届いた読み込みの失敗でも画面を替えない（入力が消える）
+      on: on === "open" && isDirty(pathname) ? "action" : on,
       target: values?.対象 === undefined ? null : String(values.対象),
       own: code !== null && own ? { [code]: { id: code, kind: noticeKind(own.kind) } } : {},
     });
@@ -120,7 +122,20 @@ export function useFailure() {
       onField: Object.keys(wrong).length > 0,
       userType,
     });
-  }, []);
+  }, [pathname]);
+
+  /** 保存はできたが、その後に最新の内容を読めなかったとき。done は保存できたことの文。窓は 1 つにし、画面は替えない */
+  const unread = useCallback(
+    (error: unknown, done: { text: string; target?: string }) => {
+      const code = error instanceof ApiError ? error.code : null;
+      const { show: place } = shownOf({ code, on: "action" });
+      if (place === "login" || place === "password") return;
+      const { id, kind, text } = message("MSG-C26");
+      const saved = done.text.endsWith("。") ? done.text : `${done.text}。`;
+      notify({ kind: noticeKind(kind), id, text: saved + text, target: done.target, returnTo: RELOAD, onClose: () => setStale(true) });
+    },
+    [notify],
+  );
 
   /** 画面の確認で誤りがあったとき */
   const invalid = useCallback(
@@ -139,11 +154,12 @@ export function useFailure() {
     () => ({
       guide,
       fields,
-      /** ほかの人が先に更新した。「読み直す」のボタンを出す */
+      /** ほかの人が先に更新したか、保存の後に読み直せなかった。「読み直す」のボタンを出す */
       stale,
       clear,
       show,
       report,
+      unread,
       invalid,
       fix,
       /** 画面の先頭に出す「読み直す」。登録の欄の見出しに出す画面では使わず、stale を見る */
@@ -158,6 +174,6 @@ export function useFailure() {
         );
       },
     }),
-    [guide, fields, stale, clear, show, report, invalid, fix],
+    [guide, fields, stale, clear, show, report, unread, invalid, fix],
   );
 }

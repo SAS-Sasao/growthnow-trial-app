@@ -8,6 +8,7 @@ import styles from "./DataTable.module.css";
 import { isComposing } from "./ime";
 import { TableSkeleton } from "./Loading";
 import { Message } from "./Message";
+import { useWorking } from "./working";
 
 interface ColumnBase<Row> {
   key: string;
@@ -122,6 +123,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
   const uid = useId();
+  const { busy } = useWorking();
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLTableSectionElement>(null);
   const refocus = useRef(false);
@@ -223,11 +225,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   };
   const multiple = selection === "multiple";
   const toggle = (row: Row) => {
-    if (blockedReason(row) !== null) return;
+    if (busy || blockedReason(row) !== null) return;
     const key = rowKey(row);
     onSelectionChange?.(selectedKeys.includes(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);
   };
   const activate = (row: Row) => {
+    if (busy) return;
     if (multiple) toggle(row);
     else if (selection === "single") {
       if (blockedReason(row) !== null) return;
@@ -322,7 +325,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                           disabled={pageKeys.length === 0}
                           aria-label="このページの行をすべて選ぶ"
                           onChange={() =>
-                            onSelectionChange?.(
+                            !busy && onSelectionChange?.(
                               allChecked
                                 ? selectedKeys.filter((k) => !pageKeys.includes(k))
                                 : [...new Set([...selectedKeys, ...pageKeys])],

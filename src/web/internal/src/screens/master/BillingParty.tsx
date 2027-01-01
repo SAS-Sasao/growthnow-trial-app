@@ -83,12 +83,11 @@ function BillingEditor({ code }: { code: string }) {
   else if (detail) actions.push({ id: "change", kind: "primary", label: "請求先を変更", short: "変更", busy, onClick: () => change(detail) });
   actions.push(backAction("一覧へ戻る", draft.dirty, () => navigate(screenPath("SC-21"))));
 
-  const reload = async () => {
-    record.failure.clear();
-    await record.reload();
-    draft.reset();
-    setShowErrors(false);
-  };
+  const reload = () =>
+    record.reload(() => {
+      draft.reset();
+      setShowErrors(false);
+    });
   const set = (patch: Partial<typeof draft.form>) => {
     draft.set(patch);
     record.failure.fix((Object.keys(patch) as (keyof typeof patch)[]).map((key) => API_NAMES[key]));

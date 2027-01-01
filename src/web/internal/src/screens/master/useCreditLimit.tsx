@@ -16,16 +16,15 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
   const draft = useDraft({ amount: registered ? String(limit?.credit_limit) : "" });
   const [showErrors, setShowErrors] = useState(false);
   const amount = draft.form.amount;
-  const section: TabSection = { tab: "与信限度", view: null, dirty: false, errors: 0 };
-  const revert = () => draft.reset();
-  if (!detail) return { sections: [section], actions: [], revert };
+  const section: TabSection = { tab: "与信限度", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
+  if (!detail) return { sections: [section], actions: [] };
   const wrong = amount === "" || Boolean(numberError(amount, RULE));
-  const error = context.errorsOf("credit").credit_limit;
+  const error = context.errorsOf("与信限度").credit_limit;
 
   const submit = () => {
     setShowErrors(true);
-    if (wrong) return context.invalid("credit");
-    context.operate("credit", async () => {
+    if (wrong) return context.invalid("与信限度を設定");
+    context.operate("与信限度を設定", async () => {
       await request(institutionUrl(detail.institution_code, "/credit-limit"), {
         method: "PUT",
         body: { version: registered ? limit?.version : undefined, credit_limit: Number(amount) },
@@ -56,7 +55,7 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
           value={amount}
           onChange={(next) => {
             draft.set({ amount: next });
-            context.fix(["credit_limit"]);
+            context.fix("与信限度", ["credit_limit"]);
           }}
         />
       ) : (
@@ -72,6 +71,5 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
   return {
     sections: [{ ...section, view, dirty: editable && draft.dirty, errors: (showErrors && wrong) || error ? 1 : 0 }],
     actions,
-    revert,
   };
 }

@@ -34,7 +34,7 @@ import {
 import { request, send, type Query } from "../../../shared/app/api";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure } from "../../../shared/app/failure";
-import { useListSearch } from "../../../shared/app/listSearch";
+import { stopAtHalfDate, useListSearch } from "../../../shared/app/listSearch";
 import { useNotify } from "../../../shared/app/notify";
 import type { OperationLog, Page, UserRow } from "../../../shared/app/types";
 import { FUNCTION_NAMES, TABLE_NAMES } from "./logNames";
@@ -154,7 +154,7 @@ export function OperationLogsScreen() {
   const { cond, setCond, query } = logs;
 
   const submit = () => {
-    if (logs.searching) return;
+    if (logs.searching || stopAtHalfDate(cond)) return;
     const error = rangeError(cond.range);
     setInvalid(error);
     failure.clear();

@@ -150,7 +150,8 @@ textarea[aria-invalid="true"] {
   border-width: var(--size-焦点の枠の太さ);
 }
 
-input:read-only:not([type="checkbox"], [type="radio"], [type="file"]) {
+/* サーバーの返事を待つ間だけ直せない欄（data-working）は、見た目を変えない */
+input:read-only:not([type="checkbox"], [type="radio"], [type="file"]):where(:not([data-working])) {
   background: var(--color-地);
 }
 

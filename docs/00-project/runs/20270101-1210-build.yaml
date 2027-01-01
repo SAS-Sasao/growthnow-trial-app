@@ -1,0 +1,27 @@
+run_id: 20270101-1210-build
+started: "2027-01-01T12:10:00+09:00"
+team: build
+answers:
+  mode: 改訂
+  until: build
+  env: none
+  deploy: local
+  inputs: [specs/features/sales/screen_operation.feature, specs/unit/sales/screen_operation.yaml, docs/02-design/02-screens/ui-parts.yaml]
+trigger: 画面の独立レビューで見つかった、入力が黙って消える・送られる所（DC-250・DC-251）
+feature: sales/screen_operation
+read_versions: {req: null, req_tag: null, spec: spec/v4}
+ready: null
+stages:
+  - {stage: "仕様の追加（シナリオ 12 本・UT-1714〜1716・MSG-C26）", result: "仕様の検査はエラー 0 件"}
+  - {stage: "試験を先に", red: "単体は対象 3 件で未実装 3。画面を操作する試験は、架空の応答で直す前の画面に当てて赤を見た。直す前から通る物は red_allow に理由を書く"}
+  - {stage: "実装", green: "足した試験の全部と、画面の関数と表の単体 110 件が緑（画面は架空の応答）"}
+red_allow:
+  - {test: "tests/e2e/screen_operation/test_tab_input_kept.py::test_ほかのタブの入力は残る", reason: "医療機関マスタ登録と営業日カレンダー登録の 2 つの例は、直す前から残る。タブのある画面の全部で同じ動きになることを止めておくために例に入れる（商品マスタ登録の例は赤）"}
+  - {test: "tests/e2e/screen_operation/test_reload_failure.py::test_画面を開いたときの失敗は_今までどおりエラー案内になる", reason: "保存の後の失敗だけを窓に替え、画面を開いたときの出し方を変えないことの確かめ"}
+  - {test: "tests/e2e/screen_operation/test_date_entry_fields.py::test_途中までの停止日では_利用者を止められない", reason: "空の停止日を断る決まりが先にある。途中までの日付を空と分けた後も断ることの確かめ"}
+  - {test: "tests/e2e/screen_operation/test_calendar_holiday_clear.py::test_自分で休みにした日は残る", reason: "祝日名を消したときに営業日へ戻し過ぎないことの確かめ"}
+  - {test: "tests/e2e/screen_operation/test_resize_without_search.py::test_開いたときの読み込みは_1回だけ", reason: "今の動きを変えないことの確かめ"}
+  - {test: "tests/e2e/screen_operation/test_resize_without_search.py::test_足りない行があるときと_探したときは_読む", reason: "読み直しを減らし過ぎて、古い行や足りない行を出さないことの確かめ"}
+escalations: []
+changed_ids: [DC-250, DC-251, MSG-C26, UT-1714, UT-1715, UT-1716]
+decisions: []

@@ -1,10 +1,13 @@
 // PA-03 検索条件
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { todayJst } from "../format";
+import { HALF_TEXT, incomplete } from "../screen/DateEntry";
 import { hidden_count } from "../screen/SearchConditions";
+import { DateInput } from "./DateInput";
 import { FieldError } from "./FieldError";
 import { isComposing } from "./ime";
 import styles from "./SearchPanel.module.css";
+import { useWorking } from "./working";
 
 export interface DateRange {
   /** yyyy-mm-dd（日時の条件は yyyy-mm-ddThh:mm）。空は指定なし */
@@ -102,10 +105,13 @@ export { clearRetainedState, useRetainedState } from "./retained";
 
 export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [], more, searchLabel = "探す" }: SearchPanelProps) {
   const id = useId();
+  const { working, typed } = useWorking();
   const base = today ?? todayJst();
   const [opened, setOpened] = useState(more?.startOpen === true);
-  // 閉じている所の誤りは見えないので、誤りがある間は開いておく
-  const wrong = [...(more?.dateRanges ?? []), ...(more?.numberRanges ?? [])].some((range) => range.error);
+  /** 一度離れた日付の条件。打っている途中では、途中までの誤りを出さない */
+  const [left, setLeft] = useState<readonly string[]>([]);
+  // 閉じている所の誤りは見えないので、誤りと途中までの日付がある間は開いておく
+  const wrong = [...(more?.dateRanges ?? []), ...(more?.numberRanges ?? [])].some((range) => range.error || incomplete(range.value));
   const open = opened || wrong;
   const count = more && !open ? hidden_count(more.values, more.defaults) : 0;
   const search = () => {
@@ -137,8 +143,9 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
       {dates.map((range, index) => {
         const hintId = `${id}-${part}date-${index}-hint`;
         const errorId = `${id}-${part}date-${index}-error`;
-        const described = range.error ? `${hintId} ${errorId}` : hintId;
-        const pick = (days: DateRange) => range.onChange(range.time ? wholeDays(days) : days);
+        const error = range.error ?? (left.includes(range.label) && incomplete(range.value) ? HALF_TEXT : undefined);
+        const described = error ? `${hintId} ${errorId}` : hintId;
+        const pick = (days: DateRange) => !working && range.onChange(range.time ? wholeDays(days) : days);
         return (
           <fieldset key={range.label} className={styles.range}>
             <legend>{range.label}</legend>
@@ -146,13 +153,15 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
               <div className={styles.dates}>
                 {(["from", "to"] as const).map((end) => (
                   <label key={end} className={styles.date}>
-                    <input
+                    <DateInput
+                      {...typed}
                       type={range.time ? "datetime-local" : "date"}
                       aria-label={`${range.label} ${end === "from" ? "から" : "まで"}`}
-                      aria-invalid={range.error ? true : undefined}
+                      aria-invalid={(range.error ?? (error && incomplete(range.value[end]))) ? true : undefined}
                       aria-describedby={described}
                       value={range.value[end]}
-                      onChange={(e) => range.onChange({ ...range.value, [end]: e.target.value })}
+                      onChange={(value) => range.onChange({ ...range.value, [end]: value })}
+                      onBlur={() => setLeft((now) => (now.includes(range.label) ? now : [...now, range.label]))}
                     />
                     <span>{end === "from" ? "から" : "まで"}</span>
                   </label>
@@ -170,7 +179,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
               </div>
             </div>
             <span id={hintId} className={styles.hint}>{range.time ? "例: 2026/1/5 9:00" : "例: 2026/1/5"}</span>
-            {range.error && <FieldError id={errorId} className={styles.error} text={range.error} />}
+            {error && <FieldError id={errorId} className={styles.error} text={error} />}
           </fieldset>
         );
       })}
@@ -185,6 +194,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
               {(["from", "to"] as const).map((end) => (
                 <label key={end} className={styles.date}>
                   <input
+                    {...typed}
                     type="text"
                     inputMode="numeric"
                     size={12}

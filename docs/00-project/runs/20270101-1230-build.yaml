@@ -7,7 +7,7 @@ answers:
   env: none
   deploy: local
   inputs: [specs/features/sales/screen_operation.feature, docs/02-design/02-screens/ui-parts.yaml]
-trigger: 画面の見た目とキーの操作のレビューの所見（DC-251）
+trigger: 画面の見た目とキーの操作のレビューの所見（DC-252）
 feature: sales/screen_operation
 read_versions: {req: null, req_tag: null, spec: spec/v4}
 ready: null
@@ -23,5 +23,5 @@ red_allow:
   - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[-1]", reason: "同じ（範囲の外）"}
   - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[1.5]", reason: "同じ（小数）"}
 escalations: []
-changed_ids: [DC-251]
+changed_ids: [DC-252]
 decisions: []
