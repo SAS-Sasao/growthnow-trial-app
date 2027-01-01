@@ -15,6 +15,8 @@ class OperationLogRepository(Protocol):
 
     def count(self, criteria) -> int: ...
 
+    def entity_names(self) -> dict[str, str]: ...
+
 
 class AuditUnitOfWork(UnitOfWork, Protocol):
     operation_logs: OperationLogRepository
