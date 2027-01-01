@@ -81,6 +81,14 @@ export function arrive(name: string | null): void {
   goTo(firstIn(main, FIELDS) ?? firstIn(main, "button, a[href]"));
 }
 
+/** 検索条件の、途中まで入れた日付の欄へ移る。一度離れて、欄の下に誤りを出させる */
+export function toHalfDate(): void {
+  const field = firstIn(document, "main [role=search] [data-half]");
+  if (!goTo(field)) return;
+  field?.blur();
+  goTo(field);
+}
+
 export interface WrongShown {
   name: string;
   text: string;

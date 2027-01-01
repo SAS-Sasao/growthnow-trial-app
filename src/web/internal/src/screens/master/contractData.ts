@@ -1,4 +1,5 @@
 // 契約単価の行・条件・区画の入力の値と、API の呼び出し（API-057〜061。SC-08・21）。商品と請求先の引き口は masterLookups.ts
+import { incomplete } from "../../../../shared/screen/DateEntry";
 import { numberError, type DateRange, type StatusValue } from "../../../../shared";
 import { readAll, request } from "../../../../shared/app/api";
 import type { Page } from "../../../../shared/app/types";
@@ -103,6 +104,7 @@ export const contractFormOf = (r: ContractRow): ContractForm => ({
 export const contractValid = (form: ContractForm): boolean =>
   ![form.institution, form.product, form.validFrom, form.price].includes("") &&
   !numberError(form.price, PRICE_RULE) &&
+  !incomplete(form) &&
   !endError(form.validFrom, form.validTo);
 
 export const createContract = (form: ContractForm) =>

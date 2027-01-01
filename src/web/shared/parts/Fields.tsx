@@ -8,7 +8,9 @@ import {
   type Ref,
   type SelectHTMLAttributes,
 } from "react";
+import { HALF_TEXT, incomplete } from "../screen/DateEntry";
 import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
+import { DateInput } from "./DateInput";
 import { FieldError } from "./FieldError";
 import styles from "./Fields.module.css";
 import { useWorking } from "./working";
@@ -200,24 +202,24 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
 
 export type DateFieldProps = FieldCommonProps &
   Omit<NativeInput, "min" | "max"> & {
-    /** yyyy-mm-dd */
+    /** yyyy-mm-dd。途中まで入れた値は screen/DateEntry.ts の印になるので、送る前に incomplete で確かめる */
     value: string;
     onChange: (value: string) => void;
     /** 入れてよい範囲（yyyy-mm-dd） */
     min?: string;
     max?: string;
-    ref?: Ref<HTMLInputElement>;
   };
 
 export function DateField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, onBlur, ...rest }: DateFieldProps) {
   const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
   const { typed } = useWorking();
-  // 年を打っている途中で出ないように、欄を離れてから範囲を確かめる
-  const rangeError = visible ? dateRangeError(value, min, max) : undefined;
+  // 年を打っている途中で出ないように、欄を離れてから確かめる
+  const half = incomplete(value);
+  const dateError = !visible ? undefined : half ? HALF_TEXT : dateRangeError(value, min, max);
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? rangeError}>
+    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? dateError}>
       {(control) => (
-        <input
+        <DateInput
           {...rest}
           {...control}
           {...typed}
@@ -225,7 +227,7 @@ export function DateField({ label, required, error, showErrors, hint, hideLabel,
           min={min}
           max={max}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={onChange}
           onBlur={(e) => {
             leave();
             onBlur?.(e);

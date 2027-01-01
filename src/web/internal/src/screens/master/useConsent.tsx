@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { DateField, EntryFact, EntryGrid, SelectField, TextField, choicesOf, formatDate, message, todayJst } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
+import { incomplete } from "../../../../shared/screen/DateEntry";
 import { countWrong, institutionUrl, type Block, type BlockContext, type TabSection } from "./block";
 import { useDraft } from "./masterDraft";
 
@@ -21,11 +22,12 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
   const today = todayJst();
   const errors = context.errorsOf("90 日未満の了承");
 
-  const wrong = countWrong(errors, showErrors, {
+  const found = {
     consent_status: !form.status,
-    consented_on: !form.consentedOn || form.consentedOn > today,
+    consented_on: !form.consentedOn || incomplete(form.consentedOn) || form.consentedOn > today,
     consenter_title: !form.title,
-  });
+  };
+  const wrong = countWrong(errors, showErrors, found);
   const set = (patch: Partial<typeof form>, name: string) => {
     draft.set(patch);
     context.fix([name]);
@@ -33,7 +35,7 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
 
   const submit = () => {
     setShowErrors(true);
-    if (!form.status || !form.consentedOn || !form.title || form.consentedOn > today) return context.invalid("了承を登録");
+    if (Object.values(found).some(Boolean)) return context.invalid("了承を登録");
     context.operate(
       "了承を登録",
       async () => {

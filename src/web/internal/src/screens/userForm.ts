@@ -1,4 +1,5 @@
 // SC-22 の区画の入力の値。読んだ中身との差で、変えたかと確認の文を決める
+import { incomplete } from "../../../shared/screen/DateEntry";
 import type { UserDetail, UserType } from "../../../shared/app/types";
 
 export interface UserForm {
@@ -113,7 +114,7 @@ export function changeCautions(form: UserForm, saved: UserForm): string[] {
   return cautions;
 }
 
-/** 必須の項目に空があるか。社員のメールアドレスと、登録のときの担当者のメールアドレスは、無いときの扱いを API に任せる（MAIL_NOT_REGISTERED） */
+/** 必須の項目に、空か途中までの日付があるか。社員のメールアドレスと、登録のときの担当者のメールアドレスは、無いときの扱いを API に任せる（MAIL_NOT_REGISTERED） */
 export function missingFields(form: UserForm, isNew: boolean): boolean {
   const required = [form.loginId];
   if (form.userType === "社員") {
@@ -125,7 +126,7 @@ export function missingFields(form: UserForm, isNew: boolean): boolean {
     if (isNew) required.push(form.institutionCode);
     else required.push(form.contactEmail);
   }
-  return required.some((value) => value === "") || (isNew && form.roles.length === 0);
+  return required.some((value) => value === "" || incomplete(value)) || (isNew && form.roles.length === 0);
 }
 
 export function createBody(form: UserForm) {

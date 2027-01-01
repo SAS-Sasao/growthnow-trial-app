@@ -15,6 +15,7 @@ import {
 import { request } from "../../../../shared/app/api";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { useMe } from "../../../../shared/app/session";
+import { incomplete } from "../../../../shared/screen/DateEntry";
 import { countWrong, institutionUrl, type Block, type BlockContext, type TabSection } from "./block";
 import { expiryOf } from "./expiry";
 import type { Columns } from "./listCommon";
@@ -84,14 +85,14 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const { form } = draft;
   const today = todayJst();
   const errors = context.errorsOf("販売許可");
-  const periodError = form.validFrom && form.validTo && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
+  const periodError = form.validFrom && form.validTo && !incomplete(form.validTo) && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
 
   const found = {
     license_type_code: !form.type,
-    valid_from: !form.validFrom,
-    valid_to: !form.validTo || Boolean(periodError),
+    valid_from: !form.validFrom || incomplete(form.validFrom),
+    valid_to: !form.validTo || incomplete(form.validTo) || Boolean(periodError),
     license_no: !form.licenseNo,
-    verified_on: !form.verifiedOn || form.verifiedOn > today,
+    verified_on: !form.verifiedOn || incomplete(form.verifiedOn) || form.verifiedOn > today,
   };
   const set = (patch: Partial<typeof form>, name: string) => {
     draft.set(patch);

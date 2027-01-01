@@ -30,6 +30,7 @@ import { DISCARD_BACK, useDiscardConfirm } from "../../../shared/app/discard";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
+import { incomplete } from "../../../shared/screen/DateEntry";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
 import { primaryOf } from "../../../shared/screen/KeyBar";
@@ -286,8 +287,9 @@ export function UsersScreen() {
       short: "変更",
       busy,
       onClick: () => change(detail),
+      // 誤りがあるときは、聞く前に誤りを知らせる
       confirm:
-        cautions.length > 0
+        cautions.length > 0 && !missingFields(form, false)
           ? {
               message: `この利用者を変更します。${cautions.join("")} 変更しますか`,
               target,
@@ -360,7 +362,7 @@ export function UsersScreen() {
         kind: "danger",
         label: "利用者を止める",
         busy,
-        disabledReason: suspendedOn === "" || suspendedOn > todayJst() ? "停止日に今日以前の日を入れてください。" : undefined,
+        disabledReason: suspendedOn === "" || incomplete(suspendedOn) || suspendedOn > todayJst() ? "停止日に今日以前の日を入れてください。" : undefined,
         confirm: {
           message: "この利用者を止めます。今のログインはすべて切れます。止めますか",
           target,

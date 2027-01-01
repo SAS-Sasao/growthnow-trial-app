@@ -6,7 +6,7 @@ import { ApprovalPage, DetailPane, message, useRetainedState } from "../../../..
 import { useDirty } from "../../../../shared/app/dirty";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
-import { useListSearch } from "../../../../shared/app/listSearch";
+import { stopAtHalfDate, useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { useOffices } from "../institutions";
@@ -81,7 +81,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   });
 
   const search = () => {
-    if (list.searching) return;
+    if (list.searching || stopAtHalfDate(list.cond)) return;
     failure.clear();
     setSearched(true);
     list.search(list.cond);

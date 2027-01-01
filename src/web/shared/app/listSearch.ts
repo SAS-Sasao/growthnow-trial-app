@@ -2,6 +2,8 @@
 // 後から探した結果を、遅れて届いた前の結果で上書きしない
 import { useEffect, useRef, useState } from "react";
 import { useRetainedState } from "../parts/retained";
+import { toHalfDate } from "../parts/returning";
+import { incomplete } from "../screen/DateEntry";
 import { page_for } from "../screen/ListPage";
 import { ApiError } from "./api";
 
@@ -20,6 +22,13 @@ export interface ListSearchOptions<C, Row> {
   enabled?: boolean;
   /** 1 ページの件数を一覧の区画の高さで決める。fit（件数）が決まってから 1 回目を探す */
   fitted?: boolean;
+}
+
+/** 日付が途中までの条件があれば、探さずにその欄へ移る（条件を黙って外すと、違う一覧が出る） */
+export function stopAtHalfDate(cond: unknown): boolean {
+  if (!incomplete(cond)) return false;
+  toHalfDate();
+  return true;
 }
 
 /** 件数が決まるまでの値（PA-02 の既定） */
@@ -88,6 +97,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     searching: loading,
     loading: loading || list === null,
     search: (next: C) => {
+      if (stopAtHalfDate(next)) return;
       // 件数が決まる前に探したときも、画面を開いたときの読み込みとは数えない
       started.current = true;
       void run({ cond: next, page: 1, size: latest.current.size });
