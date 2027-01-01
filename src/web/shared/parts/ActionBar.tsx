@@ -10,10 +10,20 @@ export interface ActionConfirm {
   cancelLabel: string;
 }
 
+/** 検索条件の区画の操作。キーの帯の F3 と F4 に当てる */
+export interface SearchKeys {
+  search?: () => void;
+  clear?: () => void;
+}
+
 interface ActionBase {
   id: string;
   /** 起きることを書く（受注を登録） */
   label: string;
+  /** キーの帯に出す短い言い方（登録）。読み上げの名前は label のまま */
+  short?: string;
+  /** 新しく入れる操作に付ける。主な操作（F9）と戻る（Esc）は kind で決まる */
+  fkey?: "F2";
   onClick: () => void;
   /** 値があるときは押せない。理由の文を帯に出す */
   disabledReason?: string;
