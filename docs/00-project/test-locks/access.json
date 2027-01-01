@@ -1,20 +1,17 @@
 {
  "feature": "access",
- "spec": "spec/v2",
- "locked_at": "2026-12-25T17:10:08+09:00",
- "unlocked": {
-  "at": "2027-01-01T10:31:24+09:00",
-  "spec": "spec/v4"
- },
+ "spec": "spec/v5",
+ "locked_at": "2027-01-01T14:59:51+09:00",
+ "unlocked": null,
  "files": {
   "tests/conftest.py": "544543ee4d50f9bc4cdc83aaf62c00aab375c05639c4c72dd9746221bf176419",
   "tests/docs/test_renames.py": "b60772bbad3fbc97eda3c994336b7c615f407a9a9b430a7898832b2c59c9cc66",
   "tests/e2e/shared/conftest.py": "c285f4299df3714f416d1ec179a2ddac913f7d7c70a2c7b53f60c2d965152607",
   "tests/e2e/shared/test_formats_messages.py": "810dba99b12f81d450c294970f339f900b880ec0f9320ba9d854bb43866e17ff",
   "tests/e2e/shared/test_functions.py": "dcc08e1936ac691d826ae3c83d189aee9597ee437764a86dd6c88adb4d26694f",
-  "tests/e2e/shared/test_parts.py": "34ced8089a33ed9d2d5bccf4f69cf767c7012ce66225632afc1804a649285726",
+  "tests/e2e/shared/test_parts.py": "a35dfd6d16691f99f53e5d041b25f3c3c526309fe830588a12f4ba7b8ce94ff6",
   "tests/e2e/shared/test_retained_contract.py": "3730db98201dfc032386abc8eeb44e16a31e274100ca62537aab8eaa1075bfc0",
-  "tests/e2e/shared/test_states_patterns.py": "9ccf9b6c2b4e656ad802d90a12edf69046f0cd3282442bcadc9d5b5d0a0d3d32",
+  "tests/e2e/shared/test_states_patterns.py": "73e59a06995b8c64c9d41c3d85c4647e9232cdfff5027f766dd73ef3d8e04bad",
   "tests/env/test_local_users.py": "b499d35992a98fded7b7ae26d2f29acf0dba896c0ae5973673038651b370280e",
   "tests/env/test_report_pdf.py": "a20c415a3d94905705aa0002eee204e2d2dd97673e370329e1bd213d682ecae9",
   "tests/steps/access/conftest.py": "2966fec07af26185f08db7710e977df629614f64f29715aa1ef54d1b8346afeb",
@@ -37,7 +34,7 @@
   "tests/unit/access/test_access_password_temporary.py": "bb4e4d05e6d8fea12963c7bb1ac32f0119176301d86ba122ce5d94f3f2bf6f0d",
   "tests/unit/access/test_access_purge.py": "1fe5d7098eb4b6d580b8f771cfb24edc6de8585b64a20813c78681e3eba8acb1",
   "tests/unit/access/test_access_users_change.py": "0b71956d34b8f64bbd0ec9409392263c33d8ace5f576a8295d2c087103aff745",
-  "tests/unit/access/test_access_users_register.py": "73c7cf1a4ade0ee5da4acc4715bbce1e4c8c449ffde52588c59f0bab30280c88",
+  "tests/unit/access/test_access_users_register.py": "7688b2c3fa3519b020ea1844a8f23b6abc8deb5a53b357856255b8f9f68705d2",
   "tests/unit/access/test_access_users_state.py": "f1d43185d86b963da6a96462956487741ac4da2b1619bbe48bbaff0bfdf31804",
   "tests/unit/access/test_access_users_view.py": "3216385b32a2cebc2abb6337ff4bf93b1cb2816e6403af8a6e1f0e3117f216c6",
   "tests/web/test_shared_tables.py": "fca94ddab9f03641ce213d8546c45441149cfdad9326a6d7d3271688aa65d823"
