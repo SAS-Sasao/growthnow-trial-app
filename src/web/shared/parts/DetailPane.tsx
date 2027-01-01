@@ -6,8 +6,10 @@ import styles from "./DetailPane.module.css";
 export interface DetailPaneProps {
   /** 選んだ 1 件の番号か「新規」。null なら区画を出さない */
   selectedNo: string | null;
-  /** 区画の名前（受注の中身 など）。番号と並べて見出しにする */
+  /** 区画の名前（受注の中身 など）か、選んだ 1 件の名前。番号と並べて見出しにする */
   title: string;
+  /** title が 1 件の名前のときの、区画の名前。読み上げの名前の終わりに足す */
+  kind?: string;
   /** 渡すと「閉じる」を出す。いつも出しておく登録の欄では渡さない */
   onClose?: () => void;
   /** 画面を開いたときから出している空の区画。焦点を移さない */
@@ -21,7 +23,7 @@ export interface DetailPaneProps {
 
 const FIELDS = "input:not([type=hidden], :disabled), select:not(:disabled), textarea:not(:disabled)";
 
-export function DetailPane({ selectedNo, title, onClose, keepFocus = false, newCount = 0, onReload, children }: DetailPaneProps) {
+export function DetailPane({ selectedNo, title, kind, onClose, keepFocus = false, newCount = 0, onReload, children }: DetailPaneProps) {
   const id = useId();
   const pane = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -53,11 +55,11 @@ export function DetailPane({ selectedNo, title, onClose, keepFocus = false, newC
   };
 
   return (
-    <section ref={pane} className={styles.pane} aria-labelledby={`${id}-title`} data-entry="">
+    <section ref={pane} className={styles.pane} aria-label={kind && `${selectedNo} ${title} ${kind}`} aria-labelledby={kind ? undefined : `${id}-title`} data-entry="">
       <div className={styles.head}>
         <h2 ref={heading} id={`${id}-title`} tabIndex={-1}>
-          <span className={styles.number}>{selectedNo}</span>
-          <span className={styles.title}>{title}</span>
+          <span className={styles.number} title={selectedNo}>{selectedNo}</span>
+          <span className={styles.title} title={title}>{title}</span>
         </h2>
         {onReload && (
           <button

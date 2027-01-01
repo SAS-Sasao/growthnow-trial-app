@@ -4,6 +4,7 @@ import { message, messageFromError } from "../messages";
 import { following, requiredError } from "../validation";
 import styles from "./CodeField.module.css";
 import { FieldError } from "./FieldError";
+import { useLeft } from "./FieldRound";
 import { RequiredMark } from "./Fields";
 import { isComposing } from "./ime";
 import { PickerDialog, type PickerDialogProps, type PickerOptions } from "./PickerDialog";
@@ -114,7 +115,7 @@ export function CodeField<C extends string = never, R extends string = never>({
   }, [value, resolve]);
 
   // 一度入って出た後は、必須の欄が空なら知らせる（PA-15 の欄と同じ）
-  const [left, setLeft] = useState(false);
+  const { left, leave } = useLeft();
   const emptyText = (left || showErrors) && required ? requiredError(label, value) : undefined;
   const errorText = state.kind === "error" ? state.text : (error ?? emptyText);
   const described = [inputProps?.["aria-describedby"], hint && `${id}-hint`, errorText && `${id}-error`, `${id}-name`]
@@ -159,8 +160,8 @@ export function CodeField<C extends string = never, R extends string = never>({
             e.preventDefault();
             void resolve(value);
           }}
-          onBlur={() => {
-            setLeft(true);
+          onBlur={(e) => {
+            leave(e);
             if (typed.current) void resolve(value);
           }}
         />

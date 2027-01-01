@@ -84,13 +84,12 @@ def test_期限切れはログインの画面で知らせる():
 
 
 # ---------------------------------------------------------------- 完了
-@then(parsers.parse("完了の窓に「{text}」と、登録した利用者の氏名と利用者 ID が出る"))
+@then(parsers.parse("完了の窓に「{text}」と、登録した利用者の氏名とログイン ID が出る"))
 def _done_with_target(work, text):
     shown = window(work.page, "完了")
     expect(shown).to_contain_text(text)
-    user_id = psql(f"SELECT user_id FROM app_user WHERE login_id = {q(work.made.login_id)}")
     expect(shown).to_contain_text(work.made.name)
-    expect(shown).to_contain_text(user_id)
+    expect(shown).to_contain_text(work.made.login_id)
 
 
 @then("「閉じる」が選ばれている")

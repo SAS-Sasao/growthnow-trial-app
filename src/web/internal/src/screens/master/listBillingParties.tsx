@@ -4,6 +4,7 @@ import { DataTable, SearchPanel, SelectField, TextField, choicesOf } from "../..
 import { request } from "../../../../shared/app/api";
 import { useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
+import { RETURN_KEYS } from "../../../../shared/parts/returnRow";
 import type { Page } from "../../../../shared/app/types";
 import type { Columns, TabProps, TabView } from "./listCommon";
 import { BILLING_TYPES, type BillingListRow } from "./masterTypes";
@@ -76,7 +77,7 @@ export function useBillingTab(props: TabProps): TabView {
       overLimit={list.over}
       unread={list.unread}
       rowKey={(r) => r.billing_code}
-      returnKey="master-billing"
+      returnKey={RETURN_KEYS.billing}
       onActivate={props.canOpen ? (r) => navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(r.billing_code)}`) : undefined}
     />
   );

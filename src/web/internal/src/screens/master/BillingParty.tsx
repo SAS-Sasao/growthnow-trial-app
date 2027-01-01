@@ -8,6 +8,7 @@ import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
 import { screenPath } from "../../../../shared/app/paths";
+import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { API_NAMES, EMPTY_BILLING, createBody, formOf, hasProblem, updateBody } from "./billingForm";
 import { BillingSections } from "./BillingSections";
 import { useDraft } from "./masterDraft";
@@ -28,6 +29,7 @@ const urlOf = (code: string) => `/api/internal/billing-parties/${encodeURICompon
 
 function BillingEditor({ code }: { code: string }) {
   const navigate = useNavigate();
+  const [, setReturnRow] = useReturnRow(RETURN_KEYS.billing);
   const record = useRecord<BillingDetail>(code ? urlOf(code) : "");
   const detail = record.data;
   const draft = useDraft(detail ? formOf(detail) : EMPTY_BILLING, detail?.version);
@@ -51,6 +53,7 @@ function BillingEditor({ code }: { code: string }) {
       "billing",
       async () => {
         await request("/api/internal/billing-parties", { method: "POST", body: createBody(draft.form) });
+        setReturnRow(draft.form.code);
         navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(draft.form.code)}`, { replace: true });
         return { text: message("MSG-C13", { 対象: "請求先" }).text, target };
       },

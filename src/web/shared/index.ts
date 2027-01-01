@@ -2,6 +2,7 @@
 export * from "./format";
 export * from "./validation";
 export * from "./parts/FieldError";
+export { FieldRound } from "./parts/FieldRound";
 export * from "./parts/FieldGrid";
 export * from "./parts/TargetTabs";
 export * from "./parts/EntryForm";

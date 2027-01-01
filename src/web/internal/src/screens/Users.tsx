@@ -5,6 +5,7 @@ import {
   CodeField,
   DataTable,
   DetailPane,
+  FieldRound,
   SearchDetailPage,
   SearchPanel,
   SelectField,
@@ -115,6 +116,11 @@ const CANNOT_RESUME: ScreenText = {
   text: "退職か担当外の利用者は再開できません。在籍状態か担当状態を直して利用者を変更してから、もう一度再開してください",
 };
 
+const nameOf = (form: UserForm) => (form.userType === "社員" ? form.employeeName : form.contactName);
+
+/** 窓に出す、だれについてか。内部の識別子（利用者 ID）は出さない */
+const aboutOf = (form: UserForm) => `${nameOf(form)}（${form.loginId}）`;
+
 /** still は、欄の中身を替えても焦点を見出しへ移さない（画面を開いたとき・登録した後） */
 type Selected = { isNew: true; still?: boolean } | { isNew: false; detail: UserDetail; still?: boolean };
 
@@ -141,6 +147,8 @@ export function UsersScreen() {
   const [created, setCreated] = useState<string | null>(null);
   /** 新しく入れる操作をした回数。登録の欄の最初の欄へ移る合図 */
   const [newCount, setNewCount] = useState(0);
+  /** 欄の中身を入れ替えた回数（FieldRound に渡す） */
+  const [round, setRound] = useState(0);
   /** 区画を替えた回数。遅れて届いた応答で、別の利用者の区画を書き換えない */
   const pane = useRef(0);
   const started = useRef(false);
@@ -167,6 +175,7 @@ export function UsersScreen() {
     pane.current += 1;
     setReading(false);
     setSelected(next);
+    setRound((count) => count + 1);
     setValues({ form: values, saved: values, held: {} });
     setShowErrors(false);
     setCreated(null);
@@ -248,13 +257,13 @@ export function UsersScreen() {
     void act.submit(async () => {
       failure.clear();
       const asked = pane.current;
-      const name = form.userType === "社員" ? form.employeeName : form.contactName;
+      // 送っていない直しかけの値は、窓に出さない
+      const target = aboutOf(detail && sent !== CHANGE_FIELDS ? saved : form);
       try {
         const userId = await call();
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
         const unread = asked === pane.current ? await (detail ? reload(userId, sent) : openCreated(userId)) : null;
         const error = (await users.reload()) ?? unread;
-        const target = `${name}（${userId}）`;
         if (error === null) notify({ kind: "完了", text: done, target });
         else failure.unread(error, { text: done, target });
       } catch (error) {
@@ -318,7 +327,7 @@ export function UsersScreen() {
   });
   if (detail) {
     const { user_id: id, version } = detail;
-    const target = `${saved.employeeName || saved.contactName}（${id}）`;
+    const target = aboutOf(saved);
     const active = detail.user_status === "利用中";
     actions.push({
       id: "change",
@@ -434,8 +443,8 @@ export function UsersScreen() {
   const roleNames = new Map(roles.map((r) => [r.role_code, r.role_name]));
   const columns: (RemoteColumn<UserRow> & { sortable?: false })[] = [
     { key: "user_type", header: "利用者区分", width: 114, render: (r) => r.user_type },
-    { key: "display_name", header: "氏名", width: 92, pinned: true, render: (r) => r.display_name },
-    { key: "login_id", header: "ログイン ID", width: 201, mono: true, render: (r) => r.login_id },
+    { key: "display_name", header: "氏名", width: 152, pinned: true, render: (r) => r.display_name },
+    { key: "login_id", header: "ログイン ID", width: 141, mono: true, render: (r) => r.login_id },
     { key: "roles", header: "役割", width: 84, stretch: true, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
     { key: "user_status", header: "利用状態", width: 88, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
     { key: "locked", header: "ロック中", width: 70, render: (r) => (r.locked ? "ロック中" : "") },
@@ -534,28 +543,31 @@ export function UsersScreen() {
         }
         detail={
             <DetailPane
-              selectedNo={selected.isNew ? "新規" : selected.detail.user_id}
-              title="利用者"
+              selectedNo={selected.isNew ? "新規" : saved.loginId}
+              title={selected.isNew ? "利用者" : nameOf(saved)}
+              kind={selected.isNew ? undefined : "利用者"}
               keepFocus={selected.still}
               newCount={newCount}
               onReload={reloadable && (failure.stale || created !== null) ? () => refresh(reloadable) : undefined}
             >
-              <UserPane
-                detail={detail}
-                form={form}
-                onChange={(patch) => {
-                  setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
-                  failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
-                }}
-                roles={roles}
-                offices={offices}
-                showErrors={showErrors}
-                errors={failure.fields}
-                suspendedOn={suspendedOn}
-                onSuspendedOn={setSuspendedOn}
-                today={todayJst()}
-                actions={operations}
-              />
+              <FieldRound value={round}>
+                <UserPane
+                  detail={detail}
+                  form={form}
+                  onChange={(patch) => {
+                    setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
+                    failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
+                  }}
+                  roles={roles}
+                  offices={offices}
+                  showErrors={showErrors}
+                  errors={failure.fields}
+                  suspendedOn={suspendedOn}
+                  onSuspendedOn={setSuspendedOn}
+                  today={todayJst()}
+                  actions={operations}
+                />
+              </FieldRound>
             </DetailPane>
         }
       />

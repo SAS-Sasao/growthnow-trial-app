@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { message } from "../../../../shared";
 import { request, type ApiError } from "../../../../shared/app/api";
 import { screenPath } from "../../../../shared/app/paths";
+import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { institutionUrl, type Block, type BlockContext, type Texts } from "./block";
 import {
   API_NAMES,
@@ -49,6 +50,7 @@ export function useInstitutionMain(
 ): Block {
   const { detail, operate } = context;
   const navigate = useNavigate();
+  const [, setReturnRow] = useReturnRow(RETURN_KEYS.institutions);
   const isNew = detail === null;
   const draft = useDraft(detail ? formOf(detail) : EMPTY_INSTITUTION, detail?.version);
   /** 押した操作が保存する項目。誤りは、その項目にだけ出す */
@@ -84,6 +86,7 @@ export function useInstitutionMain(
       "医療機関を登録",
       async () => {
         await request("/api/internal/institutions", { method: "POST", body: createBody(draft.form) });
+        setReturnRow(code);
         navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(code)}`, { replace: true });
         return { text: message("MSG-C13", { 対象: "医療機関" }).text, target: `${name}（${code}）` };
       },

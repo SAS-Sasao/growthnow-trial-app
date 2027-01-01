@@ -59,7 +59,7 @@ class User(Sheet):
 
     def ready(self, page):
         rows(page).first.click()
-        expect(entry(page)).to_contain_text("U0000009")
+        expect(entry(page)).to_contain_text("e9@example.invalid")
 
 
 SCREENS = {

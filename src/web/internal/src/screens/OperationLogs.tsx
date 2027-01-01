@@ -188,7 +188,7 @@ export function OperationLogsScreen() {
 
   const userOf = (row: OperationLog) => {
     if (!row.user_id) return "";
-    return row.display_name ? `${row.display_name}（${row.login_id ?? ""}）` : row.user_id;
+    return row.display_name ? `${row.display_name}（${row.login_id ?? ""}）` : (row.login_id ?? row.user_id);
   };
   const functionOf = (id?: string) => (id ? `${FUNCTION_NAMES[id] ?? ""} ${id}`.trim() : "");
   const tableOf = (name?: string) => (name ? (TABLE_NAMES[name] ?? name) : "");

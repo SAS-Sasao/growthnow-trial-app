@@ -1,0 +1,28 @@
+run_id: 20270101-1518-build
+started: "2027-01-01T15:18:00+09:00"
+team: build
+answers:
+  mode: 改訂
+  until: build
+  env: none
+  deploy: local
+  inputs: [specs/features/sales/screen_operation.feature, specs/design/sales/screens, docs/02-design/02-screens]
+trigger: できた画面を業務の順に操作して見つかった誤り 6 つの直し（DC-257・DC-258）
+feature: sales/screen_operation
+read_versions: {req: null, req_tag: null, spec: spec/v6}
+ready: null
+stages:
+  - {stage: "画面の試験を先に（空に戻した欄の誤り・窓の対象・戻った行の印・CSV の文・氏名の列）", red: "直す前の画面で、架空の応答で 35 件のうち 32 件が赤。残りの 3 件は、変えない動きを守る試験", note: "test_return_mark.py・test_export_done_text.py・test_user_list_names.py は、8c0a8aa の前にこの回で赤を見た。test_user_list_names.py は、この回の後に見本の氏名を全角 10 字に直したので、今の中身の赤は 8c0a8aa の後、実装（8c5a4f9）の前に見た。3 本とも 8c0a8aa の後に中身を変えていない"}
+red_allow: []
+loop_allow:
+  - {rule: DL3, commit: "8c0a8aa", reason: "空の欄の誤りを消す実装に、別の 3 つの直し（戻った行の印・CSV の文・氏名の列）の試験 3 本が混ざった。commit の前に入る物を見なかったため。3 本の実装は後の 69e78ef・aea54d2・8c5a4f9 で、試験が先の順は守れている。送った後なので履歴は書き換えない"}
+  - {rule: DL6, commit: "8c0a8aa", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_entry_cleared.py）"}
+  - {rule: DL6, commit: "ab5b8c3", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_user_windows.py）"}
+  - {rule: DL6, commit: "684bf6b", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_user_heading.py）"}
+  - {rule: DL6, commit: "8c5a4f9", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_user_list_names.py）"}
+  - {rule: DL6, commit: "aea54d2", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_export_done_text.py）"}
+  - {rule: DL6, commit: "69e78ef", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_return_mark.py）"}
+  - {rule: DL6, commit: "11bd9bd", reason: "緑の題に UT 番号かシナリオを書いていない。送った後なので履歴は書き換えない（試験: tests/e2e/screen_operation/test_names_not_ids.py）"}
+escalations: []
+changed_ids: []
+decisions: [DC-257, DC-258]

@@ -1,7 +1,7 @@
 // SC-07 商品マスタ登録。?code= があればその商品を直し、無ければ新しく登録する
 import { useEffect, useId, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, type Action } from "../../../../shared";
+import { EntrySheet, FieldRound, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, type Action } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
@@ -9,6 +9,7 @@ import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
 import { screenPath } from "../../../../shared/app/paths";
 import { arrive } from "../../../../shared/parts/returning";
+import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
 import { saved } from "../../../../shared/screen/SectionTabs";
 import { useCodes } from "./masterCodes";
@@ -66,6 +67,7 @@ export function ProductScreen() {
 
 function ProductEntry({ code }: { code: string }) {
   const navigate = useNavigate();
+  const [, setReturnRow] = useReturnRow(RETURN_KEYS.products);
   const location = useLocation();
   const record = useRecord<ProductDetail>(code ? pathOf(code) : "");
   const { data: detail, failure, busy } = record;
@@ -133,7 +135,10 @@ function ProductEntry({ code }: { code: string }) {
             state: { registered: true },
           }),
       },
-      () => product.settle(PRODUCT_FIELDS),
+      () => {
+        product.settle(PRODUCT_FIELDS);
+        setReturnRow(product.form.productCode);
+      },
     );
 
   const update = () =>
@@ -232,16 +237,18 @@ function ProductEntry({ code }: { code: string }) {
             </TabPanel>
             <TabPanel tabs={tabsId} name={PRICE_TAB} current={tab}>
               {detail && (
-                <PriceSection
-                  rows={detail.standard_prices ?? []}
-                  form={price.form}
-                  onChange={(patch) => {
-                    record.fix(PRICE_TAB, (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
-                    price.set(patch);
-                  }}
-                  showErrors={checkedTab === PRICE_TAB}
-                  errors={errorsOf[PRICE_TAB]}
-                />
+                <FieldRound value={price.round}>
+                  <PriceSection
+                    rows={detail.standard_prices ?? []}
+                    form={price.form}
+                    onChange={(patch) => {
+                      record.fix(PRICE_TAB, (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
+                      price.set(patch);
+                    }}
+                    showErrors={checkedTab === PRICE_TAB}
+                    errors={errorsOf[PRICE_TAB]}
+                  />
+                </FieldRound>
               )}
             </TabPanel>
           </EntrySheet>

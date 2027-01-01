@@ -18,6 +18,7 @@ import { partial, plain } from "../screen/NumberEntry";
 import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
 import { DateInput } from "./DateInput";
 import { FieldError } from "./FieldError";
+import { useLeft } from "./FieldRound";
 import styles from "./Fields.module.css";
 import { useWorking } from "./working";
 
@@ -111,14 +112,9 @@ function useRequiredError(
   showErrors: boolean | undefined,
   { resetKey = 0, choose = false }: { resetKey?: number; choose?: boolean } = {},
 ) {
-  // 出たことは resetKey ごとに覚える（画面の側で値を空にしたら、触っていない扱いに戻す）
-  const [left, setLeft] = useState<number | null>(null);
-  const visible = left === resetKey || showErrors === true;
-  return {
-    visible,
-    requiredError: visible && required ? emptyError(label, value, choose) : undefined,
-    leave: () => setLeft(resetKey),
-  };
+  const { left, leave } = useLeft(resetKey);
+  const visible = left || showErrors === true;
+  return { visible, requiredError: visible && required ? emptyError(label, value, choose) : undefined, leave };
 }
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "required" | "type">;
@@ -151,7 +147,7 @@ export function TextField({ label, required, error, showErrors, hint, hideLabel,
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={(e) => {
-            leave();
+            leave(e);
             onBlur?.(e);
           }}
         />
@@ -238,7 +234,7 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
           }}
           onBlur={(e) => {
             setRaw("");
-            leave();
+            leave(e);
             onBlur?.(e);
           }}
         />
@@ -276,7 +272,7 @@ export function DateField({ label, required, error, showErrors, hint, hideLabel,
           value={value}
           onChange={onChange}
           onBlur={(e) => {
-            leave();
+            leave(e);
             onBlur?.(e);
           }}
         />
@@ -311,7 +307,7 @@ export function SelectField({ label, required, error, showErrors, hint, hideLabe
             if (!working) onChange(e.target.value);
           }}
           onBlur={(e) => {
-            leave();
+            leave(e);
             onBlur?.(e);
           }}
         >
@@ -431,8 +427,7 @@ export function PasswordField({ label, required, error, showErrors, hint, hideLa
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onBlur={(e) => {
-              // 窓が開いて欄から外れたのは、利用者が欄を離れたのと分ける（送った後に画面が空にした欄へ、必須の誤りを出さない）
-              if (!e.relatedTarget?.closest("dialog")) leave();
+              leave(e);
               onBlur?.(e);
             }}
           />
@@ -470,7 +465,7 @@ export function MultiSelectField({ label, required, error, showErrors, hint, hid
   };
   // 欄の組の中で移る間は出さず、外へ出たときに確かめる
   const onBlur = (event: FocusEvent<HTMLFieldSetElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) leave();
+    if (!event.currentTarget.contains(event.relatedTarget)) leave(event);
   };
   return (
     <fieldset
