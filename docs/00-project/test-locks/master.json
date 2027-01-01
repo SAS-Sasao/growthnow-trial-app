@@ -2,7 +2,10 @@
  "feature": "master",
  "spec": "spec/v5",
  "locked_at": "2027-01-01T14:59:51+09:00",
- "unlocked": null,
+ "unlocked": {
+  "at": "2027-01-01T23:08:49+09:00",
+  "spec": "spec/v7"
+ },
  "files": {
   "tests/e2e/access/conftest.py": "d40fd167407ae82bd50dae41390dd25eea00de4e53c19a8248626ecb542a74d2",
   "tests/e2e/access/evidence.py": "d6511af225ba5fd94f053e5c21cc71a1c194a8bf99d64e259701ea79e977adf5",
