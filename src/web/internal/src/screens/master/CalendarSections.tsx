@@ -7,6 +7,7 @@ import {
   loadedBusiness,
   loadedOperating,
   defaultOperating,
+  withHolidayName,
   type BusinessValue,
   type Calendar,
   type CalendarEdits,
@@ -51,8 +52,7 @@ export function BusinessSection({ calendar, month, edits, onEdit, editable }: Ca
             hideLabel
             maxLength={40}
             value={valueOf(date).holidayName}
-            // 祝日名は休みの日だけが持つので、営業日に入れたら休みにする
-            onChange={(holidayName) => set(date, { business: valueOf(date).business && holidayName === "", holidayName })}
+            onChange={(holidayName) => set(date, withHolidayName(valueOf(date), holidayName))}
           />
         ) : (
           <span className={styles.value}>{valueOf(date).holidayName}</span>
