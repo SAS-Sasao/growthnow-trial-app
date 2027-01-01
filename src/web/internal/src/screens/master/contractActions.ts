@@ -44,8 +44,8 @@ export function contractActions(input: ContractActionInput): Action[] {
         onClick: () => input.onApprove(row),
         confirm: {
           message: "この契約単価を承認します。承認した契約単価は直せません。承認しますか",
-          confirmLabel: "承認して当てる",
-          cancelLabel: "承認しない",
+          confirmLabel: "はい（承認する）",
+          cancelLabel: "いいえ（承認しない）",
         },
       },
       { id: "reject", kind: "normal", label: "差し戻す", busy, onClick: () => input.onReject(row) },

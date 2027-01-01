@@ -74,14 +74,14 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   };
 
   const openRow = (target: ContractRow) =>
-    discard.guard({ confirmLabel: "捨てて開く", cancelLabel: "開かない" }, () => {
+    discard.guard(() => {
       record.failure.clear();
       operations.clearChecks();
       setAtOpen(false);
       pane.show(keyOf(target));
     });
 
-  const close = () => discard.guard({ confirmLabel: "捨てて閉じる", cancelLabel: "閉じない" }, () => pane.show(null));
+  const close = () => discard.guard(() => pane.show(null));
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
 
