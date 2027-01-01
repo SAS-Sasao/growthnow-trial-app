@@ -36,7 +36,7 @@ def _search_broken(work):
 @then("エラーの窓が出て、入れた金額は残っている")
 def _kept(work):
     expect(window(work.page, "エラー")).to_contain_text("システムの中で誤りが起きました")
-    expect(price(work.page)).to_have_value("1234")
+    expect(price(work.page)).to_have_value("1,234.00")
 
 
 @pytest.mark.e2e

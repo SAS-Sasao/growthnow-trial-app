@@ -6,6 +6,7 @@ import { useLocation } from "react-router";
 import { items, resolve, type KeyOp, type KeyPress, type ResolvedOp, type ScreenState } from "../screen/KeyBar";
 import { BackSlot, HelpAddress } from "./AppShell";
 import { ConfirmDialog } from "./Message";
+import { openTab, type SectionTabsProps } from "./SectionTabs";
 import { NARROW, useShell } from "./ShellProvider";
 import styles from "./ActionBar.module.css";
 
@@ -58,6 +59,8 @@ const KEY_TEXT: Readonly<Record<KeyOp, { text: string; name?: string }>> = {
   new: { text: "新規" },
   search: { text: "探す", name: "今の条件で探す" },
   clear: { text: "条件を消す", name: "検索の条件を消す" },
+  prevTab: { text: "前のタブ" },
+  nextTab: { text: "次のタブ" },
   primary: { text: "登録" },
 };
 
@@ -136,13 +139,15 @@ export interface ActionBarProps {
   /** 帯の右の端に置く部品（CSV と PDF の出力）。あるときは、右の端の案内の文を出さない */
   tools?: ReactNode;
   keys?: SearchKeys;
+  /** 画面の区画のタブ（F7 前のタブ・F8 次のタブ）。タブの無い画面は渡さない */
+  tabs?: SectionTabsProps;
   /** 帯の右の端に出す短い案内。省くと、主な操作があるときに Ctrl+Enter の案内を出す。tools があるときは出さない */
   tip?: string;
   /** ログインの前の画面 */
   anonymous?: boolean;
 }
 
-export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionBarProps) {
+export function ActionBar({ actions, tools, keys = {}, tabs, tip, anonymous }: ActionBarProps) {
   const id = useId();
   const slot = useContext(BackSlot);
   const helpAddress = useContext(HelpAddress);
@@ -172,6 +177,9 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
       clear: keys.clear && "条件を消す",
     },
     primary: primary?.label ?? (keys.primary ? SEARCH : null),
+    tab: tabs?.current,
+    tabs: tabs?.tabs.map((t) => t.name),
+    closed: tabs?.tabs.filter((t) => t.disabled).map((t) => t.name),
     open: document.querySelector("dialog[open]") ? ["window"] : keys.closeView ? ["view"] : [],
     busy,
   });
@@ -186,8 +194,9 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
     closeView: keys.closeView,
   };
   const act = (key: KeyPress) => {
-    const { op, prevent } = resolve(key, state());
-    if (op) run[op]?.();
+    const { op, to, prevent } = resolve(key, state());
+    if (tabs && to !== undefined) openTab(tabs, to);
+    else if (op) run[op]?.();
     return prevent;
   };
 

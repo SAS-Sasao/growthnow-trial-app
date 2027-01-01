@@ -1,10 +1,11 @@
 // キーの帯（PA-01）の計算。押したキーから動かす操作を決め、帯に並べる物を返す。描かない。
 // 割り当ては仮（INQ-207）
+import { move } from "./SectionTabs.ts";
 
 /** 携帯の幅（これ以下ではファンクションキーを受けない）。tokens.css の 720px と同じ */
 export const NARROW_WIDTH = 720;
 
-export type KeyOp = "back" | "help" | "new" | "search" | "clear" | "primary";
+export type KeyOp = "back" | "help" | "new" | "search" | "clear" | "prevTab" | "nextTab" | "primary";
 export type ResolvedOp = KeyOp | "closeWindow" | "closePicker" | "closeView" | "showList" | "submit";
 
 export interface KeyPress {
@@ -36,6 +37,10 @@ export interface ScreenState {
   row?: string | null;
   /** 開いているタブ */
   tab?: string;
+  /** 出しているタブの名前を、並びの順に。タブの無い画面は渡さない */
+  tabs?: readonly string[];
+  /** tabs のうち、今は押せないタブ */
+  closed?: readonly string[];
   roles?: readonly string[];
   open?: readonly Opened[];
   busy?: boolean;
@@ -51,6 +56,8 @@ export interface Resolved {
   label: string | null;
   /** ブラウザの動きを止める */
   prevent: boolean;
+  /** 移る先のタブの名前（op が prevTab・nextTab のとき） */
+  to?: string;
 }
 
 export interface KeyItem {
@@ -138,18 +145,34 @@ export const VIEW_ONLY = "この区画は見るだけです";
 
 const noteOf = (state: ScreenState) => (state.tab && state.selected && primaryOf(state) === null ? VIEW_ONLY : null);
 
-/** 帯の並び。使えないキーも同じ位置に残す */
+/** タブを切り替えるキーの名前と、同じ動きの矢印のキー */
+const TAB_KEYS = { prevTab: { name: "前のタブ", arrow: "ArrowLeft" }, nextTab: { name: "次のタブ", arrow: "ArrowRight" } } as const;
+const isTabOp = (op: KeyOp): op is keyof typeof TAB_KEYS => op in TAB_KEYS;
+
+/** 帯の並び。使えないキーも同じ位置に残す。タブを切り替えるキーは、タブのある画面だけに並べる（PA-27） */
 const KEYS: readonly { key: string; code: string; op: KeyOp; name: string }[] = [
   { key: "Esc", code: "Escape", op: "back", name: "戻る" },
   { key: "F1", code: "F1", op: "help", name: "ヘルプ" },
   { key: "F2", code: "F2", op: "new", name: "新規" },
   { key: "F3", code: "F3", op: "search", name: SEARCH },
   { key: "F4", code: "F4", op: "clear", name: "条件を消す" },
+  { key: "F7", code: "F7", op: "prevTab", name: TAB_KEYS.prevTab.name },
+  { key: "F8", code: "F8", op: "nextTab", name: TAB_KEYS.nextTab.name },
   { key: "F9", code: "F9", op: "primary", name: "登録" },
 ];
 
+const keysOf = (state: ScreenState) => (state.tabs?.length ? KEYS : KEYS.filter(({ op }) => !isTabOp(op)));
+
+/** 移る先のタブ。無いときと、タブを切り替えるキーでないときは null */
+function tabFor(op: KeyOp, { tabs = [], closed = [], tab = "" }: ScreenState): string | null {
+  if (!isTabOp(op)) return null;
+  const next = move({ tabs, disabled: closed, current: tab, key: TAB_KEYS[op].arrow });
+  return next === tab ? null : next;
+}
+
 /** 操作の名前。今は使えないなら null */
 function labelOf(op: KeyOp, state: ScreenState): string | null {
+  if (isTabOp(op)) return tabFor(op, state) === null ? null : TAB_KEYS[op].name;
   if (op === "new" && !can_start(state)) return null;
   // 見るだけの欄が条件の区画に重なっている間は、見えない条件で探さない
   if ((op === "search" || op === "clear") && state.open?.includes("view")) return null;
@@ -179,7 +202,7 @@ export function resolve(press: KeyPress, state: ScreenState): Resolved {
     // 欄の Enter は form の送信に任せるので、ブラウザの動きは止めない
     return !signedIn && state.form ? { op: "submit", label: state.form, prevent: false } : leave;
   }
-  const assigned = ctrl ? undefined : KEYS.find((k) => k.code === key);
+  const assigned = ctrl ? undefined : keysOf(state).find((k) => k.code === key);
   if (!assigned && !(ctrl && key === "Enter")) return leave;
   if (assigned && assigned.op !== "back" && !usesFunctionKeys(state)) return leave;
   if (press.repeat) return nothing;
@@ -197,7 +220,9 @@ export function resolve(press: KeyPress, state: ScreenState): Resolved {
 
   const op: KeyOp = assigned?.op ?? (primaryOf(state) === SEARCH ? "search" : "primary");
   const label = labelOf(op, state);
-  return label === null ? nothing : { op, label, prevent: true };
+  if (label === null) return nothing;
+  const to = tabFor(op, state);
+  return { op, label, prevent: true, ...(to !== null && { to }) };
 }
 
 export function items(state: ScreenState): { keys: KeyItem[]; buttons: string[]; note?: string } {
@@ -207,7 +232,7 @@ export function items(state: ScreenState): { keys: KeyItem[]; buttons: string[];
     const primary = labelOf("primary", state);
     return { keys: [], buttons: primary ? [primary] : [], ...noted };
   }
-  const keys = KEYS.map(({ key, op, name }) => {
+  const keys = keysOf(state).map(({ key, op, name }) => {
     const label = labelOf(op, state);
     return { key, op, label: label ?? name, enabled: label !== null };
   });

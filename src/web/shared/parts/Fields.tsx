@@ -12,9 +12,8 @@ import {
   type Ref,
   type SelectHTMLAttributes,
 } from "react";
-import { formatQuantity } from "../format";
 import { HALF_TEXT, incomplete } from "../screen/DateEntry";
-import { partial, plain } from "../screen/NumberEntry";
+import { partial, plain, shown } from "../screen/NumberEntry";
 import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
 import { DateInput } from "./DateInput";
 import { FieldError } from "./FieldError";
@@ -165,7 +164,7 @@ export type NumberFieldProps = FieldCommonProps &
     /** 入れてよい小数の桁数（既定は整数） */
     decimals?: number;
     unit?: string;
-    /** 円の整数の金額。欄を離れている間だけ 3 桁ごとのカンマを付ける。カンマ付きと全角でも入れられ、onChange には数字だけを渡す */
+    /** 金額と単価。欄を離れている間だけ 3 桁ごとのカンマを付け、小数を decimals 桁にそろえる。カンマ付きと全角でも入れられ、onChange には数字だけを渡す */
     commas?: boolean;
     ref?: Ref<HTMLInputElement>;
   };
@@ -204,8 +203,8 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
   useImperativeHandle(ref, () => input.current as HTMLInputElement, [input]);
   /** 欄にいる間に打った文字。数字だけに直した値で出し直すと、打っている所が動く */
   const [raw, setRaw] = useState("");
-  const typing = commas && inside && plain(raw) === value;
-  const wrong = typing && !showErrors && partial(raw) ? undefined : numberError(value, { min, max, decimals });
+  const typing = commas && inside && plain(raw, decimals) === value;
+  const wrong = typing && !showErrors && partial(raw, decimals) ? undefined : numberError(value, { min, max, decimals });
   const grouped = commas && !inside && value !== "" && !wrong;
   return (
     <FieldShell
@@ -227,10 +226,10 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
           type="text"
           inputMode={decimals > 0 ? "decimal" : "numeric"}
           className={[styles.number, className].filter(Boolean).join(" ")}
-          value={grouped ? formatQuantity(value) : typing ? raw : value}
+          value={grouped ? shown(value, decimals) : typing ? raw : value}
           onChange={(e) => {
             setRaw(e.target.value);
-            onChange(commas ? plain(e.target.value) : e.target.value);
+            onChange(commas ? plain(e.target.value, decimals) : e.target.value);
           }}
           onBlur={(e) => {
             setRaw("");

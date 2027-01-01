@@ -2,7 +2,7 @@
 // 営業日カレンダーは情報システム部、センター稼働日は物流センターの事務が直せる（DC-121）
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, todayJst, useSubmitOnce, type Action } from "../../../../shared";
+import { MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, todayJst, useSubmitOnce, type Action, type SectionTabsProps } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction, useDiscardConfirm } from "../../../../shared/app/discard";
 import { screenPath } from "../../../../shared/app/paths";
@@ -167,10 +167,19 @@ export function BusinessCalendarScreen() {
   const centerName = centers.find((c) => c.code === calendar?.center)?.name ?? calendar?.center ?? "";
   const section = calendar && { calendar, month, edits, onEdit: setEdits };
 
+  const sectionTabs: SectionTabsProps = {
+    id: tabs,
+    label: "暦の区画",
+    tabs: parts.map((p) => ({ name: p.tab, input: p.changed !== "", disabled: calendar === null })),
+    current: tab,
+    onSelect: setTab,
+  };
+
   return (
     <>
       <MasterEntryPage
         title="営業日カレンダー登録"
+        sectionTabs={sectionTabs}
         actions={actions}
         keys={{ search: show }}
         tip={open.editable ? open.changed || undefined : VIEW_ONLY}
@@ -201,14 +210,7 @@ export function BusinessCalendarScreen() {
             {loading && !calendar && <TableSkeleton />}
             {section && (
               <section className={styles.sheet} aria-label="暦" data-sheet="">
-                <SectionTabs
-                  id={tabs}
-                  label="暦の区画"
-                  tabs={parts.map((p) => ({ name: p.tab, input: p.changed !== "" }))}
-                  current={tab}
-                  onSelect={setTab}
-                  note={unregistered && (open.editable ? NOT_REGISTERED_EDITOR : NOT_REGISTERED)}
-                />
+                <SectionTabs {...sectionTabs} note={unregistered && (open.editable ? NOT_REGISTERED_EDITOR : NOT_REGISTERED)} />
                 {parts.map((p) => (
                   <TabPanel key={p.part} tabs={tabs} name={p.tab} current={tab}>
                     <div className={styles.calendar}>

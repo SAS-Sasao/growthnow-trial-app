@@ -122,7 +122,7 @@ def first_day(page, tab_name, word):
 
 
 class Record:
-    """1 件を読み、変更を受ける画面。values は、タブごとの欄と、入れる値。"""
+    """1 件を読み、変更を受ける画面。values は、タブごとの欄と、入れる値と、欄を離れた後の見え方（入れた値と違うときだけ）。"""
 
     def __init__(self, path, api, data, values, newer):
         self.path, self.api, self.values = path, api, values
@@ -152,7 +152,7 @@ class Record:
         self.box(page, name).fill(self.values[name][1])
 
     def expect_edited(self, page, name):
-        expect(self.box(page, name)).to_have_value(self.values[name][1])
+        expect(self.box(page, name)).to_have_value(self.values[name][-1])
 
     def expect_latest(self, page, name):
         expect(self.box(page, name)).to_have_value(*self.newer.values())
@@ -197,7 +197,7 @@ class Calendar:
 CASES = {
     "商品マスタ登録": lambda: Record(
         "/sc-07?code=P0000001", r"/api/internal/products/P0000001", PRODUCT,
-        {"商品": ("規格", "直した規格"), "標準単価の履歴": ("標準単価", "1200")}, {"specification": "ほかの人の規格"}),
+        {"商品": ("規格", "直した規格"), "標準単価の履歴": ("標準単価", "1200", "1,200.00")}, {"specification": "ほかの人の規格"}),
     "医療機関マスタ登録": lambda: Record(
         "/sc-06?code=H0001", r"/api/internal/institutions/H0001", INSTITUTION,
         {"基本": ("電話番号", "00-0000-9999"), "納品先": ("納品先名", "直しかけの納品先")}, {"phone_no": "00-0000-7777"}),

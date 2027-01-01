@@ -641,7 +641,7 @@ def test_IT_17_P29(setup, new_page):
         part = section(page, "標準単価の履歴")
         kept = [part.get_by_role("textbox", name="適用開始日").input_value(),
                 part.get_by_role("textbox", name="標準単価").last.input_value()]
-        case.expect(page, 1, kept == ["2028-04-01", "31000.00"] and page.get_by_role("alertdialog").count() == 0,
+        case.expect(page, 1, kept == ["2028-04-01", "31,000.00"] and page.get_by_role("alertdialog").count() == 0,
                     f"入れた値 {kept}")
         found = standards(product)
         case.expect(page, 2, found == ["2028-02-01〜9999-12-31 30000.00"], f"版 {found}")

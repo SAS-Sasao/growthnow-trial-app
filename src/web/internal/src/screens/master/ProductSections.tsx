@@ -132,7 +132,7 @@ export function PriceSection({ rows, form, onChange, showErrors, errors }: Price
           value={form.validFrom} onChange={(validFrom) => onChange({ validFrom })} />
         <DateField label="適用終了日" showErrors={showErrors} error={errors.valid_to || endError(form.validFrom, form.validTo)}
           value={form.validTo} onChange={(validTo) => onChange({ validTo })} />
-        <NumberField label="標準単価" required showErrors={showErrors} error={errors.standard_price || undefined} {...PRICE_RULE}
+        <NumberField label="標準単価" required showErrors={showErrors} error={errors.standard_price || undefined} {...PRICE_RULE} commas
           unit="円" value={form.price} onChange={(price) => onChange({ price })} />
         <p className={styles.help}>適用終了日を空にすると、終わりの無い単価になります。</p>
       </EntrySplit>

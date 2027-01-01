@@ -38,5 +38,5 @@ def test_契約単価を選んで読む間は_登録の欄を直せない(sign_i
     page.keyboard.type("9")
     assert locked(price)
     server.release("GET")
-    expect(price).to_have_value("800.00")
+    expect(price).to_have_value("800")
     assert not locked(price)
