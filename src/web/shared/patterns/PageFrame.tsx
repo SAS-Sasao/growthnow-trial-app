@@ -1,4 +1,4 @@
-// 画面の型の土台。見出し → 知らせ → 型ごとの区画 → 下に固定した操作の帯の順。データの取得はしない。
+// 画面の型の土台。上の帯 → 知らせ → 型ごとの区画 → 下に固定した操作の帯の順。データの取得はしない。
 // 利用者・メニュー・仮のパスワードの制限は ShellProvider から AppShell が読む
 import type { ReactNode } from "react";
 import { ActionBar, type Action, type SearchKeys } from "../parts/ActionBar";
@@ -8,7 +8,7 @@ import styles from "./PageFrame.module.css";
 
 export interface FrameProps {
   title: string;
-  /** 伝票の番号の欄（見出しの左上） */
+  /** 選んだ 1 件の番号の欄（本体の上） */
   number?: AppShellProps["number"];
   /** 操作の帯に置く部品（CSV と PDF の出力） */
   tools?: ReactNode;
@@ -16,21 +16,23 @@ export interface FrameProps {
   alerts?: ReactNode;
   /** 右上に重ねる知らせ（完了は消える） */
   toasts?: { items: readonly Toast[]; onDismiss: (id: Toast["id"]) => void };
-  /** 操作の帯 */
+  /** 操作。戻るは上の帯の左、ほかは下の帯に出る */
   actions?: readonly Action[];
   /** 検索条件の操作（F3 探す・F4 条件を消す） */
   keys?: SearchKeys;
+  /** 下の帯の右の端に出す短い案内 */
+  tip?: string;
 }
 
 type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "hideMenu" | "headerTools"> & { pattern: string; children: ReactNode };
 
-export function PageFrame({ pattern, alerts, toasts, actions, tools, keys: _keys, children, ...shell }: PageFrameProps) {
+export function PageFrame({ pattern, alerts, toasts, actions = [], tools, keys, tip, children, ...shell }: PageFrameProps) {
   return (
     <div data-pattern={pattern}>
       <AppShell {...shell}>
         {alerts && <div className={styles.alerts}>{alerts}</div>}
         {children}
-        {(actions || tools) && <ActionBar actions={actions ?? []} tools={tools} />}
+        <ActionBar actions={actions} tools={tools} keys={keys} tip={tip} anonymous={shell.anonymous} />
         {toasts && <ToastRegion toasts={toasts.items} onDismiss={toasts.onDismiss} />}
       </AppShell>
     </div>
