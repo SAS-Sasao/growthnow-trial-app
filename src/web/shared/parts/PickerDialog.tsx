@@ -11,6 +11,9 @@ import type { PickerDefinition, PickerRow } from "./pickers";
 import { statusTone } from "../statuses";
 import { ToneMark } from "./StatusMark";
 
+/** 小窓の 1 ページの件数。search は、この件数で区切ったページを返す */
+const PAGE_SIZE = 50;
+
 export interface PickerSearchResult<R extends string> {
   /** 今のページの行（1 ページ 50 件） */
   rows: readonly PickerRow<R>[];
@@ -179,6 +182,7 @@ function OpenPicker<C extends string, R extends string>({
           rows={found?.result.rows ?? []}
           total={found?.result.total ?? 0}
           page={found?.page ?? 1}
+          pageSize={PAGE_SIZE}
           onPageChange={(next) => {
             if (found) void run(found.query, next, "page");
           }}

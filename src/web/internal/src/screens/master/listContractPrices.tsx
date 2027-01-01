@@ -24,7 +24,7 @@ export function useContractPriceTab(props: TabProps & { offices: readonly CodeIt
   const list = useListSearch<ContractConditions, ContractRow>({
     key: "master-contract-prices",
     defaults: defaultsFor(hasRole(props.roles, BRANCH_MANAGER)),
-    fetch: searchContracts,
+    fetch: (cond, page) => searchContracts(cond, page),
     onError: props.onError,
     enabled: props.active,
   });

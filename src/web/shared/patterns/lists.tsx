@@ -1,6 +1,7 @@
 // 一覧を持つ型（PT-01〜05・11・12）。slots は ui-parts.yaml の patterns のとおり。省ける口は、渡さなければ区画ごと出ない
 import type { ReactNode } from "react";
 import { TargetTabs, type TargetTabsProps } from "../parts/TargetTabs";
+import styles from "./lists.module.css";
 import { PageFrame, Zone, type FrameProps } from "./PageFrame";
 
 interface ListSlots {
@@ -8,12 +9,35 @@ interface ListSlots {
   list: ReactNode;
 }
 
+/** 検索条件の下に一覧を置き、残りの高さを一覧に渡す */
+function SearchAndList({ search, list }: ListSlots) {
+  return (
+    <>
+      <section aria-label="検索条件" className={styles.area}>{search}</section>
+      <section aria-label="一覧" className={`${styles.area} ${styles.list}`}>{list}</section>
+    </>
+  );
+}
+
+/** 左に検索条件と一覧、右に登録の欄。欄が無ければ左が幅の全部を使う */
+function ListWithPane({ search, list, detail }: ListSlots & { detail?: ReactNode }) {
+  return (
+    <div className={styles.split}>
+      <div className={styles.column}>
+        <SearchAndList search={search} list={list} />
+      </div>
+      {detail && (
+        <section aria-label="選んだ 1 件" className={styles.pane} data-names="left">{detail}</section>
+      )}
+    </div>
+  );
+}
+
 /** PT-01 検索と一覧 */
 export function SearchListPage({ search, list, extra, ...frame }: FrameProps & ListSlots & { extra?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-01">
-      <Zone name="検索条件">{search}</Zone>
-      <Zone name="一覧">{list}</Zone>
+      <SearchAndList search={search} list={list} />
       <Zone name="追加の内容">{extra}</Zone>
     </PageFrame>
   );
@@ -23,9 +47,7 @@ export function SearchListPage({ search, list, extra, ...frame }: FrameProps & L
 export function SearchDetailPage({ search, list, detail, ...frame }: FrameProps & ListSlots & { detail?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-02">
-      <Zone name="検索条件">{search}</Zone>
-      <Zone name="一覧">{list}</Zone>
-      <Zone name="選んだ 1 件">{detail}</Zone>
+      <ListWithPane search={search} list={list} detail={detail} />
     </PageFrame>
   );
 }
@@ -34,8 +56,7 @@ export function SearchDetailPage({ search, list, detail, ...frame }: FrameProps 
 export function BulkListPage({ search, list, bulk, ...frame }: FrameProps & ListSlots & { bulk?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-03">
-      <Zone name="検索条件">{search}</Zone>
-      <Zone name="一覧">{list}</Zone>
+      <SearchAndList search={search} list={list} />
       <Zone name="まとめて操作">{bulk}</Zone>
     </PageFrame>
   );
@@ -48,8 +69,7 @@ export function TabbedListPage({ tabs, search, list, ...frame }: FrameProps & Li
       <Zone name="対象の切り替え">
         <TargetTabs {...tabs} />
       </Zone>
-      <Zone name="検索条件">{search}</Zone>
-      <Zone name="一覧">{list}</Zone>
+      <SearchAndList search={search} list={list} />
     </PageFrame>
   );
 }
@@ -69,9 +89,7 @@ export function ReportPage({ report, search, preview, ...frame }: FrameProps & {
 export function ReprocessPage({ search, list, detail, reason, ...frame }: FrameProps & ListSlots & { detail?: ReactNode; reason?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-11">
-      <Zone name="検索条件">{search}</Zone>
-      <Zone name="一覧">{list}</Zone>
-      <Zone name="選んだ 1 件">{detail}</Zone>
+      <ListWithPane search={search} list={list} detail={detail} />
       <Zone name="理由">{reason}</Zone>
     </PageFrame>
   );
@@ -81,9 +99,7 @@ export function ReprocessPage({ search, list, detail, reason, ...frame }: FrameP
 export function ApprovalPage({ search, list, detail, ...frame }: FrameProps & ListSlots & { detail?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-12">
-      <Zone name="検索条件">{search}</Zone>
-      <Zone name="一覧">{list}</Zone>
-      <Zone name="選んだ 1 件">{detail}</Zone>
+      <ListWithPane search={search} list={list} detail={detail} />
     </PageFrame>
   );
 }

@@ -32,6 +32,8 @@ export interface CodeFieldProps<C extends string, R extends string> {
   /** 引けた結果。値が変わった時点・空・引けない・失敗では null（前の名前や単価を残さない） */
   onResolved?: (match: CodeMatch | null) => void;
   picker?: CodePicker<C, R>;
+  /** 小窓を開くボタンの文字を「探す」にする（幅の狭い登録の欄）。読み上げの名前は小窓の題のまま */
+  shortPicker?: boolean;
   hint?: string;
   required?: boolean;
   /** 画面の確認で出た誤り */
@@ -51,7 +53,7 @@ type State =
   | { kind: "error"; text: string };
 
 export function CodeField<C extends string = never, R extends string = never>({
-  label, subject, value, onChange, lookup, onResolved, picker, hint, required = false, error, showErrors, hideLabel, inputProps,
+  label, subject, value, onChange, lookup, onResolved, picker, shortPicker = false, hint, required = false, error, showErrors, hideLabel, inputProps,
 }: CodeFieldProps<C, R>) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -158,7 +160,9 @@ export function CodeField<C extends string = never, R extends string = never>({
           }}
         />
         {picker && (
-          <button type="button" onClick={() => setOpen(true)}>{picker.definition.title}</button>
+          <button type="button" aria-label={shortPicker ? picker.definition.title : undefined} onClick={() => setOpen(true)}>
+            {shortPicker ? "探す" : picker.definition.title}
+          </button>
         )}
         <span id={`${id}-name`} className={styles.name} aria-live="polite">
           {state.kind === "found" ? state.match.name : state.kind === "loading" ? "名前を引いています。" : ""}

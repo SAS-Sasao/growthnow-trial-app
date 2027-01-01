@@ -80,6 +80,7 @@ export function DataTableSample() {
       <DataTable
         resetKey={searched}
         caption="受注の一覧"
+        pageSize={50}
         subject="受注"
         columns={ORDER_COLUMNS}
         rows={ORDERS}

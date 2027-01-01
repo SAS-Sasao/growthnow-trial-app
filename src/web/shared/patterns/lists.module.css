@@ -1,0 +1,34 @@
+/* 一覧を持つ型の置き方。枠が決めた高さの残りを使い切り、画面の全体は送らない。携帯の幅では縦に続けて置く */
+.split,
+.column,
+.area,
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.split,
+.column {
+  gap: calc(var(--space-狭い) * 3);
+}
+@media (min-width: 721px) {
+  .split {
+    flex: 1;
+    flex-direction: row;
+    min-height: 0;
+  }
+  .column {
+    flex: 1;
+    min-height: 0;
+  }
+  .list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  /* 登録の欄は 424px */
+  .pane {
+    flex: 0 0 calc(var(--space-標準) * 53);
+    min-height: 0;
+  }
+}
