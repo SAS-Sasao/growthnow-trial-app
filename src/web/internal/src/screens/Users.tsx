@@ -116,6 +116,11 @@ const CANNOT_RESUME: ScreenText = {
   text: "退職か担当外の利用者は再開できません。在籍状態か担当状態を直して利用者を変更してから、もう一度再開してください",
 };
 
+const nameOf = (form: UserForm) => (form.userType === "社員" ? form.employeeName : form.contactName);
+
+/** 窓に出す、だれについてか。内部の識別子（利用者 ID）は出さない */
+const aboutOf = (form: UserForm) => `${nameOf(form)}（${form.loginId}）`;
+
 /** still は、欄の中身を替えても焦点を見出しへ移さない（画面を開いたとき・登録した後） */
 type Selected = { isNew: true; still?: boolean } | { isNew: false; detail: UserDetail; still?: boolean };
 
@@ -252,13 +257,14 @@ export function UsersScreen() {
     void act.submit(async () => {
       failure.clear();
       const asked = pane.current;
-      const name = form.userType === "社員" ? form.employeeName : form.contactName;
+      // 送っていない直しかけの値は、窓に出さない
+      const shown = detail && sent !== CHANGE_FIELDS ? saved : form;
       try {
         const userId = await call();
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
         const unread = asked === pane.current ? await (detail ? reload(userId, sent) : openCreated(userId)) : null;
         const error = (await users.reload()) ?? unread;
-        const target = `${name}（${userId}）`;
+        const target = detail ? aboutOf(shown) : `${nameOf(shown)}（${userId}）`;
         if (error === null) notify({ kind: "完了", text: done, target });
         else failure.unread(error, { text: done, target });
       } catch (error) {
@@ -322,7 +328,7 @@ export function UsersScreen() {
   });
   if (detail) {
     const { user_id: id, version } = detail;
-    const target = `${saved.employeeName || saved.contactName}（${id}）`;
+    const target = aboutOf(saved);
     const active = detail.user_status === "利用中";
     actions.push({
       id: "change",
