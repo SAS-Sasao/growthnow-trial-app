@@ -62,6 +62,8 @@ function Missing({ side }: { side: Side }) {
   const { pathname } = useLocation();
   const screenId = screenOf(pathname, side);
   const allowed = state.status !== "authed" || !screenId || state.me.screens.includes(screenId);
+  // ログインしていない人がどの画面でもない道筋を開いたら、ログインへ送らずに案内を出す（SC-33）。ログアウトと期限切れは理由があるのでログインへ
+  if (state.status === "anonymous" && !state.reason && !screenId) return <ErrorGuide key={pathname} kind="notfound" />;
   return (
     <Guarded>
       <ErrorGuide key={pathname} kind={allowed ? "notfound" : "forbidden"} />
