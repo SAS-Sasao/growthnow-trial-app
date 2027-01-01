@@ -1,5 +1,6 @@
 // API を呼ぶ口はここ 1 つ。同じ送り元の /api を呼ぶ（開発のサーバが API へ渡す）。
 // UNAUTHENTICATED と PASSWORD_CHANGE_REQUIRED は、ここで土台（session）に知らせてから呼んだ側にも投げる
+import { incomplete } from "../screen/DateEntry";
 import type { Problem } from "./types";
 
 export type Side = "internal" | "portal";
@@ -72,6 +73,8 @@ async function failure(response: Response): Promise<ApiError> {
 }
 
 export async function send(path: string, { method = "GET", body, query, signal, quiet }: RequestOptions = {}): Promise<Response> {
+  // 画面の確認から漏れても、途中まで入れた日付を空や別の値として送らない
+  if (incomplete(body) || incomplete(query)) throw new ApiError("VALIDATION_ERROR", 0);
   let response: Response;
   try {
     response = await fetch(`${path}${queryString(query)}`, {

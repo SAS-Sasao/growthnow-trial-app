@@ -9,6 +9,8 @@ export interface EntryFormProps {
   onSubmit: () => void;
   /** 欄の上に置く見出し（システムの名前など） */
   heading?: ReactNode;
+  /** 見出しのすぐ下に出す案内（仮のパスワード・申込を受け付けた） */
+  notice?: ReactNode;
   /** このまとまりの中に置くボタンと入口。操作の帯を使う画面では省く */
   actions?: ReactNode;
   /** 操作の結果の文を置く場所。渡すと（null でも）高さ 60px を初めから空け、出ても箱の大きさを変えない */
@@ -18,7 +20,7 @@ export interface EntryFormProps {
   children?: ReactNode;
 }
 
-export function EntryForm({ label, onSubmit, heading, actions, result, note, children }: EntryFormProps) {
+export function EntryForm({ label, onSubmit, heading, notice, actions, result, note, children }: EntryFormProps) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
@@ -30,11 +32,13 @@ export function EntryForm({ label, onSubmit, heading, actions, result, note, chi
       noValidate
       onSubmit={submit}
       onKeyDown={(event) => {
-        // 変換の確定の Enter と Ctrl+Enter（操作の帯が受ける）では送らない
-        if (event.key === "Enter" && (isComposing(event) || event.ctrlKey)) event.preventDefault();
+        // 変換の確定の Enter では送らない。Ctrl+Enter は、操作の帯のある画面では止めずに帯へ渡し（帯が 1 回だけ送る）、
+        // ボタンが箱の中にある画面（ログインの前）では受けない
+        if (event.key === "Enter" && (isComposing(event) || (event.ctrlKey && actions))) event.preventDefault();
       }}
     >
       {heading && <div className={styles.heading}>{heading}</div>}
+      {notice && <div className={styles.notice}>{notice}</div>}
       <div className={styles.fields}>
         {children}
         {/* ボタンが帯にある画面でも Enter で送れるようにする */}

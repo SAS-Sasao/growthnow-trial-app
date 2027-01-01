@@ -15,6 +15,7 @@ import {
 import { request } from "../../../../shared/app/api";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { useMe } from "../../../../shared/app/session";
+import { incomplete } from "../../../../shared/screen/DateEntry";
 import { countWrong, institutionUrl, type Block, type BlockContext, type TabSection } from "./block";
 import { expiryOf } from "./expiry";
 import type { Columns } from "./listCommon";
@@ -78,39 +79,38 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const dirty = editable && draft.dirty;
   const discard = useDiscardConfirm(dirty);
   const [newCount, setNewCount] = useState(0);
-  const section: TabSection = { tab: "販売許可", view: null, dirty: false, errors: 0 };
-  const revert = () => draft.reset();
-  if (!detail) return { sections: [section], actions: [], revert };
+  const section: TabSection = { tab: "販売許可", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
+  if (!detail) return { sections: [section], actions: [] };
 
   const { form } = draft;
   const today = todayJst();
-  const errors = context.errorsOf("license");
-  const periodError = form.validFrom && form.validTo && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
+  const errors = context.errorsOf("販売許可");
+  const periodError = form.validFrom && form.validTo && !incomplete(form.validTo) && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
 
   const found = {
     license_type_code: !form.type,
-    valid_from: !form.validFrom,
-    valid_to: !form.validTo || Boolean(periodError),
+    valid_from: !form.validFrom || incomplete(form.validFrom),
+    valid_to: !form.validTo || incomplete(form.validTo) || Boolean(periodError),
     license_no: !form.licenseNo,
-    verified_on: !form.verifiedOn || form.verifiedOn > today,
+    verified_on: !form.verifiedOn || incomplete(form.verifiedOn) || form.verifiedOn > today,
   };
   const set = (patch: Partial<typeof form>, name: string) => {
     draft.set(patch);
-    context.fix([name]);
+    context.fix("販売許可", [name]);
   };
   const select = (key: string, fresh = false) =>
     discard.guard(() => {
       draft.reset();
       setSelectedKey(key);
       setShowErrors(false);
-      context.fix(Object.keys(found));
+      context.fix("販売許可", Object.keys(found));
       if (fresh) setNewCount((count) => count + 1);
     });
 
-  const complete = () => {
+  const complete = (action: string) => {
     setShowErrors(true);
     if (!Object.values(found).some(Boolean)) return true;
-    context.invalid("license");
+    context.invalid(action);
     return false;
   };
   const texts = {
@@ -121,9 +121,9 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const values = { valid_to: form.validTo, license_no: form.licenseNo, verified_on: form.verifiedOn };
 
   const register = () => {
-    if (!complete()) return;
+    if (!complete("販売許可を登録")) return;
     context.operate(
-      "license",
+      "販売許可を登録",
       async () => {
         await request(institutionUrl(detail.institution_code, "/licenses"), {
           method: "POST",
@@ -140,10 +140,10 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   };
 
   const change = (license: License) => {
-    if (!complete()) return;
+    if (!complete("販売許可を変更")) return;
     const path = `/licenses/${encodeURIComponent(license.license_type_code)}/${license.valid_from}`;
     context.operate(
-      "license",
+      "販売許可を変更",
       async () => {
         await request(institutionUrl(detail.institution_code, path), { method: "PUT", body: { version: license.version, ...values } });
         return { text: message("MSG-C14", { 対象: "販売許可" }).text, target: targetOf(license.license_type_code) };
@@ -224,6 +224,5 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   return {
     sections: [{ ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedKey }],
     actions,
-    revert,
   };
 }

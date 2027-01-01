@@ -50,12 +50,11 @@ export function InvoiceIssuerScreen() {
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
 
-  const reload = async () => {
-    record.failure.clear();
-    await record.reload();
-    draft.reset();
-    setShowErrors(false);
-  };
+  const reload = () =>
+    record.reload(() => {
+      draft.reset();
+      setShowErrors(false);
+    });
 
   return (
     <MasterEntryPage

@@ -83,9 +83,9 @@ export function ProductSections({ isNew, form, onChange, deviceClasses, taxCateg
         <fieldset className={styles.checks}>
           <legend>管理の要否</legend>
           <div>
-            <CheckField label="ロット番号管理要否" checked={form.lotManaged} onChange={(lotManaged) => onChange({ lotManaged })} />
-            <CheckField label="シリアル番号管理要否" checked={form.serialManaged} onChange={(serialManaged) => onChange({ serialManaged })} />
-            <CheckField label="使用期限管理要否" checked={form.expiryManaged} onChange={(expiryManaged) => onChange({ expiryManaged })} />
+            <CheckField label="ロット番号管理要否" text="要" checked={form.lotManaged} onChange={(lotManaged) => onChange({ lotManaged })} />
+            <CheckField label="シリアル番号管理要否" text="要" checked={form.serialManaged} onChange={(serialManaged) => onChange({ serialManaged })} />
+            <CheckField label="使用期限管理要否" text="要" checked={form.expiryManaged} onChange={(expiryManaged) => onChange({ expiryManaged })} />
           </div>
         </fieldset>
       </EntryWide>
@@ -130,7 +130,7 @@ export function PriceSection({ rows, form, onChange, showErrors, errors }: Price
       >
         <DateField label="適用開始日" required showErrors={showErrors} error={errors.valid_from || undefined}
           value={form.validFrom} onChange={(validFrom) => onChange({ validFrom })} />
-        <DateField label="適用終了日" error={errors.valid_to || endError(form.validFrom, form.validTo)}
+        <DateField label="適用終了日" showErrors={showErrors} error={errors.valid_to || endError(form.validFrom, form.validTo)}
           value={form.validTo} onChange={(validTo) => onChange({ validTo })} />
         <NumberField label="標準単価" required showErrors={showErrors} error={errors.standard_price || undefined} {...PRICE_RULE}
           unit="円" value={form.price} onChange={(price) => onChange({ price })} />

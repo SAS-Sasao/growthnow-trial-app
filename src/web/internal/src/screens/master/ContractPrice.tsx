@@ -6,7 +6,7 @@ import { ApprovalPage, DetailPane, message, useRetainedState } from "../../../..
 import { useDirty } from "../../../../shared/app/dirty";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
-import { useListSearch } from "../../../../shared/app/listSearch";
+import { stopAtHalfDate, useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { useOffices } from "../institutions";
@@ -74,24 +74,25 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
     canApprove,
     onSaved: () => {
       setStill(true);
-      if (listed) void list.reload();
+      return listed ? list.reload() : undefined;
     },
     onOpenNew: () => show("new"),
     onBack: () => navigate(screenPath("SC-21")),
   });
 
   const search = () => {
-    if (list.searching) return;
+    if (list.searching || stopAtHalfDate(list.cond)) return;
     failure.clear();
     setSearched(true);
     list.search(list.cond);
   };
 
   const reload = () => {
-    failure.clear();
-    operations.clearChecks();
-    draft.reset();
-    void record.reload();
+    record.reload(() => {
+      operations.clearChecks();
+      draft.reset();
+      if (listed) void list.reload();
+    });
   };
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
@@ -106,6 +107,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
       <ApprovalPage
         title="契約単価登録"
         actions={operations.actions.bar}
+        reading={record.reading}
         keys={{ search, clear: list.clear }}
         tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={

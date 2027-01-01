@@ -1,4 +1,5 @@
 // SC-06 の医療機関の項目。区画ごとの項目の並び・読んだ値との変換・送る本文・画面の確認
+import { incomplete } from "../../../../shared/screen/DateEntry";
 import { fullKanaError, phoneNumberError, postalCodeError } from "../../../../shared";
 import type { InstitutionDetail } from "./masterTypes";
 
@@ -140,5 +141,5 @@ export function problems(f: InstitutionForm, keys: readonly FormKey[]): FormKey[
     postalCode: postalCodeError(f.postalCode),
     phone: phoneNumberError(f.phone),
   };
-  return keys.filter((key) => (required.includes(key) && f[key] === "") || Boolean(broken[key]));
+  return keys.filter((key) => (required.includes(key) && (f[key] === "" || incomplete(f[key]))) || Boolean(broken[key]));
 }

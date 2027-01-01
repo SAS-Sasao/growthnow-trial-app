@@ -32,8 +32,10 @@ function add(shown: Shown, note: WindowNote): Shown {
   return { now, waiting: now ? push([now.note, ...waiting], note).slice(1) : push(waiting, note) };
 }
 
-function hintOf({ items, returnTo: name, onClose }: WindowNote): string {
-  if (!name) return onClose ? "Enter か Esc で閉じます。" : "Enter か Esc で閉じ、元の欄へ戻ります。";
+/** moved は、窓を出した後に画面を移ったとき */
+function hintOf({ items, returnTo: name, onClose }: WindowNote, moved: boolean): string {
+  if (moved || (!name && onClose)) return "Enter か Esc で閉じます。";
+  if (!name) return "Enter か Esc で閉じ、元の所へ戻ります。";
   return `Enter か Esc で閉じ、${items?.length ? `最初の誤りの欄（${name}）` : name}へ戻ります。`;
 }
 
@@ -43,8 +45,18 @@ export function NotifyProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   /** 閉じた窓の戻り先。続けて窓が出る間は待ち、先に閉じた方の戻り先を使う */
   const closed = useRef<{ name?: string; from: string; moves: boolean } | null>(null);
-  const notify = useCallback<Notify>((note) => setShown((now) => add(now, note)), []);
+  /** 知らせを出した画面の道筋。窓が出る前に画面を移ることがある */
+  const places = useRef(new WeakMap<WindowNote, string>());
+  const here = useRef(pathname);
+  useLayoutEffect(() => {
+    here.current = pathname;
+  }, [pathname]);
+  const notify = useCallback<Notify>((note) => {
+    places.current.set(note, here.current);
+    setShown((now) => add(now, note));
+  }, []);
   const note = shown.now?.note;
+  const from = (note && places.current.get(note)) ?? pathname;
   const quiet = !note && shown.waiting.length === 0;
 
   useLayoutEffect(() => {
@@ -75,10 +87,10 @@ export function NotifyProvider({ children }: { children: ReactNode }) {
           text={note.text}
           target={note.target}
           items={note.items}
-          hint={hintOf(note)}
+          hint={hintOf(note, from !== pathname)}
           onAnswer={() => {
             if (!closed.current?.name) {
-              closed.current = { name: note.returnTo, from: pathname, moves: note.onClose !== undefined && !note.returnTo };
+              closed.current = { name: note.returnTo, from, moves: note.onClose !== undefined && !note.returnTo };
             }
             setShown((now) => (now.now?.note === note ? take(now, now.waiting) : now));
             note.onClose?.();

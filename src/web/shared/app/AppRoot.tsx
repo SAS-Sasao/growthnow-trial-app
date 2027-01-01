@@ -132,6 +132,7 @@ function Screens({ side, audience, menuScreen, screens = [], catalog }: AppRootP
 /** 見出しとメニューの土台に、ログインしている人と使える画面を渡す */
 function Shell(props: AppRootProps) {
   const { state } = useSession();
+  const { pathname } = useLocation();
   const me = state.status === "authed" ? state.me : null;
   return (
     <ShellProvider
@@ -146,6 +147,7 @@ function Shell(props: AppRootProps) {
       }
       passwordChangeTo="/password"
       loginTo="/login"
+      screenId={screenOf(pathname, props.side)}
       helpHidden={!me}
       menu={props.menu.map((group) => ({
         label: group.label,

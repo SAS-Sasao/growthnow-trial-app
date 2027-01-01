@@ -14,16 +14,16 @@ export interface BlockContext {
   detail: InstitutionDetail | null;
   busy: boolean;
   /**
-   * API を 1 回呼び、返った文を知らせて読み直す。block は API の項目の誤りを出す区画、
+   * API を 1 回呼び、返った文を知らせて読み直す。action は操作の名前（ボタンと同じ。保存するタブは screen/SectionTabs.ts の表で決まる）、
    * texts はその操作の誤りの文、after は成功の後の入れ直し
    */
-  operate: (block: string, run: () => Promise<string | Done>, texts?: Texts | ((error: ApiError) => Texts), after?: () => void) => void;
-  /** その区画の操作で API が返した項目ごとの誤り */
-  errorsOf: (block: string) => Readonly<Record<string, string>>;
-  /** 画面の確認で誤りがあったとき。block は誤りのあった区画 */
-  invalid: (block: string) => void;
-  /** 直した項目の、API が返した誤りを消す */
-  fix: (names: readonly string[]) => void;
+  operate: (action: string, run: () => Promise<string | Done>, texts?: Texts | ((error: ApiError) => Texts), after?: () => Promise<unknown> | void) => void;
+  /** そのタブを保存する操作で API が返した項目ごとの誤り */
+  errorsOf: (tab: string) => Readonly<Record<string, string>>;
+  /** 画面の確認で誤りがあったとき。action は押した操作の名前 */
+  invalid: (action: string) => void;
+  /** 直した項目の、API が返した誤りを消す。tab は直した欄のあるタブ */
+  fix: (tab: string, names: readonly string[]) => void;
 }
 
 /** 1 つのタブの中身 */
@@ -37,14 +37,14 @@ export interface TabSection {
   errors: number;
   /** 表のあるタブで選んでいる行 */
   row?: string;
+  /** 「読み直す」を押した後、入れかけを捨てて読んだ値にする */
+  revert: () => void;
 }
 
 export interface Block {
   sections: readonly TabSection[];
   /** どれを帯に出すかは、開いているタブで画面が決める */
   actions: Action[];
-  /** 「読み直す」を押した後、入れかけを捨てて読んだ値にする */
-  revert: () => void;
 }
 
 export const institutionUrl = (code: string, path = "") => `/api/internal/institutions/${encodeURIComponent(code)}${path}`;

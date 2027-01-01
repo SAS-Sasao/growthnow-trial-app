@@ -20,6 +20,10 @@ export interface AppShellProps {
   centered?: boolean;
   /** 上の帯を出さない（ログインの画面だけ）。画面の名前（h1）は中身が持つ（SC-11） */
   bare?: boolean;
+  /** 仮のパスワードの案内を、画面の中身の側で出す（パスワード変更） */
+  ownNotice?: boolean;
+  /** ヘルプに渡す画面の番号。省くと、道筋から決めた今の画面 */
+  screenId?: string;
   /** 使わない（左の縦のメニューをなくした）。渡している所を直したら消す */
   hideMenu?: boolean;
   /** 見出しの右に足すもの（セッションの期限・ログアウト） */
@@ -27,12 +31,12 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-/** 新しいタブで開くヘルプの URL。印を付け、開いた側で「開いた画面へ戻る」を出す（SC-34） */
-export const newTabHelp = (helpTo: string) => (helpTo === "/help" ? "/help?tab=1" : helpTo);
+/** 上の帯の入口と F1 で開くヘルプの URL。印（tab）に元の画面の番号を入れ、開いた側で使い方と「開いた画面へ戻る」を出す（SC-34） */
+export const HelpAddress = createContext("/help");
 
-export function AppShell({ title, number, anonymous, centered, bare, headerTools, children }: AppShellProps) {
+export function AppShell({ title, number, anonymous, centered, bare, headerTools, ownNotice, screenId, children }: AppShellProps) {
   const { pathname } = useLocation();
-  const { user, notices, helpTo, helpHidden, passwordChangeTo, loginTo, sessionExpired } = useShell();
+  const { user, notices, helpTo, helpHidden, passwordChangeTo, loginTo, sessionExpired, screenId: current } = useShell();
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -44,6 +48,7 @@ export function AppShell({ title, number, anonymous, centered, bare, headerTools
   if (restricted && !open.includes(pathname)) {
     return <Navigate to={passwordChangeTo} replace />;
   }
+  const helpAddress = helpTo === "/help" ? `/help?tab=${screenId ?? current ?? ""}` : helpTo;
   const shownUser = anonymous ? null : user;
 
   return (
@@ -62,7 +67,7 @@ export function AppShell({ title, number, anonymous, centered, bare, headerTools
             {!anonymous && notices !== undefined && <div className={styles.notices}>知らせ {notices}</div>}
             {/* 新しいタブで開き、今の画面の入力をそのまま残す */}
             {!anonymous && !helpHidden && pathname !== helpTo && (
-              <Link to={newTabHelp(helpTo)} target="_blank">
+              <Link to={helpAddress} target="_blank">
                 ヘルプ・問合せ窓口
               </Link>
             )}
@@ -71,7 +76,7 @@ export function AppShell({ title, number, anonymous, centered, bare, headerTools
         </header>
       )}
       <main className={styles.main} data-centered={centered || undefined}>
-        {restricted && <Message {...messageForCode("PASSWORD_CHANGE_REQUIRED")} />}
+        {restricted && !ownNotice && <Message {...messageForCode("PASSWORD_CHANGE_REQUIRED")} />}
         {!anonymous && sessionExpired && (
           <Message {...messageForCode("UNAUTHENTICATED")}>
             <Link to={loginTo}>ログインに戻る</Link>
@@ -83,7 +88,9 @@ export function AppShell({ title, number, anonymous, centered, bare, headerTools
             <dd>{number.value}</dd>
           </dl>
         )}
-        <BackSlot.Provider value={backSlot}>{children}</BackSlot.Provider>
+        <HelpAddress.Provider value={helpAddress}>
+          <BackSlot.Provider value={backSlot}>{children}</BackSlot.Provider>
+        </HelpAddress.Provider>
       </main>
     </div>
   );

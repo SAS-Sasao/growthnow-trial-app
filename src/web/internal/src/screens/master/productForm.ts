@@ -1,4 +1,5 @@
 // SC-07 の区画の入力の値と、送る形・画面の確認
+import { incomplete } from "../../../../shared/screen/DateEntry";
 import { fullKanaError, numberError } from "../../../../shared/validation";
 import { NO_END, PRICE_RULE, endError } from "./edits";
 
@@ -120,7 +121,7 @@ const REQUIRED = ["productCode", "productName", "classCode", "taxCode", "salesUn
 /** 画面の確認で誤りのある欄（必須の空と形）。重なりや GS1 バーコード番号の必須は API が確かめる */
 export function productWrong(form: ProductForm): string[] {
   const wrong: (keyof ProductForm)[] = REQUIRED.filter((name) => form[name] === "");
-  if (form.salesStatus === "販売終了" && form.discontinuedOn === "") wrong.push("discontinuedOn");
+  if (form.salesStatus === "販売終了" && (form.discontinuedOn === "" || incomplete(form.discontinuedOn))) wrong.push("discontinuedOn");
   if (fullKanaError(form.productNameKana)) wrong.push("productNameKana");
   if (gtinError(form.gtin)) wrong.push("gtin");
   if (form.unitsPerSalesUnit !== "" && numberError(form.unitsPerSalesUnit, { min: 1 })) wrong.push("unitsPerSalesUnit");
@@ -166,8 +167,8 @@ export const PRICE_API_NAMES: Readonly<Record<keyof PriceForm, string>> = {
 
 export function priceWrong(form: PriceForm): string[] {
   const wrong: string[] = [];
-  if (form.validFrom === "") wrong.push("valid_from");
-  if (endError(form.validFrom, form.validTo)) wrong.push("valid_to");
+  if (form.validFrom === "" || incomplete(form.validFrom)) wrong.push("valid_from");
+  if (incomplete(form.validTo) || endError(form.validFrom, form.validTo)) wrong.push("valid_to");
   if (form.price === "" || numberError(form.price, PRICE_RULE)) wrong.push("standard_price");
   return wrong;
 }

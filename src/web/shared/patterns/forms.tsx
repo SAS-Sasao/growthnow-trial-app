@@ -65,7 +65,7 @@ export function SelfEntryPage({
   result,
   anonymous,
   ...frame
-}: FrameProps & { sections: ReactNode; result?: ReactNode; anonymous?: boolean }) {
+}: FrameProps & { sections: ReactNode; result?: ReactNode; anonymous?: boolean; ownNotice?: boolean }) {
   return (
     <PageFrame {...frame} anonymous={anonymous} pattern="PT-13" centered>
       <Zone name="入力" narrow>
@@ -83,7 +83,7 @@ export function GuidePage({
   guide,
   fill,
   ...frame
-}: FrameProps & { guide: ReactNode; anonymous?: boolean; centered?: boolean; headerTools?: ReactNode; fill?: boolean }) {
+}: FrameProps & { guide: ReactNode; anonymous?: boolean; centered?: boolean; headerTools?: ReactNode; screenId?: string; fill?: boolean }) {
   return (
     <PageFrame {...frame} pattern="PT-14">
       <Zone name="案内" fill={fill}>

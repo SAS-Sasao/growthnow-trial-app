@@ -27,6 +27,8 @@ export interface Calendar {
 export interface BusinessValue {
   business: boolean;
   holidayName: string;
+  /** 祝日名を入れたために休みになった日。祝日名を消すと営業日に戻す。送らない */
+  byHoliday?: boolean;
 }
 
 /** 日ごとの入れかけ */
@@ -55,6 +57,12 @@ export const loadedBusiness = (calendar: Calendar, date: string): BusinessValue 
 };
 
 export const loadedOperating = (calendar: Calendar, date: string): boolean => calendar.centerDays.get(date)?.is_operating ?? false;
+
+/** 祝日名は休みの日だけが持つので、営業日に入れたら休みにする。消したら、そのために休みになった日だけを営業日に戻す（DC-250） */
+export function withHolidayName(value: BusinessValue, holidayName: string): BusinessValue {
+  if (holidayName === "") return { business: value.business || value.byHoliday === true, holidayName };
+  return { business: false, holidayName, byHoliday: value.business || value.byHoliday };
+}
 
 /** 登録の無い日の既定（DC-183） */
 export const isDefaultBusiness = (date: string, value: BusinessValue) => value.business === !isWeekend(date) && value.holidayName === "";
