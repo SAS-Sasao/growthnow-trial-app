@@ -8,6 +8,8 @@ export interface BusinessDay {
   holiday_name?: string | null;
   version?: number;
   is_default: boolean;
+  /** 版は、ほかの人の直しと重なる前の物 */
+  held?: boolean;
 }
 
 export interface CenterDay {
@@ -15,6 +17,8 @@ export interface CenterDay {
   is_operating: boolean;
   version?: number;
   is_default: boolean;
+  /** 版は、ほかの人の直しと重なる前の物 */
+  held?: boolean;
 }
 
 export interface Calendar {
@@ -109,7 +113,25 @@ export function keepCalendarEdits(edits: CalendarEdits, calendar: Calendar): Cal
   return next;
 }
 
-/** 既定に戻した日は登録を消し（delete_dates）、ほかは版を付けて送る。空の一覧は送らない */
+/** 変えた日の登録がほかの人の直しで変わっていたら、その日は直し始めたときの版のまま持つ（DC-253） */
+function holdDays<T extends BusinessDay | CenterDay>(edited: object, before: ReadonlyMap<string, T>, found: ReadonlyMap<string, T>, valueOf: (day: T) => string) {
+  return new Map(
+    [...found].map(([date, day]) => {
+      const old = before.get(date);
+      const overlapped = date in edited && old && old.version !== day.version && (old.held || valueOf(old) !== valueOf(day));
+      return [date, overlapped ? { ...day, version: old.version, held: true } : day];
+    }),
+  );
+}
+
+/** before は出していた暦、found は読み直した暦、edits は残す入れかけ */
+export const holdCalendar = (before: Calendar, found: Calendar, edits: CalendarEdits): Calendar => ({
+  ...found,
+  business: holdDays(edits.business, before.business, found.business, (d) => `${d.is_business_day} ${d.holiday_name ?? ""}`),
+  centerDays: holdDays(edits.center, before.centerDays, found.centerDays, (d) => String(d.is_operating)),
+});
+
+/** 既定に戻した日は登録を消し（delete_dates）、ほかは版を付けて送る。消すときは版を見ないので、重なった日（held）は消さずに送る。空の一覧は送らない */
 function body<T>(days: T[], deletes: string[]) {
   return { days: days.length > 0 ? days : undefined, delete_dates: deletes.length > 0 ? deletes : undefined };
 }
@@ -119,7 +141,7 @@ export function saveBusiness(calendar: Calendar, edits: CalendarEdits) {
   const deletes: string[] = [];
   for (const [date, value] of Object.entries(edits.business)) {
     const saved = calendar.business.get(date);
-    if (saved && !saved.is_default && isDefaultBusiness(date, value)) deletes.push(date);
+    if (saved && !saved.held && !saved.is_default && isDefaultBusiness(date, value)) deletes.push(date);
     else {
       days.push({
         calendar_date: date,
@@ -137,7 +159,7 @@ export function saveCenter(calendar: Calendar, edits: CalendarEdits) {
   const deletes: string[] = [];
   for (const [date, operating] of Object.entries(edits.center)) {
     const saved = calendar.centerDays.get(date);
-    if (saved && !saved.is_default && defaultOperating(calendar, date) === operating) deletes.push(date);
+    if (saved && !saved.held && !saved.is_default && defaultOperating(calendar, date) === operating) deletes.push(date);
     else days.push({ calendar_date: date, is_operating: operating, version: saved?.version });
   }
   return request("/api/internal/center-operating-days", {

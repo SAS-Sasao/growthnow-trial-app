@@ -31,6 +31,7 @@ import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
 import { incomplete } from "../../../shared/screen/DateEntry";
+import { hold, versionOf, type Held } from "../../../shared/screen/DraftVersion";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
 import { primaryOf } from "../../../shared/screen/KeyBar";
@@ -133,7 +134,7 @@ export function UsersScreen() {
   const [roles, setRoles] = useState<readonly RoleRow[]>([]);
   const [selected, setSelected] = useState<Selected>({ isNew: true, still: true });
   // form は区画に入れている値、saved は読んだ値
-  const [{ form, saved }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM });
+  const [{ form, saved, held }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM, held: {} as Held });
   const [showErrors, setShowErrors] = useState(false);
   const [suspendedOn, setSuspendedOn] = useState(todayJst);
   /** 新しく入れる操作をした回数。登録の欄の最初の欄へ移る合図 */
@@ -164,7 +165,7 @@ export function UsersScreen() {
     pane.current += 1;
     setReading(false);
     setSelected(next);
-    setValues({ form: values, saved: values });
+    setValues({ form: values, saved: values, held: {} });
     setShowErrors(false);
     setSuspendedOn(todayJst());
   };
@@ -200,7 +201,10 @@ export function UsersScreen() {
       if (asked !== pane.current) return null;
       const loaded = formOf(found);
       setSelected({ isNew: false, detail: found, still: true });
-      setValues((now) => ({ form: keepEdits(now.form, now.saved, loaded, sent), saved: loaded }));
+      setValues((now) => {
+        const kept = keepEdits(now.form, now.saved, loaded, sent);
+        return { form: kept, saved: loaded, held: hold({ ...now, form: kept, loaded, version: detail?.version }) };
+      });
       setShowErrors(false);
       return null;
     } catch (error) {
@@ -260,10 +264,13 @@ export function UsersScreen() {
     );
   };
 
+  /** 区画の値を送る操作の版。ほかの人の直しと重なった欄は、直し始めたときの版（DC-253） */
+  const versionFor = (keys: readonly (keyof UserForm)[]) => versionOf({ form, saved, held, version: detail?.version, keys });
+
   const change = (user: UserDetail) => {
     if (!complete(false)) return;
     operate(
-      () => post(user.user_id, "", updateBody(form, user.version), "PUT"),
+      () => post(user.user_id, "", updateBody(form, versionFor(CHANGE_FIELDS)), "PUT"),
       message("MSG-C14", { 対象: "利用者" }).text,
       { DUPLICATE_KEY: DUPLICATE, MASTER_NOT_FOUND: NO_MASTER },
       CHANGE_FIELDS,
@@ -324,7 +331,7 @@ export function UsersScreen() {
       },
       onClick: () =>
         operate(
-          () => post(id, "/roles", { version, role_codes: form.roles }, "PUT"),
+          () => post(id, "/roles", { version: versionFor(["roles"]), role_codes: form.roles }, "PUT"),
           "役割を割り当てました。本人がログインし直すと、新しい役割で使えます",
           { ROLE_NOT_ALLOWED: NOT_ALLOWED },
           ["roles"],

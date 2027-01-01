@@ -6,15 +6,20 @@ import { incomplete } from "../../../../shared/screen/DateEntry";
 import { countWrong, institutionUrl, type Block, type BlockContext, type TabSection } from "./block";
 import { useDraft } from "./masterDraft";
 
+const FIELDS = ["status", "consentedOn", "title"] as const;
+
 export function useConsent(context: BlockContext, editable: boolean): Block {
   const { detail } = context;
   const consent = detail?.short_expiry_consent;
   const registered = Boolean(consent?.consent_status);
-  const draft = useDraft({
-    status: consent?.consent_status ?? "",
-    consentedOn: consent?.consented_on ?? "",
-    title: consent?.consenter_title ?? "",
-  });
+  const draft = useDraft(
+    {
+      status: consent?.consent_status ?? "",
+      consentedOn: consent?.consented_on ?? "",
+      title: consent?.consenter_title ?? "",
+    },
+    registered ? consent?.version : undefined,
+  );
   const [showErrors, setShowErrors] = useState(false);
   const section: TabSection = { tab: "90 日未満の了承", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
   if (!detail) return { sections: [section], actions: [] };
@@ -42,7 +47,7 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
         await request(institutionUrl(detail.institution_code, "/short-expiry-consent"), {
           method: "PUT",
           body: {
-            version: registered ? consent?.version : undefined,
+            version: draft.versionOf(FIELDS),
             consent_status: form.status,
             consented_on: form.consentedOn,
             consenter_title: form.title,
@@ -55,7 +60,7 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
       },
       { MASTER_NOT_FOUND: message("MSG-C22", { 対象: "医療機関" }) },
       () => {
-        draft.settle(["status", "consentedOn", "title"]);
+        draft.settle(FIELDS);
         setShowErrors(false);
       },
     );

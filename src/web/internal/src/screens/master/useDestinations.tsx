@@ -56,7 +56,7 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   const destinations = detail?.destinations ?? [];
   const [selectedCode, setSelectedCode] = useState("");
   const selected = destinations.find((d) => d.destination_code === selectedCode);
-  const draft = useDraft(formOf(selected), selected?.destination_code ?? "new");
+  const draft = useDraft(formOf(selected), selected?.version, selected?.destination_code ?? "new");
   const [showErrors, setShowErrors] = useState(false);
   const dirty = editable && draft.dirty;
   const discard = useDiscardConfirm(dirty);
@@ -128,7 +128,7 @@ export function useDestinations(context: BlockContext, editable: boolean, center
       async () => {
         await request(`/api/internal/destinations/${encodeURIComponent(destination.destination_code)}`, {
           method: "PUT",
-          body: { version: destination.version, ...bodyOf(form) },
+          body: { version: draft.versionOf(Object.keys(form) as (keyof Form)[]), ...bodyOf(form) },
         });
         return { text: message("MSG-C14", { 対象: "納品先" }).text, target };
       },

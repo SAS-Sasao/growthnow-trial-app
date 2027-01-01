@@ -1,5 +1,6 @@
 // SC-06 の医療機関の項目。区画ごとの項目の並び・読んだ値との変換・送る本文・画面の確認
 import { incomplete } from "../../../../shared/screen/DateEntry";
+import type { Version } from "../../../../shared/screen/DraftVersion";
 import { fullKanaError, phoneNumberError, postalCodeError } from "../../../../shared";
 import type { InstitutionDetail } from "./masterTypes";
 
@@ -106,7 +107,7 @@ function body(f: InstitutionForm) {
 }
 
 export const createBody = (f: InstitutionForm) => ({ institution_code: f.code, ...body(f) });
-export const updateBody = (f: InstitutionForm, version: number) => ({ version, ...body(f) });
+export const updateBody = (f: InstitutionForm, version: Version) => ({ version, ...body(f) });
 
 /** API の項目の名前。返った誤りを欄の下に出し、タブごとに数えるために使う */
 export const API_NAMES: Readonly<Record<FormKey, string>> = {

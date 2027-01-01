@@ -23,7 +23,7 @@ export function useContractPane(initial: Opened) {
     return { history, row: history.find((r) => r.valid_from === key!.validFrom) };
   });
   const row = key ? (record.data?.row ?? null) : null;
-  const draft = useDraft(row ? contractFormOf(row) : EMPTY_CONTRACT, row ? rowKeyOf(row) : "new");
+  const draft = useDraft(row ? contractFormOf(row) : EMPTY_CONTRACT, row?.version, row ? rowKeyOf(row) : "new");
   const isNew = opened === "new";
 
   return {

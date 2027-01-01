@@ -1,5 +1,6 @@
 // 契約単価の行・条件・区画の入力の値と、API の呼び出し（API-057〜061。SC-08・21）。商品と請求先の引き口は masterLookups.ts
 import { incomplete } from "../../../../shared/screen/DateEntry";
+import type { Version } from "../../../../shared/screen/DraftVersion";
 import { numberError, type DateRange, type StatusValue } from "../../../../shared";
 import { readAll, request } from "../../../../shared/app/api";
 import type { Page } from "../../../../shared/app/types";
@@ -122,10 +123,10 @@ export const createContract = (form: ContractForm) =>
 const pathOf = (r: ContractRow) =>
   `${CONTRACTS}/${encodeURIComponent(r.institution_code)}/${encodeURIComponent(r.product_code)}/${r.valid_from}`;
 
-export const updateContract = (r: ContractRow, form: ContractForm) =>
+export const updateContract = (r: ContractRow, form: ContractForm, version: Version) =>
   request(pathOf(r), {
     method: "PUT",
-    body: { version: r.version, valid_to: form.validTo || NO_END, contract_price: Number(form.price) },
+    body: { version, valid_to: form.validTo || NO_END, contract_price: Number(form.price) },
   });
 
 export const approveContract = (r: ContractRow) =>

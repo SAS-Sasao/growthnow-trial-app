@@ -32,6 +32,9 @@ const TEXTS: Readonly<Record<string, ScreenText>> = {
   MASTER_NOT_FOUND: message("MSG-C22", { 対象: "医療機関か商品" }),
 };
 
+/** 契約単価を変更のときに送る項目 */
+const CHANGE_FIELDS = ["price", "validTo"] as const;
+
 /** 入力の値と、API での欄の名前 */
 const API_NAMES: Readonly<Record<keyof ContractForm, string>> = {
   institution: "institution_code",
@@ -104,7 +107,14 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
     );
 
   const update = (target: ContractRow) =>
-    checked(() => run(() => updateContract(target, form), message("MSG-C14", { 対象: "契約単価" }).text, ["price", "validTo"], targetOf(target)));
+    checked(() =>
+      run(
+        () => updateContract(target, form, draft.versionOf(CHANGE_FIELDS)),
+        message("MSG-C14", { 対象: "契約単価" }).text,
+        CHANGE_FIELDS,
+        targetOf(target),
+      ),
+    );
 
   const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", [], targetOf(target), () =>
       // 承認した契約単価は差し戻せないので、途中まで入れた理由は捨てる
