@@ -5,6 +5,7 @@ import {
   DateField,
   EntryFact,
   EntrySplit,
+  FieldRound,
   SelectField,
   StatusMark,
   TextField,
@@ -210,7 +211,7 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
         />
       }
     >
-      {fields}
+      <FieldRound value={draft.round}>{fields}</FieldRound>
       {discard.dialog}
     </EntrySplit>
   );

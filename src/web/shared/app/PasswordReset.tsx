@@ -36,6 +36,8 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  /** 設定できて欄を空に戻した回数。触っていない扱いに戻し、必須の誤りを出さない */
+  const [cleared, setCleared] = useState(0);
   const [showErrors, setShowErrors] = useState(false);
   const [policyError, setPolicyError] = useState(false);
   const [mismatch, setMismatch] = useState(false);
@@ -86,6 +88,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
       await request("/api/auth/password-reset/confirm", { method: "POST", body: { token, new_password: password } });
       setPassword("");
       setConfirm("");
+      setCleared((n) => n + 1);
       setShowErrors(false);
       // 完了の窓を閉じると、ログインの画面へ移る（SC-31）
       notify({ ...DONE, onClose: () => navigate("/login") });
@@ -129,6 +132,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
                 showErrors={showErrors}
                 error={policyError ? PASSWORD_POLICY : undefined}
                 autoComplete="new-password"
+                resetKey={cleared}
                 sendKey={sent}
                 hint={PASSWORD_HINT}
               />
@@ -140,6 +144,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
                 showErrors={showErrors}
                 error={mismatch ? PASSWORD_MISMATCH : undefined}
                 autoComplete="new-password"
+                resetKey={cleared}
                 sendKey={sent}
               />
             </>

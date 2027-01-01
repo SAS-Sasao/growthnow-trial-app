@@ -4,6 +4,7 @@ import {
   DataTable,
   EntryFact,
   EntrySplit,
+  FieldRound,
   SelectField,
   StatusMark,
   TextField,
@@ -188,7 +189,7 @@ export function useDestinations(context: BlockContext, editable: boolean, center
         />
       }
     >
-      {fields}
+      <FieldRound value={draft.round}>{fields}</FieldRound>
       {discard.dialog}
     </EntrySplit>
   );

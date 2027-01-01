@@ -2,7 +2,7 @@
 // 新しく入れるために開いたときは、一覧を「探す」まで出さない（DC-156）
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { ApprovalPage, DetailPane, message, useRetainedState } from "../../../../shared";
+import { ApprovalPage, DetailPane, FieldRound, message, useRetainedState } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
@@ -152,20 +152,22 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
             onReload={failure.stale ? reload : undefined}
           >
             {row || isNew ? (
-              <ContractPane
-                row={row}
-                history={pane.history}
-                form={draft.form}
-                onChange={operations.change}
-                editable={canEnter && row?.approval_status !== "承認"}
-                rejectable={canApprove && row?.approval_status === "入力"}
-                actions={operations.actions.pane}
-                offices={offices}
-                nameOf={nameOf}
-                showErrors={operations.showErrors}
-                rejectError={operations.rejectError}
-                errors={record.errorsOf("contract")}
-              />
+              <FieldRound value={draft.round}>
+                <ContractPane
+                  row={row}
+                  history={pane.history}
+                  form={draft.form}
+                  onChange={operations.change}
+                  editable={canEnter && row?.approval_status !== "承認"}
+                  rejectable={canApprove && row?.approval_status === "入力"}
+                  actions={operations.actions.pane}
+                  offices={offices}
+                  nameOf={nameOf}
+                  showErrors={operations.showErrors}
+                  rejectError={operations.rejectError}
+                  errors={record.errorsOf("contract")}
+                />
+              </FieldRound>
             ) : (
               unread && <p>{unread}</p>
             )}

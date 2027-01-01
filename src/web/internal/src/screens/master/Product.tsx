@@ -1,7 +1,7 @@
 // SC-07 商品マスタ登録。?code= があればその商品を直し、無ければ新しく登録する
 import { useEffect, useId, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, type Action } from "../../../../shared";
+import { EntrySheet, FieldRound, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, type Action } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
@@ -232,16 +232,18 @@ function ProductEntry({ code }: { code: string }) {
             </TabPanel>
             <TabPanel tabs={tabsId} name={PRICE_TAB} current={tab}>
               {detail && (
-                <PriceSection
-                  rows={detail.standard_prices ?? []}
-                  form={price.form}
-                  onChange={(patch) => {
-                    record.fix(PRICE_TAB, (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
-                    price.set(patch);
-                  }}
-                  showErrors={checkedTab === PRICE_TAB}
-                  errors={errorsOf[PRICE_TAB]}
-                />
+                <FieldRound value={price.round}>
+                  <PriceSection
+                    rows={detail.standard_prices ?? []}
+                    form={price.form}
+                    onChange={(patch) => {
+                      record.fix(PRICE_TAB, (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
+                      price.set(patch);
+                    }}
+                    showErrors={checkedTab === PRICE_TAB}
+                    errors={errorsOf[PRICE_TAB]}
+                  />
+                </FieldRound>
               )}
             </TabPanel>
           </EntrySheet>

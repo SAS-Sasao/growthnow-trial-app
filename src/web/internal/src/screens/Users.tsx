@@ -5,6 +5,7 @@ import {
   CodeField,
   DataTable,
   DetailPane,
+  FieldRound,
   SearchDetailPage,
   SearchPanel,
   SelectField,
@@ -141,6 +142,8 @@ export function UsersScreen() {
   const [created, setCreated] = useState<string | null>(null);
   /** 新しく入れる操作をした回数。登録の欄の最初の欄へ移る合図 */
   const [newCount, setNewCount] = useState(0);
+  /** 欄の中身を入れ替えた回数（FieldRound に渡す） */
+  const [round, setRound] = useState(0);
   /** 区画を替えた回数。遅れて届いた応答で、別の利用者の区画を書き換えない */
   const pane = useRef(0);
   const started = useRef(false);
@@ -167,6 +170,7 @@ export function UsersScreen() {
     pane.current += 1;
     setReading(false);
     setSelected(next);
+    setRound((count) => count + 1);
     setValues({ form: values, saved: values, held: {} });
     setShowErrors(false);
     setCreated(null);
@@ -540,22 +544,24 @@ export function UsersScreen() {
               newCount={newCount}
               onReload={reloadable && (failure.stale || created !== null) ? () => refresh(reloadable) : undefined}
             >
-              <UserPane
-                detail={detail}
-                form={form}
-                onChange={(patch) => {
-                  setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
-                  failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
-                }}
-                roles={roles}
-                offices={offices}
-                showErrors={showErrors}
-                errors={failure.fields}
-                suspendedOn={suspendedOn}
-                onSuspendedOn={setSuspendedOn}
-                today={todayJst()}
-                actions={operations}
-              />
+              <FieldRound value={round}>
+                <UserPane
+                  detail={detail}
+                  form={form}
+                  onChange={(patch) => {
+                    setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
+                    failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
+                  }}
+                  roles={roles}
+                  offices={offices}
+                  showErrors={showErrors}
+                  errors={failure.fields}
+                  suspendedOn={suspendedOn}
+                  onSuspendedOn={setSuspendedOn}
+                  today={todayJst()}
+                  actions={operations}
+                />
+              </FieldRound>
             </DetailPane>
         }
       />
