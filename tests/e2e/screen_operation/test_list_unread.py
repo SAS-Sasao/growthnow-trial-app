@@ -250,6 +250,21 @@ def test_登録した利用者を読めないまま_新しく入れ直せる(sig
     expect(button(made.page, made.button).first).to_be_visible()
 
 
+@pytest.mark.e2e
+def test_登録した契約単価を読めないまま_F2_を押すと空の新規になる(sign_in):
+    """登録の済んだ値を新しい欄に残さない。残ると、そのまま F9 で同じ中身をもう一度送る。"""
+    made = _new_price(sign_in)
+    press(made.page, "F9")
+    close(made.page)
+    press(made.page, "F2")
+    area = made.page.get_by_role("region", name="契約単価", exact=True)
+    for name in ("医療機関", "商品", "適用開始日", "契約単価"):
+        expect(field(area, name)).to_have_value("")
+    press(made.page, "F9")
+    expect(window(made.page, "エラー")).to_contain_text("入力に誤りがあります")
+    assert len(made.server.sent("POST")) == 1
+
+
 # ---------------------------------------------------------------- 探す・ページ送り
 LISTS = {
     "利用者・権限管理": ("SC-22", None, USERS, {**USER, "display_name": "架空 社員", "roles": [], "last_login_at": None}),

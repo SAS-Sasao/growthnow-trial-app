@@ -8,7 +8,8 @@ from playwright.sync_api import expect
 from pytest_bdd import given, parsers, then, when
 
 from e2e_screen_operation_kit import field, press, window
-from test_tab_input_kept import INSTITUTION, bind, enter, open_tab, panel
+from test_tab_input_kept import INSTITUTION, bind, enter, open_tab, page_of, panel
+from test_working_fields import BILLING
 
 
 @bind("与信限度額は、カンマ付きでも全角でも入れられ、数字だけで送る")
@@ -20,6 +21,8 @@ def test_カンマ付きと全角を受ける():
 def _limit(sign_in):
     def install(server):
         server.on("GET", r"/api/internal/institutions/H0001$", (200, {**INSTITUTION, "credit_limit": {"credit_limit": 1000, "version": 1}}))
+        server.on("GET", r"/api/internal/billing-parties/B0001$", (200, BILLING))      # 「基本」のタブの請求先の名前
+        server.on("GET", r"/api/internal/billing-parties\?", page_of([BILLING]))
         server.on("PUT", r"/credit-limit$", (200, {}))
 
     page, server = enter(sign_in, "経理", "/sc-06?code=H0001", install)
@@ -65,4 +68,13 @@ def test_カンマを打つ途中は誤りにせず_桁の合わないまま離�
     expect(limit.box).to_have_attribute("aria-invalid", "true")
     press(limit.page, "F9")
     expect(window(limit.page, "エラー")).to_be_visible()
+    assert limit.server.sent("PUT") == []
+
+
+@pytest.mark.e2e
+def test_カンマを打つ途中で保存したら_誤りの窓に欄の名前が出る(sign_in):
+    limit = _limit(sign_in)
+    type_in(limit, "1,00")
+    press(limit.page, "F9")
+    expect(window(limit.page, "エラー").get_by_role("listitem")).to_have_text(["与信限度額: 半角の数字で入れてください。"])
     assert limit.server.sent("PUT") == []
