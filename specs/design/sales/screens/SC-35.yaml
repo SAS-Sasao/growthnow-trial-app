@@ -33,7 +33,7 @@ fields:
 - {name: 日付, area: 営業日カレンダー, io: 表示, maps_to: 営業日カレンダー.日付, type: date}
 - {name: 曜日, area: 営業日カレンダー, io: 表示, type: string(2)}
 - {name: 営業日, area: 営業日カレンダー, io: 入力, maps_to: 営業日カレンダー.営業日, type: boolean, required: true}
-- {name: 祝日名, area: 営業日カレンダー, io: 入力, maps_to: 営業日カレンダー.祝日名, type: string(40), check: 祝日のときだけ入れる。欄は全部の日に出し、営業日に祝日名を入れたら休みに変え、営業日に戻したら祝日名を空にする}
+- {name: 祝日名, area: 営業日カレンダー, io: 入力, maps_to: 営業日カレンダー.祝日名, type: string(40), check: 祝日のときだけ入れる。欄は全部の日に出し、営業日に祝日名を入れたら休みに変え、営業日に戻したら祝日名を空にする。祝日名を消したときは、祝日名を入れて休みに変わった日だけを営業日に戻す（自分で休みにした日と、休みで登録してある日は休みのまま）}
 - {name: 既定の印, area: 営業日カレンダー, io: 表示, type: string(4), check: 登録の無い日に「既定」と出す}
 - {name: 出している年と月, area: 対象の年, io: 表示, type: string(10), check: 「2027 年 1 月」のように出す}
 - {name: 日付, area: センター稼働日, io: 表示, maps_to: センター稼働日.日付, type: date}
