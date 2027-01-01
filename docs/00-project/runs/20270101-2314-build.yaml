@@ -15,10 +15,18 @@ stages:
   - {stage: "画面の試験を先に（シナリオ 8 本と、シナリオに書いていない決まり）", red: "架空の応答で、直す前の画面に当てて 47 件のうち 40 件が赤。7 件は、今の動きを変えないことの確かめ"}
   - {stage: "確定済みの試験の期待の直し（標準単価・契約単価を打ったままの形で見ていた 3 か所）", red: "架空の応答で 3 件が赤。IT-17 P29 は DB が要るので手元では回していない", note: "DC-263 に合わせる直し。開発側の責任者の了承（2027-01-01）による。test_tab_input_kept.py 1200 → 1,200.00、test_search_keeps_entry.py 1234 → 1,234.00、test_master_it17_price.py の IT-17 P29 31000.00 → 31,000.00"}
   - {stage: "単体の赤（UT-1568・1722〜1729）", red: "9 件のうち 7 件が未実装で赤。2 件は red_allow のとおり"}
+  - {stage: "登録してある契約単価の欄に入ったときの、足した 0", red: "架空の応答で 3 件が赤（登録してある契約単価の 2 件と、選んで読む間の 1 件）", note: "DC-263 の「欄に入ったら足した 0 を外す」に、確定済みの試験 2 か所と実装を合わせた。開発側の責任者の了承（2027-01-01）の範囲。test_open_row_fields.py 800.00 → 800、test_working_fields.py 950.00 → 950（入れる値。保存の後に読み直すと 950 になるため）。1 回目の確定のすぐ後に見つけたので、同じ spec/v7 の確定に入れ直した"}
 red_allow:
   - {test: "tests/unit/screen_operation/test_key_bar.py::test_UT_1568_割り当ての無いキーはブラウザに任せる", reason: "確定済みの試験から、使うことになった F7・F8 を外しただけ。残りのキーの動きは変えないので、実装の前から通る"}
   - {test: "tests/unit/screen_operation/test_key_bar_tabs.py::test_UT_1724_タブの無い画面と携帯の幅と医療機関向けではブラウザに任せる", reason: "タブの無い画面・携帯の幅・医療機関向けでは F7・F8 を受けないままにする、という今の動きを守る試験なので、実装の前から通る"}
-loop_allow: []
+loop_allow:
+  - {rule: DL5, target: "sales/screen_operation.feature: F7 で前のタブ、F8 で次のタブへ移る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 移る先のタブが無いキーは、使えない見た目で残り、押しても動かない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: F8 でタブを替えても、入力は残り、捨ててよいかを聞かない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: タブの無い画面の帯には、F7 と F8 を出さない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 単価は、欄を離れると 3 桁ごとのカンマと小数 2 桁で出て、欄に入ると入れた数字だけになる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 契約単価は、カンマ付きでも全角でも入れられ、数字だけで送る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 読めない契約単価と小数の桁が多い契約単価は、丸めずに誤りにする", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
 escalations: []
 changed_ids: []
 decisions: [DC-262, DC-263, DC-264]

@@ -95,8 +95,7 @@ def _again(price, raw):
     expect(price.box).to_have_value(raw)
 
 
-@given("営業事務が新しい契約単価の、単価のほかの必要な欄を全部入れている", target_fixture="price")
-def _filled(sign_in):
+def filled_contract(sign_in):
     price = new_contract(sign_in, "営業事務")
     area = price.page.get_by_role("region", name="契約単価", exact=True)
     for name, code in (("医療機関", "H0001"), ("商品", "P0000001")):
@@ -107,16 +106,25 @@ def _filled(sign_in):
     return price
 
 
+@given("営業事務が新しい契約単価の、単価のほかの必要な欄を全部入れている", target_fixture="price")
+def _filled(sign_in):
+    return filled_contract(sign_in)
+
+
 @when(parsers.re(r"営業事務が契約単価に「(?P<text>.+)」を入れて F9 を押す"))
 def _save(price, text):
     type_in(price, text)
     press(price.page, "F9")
 
 
+def expect_sent(price, method, amount):
+    expect(window(price.page, "完了")).to_be_visible()
+    assert [body["contract_price"] for _, _, body in price.server.sent(method)] == [amount]
+
+
 @then(parsers.re(r"契約単価は (?P<sent>[\d.]+) で送られ、完了の窓が出る"))
 def _sent(price, sent):
-    expect(window(price.page, "完了")).to_be_visible()
-    assert [body["contract_price"] for _, _, body in price.server.sent("POST")] == [float(sent)]
+    expect_sent(price, "POST", float(sent))
 
 
 @then("登録は送られず、契約単価の欄に誤りが出る")
@@ -159,9 +167,38 @@ def test_標準単価も数字だけで送る(sign_in):
     assert [body["standard_price"] for _, _, body in price.server.sent("POST")] == [1234.5]
 
 
+def open_contract(sign_in, amount):
+    """登録してある契約単価を開く。"""
+    def install(server):
+        server.on("GET", r"/api/internal/contract-prices\?", page_of([{**CONTRACT, "contract_price": amount}]))
+        server.on("PUT", r"/api/internal/contract-prices/", (200, {}))
+
+    page, server = enter(sign_in, "営業事務", "/sc-08?institution=H0001&product=P0000001&from=2027-04-01", install)
+    return types.SimpleNamespace(page=page, server=server, box=contract_box(page))
+
+
 @pytest.mark.e2e
-def test_登録してある契約単価も_カンマと小数_2_桁で出す(sign_in):
-    row = {**CONTRACT, "contract_price": 1234.5}
-    page, _ = enter(sign_in, "営業事務", "/sc-08?institution=H0001&product=P0000001&from=2027-04-01",
-                    lambda server: server.on("GET", r"/api/internal/contract-prices\?", page_of([row])))
-    expect(contract_box(page)).to_have_value("1,234.50")
+@pytest.mark.parametrize("amount,shown,inside", [(1200, "1,200.00", "1200"), (1200.5, "1,200.50", "1200.5"), (1234.56, "1,234.56", "1234.56")])
+def test_登録してある契約単価も_欄に入ると足した_0_を外し_送る値は変わらない(sign_in, amount, shown, inside):
+    price = open_contract(sign_in, amount)
+    expect(price.box).to_have_value(shown)
+    price.box.focus()
+    expect(price.box).to_have_value(inside)
+    area = price.page.get_by_role("region", name="契約単価", exact=True)
+    field(area, "適用終了日").fill("2028-03-31")
+    expect(price.box).to_have_value(shown)
+    press(price.page, "F9")
+    expect_sent(price, "PUT", amount)
+
+
+@pytest.mark.e2e
+@pytest.mark.parametrize("text,shown,sent", [("1200", "1,200.00", 1200), ("1200.00", "1,200.00", 1200), ("1200.50", "1,200.50", 1200.5)])
+def test_入れた_0_は残し_送る値は変わらない(sign_in, text, shown, sent):
+    price = filled_contract(sign_in)
+    type_in(price, text)
+    press(price.page, "Tab")
+    expect(price.box).to_have_value(shown)
+    press(price.page, "Shift+Tab")
+    expect(price.box).to_have_value(text)
+    press(price.page, "F9")
+    expect_sent(price, "POST", sent)

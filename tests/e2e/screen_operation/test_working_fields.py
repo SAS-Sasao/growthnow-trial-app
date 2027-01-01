@@ -66,7 +66,7 @@ SCREENS = {
     "商品マスタ登録": (CASES["商品マスタ登録"], "商品"),
     "医療機関マスタ登録": (CASES["医療機関マスタ登録"], "基本"),
     "請求先マスタ登録": (lambda: Sheet("/sc-29?code=B0001", r"/api/internal/billing-parties/B0001", BILLING, {"": ("住所", "直した住所")}, {}), ""),
-    "契約単価登録": (lambda: Contract("/sc-08?institution=H0001&product=P0000001&from=2027-04-01", "", CONTRACT, {"": ("契約単価", "950.00")}, {}), ""),
+    "契約単価登録": (lambda: Contract("/sc-08?institution=H0001&product=P0000001&from=2027-04-01", "", CONTRACT, {"": ("契約単価", "950")}, {}), ""),
     "請求書発行元設定": (lambda: Sheet("/sc-36", r"/api/internal/invoice-issuer", ISSUER, {"": ("住所", "直した住所")}, {}), ""),
     "利用者・権限管理": (lambda: User("/users", r"/api/internal/users/U0000009", USER, {"": ("氏名", "架空 直し")}, {}), ""),
 }
