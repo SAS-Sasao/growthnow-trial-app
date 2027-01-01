@@ -173,7 +173,7 @@ def _new_user(sign_in):
     fill_new(page, name="架空 社員")
     return types.SimpleNamespace(page=page, server=server, button="利用者を登録", said="利用者を登録しました。",
                                  repair=lambda: server.on("GET", r"/api/internal/users/U0000009$", (200, USER)),
-                                 opened=lambda: expect(entry(page)).to_contain_text("U0000009"))
+                                 opened=lambda: expect(entry(page)).to_contain_text("e9@example.invalid"))
 
 
 @given("営業事務が新しい契約単価の必要な欄を全部入れ、サーバーは登録を受けるが、契約単価を返せない", target_fixture="made")

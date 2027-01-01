@@ -21,7 +21,7 @@ def test_利用者を選んで読む間は_登録の欄を直せない(sign_in):
     assert locked(name)
     expect(name).to_have_value("")
     server.release("GET")
-    expect(entry(page)).to_contain_text("U0000009")
+    expect(entry(page)).to_contain_text("e9@example.invalid")
     assert not locked(field(entry(page), "氏名"))
 
 
