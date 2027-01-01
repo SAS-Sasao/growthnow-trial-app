@@ -2,7 +2,10 @@
  "feature": "screen_operation",
  "spec": "spec/v4",
  "locked_at": "2027-01-01T10:08:15+09:00",
- "unlocked": null,
+ "unlocked": {
+  "at": "2027-01-01T14:31:14+09:00",
+  "spec": "spec/v5"
+ },
  "files": {
   "tests/e2e/screen_operation/conftest.py": "e81dd6c7c998e653682c80bbee4945455ceac72798613f71ac452114cb93d71c",
   "tests/e2e/screen_operation/test_bars_and_keys.py": "5eba7915222178f1da7e9c3a63fa8e6ce907c63041e4028c054c9d5f0d2a0192",
