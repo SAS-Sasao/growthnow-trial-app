@@ -39,7 +39,7 @@ export function useContractPane(initial: Opened) {
     /** 区画を替える。入れかけは捨てる。同じ 1 件をもう一度開いたときは読み直す */
     show(next: Opened) {
       draft.reset();
-      if (next !== "new" && next !== null && idOf(next) === idOf(opened)) void record.reload();
+      if (next !== "new" && next !== null && idOf(next) === idOf(opened)) record.reload();
       else setOpened(next);
     },
     /** 登録できた組を開く（入れた値は呼ぶ側が保存済みにしてある） */

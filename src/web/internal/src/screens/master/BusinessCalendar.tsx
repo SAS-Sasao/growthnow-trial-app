@@ -112,7 +112,7 @@ export function BusinessCalendarScreen() {
       failure.invalid();
       return;
     }
-    discard.guard(() => void load(Number(year), center));
+    discard.guard(() => void act.submit(() => load(Number(year), center)));
   };
 
   /** 操作が保存するタブだけを最新に替え、ほかのタブの入れかけは残す */
@@ -189,7 +189,7 @@ export function BusinessCalendarScreen() {
                 calendar && failure.stale
                   ? () => {
                       failure.clear();
-                      void refresh(calendar, failed, "reload");
+                      void act.submit(() => refresh(calendar, failed, "reload"));
                     }
                   : undefined
               }

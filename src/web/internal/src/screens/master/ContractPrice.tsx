@@ -88,10 +88,10 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   };
 
   const reload = () => {
-    failure.clear();
-    operations.clearChecks();
-    draft.reset();
-    void record.reload();
+    record.reload(() => {
+      operations.clearChecks();
+      draft.reset();
+    });
   };
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
@@ -106,6 +106,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
       <ApprovalPage
         title="契約単価登録"
         actions={operations.actions.bar}
+        reading={record.reading}
         keys={{ search, clear: list.clear }}
         tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={

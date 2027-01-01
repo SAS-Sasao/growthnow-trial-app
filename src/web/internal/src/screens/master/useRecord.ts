@@ -24,6 +24,8 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const failure = useFailure();
   const notify = useNotify();
   const [data, setData] = useState<T | null>(null);
+  /** data を読んだときの id */
+  const [readId, setReadId] = useState("");
   /** 失敗した操作。タブのある画面では操作の名前（SectionTabs.ts の表と同じ）、無い画面では区画の名前 */
   const [failed, setFailed] = useState("");
   /** 操作が失敗した回数（画面の確認も数える）。誤りのあるタブを開く合図 */
@@ -33,11 +35,13 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const asked = useRef("");
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
-  const reload = async () => {
+  const load = async () => {
     if (!id) return;
     try {
       const found = await read();
-      if (current.current === id) setData(() => found);
+      if (current.current !== id) return;
+      setData(() => found);
+      setReadId(id);
     } catch (error) {
       if (current.current === id) failure.report(error, { load: true });
     }
@@ -46,7 +50,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   useEffect(() => {
     if (asked.current === id) return;
     asked.current = id;
-    if (id) void reload();
+    if (id) void load();
     else setData(null);
     // id が変わったときだけ
   }, [id]);
@@ -58,7 +62,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
       try {
         const done = await run();
         after?.();
-        await reload();
+        await load();
         notify({ kind: "完了", ...(typeof done === "string" ? { text: done } : done) });
       } catch (error) {
         setFailed(action);
@@ -72,6 +76,14 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const errorsOf = (name: string): Readonly<Record<string, string>> =>
     name === failed || name in savedBy({ errors: { [name]: 1 }, action: failed }) ? failure.fields : {};
 
+  /** 「読み直す」を押したとき。読む間は、操作の途中と同じに欄を直せなくする。after は入れかけを捨てる */
+  const reload = (after?: () => void) =>
+    void act.submit(async () => {
+      failure.clear();
+      await load();
+      after?.();
+    });
+
   const invalid = (action: string) => {
     failure.clear();
     setFailed(action);
@@ -82,6 +94,8 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   return {
     data: id ? data : null,
     loading: id !== "" && data === null,
+    /** 別の 1 件を読んでいて、出している 1 件がまもなく替わる */
+    reading: id !== "" && readId !== id,
     failure,
     busy: act.busy,
     operate,

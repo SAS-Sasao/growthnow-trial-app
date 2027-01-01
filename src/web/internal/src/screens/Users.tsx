@@ -140,6 +140,8 @@ export function UsersScreen() {
   /** 区画を替えた回数。遅れて届いた応答で、別の利用者の区画を書き換えない */
   const pane = useRef(0);
   const started = useRef(false);
+  /** 一覧で選んだ利用者を読んでいる */
+  const [reading, setReading] = useState(false);
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
   const detail = selected.isNew ? null : selected.detail;
@@ -159,6 +161,7 @@ export function UsersScreen() {
 
   const show = (next: Selected, values: UserForm) => {
     pane.current += 1;
+    setReading(false);
     setSelected(next);
     setValues({ form: values, saved: values });
     setShowErrors(false);
@@ -168,10 +171,12 @@ export function UsersScreen() {
   const open = async (userId: string, still = false) => {
     failure.clear();
     const asked = ++pane.current;
+    setReading(true);
     try {
       const found = await readUser(userId);
       if (asked === pane.current) show({ isNew: false, detail: found, still }, formOf(found));
     } catch (error) {
+      if (asked === pane.current) setReading(false);
       failure.report(error);
     }
   };
@@ -423,6 +428,7 @@ export function UsersScreen() {
       <SearchDetailPage
         title="利用者・権限管理"
         actions={actions}
+        reading={reading}
         keys={{ search, clear: users.clear }}
         tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={
@@ -488,7 +494,7 @@ export function UsersScreen() {
               title="利用者"
               keepFocus={selected.still}
               newCount={newCount}
-              onReload={detail && failure.stale ? () => void open(detail.user_id, true) : undefined}
+              onReload={detail && failure.stale ? () => void act.submit(() => open(detail.user_id, true)) : undefined}
             >
               <UserPane
                 detail={detail}

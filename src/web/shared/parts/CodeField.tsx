@@ -8,6 +8,7 @@ import { RequiredMark } from "./Fields";
 import { isComposing } from "./ime";
 import { PickerDialog, type PickerDialogProps, type PickerOptions } from "./PickerDialog";
 import type { PickerDefinition, PickerRow } from "./pickers";
+import { useWorking } from "./working";
 
 export interface CodeMatch {
   code: string;
@@ -58,6 +59,7 @@ export function CodeField<C extends string = never, R extends string = never>({
   label, subject, value, onChange, lookup, onResolved, picker, shortPicker = false, hideName = false, hint, required = false, error, showErrors, hideLabel, inputProps,
 }: CodeFieldProps<C, R>) {
   const id = useId();
+  const { working, typed: locked } = useWorking();
   const input = useRef<HTMLInputElement>(null);
   const sequence = useRef(0);
   const typed = useRef(false);
@@ -127,6 +129,7 @@ export function CodeField<C extends string = never, R extends string = never>({
       </label>
       <div className={styles.row}>
         <input
+          {...locked}
           ref={input}
           id={id}
           type="text"
@@ -162,7 +165,7 @@ export function CodeField<C extends string = never, R extends string = never>({
           }}
         />
         {picker && (
-          <button type="button" aria-label={shortPicker ? picker.definition.title : undefined} onClick={() => setOpen(true)}>
+          <button type="button" aria-label={shortPicker ? picker.definition.title : undefined} onClick={() => !working && setOpen(true)}>
             {shortPicker ? "探す" : picker.definition.title}
           </button>
         )}
@@ -179,6 +182,7 @@ export function CodeField<C extends string = never, R extends string = never>({
               <button
                 type="button"
                 onClick={() => {
+                  if (working) return;
                   sequence.current += 1;
                   typed.current = false;
                   setState({ kind: "found", match });

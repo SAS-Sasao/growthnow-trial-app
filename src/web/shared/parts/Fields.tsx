@@ -11,6 +11,7 @@ import {
 import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
 import { FieldError } from "./FieldError";
 import styles from "./Fields.module.css";
+import { useWorking } from "./working";
 
 /** 欄の外から足す名前と誤り（明細の表の LineInputProps をそのまま渡せる） */
 export type FieldInputProps = Pick<InputHTMLAttributes<HTMLInputElement>, "aria-label" | "aria-invalid" | "aria-describedby">;
@@ -128,6 +129,7 @@ export type TextFieldProps = FieldCommonProps &
 
 export function TextField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, code, type = "text", onBlur, className, check, ...rest }: TextFieldProps) {
   const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  const { typed } = useWorking();
   const formatError = visible && value !== "" ? check?.(value) : undefined;
   return (
     <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? formatError}>
@@ -135,6 +137,7 @@ export function TextField({ label, required, error, showErrors, hint, hideLabel,
         <input
           {...rest}
           {...control}
+          {...typed}
           type={type}
           className={[code && styles.code, className].filter(Boolean).join(" ") || undefined}
           value={value}
@@ -162,6 +165,7 @@ export type NumberFieldProps = FieldCommonProps &
   };
 
 export function NumberField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, decimals = 0, unit, onBlur, className, ...rest }: NumberFieldProps) {
+  const { typed } = useWorking();
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
   return (
     <FieldShell
@@ -178,6 +182,7 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
         <input
           {...rest}
           {...control}
+          {...typed}
           type="text"
           inputMode={decimals > 0 ? "decimal" : "numeric"}
           className={[styles.number, className].filter(Boolean).join(" ")}
@@ -206,6 +211,7 @@ export type DateFieldProps = FieldCommonProps &
 
 export function DateField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, onBlur, ...rest }: DateFieldProps) {
   const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  const { typed } = useWorking();
   // 年を打っている途中で出ないように、欄を離れてから範囲を確かめる
   const rangeError = visible ? dateRangeError(value, min, max) : undefined;
   return (
@@ -214,6 +220,7 @@ export function DateField({ label, required, error, showErrors, hint, hideLabel,
         <input
           {...rest}
           {...control}
+          {...typed}
           type="date"
           min={min}
           max={max}
@@ -240,6 +247,7 @@ export type SelectFieldProps = FieldCommonProps &
   };
 
 export function SelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, options, placeholder, onBlur, ...rest }: SelectFieldProps) {
+  const { working, chosen, closed } = useWorking();
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors, { choose: true });
   return (
     <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError}>
@@ -247,8 +255,12 @@ export function SelectField({ label, required, error, showErrors, hint, hideLabe
         <select
           {...rest}
           {...control}
+          {...chosen}
+          {...closed}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            if (!working) onChange(e.target.value);
+          }}
           onBlur={(e) => {
             leave();
             onBlur?.(e);
@@ -283,6 +295,7 @@ export interface CheckFieldProps {
 }
 
 export function CheckField({ label, checked, onChange, required, error, showErrors, hint, hideLabel, inputProps, disabled, name, text }: CheckFieldProps) {
+  const { working, chosen } = useWorking();
   const id = useId();
   const { requiredError, leave } = useRequiredError(label, required, checked, showErrors);
   const shownError = error ?? requiredError;
@@ -298,7 +311,10 @@ export function CheckField({ label, checked, onChange, required, error, showErro
           aria-required={required || undefined}
           aria-invalid={shownError ? true : inputProps?.["aria-invalid"]}
           aria-describedby={join(inputProps?.["aria-describedby"], hint && `${id}-hint`, shownError && `${id}-error`)}
-          onChange={(e) => onChange(e.target.checked)}
+          {...chosen}
+          onChange={(e) => {
+            if (!working) onChange(e.target.checked);
+          }}
           onBlur={leave}
         />
         <span className={hideLabel ? "ui-visually-hidden" : styles.checkName}>{label}</span>
@@ -339,6 +355,7 @@ function EyeIcon({ crossed }: { crossed: boolean }) {
 }
 
 export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, resetKey, sendKey, ...rest }: PasswordFieldProps) {
+  const { typed } = useWorking();
   // 文字で見せた時の印を覚え、送った後・失敗した後は伏せ字に戻る
   const now = `${resetKey ?? 0}:${sendKey ?? 0}`;
   const [shownAt, setShownAt] = useState<string | null>(null);
@@ -359,6 +376,7 @@ export function PasswordField({ label, required, error, showErrors, hint, hideLa
           <input
             {...rest}
             {...control}
+            {...typed}
             type={shown ? "text" : "password"}
             spellCheck={false}
             value={value}
@@ -392,10 +410,12 @@ export type MultiSelectFieldProps = FieldCommonProps & {
 };
 
 export function MultiSelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, values, onChange, options }: MultiSelectFieldProps) {
+  const { working, chosen } = useWorking();
   const id = useId();
   const { requiredError, leave } = useRequiredError(label, required, values, showErrors);
   const shownError = error ?? requiredError;
   const toggle = (value: string, on: boolean) => {
+    if (working) return;
     onChange(options.map((o) => o.value).filter((v) => (v === value ? on : values.includes(v))));
   };
   // 欄の組の中で移る間は出さず、外へ出たときに確かめる
@@ -421,6 +441,7 @@ export function MultiSelectField({ label, required, error, showErrors, hint, hid
               checked={values.includes(o.value)}
               disabled={o.disabled}
               aria-invalid={shownError ? true : inputProps?.["aria-invalid"]}
+              {...chosen}
               onChange={(e) => toggle(o.value, e.target.checked)}
             />
             {o.label}

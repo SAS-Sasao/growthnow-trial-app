@@ -154,13 +154,13 @@ function ProductEntry({ code }: { code: string }) {
     );
 
   /** 読み直すと、失敗した操作が保存するタブだけを最新の中身に替える */
-  const reload = async () => {
+  const reload = () => {
     const edited = TABS.filter((name) => drafts[name].dirty);
     const { refresh } = saved({ dirty: edited, action: record.failed, result: "reload" });
-    failure.clear();
-    setCheckedTab(null);
-    await record.reload();
-    for (const name of TABS) if (refresh.includes(name)) drafts[name].reset();
+    record.reload(() => {
+      setCheckedTab(null);
+      for (const name of TABS) if (refresh.includes(name)) drafts[name].reset();
+    });
   };
 
   const actions: Action[] = [];
@@ -204,7 +204,7 @@ function ProductEntry({ code }: { code: string }) {
           <EntrySheet
             no={isNew ? "新規" : detail?.product_code}
             title={detail?.product_name ?? "商品"}
-            onReload={failure.stale ? () => void reload() : undefined}
+            onReload={failure.stale ? reload : undefined}
           >
             <SectionTabs
               id={tabsId}

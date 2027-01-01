@@ -5,6 +5,7 @@ import { hidden_count } from "../screen/SearchConditions";
 import { FieldError } from "./FieldError";
 import { isComposing } from "./ime";
 import styles from "./SearchPanel.module.css";
+import { useWorking } from "./working";
 
 export interface DateRange {
   /** yyyy-mm-dd（日時の条件は yyyy-mm-ddThh:mm）。空は指定なし */
@@ -102,6 +103,7 @@ export { clearRetainedState, useRetainedState } from "./retained";
 
 export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [], more, searchLabel = "探す" }: SearchPanelProps) {
   const id = useId();
+  const { working, typed } = useWorking();
   const base = today ?? todayJst();
   const [opened, setOpened] = useState(more?.startOpen === true);
   // 閉じている所の誤りは見えないので、誤りがある間は開いておく
@@ -138,7 +140,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
         const hintId = `${id}-${part}date-${index}-hint`;
         const errorId = `${id}-${part}date-${index}-error`;
         const described = range.error ? `${hintId} ${errorId}` : hintId;
-        const pick = (days: DateRange) => range.onChange(range.time ? wholeDays(days) : days);
+        const pick = (days: DateRange) => !working && range.onChange(range.time ? wholeDays(days) : days);
         return (
           <fieldset key={range.label} className={styles.range}>
             <legend>{range.label}</legend>
@@ -147,6 +149,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 {(["from", "to"] as const).map((end) => (
                   <label key={end} className={styles.date}>
                     <input
+                      {...typed}
                       type={range.time ? "datetime-local" : "date"}
                       aria-label={`${range.label} ${end === "from" ? "から" : "まで"}`}
                       aria-invalid={range.error ? true : undefined}
@@ -185,6 +188,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
               {(["from", "to"] as const).map((end) => (
                 <label key={end} className={styles.date}>
                   <input
+                    {...typed}
                     type="text"
                     inputMode="numeric"
                     size={12}

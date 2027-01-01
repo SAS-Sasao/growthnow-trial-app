@@ -15,6 +15,7 @@ import {
   type FieldOption,
 } from "../../../../shared";
 import { FieldError } from "../../../../shared/parts/FieldError";
+import { useWorking } from "../../../../shared/parts/working";
 import { institutionCodePicker, lookupInstitution } from "../institutions";
 import styles from "./ContractPane.module.css";
 import type { ContractForm, ContractRow } from "./contractData";
@@ -114,6 +115,7 @@ function Value({ label, value, look }: { label: string; value: ReactNode; look?:
 
 function Reason({ row, form, onChange, rejectable, actions, rejectError, errors }: ContractPaneProps) {
   const id = useId();
+  const { typed } = useWorking();
   const error = rejectError ?? (errors.reject_reason || undefined);
   if (!rejectable) {
     return (
@@ -132,6 +134,7 @@ function Reason({ row, form, onChange, rejectable, actions, rejectError, errors 
         <PaneActions actions={actions} />
       </div>
       <textarea
+        {...typed}
         id={id}
         className={styles.box}
         maxLength={200}

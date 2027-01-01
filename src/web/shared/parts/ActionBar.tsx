@@ -70,7 +70,7 @@ function usePress(actions: readonly Action[]): { press: (action: Action) => void
   const pending = actions.find((a) => a.id === asking);
   return {
     press: (action) => {
-      if (action.disabledReason || action.busy) return;
+      if (action.disabledReason || actions.some((a) => a.busy)) return;
       if (action.confirm) setAsking(action.id);
       else action.onClick();
     },
@@ -223,7 +223,7 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
   const withKeys = keyItems.length > 0;
   const middle = shown.filter((a) => a.kind === "normal" && !(withKeys && a === fresh));
   const danger = shown.filter((a) => a.kind === "danger");
-  const button = (a: Action) => <ActionItem key={a.id} action={a} onPress={press} reasonId={reasonId(a)} />;
+  const button = (a: Action) => <ActionItem key={a.id} action={busy ? { ...a, busy } : a} onPress={press} reasonId={reasonId(a)} />;
 
   const keyButton = ({ key, op, label, enabled }: (typeof keyItems)[number]) => {
     const action = op === "primary" ? primary : op === "new" ? fresh : undefined;

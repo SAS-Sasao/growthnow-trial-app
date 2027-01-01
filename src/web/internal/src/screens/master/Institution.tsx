@@ -94,11 +94,11 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   });
 
   /** 読み直すと、失敗した操作が保存するタブだけを最新の中身に替える */
-  const reload = async () => {
+  const reload = () => {
     const { refresh } = saved({ dirty: edited, action: record.failed, result: "reload" });
-    failure.clear();
-    await record.reload();
-    for (const section of sections) if (refresh.includes(section.tab)) section.revert();
+    record.reload(() => {
+      for (const section of sections) if (refresh.includes(section.tab)) section.revert();
+    });
   };
 
   return (
@@ -112,7 +112,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
           <EntrySheet
             no={code || "新規"}
             title={detail?.institution_name ?? "医療機関"}
-            onReload={detail && failure.stale ? () => void reload() : undefined}
+            onReload={detail && failure.stale ? reload : undefined}
           >
             <SectionTabs
               id={tabs}
