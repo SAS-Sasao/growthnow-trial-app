@@ -98,6 +98,23 @@ def test_pa01_医療機関向けはボタンの帯_主が先頭で戻るは上�
     expect(page.get_by_role("alertdialog")).to_be_visible()
 
 
+@pytest.mark.parametrize("name,label", [("pt-01", "受注一覧の CSV を出す"), ("pt-05", "CSV で出す")])
+@pytest.mark.parametrize("width", [1366, 1278])
+def test_pa01_出力のボタンは帯の右の端で_案内の文は出さない(page, open_screen, name, label, width):
+    page.set_viewport_size({"width": width, "height": 633})
+    open_screen(name)
+    bar = page.get_by_role("group", name="操作", exact=True)
+    output = button(bar, label)
+    expect(output).to_be_visible()
+    assert bar_names(page)[-1] == label, bar_names(page)          # F9 より右
+    right = bar.evaluate("e => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight)")
+    box = output.bounding_box()
+    assert abs(box["x"] + box["width"] - right) <= 1, (box, right)
+    key = bar.locator("button:has(kbd)").last.bounding_box()
+    assert abs(key["y"] - box["y"]) <= 1 and key["x"] + key["width"] < box["x"], (key, box)     # 1 行に並ぶ
+    expect(bar.get_by_text(re.compile("Ctrl\\+Enter"))).to_have_count(0)
+
+
 @pytest.mark.parametrize("side,width,size,font", [
     ("internal", 1280, 24, "小"), ("portal", 1280, 24, "小"), ("internal", 390, 44, "携帯"), ("portal", 390, 44, "携帯")])
 def test_pa01_押す所の大きさと字と焦点の枠(page, open_screen, ui, rgb, side, width, size, font):
@@ -242,6 +259,14 @@ def test_pa03_数の範囲の入れ方の例を欄に結ぶ(open_screen):
         page.get_by_role("spinbutton", name=re.compile("入金額"))).first
     expect(field).to_be_visible()
     assert "例: 10000" in described_text(field)
+
+
+def test_pa03_探すは主な操作の画面でも塗らない(open_screen):
+    page = open_screen("pa-03")
+    search, clear = (button(page.get_by_role("search").first, name) for name in ("探す", "条件を消す"))
+    expect(search).to_have_attribute("aria-keyshortcuts", "Control+Enter")          # 主な操作が「探す」の見本
+    look = "e => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.borderColor] }"
+    assert search.evaluate(look) == clear.evaluate(look)
 
 
 def test_pa03_期間の1押し_Enterで探す_条件を消す(open_screen):

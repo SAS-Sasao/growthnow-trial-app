@@ -73,3 +73,33 @@ def test_検索条件の補足は途中で切れない(sign_in, role, screen, ta
     cut = area.evaluate("""e => [...e.querySelectorAll('[id$="-hint"]')]
         .filter(x => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map(x => x.textContent)""")
     assert cut == [], cut
+
+
+# ---------------------------------------------------------------- PA-01・PA-03 の高さと色と置き場所
+@pytest.mark.parametrize("width", [1366, 1278])
+@pytest.mark.parametrize("role,screen", [("情報システム部", "SC-22"), ("情報システム部", "SC-23"), ("営業事務", "SC-21"), ("営業事務", "SC-08")])
+def test_ほかの条件を開いても_検索条件は2行に収まる(sign_in, role, screen, width):
+    page = sign_in(LOGINS[role], screen, viewport={"width": width, "height": 633})
+    area = search_area(page)
+    area.get_by_role("button", name=re.compile("^ほかの条件")).click()
+    assert area.bounding_box()["height"] <= 144, area.bounding_box()      # 仕様は 143px（1 段ずつ）
+
+
+@pytest.mark.parametrize("role,screen", [("情報システム部", "SC-22"), ("情報システム部", "SC-23"), ("営業事務", "SC-21"), ("営業事務", "SC-08")])
+def test_塗るボタンは下の帯のF9だけ(sign_in, role, screen):
+    page = sign_in(LOGINS[role], screen)
+    expect(search_area(page).get_by_role("button", name="探す", exact=True).last).to_be_visible()
+    filled = page.locator("button[data-variant=primary]:visible")
+    assert all(name.strip().startswith("F9") for name in filled.all_inner_texts()), filled.all_inner_texts()
+
+
+@pytest.mark.parametrize("width", [1366, 1278])
+def test_操作記録のCSVのボタンは帯の右の端(sign_in, width):
+    page = sign_in(IT, "SC-23", viewport={"width": width, "height": 633})
+    bar = page.get_by_role("group", name="操作", exact=True)
+    output = bar.get_by_role("button", name="操作記録の CSV を出す", exact=True)
+    expect(output).to_be_visible()
+    right = bar.evaluate("e => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight)")
+    box = output.bounding_box()
+    assert abs(box["x"] + box["width"] - right) <= 1, (box, right)
+    expect(bar.get_by_text(re.compile("Enter で開く"))).to_have_count(0)
