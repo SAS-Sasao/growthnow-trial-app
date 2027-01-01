@@ -258,13 +258,12 @@ export function UsersScreen() {
       failure.clear();
       const asked = pane.current;
       // 送っていない直しかけの値は、窓に出さない
-      const shown = detail && sent !== CHANGE_FIELDS ? saved : form;
+      const target = aboutOf(detail && sent !== CHANGE_FIELDS ? saved : form);
       try {
         const userId = await call();
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
         const unread = asked === pane.current ? await (detail ? reload(userId, sent) : openCreated(userId)) : null;
         const error = (await users.reload()) ?? unread;
-        const target = detail ? aboutOf(shown) : `${nameOf(shown)}（${userId}）`;
         if (error === null) notify({ kind: "完了", text: done, target });
         else failure.unread(error, { text: done, target });
       } catch (error) {
@@ -544,8 +543,9 @@ export function UsersScreen() {
         }
         detail={
             <DetailPane
-              selectedNo={selected.isNew ? "新規" : selected.detail.user_id}
-              title="利用者"
+              selectedNo={selected.isNew ? "新規" : saved.loginId}
+              title={selected.isNew ? "利用者" : nameOf(saved)}
+              kind={selected.isNew ? undefined : "利用者"}
               keepFocus={selected.still}
               newCount={newCount}
               onReload={reloadable && (failure.stale || created !== null) ? () => refresh(reloadable) : undefined}

@@ -44,7 +44,7 @@ export interface UserPaneProps {
   actions: UserOperations;
 }
 
-/** 見るだけの項目。利用者 ID は欄の見出しに出す */
+/** 見るだけの項目。ログイン ID と氏名は見出しに出し、利用者 ID は出さない（DC-257） */
 function factsOf(detail: UserDetail): PaneFact[] {
   const { contact } = detail;
   const facts: PaneFact[] = [
