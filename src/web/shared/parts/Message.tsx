@@ -37,6 +37,20 @@ export function Message({ kind, text, children, onClose, "data-testid": testId }
   );
 }
 
+/** 知らせの口（PA-23）。ボタンかキーで動かした操作の返事を出す */
+export interface WindowNote {
+  kind: MessageKind;
+  text: string;
+  /** メッセージの番号（MSG-C16 など）。対象と合わせて、同じ知らせを 1 回にまとめる */
+  id?: string;
+  /** 対象の番号と名前 */
+  target?: string;
+  /** 直す所（入力の誤りの欄の名前。画面の並びの順） */
+  items?: readonly string[];
+  /** 閉じた後にすること（ほかの画面へ移る など） */
+  onClose?: () => void;
+}
+
 export interface Toast {
   id: number | string;
   kind: MessageKind;
@@ -94,6 +108,8 @@ export interface ConfirmDialogProps {
   open: boolean;
   title?: string;
   message: string;
+  /** 対象の番号と名前 */
+  target?: string;
   /** 起きることを書く（受注を取り消す） */
   confirmLabel: string;
   /** やめる側（取り消さない） */
@@ -104,7 +120,7 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ open, title = "確認", message, confirmLabel, cancelLabel, danger, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title = "確認", message, target, confirmLabel, cancelLabel, danger, onConfirm, onCancel }: ConfirmDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -144,6 +160,7 @@ export function ConfirmDialog({ open, title = "確認", message, confirmLabel, c
           <p className={styles.body} id={`${id}-message`}>
             {message}
           </p>
+          {target && <p className={styles.body}>{target}</p>}
           <div className={styles.buttons}>
             <button type="button" ref={cancel} onClick={onCancel}>
               {cancelLabel}

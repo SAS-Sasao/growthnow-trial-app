@@ -42,6 +42,16 @@ def test_全部の欄にある():
     pass
 
 
+@bind("ログインの画面では、パスワードの欄で Enter を押すとログインできる")
+def test_Enterでログイン():
+    pass
+
+
+@bind("ログインの前の画面には、キーの帯とヘルプの入口を出さない")
+def test_ログインの前は帯とヘルプを出さない():
+    pass
+
+
 def eye(page, name, label):
     """欄の右の端の中にある目のアイコン。"""
     box = field(page, name).bounding_box()
@@ -140,7 +150,7 @@ def _back_to_mask(work):
     expect(work.page.get_by_role("button", name=HIDE, exact=True)).to_have_count(0)
 
 
-@when(parsers.re(r"情報システム部が(?P<screen>パスワードの再設定|パスワード変更)の画面を開く"))
+@when(parsers.re(r"情報システム部が(?P<screen>パスワード再設定|パスワード変更)の画面を開く"))
 def _password_screen(make_user, new_api, sign_in, new_page, work, screen):
     user = make_user(["IT_ADMIN"], name="架空 再設定")
     if screen == "パスワード変更":
@@ -164,3 +174,48 @@ def _every_eye(work, names):
 def _every_mask(work):
     for name in work.names:
         expect(field(work.page, name)).to_have_attribute("type", "password")
+
+
+@given("情報システム部がログインの画面でログイン ID とパスワードを入れている")
+def _filled_login(make_user, new_page, work):
+    user = make_user(["IT_ADMIN"], name="架空 送信")
+    work.page = new_page(**PC)
+    work.page.goto(URLS["internal"] + route("SC-11"))
+    field(work.page, "ログイン ID").fill(user.login_id)
+    field(work.page, "パスワード").fill(user.password)
+
+
+@when("情報システム部がパスワードの欄で Enter を押す")
+def _enter(work):
+    field(work.page, "パスワード").press("Enter")
+
+
+@then("情報システム部のメニューの画面に移る")
+def _own_menu(work):
+    expect(work.page).to_have_url(URLS["internal"] + route("SC-14"))
+    expect(work.page.get_by_role("heading", level=1)).to_have_text("メニュー（社内）")
+
+
+@then("下の端にキーの帯が出ていない")
+def _no_key_bar(work):
+    expect(work.page.get_by_role("group", name="操作", exact=True)).to_have_count(0)
+    expect(work.page.locator("[aria-keyshortcuts]")).to_have_count(0)
+
+
+@then("ヘルプ・問合せ窓口の入口が出ていない")
+def _no_help(work):
+    expect(work.page.get_by_role("link", name="ヘルプ・問合せ窓口")).to_have_count(0)
+    expect(work.page.get_by_role("button", name="ヘルプ・問合せ窓口")).to_have_count(0)
+
+
+@then("F1 を押しても、画面は変わらず、新しいタブも開かない")
+def _f1(work):
+    before, heading = work.page.url, work.page.get_by_role("heading", level=1).inner_text()
+    # 画面の側がブラウザの動き（ヘルプを開く）を止めたかを、押したキーの印で見る
+    work.page.evaluate("addEventListener('keydown', e => { window.f1Stopped = e.defaultPrevented })")
+    work.page.keyboard.press("F1")
+    work.page.wait_for_load_state("networkidle")
+    assert work.page.evaluate("window.f1Stopped") is True, "F1 のブラウザの動きを止めていない"
+    assert len(work.page.context.pages) == 1
+    expect(work.page).to_have_url(before)
+    expect(work.page.get_by_role("heading", level=1)).to_have_text(heading)
