@@ -354,8 +354,8 @@ def open_screen(page, screen, side="internal"):
 
 
 def menu_buttons(page):
-    """メニューの分類の行の中のボタン（PA-24）。よく使う機能と知らせは数えない。"""
-    return page.get_by_role("main").get_by_role("group").get_by_role("button")
+    """メニューの分類の行の中のボタン（PA-24）。よく使う機能・知らせ・下のキーの帯（名前は「操作」）は数えない。"""
+    return page.get_by_role("main").locator('[role=group]:not([aria-label="操作"])').get_by_role("button")
 
 
 def menu_link(page, name):
