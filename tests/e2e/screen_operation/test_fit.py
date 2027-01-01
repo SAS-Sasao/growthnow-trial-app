@@ -75,13 +75,6 @@ def _open(sign_in, role, screen):
     page.wait_for_load_state("networkidle")
 
 
-@when(parsers.re(r"社員が社内向けの(?P<screen>ログイン|パスワードの再設定)を開く"))
-def _before_login(new_page, work, screen):
-    work.page = new_page(viewport=work.size)
-    work.page.goto(URLS["internal"] + route(SCREENS[screen]))
-    expect(field(work.page, "ログイン ID")).to_be_visible()
-
-
 TARGETS = {
     "医療機関": "/sc-06?code=LOCAL001",
     "商品": "/sc-07?code=LOCALP0001",
