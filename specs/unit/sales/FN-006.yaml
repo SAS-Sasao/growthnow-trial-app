@@ -286,3 +286,47 @@ items:
   decided_by: [DC-189]
   input: {注文: E00000000011（受付・受信日時 2027-04-05T09:00:00+09:00。確認は通る）, 取込の日時: '2027-04-05T09:15:00+09:00'}
   expected: 受注 1 件の受付者は BATCH。受注明細は確定・確定日時 2027-04-05T09:15:00+09:00（受付日時 09:00 は使わない）。作成者・更新者は BATCH
+# ---- 2027-01-01 改訂（取込エラーの修正は納品先ごとに受注を分ける。DC-242）
+- id: UT-1704
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-120, DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 明細 1 は納品先 D000000001・明細 2 は納品先 D000000002（どちらも確認は通る）}
+  expected: 201 を返し、応答の受注の並びは納品先ごとに 2 件。受注ヘッダは 2 件（どちらも注文番号 E00000000002）で、注文は修正済
+- id: UT-1705
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006, FN-010]
+  technique: 組み合わせ
+  aspect: 正常
+  decided_by: [DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 納品先 D000000001 は数量 1・納品先 D000000002 は数量 9999, 与信: 1 件目は限度内・2 件目を足すと限度を超える}
+  expected: 201 を返し、受注は 2 件。与信判定は 1 件目が限度内・2 件目が超過で、明細は 1 件目が確定・2 件目が保留
+- id: UT-1706
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 途中で止まったときの戻し
+  error: MASTER_NOT_FOUND
+  decided_by: [DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 納品先 D000000001 と、マスタに無い納品先 D999999999}
+  expected: 422 MASTER_NOT_FOUND を返し、受注は 0 件。注文は取込エラー・版 1 のまま、受付結果返信の送信待ちは 0 行
+- id: UT-1707
+  target: {module: MD-13, function: ImportEdiOrders.correct}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-242]
+  input: {注文: E00000000002（取込エラー・版 1）, 直した明細: 2 行とも納品先 D000000001 で、希望納品日が 2027-04-08 と 2027-04-09}
+  expected: 400 VALIDATION_ERROR を返し、受注は 0 件。注文は取込エラーのまま
+- id: UT-1711
+  target: {module: MD-28, function: InternalRouter.post_order_request_cancel}
+  fn: [FN-006]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-244]
+  input: {要求: 取込エラーの注文の取り消し（API-020）で、理由が空白だけ（半角と全角の空白）}
+  expected: 400 VALIDATION_ERROR を返し、注文は取り消されない

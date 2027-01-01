@@ -404,7 +404,7 @@ x-error-catalog:
   group: バッチ（API の x-error-codes には入れない）
 - code: SHORT_EXPIRY_SHIPPED
   status: なし（バッチの中。知らせと記録に使う）
-  when: 90 日未満を出さない条件の出荷指示に、90 日未満のロット番号の出荷実績が届いた
+  when: 90 日未満を出さない条件の出荷指示に、90 日未満のロット番号の出荷実績が届いた（ロットの使用期限が空なら、届いた行の使用期限で確かめる。DC-241）
   message: 90 日未満を出さない条件の出荷指示に、使用期限まで 90 日未満のロット番号が出ました
   group: バッチ（API の x-error-codes には入れない）
 - code: ORDER_LINE_TERMINATED
@@ -414,7 +414,7 @@ x-error-catalog:
   group: バッチ（API の x-error-codes には入れない）
 - code: LOT_EXPIRY_MISMATCH
   status: なし（バッチの中。知らせと記録に使う）
-  when: 出荷実績か在庫のファイルの行の使用期限が、商品とロット番号が同じ登録済みのロットの使用期限と違う（IF-02・IF-03。DC-220）。1 つのファイルの中で、まだ無いロットの行どうしの使用期限が違うとき（IF-02・IF-03。DC-222・DC-225・DC-227）と、在庫のファイルの同じロットの行に使用期限が空の行と入っている行が混じるとき（IF-03。DC-226）と、在庫のファイルのまだ無いロットの行が全部使用期限が空のとき（IF-03。DC-234）も使う。在庫の知らせは、物流センター・商品・ロット番号・届いた使用期限が同じ組につき初回だけで、残っている行は毎営業日の朝にまとめて知らせる（DC-228・DC-234）。出荷実績で、届いた使用期限かロットの使用期限が出荷日から 90 日未満の行は、品質保証・薬事の部署にも知らせる（DC-234）
+  when: 出荷実績か在庫のファイルの行の使用期限が、商品とロット番号が同じ登録済みのロットの使用期限と違う（IF-02・IF-03。DC-220）。登録済みのロットの使用期限が空で、届いた行に使用期限があるときも違う行に数える（DC-241）。1 つのファイルの中で、まだ無いロットの行どうしの使用期限が違うとき（IF-02・IF-03。DC-222・DC-225・DC-227）と、在庫のファイルの同じロットの行に使用期限が空の行と入っている行が混じるとき（IF-03。DC-226）と、在庫のファイルのまだ無いロットの行が全部使用期限が空のとき（IF-03。DC-234）も使う。在庫の知らせは、物流センター・商品・ロット番号・届いた使用期限が同じ組につき初回だけで、残っている行は毎営業日の朝にまとめて知らせる（DC-228・DC-234）。出荷実績で、届いた使用期限かロットの使用期限が出荷日から 90 日未満の行は、品質保証・薬事の部署にも知らせる（DC-234）
   message: 登録済みのロットと使用期限が違います
   group: バッチ（API の x-error-codes には入れない）
 paths:
@@ -448,12 +448,14 @@ paths:
                   type: string
                   title: 医療機関
                   maxLength: 10
+                  minLength: 1
                   description: 受注ヘッダ.医療機関
                   x-maps-to: 受注ヘッダ.医療機関
                 destination_code:
                   type: string
                   title: 納品先
                   maxLength: 14
+                  minLength: 1
                   description: 受注ヘッダ.納品先
                   x-maps-to: 受注ヘッダ.納品先
                 requested_date:
@@ -504,6 +506,7 @@ paths:
                         type: string
                         title: 商品
                         maxLength: 20
+                        minLength: 1
                         description: 受注明細.商品
                         x-maps-to: 受注明細.商品
                       quantity:
@@ -1525,6 +1528,7 @@ paths:
                   type: string
                   title: 納品先
                   maxLength: 14
+                  minLength: 1
                   description: 受注ヘッダ.納品先
                   x-maps-to: 受注ヘッダ.納品先
                 requested_date:
@@ -1567,6 +1571,7 @@ paths:
                         type: string
                         title: 商品
                         maxLength: 20
+                        minLength: 1
                         description: 受注明細.商品
                         x-maps-to: 受注明細.商品
                       quantity:
@@ -1784,9 +1789,10 @@ paths:
                   type: string
                   title: 取消理由
                   maxLength: 200
-                  description: 受注明細.取消理由
+                  description: 受注明細.取消理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: 受注明細.取消理由
                   minLength: 1
+                  pattern: '\S'
               required:
               - version
               - cancel_reason
@@ -1990,8 +1996,9 @@ paths:
                   title: 打ち切り理由
                   minLength: 1
                   maxLength: 200
-                  description: 欠品で出せない・病院が要らなくなった など。受注明細.打ち切り理由（DC-071）
+                  description: 欠品で出せない・病院が要らなくなった など。受注明細.打ち切り理由（DC-071）。前後の空白を除いて数える（DC-244）
                   x-maps-to: 受注明細.打ち切り理由
+                  pattern: '\S'
               required:
               - version
               - line_nos
@@ -2126,9 +2133,10 @@ paths:
                   type: string
                   title: 取消理由
                   maxLength: 200
-                  description: 受注明細.取消理由
+                  description: 受注明細.取消理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: 受注明細.取消理由
                   minLength: 1
+                  pattern: '\S'
               required:
               - version
               - cancel_reason
@@ -2522,6 +2530,7 @@ paths:
                   type: string
                   title: 医療機関
                   maxLength: 10
+                  minLength: 1
                   description: 受注ヘッダ.医療機関
                   x-maps-to: 受注ヘッダ.医療機関
                 order_date:
@@ -2553,6 +2562,7 @@ paths:
                         type: string
                         title: 商品
                         maxLength: 20
+                        minLength: 1
                         description: 受注明細.商品
                         x-maps-to: 受注明細.商品
                       quantity:
@@ -2664,6 +2674,7 @@ paths:
                   type: string
                   title: 納品先
                   maxLength: 14
+                  minLength: 1
                   description: 受注ヘッダ.納品先
                   x-maps-to: 受注ヘッダ.納品先
                 requested_date:
@@ -2697,6 +2708,7 @@ paths:
                         type: string
                         title: 商品
                         maxLength: 20
+                        minLength: 1
                         description: 受注明細.商品
                         x-maps-to: 受注明細.商品
                       quantity:
@@ -3321,6 +3333,7 @@ paths:
                   type: string
                   title: 納品先
                   maxLength: 14
+                  minLength: 1
                   description: 受注ヘッダ.納品先
                   x-maps-to: 受注ヘッダ.納品先
                 requested_date:
@@ -3363,6 +3376,7 @@ paths:
                         type: string
                         title: 商品
                         maxLength: 20
+                        minLength: 1
                         description: 受注明細.商品
                         x-maps-to: 受注明細.商品
                       quantity:
@@ -3563,9 +3577,10 @@ paths:
                   type: string
                   title: 取消理由
                   maxLength: 200
-                  description: 受注明細.取消理由
+                  description: 受注明細.取消理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: 受注明細.取消理由
                   minLength: 1
+                  pattern: '\S'
               required:
               - version
               - cancel_reason
@@ -4212,7 +4227,7 @@ paths:
       - FN-009
       - FN-010
       summary: 取込エラー注文修正登録
-      description: 取り込めなかった注文を営業事務が直して受注として登録し、注文を修正済にする（INQ-052）。受注の登録の決まりは受注登録と同じ。登録できたら、確認中と返していた病院へ受付結果返信（IF-06）の 受付（販売許可で拒否した明細は 不可）を送信待ちに入れる（DC-083）。明細の行数と緊急受注の既定を受注登録に揃えた（DC-079）
+      description: 取り込めなかった注文を営業事務が直して受注として登録し、注文を修正済にする（INQ-052）。受注の登録の決まりは受注登録と同じ。登録できたら、確認中と返していた病院へ受付結果返信（IF-06）の 受付（販売許可で拒否した明細は 不可）を送信待ちに入れる（DC-083）。明細の行数と緊急受注の既定を受注登録に揃えた（DC-079）。明細ごとの納品先で、自動の取り込みと同じに受注を分けて登録する。全部の受注を 1 つのトランザクションで登録し、1 つでも通らなければ全部を戻す（販売許可の拒否は受注登録と同じで明細の単位。応答は受注の並び。DC-120・DC-242）
       tags:
       - 社内向け
       x-roles:
@@ -4243,20 +4258,9 @@ paths:
                   type: string
                   title: 医療機関
                   maxLength: 10
+                  minLength: 1
                   description: 受注ヘッダ.医療機関
                   x-maps-to: 受注ヘッダ.医療機関
-                destination_code:
-                  type: string
-                  title: 納品先
-                  maxLength: 14
-                  description: 受注ヘッダ.納品先
-                  x-maps-to: 受注ヘッダ.納品先
-                requested_date:
-                  type: string
-                  title: 希望納品日
-                  format: date
-                  description: 受注ヘッダ.希望納品日
-                  x-maps-to: 受注ヘッダ.希望納品日
                 is_urgent:
                   type: boolean
                   title: 緊急受注
@@ -4273,10 +4277,24 @@ paths:
                     type: object
                     additionalProperties: false
                     properties:
+                      destination_code:
+                        type: string
+                        title: 納品先
+                        maxLength: 14
+                        minLength: 1
+                        description: この明細の納品先。納品先ごとに受注を分ける（DC-120・DC-242）。受注ヘッダ.納品先
+                        x-maps-to: 受注ヘッダ.納品先
+                      requested_date:
+                        type: string
+                        title: 希望納品日
+                        format: date
+                        description: この明細の希望納品日。同じ納品先の明細は同じ値にする（違えば VALIDATION_ERROR。DC-242）。受注ヘッダ.希望納品日
+                        x-maps-to: 受注ヘッダ.希望納品日
                       product_code:
                         type: string
                         title: 商品
                         maxLength: 20
+                        minLength: 1
                         description: 受注明細.商品
                         x-maps-to: 受注明細.商品
                       quantity:
@@ -4287,12 +4305,12 @@ paths:
                         minimum: 1
                         maximum: 9999
                     required:
+                    - destination_code
                     - product_code
                     - quantity
               required:
               - version
               - institution_code
-              - destination_code
               - lines
       security:
       - internalSession: []
@@ -4304,129 +4322,149 @@ paths:
               schema:
                 type: object
                 properties:
-                  order_no:
-                    type: string
-                    title: 受注番号
-                    maxLength: 12
-                    description: 受注ヘッダ.受注番号
-                    x-maps-to: 受注ヘッダ.受注番号
-                  order_date:
-                    type: string
-                    title: 受注日
-                    format: date
-                    description: 受注ヘッダ.受注日
-                    x-maps-to: 受注ヘッダ.受注日
-                  received_at:
-                    type: string
-                    title: 受付日時
-                    format: date-time
-                    description: 受注ヘッダ.受付日時
-                    x-maps-to: 受注ヘッダ.受付日時
-                  total_amount:
-                    type: integer
-                    title: 税抜合計金額
-                    description: 受注ヘッダ.税抜合計金額
-                    x-maps-to: 受注ヘッダ.税抜合計金額
-                  credit_result:
-                    type: string
-                    title: 与信判定
-                    enum:
-                    - 未判定
-                    - 限度内
-                    - 超過
-                    description: 受注ヘッダ.与信判定
-                    x-maps-to: 受注ヘッダ.与信判定
-                  same_day_shipping:
-                    type: boolean
-                    title: 当日出荷対象
-                    description: 受注ヘッダ.当日出荷対象
-                    x-maps-to: 受注ヘッダ.当日出荷対象
-                  version:
-                    type: integer
-                    title: 版
-                    description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
-                    minimum: 1
-                  lines:
+                  orders:
                     type: array
-                    title: 明細の結果
+                    title: 受注
+                    description: 納品先ごとに 1 件（DC-120・DC-242）。明細の全部を販売許可で拒否した納品先は、受注を作らず受注番号を null にする
+                    minItems: 1
+                    maxItems: 99
                     items:
                       type: object
                       properties:
-                        line_no:
-                          type: integer
-                          title: 明細番号
-                          description: 受注明細.明細番号
-                          x-maps-to: 受注明細.明細番号
-                        product_code:
+                        destination_code:
                           type: string
-                          title: 商品
-                          maxLength: 20
-                          description: 受注明細.商品
-                          x-maps-to: 受注明細.商品
-                        quantity:
-                          type: integer
-                          title: 数量
-                          description: 受注明細.数量
-                          x-maps-to: 受注明細.数量
-                        unit_price:
-                          type:
-                          - number
-                          - 'null'
-                          title: 単価
-                          multipleOf: 0.01
-                          description: 受注明細.単価
-                          x-maps-to: 受注明細.単価
-                        price_type:
+                          title: 納品先
+                          maxLength: 14
+                          description: 受注ヘッダ.納品先
+                          x-maps-to: 受注ヘッダ.納品先
+                        order_no:
                           type:
                           - string
                           - 'null'
-                          title: 単価種別
-                          enum:
-                          - 契約単価
-                          - 標準単価
-                          - null
-                          description: 受注明細.単価種別
-                          x-maps-to: 受注明細.単価種別
-                        amount:
-                          type:
-                          - integer
-                          - 'null'
-                          title: 金額
-                          description: 受注明細.金額
-                          x-maps-to: 受注明細.金額
-                        status:
+                          title: 受注番号
+                          maxLength: 12
+                          description: 受注ヘッダ.受注番号
+                          x-maps-to: 受注ヘッダ.受注番号
+                        order_date:
                           type: string
-                          title: 状態
-                          enum:
-                          - 登録
-                          - 保留
-                          - 確定
-                          - 出荷指示済
-                          - 一部出荷
-                          - 出荷確定
-                          - 請求確定
-                          - 返品確定
-                          - 取り消し
-                          - 打ち切り
-                          description: 受注明細.状態
-                          x-maps-to: 受注明細.状態
-                        hold_reason:
+                          title: 受注日
+                          format: date
+                          description: 受注ヘッダ.受注日
+                          x-maps-to: 受注ヘッダ.受注日
+                        received_at:
                           type: string
-                          title: 保留理由
-                          enum:
-                          - 与信超過
-                          - マスタ未登録
-                          - 単価なし
-                          - 販売許可再確認
-                          description: 受注明細.保留理由
-                          x-maps-to: 受注明細.保留理由
-                        rejected_reason:
+                          title: 受付日時
+                          format: date-time
+                          description: 受注ヘッダ.受付日時
+                          x-maps-to: 受注ヘッダ.受付日時
+                        total_amount:
+                          type: integer
+                          title: 税抜合計金額
+                          description: 受注ヘッダ.税抜合計金額
+                          x-maps-to: 受注ヘッダ.税抜合計金額
+                        credit_result:
                           type: string
-                          title: 拒否の理由
-                          description: 販売許可の確認で登録を拒否した明細だけ（明細は作らない）
+                          title: 与信判定
+                          enum:
+                          - 未判定
+                          - 限度内
+                          - 超過
+                          description: 受注ヘッダ.与信判定
+                          x-maps-to: 受注ヘッダ.与信判定
+                        same_day_shipping:
+                          type: boolean
+                          title: 当日出荷対象
+                          description: 受注ヘッダ.当日出荷対象
+                          x-maps-to: 受注ヘッダ.当日出荷対象
+                        version:
+                          type: integer
+                          title: 版
+                          description: 読んだときの版（共通カラム version）。楽観ロック（DP-03）。違えば VERSION_CONFLICT（409）
+                          minimum: 1
+                        lines:
+                          type: array
+                          title: 明細の結果
+                          items:
+                            type: object
+                            properties:
+                              line_no:
+                                type: integer
+                                title: 明細番号
+                                description: 受注明細.明細番号
+                                x-maps-to: 受注明細.明細番号
+                              product_code:
+                                type: string
+                                title: 商品
+                                maxLength: 20
+                                description: 受注明細.商品
+                                x-maps-to: 受注明細.商品
+                              quantity:
+                                type: integer
+                                title: 数量
+                                description: 受注明細.数量
+                                x-maps-to: 受注明細.数量
+                              unit_price:
+                                type:
+                                - number
+                                - 'null'
+                                title: 単価
+                                multipleOf: 0.01
+                                description: 受注明細.単価
+                                x-maps-to: 受注明細.単価
+                              price_type:
+                                type:
+                                - string
+                                - 'null'
+                                title: 単価種別
+                                enum:
+                                - 契約単価
+                                - 標準単価
+                                - null
+                                description: 受注明細.単価種別
+                                x-maps-to: 受注明細.単価種別
+                              amount:
+                                type:
+                                - integer
+                                - 'null'
+                                title: 金額
+                                description: 受注明細.金額
+                                x-maps-to: 受注明細.金額
+                              status:
+                                type: string
+                                title: 状態
+                                enum:
+                                - 登録
+                                - 保留
+                                - 確定
+                                - 出荷指示済
+                                - 一部出荷
+                                - 出荷確定
+                                - 請求確定
+                                - 返品確定
+                                - 取り消し
+                                - 打ち切り
+                                description: 受注明細.状態
+                                x-maps-to: 受注明細.状態
+                              hold_reason:
+                                type: string
+                                title: 保留理由
+                                enum:
+                                - 与信超過
+                                - マスタ未登録
+                                - 単価なし
+                                - 販売許可再確認
+                                description: 受注明細.保留理由
+                                x-maps-to: 受注明細.保留理由
+                              rejected_reason:
+                                type: string
+                                title: 拒否の理由
+                                description: 販売許可の確認で登録を拒否した明細だけ（明細は作らない）
+                      required:
+                      - order_no
+                      - destination_code
+                      - lines
                 required:
-                - order_no
-                - lines
+                - orders
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4489,6 +4527,8 @@ paths:
                   title: 取り消しの理由
                   minLength: 1
                   maxLength: 200
+                  description: 取り消しの理由。前後の空白を除いて数える（DC-244）
+                  pattern: '\S'
               required:
               - version
               - reason
@@ -6309,6 +6349,8 @@ paths:
                   title: 取り消しの理由
                   minLength: 1
                   maxLength: 200
+                  description: 取り消しの理由。前後の空白を除いて数える（DC-244）
+                  pattern: '\S'
               required:
               - version
               - reason
@@ -6637,8 +6679,9 @@ paths:
                   title: 返品理由
                   minLength: 1
                   maxLength: 200
-                  description: 返品.返品理由
+                  description: 返品.返品理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: 返品.返品理由
+                  pattern: '\S'
               required:
               - order_no
               - line_no
@@ -7090,8 +7133,9 @@ paths:
                   title: 出荷停止理由
                   minLength: 1
                   maxLength: 200
-                  description: 出荷停止にするときは必須（画面 SC-05 の項目の決め。機能 FN-030 の入力は回収対象検索にも使うため必須でない。DC-079）。ロット.出荷停止理由
+                  description: 出荷停止にするときは必須（画面 SC-05 の項目の決め。機能 FN-030 の入力は回収対象検索にも使うため必須でない。DC-079）。ロット.出荷停止理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: ロット.出荷停止理由
+                  pattern: '\S'
               required:
               - version
               - stop_reason
@@ -10623,8 +10667,9 @@ paths:
                   title: 差し戻し理由
                   minLength: 1
                   maxLength: 200
-                  description: 契約単価.差し戻し理由
+                  description: 契約単価.差し戻し理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: 契約単価.差し戻し理由
+                  pattern: '\S'
               required:
               - version
               - reject_reason
@@ -11462,8 +11507,9 @@ paths:
                   title: 取消理由
                   minLength: 1
                   maxLength: 200
-                  description: 請求ヘッダ.取消理由
+                  description: 請求ヘッダ.取消理由。前後の空白を除いて数える（DC-244）
                   x-maps-to: 請求ヘッダ.取消理由
+                  pattern: '\S'
               required:
               - version
               - cancel_reason
@@ -12597,6 +12643,8 @@ paths:
                   title: 取り消しの理由
                   minLength: 1
                   maxLength: 200
+                  description: 取り消しの理由。前後の空白を除いて数える（DC-244）
+                  pattern: '\S'
               required:
               - version
               - reason
@@ -14767,8 +14815,9 @@ paths:
                   title: 送信中止理由
                   minLength: 1
                   maxLength: 200
-                  description: 送らないと決めた理由。同じファイルで止めた出荷指示の全部に入れる。出荷指示ヘッダ.送信中止理由（DC-072・DC-089）
+                  description: 送らないと決めた理由。同じファイルで止めた出荷指示の全部に入れる。出荷指示ヘッダ.送信中止理由（DC-072・DC-089）。前後の空白を除いて数える（DC-244）
                   x-maps-to: 出荷指示ヘッダ.送信中止理由
+                  pattern: '\S'
               required:
               - version
               - send_stop_reason
@@ -14961,8 +15010,9 @@ paths:
                   title: 送信中止理由
                   minLength: 1
                   maxLength: 200
-                  description: 送らないと決めた理由（経理が手で入れる、など）。売上仕訳.送信中止理由（DC-072）
+                  description: 送らないと決めた理由（経理が手で入れる、など）。売上仕訳.送信中止理由（DC-072）。前後の空白を除いて数える（DC-244）
                   x-maps-to: 売上仕訳.送信中止理由
+                  pattern: '\S'
               required:
               - journals
               - send_stop_reason

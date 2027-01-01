@@ -780,3 +780,13 @@ items:
   decided_by: [DC-239]
   input: {受注: 'J00000000002（緊急受注 はい・版 1）', 送る項目: 緊急受注 null}
   expected: 400 VALIDATION_ERROR を返し、緊急受注は はい・版 1 のまま
+# ---- 2027-01-01 改訂（受注の必須の文字の欄と理由の欄。DC-240・DC-244）
+- id: UT-1710
+  target: {module: MD-28, function: InternalRouter.post_orders}
+  fn: [FN-001]
+  technique: エラー
+  aspect: 入力の誤り
+  error: VALIDATION_ERROR
+  decided_by: [DC-240, DC-244]
+  input: {要求: 受注の API（API-001・005・009・010・013・019）の必須の医療機関・納品先・商品（14 か所）を 1 つずつ空（0 文字）にする}
+  expected: どれも 400 VALIDATION_ERROR を返し、受注は作られない

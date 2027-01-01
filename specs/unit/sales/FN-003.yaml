@@ -414,3 +414,21 @@ items:
   decided_by: [DC-180, DC-218]
   input: {利用者: hosp01, 要求: PUT /api/portal/orders/J00000000006, 受注: 明細 1 は保留・PRD-0000000000000001 を数量 3・単価 1200（版 1）, 変える数量: 明細 1 を 3 から 2, 明細に足して送る項目: unit_price 1, 版: 1}
   expected: 400 VALIDATION_ERROR を返し、明細 1 は数量 3・単価 1,200・保留のまま、版 1 のまま
+# ---- 2027-01-01 改訂（Web の注文の変更の明細の上限と、送らない項目・null。DC-238・DC-239）
+- id: UT-1708
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003]
+  technique: 境界値
+  aspect: 境界値
+  error: VALIDATION_ERROR
+  decided_by: [DC-238]
+  input: {受注番号: J00000000003（Web・保留・明細 99 行。うち明細 1 は取り消し・版 1）, 足す明細: PRD-0000000000000001 を数量 1}
+  expected: 400 VALIDATION_ERROR（取り消しの行も 99 行に数える）を返し、明細は 99 行・版 1 のまま
+- id: UT-1709
+  target: {module: MD-13, function: PlaceWebOrder.change}
+  fn: [FN-003]
+  technique: 同値分割
+  aspect: 正常
+  decided_by: [DC-239]
+  input: {受注: J00000000003（Web・保留・希望納品日 2027-04-08・備考 午前着・版 1）, 送る項目: 希望納品日 null・備考は送らない}
+  expected: 200 を返し、希望納品日は空になる。備考は 午前着 のまま
