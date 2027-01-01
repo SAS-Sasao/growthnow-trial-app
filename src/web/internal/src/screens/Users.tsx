@@ -5,6 +5,7 @@ import {
   CodeField,
   DataTable,
   DetailPane,
+  PaneActions,
   SearchDetailPage,
   SearchPanel,
   SelectField,
@@ -32,6 +33,7 @@ import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
+import { primaryOf } from "../../../shared/screen/KeyBar";
 import { institutionCodePicker, lookupInstitution, useOffices } from "./institutions";
 import {
   API_NAMES,
@@ -251,16 +253,22 @@ export function UsersScreen() {
   };
 
   const cautions = detail ? changeCautions(form, saved) : [];
+  // actions は上下の帯に出す操作、paneActions は登録の欄の中に出す操作
   const actions: Action[] = [];
+  const paneActions: Action[] = [];
   const busy = act.busy;
+  // F9 と Ctrl+Enter に当てる操作は、新しく入れているか選んだかで替わる
+  const primary = primaryOf({ screen: "SC-22", selected: detail?.user_status ?? null });
+  const kindOf = (label: string) => (label === primary ? "primary" : "normal");
 
   if (selected?.isNew) {
-    actions.push({ id: "create", kind: "primary", label: "利用者を登録", onClick: create, busy });
+    actions.push({ id: "create", kind: kindOf("利用者を登録"), label: "利用者を登録", short: "登録", onClick: create, busy });
   }
   actions.push({
     id: "new",
     kind: "normal",
     label: "新しい利用者を入れる",
+    fkey: "F2",
     onClick: () => discard.guard(openNew),
   });
   if (detail) {
@@ -268,8 +276,9 @@ export function UsersScreen() {
     const active = detail.user_status === "利用中";
     actions.push({
       id: "change",
-      kind: "normal",
+      kind: kindOf("利用者を変更"),
       label: "利用者を変更",
+      short: "変更",
       busy,
       onClick: () => change(detail),
       confirm:
@@ -281,7 +290,7 @@ export function UsersScreen() {
             }
           : undefined,
     });
-    actions.push({
+    paneActions.push({
       id: "roles",
       kind: "normal",
       label: "役割を割り当てる",
@@ -300,7 +309,7 @@ export function UsersScreen() {
         ),
     });
     if (active && detail.password_managed) {
-      actions.push({
+      paneActions.push({
         id: "temporary",
         kind: "normal",
         label: "仮のパスワードを発行",
@@ -319,7 +328,7 @@ export function UsersScreen() {
       });
     }
     if (detail.locked) {
-      actions.push({
+      paneActions.push({
         id: "unlock",
         kind: "normal",
         label: "ロックを解除",
@@ -329,7 +338,7 @@ export function UsersScreen() {
       });
     }
     if (!active) {
-      actions.push({
+      paneActions.push({
         id: "resume",
         kind: "normal",
         label: "利用者を再開",
@@ -338,7 +347,7 @@ export function UsersScreen() {
           operate(() => post(id, "/resume", { version }), "利用者を再開しました", { VALIDATION_ERROR: CANNOT_RESUME }),
       });
     } else {
-      actions.push({
+      paneActions.push({
         id: "suspend",
         kind: "danger",
         label: "利用者を止める",
@@ -361,6 +370,13 @@ export function UsersScreen() {
     confirm: dirty ? DISCARD_BACK : undefined,
   });
 
+  const search = () => {
+    if (users.searching) return;
+    failure.clear();
+    users.search(cond);
+  };
+  const main = actions.find((a) => a.kind === "primary");
+
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
   const roleNames = new Map(roles.map((r) => [r.role_code, r.role_name]));
@@ -382,13 +398,12 @@ export function UsersScreen() {
           if (detail) void open(detail.user_id, true);
         })}
         actions={actions}
+        keys={{ search, clear: users.clear }}
+        tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={
           <SearchPanel
             searching={users.searching}
-            onSearch={() => {
-              failure.clear();
-              users.search(cond);
-            }}
+            onSearch={search}
             onClear={users.clear}
             dateRanges={[{ label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) }]}
           >
@@ -477,6 +492,7 @@ export function UsersScreen() {
                 onSuspendedOn={setSuspendedOn}
                 today={todayJst()}
               />
+              <PaneActions actions={paneActions} />
             </DetailPane>
           ) : undefined
         }

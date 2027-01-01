@@ -144,6 +144,7 @@ export function OperationLogsScreen() {
   const { cond, setCond, query } = logs;
 
   const submit = () => {
+    if (logs.searching) return;
     const error = rangeError(cond.range);
     setInvalid(error);
     failure.clear();
@@ -154,6 +155,11 @@ export function OperationLogsScreen() {
       return;
     }
     logs.search(cond);
+  };
+
+  const clear = () => {
+    logs.clear();
+    setInvalid(undefined);
   };
 
   const exportCsv = async (_format: string, signal: AbortSignal) => {
@@ -196,6 +202,13 @@ export function OperationLogsScreen() {
       title="操作記録照会"
       alerts={failure.notice(() => void logs.reload())}
       actions={[{ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") }]}
+      keys={{
+        search: submit,
+        clear,
+        primary: true,
+        closeView: opened ? () => setOpened(null) : undefined,
+      }}
+      tip="Ctrl+Enter でも探す・一覧は矢印で選び Enter で開く"
       tools={
         <ExportButtons
           subject="操作記録"
@@ -213,10 +226,7 @@ export function OperationLogsScreen() {
           primary
           searching={logs.searching}
           onSearch={submit}
-          onClear={() => {
-            logs.clear();
-            setInvalid(undefined);
-          }}
+          onClear={clear}
           dateRanges={[{ label: "操作日時", value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
         >
           <CodeField
