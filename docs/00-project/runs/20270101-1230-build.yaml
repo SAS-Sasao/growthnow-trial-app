@@ -1,0 +1,26 @@
+run_id: 20270101-1230-build
+started: "2027-01-01T12:30:00+09:00"
+team: build
+answers:
+  mode: 改訂
+  until: build
+  env: none
+  deploy: local
+  inputs: [specs/features/sales/screen_operation.feature, docs/02-design/02-screens/ui-parts.yaml]
+trigger: 画面の見た目とキーの操作のレビューの所見（DC-251）
+feature: sales/screen_operation
+read_versions: {req: null, req_tag: null, spec: spec/v4}
+ready: null
+stages:
+  - {stage: "試験を先に（画面の試験 8 本。サーバーの応答は架空の物）", red: "対象 36 件で未実装 29・許した 7"}
+red_allow:
+  - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_ログインの前の画面では受けない[SC-11-/api/auth/local/login]", reason: "今の動きを固定する。欄を選んだままの Ctrl+Enter を通す直しで、ログインの画面まで送るようにならないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_ログインの前の画面では受けない[SC-31-/api/auth/password-reset]", reason: "同じ（パスワード再設定）"}
+  - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_SC36_欄を選んだままでも1回だけ送る", reason: "入力の箱を使わない画面では前から動く。直した後も 1 回だけ送ることを見る"}
+  - {test: "tests/e2e/screen_operation/test_list_rows.py::test_SC21_区画に入る件数を出す[1278-956-23]", reason: "高い画面の件数は前から決まりのとおり。数え方の直しで変わらないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[12a]", reason: "カンマを付ける直しで、読めない値を書き換えないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[-1]", reason: "同じ（範囲の外）"}
+  - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[1.5]", reason: "同じ（小数）"}
+escalations: []
+changed_ids: [DC-251]
+decisions: []
