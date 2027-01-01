@@ -36,6 +36,9 @@ def no_marks(scope, *names):
 
 
 def institution(server):
+    # 選択肢は手元の DB の中身に頼らない
+    server.on("GET", r"/api/internal/codes/distribution-centers$", (200, {"items": [{"code": "C001", "name": "架空の物流センター", "active": True}]}))
+    server.on("GET", r"/api/internal/codes/license-types$", (200, {"items": [{"code": "K1", "name": "架空の許可", "active": True}]}))
     server.on("GET", r"/api/internal/institutions/H0001$", (200, {**INSTITUTION, "licenses": [LICENSE]}))
     server.on("POST", r"/api/internal/institutions/H0001/", (200, {}))
 

@@ -111,6 +111,10 @@ def register(sign_in, tab, listed=True):
               "医療機関ごと", "closing_day_type": "月末", "address": "架空の住所", "institutions": [], "version": 1}))
     server.on("GET", r"/api/internal/institutions/K003$", (200, {**INSTITUTION, "institution_code": "K003"}))
     server.on("GET", r"/api/internal/products/P0000001$", (200, PRODUCT))
+    # 選択肢は手元の DB の中身に頼らない
+    for kind, item in (("sales-offices", {"code": "L001", "name": "架空の営業所"}), ("device-classes", {"code": "1", "name": "架空の分類"}),
+                       ("tax-categories", {"code": "T10", "name": "架空の税区分", "tax_rate": 0.1, "valid_from": "2020-01-01"})):
+        server.on("GET", rf"/api/internal/codes/{kind}$", (200, {"items": [{**item, "active": True}]}))
     shown = list(before)
     install(server, tab, shown)
     api = {"医療機関": "institutions", "請求先": "billing-parties", "商品": "products", "契約単価": "contract-prices"}[tab]
