@@ -47,9 +47,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-広い);
+  gap: calc(var(--space-狭い) * 3);
   min-width: 0;
-  padding: var(--space-広い) var(--space-広い) 0;
+  padding: calc(var(--space-狭い) * 3) var(--space-広い) 0;
 }
 
 .number {
