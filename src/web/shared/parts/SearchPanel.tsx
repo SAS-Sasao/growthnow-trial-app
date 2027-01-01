@@ -7,13 +7,15 @@ import { isComposing } from "./ime";
 import styles from "./SearchPanel.module.css";
 
 export interface DateRange {
-  /** yyyy-mm-dd。空は指定なし */
+  /** yyyy-mm-dd（日時の条件は yyyy-mm-ddThh:mm）。空は指定なし */
   from: string;
   to: string;
 }
 
 export interface DateRangeCondition {
   label: string;
+  /** 日付と時刻で入れる（分まで）。今日・今週・今月は、始まりの日の 0:00 から終わりの日の 23:59 まで */
+  time?: boolean;
   value: DateRange;
   onChange: (value: DateRange) => void;
   error?: string;
@@ -90,6 +92,11 @@ export function monthRange(today: string): DateRange {
   return { from: iso(new Date(Date.UTC(year, month - 1, 1))), to: iso(new Date(Date.UTC(year, month, 0))) };
 }
 
+/** 日付の範囲を、始まりの日の最初の分から終わりの日の最後の分までにする */
+export function wholeDays({ from, to }: DateRange): DateRange {
+  return { from: `${from}T00:00`, to: `${to}T23:59` };
+}
+
 // 条件の保持は retained.ts。画面はここからも読める
 export { clearRetainedState, useRetainedState } from "./retained";
 
@@ -131,6 +138,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
         const hintId = `${id}-${part}date-${index}-hint`;
         const errorId = `${id}-${part}date-${index}-error`;
         const described = range.error ? `${hintId} ${errorId}` : hintId;
+        const pick = (days: DateRange) => range.onChange(range.time ? wholeDays(days) : days);
         return (
           <fieldset key={range.label} className={styles.range}>
             <legend>{range.label}</legend>
@@ -139,7 +147,7 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 {(["from", "to"] as const).map((end) => (
                   <label key={end} className={styles.date}>
                     <input
-                      type="date"
+                      type={range.time ? "datetime-local" : "date"}
                       aria-label={`${range.label} ${end === "from" ? "から" : "まで"}`}
                       aria-invalid={range.error ? true : undefined}
                       aria-describedby={described}
@@ -151,17 +159,17 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 ))}
               </div>
               <div className={styles.shortcuts}>
-                <button type="button" onClick={() => range.onChange(todayRange(base))}>今日</button>
-                <button type="button" onClick={() => range.onChange(weekRange(base))}>今週</button>
-                <button type="button" onClick={() => range.onChange(monthRange(base))}>今月</button>
+                <button type="button" onClick={() => pick(todayRange(base))}>今日</button>
+                <button type="button" onClick={() => pick(weekRange(base))}>今週</button>
+                <button type="button" onClick={() => pick(monthRange(base))}>今月</button>
                 {range.shortcuts?.map((shortcut) => (
-                  <button key={shortcut.label} type="button" onClick={() => range.onChange(shortcut.range(base))}>
+                  <button key={shortcut.label} type="button" onClick={() => pick(shortcut.range(base))}>
                     {shortcut.label}
                   </button>
                 ))}
               </div>
             </div>
-            <span id={hintId} className={styles.hint}>例: 2026/1/5</span>
+            <span id={hintId} className={styles.hint}>{range.time ? "例: 2026/1/5 9:00" : "例: 2026/1/5"}</span>
             {range.error && <FieldError id={errorId} className={styles.error} text={range.error} />}
           </fieldset>
         );
