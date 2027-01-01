@@ -42,6 +42,9 @@
   .result {
     min-height: calc(80em / 16);
   }
+  .result > * {
+    line-height: 1.25;
+  }
 }
 .actions {
   display: flex;
