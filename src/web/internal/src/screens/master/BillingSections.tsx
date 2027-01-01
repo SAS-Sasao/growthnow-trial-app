@@ -1,9 +1,8 @@
-// SC-29 の区画（請求先・結び付いた医療機関・締め日区分を変えた医療機関）
-import { useEffect, useState } from "react";
+// SC-29 の区画。左に請求先の入力の欄、右に結び付いた医療機関（締め日区分を変えたときは、変わった医療機関も）
 import {
   DataTable,
-  FieldGrid,
-  Section,
+  EntryAside,
+  EntryGrid,
   SelectField,
   TextField,
   choicesOf,
@@ -12,24 +11,41 @@ import {
   phoneNumberError,
   postalCodeError,
 } from "../../../../shared";
-import { readAll } from "../../../../shared/app/api";
 import type { BillingForm } from "./billingForm";
 import type { Columns } from "./listCommon";
-import { BILLING_TYPES, CLOSING_DAY_TYPES, type BillingDetail, type InstitutionListRow, type LinkedInstitution } from "./masterTypes";
+import { BILLING_TYPES, CLOSING_DAY_TYPES, type BillingDetail, type LinkedInstitution } from "./masterTypes";
 
-export function BillingFields(props: {
+const COLUMNS: Columns<LinkedInstitution> = [
+  { key: "code", header: "医療機関コード", width: 118, mono: true, render: (r) => r.institution_code },
+  { key: "name", header: "医療機関名", width: 160, pinned: true, stretch: true, render: (r) => r.institution_name },
+  { key: "closing", header: "締め日区分", width: 94, render: (r) => r.closing_day_type },
+];
+
+const table = (title: string, rows: readonly LinkedInstitution[]) => ({
+  title,
+  body: <DataTable caption={`${title}の一覧`} subject="医療機関" columns={COLUMNS} rows={rows} rowKey={(r) => r.institution_code} scroll />,
+});
+
+export interface BillingSectionsProps {
   form: BillingForm;
   set: (patch: Partial<BillingForm>) => void;
-  isNew: boolean;
+  /** null は新しい請求先 */
+  billing: BillingDetail | null;
+  /** 変更で締め日区分が変わった医療機関 */
+  changed: readonly LinkedInstitution[];
   showErrors: boolean;
   errors: Readonly<Record<string, string>>;
-}) {
-  const { form, set, isNew, showErrors, errors } = props;
+}
+
+export function BillingSections({ form, set, billing, changed, showErrors, errors }: BillingSectionsProps) {
   const corporate = form.type === "法人一括";
+  const linked = billing
+    ? table("結び付いた医療機関", billing.institutions ?? [])
+    : { title: "結び付いた医療機関", body: <p>請求先を登録した後、医療機関マスタ登録で結び付けます。</p> };
   return (
-    <Section title="請求先">
-      <FieldGrid>
-        <TextField label="請求先コード" required showErrors={showErrors} error={errors.billing_code} code maxLength={10} readOnly={!isNew} value={form.code} onChange={(code) => set({ code })} />
+    <EntryAside items={changed.length > 0 ? [table("締め日区分を変えた医療機関", changed), linked] : [linked]}>
+      <EntryGrid columns={2} after={billing && corporate && "締め日区分を変えると、結び付いた医療機関の締め日区分も同じ値に変わります。"}>
+        <TextField label="請求先コード" required showErrors={showErrors} error={errors.billing_code} code maxLength={10} readOnly={billing !== null} value={form.code} onChange={(code) => set({ code })} />
         <TextField label="請求先名" required showErrors={showErrors} error={errors.billing_name} maxLength={100} value={form.name} onChange={(name) => set({ name })} />
         <SelectField
           label="請求区分"
@@ -51,56 +67,13 @@ export function BillingFields(props: {
           disabled={!corporate}
           showErrors={showErrors && corporate}
           error={errors.closing_day_type}
-          hint={corporate ? "変えると、結び付いた医療機関の締め日区分も同じ値に変わります。" : "医療機関ごとの請求先では、医療機関の締め日区分を使います。"}
+          hint={corporate ? undefined : "医療機関の締め日区分を使います"}
           placeholder={corporate ? "選んでください" : "指定なし"}
           options={choicesOf(CLOSING_DAY_TYPES)}
           value={form.closing}
           onChange={(closing) => set({ closing })}
         />
-      </FieldGrid>
-    </Section>
+      </EntryGrid>
+    </EntryAside>
   );
-}
-
-const COLUMNS: Columns<LinkedInstitution> = [
-  { key: "code", header: "医療機関コード", width: 130, mono: true, render: (r) => r.institution_code },
-  { key: "name", header: "医療機関名", width: 260, pinned: true, render: (r) => r.institution_name },
-  { key: "closing", header: "締め日区分", width: 110, render: (r) => r.closing_day_type },
-];
-
-function InstitutionTable({ title, rows }: { title: string; rows: readonly LinkedInstitution[] }) {
-  return (
-    <Section title={title}>
-      <DataTable caption={`${title}の一覧`} subject="医療機関" columns={COLUMNS} rows={rows} rowKey={(r) => r.institution_code} />
-    </Section>
-  );
-}
-
-/** API-049 の医療機関には締め日区分が無いので、医療機関検索から引く。引けない行は請求先の値（法人一括） */
-function useClosingTypes(billing: BillingDetail): ReadonlyMap<string, InstitutionListRow["closing_day_type"]> {
-  const [types, setTypes] = useState(new Map<string, InstitutionListRow["closing_day_type"]>());
-  useEffect(() => {
-    let alive = true;
-    readAll<InstitutionListRow>("/api/internal/institutions", { billing_code: billing.billing_code }).then(
-      (found) => alive && setTypes(new Map(found.map((row) => [row.institution_code, row.closing_day_type]))),
-      () => {},
-    );
-    return () => {
-      alive = false;
-    };
-  }, [billing]);
-  return types;
-}
-
-export function LinkedSection({ billing }: { billing: BillingDetail }) {
-  const types = useClosingTypes(billing);
-  const rows = (billing.institutions ?? []).map((row) => ({
-    ...row,
-    closing_day_type: types.get(row.institution_code) ?? billing.closing_day_type ?? undefined,
-  }));
-  return <InstitutionTable title="結び付いた医療機関" rows={rows} />;
-}
-
-export function ChangedSection({ rows }: { rows: readonly LinkedInstitution[] }) {
-  return rows.length > 0 ? <InstitutionTable title="締め日区分を変えた医療機関" rows={rows} /> : null;
 }
