@@ -93,8 +93,8 @@ export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
   limitText?: string;
 };
 
-// 列の幅は「社内の字（13）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
-const BASE_FONT = 13;
+// 列の幅は「パソコンの字（14）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
+const BASE_FONT = 14;
 const DEFAULT_WIDTH = 160;
 const MIN_WIDTH = 64;
 const STEP = 16;
@@ -102,7 +102,7 @@ const SORT_MARKS = { ascending: ` ${SYMBOLS.昇順}`, descending: ` ${SYMBOLS.�
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
-    caption, subject, rows, rowKey, pageSize = 50, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
+    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
     overLimitMode = "hide", limitText,
   } = props;
