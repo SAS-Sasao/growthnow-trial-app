@@ -437,24 +437,16 @@ def test_pa06_小窓の表がページ送りでつながり探し直すと1ペ�
 
 
 # ---- PA-07
-def test_pa07_完了は5秒で消え_注意とエラーは閉じるまで残る(open_screen):
+def test_pa07_その場の知らせは_記号と文字を並べて残る(open_screen, msg):
     page = open_screen("pa-07")
-    warn, error, done = (button(page, f"{w}を出す") for w in ("注意", "エラー", "完了"))
-    close = button(page, "閉じる")
-    for trigger in (warn, error, done):
-        expect(trigger).to_be_visible()
-    base = close.count()
-    warn.click()
-    expect(close).to_have_count(base + 1)
-    error.click()
-    expect(close).to_have_count(base + 2)
-    done.click()
-    toast = page.get_by_role("status").and_(page.get_by_test_id("toast"))
-    expect(toast).to_be_visible()
-    expect(toast).to_have_count(0, timeout=8000)
-    expect(close).to_have_count(base + 2)  # 完了が消える時間を過ぎても残る
-    close.last.click()
-    expect(close).to_have_count(base + 1)
+    shown = page.get_by_role("status").filter(has_text=msg("MSG-C24"))
+    wrong = page.get_by_role("alert").filter(has_text=msg("MSG-C09"))
+    expect(shown).to_contain_text("○ 情報")
+    expect(wrong).to_contain_text("✕ エラー")
+    page.wait_for_timeout(6000)
+    expect(shown).to_be_visible()                 # 時間がたつと消える知らせは使わない（DC-205）
+    expect(wrong).to_be_visible()
+    expect(page.get_by_test_id("toast")).to_have_count(0)
 
 
 # ---- PA-08
