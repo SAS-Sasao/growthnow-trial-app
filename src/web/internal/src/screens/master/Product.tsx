@@ -10,6 +10,7 @@ import type { ScreenText } from "../../../../shared/app/failure";
 import { screenPath } from "../../../../shared/app/paths";
 import { arrive } from "../../../../shared/parts/returning";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
+import { saved } from "../../../../shared/screen/SectionTabs";
 import { useCodes } from "./masterCodes";
 import { useDraft } from "./masterDraft";
 import { PriceSection, ProductSections } from "./ProductSections";
@@ -33,7 +34,8 @@ import { useRecord, type Done } from "./useRecord";
 
 const PRODUCT_TAB = "商品";
 const PRICE_TAB = "標準単価の履歴";
-type Tab = typeof PRODUCT_TAB | typeof PRICE_TAB;
+const TABS = [PRODUCT_TAB, PRICE_TAB] as const;
+type Tab = (typeof TABS)[number];
 
 const PRODUCTS = "/api/internal/products";
 const pathOf = (code: string) => `${PRODUCTS}/${encodeURIComponent(code)}`;
@@ -75,6 +77,7 @@ function ProductEntry({ code }: { code: string }) {
   const [tab, setTab] = useState<Tab>(PRODUCT_TAB);
   /** 画面の確認で誤りがあった操作のタブ */
   const [checkedTab, setCheckedTab] = useState<Tab | null>(null);
+  const drafts = { [PRODUCT_TAB]: product, [PRICE_TAB]: price };
   const dirty = product.dirty || price.dirty;
   const isNew = code === "";
   useDirty(dirty);
@@ -93,14 +96,14 @@ function ProductEntry({ code }: { code: string }) {
     new Set([...(checkedTab === name ? wrongOf[name] : []), ...Object.keys(errorsOf[name])]).size;
 
   /** 画面の確認で誤りがあれば送らない */
-  const operate = (name: Tab, call: () => Promise<unknown>, done: Done, after: () => void) => {
+  const operate = (action: string, name: Tab, call: () => Promise<unknown>, done: Done, after: () => void) => {
     if (wrongOf[name].length > 0) {
       setCheckedTab(name);
-      failure.invalid();
+      record.invalid(action);
       return;
     }
     record.operate(
-      name,
+      action,
       async () => {
         await call();
         return done;
@@ -117,6 +120,7 @@ function ProductEntry({ code }: { code: string }) {
 
   const create = () =>
     operate(
+      "商品を登録",
       PRODUCT_TAB,
       () => request(PRODUCTS, { method: "POST", body: productCreateBody(product.form) }),
       {
@@ -133,6 +137,7 @@ function ProductEntry({ code }: { code: string }) {
 
   const update = (current: ProductDetail) =>
     operate(
+      "商品を変更",
       PRODUCT_TAB,
       () => request(pathOf(code), { method: "PUT", body: productUpdateBody(product.form, current.version) }),
       { text: message("MSG-C14", { 対象: "商品" }).text, target },
@@ -141,18 +146,21 @@ function ProductEntry({ code }: { code: string }) {
 
   const addPrice = () =>
     operate(
+      "標準単価を足す",
       PRICE_TAB,
       () => request(`${pathOf(code)}/standard-prices`, { method: "POST", body: priceBody(price.form) }),
       { text: message("MSG-C13", { 対象: "標準単価" }).text, target },
       price.reset,
     );
 
-  const reload = () => {
+  /** 読み直すと、失敗した操作が保存するタブだけを最新の中身に替える */
+  const reload = async () => {
+    const edited = TABS.filter((name) => drafts[name].dirty);
+    const { refresh } = saved({ dirty: edited, action: record.failed, result: "reload" });
     failure.clear();
     setCheckedTab(null);
-    product.reset();
-    price.reset();
-    void record.reload();
+    await record.reload();
+    for (const name of TABS) if (refresh.includes(name)) drafts[name].reset();
   };
 
   const actions: Action[] = [];
@@ -196,7 +204,7 @@ function ProductEntry({ code }: { code: string }) {
           <EntrySheet
             no={isNew ? "新規" : detail?.product_code}
             title={detail?.product_name ?? "商品"}
-            onReload={failure.stale ? reload : undefined}
+            onReload={failure.stale ? () => void reload() : undefined}
           >
             <SectionTabs
               id={tabsId}

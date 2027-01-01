@@ -4,6 +4,7 @@ import { useSubmitOnce } from "../../../../shared";
 import { ApiError, request } from "../../../../shared/app/api";
 import { useFailure, type ScreenText } from "../../../../shared/app/failure";
 import { useNotify } from "../../../../shared/app/notify";
+import { errors as savedBy } from "../../../../shared/screen/SectionTabs";
 
 export type OperationTexts = Readonly<Record<string, ScreenText>> | ((error: ApiError) => Readonly<Record<string, ScreenText>>);
 
@@ -23,7 +24,8 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const failure = useFailure();
   const notify = useNotify();
   const [data, setData] = useState<T | null>(null);
-  const [failedBlock, setFailedBlock] = useState("");
+  /** 失敗した操作。タブのある画面では操作の名前（SectionTabs.ts の表と同じ）、無い画面では区画の名前 */
+  const [failed, setFailed] = useState("");
   /** 操作が失敗した回数（画面の確認も数える）。誤りのあるタブを開く合図 */
   const [failures, setFailures] = useState(0);
   const current = useRef(id);
@@ -49,28 +51,30 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     // id が変わったときだけ
   }, [id]);
 
-  const operate = (block: string, run: () => Promise<string | Done>, texts: OperationTexts = {}, after?: () => void) =>
+  const operate = (action: string, run: () => Promise<string | Done>, texts: OperationTexts = {}, after?: () => void) =>
     void act.submit(async () => {
       failure.clear();
-      setFailedBlock("");
+      setFailed("");
       try {
         const done = await run();
         after?.();
         await reload();
         notify({ kind: "完了", ...(typeof done === "string" ? { text: done } : done) });
       } catch (error) {
-        setFailedBlock(block);
+        setFailed(action);
         setFailures((count) => count + 1);
         const found = typeof texts !== "function" ? texts : error instanceof ApiError ? texts(error) : {};
         failure.report(error, { texts: found });
       }
     });
 
-  const errorsOf = (block: string): Readonly<Record<string, string>> => (block === failedBlock ? failure.fields : {});
+  /** API が返した項目ごとの誤り。name は operate に渡した名前か、その操作が保存するタブ */
+  const errorsOf = (name: string): Readonly<Record<string, string>> =>
+    name === failed || name in savedBy({ errors: { [name]: 1 }, action: failed }) ? failure.fields : {};
 
-  const invalid = (block: string) => {
+  const invalid = (action: string) => {
     failure.clear();
-    setFailedBlock(block);
+    setFailed(action);
     setFailures((count) => count + 1);
     failure.invalid();
   };
@@ -83,7 +87,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     operate,
     errorsOf,
     invalid,
-    failedBlock,
+    failed,
     failures,
     reload,
   };

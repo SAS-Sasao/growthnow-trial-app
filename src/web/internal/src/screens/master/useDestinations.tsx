@@ -61,12 +61,11 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   const dirty = editable && draft.dirty;
   const discard = useDiscardConfirm(dirty);
   const [newCount, setNewCount] = useState(0);
-  const section: TabSection = { tab: "納品先", view: null, dirty: false, errors: 0 };
-  const revert = () => draft.reset();
-  if (!detail) return { sections: [section], actions: [], revert };
+  const section: TabSection = { tab: "納品先", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
+  if (!detail) return { sections: [section], actions: [] };
 
   const { form } = draft;
-  const errors = context.errorsOf("destination");
+  const errors = context.errorsOf("納品先");
   const found = {
     destination_code: !form.code,
     destination_name: !form.name,
@@ -90,10 +89,10 @@ export function useDestinations(context: BlockContext, editable: boolean, center
       if (fresh) setNewCount((count) => count + 1);
     });
 
-  const complete = () => {
+  const complete = (action: string) => {
     setShowErrors(true);
     if (!Object.values(found).some(Boolean)) return true;
-    context.invalid("destination");
+    context.invalid(action);
     return false;
   };
   const target = `${form.name}（${form.code}）`;
@@ -104,9 +103,9 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   };
 
   const add = () => {
-    if (!complete()) return;
+    if (!complete("納品先を足す")) return;
     context.operate(
-      "destination",
+      "納品先を足す",
       async () => {
         await request(institutionUrl(detail.institution_code, "/destinations"), {
           method: "POST",
@@ -123,9 +122,9 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   };
 
   const change = (destination: Destination) => {
-    if (!complete()) return;
+    if (!complete("納品先を変更")) return;
     context.operate(
-      "destination",
+      "納品先を変更",
       async () => {
         await request(`/api/internal/destinations/${encodeURIComponent(destination.destination_code)}`, {
           method: "PUT",
@@ -206,6 +205,5 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   return {
     sections: [{ ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedCode }],
     actions,
-    revert,
   };
 }

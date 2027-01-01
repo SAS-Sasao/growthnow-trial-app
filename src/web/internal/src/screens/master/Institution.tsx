@@ -8,7 +8,7 @@ import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
-import { discard, first } from "../../../../shared/screen/SectionTabs";
+import { discard, first, saved } from "../../../../shared/screen/SectionTabs";
 import { institutionUrl, type BlockContext } from "./block";
 import { useCodes } from "./masterCodes";
 import { ACCOUNTING, QA, SALES_ADMIN, hasRole } from "./masterRoles";
@@ -60,7 +60,8 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   const all = Object.values(blocks);
   // タブの順は画面の設計の区画の順（与信限度と販売許可は、了承と納品先より前）
   const sections = all.flatMap((block) => block.sections);
-  const leaving = discard({ dirty: sections.filter((s) => s.dirty).map((s) => s.tab), operation: "back" });
+  const edited = sections.filter((s) => s.dirty).map((s) => s.tab);
+  const leaving = discard({ dirty: edited, operation: "back" });
   useDirty(leaving.message !== null);
 
   // 操作が失敗したら、誤りのある最初のタブを開く。エラーの窓を閉じると、その中の最初の誤りの欄へ戻る
@@ -94,10 +95,10 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
 
   /** 読み直すと、失敗した操作が保存するタブだけを最新の中身に替える */
   const reload = async () => {
-    const block = blocks[record.failedBlock as keyof typeof blocks];
+    const { refresh } = saved({ dirty: edited, action: record.failed, result: "reload" });
     failure.clear();
     await record.reload();
-    block?.revert();
+    for (const section of sections) if (refresh.includes(section.tab)) section.revert();
   };
 
   return (

@@ -10,7 +10,7 @@ import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../../shared/app/failure";
 import { useNotify } from "../../../../shared/app/notify";
 import { useMe } from "../../../../shared/app/session";
-import { discard as discardOf, first } from "../../../../shared/screen/SectionTabs";
+import { discard as discardOf, first, saved } from "../../../../shared/screen/SectionTabs";
 import {
   NO_EDITS,
   changedText,
@@ -45,15 +45,15 @@ function useCalendar(onError: (error: unknown) => void) {
   const [loading, setLoading] = useState(false);
   const turn = useRef(0);
 
-  /** keep は保存した後と読み直し。渡した部分の入れかけだけを捨てる */
-  const load = async (year: number, center: string, keep = false, drop?: keyof CalendarEdits) => {
+  /** keep は保存した後と読み直し。drop の部分の入れかけだけを捨てる */
+  const load = async (year: number, center: string, keep = false, drop: readonly (keyof CalendarEdits)[] = []) => {
     const asked = ++turn.current;
     setLoading(true);
     try {
       const found = await readCalendar(year, center);
       if (asked !== turn.current) return;
       setCalendar(found);
-      setEdits((now) => (keep ? keepCalendarEdits(drop ? { ...now, [drop]: {} } : now, found) : NO_EDITS));
+      setEdits((now) => (keep ? keepCalendarEdits({ ...now, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found) : NO_EDITS));
     } catch (error) {
       if (asked !== turn.current) return;
       if (!keep) setCalendar(null);
@@ -80,8 +80,8 @@ export function BusinessCalendarScreen() {
   const [month, setMonth] = useState(1);
   const [tab, setTab] = useState(() => first({ screen: "SC-35", roles: me.roles }));
   const [checked, setChecked] = useState(false);
-  /** 保存に失敗した部分。読み直すと、ここの入れかけだけを捨てる */
-  const [failed, setFailed] = useState<keyof CalendarEdits>("business");
+  /** 保存に失敗した操作（ボタンの名前）。読み直すと、この操作が保存するタブの入れかけだけを捨てる */
+  const [failed, setFailed] = useState("");
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
   const parts = [
@@ -115,16 +115,23 @@ export function BusinessCalendarScreen() {
     discard.guard(() => void load(Number(year), center));
   };
 
+  /** 操作が保存するタブだけを最新に替え、ほかのタブの入れかけは残す */
+  const refresh = (at: Calendar, action: string, result: "ok" | "reload") => {
+    const { refresh: done } = saved({ dirty: changed, action, result });
+    return load(at.year, at.center, true, parts.filter((p) => done.includes(p.tab)).map((p) => p.part));
+  };
+
+  const action = `${open.tab}を保存`;
   const save = () => {
     if (!calendar) return;
     void act.submit(async () => {
       failure.clear();
       try {
         await open.put(calendar, edits);
-        await load(calendar.year, calendar.center, true, open.part);
+        await refresh(calendar, action, "ok");
         notify({ kind: "完了", text: message("MSG-C14", { 対象: "暦" }).text, target: `${calendar.year} 年の${open.tab}` });
       } catch (error) {
-        setFailed(open.part);
+        setFailed(action);
         failure.report(error, { texts: TEXTS });
       }
     });
@@ -136,7 +143,7 @@ export function BusinessCalendarScreen() {
     actions.push({
       id: open.part,
       kind: "primary",
-      label: `${open.tab}を保存`,
+      label: action,
       short: "保存",
       busy: act.busy,
       disabledReason: open.changed ? undefined : NOTHING_CHANGED,
@@ -182,7 +189,7 @@ export function BusinessCalendarScreen() {
                 calendar && failure.stale
                   ? () => {
                       failure.clear();
-                      void load(calendar.year, calendar.center, true, failed);
+                      void refresh(calendar, failed, "reload");
                     }
                   : undefined
               }

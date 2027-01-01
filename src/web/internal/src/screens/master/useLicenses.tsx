@@ -78,13 +78,12 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const dirty = editable && draft.dirty;
   const discard = useDiscardConfirm(dirty);
   const [newCount, setNewCount] = useState(0);
-  const section: TabSection = { tab: "販売許可", view: null, dirty: false, errors: 0 };
-  const revert = () => draft.reset();
-  if (!detail) return { sections: [section], actions: [], revert };
+  const section: TabSection = { tab: "販売許可", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
+  if (!detail) return { sections: [section], actions: [] };
 
   const { form } = draft;
   const today = todayJst();
-  const errors = context.errorsOf("license");
+  const errors = context.errorsOf("販売許可");
   const periodError = form.validFrom && form.validTo && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
 
   const found = {
@@ -107,10 +106,10 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
       if (fresh) setNewCount((count) => count + 1);
     });
 
-  const complete = () => {
+  const complete = (action: string) => {
     setShowErrors(true);
     if (!Object.values(found).some(Boolean)) return true;
-    context.invalid("license");
+    context.invalid(action);
     return false;
   };
   const texts = {
@@ -121,9 +120,9 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const values = { valid_to: form.validTo, license_no: form.licenseNo, verified_on: form.verifiedOn };
 
   const register = () => {
-    if (!complete()) return;
+    if (!complete("販売許可を登録")) return;
     context.operate(
-      "license",
+      "販売許可を登録",
       async () => {
         await request(institutionUrl(detail.institution_code, "/licenses"), {
           method: "POST",
@@ -140,10 +139,10 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   };
 
   const change = (license: License) => {
-    if (!complete()) return;
+    if (!complete("販売許可を変更")) return;
     const path = `/licenses/${encodeURIComponent(license.license_type_code)}/${license.valid_from}`;
     context.operate(
-      "license",
+      "販売許可を変更",
       async () => {
         await request(institutionUrl(detail.institution_code, path), { method: "PUT", body: { version: license.version, ...values } });
         return { text: message("MSG-C14", { 対象: "販売許可" }).text, target: targetOf(license.license_type_code) };
@@ -224,6 +223,5 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   return {
     sections: [{ ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedKey }],
     actions,
-    revert,
   };
 }

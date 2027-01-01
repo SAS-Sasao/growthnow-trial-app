@@ -15,12 +15,11 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
     title: consent?.consenter_title ?? "",
   });
   const [showErrors, setShowErrors] = useState(false);
-  const section: TabSection = { tab: "90 日未満の了承", view: null, dirty: false, errors: 0 };
-  const revert = () => draft.reset();
-  if (!detail) return { sections: [section], actions: [], revert };
+  const section: TabSection = { tab: "90 日未満の了承", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
+  if (!detail) return { sections: [section], actions: [] };
   const { form } = draft;
   const today = todayJst();
-  const errors = context.errorsOf("consent");
+  const errors = context.errorsOf("90 日未満の了承");
 
   const wrong = countWrong(errors, showErrors, {
     consent_status: !form.status,
@@ -34,9 +33,9 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
 
   const submit = () => {
     setShowErrors(true);
-    if (!form.status || !form.consentedOn || !form.title || form.consentedOn > today) return context.invalid("consent");
+    if (!form.status || !form.consentedOn || !form.title || form.consentedOn > today) return context.invalid("了承を登録");
     context.operate(
-      "consent",
+      "了承を登録",
       async () => {
         await request(institutionUrl(detail.institution_code, "/short-expiry-consent"), {
           method: "PUT",
@@ -76,5 +75,5 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
   const actions: Block["actions"] = editable
     ? [{ id: "consent", kind: "normal", label: "了承を登録", short: "登録", busy: context.busy, onClick: submit }]
     : [];
-  return { sections: [{ ...section, view, dirty: editable && draft.dirty, errors: wrong }], actions, revert };
+  return { sections: [{ ...section, view, dirty: editable && draft.dirty, errors: wrong }], actions };
 }
