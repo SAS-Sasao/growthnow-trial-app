@@ -38,8 +38,24 @@ def named(page):
 
 
 # ---- PA-01
-def test_pa01_Ctrl_Enterで主_Escで戻る_並びと固定(open_screen, ui):
-    page = open_screen("pa-01")
+KEYS = ["Esc", "F1", "F2", "F3", "F4", "F9"]
+
+
+def bottom_gap(target):
+    """下の端に固定した帯の、画面の下の端からの離れ。固定していなければ None"""
+    return target.evaluate(
+        """b => { for (let e = b; e; e = e.parentElement)
+             if (['fixed', 'sticky'].includes(getComputedStyle(e).position)) return innerHeight - e.getBoundingClientRect().bottom;
+             return null; }""")
+
+
+def bar_names(page):
+    """操作の帯のボタンの読み上げの名前を、並びの順に返す"""
+    return page.get_by_role("group", name="操作", exact=True).locator("button").evaluate_all(
+        "bs => bs.map(b => b.getAttribute('aria-label') || b.innerText.trim())")
+
+
+def press_main_and_back(page):
     last = page.get_by_test_id("last-action")
     expect(last).to_have_count(1)
     page.keyboard.press("Control+Enter")
@@ -47,29 +63,46 @@ def test_pa01_Ctrl_Enterで主_Escで戻る_並びと固定(open_screen, ui):
     primary = last.inner_text().strip()
     page.keyboard.press("Escape")
     expect(last).to_have_text(re.compile("戻る"))
-    back = last.inner_text().strip()
+    return primary, last.inner_text().strip()
+
+
+def test_pa01_Ctrl_Enterで主_Escで戻る_キーの帯の並びと固定(open_screen, ui):
+    page = open_screen("pa-01")
+    primary, back = press_main_and_back(page)
     assert any(w in back for w in ui["wording"]["back"]), back
+    bar = page.get_by_role("group", name="操作", exact=True)
+    assert [k.strip() for k in bar.locator("button kbd").all_inner_texts()] == KEYS
     main_button = button(page, primary)
     expect(main_button).to_be_visible()
-    names = main_button.evaluate(
-        """(b, back) => { let box = b.parentElement;
-             const list = () => [...box.querySelectorAll('button, a[href]')].map(x => x.innerText.trim());
-             while (box && !list().includes(back)) box = box.parentElement;
-             return box ? list() : []; }""", back)
-    assert names and names[0] == primary and names[-1] == back and len(names) >= 4, names
-    bottom = main_button.evaluate(
-        """b => { for (let e = b; e; e = e.parentElement)
-             if (['fixed', 'sticky'].includes(getComputedStyle(e).position)) return innerHeight - e.getBoundingClientRect().bottom;
-             return null; }""")
-    assert bottom is not None and abs(bottom) <= 1, bottom
-    # 並びの後ろから 2 番目が取り返せない操作。必ず確認の窓を通す
+    names = bar_names(page)
+    # Esc が先頭、F9 が最後。ほかの操作は F4 と F9 の間（PA-01）。帯の戻るは短い名前で、行き先は上の帯のボタンが言う
+    expect(button(page.locator("header"), back)).to_be_visible()
+    assert names[0] == "戻る" and names[-1] == primary and len(names) >= 8, names
+    gap = bottom_gap(main_button)
+    assert gap is not None and abs(gap) <= 1, gap
+    # F9 の左が取り返せない操作。必ず確認の窓を通す
     button(page, names[-2]).click()
-    expect(page.get_by_role("dialog")).to_be_visible()
+    expect(page.get_by_role("alertdialog")).to_be_visible()
 
 
-@pytest.mark.parametrize("side,size,font", [("internal", 24, "小"), ("portal", 44, "携帯")])
-def test_pa01_押す所の大きさと字と焦点の枠(open_screen, ui, rgb, side, size, font):
-    page = open_screen("pa-01", side)
+def test_pa01_医療機関向けはボタンの帯_主が先頭で戻るは上の帯(open_screen):
+    page = open_screen("pa-01", "portal")
+    primary, back = press_main_and_back(page)
+    expect(page.locator("main kbd")).to_have_count(0)
+    names = bar_names(page)
+    assert names[0] == primary and back not in names and len(names) >= 3, names
+    expect(button(page.locator("header"), back)).to_be_visible()
+    gap = bottom_gap(button(page, primary))
+    assert gap is not None and abs(gap) <= 1, gap
+    button(page, names[-1]).click()
+    expect(page.get_by_role("alertdialog")).to_be_visible()
+
+
+@pytest.mark.parametrize("side,width,size,font", [
+    ("internal", 1280, 24, "小"), ("portal", 1280, 24, "小"), ("internal", 390, 44, "携帯"), ("portal", 390, 44, "携帯")])
+def test_pa01_押す所の大きさと字と焦点の枠(page, open_screen, ui, rgb, side, width, size, font):
+    page.set_viewport_size({"width": width, "height": 844})
+    open_screen("pa-01", side)
     buttons = page.locator("main button:visible, footer button:visible")
     expect(buttons.first).to_be_visible()
     for box in [b.bounding_box() for b in buttons.all()]:
@@ -489,20 +522,24 @@ def test_pa13_上限超えはMSG_C08を出しC15は出さない(open_screen, msg
 
 
 # ---- PA-14
-def test_pa14_見出しとメニュー(open_screen):
+def test_pa14_上の帯の並びとヘルプの入口(open_screen):
     page = open_screen("pa-14")
     header = page.locator("header").filter(has=page.locator("h1"))
     expect(header.locator("h1")).to_have_count(1)
-    help_entry = header.get_by_role("link", name="ヘルプ・問合せ窓口").or_(button(header, "ヘルプ・問合せ窓口"))
+    back = header.get_by_role("button")
+    expect(back).to_have_count(1)
+    help_entry = header.get_by_role("link", name="ヘルプ・問合せ窓口", exact=True)
     expect(help_entry).to_be_visible()
+    expect(help_entry).to_have_attribute("target", "_blank")
     expect(header).to_contain_text("知らせ")
-    menu_link = page.locator('nav[aria-label="メニュー"] a').first
-    expect(menu_link).to_be_visible()
-    toggle = page.locator("button[aria-expanded]").filter(has_text="メニュー")
-    expect(toggle).to_have_attribute("aria-expanded", "true")
-    toggle.click()
-    expect(toggle).to_have_attribute("aria-expanded", "false")
-    expect(menu_link).to_be_hidden()
+    expect(header).to_contain_text("営業事務")
+    places = [e.bounding_box()["x"] for e in (back, header.locator("h1"), help_entry)]
+    assert places == sorted(places), places        # 左から、戻る・画面の名前・ヘルプ
+    box = header.bounding_box()
+    assert box["y"] == 0 and box["height"] == 44, box
+    # 左の縦のメニューと「メニューを開く」は置かない（PA-14）
+    expect(page.locator('nav[aria-label="メニュー"]')).to_have_count(0)
+    expect(page.locator("button[aria-expanded]").filter(has_text="メニュー")).to_have_count(0)
 
 
 def test_pa14_ログインの期限切れはC06とログインに戻るを出す(open_screen, msg):
@@ -515,6 +552,21 @@ def test_pa14_ログインの期限切れはC06とログインに戻るを出す
 
 
 # ---- PA-15
+def test_pa15_必須の選ぶ欄は選んでください_入れる欄は入れてください(open_screen):
+    page = open_screen("pa-15")
+    button(page, "登録を押したとき").click()
+    expect_field_error(page, page.get_by_label(re.compile("^物流センター")), "物流センターを選んでください。")
+    expect_field_error(page, page.get_by_label(re.compile("^納品希望日")), "納品希望日を入れてください。")
+
+
+def test_pa15_英字で終わる名前の後は空ける(open_screen):
+    page = open_screen("entry-form")
+    field = page.get_by_role("textbox", name="ログイン ID")
+    field.focus()
+    field.press("Tab")
+    expect_field_error(page, field, "ログイン ID を入れてください。")
+
+
 def test_pa15_必須の文字_範囲の外は欄の下に出す(open_screen):
     page = open_screen("pa-15")
     expect(page.get_by_text("必須").first).to_be_visible()
@@ -541,10 +593,10 @@ def test_pa15_パスワードは表示を切り替え_貼り付けできる(new_
     field.fill("")
     field.press("Control+v")
     expect(field).to_have_value("Paste-1234")
-    expect(button(page, "表示")).to_be_visible()
-    button(page, "表示").click()  # 語尾の「する」は付けない（ui-parts.yaml の wording.suru）
+    button(page, "パスワードを表示").click()  # 目のアイコン（PA-26）
     expect(field).to_have_attribute("type", "text")
-    expect(button(page, "隠す")).to_be_visible()
+    button(page, "パスワードを隠す").click()
+    expect(field).to_have_attribute("type", "password")
 
 
 def test_pa15_納品希望日が下限より前なら欄の下に出す(open_screen):
@@ -709,3 +761,10 @@ def test_pa22_区画の見出しへ移り_閉じると元の行へ(open_screen):
     expect(page.locator("h2:focus, h3:focus, h4:focus, [role=heading]:focus")).to_have_count(1)
     button(page, "閉じる").first.click()
     expect(row).to_be_focused()
+
+
+# ---- PA-25
+def test_pa25_役割を2つ持つ人のよく使う機能は重ならず_準備中は出ない(open_screen):
+    page = open_screen("pa-25")
+    links = page.get_by_role("region", name="よく使う機能", exact=True).get_by_role("link")
+    expect(links).to_have_text(["受注検索・一覧", "受注登録"])

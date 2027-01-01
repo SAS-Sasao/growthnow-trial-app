@@ -21,7 +21,7 @@ export interface FrameProps {
   tip?: string;
 }
 
-type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "hideMenu" | "headerTools"> & { pattern: string; children: ReactNode };
+type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools"> & { pattern: string; children: ReactNode };
 
 export function PageFrame({ pattern, alerts, actions = [], tools, keys, tip, children, ...shell }: PageFrameProps) {
   return (
@@ -36,10 +36,10 @@ export function PageFrame({ pattern, alerts, actions = [], tools, keys, tip, chi
 }
 
 /** 型の区画。名前は読み上げに伝える。中身が無ければ区画ごと出さない */
-export function Zone({ name, children, narrow }: { name: string; children?: ReactNode; narrow?: boolean }) {
+export function Zone({ name, children, narrow, fill }: { name: string; children?: ReactNode; narrow?: boolean; fill?: boolean }) {
   if (children === undefined || children === null || children === false || children === "") return null;
   return (
-    <section aria-label={name} className={narrow ? `${styles.zone} ${styles.narrow}` : styles.zone}>
+    <section aria-label={name} className={[styles.zone, narrow && styles.narrow, fill && styles.fill].filter(Boolean).join(" ")}>
       {children}
     </section>
   );

@@ -101,7 +101,12 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
         <EntryForm
           label={token ? "新しいパスワード" : "再設定の申込"}
           onSubmit={run}
-          heading={`販売管理（${audience}）`}
+          heading={
+            <>
+              <h2>{token ? "新しいパスワード" : "再設定の申込"}</h2>
+              <p>販売管理（{audience}）</p>
+            </>
+          }
           actions={
             <button type="submit" data-variant="primary" aria-disabled={apply.busy || set.busy}>
               {token ? "パスワードを設定" : "再設定を申し込む"}
@@ -133,7 +138,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
               />
             </>
           ) : (
-            <TextField label="ログイン ID" value={loginId} onChange={setLoginId} required showErrors={showErrors} autoComplete="username" code size={32} />
+            <TextField label="ログイン ID" value={loginId} onChange={setLoginId} required showErrors={showErrors} autoComplete="username" code size={32} hint="登録したメールアドレスへ、再設定の案内を送ります。" />
           )}
         </EntryForm>
       }

@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { message } from "../messages";
+import { of as returnOf } from "../screen/ReturnTarget";
 import { useSubmitOnce } from "../parts/Concurrency";
 import { EntryForm } from "../parts/EntryForm";
 import { PasswordField, TextField } from "../parts/Fields";
@@ -47,6 +48,16 @@ export function LoginScreen({ audience }: { audience: string }) {
   const [failures, setFailures] = useState(0);
   const [result, setResult] = useState<ScreenText | null>(null);
 
+  // 失敗の理由は窓で出し、閉じた後も次にログインを押すまで同じ文を箱の中に残す（SC-11）
+  const refuse = (code: string, text: ScreenText) => {
+    const kind = text.kind === "注意" ? "注意" : "エラー";
+    const returnTo = returnOf({ kind, screen: "SC-11", code }).to ?? undefined;
+    notify({ kind, text: text.text, returnTo, onClose: () => setResult(text) });
+  };
+
+  // 送るたびに数を変え、パスワードの欄を伏せ字に戻す（PA-26）
+  const [sent, setSent] = useState(0);
+
   const { submit, busy } = useSubmitOnce(async () => {
     if (!LOCAL_AUTH) {
       window.location.assign(`/api/${side}/auth/login`);
@@ -54,6 +65,7 @@ export function LoginScreen({ audience }: { audience: string }) {
     }
     setShowErrors(true);
     if (!loginId || !password) return;
+    setSent((n) => n + 1);
     setResult(null);
     try {
       const { redirect_to } = await request<LocalLoginResult>("/api/auth/local/login", {
@@ -63,13 +75,13 @@ export function LoginScreen({ audience }: { audience: string }) {
       // 同じホストの相対の道筋だけへ進む
       const to = /^\/(?!\/)/.test(redirect_to) ? redirect_to : "/menu";
       if (await refresh()) navigate(to, { replace: true });
-      else setResult(REASONS.LOGIN_FAILED);
+      else refuse("LOGIN_FAILED", REASONS.LOGIN_FAILED);
     } catch (error) {
       const code = error instanceof ApiError ? error.code : "";
       setPassword("");
       setShowErrors(false);
       setFailures((n) => n + 1);
-      setResult(REASONS[code] ?? (code === "VALIDATION_ERROR" ? message("MSG-C09") : message("MSG-C17")));
+      refuse(code, REASONS[code] ?? (code === "VALIDATION_ERROR" ? message("MSG-C09") : message("MSG-C17")));
     }
   });
 
@@ -91,9 +103,11 @@ export function LoginScreen({ audience }: { audience: string }) {
           onSubmit={() => void submit()}
           heading={
             <>
-              <strong>販売管理</strong>（{audience}）
+              <h1>ログイン</h1>
+              <p>販売管理（{audience}）</p>
             </>
           }
+          result={notice}
           actions={
             <>
               <button type="submit" data-variant="primary" aria-disabled={busy}>
@@ -114,6 +128,7 @@ export function LoginScreen({ audience }: { audience: string }) {
                 required
                 showErrors={showErrors}
                 resetKey={failures}
+                sendKey={sent}
                 autoComplete="current-password"
                 hint="案内された認証コードか、決めたパスワード"
               />
@@ -121,7 +136,6 @@ export function LoginScreen({ audience }: { audience: string }) {
           )}
         </EntryForm>
       }
-      result={notice}
     />
   );
 }

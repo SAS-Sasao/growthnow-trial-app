@@ -11,12 +11,14 @@ export interface EntryFormProps {
   heading?: ReactNode;
   /** このまとまりの中に置くボタンと入口。操作の帯を使う画面では省く */
   actions?: ReactNode;
+  /** 操作の結果の文を置く場所。渡すと（null でも）高さ 60px を初めから空け、出ても箱の大きさを変えない */
+  result?: ReactNode;
   /** 欄の下の案内（利用の時間など） */
   note?: ReactNode;
   children?: ReactNode;
 }
 
-export function EntryForm({ label, onSubmit, heading, actions, note, children }: EntryFormProps) {
+export function EntryForm({ label, onSubmit, heading, actions, result, note, children }: EntryFormProps) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
@@ -39,6 +41,7 @@ export function EntryForm({ label, onSubmit, heading, actions, note, children }:
         {!actions && <button type="submit" hidden />}
       </div>
       {actions && <div className={styles.actions}>{actions}</div>}
+      {result !== undefined && <div className={styles.result}>{result}</div>}
       {note && <p className={styles.note}>{note}</p>}
     </form>
   );

@@ -17,3 +17,15 @@
     min-height: 0;
   }
 }
+
+/* ログインと本人の入力の箱の幅は 416px。狭い画面では幅いっぱい（SC-11・31・32） */
+[data-pattern="PT-10"] .narrow,
+[data-pattern="PT-13"] .narrow {
+  width: min(calc(416em / 14), 100%);
+}
+
+/* 残りの高さの全部を使う区画（使い方の箱） */
+.fill {
+  flex: 1;
+  min-height: 0;
+}

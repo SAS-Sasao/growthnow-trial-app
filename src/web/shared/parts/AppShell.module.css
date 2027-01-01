@@ -52,6 +52,24 @@
   padding: calc(var(--space-狭い) * 3) var(--space-広い) 0;
 }
 
+/* 余りを上と下に分ける。入り切らないときは上から出る。下の帯は幅いっぱいのまま下の端に置く */
+.main[data-centered] {
+  align-items: center;
+}
+
+.main[data-centered] > :first-child {
+  margin-top: auto;
+}
+
+.main[data-centered] > :last-child {
+  margin-bottom: auto;
+}
+
+.main[data-centered] > [role="group"] {
+  align-self: stretch;
+  margin-bottom: 0;
+}
+
 .number {
   display: flex;
   align-items: baseline;
