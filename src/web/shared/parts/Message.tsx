@@ -1,5 +1,5 @@
 // PA-07 その場の知らせ（Message）と、PA-23 メッセージの窓（MessageWindow）・確認の窓（ConfirmDialog）
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { MessageKind } from "../messages";
 import { error_items, press, view, type WindowButton, type WindowKind } from "../screen/MessageWindow";
 import { holdEnter, returnTo } from "./returning";
@@ -53,59 +53,6 @@ export interface WindowNote {
   returnTo?: string;
   /** 閉じた後にすること（ほかの画面へ移る など） */
   onClose?: () => void;
-}
-
-export interface Toast {
-  id: number | string;
-  kind: MessageKind;
-  text: string;
-}
-
-const DONE_DURATION_MS = 5000;
-
-function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: Toast["id"]) => void }) {
-  const dismiss = useRef(onDismiss);
-  dismiss.current = onDismiss;
-  const temporary = toast.kind === "完了";
-  useEffect(() => {
-    if (!temporary) return;
-    const timer = window.setTimeout(() => dismiss.current(toast.id), DONE_DURATION_MS);
-    return () => window.clearTimeout(timer);
-  }, [temporary, toast.id]);
-  return (
-    <Message
-      kind={toast.kind}
-      text={toast.text}
-      // 消える知らせにだけ印を付ける（残る知らせと区別する）
-      data-testid={temporary ? "toast" : undefined}
-      onClose={temporary ? undefined : () => onDismiss(toast.id)}
-    />
-  );
-}
-
-/** 画面の右上に重ねる。完了は 5 秒で消え、ほかは閉じるまで残る */
-export function ToastRegion({ toasts, onDismiss }: { toasts: readonly Toast[]; onDismiss: (id: Toast["id"]) => void }) {
-  return (
-    <div className={styles.region}>
-      {toasts.map((t) => (
-        <ToastItem key={t.id} toast={t} onDismiss={onDismiss} />
-      ))}
-    </div>
-  );
-}
-
-export function useToasts() {
-  const [toasts, setToasts] = useState<Toast[]>([]);
-  const next = useRef(0);
-  const show = useCallback((message: { kind: MessageKind; text: string }) => {
-    next.current += 1;
-    const id = next.current;
-    setToasts((list) => [...list, { id, kind: message.kind, text: message.text }]);
-  }, []);
-  const dismiss = useCallback((id: Toast["id"]) => {
-    setToasts((list) => list.filter((t) => t.id !== id));
-  }, []);
-  return { toasts, show, dismiss };
 }
 
 export interface MessageWindowProps {
