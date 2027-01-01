@@ -36,6 +36,8 @@ class Sheet:
 
     def install(self, server):
         self.case.install(server)
+        server.on("GET", r"/api/internal/codes/distribution-centers$",
+                  (200, {"items": [{"code": "C001", "name": "架空の物流センター", "active": True}]}))  # 手元の DB の中身に頼らない
         server.on("POST", self.api, self._raise)
         server.on("PUT", self.case.api + "$", self._put)
 

@@ -39,6 +39,8 @@ export function useDraft<T extends object>(loaded: T, version: Version, identity
         form: keys ? { ...now.form, ...pick(now.saved, keys) } : now.saved,
         held: keys ? Object.fromEntries(Object.entries(now.held).filter(([key]) => !keys.includes(key as keyof T))) : {},
       })),
+    /** 別の 1 件か新しい 1 件へ移るとき。保存できた値も残さず、読んだ値（新規なら空）に戻す */
+    restart: () => setState((now) => ({ ...now, form: now.source, saved: now.source, held: {} })),
     dirtyIn: (keys: readonly (keyof T)[]) => keys.some((key) => !same(state.form[key], state.saved[key])),
     /** 送って保存できた項目は入れかけでなくする。次に読んだ値がそのまま入る */
     settle: (keys: readonly (keyof T)[]) => setState((now) => ({ ...now, saved: { ...now.saved, ...pick(now.form, keys) } })),

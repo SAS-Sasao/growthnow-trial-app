@@ -40,9 +40,14 @@ export function useContractPane(initial: Opened) {
     dirty: (isNew || row !== null) && draft.dirty,
     /** 区画を替える。入れかけは捨てる。同じ 1 件をもう一度開いたときは読み直す */
     show(next: Opened) {
-      draft.reset();
-      if (next !== "new" && next !== null && idOf(next) === idOf(opened)) record.reload();
-      else setOpened(next);
+      if (next !== "new" && next !== null && idOf(next) === idOf(opened)) {
+        draft.reset();
+        record.reload();
+      } else {
+        // 登録の後に読み込めなかったときは、登録した値が保存済みとして残っている（DC-254）
+        draft.restart();
+        setOpened(next);
+      }
     },
     /** 登録できた組を開く（入れた値は呼ぶ側が保存済みにしてある） */
     openSaved(next: ContractKey) {
