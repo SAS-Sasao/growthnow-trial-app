@@ -9,3 +9,11 @@
 .narrow {
   width: min(32em, 100%);
 }
+
+/* 1 枚の登録（EntrySheet）を置いた区画は、上下の帯の間の高さの全部を使う */
+@media (min-width: 721px) {
+  .zone:has(> [data-sheet]) {
+    flex: 1;
+    min-height: 0;
+  }
+}

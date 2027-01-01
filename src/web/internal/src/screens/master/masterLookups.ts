@@ -49,8 +49,12 @@ export const billingCodePicker: CodePicker<"billing_code" | "keyword" | "billing
   },
 };
 
+export interface ProductMatch extends CodeMatch {
+  standardPrice?: ProductRow["standard_price"];
+}
+
 export const lookupProduct = (input: string) =>
-  lookup(input, "product_code", 20, searchProducts, (row) => ({ code: row.product_code, name: row.product_name }));
+  lookup(input, "product_code", 20, searchProducts, (row): ProductMatch => ({ code: row.product_code, name: row.product_name, standardPrice: row.standard_price }));
 
 type ProductPicker = typeof internalProductPicker;
 
