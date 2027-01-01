@@ -46,10 +46,14 @@
   font-weight: 400;
 }
 
-/* 中身が無いときも、F4 と操作のボタンの間を空ける */
 .busy {
   min-width: var(--space-標準);
   font-weight: 700;
+}
+
+/* 中身が無いときは、キーの帯の F4 と操作のボタンの間だけを空ける。ボタンの帯では場所を取らない */
+.bar:not([data-keys]) .busy:empty {
+  position: absolute;
 }
 
 .reason,
