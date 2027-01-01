@@ -257,6 +257,7 @@ items:
     role: 倉庫管理のシステムの持ち主（発注元の物流部）
     label: 倉庫管理のシステムの持ち主
     side: 発注元
+    abbr: 倉庫管理
     dept: 物流部（保守は外部の会社に委託）
     location: 物流センター
     count: 3
@@ -278,6 +279,7 @@ items:
     role: 会計のシステムの持ち主
     label: 会計のシステムの持ち主
     side: 発注元
+    abbr: 会計
     dept: 経理
     location: 本社
     count: 2
@@ -296,6 +298,7 @@ items:
     role: 仕入と買掛の案件の担当
     label: 仕入と買掛の案件の担当
     side: 発注元
+    abbr: 仕入と買掛
     dept: 購買部
     location: 本社
     count: 4
@@ -393,6 +396,7 @@ items:
     dept: 経理
     location: 本社
     count: 1
+    part_of: SH-04
     decides:
       - "与信の限度を超えて保留にした受注を承認するか（承認したら確定する）"
     interests:
@@ -435,6 +439,7 @@ items:
     dept: 営業と同じ
     location: [本社, 営業所（6 か所）]
     count: 24
+    part_of: SH-01
     decides:
       - "預託在庫を置く・補充する数（病院と決める。週 1 回の定期と、消費が多い週の臨時）"
       - "病院の預託在庫の棚卸（月 1 回、月末の前の 5 営業日のうち）"
@@ -459,6 +464,7 @@ items:
     dept: 経理
     location: 本社
     count: 2
+    part_of: SH-04
     decides: []
     interests:
       - システムが出す印刷用のファイル（郵送の 240 機関の請求書をまとめた PDF）で封入・発送できること
