@@ -106,7 +106,10 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
   const update = (target: ContractRow) =>
     checked(() => run(() => updateContract(target, form), message("MSG-C14", { 対象: "契約単価" }).text, ["price", "validTo"], targetOf(target)));
 
-  const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", [], targetOf(target));
+  const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", [], targetOf(target), () =>
+      // 承認した契約単価は差し戻せないので、途中まで入れた理由は捨てる
+      draft.reset(["rejectReason"]),
+    );
 
   const reject = (target: ContractRow) => {
     if (form.rejectReason.trim() === "") {
