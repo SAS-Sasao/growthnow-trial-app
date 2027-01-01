@@ -35,35 +35,39 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const asked = useRef("");
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
-  const load = async () => {
-    if (!id) return;
+  /** 1 回読む。読めなければ、その失敗を返す */
+  const load = async (): Promise<unknown> => {
+    if (!id) return null;
     try {
       const found = await read();
-      if (current.current !== id) return;
+      if (current.current !== id) return null;
       setData(() => found);
       setReadId(id);
+      return null;
     } catch (error) {
-      if (current.current === id) failure.report(error, { load: true });
+      return current.current === id ? error : null;
     }
   };
 
   useEffect(() => {
     if (asked.current === id) return;
     asked.current = id;
-    if (id) void load();
+    if (id) void load().then((error) => error !== null && failure.report(error, { load: true }));
     else setData(null);
     // id が変わったときだけ
   }, [id]);
 
-  const operate = (action: string, run: () => Promise<string | Done>, texts: OperationTexts = {}, after?: () => void) =>
+  const operate = (action: string, run: () => Promise<string | Done>, texts: OperationTexts = {}, after?: () => Promise<unknown> | void) =>
     void act.submit(async () => {
       failure.clear();
       setFailed("");
       try {
-        const done = await run();
-        after?.();
-        await load();
-        notify({ kind: "完了", ...(typeof done === "string" ? { text: done } : done) });
+        const result = await run();
+        const done: Done = typeof result === "string" ? { text: result } : result;
+        const others = after?.();
+        const error = (await load()) ?? (await others) ?? null;
+        if (error === null) notify({ kind: "完了", ...done });
+        else failure.unread(error, done);
       } catch (error) {
         setFailed(action);
         setFailures((count) => count + 1);
@@ -76,11 +80,15 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const errorsOf = (name: string): Readonly<Record<string, string>> =>
     name === failed || name in savedBy({ errors: { [name]: 1 }, action: failed }) ? failure.fields : {};
 
-  /** 「読み直す」を押したとき。読む間は、操作の途中と同じに欄を直せなくする。after は入れかけを捨てる */
+  /** 「読み直す」を押したとき。読む間は、操作の途中と同じに欄を直せなくする。読めたら after で入れかけを捨てる */
   const reload = (after?: () => void) =>
     void act.submit(async () => {
+      const error = await load();
+      if (error !== null) {
+        failure.report(error);
+        return;
+      }
       failure.clear();
-      await load();
       after?.();
     });
 

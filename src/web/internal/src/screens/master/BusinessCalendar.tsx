@@ -39,25 +39,24 @@ const NOTHING_CHANGED = "変えた日がありません。";
 const yearError = (value: string) => (/^[2-9]\d{3}$/.test(value) ? undefined : "年は 2000〜9999 で入れてください。");
 
 /** 出している暦と入れかけ */
-function useCalendar(onError: (error: unknown) => void) {
+function useCalendar() {
   const [calendar, setCalendar] = useState<Calendar | null>(null);
   const [edits, setEdits] = useState<CalendarEdits>(NO_EDITS);
   const [loading, setLoading] = useState(false);
   const turn = useRef(0);
 
-  /** keep は保存した後と読み直し。drop の部分の入れかけだけを捨てる */
-  const load = async (year: number, center: string, keep = false, drop: readonly (keyof CalendarEdits)[] = []) => {
+  /** 読めなければ、出している暦と入れかけを残して、その失敗を返す。keep は保存した後と読み直し。drop の部分の入れかけだけを捨てる */
+  const load = async (year: number, center: string, keep = false, drop: readonly (keyof CalendarEdits)[] = []): Promise<unknown> => {
     const asked = ++turn.current;
     setLoading(true);
     try {
       const found = await readCalendar(year, center);
-      if (asked !== turn.current) return;
+      if (asked !== turn.current) return null;
       setCalendar(found);
       setEdits((now) => (keep ? keepCalendarEdits({ ...now, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found) : NO_EDITS));
+      return null;
     } catch (error) {
-      if (asked !== turn.current) return;
-      if (!keep) setCalendar(null);
-      onError(error);
+      return asked === turn.current ? error : null;
     } finally {
       if (asked === turn.current) setLoading(false);
     }
@@ -70,11 +69,17 @@ export function BusinessCalendarScreen() {
   const navigate = useNavigate();
   const notify = useNotify();
   const failure = useFailure();
-  const report = (error: unknown) => failure.report(error, { load: true, texts: TEXTS });
+  /** 読めなければ知らせる。画面を開いたときのほかは、画面を替えずに窓で出す */
+  const told = async (loading: Promise<unknown>, load = false) => {
+    const error = await loading;
+    if (error === null) return true;
+    failure.report(error, { load, texts: TEXTS });
+    return false;
+  };
   const me = useMe();
   const tabs = useId();
   const centers = useCodes("distribution-centers");
-  const { calendar, edits, setEdits, loading, load } = useCalendar(report);
+  const { calendar, edits, setEdits, loading, load } = useCalendar();
   const [year, setYear] = useState(() => String(Number(todayJst().slice(0, 4)) + 1));
   const [center, setCenter] = useState("");
   const [month, setMonth] = useState(1);
@@ -82,7 +87,7 @@ export function BusinessCalendarScreen() {
   const [checked, setChecked] = useState(false);
   /** 保存に失敗した操作（ボタンの名前）。読み直すと、この操作が保存するタブの入れかけだけを捨てる */
   const [failed, setFailed] = useState("");
-  const act = useSubmitOnce((run: () => Promise<void>) => run());
+  const act = useSubmitOnce((run: () => Promise<unknown>) => run());
 
   const parts = [
     { tab: BUSINESS, part: "business" as const, editable: hasRole(me.roles, IT_ADMIN), put: saveBusiness },
@@ -101,7 +106,7 @@ export function BusinessCalendarScreen() {
     if (started.current || centers.length === 0) return;
     started.current = true;
     setCenter(centers[0].code);
-    void load(Number(year), centers[0].code);
+    void told(load(Number(year), centers[0].code), true);
   }, [centers]);
 
   const errors = { year: yearError(year), center: center === "" ? "物流センターを選んでください。" : undefined };
@@ -112,7 +117,7 @@ export function BusinessCalendarScreen() {
       failure.invalid();
       return;
     }
-    discard.guard(() => void act.submit(() => load(Number(year), center)));
+    discard.guard(() => void act.submit(() => told(load(Number(year), center))));
   };
 
   /** 操作が保存するタブだけを最新に替え、ほかのタブの入れかけは残す */
@@ -126,10 +131,13 @@ export function BusinessCalendarScreen() {
     if (!calendar) return;
     void act.submit(async () => {
       failure.clear();
+      setFailed("");
       try {
         await open.put(calendar, edits);
-        await refresh(calendar, action, "ok");
-        notify({ kind: "完了", text: message("MSG-C14", { 対象: "暦" }).text, target: `${calendar.year} 年の${open.tab}` });
+        const error = await refresh(calendar, action, "ok");
+        const done = { text: message("MSG-C14", { 対象: "暦" }).text, target: `${calendar.year} 年の${open.tab}` };
+        if (error === null) notify({ kind: "完了", ...done });
+        else failure.unread(error, done);
       } catch (error) {
         setFailed(action);
         failure.report(error, { texts: TEXTS });
@@ -188,8 +196,9 @@ export function BusinessCalendarScreen() {
               onReload={
                 calendar && failure.stale
                   ? () => {
-                      failure.clear();
-                      void act.submit(() => refresh(calendar, failed, "reload"));
+                      void act.submit(async () => {
+                        if (await told(refresh(calendar, failed, "reload"))) failure.clear();
+                      });
                     }
                   : undefined
               }

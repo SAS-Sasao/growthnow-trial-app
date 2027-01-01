@@ -44,7 +44,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   // 操作の後の読み直しが、その間に探し直した条件を戻さないように、最後に探した条件を持つ
   const latest = useRef(query);
 
-  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" = "search") => {
+  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" | "again" = "search"): Promise<unknown> => {
     const current = ++turn.current;
     latest.current = next;
     setQuery(next);
@@ -53,11 +53,14 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     try {
       const found = await fetch(next.cond, next.page, next.size);
       if (current === turn.current) setList({ rows: found.items, total: found.total, over: false });
+      return null;
     } catch (error) {
-      if (current !== turn.current) return;
+      if (current !== turn.current) return null;
       const over = error instanceof ApiError && error.code === "RESULT_LIMIT_OVER";
       setList({ rows: [], total: 0, over });
-      if (!over) onError(error, on);
+      if (over) return null;
+      if (on !== "again") onError(error, on);
+      return error;
     } finally {
       if (current === turn.current) setLoading(false);
     }
@@ -104,6 +107,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     },
     goPage: (page: number) => void run({ ...latest.current, page }),
     fit,
-    reload: () => run(latest.current),
+    /** 操作の後の読み直し。読めなければ失敗を返し、知らせるのは呼んだ側（結果の窓を 1 つにするため） */
+    reload: () => run(latest.current, "again"),
   };
 }

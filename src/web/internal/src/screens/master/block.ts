@@ -17,7 +17,7 @@ export interface BlockContext {
    * API を 1 回呼び、返った文を知らせて読み直す。action は操作の名前（ボタンと同じ。保存するタブは screen/SectionTabs.ts の表で決まる）、
    * texts はその操作の誤りの文、after は成功の後の入れ直し
    */
-  operate: (action: string, run: () => Promise<string | Done>, texts?: Texts | ((error: ApiError) => Texts), after?: () => void) => void;
+  operate: (action: string, run: () => Promise<string | Done>, texts?: Texts | ((error: ApiError) => Texts), after?: () => Promise<unknown> | void) => void;
   /** そのタブを保存する操作で API が返した項目ごとの誤り */
   errorsOf: (tab: string) => Readonly<Record<string, string>>;
   /** 画面の確認で誤りがあったとき。action は押した操作の名前 */

@@ -74,7 +74,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
     canApprove,
     onSaved: () => {
       setStill(true);
-      if (listed) void list.reload();
+      return listed ? list.reload() : undefined;
     },
     onOpenNew: () => show("new"),
     onBack: () => navigate(screenPath("SC-21")),
@@ -91,6 +91,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
     record.reload(() => {
       operations.clearChecks();
       draft.reset();
+      if (listed) void list.reload();
     });
   };
 

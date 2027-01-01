@@ -169,31 +169,42 @@ export function UsersScreen() {
     setSuspendedOn(todayJst());
   };
 
-  const open = async (userId: string, still = false) => {
-    failure.clear();
+  /** 1 件を読んで開く。読めなければ、その失敗を返す */
+  const open = async (userId: string, still = false): Promise<unknown> => {
     const asked = ++pane.current;
     setReading(true);
     try {
       const found = await readUser(userId);
-      if (asked === pane.current) show({ isNew: false, detail: found, still }, formOf(found));
+      if (asked !== pane.current) return null;
+      failure.clear();
+      show({ isNew: false, detail: found, still }, formOf(found));
+      return null;
     } catch (error) {
-      if (asked === pane.current) setReading(false);
-      failure.report(error);
+      if (asked !== pane.current) return null;
+      setReading(false);
+      return error;
     }
   };
 
-  /** 開いている利用者を読み直す。sent のほかの入れかけは残す */
-  const reload = async (userId: string, sent: readonly (keyof UserForm)[]) => {
+  /** 一覧で選んだときと「読み直す」を押したとき。読めなければ、今の欄のまま窓で知らせる */
+  const pick = async (userId: string, still = false) => {
+    const error = await open(userId, still);
+    if (error !== null) failure.report(error);
+  };
+
+  /** 開いている利用者を読み直す。sent のほかの入れかけは残す。読めなければ、その失敗を返す */
+  const reload = async (userId: string, sent: readonly (keyof UserForm)[]): Promise<unknown> => {
     const asked = pane.current;
     try {
       const found = await readUser(userId);
-      if (asked !== pane.current) return;
+      if (asked !== pane.current) return null;
       const loaded = formOf(found);
       setSelected({ isNew: false, detail: found, still: true });
       setValues((now) => ({ form: keepEdits(now.form, now.saved, loaded, sent), saved: loaded }));
       setShowErrors(false);
+      return null;
     } catch (error) {
-      failure.report(error);
+      return error;
     }
   };
 
@@ -217,9 +228,11 @@ export function UsersScreen() {
       try {
         const userId = await call();
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
-        if (asked === pane.current) await (detail ? reload(userId, sent) : open(userId, true));
-        await users.reload();
-        notify({ kind: "完了", text: done, target: `${name}（${userId}）` });
+        const unread = asked === pane.current ? await (detail ? reload(userId, sent) : open(userId, true)) : null;
+        const error = (await users.reload()) ?? unread;
+        const target = `${name}（${userId}）`;
+        if (error === null) notify({ kind: "完了", text: done, target });
+        else failure.unread(error, { text: done, target });
       } catch (error) {
         failure.report(error, { texts, userType: form.userType });
       }
@@ -487,7 +500,7 @@ export function UsersScreen() {
             selection="single"
             selectedKeys={detail ? [detail.user_id] : []}
             onSelectionChange={() => {}}
-            onActivate={(r) => discard.guard(() => void open(r.user_id))}
+            onActivate={(r) => discard.guard(() => void pick(r.user_id))}
           />
         }
         detail={
@@ -496,7 +509,7 @@ export function UsersScreen() {
               title="利用者"
               keepFocus={selected.still}
               newCount={newCount}
-              onReload={detail && failure.stale ? () => void act.submit(() => open(detail.user_id, true)) : undefined}
+              onReload={detail && failure.stale ? () => void act.submit(() => pick(detail.user_id, true)) : undefined}
             >
               <UserPane
                 detail={detail}

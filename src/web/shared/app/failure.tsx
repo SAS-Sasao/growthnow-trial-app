@@ -124,6 +124,19 @@ export function useFailure() {
     });
   }, [pathname]);
 
+  /** 保存はできたが、その後に最新の内容を読めなかったとき。done は保存できたことの文。窓は 1 つにし、画面は替えない */
+  const unread = useCallback(
+    (error: unknown, done: { text: string; target?: string }) => {
+      const code = error instanceof ApiError ? error.code : null;
+      const { show: place } = shownOf({ code, on: "action" });
+      if (place === "login" || place === "password") return;
+      const { id, kind, text } = message("MSG-C26");
+      const saved = done.text.endsWith("。") ? done.text : `${done.text}。`;
+      notify({ kind: noticeKind(kind), id, text: saved + text, target: done.target, returnTo: RELOAD, onClose: () => setStale(true) });
+    },
+    [notify],
+  );
+
   /** 画面の確認で誤りがあったとき */
   const invalid = useCallback(
     () => setAsked({ kind: "エラー", text: message("MSG-C09").text, id: "MSG-C09", code: "VALIDATION_ERROR", own: false, onField: true }),
@@ -141,11 +154,12 @@ export function useFailure() {
     () => ({
       guide,
       fields,
-      /** ほかの人が先に更新した。「読み直す」のボタンを出す */
+      /** ほかの人が先に更新したか、保存の後に読み直せなかった。「読み直す」のボタンを出す */
       stale,
       clear,
       show,
       report,
+      unread,
       invalid,
       fix,
       /** 画面の先頭に出す「読み直す」。登録の欄の見出しに出す画面では使わず、stale を見る */
@@ -160,6 +174,6 @@ export function useFailure() {
         );
       },
     }),
-    [guide, fields, stale, clear, show, report, invalid, fix],
+    [guide, fields, stale, clear, show, report, unread, invalid, fix],
   );
 }

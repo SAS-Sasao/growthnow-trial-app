@@ -51,8 +51,8 @@ export interface ContractOperationInput {
   roles: readonly string[];
   canEnter: boolean;
   canApprove: boolean;
-  /** 保存できた後（一覧の読み直し） */
-  onSaved: () => void;
+  /** 保存できた後（一覧の読み直し）。読めなければ失敗を返す */
+  onSaved: () => Promise<unknown> | void;
   onOpenNew: () => void;
   onBack: () => void;
 }
@@ -81,7 +81,7 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
         clearChecks();
         draft.settle(sent);
         after?.();
-        onSaved();
+        return onSaved();
       },
     );
 
