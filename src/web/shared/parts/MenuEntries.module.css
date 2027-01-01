@@ -124,6 +124,24 @@
   min-height: calc(var(--size-指で押す所) - var(--space-標準));
 }
 
+/* メニューの画面（PT-09）では、2 つの枠を型の升目（patterns/forms.module.css）に置く */
+@media screen and (min-width: 721px) {
+  [data-pattern="PT-09"] .layout {
+    display: contents;
+  }
+
+  [data-pattern="PT-09"] .frame {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  [data-pattern="PT-09"] .favorites {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    margin-left: calc(var(--space-狭い) * 3);
+  }
+}
+
 @media (max-width: 720px) {
   /* 携帯の幅では、よく使う機能が先（見た目の並びと Tab の順を合わせる） */
   .layout {

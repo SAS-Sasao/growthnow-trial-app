@@ -4,9 +4,16 @@
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 .heading {
-  padding: var(--space-標準) var(--space-広い);
+  padding: calc(var(--space-狭い) * 3) var(--space-区画の間);
   background: var(--color-見出しの面);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+/* 画面の名前が上の帯にあるとき（h2）も、箱の見出しは同じ大きさにする */
+.heading h2 {
+  font-size: var(--font-大);
+}
+.heading p {
+  color: var(--color-補足の文字);
 }
 /* 見出しのすぐ下の案内。箱の幅いっぱいに置き、罫線で欄と分ける */
 .notice {
@@ -14,7 +21,7 @@
 }
 .notice > * {
   display: block;
-  padding: var(--space-標準) var(--space-広い);
+  padding: var(--space-標準) var(--space-区画の間);
   border: 0;
 }
 .notice > * > * {
@@ -24,7 +31,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-広い);
-  padding: var(--space-広い);
+  padding: calc(var(--space-狭い) * 5) var(--space-区画の間);
 }
 /* 欄は区画の幅いっぱいにする */
 .fields > * {
@@ -37,7 +44,7 @@
 }
 .result {
   min-height: calc(60em / 14);
-  margin: 0 var(--space-広い) var(--space-標準);
+  margin: 0 var(--space-区画の間) var(--space-標準);
 }
 /* 記号と種類の言葉を文の頭に置き、3 行（60px）に収める */
 .result > * {
@@ -64,10 +71,28 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-標準) var(--space-広い);
-  padding: 0 var(--space-広い) var(--space-広い);
+  /* 欄の下の余白（20px）を 16px に詰め、欄どうしの間とそろえる */
+  margin-top: calc(var(--space-狭い) * -1);
+  padding: 0 var(--space-区画の間) calc(var(--space-狭い) * 5);
+}
+.actions button {
+  padding-inline: calc(var(--space-広い) * 2);
+}
+/* 結果の文の場所（60px）を空けてあるときは、その上の余白を詰める */
+.actions:has(+ .result) {
+  padding-bottom: var(--space-標準);
+}
+/* 携帯の幅は、ボタンを箱の幅いっぱいにし、入口をその下の中央に置く */
+@media screen and (max-width: 720px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(var(--space-狭い) * 3);
+    text-align: center;
+  }
 }
 .note {
-  padding: var(--space-標準) var(--space-広い);
+  padding: var(--space-標準) var(--space-区画の間);
   border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
   color: var(--color-補足の文字);
 }
