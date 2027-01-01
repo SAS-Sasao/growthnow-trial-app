@@ -38,7 +38,9 @@ WRITES = [
     ("API-095", "POST", f"{ORDER}/J00000000002/cutoff", {"version": 1, "line_nos": [1], "cutoff_reason": "架空の理由"}),
     ("API-009", "POST", "/api/internal/order-price-checks", {"institution_code": PLACE["institution_code"],
                                                              "lines": [LINE]}),
-    ("API-019", "POST", f"{REQUESTS}/correct", {"version": 1, **PLACE, "lines": [LINE]}),
+    ("API-019", "POST", f"{REQUESTS}/correct",
+     {"version": 1, "institution_code": "1000000001",
+      "lines": [{**LINE, "destination_code": "1000000001-001"}]}),
     ("API-020", "POST", f"{REQUESTS}/cancel", {"version": 1, "reason": "架空の理由"}),
 ]
 
