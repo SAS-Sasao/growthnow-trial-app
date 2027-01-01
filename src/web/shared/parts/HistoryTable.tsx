@@ -1,6 +1,6 @@
-// 行を選ばない履歴の表（SC-07 の標準単価・SC-08 の同じ組）。全部の行を出し、表の中だけを送る
+// PA-02 のうち、行を選ばない履歴の表（SC-07 の標準単価・SC-08 の同じ組）。全部の行を出し、表の中だけを送る
 import type { ReactNode } from "react";
-import { EMPTY } from "../../../../shared";
+import { EMPTY } from "../format";
 import styles from "./HistoryTable.module.css";
 
 export interface HistoryColumn<Row> {

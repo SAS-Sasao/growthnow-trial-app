@@ -4,6 +4,7 @@ import {
   CodeField,
   DateField,
   EMPTY,
+  HistoryTable,
   NumberField,
   PaneActions,
   StatusMark,
@@ -18,7 +19,6 @@ import { institutionCodePicker, lookupInstitution } from "../institutions";
 import styles from "./ContractPane.module.css";
 import type { ContractForm, ContractRow } from "./contractData";
 import { PRICE_RULE, endDateOf, endError } from "./edits";
-import { HistoryTable } from "./HistoryTable";
 import { lookupProduct, productCodePicker, type ProductMatch } from "./masterLookups";
 
 export interface ContractPaneProps {

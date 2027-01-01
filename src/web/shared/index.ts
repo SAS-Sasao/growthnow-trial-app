@@ -27,6 +27,7 @@ export * from "./parts/Fields";
 export * from "./parts/FileImport";
 export * from "./parts/Formats";
 export * from "./parts/GuidePanel";
+export * from "./parts/HistoryTable";
 export * from "./parts/JobStatus";
 export * from "./parts/LinesTable";
 export * from "./parts/Loading";
