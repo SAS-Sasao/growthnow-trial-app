@@ -37,17 +37,6 @@
   color: var(--color-文字);
 }
 
-.region {
-  position: fixed;
-  top: var(--space-広い);
-  right: var(--space-広い);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-標準);
-  width: min(32em, calc(100% - var(--space-区画の間)));
-}
-
 .window {
   /* 幅 460px（字 14px のとき）。狭い画面では左右に余白を残す */
   width: calc(460em / 14);

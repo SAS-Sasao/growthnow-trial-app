@@ -11,6 +11,11 @@ from ...domain.audit import OperationLog
 
 _ITEMS = ("log_no, operated_at, user_id, login_id_input, operation_type, result, function_id, target_table, "
           "target_key, operation_detail, client_address")
+# 利用者の氏名(社員か医療機関担当者)とログイン ID。利用者 ID が空の行では両方とも空(DC-208)
+_WITH_USER = ("SELECT l.*, u.login_id, coalesce(c.contact_name, e.employee_name) AS display_name FROM ({logs}) l "
+              "LEFT JOIN app_user u ON u.user_id = l.user_id "
+              "LEFT JOIN employee e ON e.employee_no = u.employee_no "
+              "LEFT JOIN medical_institution_contact c ON c.contact_no = u.contact_no ORDER BY {order}")
 
 
 class SqlOperationLogRepository:
@@ -32,12 +37,15 @@ class SqlOperationLogRepository:
 
     def search(self, criteria: LogCriteria, *, limit: int | None, offset: int) -> list[dict]:
         where, params = self._conditions(criteria)
-        order = ", ".join(f"{name} {'DESC' if desc else 'ASC'}" for name, desc in criteria.sort
-                          if name in LOG_SORT_KEYS) or "operated_at DESC"
-        sql = f"SELECT {_ITEMS} FROM operation_log{where} ORDER BY {order}, log_no DESC"
+        keys = [(name, "DESC" if desc else "ASC") for name, desc in criteria.sort
+                if name in LOG_SORT_KEYS] or [("operated_at", "DESC")]
+        keys.append(("log_no", "DESC"))
+        sql = f"SELECT {_ITEMS} FROM operation_log{where} ORDER BY {', '.join(f'{n} {d}' for n, d in keys)}"
         if limit is not None:
             sql += " LIMIT :limit OFFSET :offset"
             params.update(limit=limit, offset=offset)
+        # 並びとページは操作記録の表だけで決めてから、利用者を足す(結合の後も同じ並びにする)
+        sql = _WITH_USER.format(logs=sql, order=", ".join(f"l.{n} {d}" for n, d in keys))
         return [dict(row) for row in self.session.execute(text(sql), params).mappings()]
 
     @staticmethod

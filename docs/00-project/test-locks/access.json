@@ -2,7 +2,10 @@
  "feature": "access",
  "spec": "spec/v2",
  "locked_at": "2026-12-25T17:10:08+09:00",
- "unlocked": null,
+ "unlocked": {
+  "at": "2027-01-01T10:31:24+09:00",
+  "spec": "spec/v4"
+ },
  "files": {
   "tests/conftest.py": "544543ee4d50f9bc4cdc83aaf62c00aab375c05639c4c72dd9746221bf176419",
   "tests/docs/test_renames.py": "b60772bbad3fbc97eda3c994336b7c615f407a9a9b430a7898832b2c59c9cc66",

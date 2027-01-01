@@ -272,6 +272,7 @@ export function UsersScreen() {
   });
   if (detail) {
     const { user_id: id, version } = detail;
+    const target = `${saved.employeeName || saved.contactName}（${id}）`;
     const active = detail.user_status === "利用中";
     actions.push({
       id: "change",
@@ -284,6 +285,7 @@ export function UsersScreen() {
         cautions.length > 0
           ? {
               message: `この利用者を変更します。${cautions.join("")} 変更しますか`,
+              target,
               confirmLabel: "はい（変更する）",
               cancelLabel: "いいえ（変更しない）",
             }
@@ -296,6 +298,7 @@ export function UsersScreen() {
       busy,
       confirm: {
         message: "役割を全部入れ替えます。この人の今のログインはすべて切れます。割り当てますか",
+        target,
         confirmLabel: "はい（割り当てる）",
         cancelLabel: "いいえ（割り当てない）",
       },
@@ -315,6 +318,7 @@ export function UsersScreen() {
         busy,
         confirm: {
           message: "仮のパスワードを発行して本人へメールで送ります。使えるのは 7 日間です。今のログインは切れます。発行しますか",
+          target,
           confirmLabel: "はい（発行する）",
           cancelLabel: "いいえ（発行しない）",
         },
@@ -332,7 +336,7 @@ export function UsersScreen() {
         kind: "normal",
         label: "ロックを解除",
         busy,
-        confirm: { message: "この利用者のロックを解除します。解除しますか", confirmLabel: "はい（解除する）", cancelLabel: "いいえ（解除しない）" },
+        confirm: { message: "この利用者のロックを解除します。解除しますか", target, confirmLabel: "はい（解除する）", cancelLabel: "いいえ（解除しない）" },
         onClick: () => operate(() => post(id, "/unlock", { version }), "ロックを解除しました。すぐにログインできます"),
       };
     }
@@ -354,6 +358,7 @@ export function UsersScreen() {
         disabledReason: suspendedOn === "" || suspendedOn > todayJst() ? "停止日に今日以前の日を入れてください。" : undefined,
         confirm: {
           message: "この利用者を止めます。今のログインはすべて切れます。止めますか",
+          target,
           confirmLabel: "はい（止める）",
           cancelLabel: "いいえ（止めない）",
         },

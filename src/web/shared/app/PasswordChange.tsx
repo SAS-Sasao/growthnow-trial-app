@@ -1,7 +1,8 @@
 // SC-32 パスワード変更。仮のパスワードの間はメニューに戻れず、ログインに戻る（ログアウト）だけを出す。
 // 仮のパスワードの案内（MSG-C19）は見出しの下に画面の枠が出す
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { message } from "../messages";
 import { useSubmitOnce } from "../parts/Concurrency";
 import { EntryForm } from "../parts/EntryForm";
 import { PasswordField } from "../parts/Fields";
@@ -29,10 +30,20 @@ export function PasswordChangeScreen() {
   const [wrong, setWrong] = useState<"current" | "policy" | "mismatch" | null>(null);
   const restricted = me.password_change_required === true;
   useDirty(current !== "" || next !== "" || confirm !== "");
+  const [sent, setSent] = useState(0);
+
+  // 仮のパスワードの案内は注意の窓で出す（画面の枠が同じ文を区画に残す）
+  const told = useRef(false);
+  useEffect(() => {
+    if (!restricted || told.current) return;
+    told.current = true;
+    notify({ kind: "注意", id: "MSG-C19", text: message("MSG-C19").text });
+  }, [restricted, notify]);
 
   const { submit, busy } = useSubmitOnce(async () => {
     setShowErrors(true);
     setWrong(null);
+    setSent((n) => n + 1);
     failure.clear();
     if (!current || !next || !confirm) return;
     if (next !== confirm) {
@@ -66,9 +77,10 @@ export function PasswordChangeScreen() {
       title="パスワード変更"
       alerts={failure.notice(() => failure.clear())}
       actions={[
-        { id: "change", kind: "primary", label: "パスワードを変更", onClick: () => void submit(), busy },
+        { id: "change", kind: "primary", label: "パスワードを変更", short: "変更", onClick: () => void submit(), busy },
         restricted
-          ? { id: "logout", kind: "back", label: "ログインに戻る", onClick: leave }
+          ? // 押し間違いでログアウトしないように、戻る（Esc）にはしない（SC-32）
+            { id: "logout", kind: "normal", label: "ログインに戻る", onClick: leave }
           : { id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") },
       ]}
       sections={
@@ -81,6 +93,7 @@ export function PasswordChangeScreen() {
             showErrors={showErrors}
             error={wrong === "current" ? CURRENT_WRONG : undefined}
             autoComplete="current-password"
+            sendKey={sent}
           />
           <PasswordField
             label="新しいパスワード"
@@ -90,6 +103,7 @@ export function PasswordChangeScreen() {
             showErrors={showErrors}
             error={wrong === "policy" ? PASSWORD_POLICY : undefined}
             autoComplete="new-password"
+            sendKey={sent}
             hint={PASSWORD_HINT}
           />
           <PasswordField
@@ -100,6 +114,7 @@ export function PasswordChangeScreen() {
             showErrors={showErrors}
             error={wrong === "mismatch" ? PASSWORD_MISMATCH : undefined}
             autoComplete="new-password"
+            sendKey={sent}
           />
         </EntryForm>
       }

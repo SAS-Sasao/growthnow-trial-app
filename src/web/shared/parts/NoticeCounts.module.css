@@ -31,3 +31,13 @@
 .count {
   font-family: var(--family-番号の書体);
 }
+
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-狭い) var(--space-広い);
+  padding: var(--space-狭い) var(--space-広い);
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
