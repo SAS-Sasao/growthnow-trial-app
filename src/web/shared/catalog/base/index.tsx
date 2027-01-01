@@ -2,7 +2,7 @@
 import type { CatalogPage } from "../types";
 import { EntryFormSample, NoticeTextSample, SearchLabelSample, SectionSample, TextBlockSample } from "./entry";
 import { Formats, Messages, Statuses, Tokens } from "./foundations";
-import { MenuRowsSample, PasswordFieldSample } from "./menu";
+import { FavoritesSample, MenuRowsSample, PasswordFieldSample } from "./menu";
 import { MessageWindowSample } from "./windows";
 import {
   ActionBarSample,
@@ -47,7 +47,8 @@ export const basePages: CatalogPage[] = [
   { path: "pa-12", title: "権限での出し分け", group: "操作と知らせ", element: <PermittedSample /> },
   { path: "pa-17", title: "知らせの件数", group: "操作と知らせ", element: <NoticeCountSample /> },
   { path: "pa-14", title: "見出しとメニュー", group: "画面の骨組み", element: <AppShellSample />, bare: true },
-  { path: "pa-24", title: "メニューの行とよく使う機能", group: "画面の骨組み", element: <MenuRowsSample /> },
+  { path: "pa-24", title: "メニューの行", group: "画面の骨組み", element: <MenuRowsSample /> },
+  { path: "pa-25", title: "よく使う機能", group: "画面の骨組み", element: <FavoritesSample /> },
   { path: "pa-26", title: "パスワードの欄", group: "入力", element: <PasswordFieldSample /> },
   { path: "state-empty", title: "探した結果が無いとき", group: "状態", element: <EmptyState /> },
   { path: "state-limit", title: "件数が上限を超えたとき", group: "状態", element: <LimitState /> },

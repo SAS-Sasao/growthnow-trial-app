@@ -1,11 +1,14 @@
 // 入力の確認（純粋な関数）。欄の部品と、登録を押したときの画面の確認が同じ文を使う
 import { formatDate, parseDecimal } from "./format";
 
-/** 空なら誤りの文。文字の欄は ""、複数の選択は []、チェックは false が空 */
-export function requiredError(label: string, value: string | readonly string[] | boolean): string | undefined {
-  if (typeof value === "boolean") return value ? undefined : `${label}にチェックを入れてください。`;
+/** 欄の名前に言葉を続ける。英数字で終わる名前（ログイン ID）の後は、ほかの文と同じに空ける */
+export const following = (label: string, rest: string) => (/[A-Za-z0-9]$/.test(label) ? `${label} ${rest}` : `${label}${rest}`);
+
+/** 空なら誤りの文。文字の欄は ""、複数の選択は []、チェックは false が空。1 つを選ぶ欄は choose を渡す */
+export function requiredError(label: string, value: string | readonly string[] | boolean, choose = false): string | undefined {
+  if (typeof value === "boolean") return value ? undefined : following(label, "にチェックを入れてください。");
   if (value.length > 0) return undefined;
-  return typeof value === "string" ? `${label}を入れてください。` : `${label}を選んでください。`;
+  return following(label, choose || typeof value !== "string" ? "を選んでください。" : "を入れてください。");
 }
 
 /** 文字のまま大小を比べる（Number にすると大きな値や小数の桁が落ちる）。読めない値は比べない（0） */

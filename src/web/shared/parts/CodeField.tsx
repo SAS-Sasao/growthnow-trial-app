@@ -1,7 +1,7 @@
 // PA-05 コードで名前を引く欄
 import { useCallback, useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { message, messageFromError } from "../messages";
-import { requiredError } from "../validation";
+import { following, requiredError } from "../validation";
 import styles from "./CodeField.module.css";
 import { FieldError } from "./FieldError";
 import { RequiredMark } from "./Fields";
@@ -171,7 +171,7 @@ export function CodeField<C extends string = never, R extends string = never>({
       {hint && <span id={`${id}-hint`} className={styles.hint}>{hint}</span>}
       <FieldError id={`${id}-error`} text={errorText} aria-live="polite" />
       {state.kind === "candidates" && (
-        <ul className={styles.candidates} aria-label={`${label}の候補`}>
+        <ul className={styles.candidates} aria-label={following(label, "の候補")}>
           {state.matches.map((match) => (
             <li key={match.code}>
               <button
