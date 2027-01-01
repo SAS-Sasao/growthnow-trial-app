@@ -178,13 +178,23 @@
 /* 区画の高さの全部を使う一覧。高さは中身でなく区画で決まる（中身で伸びると、件数と高さが互いに増える） */
 @media (min-width: 721px) {
   .fit {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex: 1;
     flex-direction: column;
     contain: size;
     min-height: calc(var(--size-行の高さ) * 7 + var(--space-標準) * 2);
     background: var(--color-面);
+  }
+  /* 区画の枠線は中身の上に重ねて描く。枠線の分だけ中が狭くなって、入る件数が 1 つ減るのを防ぐ（件数は枠線を含む高さで数える） */
+  .fit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
     border: var(--size-罫線の太さ) solid var(--color-罫線);
+    pointer-events: none;
   }
   .fit > .frame {
     flex: 1;
