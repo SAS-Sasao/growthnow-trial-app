@@ -7,7 +7,7 @@ import uuid
 
 from playwright.sync_api import expect
 
-from e2e_access_kit import (MESSAGES, button, confirm_dialog, field, log_count, menu_link, open_screen, psql, q,
+from e2e_access_kit import (MESSAGES, button, confirm_dialog, field, log_count, menu_buttons, menu_link, open_screen, psql, q,
                             sample_clerk, screen_message, sees, select_user, session_count, settled, shown_text,
                             ui_login, user_row, fill_login)
 from evidence import Evidence
@@ -18,7 +18,8 @@ SALES_ADMIN_MENU = ["受注検索・一覧", "受注登録", "取込エラー注
 
 
 def menu_names(page):
-    return [t.strip() for t in page.get_by_role("main").get_by_role("link").all_inner_texts()]
+    """分類の行に並ぶ入口の名前（「準備中」の添え書きは除く）。"""
+    return [re.sub(r"\s*準備中$", "", t.strip()) for t in menu_buttons(page).all_inner_texts()]
 
 
 def search_logs(page, **values):
@@ -48,6 +49,8 @@ def test_IT_18_P01(page):
     # 「営業事務の画面だけ」は、画面一覧（screens.yaml）の営業事務の画面のうちメニューに並ぶ入口の全部との一致で見る
     ok = sorted(names) == sorted(SALES_ADMIN_MENU)
     ev.expect(page, 1, ok, "メニュー: " + "・".join(names))
+    # 知らせは入口の数に数えず、出ることを別に確かめる（SC-14）
+    expect(page.get_by_role("main").get_by_role("link", name=re.compile("販売許可の期限が近い"))).to_be_visible()
     added = session_count("local-user-02") - sessions
     logged = log_count("operation_type = 'ログイン' AND result = '成功' AND user_id = 'local-user-02'") - before
     ev.expect(page, 2, (added, logged) == (1, 1), f"セッション +{added} 行・ログインの操作記録 +{logged} 行")

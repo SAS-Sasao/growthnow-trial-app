@@ -297,8 +297,13 @@ def control(scope, name):
 
 
 def confirm_dialog(page):
-    """確認の窓の「実行する」側（2 つ目のボタン）を押す。"""
-    page.get_by_role("dialog").get_by_role("button").last.click()
+    """確認の窓の「はい（する事）」を押す（PA-23）。"""
+    page.get_by_role("alertdialog", name=re.compile("確認")).get_by_role("button", name=re.compile("^はい")).click()
+
+
+def close_window(page):
+    """結果の窓（完了・エラー・注意）を閉じる。窓が出ている間は、後ろの画面を操作できない（PA-23）。"""
+    button(page.get_by_role("dialog").or_(page.get_by_role("alertdialog")), "閉じる").click()
 
 
 def shown_text(page) -> str:
@@ -348,8 +353,15 @@ def open_screen(page, screen, side="internal"):
     return page
 
 
+def menu_buttons(page):
+    """メニューの分類の行の中のボタン（PA-24）。よく使う機能と知らせは数えない。"""
+    return page.get_by_role("main").get_by_role("group").get_by_role("button")
+
+
 def menu_link(page, name):
-    return page.get_by_role("main").get_by_role("link", name=name, exact=True)
+    """分類の行の中の、機能の入口。「準備中」が添えてあってもよい。"""
+    pattern = re.compile("^" + re.escape(name) + r"\s*(準備中)?$")
+    return page.get_by_role("main").get_by_role("group").get_by_role("button", name=pattern)
 
 
 def select_user(page, login_id):
