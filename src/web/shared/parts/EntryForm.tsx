@@ -30,8 +30,9 @@ export function EntryForm({ label, onSubmit, heading, actions, result, note, chi
       noValidate
       onSubmit={submit}
       onKeyDown={(event) => {
-        // 変換の確定の Enter と Ctrl+Enter（操作の帯が受ける）では送らない
-        if (event.key === "Enter" && (isComposing(event) || event.ctrlKey)) event.preventDefault();
+        // 変換の確定の Enter では送らない。Ctrl+Enter は、操作の帯のある画面では止めずに帯へ渡し（帯が 1 回だけ送る）、
+        // ボタンが箱の中にある画面（ログインの前）では受けない
+        if (event.key === "Enter" && (isComposing(event) || (event.ctrlKey && actions))) event.preventDefault();
       }}
     >
       {heading && <div className={styles.heading}>{heading}</div>}
