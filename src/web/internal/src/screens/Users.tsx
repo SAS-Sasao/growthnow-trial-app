@@ -443,8 +443,8 @@ export function UsersScreen() {
   const roleNames = new Map(roles.map((r) => [r.role_code, r.role_name]));
   const columns: (RemoteColumn<UserRow> & { sortable?: false })[] = [
     { key: "user_type", header: "利用者区分", width: 114, render: (r) => r.user_type },
-    { key: "display_name", header: "氏名", width: 92, pinned: true, render: (r) => r.display_name },
-    { key: "login_id", header: "ログイン ID", width: 201, mono: true, render: (r) => r.login_id },
+    { key: "display_name", header: "氏名", width: 152, pinned: true, render: (r) => r.display_name },
+    { key: "login_id", header: "ログイン ID", width: 141, mono: true, render: (r) => r.login_id },
     { key: "roles", header: "役割", width: 84, stretch: true, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
     { key: "user_status", header: "利用状態", width: 88, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
     { key: "locked", header: "ロック中", width: 70, render: (r) => (r.locked ? "ロック中" : "") },
