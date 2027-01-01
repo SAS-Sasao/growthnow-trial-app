@@ -11,9 +11,9 @@ import random
 import pytest
 from playwright.sync_api import expect
 
-from master_e2e import (BUSY, TODAY, Case, browser, code, code_field, choose, exclusive, fill, held, in_api, letters,
-                        login, make_user, mark, message, new_api, new_page, open_path, paper, playwright, press,
-                        problem, psql, q, row, scalar, section, setup, trigger)
+from master_e2e import (BUSY, TODAY, Case, browser, choose, close_window, code, code_field, exclusive, fill, held,
+                        in_api, letters, login, make_user, mark, message, new_api, new_page, open_path, open_tab, paper,
+                        playwright, press, problem, psql, q, row, scalar, setup, trigger)
 
 # 表の名前 → (見出し, 主キーの列)
 HEADERS = {
@@ -245,9 +245,11 @@ def test_IT_26_P08(setup, new_page):
         fill(page, "医療機関名カナ", "テストビョウイン")
         choose(page, "医療機関種別", label="病院")
         choose(page, "担当営業所", value=office_code)
+        open_tab(page, "請求の設定")
         code_field(page, "請求先", billing)
         press(page, "医療機関を登録")
-        expect(section(page, "納品先")).to_be_visible()
+        close_window(page)
+        open_tab(page, "納品先")
         case.step(page, 1)
         case.expect(page, 1, total(institution) == 1, f"担当営業所 {office_code} の医療機関 {total(institution)} 件")
         other = code("H")
