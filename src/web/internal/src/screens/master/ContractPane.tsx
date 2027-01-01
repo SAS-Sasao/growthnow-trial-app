@@ -77,7 +77,7 @@ export function ContractPane(props: ContractPaneProps) {
           <>
             <DateField label="適用終了日" showErrors={showErrors} error={errors.valid_to || endError(form.validFrom, form.validTo)}
               value={form.validTo} onChange={(validTo) => onChange({ validTo })} />
-            <NumberField label="契約単価" required {...checked("contract_price")} {...PRICE_RULE} unit="円"
+            <NumberField label="契約単価" required {...checked("contract_price")} {...PRICE_RULE} commas unit="円"
               value={form.price} onChange={(price) => onChange({ price })} />
           </>
         ) : (
