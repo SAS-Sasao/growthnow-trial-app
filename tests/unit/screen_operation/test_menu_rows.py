@@ -6,6 +6,8 @@ MenuRows.build({menu, screens, built}) → {rows: [{label, buttons: [{screen, la
 MenuRows.move(行ごとのボタンの数, {row, col}, キー) → 移った先の {row, col}（動かなければ同じ）
 MenuRows.press({screen, label, ready}, キー) → 移る先の画面の番号か null
 MenuRows.favorites({roles, menu, screens, built}) → {items: [{screen, label}], shown}
+MenuRows.move の 4 つ目の引数は画面の幅（px）。720 以下は 1 列で、上下でも左右でも前後のボタンへ移る
+MenuRows.notices({notices: [{screen, count}], built}) → [{screen, count, ready}]（0 件は返さない）
 """
 from __future__ import annotations
 
@@ -119,3 +121,28 @@ def test_UT_1627_ちょうど6つなら全部(call, menu):
     got = favorites(call, menu, [CLERK, KEIRI])
     assert labels(got) == ["受注登録", "受注検索・一覧", "在庫照会", "帳票出力", "入金消込", "請求書検索・一覧"]
     assert got["shown"] is True
+
+
+def test_UT_1631_携帯の幅は上下でも左右でも前後のボタンへ移る(call):
+    rows = [2, 2]             # 注文 2 つ・本人 2 つ
+    first, second = {"row": 0, "col": 0}, {"row": 0, "col": 1}
+    third, last = {"row": 1, "col": 0}, {"row": 1, "col": 1}
+    got = call("MenuRows.move", *[[rows, at, key, 720] for at, key in (
+        (first, DOWN), (first, RIGHT), (third, UP), (third, LEFT), (first, UP), (first, LEFT), (last, DOWN), (last, RIGHT))])
+    assert got == [second] * 4 + [first, first, last, last]
+
+
+def test_UT_1632_パスワード変更とヘルプには準備中を付けない(call, menu):
+    [got] = call("MenuRows.build", [{"menu": menu, "screens": ["SC-32", "SC-34", "SC-30"], "built": []}])
+    assert [(b["screen"], b["ready"]) for r in got["rows"] for b in r["buttons"]] == [
+        ("SC-30", False), ("SC-32", True), ("SC-34", True)]
+
+
+def test_UT_1633_知らせは件数があるものだけで行き先が準備中なら押せない(call):
+    def asked(count, built):
+        return [{"notices": [{"screen": "SC-30", "count": count}], "built": built}]
+
+    usable, waiting, zero = call("MenuRows.notices", asked(3, ["SC-30"]), asked(3, []), asked(0, ["SC-30"]))
+    assert usable == [{"screen": "SC-30", "count": 3, "ready": True}]
+    assert waiting == [{"screen": "SC-30", "count": 3, "ready": False}]
+    assert zero == []
