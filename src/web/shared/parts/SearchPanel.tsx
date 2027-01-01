@@ -46,6 +46,8 @@ export interface MoreConditions {
   dateRanges?: readonly DateRangeCondition[];
   numberRanges?: readonly NumberRangeCondition[];
   children?: ReactNode;
+  /** この中の条件で探した状態で画面を開くとき true。はじめから開いておく */
+  startOpen?: boolean;
 }
 
 export interface SearchPanelProps {
@@ -94,7 +96,7 @@ export { clearRetainedState, useRetainedState } from "./retained";
 export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [], more, searchLabel = "探す" }: SearchPanelProps) {
   const id = useId();
   const base = today ?? todayJst();
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(more?.startOpen === true);
   // 閉じている所の誤りは見えないので、誤りがある間は開いておく
   const wrong = [...(more?.dateRanges ?? []), ...(more?.numberRanges ?? [])].some((range) => range.error);
   const open = opened || wrong;

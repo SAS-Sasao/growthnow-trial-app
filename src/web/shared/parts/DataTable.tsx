@@ -164,7 +164,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const area = root.current;
     if (!fit || !area) return;
     const narrow = window.matchMedia(NARROW);
-    const measure = () => resized.current(narrow.matches ? NARROW_SIZE : sizeOf(area.offsetHeight));
+    const measure = () => resized.current(narrow.matches ? NARROW_SIZE : sizeOf(area.clientHeight));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(area);

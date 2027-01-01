@@ -1,6 +1,7 @@
 /* 一覧を持つ型の置き方。枠が決めた高さの残りを使い切り、画面の全体は送らない。携帯の幅では縦に続けて置く */
 .split,
 .stack,
+.tabbed,
 .column,
 .area,
 .pane {
@@ -13,6 +14,14 @@
 .column {
   gap: calc(var(--space-狭い) * 3);
 }
+/* タブの下の罫線を、検索条件の区画の上の罫線に重ねる */
+.tabbar {
+  flex: none;
+  margin-bottom: calc(-1 * var(--size-罫線の太さ));
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+  border-bottom: 0;
+}
 @media (min-width: 721px) {
   .split {
     flex: 1;
@@ -20,6 +29,7 @@
     min-height: 0;
   }
   .stack,
+  .tabbed,
   .column {
     flex: 1;
     min-height: 0;

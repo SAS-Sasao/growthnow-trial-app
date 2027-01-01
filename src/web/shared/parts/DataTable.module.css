@@ -212,6 +212,10 @@
   .table[data-within]:not([data-multiple]) th:first-child {
     padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
   }
+  /* 選べない行には罫線が無いので、その分を余白で取る */
+  .table[data-within] tr:not([aria-selected]) > td:first-child {
+    padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
   .table[data-within="share"] .column {
     width: var(--割合);
   }

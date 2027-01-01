@@ -12,8 +12,7 @@ import {
 } from "../../../../shared";
 import { institutionCodePicker, lookupInstitution } from "../institutions";
 import { contractColumns } from "./contractColumns";
-import { rowKeyOf, type ContractConditions, type ContractRow } from "./contractData";
-import { PAGE_SIZE } from "./listCommon";
+import { DEFAULT_CONDITIONS, rowKeyOf, type ContractConditions, type ContractRow } from "./contractData";
 import { lookupProduct, productCodePicker } from "./masterLookups";
 
 export interface ContractSearchProps {
@@ -30,6 +29,9 @@ export interface ContractSearchProps {
   withValidOn?: boolean;
 }
 
+/** 「ほかの条件」に入れる条件 */
+const moreOf = ({ validFrom, enteredBy }: ContractConditions) => ({ validFrom, enteredBy });
+
 export function ContractSearch({ cond, onChange, onSearch, onClear, searching, offices, employees, primary, withValidOn }: ContractSearchProps) {
   return (
     <SearchPanel
@@ -37,19 +39,25 @@ export function ContractSearch({ cond, onChange, onSearch, onClear, searching, o
       searching={searching}
       onSearch={onSearch}
       onClear={onClear}
-      dateRanges={[{ label: "適用開始日", value: cond.validFrom, onChange: (validFrom) => onChange({ ...cond, validFrom }) }]}
+      more={{
+        values: moreOf(cond),
+        defaults: moreOf(DEFAULT_CONDITIONS),
+        dateRanges: [{ label: "適用開始日", value: cond.validFrom, onChange: (validFrom) => onChange({ ...cond, validFrom }) }],
+        children: (
+          <SelectField label="入力者" placeholder="指定なし" options={employees} value={cond.enteredBy}
+            onChange={(enteredBy) => onChange({ ...cond, enteredBy })} />
+        ),
+      }}
     >
       <CodeField label="医療機関" subject="医療機関" value={cond.institution}
-        onChange={(institution) => onChange({ ...cond, institution })} lookup={lookupInstitution} picker={institutionCodePicker(offices)} />
+        onChange={(institution) => onChange({ ...cond, institution })} lookup={lookupInstitution} picker={institutionCodePicker(offices)} shortPicker />
       <CodeField label="商品" subject="商品" value={cond.product}
-        onChange={(product) => onChange({ ...cond, product })} lookup={lookupProduct} picker={productCodePicker} />
+        onChange={(product) => onChange({ ...cond, product })} lookup={lookupProduct} picker={productCodePicker} shortPicker />
       {withValidOn && (
-        <DateField label="適用日" hint="この日に当たる契約単価" value={cond.validOn} onChange={(validOn) => onChange({ ...cond, validOn })} />
+        <DateField label="適用日" value={cond.validOn} onChange={(validOn) => onChange({ ...cond, validOn })} />
       )}
       <MultiSelectField label="承認状態" options={choicesOf(APPROVAL_STATUSES.map((s) => s.value))} values={cond.statuses}
         onChange={(statuses) => onChange({ ...cond, statuses })} />
-      <SelectField label="入力者" placeholder="指定なし" options={employees} value={cond.enteredBy}
-        onChange={(enteredBy) => onChange({ ...cond, enteredBy })} />
     </SearchPanel>
   );
 }
@@ -58,6 +66,8 @@ export interface ContractListProps {
   rows: readonly ContractRow[];
   total: number;
   page: number;
+  pageSize: number;
+  onSizeChange: (size: number) => void;
   onPageChange: (page: number) => void;
   loading: boolean;
   overLimit: boolean;
@@ -67,26 +77,14 @@ export interface ContractListProps {
 }
 
 export function ContractList({ rows, selectedKey, onOpen, nameOf, page, ...paging }: ContractListProps) {
-  const column = contractColumns(nameOf);
   return (
     <DataTable
       caption="契約単価の一覧"
       subject="契約単価"
-      columns={[
-        { ...column.institutionCode, pinned: true },
-        column.institutionName,
-        column.productCode,
-        column.productName,
-        column.validFrom,
-        column.validTo,
-        column.contractPrice,
-        column.standardPrice,
-        column.status,
-        column.enteredBy,
-      ]}
+      columns={contractColumns(nameOf)}
       rows={rows}
       page={page}
-      pageSize={PAGE_SIZE}
+      fit
       {...paging}
       rowKey={rowKeyOf}
       selection="single"
