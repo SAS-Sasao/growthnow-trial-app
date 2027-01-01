@@ -7,7 +7,7 @@ from __future__ import annotations
 from playwright.sync_api import expect
 
 from master_e2e import (CONFLICT, INVALID, NOT_RECORDED, TODAY, Case, browser, button, choose, close_window, code,
-                        code_field, field, fill, login, make_user, message, new_api, new_page, no_operation_log, office,
+                        code_field, field, fill, login, make_user, message, more_field, new_api, new_page, no_operation_log, office,
                         open_path, open_tab, panel, paper, playwright, press, pressed, problem, psql, q, row, scalar,
                         setup, writes)
 
@@ -127,7 +127,7 @@ def test_IT_16_P01(setup, new_page):
                   count("credit_limit", "billing_code", billing),
                   count("sales_license", "institution_code", institution)]
         open_path(clerk_page, "/sc-21")
-        fill(clerk_page, "医療機関コード", institution)
+        more_field(clerk_page.get_by_role("search").first, "医療機関コード").fill(institution)
         press(clerk_page, "探す")
         listed = clerk_page.get_by_role("row").filter(has_text=institution)
         expect(listed).to_have_count(1)
