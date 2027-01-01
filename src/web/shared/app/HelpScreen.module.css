@@ -2,7 +2,7 @@
 .help {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) calc(320em / 14);
   grid-template-rows: minmax(0, 1fr);
   gap: var(--space-標準);
   min-height: 0;

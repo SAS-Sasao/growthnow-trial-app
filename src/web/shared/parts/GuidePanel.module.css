@@ -1,6 +1,6 @@
 /* PA-19 幅 760px の箱。長い語も箱の中で折り返す（SC-33） */
 .panel {
-  width: min(760px, 100vw - var(--space-広い) * 2);
+  width: min(calc(760em / 14), 100vw - var(--space-広い) * 2);
   overflow-wrap: anywhere;
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
