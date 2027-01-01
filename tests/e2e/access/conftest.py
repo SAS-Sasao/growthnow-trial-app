@@ -306,6 +306,13 @@ def close_window(page):
     button(page.get_by_role("dialog").or_(page.get_by_role("alertdialog")), "閉じる").click()
 
 
+def more_field(search, name):
+    """検索条件の欄。「ほかの条件」に入っている欄は、開いてから返す（PA-03）。"""
+    if field(search, name).count() == 0:
+        button(search, "ほかの条件").click()
+    return field(search, name)
+
+
 def shown_text(page) -> str:
     """画面に出ている案内（無ければ見出し）。エビデンスの actual に使う。"""
     texts = [t.strip() for t in page.get_by_role("alert").or_(page.get_by_role("status")).all_inner_texts()

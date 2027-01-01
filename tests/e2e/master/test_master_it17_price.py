@@ -5,6 +5,8 @@ P17 と、P8・P22・P23 の受注明細の単価の期待は、受注（後の 
 """
 from __future__ import annotations
 
+import re
+
 from playwright.sync_api import expect
 
 from master_e2e import (AUDIT, BUSY, COLS, CONFLICT, INVALID, NOT_RECORDED, Case, browser, button, choose, close_window,
@@ -75,17 +77,33 @@ def open_new_product(new_page, who):
 def open_product(new_page, who, product):
     page = login(new_page, who)
     open_path(page, f"/sc-07?code={product}")
-    expect(section(page, "標準単価の履歴")).to_be_visible()
     expect(field(page, "商品コード")).to_have_value(product)
     return page
 
 
 def add_price(page, valid_from, price, valid_to=None):
+    """標準単価の履歴のタブを開いて、足す標準単価を入れる。"""
+    page.get_by_role("tab", name=re.compile("^標準単価の履歴")).click()
     part = section(page, "標準単価の履歴")
     part.get_by_role("textbox", name="適用開始日").fill(valid_from)
     part.get_by_role("textbox", name="標準単価").last.fill(price)
     if valid_to:
         part.get_by_role("textbox", name="適用終了日").fill(valid_to)
+
+
+def send_price(page, answer="はい"):
+    """「標準単価を足す」を押し、確認の窓で答える。「はい」なら API の応答 (状態コード, code) を返す。"""
+    button(page, "標準単価を足す").click()
+    asked = page.get_by_role("alertdialog", name=re.compile("確認"))
+    expect(asked).to_contain_text("標準単価を足します。足した標準単価は直せません。足しますか")
+    choice = asked.get_by_role("button", name=re.compile("^" + answer))
+    if answer != "はい":
+        return choice.click()
+    with page.expect_response(lambda r: r.request.method == "POST" and "/standard-prices" in r.url, timeout=20000) as info:
+        choice.click()
+    response = info.value
+    page.wait_for_load_state("networkidle")
+    return response.status, response.json().get("code") if response.status >= 400 else None
 
 
 def open_contract(new_page, who, institution, product, valid_from="2028-03-01"):
@@ -137,12 +155,13 @@ def test_IT_17_P01(setup, new_page):
         expect(button(page, "商品を登録")).to_be_visible()  # 前の画面の欄に打たないよう、移った先を待つ
         fill_product(page, product, barcode=barcode)
         press(page, "商品を登録")
-        close_window(page)
-        expect(section(page, "標準単価の履歴")).to_be_visible()
-        add_price(page, "2028-02-01", "30000.00")
-        answer = pressed(page, "標準単価を足す")  # 返事が来る前に次の画面を開くと、送信が途中で切れる
-        assert answer == (201, None), answer
         case.step(page, 1)
+        close_window(page)  # 閉じると、登録した商品を変更で開いた画面に替わる
+        expect(button(page, "商品を変更")).to_be_visible()
+        add_price(page, "2028-02-01", "30000.00")
+        answer = send_price(page)  # 返事が来る前に次の画面を開くと、送信が途中で切れる
+        assert answer == (201, None), answer
+        case.step(page, 2)
         open_path(page, "/sc-21")
         page.get_by_role("tab", name="商品").or_(button(page, "商品")).first.click()
         fill(page, "商品コード", product)
@@ -187,6 +206,7 @@ def test_IT_17_P03(setup, new_page):
         case.step(page, 1)
         total = count("product", product)
         case.expect(page, 1, shown and total == 0, f"画面「{actual}」・行 {total}")
+        close_window(page)
         fill(page, "入数", "1")
         press(page, "商品を登録")
         shown, actual = message(page, "商品を登録しました")
@@ -375,6 +395,7 @@ def test_IT_17_P13(setup, new_page):
             shown, actual = message(page, INVALID)
             case.step(page, number)
             seen.append(shown)
+            close_window(page)
         total = len(contracts(institution, product))
         case.expect(page, 1, all(seen) and total == 0, f"画面の文が出た {seen}「{actual}」・行 {total}")
         fill_contract(page, institution, product, "2028-03-01", "0.01")
@@ -436,8 +457,9 @@ def test_IT_17_P19(setup, new_page):
     with Case("IT-17", "P19") as case:
         page = open_product(new_page, who, product)
         add_price(page, "2028-04-01", "31000.00")
-        press(page, "標準単価を足す")
+        send_price(page)
         case.step(page, 1)
+        close_window(page)
         versions = ["2028-02-01〜2028-03-31 30000.00", "2028-04-01〜9999-12-31 31000.00"]
         answer = setup.api("商品部1").call("GET", f"{PRODUCTS}/{product}").text()
         case.expect(page, 1, standards(product) == versions and "9999-12-31" not in answer,
@@ -446,9 +468,10 @@ def test_IT_17_P19(setup, new_page):
         for number, (valid_from, price) in enumerate([("2028-04-01", "30500.00"), ("2028-03-01", "29000.00")],
                                                      start=2):
             add_price(page, valid_from, price)
-            status, error = pressed(page, "標準単価を足す", "POST")
+            status, error = send_price(page)
             shown, actual = message(page, "同じ期間に始まる単価がもうあります")
             case.step(page, number)
+            close_window(page)
             answers.append((status, error, shown))
         case.expect(page, 2, answers == [(422, "PRICE_PERIOD_OVERLAP", True)] * 2 and standards(product) == versions,
                     f"応答 {answers}「{actual}」・版 {standards(product)}")
@@ -494,7 +517,7 @@ def test_IT_17_P22(setup, new_page):
     with Case("IT-17", "P22") as case:
         page = open_product(new_page, who, product)
         add_price(page, "2028-04-01", "1700.00")
-        press(page, "標準単価を足す")
+        send_price(page)
         case.step(page, 1)
         found = standards(product)
         case.expect(page, 1, found == ["2027-04-01〜2027-09-30 1500.00", "2027-10-01〜2028-03-31 1600.00",
@@ -585,3 +608,55 @@ def test_IT_17_P26(setup, new_page):
         found = state(institution, product)
         case.expect(page, 1, (answer.status, error) == (503, "LOCK_TIMEOUT") and shown and found[:1] == ["入力"],
                     f"{answer.status} {error}・画面「{actual}」・行 {found}")
+
+
+def test_IT_17_P28(setup, new_page):
+    manager = shocho(setup)
+    jimu(setup)
+    institution, product = pair(setup)
+    setup.contract(institution, product, "2028-03-01", "27000.00")
+    with Case("IT-17", "P28") as case:
+        page = open_contract(new_page, manager, institution, product)
+        button(page, "承認して当てる").click()
+        asked = page.get_by_role("alertdialog", name=re.compile("確認"))
+        expect(asked).to_contain_text("この契約単価を承認します。承認した契約単価は直せません。承認しますか")
+        case.step(page, 1)
+        asked.get_by_role("button", name=re.compile("^いいえ")).click()
+        expect(asked).to_have_count(0)
+        page.wait_for_load_state("networkidle")
+        found = state(institution, product)
+        heading = page.get_by_role("heading", level=1).inner_text()
+        case.expect(page, 1, heading == "契約単価登録" and button(page, "承認して当てる").is_visible(), f"画面「{heading}」")
+        case.expect(page, 2, found[:2] == ["入力", "1"], f"行 {found}")
+
+
+def test_IT_17_P29(setup, new_page):
+    who = shohin(setup)
+    product = setup.product()
+    with Case("IT-17", "P29") as case:
+        page = open_product(new_page, who, product)
+        add_price(page, "2028-04-01", "31000.00")
+        send_price(page, "いいえ")
+        case.step(page, 1)
+        part = section(page, "標準単価の履歴")
+        kept = [part.get_by_role("textbox", name="適用開始日").input_value(),
+                part.get_by_role("textbox", name="標準単価").last.input_value()]
+        case.expect(page, 1, kept == ["2028-04-01", "31000.00"] and page.get_by_role("alertdialog").count() == 0,
+                    f"入れた値 {kept}")
+        found = standards(product)
+        case.expect(page, 2, found == ["2028-02-01〜9999-12-31 30000.00"], f"版 {found}")
+
+
+def test_IT_17_P30(setup, new_page):
+    who = shohin(setup)
+    product = setup.product()
+    with Case("IT-17", "P30") as case:
+        page = open_product(new_page, who, product)
+        add_price(page, "2028-04-01", "31000.00")
+        with no_operation_log(who):
+            send_price(page)
+            shown, actual = message(page, NOT_RECORDED)
+            case.step(page, 1)
+        case.expect(page, 1, shown, f"画面「{actual}」")
+        found = standards(product)
+        case.expect(page, 2, found == ["2028-02-01〜9999-12-31 30000.00"], f"版 {found}")
