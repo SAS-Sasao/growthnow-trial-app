@@ -102,3 +102,18 @@ input.code {
     grid-column: 1 / -1;
   }
 }
+/* 検索条件では、入れ方の例も引けた名前も名前の右に出す。引けた後は例を出さない */
+@media (min-width: 721px) {
+  [data-names="top"] .root > .hint {
+    grid-row: 1;
+    grid-column: 2;
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-names="top"] .root:has(.name:not(:empty)) > .hint {
+    visibility: hidden;
+  }
+}

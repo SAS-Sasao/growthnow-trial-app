@@ -33,6 +33,7 @@ export * from "./parts/NoticeCounts";
 export * from "./parts/Permitted";
 export * from "./parts/PickerDialog";
 export * from "./parts/SearchPanel";
+export * from "./parts/ViewPane";
 export { StatusMark, type StatusMarkProps } from "./parts/StatusMark";
 export * from "./parts/pickers";
 export type { FrameProps } from "./patterns/PageFrame";

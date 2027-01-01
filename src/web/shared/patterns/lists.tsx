@@ -33,11 +33,14 @@ function ListWithPane({ search, list, detail }: ListSlots & { detail?: ReactNode
   );
 }
 
-/** PT-01 検索と一覧 */
-export function SearchListPage({ search, list, extra, ...frame }: FrameProps & ListSlots & { extra?: ReactNode }) {
+/** PT-01 検索と一覧。view は、行を選んだときに条件と一覧の右へ重ねる見るだけの欄（ViewPane） */
+export function SearchListPage({ search, list, view, extra, ...frame }: FrameProps & ListSlots & { view?: ReactNode; extra?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-01">
-      <SearchAndList search={search} list={list} />
+      <div className={styles.stack}>
+        <SearchAndList search={search} list={list} />
+        {view}
+      </div>
       <Zone name="追加の内容">{extra}</Zone>
     </PageFrame>
   );

@@ -1,5 +1,6 @@
 /* 一覧を持つ型の置き方。枠が決めた高さの残りを使い切り、画面の全体は送らない。携帯の幅では縦に続けて置く */
 .split,
+.stack,
 .column,
 .area,
 .pane {
@@ -8,6 +9,7 @@
   min-width: 0;
 }
 .split,
+.stack,
 .column {
   gap: calc(var(--space-狭い) * 3);
 }
@@ -17,9 +19,13 @@
     flex-direction: row;
     min-height: 0;
   }
+  .stack,
   .column {
     flex: 1;
     min-height: 0;
+  }
+  .stack {
+    position: relative;
   }
   .list {
     flex: 1;
