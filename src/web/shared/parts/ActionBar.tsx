@@ -10,8 +10,9 @@ import { NARROW, useShell } from "./ShellProvider";
 import styles from "./ActionBar.module.css";
 
 export interface ActionConfirm {
-  title?: string;
   message: string;
+  /** 対象の番号と名前。文の下に出す */
+  target?: string;
   confirmLabel: string;
   cancelLabel: string;
 }
