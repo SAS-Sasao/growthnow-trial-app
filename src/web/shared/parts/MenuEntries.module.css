@@ -1,34 +1,149 @@
-.frame {
-  max-width: 48em;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--color-面);
-}
-
-.table th,
-.table td {
-  padding: var(--space-狭い) var(--space-標準);
-  border: var(--size-罫線の太さ) solid var(--color-細い罫線);
-  text-align: left;
-  vertical-align: top;
-}
-
-.table th {
-  white-space: nowrap;
-}
-
-.entries {
+.layout {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-広い);
+  align-items: stretch;
+  gap: var(--space-標準);
 }
 
-.entries a {
+.frame {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.group {
+  display: flex;
+  align-items: stretch;
+  border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+
+.category {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-標準);
+  width: calc(var(--space-広い) * 11);
+  padding: 0 var(--space-広い);
+  background: var(--color-見出しの面);
+  font-size: var(--font-中);
+  font-weight: 700;
+}
+
+.category svg {
+  width: calc(var(--space-広い) + var(--space-標準) + var(--space-狭い));
+  height: calc(var(--space-広い) + var(--space-標準) + var(--space-狭い));
+  color: var(--color-操作);
+}
+
+.lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-標準);
+  min-width: 0;
+  padding: var(--space-標準) var(--space-広い);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-標準);
+}
+
+.line button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-標準);
+  min-height: calc(var(--size-指で押す所) + var(--space-標準));
+  padding: 0 var(--space-標準);
+  font-size: var(--font-携帯);
+  font-weight: 700;
+  color: var(--color-操作);
+  text-align: left;
+}
+
+.line button[aria-disabled="true"] {
+  border-style: dashed;
+  background: var(--color-地);
+  color: var(--color-補足の文字);
+  cursor: default;
+}
+
+/* 選んでいるボタン。開いた直後（焦点の枠が出ないとき）も分かるようにする */
+.line button:focus {
+  outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
+  outline-offset: var(--size-焦点の枠の太さ);
+  background: var(--color-操作);
+  border-color: var(--color-操作);
+  color: var(--color-操作の文字);
+}
+
+.line button[aria-disabled="true"]:focus {
+  background: var(--color-見出しの面);
+  color: var(--color-文字);
+}
+
+.line button small {
+  font-size: var(--ui-字);
+  font-weight: 400;
+}
+
+.favorites {
+  flex: none;
+  width: calc(var(--space-広い) * 16 + var(--space-標準));
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+
+.favorites h2 {
+  margin: 0;
+  padding: var(--space-標準) var(--space-広い);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+  font-size: var(--font-中);
+}
+
+.favorites ul {
+  margin: 0;
+  padding: var(--space-標準);
+  list-style: none;
+}
+
+.favorites li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-標準);
+  padding: 0 var(--space-標準);
+  color: var(--color-操作);
+}
+
+.favorites a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ui-押す所);
+  min-height: calc(var(--size-指で押す所) - var(--space-標準));
+}
+
+@media (max-width: 720px) {
+  /* 携帯の幅では、よく使う機能が先（見た目の並びと Tab の順を合わせる） */
+  .layout {
+    flex-direction: column;
+  }
+
+  .favorites {
+    width: auto;
+  }
+
+  .group {
+    flex-direction: column;
+  }
+
+  .category {
+    width: auto;
+    padding: var(--space-標準) var(--space-広い);
+  }
+
+  .line {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
