@@ -130,6 +130,28 @@ loop_allow:
   - {rule: DL5, target: "sales/screen_operation.feature: 目のアイコンは、パスワードを決め直す画面の全部の欄にある", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
   - {rule: DL5, target: "sales/screen_operation.feature: ログインの画面では、パスワードの欄で Enter を押すとログインできる", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
   - {rule: DL5, target: "sales/screen_operation.feature: ログインの前の画面には、キーの帯とヘルプの入口を出さない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL6, commit: "ff5fa5c", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "cbf16c9", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "d0f694a", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "3fc81e2", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "150794a", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "907ee18", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "022910f", reason: "題に、直した動きだけを書き、「シナリオ」の語も UT 番号も付けなかった。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "91ca6c1", reason: "題に、UT 番号かシナリオの代わりに、直した所と画面の番号（SC）を書いた。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "b2ac2af", reason: "題に、UT 番号かシナリオの代わりに部品の番号（PA）か結合テストの番号（IT）を書いた。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL6, commit: "c216a53", reason: "題に、UT 番号かシナリオの代わりに部品の番号（PA）か結合テストの番号（IT）を書いた。送った後の commit なので、履歴を書き換えずに残す"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 窓の大きさを変えても、読んである行だけで出し直し、操作記録を探し直さない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 読み直しても、ほかのタブの入力は残る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 保存の後の読み直しに失敗しても、ほかのタブの入力は残る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 商品マスタ登録でも、戻るときの窓に入力の残るタブの名前が出る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 納品先の欄を直しても、基本のタブの同じ名前の欄の誤りは残る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 祝日名を消すと、祝日名を入れて休みになった日は営業日に戻る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 自分で休みにした日は、祝日名を消しても休みのまま残る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 処理の途中は入力の欄を直せず、選んでいる欄も変わらない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 初めて探したのが失敗しても、入力中の契約単価は残る", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 空にできる日付を途中まで入れたときは、終わりなしで送らずに誤りにする", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 探す条件の日付が途中までのときは、その条件を外して探さない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 承認した後は、途中まで入れた差し戻し理由を捨ててよいかを聞かない", reason: "tests/e2e/screen_operation の試験に結び付けてある。試験の側の補助の関数 bind が pytest-bdd の scenario を呼ぶ書き方で、検査はこの呼び方を読めない"}
 escalations: []
 changed_ids: []
 decisions: []
