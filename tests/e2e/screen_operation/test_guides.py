@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Error, expect
 from pytest_bdd import parsers, scenario, then, when
 
 from e2e_screen_operation_kit import (CLERK, CONTACT, PC, SCREENS, URLS, bottom_bar, button, field, not_scrollable,
@@ -97,7 +97,11 @@ def test_SC34_新しいタブで開いたときは開いた画面へ戻るでタ
     expect(back).to_be_visible()
     expect(tab).to_have_url(URLS["internal"] + route("SC-34"))
     with tab.expect_event("close"):
-        tab.keyboard.press("Escape")
+        try:
+            tab.keyboard.press("Escape")
+        except Error:
+            # キーを押した所でタブが閉じると、押し終わりの返事を受けられない。閉じたことは下の期待で見る
+            assert tab.is_closed()
     assert len(page.context.pages) == 1
 
 
