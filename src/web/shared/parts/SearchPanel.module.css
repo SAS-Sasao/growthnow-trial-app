@@ -116,3 +116,10 @@
     width: 12.3em;
   }
 }
+@media (max-width: 720px) {
+  .conditions > *,
+  .moreConditions > * {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+}

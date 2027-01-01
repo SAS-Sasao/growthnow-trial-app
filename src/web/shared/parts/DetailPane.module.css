@@ -119,3 +119,12 @@
 .operations {
   --名前の列: auto;
 }
+/* 携帯の幅では、名前が欄の上に来て役割が折り返すので、操作を重ねずに続けて置く */
+@media (max-width: 720px) {
+  .groupAction {
+    position: static;
+  }
+  .operations {
+    align-items: flex-end;
+  }
+}
