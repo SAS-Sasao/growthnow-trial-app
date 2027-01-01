@@ -35,7 +35,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   const canApprove = hasRole(me.roles, BRANCH_MANAGER);
   const offices = useOffices() ?? [];
   const staff = useCodes("employees");
-  const nameOf = (userId: string | null | undefined) => userNameOf(staff, userId) || "－";
+  const nameOf = (userId: string | null | undefined) => (userId ? userNameOf(staff, userId) : "－");
 
   const pane = useContractPane(opened ?? (canEnter ? "new" : null));
   const { record, draft, row, dirty, isNew } = pane;

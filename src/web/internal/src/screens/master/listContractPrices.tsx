@@ -29,7 +29,7 @@ export function useContractPriceTab(props: TabProps & { offices: readonly CodeIt
     onError: props.onError,
     fitted: true,
   });
-  const columns = contractColumns((userId) => userNameOf(employees, userId) || undefined);
+  const columns = contractColumns((userId) => (userId ? userNameOf(employees, userId) : undefined));
 
   const submit = () => {
     if (list.searching) return;
