@@ -1,4 +1,4 @@
-"""社員の一覧を読めなかったとき、氏名の所に「氏名を表示できません」と出し、まだ居ない（承認前の「－」）のと分ける（SC-06・SC-08・SC-21。DC-257）。"""
+"""社員の一覧を読めなかったとき、氏名の所に「氏名不明」と出し、まだ居ない（承認前の「－」）のと分ける（SC-06・SC-08・SC-21。DC-257）。"""
 from __future__ import annotations
 
 import pytest
@@ -9,7 +9,7 @@ from test_names_not_ids import BROKEN, STAFF, USER_ID
 from test_return_to_row import install, rows_of, table_rows
 from test_tab_input_kept import INSTITUTION, Server, enter, open_tab, panel
 
-UNNAMED = "氏名を表示できません"
+UNNAMED = "氏名不明"
 NAME = "架空 社員"
 ONE = "/sc-08?institution=K001&product=P0000001&from=2027-04-01"
 EMPLOYEES = r"/api/internal/codes/employees$"
@@ -52,15 +52,20 @@ def test_承認者の氏名を引けないときは_承認の前と見分けら�
 
 
 @pytest.mark.e2e
+@pytest.mark.parametrize("width", [1366, 1280])
 @pytest.mark.parametrize("path", ["/sc-21", ONE])
-def test_入力者の氏名を引けないとき(sign_in, path):
+def test_入力者の氏名を引けないとき(sign_in, work, path, width):
+    work.size = {"width": width, "height": 633}
     page = open_prices(sign_in, path, BROKEN)
     expect(table_rows(page).first.locator("td").last).to_have_text(UNNAMED)
     assert USER_ID not in page.content()
+    page.evaluate("document.fonts.ready")
+    cells = page.get_by_role("cell", name=UNNAMED, exact=True)
+    assert cells.evaluate_all("all => all.length > 0 && all.every(c => c.scrollWidth <= c.clientWidth)")      # 列の幅で省かれない
 
 
 @pytest.mark.e2e
-def test_読み込みの間は_表示できないとは言わない(sign_in):
+def test_読み込みの間は_不明とは言わない(sign_in):
     page = open_prices(sign_in, ONE, STAFF)
     page.route("**/api/internal/codes/employees", lambda _: None)          # 応えないままにする
     page.reload()
