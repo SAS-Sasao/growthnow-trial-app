@@ -24,9 +24,14 @@ export function useCodes(kind: CodeKind): readonly CodeItem[] {
 export const nameOf = (items: readonly CodeItem[], code: string | null | undefined): string =>
   code ? (items.find((item) => item.code === code)?.name ?? code) : "";
 
-/** 利用者 ID（確認者・設定者・入力者・承認者）から社員の氏名 */
-export const userNameOf = (items: readonly CodeItem[], userId: string | null | undefined): string =>
-  userId ? (items.find((item) => item.user_id === userId)?.name ?? userId) : "";
+/** システムが採る 36 桁の識別子。画面には出さない（DC-257） */
+const INTERNAL_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** 利用者 ID（確認者・設定者・入力者・承認者）から社員の氏名。一覧を読めていない間は空にする。バッチの行は BATCH のまま出す */
+export const userNameOf = (items: readonly CodeItem[], userId: string | null | undefined): string => {
+  if (!userId) return "";
+  return items.find((item) => item.user_id === userId)?.name ?? (INTERNAL_ID.test(userId) ? "" : userId);
+};
 
 /** 選択肢。使えないコードは出さないが、今の値は残す */
 export function optionsOf(items: readonly CodeItem[], current = ""): FieldOption[] {
