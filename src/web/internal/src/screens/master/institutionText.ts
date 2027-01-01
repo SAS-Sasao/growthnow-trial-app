@@ -10,9 +10,11 @@ export const DESTINATION_LIMIT_OVER: ScreenText = {
 export const CLOSING_GROUP_MISMATCH: ScreenText = {
   kind: "エラー",
   text: "請求先の締め日区分と違います。請求先を選び直して、締め日区分を写し直してください",
+  field: "billing_code",
 };
 /** MSG-06 */
 export const BILLING_TYPE_MISMATCH: ScreenText = {
   kind: "エラー",
   text: "医療機関ごとの請求先には、医療機関を 1 つだけ結び付けられます。ほかの請求先か、法人一括の請求先を選んでください",
+  field: "billing_code",
 };

@@ -24,6 +24,8 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const notify = useNotify();
   const [data, setData] = useState<T | null>(null);
   const [failedBlock, setFailedBlock] = useState("");
+  /** 操作が失敗した回数（画面の確認も数える）。誤りのあるタブを開く合図 */
+  const [failures, setFailures] = useState(0);
   const current = useRef(id);
   current.current = id;
   const asked = useRef("");
@@ -58,12 +60,20 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
         notify({ kind: "完了", ...(typeof done === "string" ? { text: done } : done) });
       } catch (error) {
         setFailedBlock(block);
+        setFailures((count) => count + 1);
         const found = typeof texts !== "function" ? texts : error instanceof ApiError ? texts(error) : {};
         failure.report(error, { texts: found });
       }
     });
 
   const errorsOf = (block: string): Readonly<Record<string, string>> => (block === failedBlock ? failure.fields : {});
+
+  const invalid = (block: string) => {
+    failure.clear();
+    setFailedBlock(block);
+    setFailures((count) => count + 1);
+    failure.invalid();
+  };
 
   return {
     data: id ? data : null,
@@ -72,6 +82,9 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     busy: act.busy,
     operate,
     errorsOf,
+    invalid,
+    failedBlock,
+    failures,
     reload,
   };
 }

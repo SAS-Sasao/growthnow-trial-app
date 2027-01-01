@@ -23,11 +23,11 @@ async function lookup<Row>(
   return found.items.length > 0 ? found.items.map(toMatch) : null;
 }
 
-/** onRow は引けた行を知らせる（請求区分と締め日区分を写すため） */
-export const lookupBilling = (onRow?: (row: BillingListRow) => void) => (input: string) =>
+/** onRow は引けた行を知らせる（請求区分と締め日区分を写すため）。withType は名前の後に請求区分を添える */
+export const lookupBilling = (onRow?: (row: BillingListRow) => void, withType = false) => (input: string) =>
   lookup(input, "billing_code", 10, searchBilling, (row) => {
     onRow?.(row);
-    return { code: row.billing_code, name: row.billing_name };
+    return { code: row.billing_code, name: withType ? `${row.billing_name}（${row.billing_type}）` : row.billing_name };
   });
 
 export const billingCodePicker: CodePicker<"billing_code" | "keyword" | "billing_type", "billing_code" | "billing_name" | "billing_type" | "closing_day_type"> = {

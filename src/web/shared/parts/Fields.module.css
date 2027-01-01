@@ -136,15 +136,15 @@
     white-space: nowrap;
   }
 
-  /* 上: 検索条件。入れ方の例は名前の右に続け、1 行に収める */
-  [data-names="top"] .field {
+  /* 上: 検索条件（top）と、別の画面の登録（above。PA-15）。入れ方の例は名前の右に続け、1 行に収める */
+  :is([data-names="top"], [data-names="above"]) .field {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--size-焦点の枠の太さ) var(--space-狭い);
   }
 
-  [data-names="top"] .field > .label,
-  [data-names="top"] .field > .hint {
+  :is([data-names="top"], [data-names="above"]) .field > .label,
+  :is([data-names="top"], [data-names="above"]) .field > .hint {
     grid-row: 1;
     white-space: nowrap;
   }
@@ -162,11 +162,11 @@
     min-height: var(--ui-欄の高さ);
   }
 
-  [data-names="top"] .field > :not(.label, .hint) {
+  :is([data-names="top"], [data-names="above"]) .field > :not(.label, .hint) {
     grid-column: 1 / -1;
   }
 
-  [data-names="top"] .control > :is(input, select) {
+  :is([data-names="top"], [data-names="above"]) .control > :is(input, select) {
     width: 100%;
   }
 }

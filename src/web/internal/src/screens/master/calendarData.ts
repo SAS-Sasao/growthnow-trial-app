@@ -86,6 +86,13 @@ export function editCenter(edits: CalendarEdits, calendar: Calendar, date: strin
   return { ...edits, center: same ? without(edits.center, date) : { ...edits.center, [date]: operating } };
 }
 
+/** 変えた日の数と、その日のある月（変えた日 4 日（1 月））。変えた日が無ければ空 */
+export function changedText(edits: Readonly<Record<string, unknown>>): string {
+  const dates = Object.keys(edits);
+  const months = [...new Set(dates.map((date) => Number(date.slice(5, 7))))].sort((a, b) => a - b);
+  return dates.length > 0 ? `変えた日 ${dates.length} 日（${months.join("・")} 月）` : "";
+}
+
 /** 読み直した暦に、まだ違いのある入れかけを残す */
 export function keepCalendarEdits(edits: CalendarEdits, calendar: Calendar): CalendarEdits {
   let next = NO_EDITS;

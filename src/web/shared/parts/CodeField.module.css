@@ -101,6 +101,13 @@ input.code {
   [data-names="top"] .root > :not(.label, .row) {
     grid-column: 1 / -1;
   }
+  /* 別の画面の登録では、欄・探すのボタン・名前を 1 行に並べる */
+  [data-names="above"] .row {
+    flex-wrap: nowrap;
+  }
+  [data-names="above"] .row > input.code {
+    flex: none;
+  }
 }
 /* 検索条件では、入れ方の例も引けた名前も名前の右に出す。引けた後は例を出さない */
 @media (min-width: 721px) {

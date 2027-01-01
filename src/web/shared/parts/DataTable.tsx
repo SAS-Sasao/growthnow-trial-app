@@ -99,6 +99,8 @@ export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
   limitText?: string;
   /** 区画の高さの全部を使い、入る件数だけを 1 ページに出す。列も区画の幅に収める（高さの決まった区画に置く） */
   fit?: boolean;
+  /** 区画の高さの全部を使い、ページに分けずに全部の行を表の中で送る（1 件の中の明細の表）。文字を渡すと、件数の後に添える */
+  scroll?: boolean | string;
 };
 
 // 列の幅は「パソコンの字（14）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
@@ -116,7 +118,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
     caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
-    overLimitMode = "hide", limitText, fit = false, onSizeChange,
+    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange,
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
   const uid = useId();
@@ -138,7 +140,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const showTable = !loading && !hidden && count > 0;
 
   const activeSort = sort === undefined ? ownSort : sort;
-  const perPage = onPageChange ? pageSize : (fitted ?? pageSize);
+  const perPage = scroll ? Math.max(1, count) : onPageChange ? pageSize : (fitted ?? pageSize);
   const pages = Math.max(1, Math.ceil(count / perPage));
   const current = Math.min(page ?? ownPage, pages);
 
@@ -192,7 +194,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const widthOf = (column: RemoteColumn<Row>) => widths[column.key] ?? column.width ?? DEFAULT_WIDTH;
   // 区画の幅に収めている列は、初めて幅を変えるときに、今の見えている幅を覚えてから変える
   const freeze = (from: Element): Record<string, number> => {
-    if (!fit || Object.keys(widths).length > 0) return {};
+    if (!(fit || scroll) || Object.keys(widths).length > 0) return {};
     const cells = [...(from.closest("tr")?.cells ?? [])].slice(multiple ? 1 : 0);
     return Object.fromEntries(columns.map((c, i) => [c.key, Math.round((cells[i]?.offsetWidth ?? DEFAULT_WIDTH) / scaleOf(from))]));
   };
@@ -268,7 +270,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   }, [firstKey]);
 
   // 幅を変えるまでは、列を区画の幅の割合で分けて横に送らない
-  const within = fit && Object.keys(widths).length === 0;
+  const filling = fit || Boolean(scroll);
+  const within = filling && Object.keys(widths).length === 0;
   const stretched = within && columns.some((column) => column.stretch);
   const totalWidth = columns.reduce((sum, column) => sum + widthOf(column), 0);
   const from = (current - 1) * perPage + 1;
@@ -282,7 +285,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const allChecked = pageKeys.length > 0 && pageKeys.every((k) => selectedKeys.includes(k));
 
   return (
-    <div ref={root} className={fit ? `${styles.root} ${styles.fit}` : styles.root}>
+    <div ref={root} className={filling ? `${styles.root} ${styles.fit}` : styles.root}>
       {/* 上限超えは、ほかの注意と同じ見た目の知らせ（読み上げの領域は Message が持つ） */}
       {over && !loading && (
         <div className={styles.caution}>
@@ -425,14 +428,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             <>
               {showTable && (
                 <p>
-                  {formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜{formatQuantity(Math.min(count, from + shown.length - 1), "件目")}
+                  {scroll ? `全 ${formatQuantity(count, " 件")}${typeof scroll === "string" ? `（${scroll}）` : ""}` : <>{formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜{formatQuantity(Math.min(count, from + shown.length - 1), "件目")}</>}
                 </p>
               )}
               {!over && count === 0 && <p>{message("MSG-C10", { 対象: subject }).text}</p>}
             </>
           )}
         </div>
-        {showTable && (
+        {showTable && !scroll && (
           <>
             <span>
               {current} / {pages}ページ

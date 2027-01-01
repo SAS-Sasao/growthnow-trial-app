@@ -63,3 +63,17 @@ export function hasProblem(f: BillingForm): boolean {
   if (f.type === "法人一括") required.push(f.closing);
   return required.includes("") || [postalCodeError(f.postalCode), phoneNumberError(f.phone), emailError(f.email), kanaError(f.kana)].some(Boolean);
 }
+
+/** API の項目の名前。直した欄の、API が返した誤りを消すために使う */
+export const API_NAMES: Readonly<Record<keyof BillingForm, string>> = {
+  code: "billing_code",
+  name: "billing_name",
+  type: "billing_type",
+  attention: "attention",
+  postalCode: "postal_code",
+  address: "address",
+  phone: "phone_no",
+  email: "invoice_email",
+  kana: "payer_name_kana",
+  closing: "closing_day_type",
+};
