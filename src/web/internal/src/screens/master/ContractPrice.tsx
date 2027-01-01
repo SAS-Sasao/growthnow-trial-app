@@ -1,7 +1,7 @@
-// SC-08 契約単価登録。一覧は「探す」まで出さない（DC-156）。?institution=&product=&from= で開くとその 1 件を下の区画に出す
+// SC-08 契約単価登録。一覧は「探す」まで出さない（DC-156）。?institution=&product=&from= で開くと、その 1 件を右の登録の欄に出す
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { ApprovalPage, DetailPane, useRetainedState } from "../../../../shared";
+import { ApprovalPage, DetailPane, message, useRetainedState } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
@@ -18,7 +18,7 @@ import { useContractOperations } from "./useContractOperations";
 import { useContractPane } from "./useContractPane";
 
 const SORT = "valid_from,institution_code,product_code";
-const fetchSorted = (cond: ContractConditions, page: number) => searchContracts(cond, page, SORT);
+const fetchSorted = (cond: ContractConditions, page: number, size: number) => searchContracts(cond, page, size, SORT);
 
 export function ContractPriceScreen() {
   const [params] = useSearchParams();
@@ -37,60 +37,75 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   const nameOf = (userId: string | null | undefined) => userNameOf(staff, userId) || "－";
 
   const pane = useContractPane(opened ?? (canEnter ? "new" : null));
-  /** 画面を開いたときに空で出した区画には、焦点を移さない */
-  const [atOpen, setAtOpen] = useState(!opened);
-  const { record, draft, row, dirty } = pane;
+  const { record, draft, row, dirty, isNew } = pane;
+  const { failure } = record;
+  /** 欄の中身を替えても焦点を移さない（画面を開いたとき・登録した後） */
+  const [still, setStill] = useState(true);
+  /** 新しく入れる操作をした回数。登録の欄の最初の欄へ移る合図 */
+  const [newCount, setNewCount] = useState(0);
 
   const [searched, setSearched] = useRetainedState("contract-prices-searched", false);
-  const [searchedBefore] = useState(searched);
   const list = useListSearch<ContractConditions, ContractRow>({
     key: "contract-prices",
     defaults: () => DEFAULT_CONDITIONS,
     fetch: fetchSorted,
-    onError: (error) => record.failure.report(error, { load: true }),
-    enabled: searchedBefore,
+    onError: (error, on) => failure.report(error, { on }),
+    fitted: true,
   });
   const discard = useDiscardConfirm(dirty);
   useDirty(dirty);
 
+  /** 登録の欄を、選んだ 1 件か新しい契約単価に替える */
+  const show = (next: "new" | ContractKey) =>
+    discard.guard(() => {
+      failure.clear();
+      operations.clearChecks();
+      setStill(false);
+      pane.show(next);
+      if (next === "new") setNewCount((count) => count + 1);
+    });
+
   const operations = useContractOperations({
     pane,
+    roles: me.roles,
     canEnter,
     canApprove,
     onSaved: () => {
+      setStill(true);
       if (searched) void list.reload();
     },
-    onOpenNew: () => {
-      setAtOpen(false);
-      pane.show("new");
-    },
+    onOpenNew: () => show("new"),
     onBack: () => navigate(screenPath("SC-21")),
   });
 
   const search = () => {
-    record.failure.clear();
+    if (list.searching) return;
+    failure.clear();
     setSearched(true);
     list.search(list.cond);
   };
 
-  const openRow = (target: ContractRow) =>
-    discard.guard(() => {
-      record.failure.clear();
-      operations.clearChecks();
-      setAtOpen(false);
-      pane.show(keyOf(target));
-    });
+  const reload = () => {
+    failure.clear();
+    operations.clearChecks();
+    draft.reset();
+    void record.reload();
+  };
 
-  const close = () => discard.guard(() => pane.show(null));
+  if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
-  if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
+  const main = operations.actions.bar.find((a) => a.kind === "primary");
+  const unread = pane.key
+    ? !record.loading && message("MSG-C10", { 対象: "契約単価" }).text
+    : "一覧の行を選ぶと、ここに中身を出します";
 
   return (
     <>
       <ApprovalPage
         title="契約単価登録"
-        alerts={record.failure.notice(() => void record.reload())}
-        actions={operations.actions}
+        actions={operations.actions.bar}
+        keys={{ search, clear: list.clear }}
+        tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={
           <ContractSearch
             cond={list.cond}
@@ -108,33 +123,46 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
               rows={list.rows}
               total={list.total}
               page={list.query.page}
+              pageSize={list.query.size}
+              onSizeChange={list.fit}
               onPageChange={list.goPage}
               loading={list.loading}
               overLimit={list.over}
               selectedKey={row ? rowKeyOf(row) : null}
-              onOpen={openRow}
+              onOpen={(target) => show(keyOf(target))}
               nameOf={nameOf}
             />
           ) : undefined
         }
         detail={
-          pane.shown ? (
-            <DetailPane selectedNo={row ? row.product_code : "新規"} title="契約単価" keepFocus={atOpen} onClose={close}>
+          <DetailPane
+            // 見出しの番号は医療機関なので、同じ医療機関の別の行でも見出しへ移るように、1 件ごとに作り直す
+            key={pane.key ? Object.values(pane.key).join(" ") : "new"}
+            selectedNo={isNew ? "新規" : (pane.key?.institution ?? "－")}
+            title="契約単価"
+            keepFocus={still}
+            newCount={isNew ? newCount : 0}
+            onReload={failure.stale ? reload : undefined}
+          >
+            {row || isNew ? (
               <ContractPane
                 row={row}
                 history={pane.history}
                 form={draft.form}
-                onChange={draft.set}
+                onChange={operations.change}
                 editable={canEnter && row?.approval_status !== "承認"}
                 rejectable={canApprove && row?.approval_status === "入力"}
+                actions={operations.actions.pane}
                 offices={offices}
                 nameOf={nameOf}
                 showErrors={operations.showErrors}
                 rejectError={operations.rejectError}
                 errors={record.errorsOf("contract")}
               />
-            </DetailPane>
-          ) : undefined
+            ) : (
+              unread && <p>{unread}</p>
+            )}
+          </DetailPane>
         }
       />
       {discard.dialog}

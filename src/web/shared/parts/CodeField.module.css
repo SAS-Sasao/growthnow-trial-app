@@ -117,3 +117,9 @@ input.code {
     visibility: hidden;
   }
 }
+/* 登録の欄を並べる画面の左の区画（810px）でも、はじめに出す条件を 1 行に収める */
+@media (min-width: 721px) and (max-width: 1300px) {
+  [data-names="top"] .row > input.code {
+    width: 6.5em;
+  }
+}

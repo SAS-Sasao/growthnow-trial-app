@@ -7,6 +7,14 @@ import { useNotify } from "../../../../shared/app/notify";
 
 export type OperationTexts = Readonly<Record<string, ScreenText>> | ((error: ApiError) => Readonly<Record<string, ScreenText>>);
 
+/** 完了の窓の文と、何についてかの行 */
+export interface Done {
+  text: string;
+  target?: string;
+  /** 窓を閉じた後（登録した 1 件を開き直すなど） */
+  onClose?: () => void;
+}
+
 /**
  * id は開いている 1 件の名前（API の道筋など）。空なら新しい登録で、何も読まない。
  * read は id の道筋を 1 回読むのと違う読み方のときだけ渡す。id が変わったら読み直し、遅れて届いた前の 1 件は捨てる
@@ -39,7 +47,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     // id が変わったときだけ
   }, [id]);
 
-  const operate = (block: string, run: () => Promise<string>, texts: OperationTexts = {}, after?: () => void) =>
+  const operate = (block: string, run: () => Promise<string | Done>, texts: OperationTexts = {}, after?: () => void) =>
     void act.submit(async () => {
       failure.clear();
       setFailedBlock("");
@@ -47,7 +55,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
         const done = await run();
         after?.();
         await reload();
-        notify({ kind: "完了", text: done });
+        notify({ kind: "完了", ...(typeof done === "string" ? { text: done } : done) });
       } catch (error) {
         setFailedBlock(block);
         const found = typeof texts !== "function" ? texts : error instanceof ApiError ? texts(error) : {};

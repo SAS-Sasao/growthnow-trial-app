@@ -34,6 +34,8 @@ export interface CodeFieldProps<C extends string, R extends string> {
   picker?: CodePicker<C, R>;
   /** 小窓を開くボタンの文字を「探す」にする（幅の狭い登録の欄）。読み上げの名前は小窓の題のまま */
   shortPicker?: boolean;
+  /** 引けた名前を欄のそばに出さない（読み上げには残す）。名前を別の行に出す画面で使う */
+  hideName?: boolean;
   hint?: string;
   required?: boolean;
   /** 画面の確認で出た誤り */
@@ -53,7 +55,7 @@ type State =
   | { kind: "error"; text: string };
 
 export function CodeField<C extends string = never, R extends string = never>({
-  label, subject, value, onChange, lookup, onResolved, picker, shortPicker = false, hint, required = false, error, showErrors, hideLabel, inputProps,
+  label, subject, value, onChange, lookup, onResolved, picker, shortPicker = false, hideName = false, hint, required = false, error, showErrors, hideLabel, inputProps,
 }: CodeFieldProps<C, R>) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -164,7 +166,7 @@ export function CodeField<C extends string = never, R extends string = never>({
             {shortPicker ? "探す" : picker.definition.title}
           </button>
         )}
-        <span id={`${id}-name`} className={styles.name} aria-live="polite">
+        <span id={`${id}-name`} className={hideName ? "ui-visually-hidden" : styles.name} aria-live="polite">
           {state.kind === "found" ? state.match.name : state.kind === "loading" ? "名前を引いています。" : ""}
         </span>
       </div>
