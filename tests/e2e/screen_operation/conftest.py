@@ -48,7 +48,6 @@ LOGINS = {role: f"local-staff{no:02d}@example.com" for no, role in enumerate(
 LOGINS["医療機関担当者"] = LOGINS["医療機関の注文の担当"] = CONTACT
 SCREENS = {s["name"]: s["id"] for s in
            yaml.safe_load((ROOT / "docs/02-design/02-screens/screens.yaml").read_text(encoding="utf-8"))["items"]}
-SCREENS["パスワードの再設定"] = "SC-31"      # 画面一覧の名前は「パスワード再設定」
 
 # 見えている欄とボタンのうち、画面の外に出ているか、ほかの物に隠れている物の名前を返す。表の中・閉じている所は数えない
 COVERED = """() => {
@@ -277,6 +276,13 @@ def _contact():
 @given(parsers.parse("ブラウザの中の大きさが幅{width:d}・高さ{height:d}である"))
 def _size(work, width, height):
     work.size = {"width": width, "height": height}
+
+
+@when(parsers.re(r"社員が社内向けの(?P<screen>ログイン|パスワード再設定)を開く"))
+def _before_login(new_page, work, screen):
+    work.page = new_page(viewport=work.size or PC["viewport"])
+    work.page.goto(URLS["internal"] + route(SCREENS[screen]))
+    expect(field(work.page, "ログイン ID")).to_be_visible()
 
 
 @then("画面の全体は縦にも横にも送れない")

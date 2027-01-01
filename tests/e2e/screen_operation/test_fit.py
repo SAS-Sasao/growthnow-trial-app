@@ -75,13 +75,6 @@ def _open(sign_in, role, screen):
     page.wait_for_load_state("networkidle")
 
 
-@when(parsers.re(r"社員が社内向けの(?P<screen>ログイン|パスワードの再設定)を開く"))
-def _before_login(new_page, work, screen):
-    work.page = new_page(viewport=work.size)
-    work.page.goto(URLS["internal"] + route(SCREENS[screen]))
-    expect(field(work.page, "ログイン ID")).to_be_visible()
-
-
 TARGETS = {
     "医療機関": "/sc-06?code=LOCAL001",
     "商品": "/sc-07?code=LOCALP0001",
@@ -97,13 +90,16 @@ def _open_and(sign_in, role, target, screen, action):
     page.goto(URLS["internal"] + TARGETS[target])
     page.wait_for_load_state("networkidle")
     if tab := re.fullmatch(r"「(.+)」のタブを開く", action):
-        page.get_by_role("tab", name=re.compile("^" + re.escape(tab[1]))).click()
-        expect(page.get_by_role("tab", name=re.compile("^" + re.escape(tab[1])))).to_have_attribute("aria-selected", "true")
+        target = page.get_by_role("tab", name=re.compile("^" + re.escape(tab[1])))
+        expect(target).to_be_visible()
+        target.click()
+        expect(target).to_have_attribute("aria-selected", "true")
     else:
         if "医療機関担当者" in action:
-            find(page, psql("SELECT contact_name FROM institution_contact JOIN app_user USING (contact_id) "
+            find(page, psql("SELECT contact_name FROM medical_institution_contact JOIN app_user USING (contact_no) "
                             f"WHERE login_id = {q(CONTACT)}"))
         first = page.get_by_role("region", name="一覧", exact=True).locator("tbody tr").first
+        expect(first).to_be_visible()
         first.click()
         expect(first).to_have_attribute("aria-selected", "true")
     page.wait_for_load_state("networkidle")
@@ -192,10 +188,15 @@ def more(page):
     return search_area(page).get_by_role("button", name=re.compile("^ほかの条件"))
 
 
+def toggle_more(page):
+    expect(more(page)).to_be_visible()
+    more(page).click()
+
+
 @when("情報システム部がほかの条件を開く")
 @when("情報システム部がほかの条件を閉じる")
 def _toggle(work):
-    more(work.page).click()
+    toggle_more(work.page)
 
 
 @then("所属の医療機関・所属営業所・最終ログイン日時の条件が出る")
@@ -210,7 +211,7 @@ def _more_fields(work):
 @given("情報システム部が利用者・権限管理の画面で、ほかの条件の所属営業所を選んでいる")
 def _hidden_value(users_screen):
     page = users_screen()
-    more(page).click()
+    toggle_more(page)
     field(search_area(page), "所属営業所").select_option("L001")
 
 
