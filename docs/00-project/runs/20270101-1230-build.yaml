@@ -12,7 +12,8 @@ feature: sales/screen_operation
 read_versions: {req: null, req_tag: null, spec: spec/v4}
 ready: null
 stages:
-  - {stage: "試験を先に（画面の試験 8 本。サーバーの応答は架空の物）", red: "対象 36 件で未実装 29・許した 7"}
+  - {stage: "試験を先に（画面の試験 8 本。サーバーの応答は架空の物）", red: "対象 37 件で未実装 30・許した 7"}
+  - {stage: "実装", green: "足した 37 件が、架空の応答で緑。画面の共通の動きと部品の見本の試験 439 件を同じ架空の応答で回し、402 件が緑。残り 39 件（利用者や単価の登録を本物の API に頼る物など）は、直す前の画面でも同じに落ちる。本物の API での確かめは合流の後に回す"}
 red_allow:
   - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_ログインの前の画面では受けない[SC-11-/api/auth/local/login]", reason: "今の動きを固定する。欄を選んだままの Ctrl+Enter を通す直しで、ログインの画面まで送るようにならないことを見る"}
   - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_ログインの前の画面では受けない[SC-31-/api/auth/password-reset]", reason: "同じ（パスワード再設定）"}
