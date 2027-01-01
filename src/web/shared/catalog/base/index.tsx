@@ -2,8 +2,8 @@
 import type { CatalogPage } from "../types";
 import { EntryFormSample, NoticeTextSample, SearchLabelSample, SectionSample, TextBlockSample } from "./entry";
 import { Formats, Messages, Statuses, Tokens } from "./foundations";
-import { MessageWindowSample } from "./windows";
 import { MenuRowsSample, PasswordFieldSample } from "./menu";
+import { MessageWindowSample } from "./windows";
 import {
   ActionBarSample,
   AppShellSample,

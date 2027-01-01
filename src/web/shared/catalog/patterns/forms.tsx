@@ -291,6 +291,7 @@ export function LoginSample() {
             setFailed(true);
           }}
         >
+          <h1>ログイン</h1>
           <p>販売管理（{document.documentElement.dataset.side === "portal" ? "医療機関向け" : "社内向け"}）</p>
           <TextField label="ログイン ID" required autoComplete="username" value={loginId} onChange={setLoginId} />
           <PasswordField label="パスワード" required autoComplete="current-password" value={password} onChange={setPassword} />

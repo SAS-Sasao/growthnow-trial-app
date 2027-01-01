@@ -11,8 +11,8 @@ export interface GuidePanelProps {
   what: ReactNode;
   /** 次にすること（箇条） */
   steps?: readonly string[];
-  /** 次にすることの入口（戻る・ログイン・ヘルプ） */
-  actions: readonly [GuideAction, ...GuideAction[]];
+  /** 次にすることの入口（戻る・ログイン・ヘルプ）。画面の帯に置くときは省く */
+  actions?: readonly GuideAction[];
   contact?: ReactNode;
   /** 操作の結果の案内は読み上げに伝える */
   announce?: boolean;
@@ -25,28 +25,41 @@ export function GuidePanel({ title, what, steps, actions, contact, announce }: G
       <h2 className={styles.title} id={id}>
         {title}
       </h2>
-      <div className={styles.block}>{what}</div>
-      {steps && steps.length > 0 && (
-        <ul className={styles.steps}>
-          {steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ul>
-      )}
-      <div className={styles.actions}>
-        {actions.map((a) =>
-          a.to !== undefined ? (
-            <Link key={a.label} className={styles.link} to={a.to}>
-              {a.label}
-            </Link>
-          ) : (
-            <button key={a.label} type="button" onClick={a.onClick}>
-              {a.label}
-            </button>
-          ),
-        )}
+      <div className={styles.block}>
+        <h3>何が起きたか</h3>
+        <div>{what}</div>
       </div>
-      {contact && <div className={styles.contact}>{contact}</div>}
+      {steps && steps.length > 0 && (
+        <div className={styles.block}>
+          <h3>次にすること</h3>
+          <ol className={styles.steps}>
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {actions && (
+        <div className={styles.actions}>
+          {actions.map((a) =>
+            a.to !== undefined ? (
+              <Link key={a.label} className={styles.link} to={a.to}>
+                {a.label}
+              </Link>
+            ) : (
+              <button key={a.label} type="button" onClick={a.onClick}>
+                {a.label}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+      {contact && (
+        <div className={styles.block}>
+          <h3>問合せの窓口</h3>
+          <div>{contact}</div>
+        </div>
+      )}
     </section>
   );
 }

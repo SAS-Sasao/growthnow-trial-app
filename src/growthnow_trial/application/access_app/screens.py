@@ -31,7 +31,7 @@ def _s(screen_id, screen_name, roles, usage) -> Screen:
 
 SCREENS: tuple[Screen, ...] = (
     _s("SC-01", "受注登録（営業事務）", [r.SALES_ADMIN],
-       "電話・FAX・メールで受けた注文を受注として登録します。出荷の指示を送る前の受注は、受注照会から開いて変更・取り消しができます。"),
+       "電話・FAX・メールで受けた注文を受注として登録します。出荷の指示を作る前の受注は、受注照会から開いて変更・取り消しができます。"),
     _s("SC-02", "Web 注文（医療機関向け）", [r.HOSPITAL_ORDER],
        "商品を探して数量を入れ、注文します。確定の前の注文は、注文履歴から開いて直せます。"),
     _s("SC-03", "在庫照会", [r.SALES, r.SALES_ADMIN, r.LOGISTICS, r.BRANCH_MANAGER],
