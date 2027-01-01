@@ -193,7 +193,7 @@ class SqlBillingPartyRepository(_Repository):
                           expected_version=version)
 
     def members(self, code: str) -> list[dict]:
-        return self._all("SELECT institution_code, institution_name FROM medical_institution "
+        return self._all("SELECT institution_code, institution_name, closing_day_type FROM medical_institution "
                          "WHERE billing_code = :c ORDER BY institution_code", {"c": code})
 
     def lock_members(self, code: str) -> list[dict]:
