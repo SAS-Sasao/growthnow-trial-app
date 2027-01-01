@@ -1,0 +1,21 @@
+run_id: 20270101-1140-build
+started: "2027-01-01T11:40:00+09:00"
+team: build
+answers:
+  mode: 改訂
+  until: build
+  env: none
+  deploy: local
+  inputs: [specs/unit/sales/FN-042.yaml, specs/unit/sales/FN-043.yaml, docs/02-design/02-screens/ui-parts.yaml]
+trigger: 画面を作って見つかった仕様の食い違い（DC-245〜249）
+feature: sales/screen_operation
+read_versions: {req: null, req_tag: null, spec: spec/v4}
+ready: null
+stages:
+  - {stage: "試験を先に（UT-1478・1712・1713 と、部品 PA-01・PA-03）", red: "単体は対象 3 件で未実装 1・許した 2。部品は足した 5 件が未実装"}
+red_allow:
+  - {test: "tests/unit/access/test_access_users_register.py::test_UT_1478_多要素認証要否を付けた要求は登録しない", reason: "要求に無い項目を断る実装（DC-218）が先にあり、期待の側が古かった。DC-245 で直した期待を固定する"}
+  - {test: "tests/unit/access/test_access_users_register.py::test_UT_1712_医療機関担当者の多要素認証要否はいつもはい", reason: "DC-188 の実装が先にある。UT-1478 の期待を直すと、はい になることを見る単体が無くなるので足す"}
+escalations: []
+changed_ids: [DC-245, DC-246, DC-247, DC-248, DC-249, UT-1478, UT-1712, UT-1713]
+decisions: []

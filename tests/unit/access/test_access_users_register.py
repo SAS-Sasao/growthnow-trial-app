@@ -78,11 +78,20 @@ def test_UT_1438_コミットの失敗は認証のアカウントを消す(env, 
     assert db.count("app_user") == before
 
 
-def test_UT_1478_多要素認証要否は要求の値を使わない(env, db):
+def test_UT_1478_多要素認証要否を付けた要求は登録しない(env, db):
     api = admin_api(env)
+    before = counts(db)
     body = register_contact("byoin10@example.test")
     body["mfa_required"] = False
-    created = assert_ok(api.post(USERS, json=body), 201)
+    response = api.post(USERS, json=body)
+    assert_error(response, 400, "VALIDATION_ERROR")
+    assert counts(db) == before
+    assert account_calls(env) == []
+
+
+def test_UT_1712_医療機関担当者の多要素認証要否はいつもはい(env, db):
+    api = admin_api(env)
+    created = assert_ok(api.post(USERS, json=register_contact("byoin12@example.test")), 201)
     assert db.user(created["user_id"])["mfa_required"] is True
 
 
