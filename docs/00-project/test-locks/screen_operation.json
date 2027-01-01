@@ -1,0 +1,30 @@
+{
+ "feature": "screen_operation",
+ "spec": "spec/v4",
+ "locked_at": "2027-01-01T10:08:15+09:00",
+ "unlocked": null,
+ "files": {
+  "tests/e2e/screen_operation/conftest.py": "e81dd6c7c998e653682c80bbee4945455ceac72798613f71ac452114cb93d71c",
+  "tests/e2e/screen_operation/test_bars_and_keys.py": "5eba7915222178f1da7e9c3a63fa8e6ce907c63041e4028c054c9d5f0d2a0192",
+  "tests/e2e/screen_operation/test_entry_pane.py": "1ba66ac2712440bfe69e15720186d2e5249b795b06a69d1273fd4ca8b3671bc7",
+  "tests/e2e/screen_operation/test_fit.py": "dee4711cab100e1aa933ed6ceda5abba4c1bbb0410348847004c93b5992d7098",
+  "tests/e2e/screen_operation/test_login.py": "74d4e525c3851162b11312085cf572484d6d0ac86fa417b748bb37ec5b5fd14e",
+  "tests/e2e/screen_operation/test_menu.py": "b26b73a5d555cd75ae1122398b9e55d69d08c1c947a1fc2d846d7c32140eff89",
+  "tests/e2e/screen_operation/test_sizes.py": "5338c2d63e2bc037f030dfd1086eba28e62824bed37a2e180787a7bcac8d12ef",
+  "tests/e2e/screen_operation/test_windows.py": "3f42f204c46949aa45f8cee6d9a4c72ed12ff78be8cddd567465dae891b714ad",
+  "tests/unit/order/test_order_change.py": "f34caf0e8bd14098af99d1dcbf28f7dff6258d713c7c263708a2e6b54af471f7",
+  "tests/unit/order/test_order_correct.py": "56a98e62dd9ade2dcac7427799b561e8ff8588d3814ad92f31933982aa3edfbb",
+  "tests/unit/order/test_order_price.py": "4a75d0259a88f21c1cdd9d709e920c58328bbcbfcd51421fc39131d84716ce70",
+  "tests/unit/order/test_order_strings.py": "f607e3326f8d10805722bcf9a2e2ae19fd23f282e08b83b57d2d3f66f8f2a2ad",
+  "tests/unit/order/test_order_web.py": "dfffa8dda92f4abcdf88ca6914a1ff510bc33470b904fa005f33d15ae57a0831",
+  "tests/unit/screen_operation/conftest.py": "850f24590350dd520182c469a5b737f5b30fce294210305564fb238e182d1e0d",
+  "tests/unit/screen_operation/test_key_bar.py": "8879217db17f929fa659c8253b4b9558f767d2c61c23b200e61653f2be29ac05",
+  "tests/unit/screen_operation/test_list_page.py": "800202c02da66deff86820a538fcb6fcc8aba1ee898963c45280cf2643477492",
+  "tests/unit/screen_operation/test_menu_rows.py": "e165a81e8440601e744b6eb0ff357139014f311d8b96436faac615520c90daad",
+  "tests/unit/screen_operation/test_message_errors.py": "120b1e56f93685b2ddcd508eafd36c4e507aea20099a0c87226b50e32cfc2954",
+  "tests/unit/screen_operation/test_message_window.py": "3c30c67318db53b119c621040dfbd1a0f4f4fc0f86da755a54070c063e4d700f",
+  "tests/unit/screen_operation/test_return_target_login.py": "0a1ccd97daeb35bcdecab2ed2614cc0b258a4395af8ca4fe7aa4157a600443e2",
+  "tests/unit/screen_operation/test_section_tabs.py": "e6056cf321d9426c34a04bb161ee8eaf2fe1e2c73485d7d97967496cb3ea78ac",
+  "tests/web/test_return_targets.py": "09f9c28c01e9100b5e7feae649ac3a98777da5cda947f9041cd8e04dab6c42e8"
+ }
+}

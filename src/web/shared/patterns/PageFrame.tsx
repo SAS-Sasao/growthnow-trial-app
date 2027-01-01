@@ -1,7 +1,7 @@
 // 画面の型の土台。見出し → 知らせ → 型ごとの区画 → 下に固定した操作の帯の順。データの取得はしない。
 // 利用者・メニュー・仮のパスワードの制限は ShellProvider から AppShell が読む
 import type { ReactNode } from "react";
-import { ActionBar, type Action } from "../parts/ActionBar";
+import { ActionBar, type Action, type SearchKeys } from "../parts/ActionBar";
 import { AppShell, type AppShellProps } from "../parts/AppShell";
 import { ToastRegion, type Toast } from "../parts/Message";
 import styles from "./PageFrame.module.css";
@@ -18,11 +18,13 @@ export interface FrameProps {
   toasts?: { items: readonly Toast[]; onDismiss: (id: Toast["id"]) => void };
   /** 操作の帯 */
   actions?: readonly Action[];
+  /** 検索条件の操作（F3 探す・F4 条件を消す） */
+  keys?: SearchKeys;
 }
 
 type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "hideMenu" | "headerTools"> & { pattern: string; children: ReactNode };
 
-export function PageFrame({ pattern, alerts, toasts, actions, tools, children, ...shell }: PageFrameProps) {
+export function PageFrame({ pattern, alerts, toasts, actions, tools, keys: _keys, children, ...shell }: PageFrameProps) {
   return (
     <div data-pattern={pattern}>
       <AppShell {...shell}>
