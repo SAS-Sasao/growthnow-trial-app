@@ -8,6 +8,18 @@
   background: var(--color-見出しの面);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
 }
+/* 見出しのすぐ下の案内。箱の幅いっぱいに置き、罫線で欄と分ける */
+.notice {
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.notice > * {
+  display: block;
+  padding: var(--space-標準) var(--space-広い);
+  border: 0;
+}
+.notice > * > * {
+  margin-right: var(--space-標準);
+}
 .fields {
   display: flex;
   flex-direction: column;

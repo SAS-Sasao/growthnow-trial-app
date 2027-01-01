@@ -1,11 +1,12 @@
 // SC-32 パスワード変更。仮のパスワードの間はメニューに戻れず、ログインに戻る（ログアウト）だけを出す。
-// 仮のパスワードの案内（MSG-C19）は見出しの下に画面の枠が出す
+// 仮のパスワードの案内（MSG-C19）は、窓を閉じた後も箱の中に残す
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { message } from "../messages";
 import { useSubmitOnce } from "../parts/Concurrency";
 import { EntryForm } from "../parts/EntryForm";
 import { PasswordField } from "../parts/Fields";
+import { Message } from "../parts/Message";
 import { SelfEntryPage } from "../patterns/forms";
 import { ApiError, request } from "./api";
 import { useDirty } from "./dirty";
@@ -32,7 +33,7 @@ export function PasswordChangeScreen() {
   useDirty(current !== "" || next !== "" || confirm !== "");
   const [sent, setSent] = useState(0);
 
-  // 仮のパスワードの案内は注意の窓で出す（画面の枠が同じ文を区画に残す）
+  // 仮のパスワードの案内は注意の窓で出す（閉じた後も、同じ文を箱の中に残す）
   const told = useRef(false);
   useEffect(() => {
     if (!restricted || told.current) return;
@@ -80,6 +81,7 @@ export function PasswordChangeScreen() {
   return (
     <SelfEntryPage
       title="パスワード変更"
+      ownNotice
       alerts={failure.notice(() => failure.clear())}
       actions={[
         { id: "change", kind: "primary", label: "パスワードを変更", short: "変更", onClick: () => void submit(), busy },
@@ -98,6 +100,7 @@ export function PasswordChangeScreen() {
               <p>販売管理（{side === "portal" ? "医療機関向け" : "社内向け"}）</p>
             </>
           }
+          notice={restricted && <Message {...message("MSG-C19")} />}
         >
           <PasswordField
             label="今のパスワード"

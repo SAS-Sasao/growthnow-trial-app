@@ -21,7 +21,7 @@ export interface FrameProps {
   tip?: string;
 }
 
-type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "screenId"> & { pattern: string; children: ReactNode };
+type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "ownNotice" | "screenId"> & { pattern: string; children: ReactNode };
 
 export function PageFrame({ pattern, alerts, actions = [], tools, keys, tip, children, ...shell }: PageFrameProps) {
   return (

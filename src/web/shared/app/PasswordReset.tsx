@@ -112,6 +112,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
               <p>販売管理（{audience}）</p>
             </>
           }
+          notice={result && <Message key={result.text} kind={result.kind} text={result.text} />}
           actions={
             <button type="submit" data-variant="primary" aria-disabled={apply.busy || set.busy}>
               {token ? "パスワードを設定" : "再設定を申し込む"}
@@ -147,7 +148,6 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
           )}
         </EntryForm>
       }
-      result={result && <Message key={result.text} kind={result.kind} text={result.text} />}
     />
   );
 }

@@ -65,7 +65,7 @@ export function SelfEntryPage({
   result,
   anonymous,
   ...frame
-}: FrameProps & { sections: ReactNode; result?: ReactNode; anonymous?: boolean }) {
+}: FrameProps & { sections: ReactNode; result?: ReactNode; anonymous?: boolean; ownNotice?: boolean }) {
   return (
     <PageFrame {...frame} anonymous={anonymous} pattern="PT-13" centered>
       <Zone name="入力" narrow>
