@@ -20,6 +20,7 @@ stages:
   - {stage: "仕様の食い違いをそろえた分の取り込みの後の、画面を通す試験の全件（空の DB で screen_operation・access・master の順に 1 回）", green: "screen_operation 169 件中 168 件・access 90 件・master 88 件が合格。残る 1 件（無い画面からログインに戻る）は未実装で、次の実装の後に合格", note: "実装の後は、直に当たる 62 件だけを回して合格。全件は回し直していない"}
   - {stage: "独立レビューの直し（DC-250〜252）の取り込みの後の、画面を通す試験の全件（空の DB で screen_operation・access・master の順に 1 回。並べずに 1 本で）", green: "screen_operation 249 件・access 90 件・master 88 件の全部が合格"}
   - {stage: "受注の赤の試験を外す", note: "UT-1696〜1711 の 33 件（tests/unit/order の 5 ファイル）を、受注の実装の枝 feat/2027-01-01-order-red に中身を変えずに移した。受注はこの PR で実装しないので、実装前の印（xfail）のままでは「単体テストと単体テスト仕様の対応」の検査を通らないため。仕様は残す"}
+  - {stage: "最後の直し（DC-253〜256）の取り込みの後の、画面を通す試験の全件（空の DB で 1 回。並べずに 1 本で）", green: "screen_operation 295 件・access 90 件・master 88 件・共通部品の見本 242 件の全部が合格", note: "この後に、screen_operation・access・master の試験を spec/v5 で確定し直した"}
 red_allow:
   - {test: "tests/web/test_return_targets.py::test_業務のエラーの戻り先は画面のメッセージに出る組だけ", reason: "画面一覧の表と画面詳細のメッセージという、仕様どうしの照合。仕様の側がそろったので実装の前から通る。実装の表との照合は同じファイルのほかの 2 本で見る"}
   - {test: "tests/e2e/screen_operation/test_bars_and_keys.py::test_Escで戻る", reason: "今も Esc でメニューに戻る。帯を替えても壊さないことを見る"}
