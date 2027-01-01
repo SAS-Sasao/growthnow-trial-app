@@ -126,23 +126,23 @@ items:
   file: specs/unit/sales/FN-001.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 755f0392680e
-  from: 3bf497de
-  result: 直した
+  fingerprint: 374abccfb46f
+  from: fad604f4
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 画面の決まりの言い方を反映した
+  note: 表示だけの欄・取込エラーの修正の明細の欄・知らせの文を直したもので、この下流の手順と期待は変わらない
 - id: SC-02>specs/unit/sales/FN-003.yaml
   origin: SC-02
   file: specs/unit/sales/FN-003.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: fa42d0ecf7c6
-  from: spec/v2
+  fingerprint: e0270221c695
+  from: fad604f4
   result: 直さなくてよい
-  by: 画面設計の担当
-  'on': '2026-12-26'
-  note: この画面から起こした単体の仕様は、入力の値の範囲と返すエラーを見る。spec/v2 と比べ、入力の項目の型・範囲・必須は同じで、変わったのは区画の置き方と操作の見せ方だけ
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 表示だけの欄・取込エラーの修正の明細の欄・知らせの文を直したもので、この下流の手順と期待は変わらない
 - id: SC-04>specs/unit/sales/FN-023.yaml
   origin: SC-04
   file: specs/unit/sales/FN-023.yaml
@@ -863,56 +863,56 @@ items:
   file: specs/features/sales/inventory.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: 7b121f1d5c05
-  from: 3bf497de
+  fingerprint: b6207e16e527
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 文書の間で条件の書き方をそろえた直しで、この下流の期待は変わらない
+  note: 登録済みのロットの使用期限が空の行を違う行に数える文を足した直しで、この下流には登録済みが空で日付の届く例が無く、期待は変わらない
 - id: FN-018>specs/unit/sales/FN-012.yaml
   origin: FN-018
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7b121f1d5c05
-  from: 3bf497de
+  fingerprint: b6207e16e527
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 文書の間で条件の書き方をそろえた直しで、この下流の期待は変わらない
+  note: 登録済みのロットの使用期限が空の行を違う行に数える文を足した直しで、この下流には登録済みが空で日付の届く例が無く、期待は変わらない
 - id: FN-018>specs/unit/sales/FN-018.yaml
   origin: FN-018
   file: specs/unit/sales/FN-018.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7b121f1d5c05
-  from: 3bf497de
+  fingerprint: b6207e16e527
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 文書の間で条件の書き方をそろえた直しで、この下流の期待は変わらない
+  note: 登録済みのロットの使用期限が空の行を違う行に数える文を足した直しで、この下流には登録済みが空で日付の届く例が無く、期待は変わらない
 - id: FN-018>specs/unit/sales/FN-020.yaml
   origin: FN-018
   file: specs/unit/sales/FN-020.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7b121f1d5c05
-  from: 3bf497de
+  fingerprint: b6207e16e527
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 文書の間で条件の書き方をそろえた直しで、この下流の期待は変わらない
+  note: 登録済みのロットの使用期限が空の行を違う行に数える文を足した直しで、この下流には登録済みが空で日付の届く例が無く、期待は変わらない
 - id: FN-018>specs/unit/sales/FN-041.yaml
   origin: FN-018
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7b121f1d5c05
-  from: 3bf497de
+  fingerprint: b6207e16e527
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 文書の間で条件の書き方をそろえた直しで、この下流の期待は変わらない
+  note: 登録済みのロットの使用期限が空の行を違う行に数える文を足した直しで、この下流には登録済みが空で日付の届く例が無く、期待は変わらない
 - id: FN-023>specs/features/sales/access.feature
   origin: FN-023
   file: specs/features/sales/access.feature
@@ -1270,155 +1270,155 @@ items:
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/features/sales/consignment.feature
   origin: FN-014
   file: specs/features/sales/consignment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/features/sales/shipment.feature
   origin: FN-014
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-010.yaml
   origin: FN-014
   file: specs/unit/sales/FN-010.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-012.yaml
   origin: FN-014
   file: specs/unit/sales/FN-012.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-013.yaml
   origin: FN-014
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-014.yaml
   origin: FN-014
   file: specs/unit/sales/FN-014.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを反映した
+  note: ロットの使用期限が空のときは使用期限が違う行にも数えることを期待に足した
 - id: FN-014>specs/unit/sales/FN-016.yaml
   origin: FN-014
   file: specs/unit/sales/FN-016.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-017.yaml
   origin: FN-014
   file: specs/unit/sales/FN-017.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-022.yaml
   origin: FN-014
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-030.yaml
   origin: FN-014
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-032.yaml
   origin: FN-014
   file: specs/unit/sales/FN-032.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-039.yaml
   origin: FN-014
   file: specs/unit/sales/FN-039.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: FN-014>specs/unit/sales/FN-041.yaml
   origin: FN-014
   file: specs/unit/sales/FN-041.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e6794eee3036
-  from: 3bf497de
+  fingerprint: f9430f5c4977
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: ロットの使用期限が空のときの確かめを足した直しで、この下流にはロットが空の場合の記載が無い
+  note: ロットの使用期限が空のときの扱いを足した直しで、この下流にはロットが空の場合の記載が無い
 - id: DC-229>docs/02-design/01-functions/batches.yaml
   origin: DC-229
   file: docs/02-design/01-functions/batches.yaml
@@ -3932,8 +3932,8 @@ items:
   file: docs/02-design/01-functions/functions.yaml
   stage: 設計
   status: 確認済
-  fingerprint: e67e52adcf14
-  from: 3bf497de
+  fingerprint: 2b7873abd475
+  from: fad604f4
   result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
@@ -3943,8 +3943,8 @@ items:
   file: specs/features/sales/billing.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e67e52adcf14
-  from: 3bf497de
+  fingerprint: 2b7873abd475
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
@@ -3954,8 +3954,8 @@ items:
   file: specs/features/sales/shipment.feature
   stage: 受け入れ
   status: 確認済
-  fingerprint: e67e52adcf14
-  from: 3bf497de
+  fingerprint: 2b7873abd475
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
@@ -3965,8 +3965,8 @@ items:
   file: specs/unit/sales/FN-010.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e67e52adcf14
-  from: 3bf497de
+  fingerprint: 2b7873abd475
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
@@ -3976,8 +3976,8 @@ items:
   file: specs/unit/sales/FN-014.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e67e52adcf14
-  from: 3bf497de
+  fingerprint: 2b7873abd475
+  from: fad604f4
   result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
@@ -4449,144 +4449,144 @@ items:
   file: specs/unit/sales/FN-001.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 2c3109ee0ac7
-  from: 3bf497de
+  fingerprint: cd7f4db3f1b0
+  from: fad604f4
   result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 99 行の数え方と送らない項目の扱いを反映した
+  note: 必須の文字の欄は空を断る例(UT-1710)を足した
 - id: API-013>specs/unit/sales/FN-003.yaml
   origin: API-013
   file: specs/unit/sales/FN-003.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 3b086e5a3adc
-  from: 3bf497de
-  result: 直さなくてよい
+  fingerprint: 0e49b0a282b3
+  from: fad604f4
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 99 行の数え方と送らない項目の扱いを足した直しで、この下流の手順と期待は変わらない
+  note: Web の変更の 99 行の数え方と送らない項目の例(UT-1708・1709)を足した
 - id: API-020>specs/unit/sales/FN-006.yaml
   origin: API-020
   file: specs/unit/sales/FN-006.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: b809980157b7
-  from: 3bf497de
-  result: 直さなくてよい
+  fingerprint: 83bbe045fa14
+  from: fad604f4
+  result: 直した
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由が空白だけなら断る例(UT-1711)を足した
 - id: API-031>specs/unit/sales/FN-023.yaml
   origin: API-031
   file: specs/unit/sales/FN-023.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: ffc9a8a7961e
-  from: 3bf497de
+  fingerprint: 53560bbb195b
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-033>specs/unit/sales/FN-022.yaml
   origin: API-033
   file: specs/unit/sales/FN-022.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 68500b968bce
-  from: 3bf497de
+  fingerprint: 317011d2c7fb
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-037>specs/unit/sales/FN-013.yaml
   origin: API-037
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: '896469677382'
-  from: 3bf497de
+  fingerprint: b5fe271c123c
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-037>specs/unit/sales/FN-030.yaml
   origin: API-037
   file: specs/unit/sales/FN-030.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: '896469677382'
-  from: 3bf497de
+  fingerprint: b5fe271c123c
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-061>specs/unit/sales/FN-036.yaml
   origin: API-061
   file: specs/unit/sales/FN-036.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 7a8973933671
-  from: 3bf497de
+  fingerprint: 030f9dea9615
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-066>specs/unit/sales/FN-025.yaml
   origin: API-066
   file: specs/unit/sales/FN-025.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: c4a5b88ec408
-  from: 3bf497de
+  fingerprint: 71225ea37fcc
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-076>specs/unit/sales/FN-046.yaml
   origin: API-076
   file: specs/unit/sales/FN-046.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 9376da65f650
-  from: 3bf497de
+  fingerprint: c91ba088052e
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-095>specs/unit/sales/FN-001.yaml
   origin: API-095
   file: specs/unit/sales/FN-001.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 39547b0be374
-  from: 3bf497de
-  result: 直した
+  fingerprint: d08f3278ee6e
+  from: fad604f4
+  result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断ることを反映した
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-098>specs/unit/sales/FN-013.yaml
   origin: API-098
   file: specs/unit/sales/FN-013.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: e7a75918dc5c
-  from: 3bf497de
+  fingerprint: 1cdc53ab7041
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: API-100>specs/unit/sales/FN-029.yaml
   origin: API-100
   file: specs/unit/sales/FN-029.yaml
   stage: 単体テスト仕様
   status: 確認済
-  fingerprint: 306bcfea77fa
-  from: 3bf497de
+  fingerprint: f97c6ad55686
+  from: fad604f4
   result: 直さなくてよい
   by: 単体の仕様の担当
   'on': '2027-01-01'
-  note: 理由の欄が空を断る定義を足した直しで、この下流は理由を入れる前提のまま変わらない
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
 - id: FN-003>specs/features/sales/billing.feature
   origin: FN-003
   file: specs/features/sales/billing.feature
@@ -4873,3 +4873,377 @@ items:
   by: 単体の仕様の担当
   'on': '2027-01-01'
   note: ロットの使用期限が空のときの確かめを足した直しで、この下流の期待は変わらない
+- id: DC-241>docs/02-design/01-functions/batches.yaml
+  origin: DC-241
+  file: docs/02-design/01-functions/batches.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 2b7873abd475
+  from: fad604f4
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: この決めを反映した
+- id: DC-242>docs/02-design/01-functions/functions.yaml
+  origin: DC-242
+  file: docs/02-design/01-functions/functions.yaml
+  stage: 設計
+  status: 確認済
+  fingerprint: 08b6a654d033
+  from: fad604f4
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: この決めを反映した
+- id: DC-242>specs/features/sales/edi.feature
+  origin: DC-242
+  file: specs/features/sales/edi.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: 08b6a654d033
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: この下流は納品先が 1 つの修正登録か自動の取り込みの扱いで、変わらない
+- id: DC-242>specs/unit/sales/FN-005.yaml
+  origin: DC-242
+  file: specs/unit/sales/FN-005.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 08b6a654d033
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: この下流は納品先が 1 つの修正登録か自動の取り込みの扱いで、変わらない
+- id: DC-242>specs/unit/sales/FN-006.yaml
+  origin: DC-242
+  file: specs/unit/sales/FN-006.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 08b6a654d033
+  from: fad604f4
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: この決めを反映した
+- id: API-001>specs/unit/sales/FN-001.yaml
+  origin: API-001
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 7e4a3bdfe270
+  from: fad604f4
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 必須の文字の欄は空を断る例(UT-1710)を足した
+- id: API-006>specs/unit/sales/FN-001.yaml
+  origin: API-006
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: cd81d6c20b44
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
+- id: API-007>specs/unit/sales/FN-009.yaml
+  origin: API-007
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 3788bb5e27c8
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
+- id: API-009>specs/unit/sales/FN-007.yaml
+  origin: API-009
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9f3e6955c996
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 必須の文字の欄に minLength を足した直しで、この下流は値を入れる前提のまま変わらない
+- id: API-009>specs/unit/sales/FN-008.yaml
+  origin: API-009
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 9f3e6955c996
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 必須の文字の欄に minLength を足した直しで、この下流は値を入れる前提のまま変わらない
+- id: API-010>specs/unit/sales/FN-003.yaml
+  origin: API-010
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 27e00f4ab6e6
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 必須の文字の欄に minLength を足した直しで、この下流は値を入れる前提のまま変わらない
+- id: API-014>specs/unit/sales/FN-003.yaml
+  origin: API-014
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: c4278f6a38fd
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 理由の欄は空白だけを断る定義の直しで、この下流は理由を入れる前提のまま変わらない。空白だけの例は UT-1711
+- id: API-019>specs/unit/sales/FN-006.yaml
+  origin: API-019
+  file: specs/unit/sales/FN-006.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: 89eed5284ac7
+  from: fad604f4
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 明細ごとの納品先と受注の並びの応答を単体の例に反映した
+- id: FN-006>specs/features/sales/billing.feature
+  origin: FN-006
+  file: specs/features/sales/billing.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/features/sales/consignment.feature
+  origin: FN-006
+  file: specs/features/sales/consignment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/features/sales/edi.feature
+  origin: FN-006
+  file: specs/features/sales/edi.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/features/sales/master.feature
+  origin: FN-006
+  file: specs/features/sales/master.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/features/sales/order.feature
+  origin: FN-006
+  file: specs/features/sales/order.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/features/sales/order_rules.feature
+  origin: FN-006
+  file: specs/features/sales/order_rules.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/features/sales/shipment.feature
+  origin: FN-006
+  file: specs/features/sales/shipment.feature
+  stage: 受け入れ
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-001.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-001.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-003.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-003.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-005.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-005.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-006.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-006.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直した
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 修正登録を納品先ごとに受注に分ける単体の例を足した
+- id: FN-006>specs/unit/sales/FN-007.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-007.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-008.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-008.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-009.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-009.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-010.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-010.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-011.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-011.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-012.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-012.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-014.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-014.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-022.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-022.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-038.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-038.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
+- id: FN-006>specs/unit/sales/FN-041.yaml
+  origin: FN-006
+  file: specs/unit/sales/FN-041.yaml
+  stage: 単体テスト仕様
+  status: 確認済
+  fingerprint: e8157f6a2d90
+  from: fad604f4
+  result: 直さなくてよい
+  by: 単体の仕様の担当
+  'on': '2027-01-01'
+  note: 画面からの修正登録を納品先ごとに分ける直しで、この下流の手順と期待は変わらない
