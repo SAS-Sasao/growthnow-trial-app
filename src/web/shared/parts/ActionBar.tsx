@@ -226,7 +226,7 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
 
   const keyButton = ({ key, op, label, enabled }: (typeof keyItems)[number]) => {
     const action = op === "primary" ? primary : op === "new" ? fresh : undefined;
-    const { text, name } = KEY_TEXT[op];
+    const { text, name = text } = KEY_TEXT[op];
     const off = !enabled || Boolean(action?.disabledReason || action?.busy);
     const code = op === "back" ? "Escape" : key;
     return (
@@ -277,7 +277,7 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
           slot,
         )}
       {hasBar && (
-        <div className={styles.bar} role="group" aria-label="操作">
+        <div className={styles.bar} role="group" aria-label="操作" data-keys={withKeys || undefined}>
           {withKeys && keyItems.filter((k) => k.op !== "primary").map(keyButton)}
           {working}
           {!withKeys && primary && button(primary)}
