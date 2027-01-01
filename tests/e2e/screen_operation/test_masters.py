@@ -105,7 +105,7 @@ def status():
 
 def chosen_price(page):
     page.goto(f"{URLS['internal']}/sc-08?institution={PAIR['institution_code']}&product={PAIR['product_code']}&from={PAIR['valid_from']}")
-    expect(page.get_by_role("region", name="契約単価").first).to_contain_text("2090/04/01")
+    expect(page.get_by_role("region", name="契約単価").first).to_contain_text("2090/4/1")
     page.wait_for_load_state("networkidle")
 
 
