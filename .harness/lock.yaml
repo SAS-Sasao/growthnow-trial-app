@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
 harness_version: 0.11.1
-harness_commit: 4919448c79b9152a17b88500f35a843c796c3f90
+harness_commit: bf07bea4cb6391fb3fc826ed2352bde02ae1e8b0
 payload: app
 created: '2026-12-19'
 synced: '2027-01-01'
@@ -461,7 +461,7 @@ files:
   tests/tools/test_org_chart.py: 2cc01b8b196447834c02f1d82fb9f6ccf38ab7825083a3f81f43195e9d8f52d3
   tests/tools/test_org_fit.py: 5d33e6c6c52f3c993dd8944546191227dd26191099681aec434bca4169df896d
   tests/tools/test_org_layout.py: 3bc1631a31e7226e1468a026e9c42ac81842e80becb15eda0a6a07e91f9f16ba
-  tests/tools/test_origins.py: 9b8f24a5a7cc29ff126e8d8587890de562113dfb6706e51a199b98182aee196f
+  tests/tools/test_origins.py: 6d99e1fececf6207a6f63953acc2e9c56a6488e50426a14e4bdc27e50b322f18
   tests/tools/test_people.py: f0ea907051d431842f24d1a5c6a7bb18c69d431800eb2254d3b53f2d7c0ff44e
   tests/tools/test_people_sheet.py: 8bae806524bdbfd8d9a0cf1273fb9821b73b6b2469a725dbaeabf885c44c43ce
   tests/tools/test_phase_cases.py: 369a9a378c7c57d4effe9703d0756a34d433e75afd456bdf174f386b1604dd03
@@ -611,7 +611,7 @@ files:
   tools/quote_cuts.py: b7f6cfca307ddad98251a2bb6224f1e0fe7acc59168ec10ddc084f3958e7d5e5
   tools/red_check.py: 1dea7e5980835eeb7dc3a2f0a107be11d3906c1e66812a95e195f8996c01fa34
   tools/refs.py: d525fb131274514d91f67a8de732aea12bdbebac98c0318c9064270f375448ac
-  tools/render.py: e6049a63c090beb7d07c5cf0a03a9641a9909c4398cd6186d0afa5d0940305fc
+  tools/render.py: e333520f2cad545b75fb0d7088eefe25d0251b727e484eb7dda7cfcfc5bdb057
   tools/render_forms.py: ad96e441e8292e3016ac573b86d896e4a13f48435e6e425bfa7e78fb9447f326
   tools/render_slides.py: 0e3da6c8abb64fcf5c8d6d24be7a423e158268e4fc02749b33aa0aef5496b6e1
   tools/req_model.py: 1c530e5ff48a65d6025d16578fb41cd098f78e6d9c1d474f49f75947283b33cf
