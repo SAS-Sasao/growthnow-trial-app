@@ -1,4 +1,4 @@
-// SC-22 利用者・権限管理。一覧で探して選び、下の区画で直す。開いた直後の区画は空で、そのまま登録できる
+// SC-22 利用者・権限管理。一覧で探して選び、右の登録の欄で直す。開いた直後の欄は空で、そのまま登録できる
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
@@ -45,7 +45,7 @@ import {
   updateBody,
   type UserForm,
 } from "./userForm";
-import { UserPane } from "./UserPane";
+import { UserPane, type PaneActions } from "./UserPane";
 
 interface Conditions {
   userType: string;
@@ -67,9 +67,10 @@ const DEFAULTS: Conditions = {
   login: { from: "", to: "" },
 };
 
-const PAGE_SIZE = 50;
+/** 「ほかの条件」に入れる条件 */
+const moreOf = ({ institution, office, login }: Conditions) => ({ institution, office, login });
 
-function fetchUsers(c: Conditions, page: number) {
+function fetchUsers(c: Conditions, page: number, size: number) {
   const params: Query = {
     user_type: c.userType,
     keyword: c.keyword,
@@ -80,7 +81,7 @@ function fetchUsers(c: Conditions, page: number) {
     last_login_at_from: c.login.from && dayStartJst(c.login.from),
     last_login_at_to: c.login.to && dayEndJst(c.login.to),
     page,
-    size: PAGE_SIZE,
+    size,
     sort: "user_type,login_id",
   };
   return request<Page<UserRow>>("/api/internal/users", { query: params });
@@ -104,7 +105,7 @@ const CANNOT_RESUME: ScreenText = {
   text: "退職か担当外の利用者は再開できません。在籍状態か担当状態を直して利用者を変更してから、もう一度再開してください",
 };
 
-type Selected = { isNew: true; atOpen?: boolean } | { isNew: false; detail: UserDetail } | null;
+type Selected = { isNew: true; atOpen?: boolean } | { isNew: false; detail: UserDetail };
 
 export function UsersScreen() {
   const navigate = useNavigate();
@@ -115,6 +116,7 @@ export function UsersScreen() {
     key: "users",
     defaults: () => DEFAULTS,
     fetch: fetchUsers,
+    fitted: true,
     onError: (error) => failure.report(error, { load: true }),
   });
   const { cond, setCond } = users;
@@ -124,13 +126,15 @@ export function UsersScreen() {
   const [{ form, saved }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM });
   const [showErrors, setShowErrors] = useState(false);
   const [suspendedOn, setSuspendedOn] = useState(todayJst);
+  /** 新しく入れる操作をした回数。登録の欄の最初の欄へ移る合図 */
+  const [newCount, setNewCount] = useState(0);
   /** 区画を替えた回数。遅れて届いた応答で、別の利用者の区画を書き換えない */
   const pane = useRef(0);
   const started = useRef(false);
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
-  const detail = selected && !selected.isNew ? selected.detail : null;
-  const dirty = selected !== null && isDirtyForm(form, saved);
+  const detail = selected.isNew ? null : selected.detail;
+  const dirty = isDirtyForm(form, saved);
   useDirty(dirty);
   const discard = useDiscardConfirm(dirty);
 
@@ -181,11 +185,7 @@ export function UsersScreen() {
   const openNew = () => {
     failure.clear();
     show({ isNew: true }, EMPTY_FORM);
-  };
-
-  const close = () => {
-    pane.current += 1;
-    setSelected(null);
+    setNewCount((count) => count + 1);
   };
 
   /** 操作を 1 回呼び、できたら知らせて、区画と一覧を読み直す。sent は区画の値のうち送った項目 */
@@ -243,9 +243,11 @@ export function UsersScreen() {
 
   const cautions = detail ? changeCautions(form, saved) : [];
   const actions: Action[] = [];
+  /** 選んだ 1 件だけに使う操作。登録の欄の中の当たる項目のそばに置く */
+  const operations: PaneActions = {};
   const busy = act.busy;
 
-  if (selected?.isNew) {
+  if (selected.isNew) {
     actions.push({ id: "create", kind: "primary", label: "利用者を登録", onClick: create, busy });
   }
   actions.push({
@@ -272,7 +274,7 @@ export function UsersScreen() {
             }
           : undefined,
     });
-    actions.push({
+    operations.roles = {
       id: "roles",
       kind: "normal",
       label: "役割を割り当てる",
@@ -289,9 +291,9 @@ export function UsersScreen() {
           { ROLE_NOT_ALLOWED: NOT_ALLOWED },
           ["roles"],
         ),
-    });
+    };
     if (active && detail.password_managed) {
-      actions.push({
+      operations.temporary = {
         id: "temporary",
         kind: "normal",
         label: "仮のパスワードを発行",
@@ -307,29 +309,29 @@ export function UsersScreen() {
             "仮のパスワードを発行して本人へメールで送りました。本人は次のログインでパスワードを変えます",
             { MAIL_NOT_REGISTERED: NO_MAIL_ISSUE },
           ),
-      });
+      };
     }
     if (detail.locked) {
-      actions.push({
+      operations.unlock = {
         id: "unlock",
         kind: "normal",
         label: "ロックを解除",
         busy,
         confirm: { message: "この利用者のロックを解除します。解除しますか", confirmLabel: "ロックを解除", cancelLabel: "解除しない" },
         onClick: () => operate(() => post(id, "/unlock", { version }), "ロックを解除しました。すぐにログインできます"),
-      });
+      };
     }
     if (!active) {
-      actions.push({
+      operations.resume = {
         id: "resume",
         kind: "normal",
         label: "利用者を再開",
         busy,
         onClick: () =>
           operate(() => post(id, "/resume", { version }), "利用者を再開しました", { VALIDATION_ERROR: CANNOT_RESUME }),
-      });
+      };
     } else {
-      actions.push({
+      operations.suspend = {
         id: "suspend",
         kind: "danger",
         label: "利用者を止める",
@@ -341,7 +343,7 @@ export function UsersScreen() {
           cancelLabel: "止めない",
         },
         onClick: () => operate(() => post(id, "/suspend", { version, suspended_on: suspendedOn }), "利用者を止めました"),
-      });
+      };
     }
   }
   actions.push({
@@ -356,14 +358,38 @@ export function UsersScreen() {
 
   const roleNames = new Map(roles.map((r) => [r.role_code, r.role_name]));
   const columns: (RemoteColumn<UserRow> & { sortable?: false })[] = [
-    { key: "user_type", header: "利用者区分", width: 120, render: (r) => r.user_type },
-    { key: "display_name", header: "氏名", width: 140, pinned: true, render: (r) => r.display_name },
-    { key: "login_id", header: "ログイン ID", width: 180, mono: true, render: (r) => r.login_id },
-    { key: "roles", header: "役割", width: 200, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
-    { key: "user_status", header: "利用状態", width: 100, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
-    { key: "locked", header: "ロック中", width: 90, render: (r) => (r.locked ? "ロック中" : "") },
-    { key: "last_login_at", header: "最終ログイン日時", width: 150, render: (r) => formatDateTime(r.last_login_at) },
+    { key: "user_type", header: "利用者区分", width: 116, render: (r) => r.user_type },
+    { key: "display_name", header: "氏名", width: 106, pinned: true, render: (r) => r.display_name },
+    { key: "login_id", header: "ログイン ID", width: 204, mono: true, render: (r) => r.login_id },
+    { key: "roles", header: "役割", width: 140, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
+    { key: "user_status", header: "利用状態", width: 92, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
+    { key: "locked", header: "ロック中", width: 76, render: (r) => (r.locked ? "ロック中" : "") },
+    { key: "last_login_at", header: "最終ログイン日時", width: 160, render: (r) => formatDateTime(r.last_login_at) },
   ];
+
+  const moreFields = (
+    <>
+      <CodeField
+        label="所属の医療機関"
+        subject="医療機関"
+        value={cond.institution}
+        onChange={(institution) => setCond({ ...cond, institution })}
+        lookup={lookupInstitution}
+        picker={institutionCodePicker(offices ?? [])}
+      />
+      {offices ? (
+        <SelectField
+          label="所属営業所"
+          placeholder="指定なし"
+          options={offices}
+          value={cond.office}
+          onChange={(office) => setCond({ ...cond, office })}
+        />
+      ) : (
+        <TextField label="所属営業所" code hint="営業所コード" maxLength={4} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
+      )}
+    </>
+  );
 
   return (
     <>
@@ -381,7 +407,12 @@ export function UsersScreen() {
               users.search(cond);
             }}
             onClear={users.clear}
-            dateRanges={[{ label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) }]}
+            more={{
+              values: moreOf(cond),
+              defaults: moreOf(DEFAULTS),
+              dateRanges: [{ label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) }],
+              children: moreFields,
+            }}
           >
             <SelectField
               label="利用者区分"
@@ -390,7 +421,7 @@ export function UsersScreen() {
               value={cond.userType}
               onChange={(userType) => setCond({ ...cond, userType })}
             />
-            <TextField label="氏名" hint="氏名かログイン ID の一部" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
+            <TextField label="氏名" hint="かログイン ID の一部" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
             <SelectField
               label="役割"
               placeholder="指定なし"
@@ -405,25 +436,6 @@ export function UsersScreen() {
               value={cond.status}
               onChange={(status) => setCond({ ...cond, status })}
             />
-            <CodeField
-              label="所属の医療機関"
-              subject="医療機関"
-              value={cond.institution}
-              onChange={(institution) => setCond({ ...cond, institution })}
-              lookup={lookupInstitution}
-              picker={institutionCodePicker(offices ?? [])}
-            />
-            {offices ? (
-              <SelectField
-                label="所属営業所"
-                placeholder="指定なし"
-                options={offices}
-                value={cond.office}
-                onChange={(office) => setCond({ ...cond, office })}
-              />
-            ) : (
-              <TextField label="所属営業所" code hint="営業所コード" maxLength={4} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
-            )}
           </SearchPanel>
         }
         list={
@@ -434,7 +446,9 @@ export function UsersScreen() {
             rows={users.rows}
             total={users.total}
             page={users.query.page}
-            pageSize={PAGE_SIZE}
+            pageSize={users.query.size}
+            fit
+            onSizeChange={users.fit}
             onPageChange={users.goPage}
             loading={users.loading}
             overLimit={users.over}
@@ -446,12 +460,11 @@ export function UsersScreen() {
           />
         }
         detail={
-          selected ? (
             <DetailPane
-              selectedNo={selected.isNew ? "新規" : selected.detail.login_id}
+              selectedNo={selected.isNew ? "新規" : selected.detail.user_id}
               title="利用者"
               keepFocus={selected.isNew && selected.atOpen}
-              onClose={() => discard.guard({ confirmLabel: "捨てて閉じる", cancelLabel: "閉じない" }, close)}
+              newCount={newCount}
             >
               <UserPane
                 detail={detail}
@@ -464,9 +477,9 @@ export function UsersScreen() {
                 suspendedOn={suspendedOn}
                 onSuspendedOn={setSuspendedOn}
                 today={todayJst()}
+                actions={operations}
               />
             </DetailPane>
-          ) : undefined
         }
       />
       {discard.dialog}

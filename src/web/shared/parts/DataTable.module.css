@@ -12,6 +12,9 @@
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
+.column {
+  width: calc(var(--ui-字) * var(--幅));
+}
 .table {
   table-layout: fixed;
   min-width: 100%;
@@ -29,7 +32,9 @@
   white-space: nowrap;
   border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
 }
+/* 見出しの行は 30px。1 ページの件数の数え方（screen/ListPage.ts）と合わせる */
 .table th {
+  height: calc(var(--size-行の高さ) + var(--size-罫線の太さ) * 2);
   position: sticky;
   top: 0;
   z-index: 1;
@@ -62,8 +67,7 @@
   border-inline-start-color: var(--color-文字);
 }
 .count {
-  text-align: end;
-  padding-block-end: var(--space-狭い);
+  margin-inline-end: auto;
 }
 .empty {
   margin-block-end: var(--space-標準);
@@ -113,13 +117,19 @@
   min-width: var(--ui-押す所);
   min-height: var(--ui-押す所);
 }
+/* ページ送りは 36px。これも件数の数え方と合わせる */
 .pager {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-標準) var(--space-広い);
-  padding-block: var(--space-標準);
+  gap: 0 calc(var(--space-狭い) * 3);
+  min-height: calc(var(--size-行の高さ) + var(--space-標準));
+  padding-inline: var(--space-標準);
+}
+.pager button {
+  padding: 0 calc(var(--space-標準) + var(--size-焦点の枠の太さ));
 }
 .hidden {
   position: absolute;
@@ -155,5 +165,39 @@
   }
   .table[data-multiple] tr > .pinned {
     inset-inline-start: calc(var(--ui-押す所) + var(--space-広い) + var(--space-狭い));
+  }
+}
+/* 区画の高さの全部を使う一覧。高さは中身でなく区画で決まる（中身で伸びると、件数と高さが互いに増える） */
+@media (min-width: 721px) {
+  .fit {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    contain: size;
+    min-height: calc(var(--size-行の高さ) * 7 + var(--space-標準) * 2);
+    background: var(--color-面);
+    border: var(--size-罫線の太さ) solid var(--color-罫線);
+  }
+  .fit > .frame {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    border: 0;
+  }
+  .fit > .pager {
+    border-top: var(--size-罫線の太さ) solid var(--color-罫線);
+  }
+  .fit .empty {
+    border: 0;
+  }
+  .table[data-within] {
+    width: 100%;
+  }
+  .table[data-within] .column {
+    width: var(--割合);
+  }
+  /* 幅のつまみは名前の右の端に重ね、名前を省かずに出す */
+  .table[data-within] th:not([aria-sort]) {
+    padding-inline-end: var(--space-標準);
   }
 }

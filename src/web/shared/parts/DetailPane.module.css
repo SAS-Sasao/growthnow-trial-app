@@ -1,36 +1,124 @@
 .pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 .head {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-標準);
-  padding-inline-end: var(--space-標準);
+  padding-inline-end: var(--space-狭い);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 .head h2 {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-標準);
+  flex: 1;
+  align-items: stretch;
+  min-width: 0;
   margin: 0;
   font-size: var(--font-中);
 }
 /* 番号の欄は見出しの左上に罫線で区切る */
+.number,
+.title {
+  padding: var(--space-狭い) calc(var(--space-狭い) * 3);
+}
 .number {
-  padding: var(--space-標準);
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--family-番号の書体);
   background: var(--color-見出しの面);
   border-inline-end: var(--size-罫線の太さ) solid var(--color-罫線);
 }
+.title {
+  flex: none;
+}
 .head h2:focus-visible {
   outline: var(--size-焦点の枠の太さ) solid var(--color-焦点の枠);
-  outline-offset: var(--size-焦点の枠の太さ);
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
 }
+.note {
+  flex: none;
+  padding: var(--space-狭い) var(--space-標準) 0;
+  color: var(--color-注意);
+  text-align: end;
+}
+/* 収まる中身は送らない。誤りの文が増えて高さを超えたときだけ、ここを送る */
 .body {
-  padding: var(--space-広い);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  min-height: 0;
+  padding: var(--space-標準) calc(var(--space-狭い) * 3);
+  overflow-y: auto;
+}
+.group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-狭い);
+  min-width: 0;
+}
+.group + .group {
+  padding-top: var(--space-標準);
+  border-top: var(--size-罫線の太さ) solid var(--color-細い罫線);
+}
+.groupAction {
+  position: absolute;
+  inset-block-start: var(--space-標準);
+  inset-inline-end: 0;
+}
+.groupAction button,
+.operations button {
+  padding: 0 calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+}
+.operations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-狭い) var(--space-標準);
+}
+.reason {
+  flex-basis: 100%;
+  color: var(--color-補足の文字);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-広い);
+  margin: 0;
+}
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-狭い);
+  min-width: 0;
+}
+.fact dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.code {
+  font-family: var(--family-番号の書体);
+}
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-狭い) var(--space-標準);
+}
+.pair > * {
+  flex: 1;
+}
+/* 右の欄の名前は、列をそろえずに詰める */
+.pair > :last-child,
+.operations {
+  --名前の列: auto;
 }

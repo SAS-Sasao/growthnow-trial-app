@@ -278,9 +278,11 @@ export interface CheckFieldProps {
   inputProps?: FieldInputProps;
   disabled?: boolean;
   name?: string;
+  /** チェックの右に添える言葉（請求書を受け取る）。名前と並べて見せるだけで、読み上げの名前は label のまま */
+  text?: string;
 }
 
-export function CheckField({ label, checked, onChange, required, error, showErrors, hint, hideLabel, inputProps, disabled, name }: CheckFieldProps) {
+export function CheckField({ label, checked, onChange, required, error, showErrors, hint, hideLabel, inputProps, disabled, name, text }: CheckFieldProps) {
   const id = useId();
   const { requiredError, leave } = useRequiredError(label, required, checked, showErrors);
   const shownError = error ?? requiredError;
@@ -299,8 +301,9 @@ export function CheckField({ label, checked, onChange, required, error, showErro
           onChange={(e) => onChange(e.target.checked)}
           onBlur={leave}
         />
-        <span className={hideLabel ? "ui-visually-hidden" : undefined}>{label}</span>
+        <span className={hideLabel ? "ui-visually-hidden" : styles.checkName}>{label}</span>
         {required && <RequiredMark />}
+        {text && <span aria-hidden="true">{text}</span>}
       </label>
       {hint && (
         <span className={styles.hint} id={`${id}-hint`}>

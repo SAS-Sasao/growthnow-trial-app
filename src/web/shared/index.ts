@@ -12,6 +12,7 @@ export { ShellProvider, type MenuGroup, type ShellSettings, type ShellUser } fro
 export { message, messageForCode, messageFromError,type CommonMessage, type MessageKind, type MessageValues } from "./messages";
 export * from "./statuses";
 export * from "./parts/ActionBar";
+export * from "./parts/ActionButton";
 export * from "./parts/AppShell";
 export * from "./parts/BarcodeReader";
 export * from "./parts/CalendarTable";

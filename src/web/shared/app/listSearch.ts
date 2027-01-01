@@ -2,6 +2,7 @@
 // 後から探した結果を、遅れて届いた前の結果で上書きしない
 import { useEffect, useRef, useState } from "react";
 import { useRetainedState } from "../parts/retained";
+import { page_for } from "../screen/ListPage";
 import { ApiError } from "./api";
 
 export interface ListSearchOptions<C, Row> {
@@ -9,18 +10,24 @@ export interface ListSearchOptions<C, Row> {
   key: string;
   /** 画面の既定の条件 */
   defaults: () => C;
-  fetch: (cond: C, page: number) => Promise<{ items: Row[]; total: number }>;
+  /** size は、区画に入る件数で出す一覧（fitted）の 1 ページの件数 */
+  fetch: (cond: C, page: number, size: number) => Promise<{ items: Row[]; total: number }>;
   /** 件数の上限超えのほかの失敗 */
   onError: (error: unknown) => void;
   /** 探し始めるとき（開いている 1 件を閉じるなど） */
   onStart?: () => void;
   /** false の間は探さない（まだ開いていないタブ）。true になったときに 1 回目を探す */
   enabled?: boolean;
+  /** 1 ページの件数を一覧の区画の高さで決める。fit（件数）が決まってから 1 回目を探す */
+  fitted?: boolean;
 }
 
-export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, enabled = true }: ListSearchOptions<C, Row>) {
+/** 件数が決まるまでの値（PA-02 の既定） */
+const FIRST_SIZE = 13;
+
+export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, enabled = true, fitted = false }: ListSearchOptions<C, Row>) {
   const [cond, setCond] = useRetainedState<C>(`${key}-conditions`, defaults());
-  const [query, setQuery] = useRetainedState(`${key}-query`, { cond: defaults(), page: 1 });
+  const [query, setQuery] = useRetainedState(`${key}-query`, { cond: defaults(), page: 1, size: FIRST_SIZE });
   const [list, setList] = useState<{ rows: Row[]; total: number; over: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
   const turn = useRef(0);
@@ -28,14 +35,14 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   // 操作の後の読み直しが、その間に探し直した条件を戻さないように、最後に探した条件を持つ
   const latest = useRef(query);
 
-  const run = async (next: { cond: C; page: number }) => {
+  const run = async (next: { cond: C; page: number; size: number }) => {
     const current = ++turn.current;
     latest.current = next;
     setQuery(next);
     setLoading(true);
     onStart?.();
     try {
-      const found = await fetch(next.cond, next.page);
+      const found = await fetch(next.cond, next.page, next.size);
       if (current === turn.current) setList({ rows: found.items, total: found.total, over: false });
     } catch (error) {
       if (current !== turn.current) return;
@@ -48,11 +55,22 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   };
 
   useEffect(() => {
-    if (started.current || !enabled) return;
+    if (started.current || !enabled || fitted) return;
     started.current = true;
     void run(latest.current);
     // 使い始めたときの 1 回だけ
-  }, [enabled]);
+  }, [enabled, fitted]);
+
+  /** 1 ページの件数が決まった・変わった。今の 1 行目が入るページを出し直す */
+  const fit = (size: number) => {
+    const now = latest.current;
+    if (started.current && size === now.size) return;
+    started.current = true;
+    const first = (now.page - 1) * now.size + 1;
+    // 全部の件数が分かる前（画面に戻ったとき）は、残しておいたページをそのまま信じる
+    const total = list && !list.over ? list.total : Math.max(first, now.page * size);
+    void run({ ...now, size, page: page_for(first, size, total) });
+  };
 
   return {
     /** 検索の欄に入れている条件 */
@@ -68,8 +86,9 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     found: list !== null,
     searching: loading,
     loading: loading || list === null,
-    search: (next: C) => void run({ cond: next, page: 1 }),
-    goPage: (page: number) => void run({ cond: latest.current.cond, page }),
+    search: (next: C) => void run({ cond: next, page: 1, size: latest.current.size }),
+    goPage: (page: number) => void run({ ...latest.current, page }),
+    fit,
     reload: () => run(latest.current),
   };
 }
