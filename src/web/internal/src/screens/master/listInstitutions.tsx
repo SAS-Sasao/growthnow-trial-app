@@ -192,6 +192,7 @@ export function useInstitutionTab(props: TabProps & { active: boolean; fromMenu:
       loading={list.loading}
       overLimit={list.over}
       rowKey={(r) => r.institution_code}
+      returnKey="master-institutions"
       onActivate={canOpen ? (r) => navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(r.institution_code)}`) : undefined}
     />
   );
