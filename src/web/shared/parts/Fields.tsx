@@ -364,7 +364,8 @@ export function PasswordField({ label, required, error, showErrors, hint, hideLa
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onBlur={(e) => {
-              leave();
+              // 窓が開いて欄から外れたのは、利用者が欄を離れたのと分ける（送った後に画面が空にした欄へ、必須の誤りを出さない）
+              if (!e.relatedTarget?.closest("dialog")) leave();
               onBlur?.(e);
             }}
           />

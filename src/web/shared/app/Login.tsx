@@ -9,7 +9,7 @@ import { PasswordField, TextField } from "../parts/Fields";
 import { Message } from "../parts/Message";
 import { LoginPage } from "../patterns/forms";
 import { ApiError, request } from "./api";
-import type { ScreenText } from "./failure";
+import { useFailure, type ScreenText } from "./failure";
 import { useNotify } from "./notify";
 import { useSession } from "./session";
 import type { LocalLoginResult } from "./types";
@@ -41,6 +41,7 @@ export function LoginScreen({ audience }: { audience: string }) {
   const { side, refresh } = useSession();
   const navigate = useNavigate();
   const notify = useNotify();
+  const failure = useFailure();
   const [params] = useSearchParams();
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
@@ -64,9 +65,9 @@ export function LoginScreen({ audience }: { audience: string }) {
       return;
     }
     setShowErrors(true);
-    if (!loginId || !password) return;
-    setSent((n) => n + 1);
     setResult(null);
+    if (!loginId || !password) return failure.invalid();
+    setSent((n) => n + 1);
     try {
       const { redirect_to } = await request<LocalLoginResult>("/api/auth/local/login", {
         method: "POST",
