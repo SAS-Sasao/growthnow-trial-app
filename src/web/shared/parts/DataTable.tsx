@@ -8,6 +8,7 @@ import styles from "./DataTable.module.css";
 import { isComposing } from "./ime";
 import { TableSkeleton } from "./Loading";
 import { Message } from "./Message";
+import { useRetainedState } from "./retained";
 import { useWorking } from "./working";
 
 interface ColumnBase<Row> {
@@ -105,6 +106,8 @@ export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
   fit?: boolean;
   /** 区画の高さの全部を使い、ページに分けずに全部の行を表の中で送る（1 件の中の明細の表）。文字を渡すと、件数の後に添える */
   scroll?: boolean | string;
+  /** 行を開いて別の画面へ移る一覧で、開いた行を覚える名前。戻ったときにその行を選ぶ（一覧ごとに変える） */
+  returnKey?: string;
 };
 
 // 列の幅は「パソコンの字（14）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
@@ -122,7 +125,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
     caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, unread = false, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
-    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange,
+    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange, returnKey,
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
   const uid = useId();
@@ -130,6 +133,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLTableSectionElement>(null);
   const refocus = useRef(false);
+  const [opened, setOpened, forgetOpened] = useRetainedState<string | null>(`${returnKey}-opened`, null);
   /** 区画に入る件数。測るまでと、fit でないときは null */
   const [fitted, setFitted] = useState<number | null>(null);
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -239,6 +243,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       if (blockedReason(row) !== null) return;
       onSelectionChange?.([rowKey(row)]);
     }
+    if (returnKey !== undefined) setOpened(rowKey(row));
     onActivate?.(row);
   };
 
@@ -274,6 +279,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     refocus.current = false;
     body.current?.rows[0]?.focus();
   }, [firstKey]);
+
+  // 開いた画面から戻ったら、開いていた行へ 1 回だけ移る。読み込みの間に選んだ所（欄・窓のボタン）からは動かさない
+  useEffect(() => {
+    if (!showTable || opened === null) return;
+    forgetOpened();
+    if (document.activeElement !== document.body) return;
+    [...(body.current?.rows ?? [])].find((row) => row.dataset.rowKey === opened)?.focus();
+  }, [showTable]);
 
   // 幅を変えるまでは、列を区画の幅の割合で分けて横に送らない
   const filling = fit || Boolean(scroll);

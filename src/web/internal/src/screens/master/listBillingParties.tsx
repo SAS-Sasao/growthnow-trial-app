@@ -76,6 +76,7 @@ export function useBillingTab(props: TabProps): TabView {
       overLimit={list.over}
       unread={list.unread}
       rowKey={(r) => r.billing_code}
+      returnKey="master-billing"
       onActivate={props.canOpen ? (r) => navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(r.billing_code)}`) : undefined}
     />
   );

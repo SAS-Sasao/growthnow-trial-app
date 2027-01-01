@@ -73,6 +73,7 @@ export function useContractPriceTab(props: TabProps & { offices: readonly CodeIt
       overLimit={list.over}
       unread={list.unread}
       rowKey={rowKeyOf}
+      returnKey="master-contract-prices"
       onActivate={props.canOpen ? open : undefined}
     />
   );
