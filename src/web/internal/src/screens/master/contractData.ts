@@ -98,7 +98,7 @@ export const contractFormOf = (r: ContractRow): ContractForm => ({
   product: r.product_code,
   validFrom: r.valid_from,
   validTo: endDateOf(r.valid_to),
-  price: Number(r.contract_price).toFixed(2),
+  price: String(Number(r.contract_price)),
   rejectReason: r.reject_reason ?? "",
 });
 
