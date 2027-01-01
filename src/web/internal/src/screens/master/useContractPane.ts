@@ -15,13 +15,15 @@ interface Pair {
 const idOf = (opened: Opened) =>
   opened && opened !== "new" ? `${opened.institution} ${opened.product} ${opened.validFrom}` : "";
 
+async function readContract(key: ContractKey): Promise<Pair> {
+  const history = await readPair(key);
+  return { history, row: history.find((r) => r.valid_from === key.validFrom) };
+}
+
 export function useContractPane(initial: Opened) {
   const [opened, setOpened] = useState<Opened>(initial);
   const key = opened && opened !== "new" ? opened : null;
-  const record = useRecord<Pair>(idOf(opened), async () => {
-    const history = await readPair(key!);
-    return { history, row: history.find((r) => r.valid_from === key!.validFrom) };
-  });
+  const record = useRecord<Pair>(idOf(opened), () => readContract(key!));
   const row = key ? (record.data?.row ?? null) : null;
   const draft = useDraft(row ? contractFormOf(row) : EMPTY_CONTRACT, row?.version, row ? rowKeyOf(row) : "new");
   const isNew = opened === "new";
@@ -43,6 +45,9 @@ export function useContractPane(initial: Opened) {
       else setOpened(next);
     },
     /** 登録できた組を開く（入れた値は呼ぶ側が保存済みにしてある） */
-    openSaved: setOpened,
+    openSaved(next: ContractKey) {
+      record.openCreated(idOf(next), () => readContract(next));
+      setOpened(next);
+    },
   };
 }

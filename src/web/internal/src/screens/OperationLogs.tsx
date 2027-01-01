@@ -220,7 +220,7 @@ export function OperationLogsScreen() {
           doneSubject="操作記録の CSV"
           formats={["csv"]}
           labels={{ csv: "操作記録の CSV を出す" }}
-          total={logs.found && !logs.over ? logs.total : undefined}
+          total={logs.found && !logs.over && !logs.unread ? logs.total : undefined}
           csvMax={100000}
           limitText="操作記録の CSV は 100,000 行までです。条件を絞ってください"
           onExport={exportCsv}
@@ -301,6 +301,7 @@ export function OperationLogsScreen() {
           onPageChange={logs.goPage}
           loading={logs.loading}
           overLimit={logs.over}
+          unread={logs.unread}
           rowKey={(r) => String(r.log_no)}
           selection="single"
           selectedKeys={chosen ? [String(chosen.log_no)] : []}

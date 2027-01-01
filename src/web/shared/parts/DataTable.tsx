@@ -42,6 +42,7 @@ export interface SortState {
 type AllRows = {
   total?: never;
   page?: never;
+  unread?: never;
   onPageChange?: never;
   /** 値が変わったら 1 頁目に戻る（探し直すたびに変える） */
   resetKey?: string | number;
@@ -52,6 +53,8 @@ type AllRows = {
 type PagedRows = {
   total: number;
   page: number;
+  /** 探したが読み込めなかった。0 件とは言わない */
+  unread: boolean;
   onPageChange: (page: number) => void;
   resetKey?: never;
   /** fit のとき、区画に入る件数が決まったときと変わったときに呼ぶ。呼び出し側は pageSize を替え、今の 1 行目が入るページを出す */
@@ -117,7 +120,7 @@ const SORT_MARKS = { ascending: ` ${SYMBOLS.昇順}`, descending: ` ${SYMBOLS.�
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
-    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
+    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, unread = false, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
     overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange,
   } = props;
@@ -434,7 +437,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   {scroll ? `全 ${formatQuantity(count, " 件")}${typeof scroll === "string" ? `（${scroll}）` : ""}` : <>{formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜{formatQuantity(Math.min(count, from + shown.length - 1), "件目")}</>}
                 </p>
               )}
-              {!over && count === 0 && <p>{message("MSG-C10", { 対象: subject }).text}</p>}
+              {!over && count === 0 && <p>{unread ? message("MSG-C27").text : message("MSG-C10", { 対象: subject }).text}</p>}
             </>
           )}
         </div>

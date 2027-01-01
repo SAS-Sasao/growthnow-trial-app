@@ -88,11 +88,13 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   };
 
   const reload = () => {
-    record.reload(() => {
-      operations.clearChecks();
-      draft.reset();
-      if (listed) void list.reload();
-    });
+    record.reload(
+      () => {
+        operations.clearChecks();
+        draft.reset();
+      },
+      () => (listed ? list.reload() : undefined),
+    );
   };
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
@@ -132,6 +134,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
               onPageChange={list.goPage}
               loading={list.loading}
               overLimit={list.over}
+              unread={list.unread}
               selectedKey={row ? rowKeyOf(row) : null}
               onOpen={(target) => show(keyOf(target))}
               nameOf={nameOf}

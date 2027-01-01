@@ -121,6 +121,7 @@ export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }
       onPageChange={list.goPage}
       loading={list.loading}
       overLimit={list.over}
+      unread={list.unread}
       rowKey={(r) => r.product_code}
       onActivate={props.canOpen ? (r) => navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(r.product_code)}`) : undefined}
     />

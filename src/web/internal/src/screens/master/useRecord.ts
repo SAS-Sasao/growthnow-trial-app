@@ -33,20 +33,28 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   const current = useRef(id);
   current.current = id;
   const asked = useRef("");
+  /** 登録できて、これから開く 1 件 */
+  const created = useRef<{ id: string; read: () => Promise<T> } | null>(null);
   const act = useSubmitOnce((run: () => Promise<void>) => run());
 
   /** 1 回読む。読めなければ、その失敗を返す */
-  const load = async (): Promise<unknown> => {
-    if (!id) return null;
+  const load = async (target = { id, read }): Promise<unknown> => {
+    if (!target.id) return null;
     try {
-      const found = await read();
-      if (current.current !== id) return null;
+      const found = await target.read();
+      if (current.current !== target.id) return null;
       setData(() => found);
-      setReadId(id);
+      setReadId(target.id);
       return null;
     } catch (error) {
-      return current.current === id ? error : null;
+      return current.current === target.id ? error : null;
     }
+  };
+
+  /** 操作の after で、登録できた 1 件へ移る。読むのは操作の後の読み直しなので、失敗しても画面を替えない（DC-250・DC-254） */
+  const openCreated = (next: string, readNext: () => Promise<T>) => {
+    created.current = { id: next, read: readNext };
+    asked.current = next;
   };
 
   useEffect(() => {
@@ -65,7 +73,13 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
         const result = await run();
         const done: Done = typeof result === "string" ? { text: result } : result;
         const others = after?.();
-        const error = (await load()) ?? (await others) ?? null;
+        const opening = created.current;
+        created.current = null;
+        if (opening) current.current = opening.id;
+        const unread = await load(opening ?? undefined);
+        // 読めなくても、読んでいる途中のままにしない
+        if (opening && unread !== null) setReadId(opening.id);
+        const error = unread ?? (await others) ?? null;
         if (error === null) notify({ kind: "完了", ...done });
         else failure.unread(error, done);
       } catch (error) {
@@ -87,10 +101,11 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     if (failedOn(name)) failure.fix(fields);
   };
 
-  /** 「読み直す」を押したとき。読む間は、操作の途中と同じに欄を直せなくする。読めたら after で入れかけを捨てる */
-  const reload = (after?: () => void) =>
+  /** 「読み直す」を押したとき。読む間は、操作の途中と同じに欄を直せなくする。others は一緒に読む一覧。全部読めたら after で入れかけを捨てる */
+  const reload = (after?: () => void, others?: () => Promise<unknown> | undefined) =>
     void act.submit(async () => {
-      const error = await load();
+      const rest = others?.();
+      const error = (await load()) ?? (await rest) ?? null;
       if (error !== null) {
         failure.report(error);
         return;
@@ -117,6 +132,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     errorsOf,
     fix,
     invalid,
+    openCreated,
     failed,
     failures,
     reload,

@@ -182,6 +182,7 @@ function OpenPicker<C extends string, R extends string>({
           rows={found?.result.rows ?? []}
           total={found?.result.total ?? 0}
           page={found?.page ?? 1}
+          unread={false}
           pageSize={PAGE_SIZE}
           onPageChange={(next) => {
             if (found) void run(found.query, next, "page");

@@ -71,6 +71,7 @@ export function useContractPriceTab(props: TabProps & { offices: readonly CodeIt
       onPageChange={list.goPage}
       loading={list.loading}
       overLimit={list.over}
+      unread={list.unread}
       rowKey={rowKeyOf}
       onActivate={props.canOpen ? open : undefined}
     />
