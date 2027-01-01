@@ -7,7 +7,7 @@ import uuid
 
 from playwright.sync_api import expect
 
-from e2e_access_kit import (MESSAGES, button, confirm_dialog, field, log_count, menu_buttons, menu_link, open_screen, psql, q,
+from e2e_access_kit import (MESSAGES, button, close_window, confirm_dialog, field, log_count, menu_buttons, menu_link, open_screen, psql, q,
                             sample_clerk, screen_message, sees, select_user, session_count, settled, shown_text,
                             ui_login, user_row, fill_login)
 from evidence import Evidence
@@ -100,6 +100,7 @@ def test_IT_18_P04(page, make_user):
     menu_link(page, "利用者・権限管理").click()
     register_on_screen(page, login_id)
     expect(page.get_by_text("利用者を登録しました").first).to_be_visible()
+    close_window(page)
     select_user(page, login_id)
     button(page, "役割を割り当てる").click()
     confirm_dialog(page)
@@ -129,6 +130,7 @@ def test_IT_18_P06(page, make_user):
     sent = len(posts)
     shown_after_double = page.get_by_text("がもう登録されています").count()
     assert after_double == 1, f"二度押しの後の利用者 {after_double} 件"
+    close_window(page)
     # 二度押しで 2 回目の誤りの文が出ない作りなら、「新しい利用者を入れる」から同じログイン ID で入れ直して見る
     button(page, "新しい利用者を入れる").click()
     expect(field(page, "ログイン ID").last).to_have_value("")
@@ -194,6 +196,7 @@ def test_IT_18_P08(new_page, make_user):
     ok, actual = sees(mine, screen_message("SC-11", "MSG-02"))
     ev.expect(mine, 2, ok, actual)
     # 一覧は利用状態を指定なしにして選び直す
+    close_window(it)
     select_user(it, target.login_id)
     button(it, "利用者を再開").click()
     expect(it.get_by_text(screen_message("SC-22", "MSG-07"))).to_be_visible()
