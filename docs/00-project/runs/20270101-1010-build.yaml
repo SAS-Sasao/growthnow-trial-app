@@ -21,7 +21,8 @@ red_allow:
   - {test: "tests/unit/master/org/test_master_org_calendar_range.py::test_UT_1649_範囲の外の年は暦を返さない[10000]", reason: "同上"}
   - {test: "tests/unit/master/party/test_master_party_billing_lock.py::test_UT_1673_締めが請求先の行を持っている間の変更は混み合いで断る", reason: "請求先の変更は実装の前から先に請求先の行を取っている。締め日区分でない項目の変更でも守られることを固定する"}
   - {test: "tests/unit/api_common/test_api_unknown_item.py::test_UT_1661_APIの定義は本文に無い項目を許さない", reason: "UT-1661 の期待の後半（どの API も openapi.yaml の本文が additionalProperties: false）は、spec/v4 の API の定義がそうなっているので実装の前から通る。定義が緩むのを止めるために固定する"}
-loop_allow: []
+loop_allow:
+  - {rule: DL2, commit: 873f5fe, reason: "画面の共通部品（src/web）の整理で、画面の試験（screen_operation の一覧）は先に確定している。サーバーの側の試験の一覧は、別の担当の枝を取り込んだ後に作ったので、順が前後して見える。この commit はサーバーの側の実装を変えていない"}
 escalations:
   - {what: "UT-1478（DC-188）は要求に mfa_required を付けて登録する期待だが、DC-218 では要求に無い項目として 400 になる。仕様の改版が要る。試験と仕様は変えていない"}
 changed_ids: []
