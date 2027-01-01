@@ -54,6 +54,9 @@ class User(Sheet):
         self.data = {**self.data, "employee": employee, "version": self.data["version"] + 1}
         return 200, {}
 
+    def box(self, page, name):
+        return field(entry(page), self.values[name][0])
+
     def ready(self, page):
         rows(page).first.click()
         expect(entry(page)).to_contain_text("U0000009")
@@ -145,7 +148,7 @@ def test_処理の途中は_選ぶ欄とチェックとほかの行も変えら�
     case.edit(page, "基本")
     server.hold = {"PUT"}
     press(page, "F9")
-    kind, stock = field(basic, "医療機関種別"), field(basic, "預託在庫有無")
+    kind, stock = field(basic, "医療機関種別"), basic.get_by_role("checkbox", name="預託在庫有無")
     assert locked(kind) and locked(stock)
     kind.focus()
     page.keyboard.press("ArrowDown")
