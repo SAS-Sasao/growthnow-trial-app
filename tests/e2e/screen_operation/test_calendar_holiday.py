@@ -23,7 +23,7 @@ def test_営業日に祝日名を入れると休みになり_営業日に戻す�
     day = main.get_by_role("checkbox", name=re.compile("営業日$"), checked=True).first.get_attribute("aria-label").split()[0]
     business = main.get_by_role("checkbox", name=f"{day} 営業日", exact=True)
     name = main.get_by_label(f"{day} の祝日名", exact=True)
-    row = main.get_by_role("row").filter(has=business)
+    row = main.get_by_role("row").filter(has=page.get_by_role("checkbox", name=f"{day} 営業日", exact=True))
     changed = bottom_bar(page).get_by_text("変えた日 1 日（1 月）", exact=True)
     before = color(row)
     expect(changed).to_have_count(0)

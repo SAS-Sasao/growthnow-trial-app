@@ -193,6 +193,9 @@ def _changing(work):
     page = work.page
     expect(page).to_have_url(re.compile(f"code={work.made.code}$"))
     expect(page.get_by_role("main")).to_contain_text(work.made.code)
+    # 登録しても開いているタブは変わらない（PA-27）。変更のボタンは、営業事務が直せる基本のタブで見る
+    expect(tab(page, "請求の設定")).to_have_attribute("aria-selected", "true")
+    open_tab(page, "基本")
     expect(control(page, "医療機関を変更")).to_be_visible()
     expect(button(page, "医療機関を登録")).to_have_count(0)
 
