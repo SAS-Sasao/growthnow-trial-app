@@ -7,7 +7,7 @@ import uuid
 
 from playwright.sync_api import expect
 
-from e2e_access_kit import (MESSAGES, NEW_PASSWORD, PASSWORD, URLS, button, compose, confirm_dialog, field, fill_login,
+from e2e_access_kit import (MESSAGES, NEW_PASSWORD, PASSWORD, URLS, button, close_window, compose, confirm_dialog, field, fill_login,
                             log_count, mail_count, mailed_password, mails_to, menu_link, open_screen, psql, q, reset_link, route,
                             sample_clerk, screen_message, sees, select_user, session_count, ui_login, user_row)
 from evidence import Evidence
@@ -244,6 +244,7 @@ def test_IT_21_P09(new_page, new_api, make_user):
     notice, actual = sees(mine, MESSAGES["PASSWORD_CHANGE_REQUIRED"])
     ev.step(mine, 2)
     ev.expect(mine, 2, notice, actual)
+    close_window(mine)
     user.password = temporary
     api = new_api("portal", user)
     response = api.call("POST", "/api/portal/orders", {"lines": []})
