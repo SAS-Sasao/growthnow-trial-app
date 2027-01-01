@@ -1,7 +1,8 @@
-// PA-24 メニューの行・PA-25 よく使う機能・PA-26 パスワードの欄の見本。値はすべて架空
-import { useState } from "react";
+// PA-24 メニューの行・PA-25 よく使う機能・PA-26 パスワードの欄・PA-27 区画のタブの見本。値はすべて架空
+import { useId, useState } from "react";
 import { PasswordField } from "../../parts/Fields";
 import { MenuContext, MenuEntries, type MenuData } from "../../parts/MenuEntries";
+import { SectionTabs, TabPanel } from "../../parts/SectionTabs";
 
 const SAMPLE: MenuData = {
   menu: [
@@ -49,4 +50,26 @@ export function FavoritesSample() {
 export function PasswordFieldSample() {
   const [password, setPassword] = useState("");
   return <PasswordField label="パスワード" value={password} onChange={setPassword} autoComplete="current-password" />;
+}
+
+const TABS = [
+  { name: "基本" },
+  { name: "請求先", input: true },
+  { name: "納品先", errors: 2 },
+  { name: "販売許可", disabled: true },
+];
+
+export function SectionTabsSample() {
+  const id = useId();
+  const [current, setCurrent] = useState("基本");
+  return (
+    <div>
+      <SectionTabs id={id} label="登録の区画" tabs={TABS} current={current} onSelect={setCurrent} note="左右の矢印のキーで移ります" />
+      {TABS.map(({ name }) => (
+        <TabPanel key={name} tabs={id} name={name} current={current}>
+          <p>{name}の区画です。</p>
+        </TabPanel>
+      ))}
+    </div>
+  );
 }
