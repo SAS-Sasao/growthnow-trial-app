@@ -8,7 +8,7 @@ import pytest
 from playwright.sync_api import expect
 from pytest_bdd import given, then, when
 
-from e2e_screen_operation_kit import button, search_area
+from e2e_screen_operation_kit import button, press, search_area
 from test_tab_input_kept import bind, enter
 
 TOTAL = 39
@@ -60,19 +60,15 @@ def _viewing(sign_in):
     page, server = open_logs(sign_in)
     body(page).nth(2).click()
     expect(page.get_by_role("main")).to_contain_text("192.0.2.1")
-    return {"page": page, "server": server, "count": body(page).count(), "calls": len(server.calls)}
+    return {"page": page, "server": server, "count": body(page).count(), "height": page.viewport_size["height"], "calls": len(server.calls)}
 
 
-@when("情報システム部が窓の高さを縮めて元に戻し、ほかの条件を開いて閉じる")
+@when("情報システム部が窓の高さを縮めて元に戻す")
 def _resize(seen):
     page = seen["page"]
     resize(page, 560)
     seen["small"] = body(page).count()
-    resize(page, 633)
-    toggle_more(page)
-    page.wait_for_timeout(300)
-    toggle_more(page)
-    page.wait_for_timeout(300)
+    resize(page, seen["height"])
 
 
 @then("一覧の件数は高さに合わせて変わり、元の件数に戻る")
@@ -82,10 +78,21 @@ def _counts(seen):
     assert keys(seen["page"]) == [f"K{n:03}" for n in range(1, seen["count"] + 1)]
 
 
-@then("探し直しは起きず、見ている中身は開いたまま残る")
-def _no_search(seen):
-    assert len(seen["server"].calls) == seen["calls"]
+@then("見ている中身は開いたまま残る")
+def _still_open(seen):
     expect(seen["page"].get_by_role("main")).to_contain_text("192.0.2.1")
+
+
+@then("中身を閉じてほかの条件を開いて閉じるまで、探し直しは一度も起きない")
+def _no_search(seen):
+    page = seen["page"]
+    press(page, "Esc")
+    for _ in range(2):
+        before = body(page).count()
+        toggle_more(page)
+        expect(body(page)).not_to_have_count(before)
+    expect(body(page)).to_have_count(seen["count"])
+    assert len(seen["server"].calls) == seen["calls"]
 
 
 @pytest.mark.e2e
