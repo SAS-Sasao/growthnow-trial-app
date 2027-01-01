@@ -10,8 +10,8 @@ export interface ListSearchOptions<C, Row> {
   /** 画面の既定の条件 */
   defaults: () => C;
   fetch: (cond: C, page: number) => Promise<{ items: Row[]; total: number }>;
-  /** 件数の上限超えのほかの失敗 */
-  onError: (error: unknown) => void;
+  /** 件数の上限超えのほかの失敗。on は、画面を開いたとき（open）か、探したとき（search）か */
+  onError: (error: unknown, on: "open" | "search") => void;
   /** 探し始めるとき（開いている 1 件を閉じるなど） */
   onStart?: () => void;
   /** false の間は探さない（まだ開いていないタブ）。true になったときに 1 回目を探す */
@@ -28,7 +28,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   // 操作の後の読み直しが、その間に探し直した条件を戻さないように、最後に探した条件を持つ
   const latest = useRef(query);
 
-  const run = async (next: { cond: C; page: number }) => {
+  const run = async (next: { cond: C; page: number }, on: "open" | "search" = "search") => {
     const current = ++turn.current;
     latest.current = next;
     setQuery(next);
@@ -41,7 +41,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
       if (current !== turn.current) return;
       const over = error instanceof ApiError && error.code === "RESULT_LIMIT_OVER";
       setList({ rows: [], total: 0, over });
-      if (!over) onError(error);
+      if (!over) onError(error, on);
     } finally {
       if (current === turn.current) setLoading(false);
     }
@@ -50,7 +50,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   useEffect(() => {
     if (started.current || !enabled) return;
     started.current = true;
-    void run(latest.current);
+    void run(latest.current, "open");
     // 使い始めたときの 1 回だけ
   }, [enabled]);
 

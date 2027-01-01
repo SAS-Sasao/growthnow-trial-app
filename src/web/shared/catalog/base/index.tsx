@@ -3,6 +3,7 @@ import type { CatalogPage } from "../types";
 import { EntryFormSample, NoticeTextSample, SearchLabelSample, SectionSample, TextBlockSample } from "./entry";
 import { Formats, Messages, Statuses, Tokens } from "./foundations";
 import { MenuRowsSample, PasswordFieldSample } from "./menu";
+import { MessageWindowSample } from "./windows";
 import {
   ActionBarSample,
   AppShellSample,
@@ -39,7 +40,8 @@ export const basePages: CatalogPage[] = [
   { path: "pa-16", title: "項目の表示", group: "表示", element: <FieldListSample /> },
   { path: "pa-19", title: "案内の区画", group: "表示", element: <GuideSample /> },
   { path: "pa-01", title: "操作の帯", group: "操作と知らせ", element: <ActionBarSample /> },
-  { path: "pa-07", title: "知らせと確認の窓", group: "操作と知らせ", element: <MessageSample /> },
+  { path: "pa-07", title: "画面の中の知らせ", group: "操作と知らせ", element: <MessageSample /> },
+  { path: "pa-23", title: "メッセージの窓", group: "操作と知らせ", element: <MessageWindowSample /> },
   { path: "pa-08", title: "同時に操作したときの扱い", group: "操作と知らせ", element: <ConflictSample /> },
   { path: "pa-11", title: "読み込み中", group: "操作と知らせ", element: <LoadingSample /> },
   { path: "pa-12", title: "権限での出し分け", group: "操作と知らせ", element: <PermittedSample /> },

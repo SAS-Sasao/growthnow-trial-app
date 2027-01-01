@@ -106,7 +106,7 @@ export function BusinessCalendarScreen() {
       failure.invalid();
       return;
     }
-    discard.guard({ confirmLabel: "捨てて出す", cancelLabel: "出さない" }, () => void load(Number(year), center));
+    discard.guard(() => void load(Number(year), center));
   };
 
   const save = (call: (shown: Calendar) => Promise<unknown>, part: keyof CalendarEdits) => {

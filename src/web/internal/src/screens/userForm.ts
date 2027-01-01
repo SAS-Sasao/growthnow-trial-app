@@ -37,6 +37,19 @@ export const EMPTY_FORM: UserForm = {
   roles: [],
 };
 
+/** サーバーが誤りを返すときの項目の名前 */
+export const API_NAMES: Partial<Record<keyof UserForm, string>> = {
+  loginId: "login_id",
+  employeeNo: "employee_no",
+  employeeName: "employee_name",
+  officeCode: "office_code",
+  retiredOn: "retired_on",
+  contactName: "contact_name",
+  contactEmail: "email",
+  institutionCode: "institution_code",
+  roles: "role_codes",
+};
+
 export function formOf(detail: UserDetail): UserForm {
   const { employee, contact } = detail;
   return {

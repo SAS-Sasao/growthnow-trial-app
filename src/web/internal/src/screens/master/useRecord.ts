@@ -45,9 +45,9 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
       setFailedBlock("");
       try {
         const done = await run();
-        notify({ kind: "完了", text: done });
         after?.();
         await reload();
+        notify({ kind: "完了", text: done });
       } catch (error) {
         setFailedBlock(block);
         const found = typeof texts !== "function" ? texts : error instanceof ApiError ? texts(error) : {};

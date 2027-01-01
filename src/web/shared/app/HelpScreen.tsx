@@ -1,7 +1,6 @@
 // SC-34 ヘルプ・問合せ窓口。開いた元の画面は隠して残すので（AppRoot）、戻ると入力の途中へ戻れる
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, type Location } from "react-router";
-import { message } from "../messages";
 import type { Action } from "../parts/ActionBar";
 import { FieldList } from "../parts/FieldList";
 import { SelectField } from "../parts/Fields";
@@ -9,6 +8,7 @@ import { TableSkeleton } from "../parts/Loading";
 import { TextBlock } from "../parts/TextBlock";
 import { GuidePage } from "../patterns/forms";
 import { isDirty } from "./dirty";
+import { DISCARD_BACK } from "./discard";
 import { ErrorGuide } from "./ErrorGuide";
 import { useFailure } from "./failure";
 import { cachedHelp, loadHelp } from "./helpData";
@@ -52,7 +52,7 @@ export function HelpScreen({ from }: { from?: Location }) {
       onClick: () => navigate("/menu"),
       confirm:
         from && isDirty(from.pathname)
-          ? { message: message("MSG-C12").text, confirmLabel: "捨てて戻る", cancelLabel: "戻らない" }
+          ? DISCARD_BACK
           : undefined,
     });
   }

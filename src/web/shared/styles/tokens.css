@@ -35,7 +35,7 @@
 
   --font-大: 20px;
   --font-中: 15px;
-  --font-小: 13px;
+  --font-小: 14px;
   --font-携帯: 16px;
 
   --space-狭い: 4px;
@@ -43,17 +43,17 @@
   --space-広い: 16px;
   --space-区画の間: 24px;
 
-  --size-行の高さ: 32px;
+  --size-行の高さ: 28px;
   --size-押す所の最小: 24px;
   --size-指で押す所: 44px;
   --size-角の丸み: 2px;
   --size-罫線の太さ: 1px;
   --size-焦点の枠の太さ: 2px;
 
-  /* 画面の側（社内・医療機関向け）で替わる値。部品はこの 3 つを引く */
+  /* 携帯の幅と指で触る端末で替わる値。部品はこの 3 つを引く */
   --ui-字: var(--font-小);
   --ui-押す所: var(--size-押す所の最小);
-  --ui-欄の高さ: calc(var(--size-押す所の最小) + var(--space-狭い));
+  --ui-欄の高さ: var(--size-行の高さ);
 }
 
 /* 端末が暗い配色の設定のときの値。同じ名前の変数を替える。印刷は明るいまま */
@@ -91,8 +91,11 @@
   }
 }
 
-:root[data-side="portal"] {
-  --ui-字: var(--font-携帯);
-  --ui-押す所: var(--size-指で押す所);
-  --ui-欄の高さ: var(--size-指で押す所);
+/* 社内向けも医療機関向けも同じ。携帯の幅は 720px 以下 */
+@media (max-width: 720px), (pointer: coarse) {
+  :root {
+    --ui-字: var(--font-携帯);
+    --ui-押す所: var(--size-指で押す所);
+    --ui-欄の高さ: var(--size-指で押す所);
+  }
 }

@@ -22,7 +22,7 @@
 .table th,
 .table td {
   height: var(--size-行の高さ);
-  padding: var(--space-狭い) var(--space-標準);
+  padding: 0 var(--space-標準);
   text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;

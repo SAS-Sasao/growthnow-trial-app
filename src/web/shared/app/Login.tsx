@@ -1,5 +1,5 @@
 // SC-11 ログイン。手元の代わりの部品ではログイン ID とパスワードをこの画面で受け、本番は認証の基盤の画面へ送る
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { message } from "../messages";
 import { useSubmitOnce } from "../parts/Concurrency";
@@ -9,6 +9,7 @@ import { Message } from "../parts/Message";
 import { LoginPage } from "../patterns/forms";
 import { ApiError, request } from "./api";
 import type { ScreenText } from "./failure";
+import { useNotify } from "./notify";
 import { useSession } from "./session";
 import type { LocalLoginResult } from "./types";
 
@@ -38,6 +39,7 @@ const REASONS: Readonly<Record<string, ScreenText>> = {
 export function LoginScreen({ audience }: { audience: string }) {
   const { side, refresh } = useSession();
   const navigate = useNavigate();
+  const notify = useNotify();
   const [params] = useSearchParams();
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
@@ -72,6 +74,10 @@ export function LoginScreen({ audience }: { audience: string }) {
   });
 
   const reason = params.get("reason");
+  useEffect(() => {
+    // 期限切れは窓で知らせ、閉じた後も同じ文を区画に残す（PA-07）
+    if (reason === "UNAUTHENTICATED") notify({ kind: "注意", id: "MSG-C06", text: message("MSG-C06").text, returnTo: "ログイン ID" });
+  }, [reason, notify]);
   const shown = result ?? (reason ? (REASONS[reason] ?? REASONS.LOGIN_FAILED) : null);
   let notice: ReactNode = null;
   if (shown) notice = <Message key={shown.text} kind={shown.kind} text={shown.text} />;

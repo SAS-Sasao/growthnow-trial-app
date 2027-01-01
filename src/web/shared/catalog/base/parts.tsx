@@ -12,11 +12,11 @@ import { CheckField, DateField, MultiSelectField, NumberField, PasswordField, Se
 import { Code, DateText, DateTimeText, Flag, Money, Quantity } from "../../parts/Formats";
 import { GuidePanel } from "../../parts/GuidePanel";
 import { Progress, TableSkeleton } from "../../parts/Loading";
-import { ConfirmDialog, Message, ToastRegion, useToasts } from "../../parts/Message";
+import { Message } from "../../parts/Message";
 import { NoticeCounts, type NoticeCount } from "../../parts/NoticeCounts";
 import { Permitted } from "../../parts/Permitted";
 import { StatusMark } from "../../parts/StatusMark";
-import { message, messageForCode } from "../../messages";
+import { message } from "../../messages";
 import { APPROVAL_STATUSES, LICENSE_EXPIRIES, ORDER_LINE_STATUSES, SALES_STATUSES, TRADE_STATUSES } from "../../statuses";
 import { postalCodeError } from "../../validation";
 import styles from "../Catalog.module.css";
@@ -32,8 +32,8 @@ export function ActionBarSample() {
       onClick: () => setLast("受注を取り消す"),
       confirm: {
         message: message("MSG-C11", { 対象: "受注", 番号: "000000000120" }).text,
-        confirmLabel: "受注を取り消す",
-        cancelLabel: "取り消さない",
+        confirmLabel: "はい（取り消す）",
+        cancelLabel: "いいえ（取り消さない）",
       },
     },
     { id: "copy", kind: "normal", label: "内容を写して新しく入力", onClick: () => setLast("内容を写して新しく入力") },
@@ -51,54 +51,13 @@ export function ActionBarSample() {
 }
 
 export function MessageSample() {
-  const { toasts, show, dismiss } = useToasts();
-  const [asking, setAsking] = useState(false);
-  const [answer, setAnswer] = useState("");
   return (
-    <>
-      <section className={styles.section}>
-        <h2>画面の右上に出す知らせ</h2>
-        <p>完了は 5 秒で消えます。注意とエラーは閉じるまで残ります。</p>
-        <div className={styles.row}>
-          <button type="button" onClick={() => show(messageForCode("DUPLICATE_REQUEST"))}>
-            注意を出す
-          </button>
-          <button type="button" onClick={() => show(message("MSG-C17"))}>
-            エラーを出す
-          </button>
-          <button type="button" onClick={() => show(message("MSG-C13", { 対象: "受注" }))}>
-            完了を出す
-          </button>
-        </div>
-      </section>
-      <section className={styles.section}>
-        <h2>画面の中に出す知らせ</h2>
-        <Message {...message("MSG-C24")} />
-        <Message {...message("MSG-C09")} />
-      </section>
-      <section className={styles.section}>
-        <h2>確認の窓</h2>
-        <button type="button" onClick={() => setAsking(true)}>
-          入力を捨てて戻る
-        </button>
-        <p role="status">{answer}</p>
-      </section>
-      <ConfirmDialog
-        open={asking}
-        message={message("MSG-C12").text}
-        confirmLabel="入力を捨てて戻る"
-        cancelLabel="入力を続ける"
-        onCancel={() => {
-          setAsking(false);
-          setAnswer("入力を続けます。");
-        }}
-        onConfirm={() => {
-          setAsking(false);
-          setAnswer("入力を捨てました。");
-        }}
-      />
-      <ToastRegion toasts={toasts} onDismiss={dismiss} />
-    </>
+    <section className={styles.section}>
+      <h2>画面の中に出す知らせ</h2>
+      <p>時間がたっても消えません。操作の返事はメッセージの窓で出します。</p>
+      <Message {...message("MSG-C24")} />
+      <Message {...message("MSG-C09")} />
+    </section>
   );
 }
 
