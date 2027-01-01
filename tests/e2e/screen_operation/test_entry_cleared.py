@@ -31,7 +31,8 @@ def no_marks(scope, *names):
         expect(field(scope, name)).to_have_value("")
     scope.page.wait_for_timeout(200)
     expect(scope.locator("[aria-invalid=true]")).to_have_count(0)
-    expect(scope.locator("[data-field-error]")).to_have_count(0)
+    # コードの欄は、読み上げのために文の置き場所だけをいつも置く。中身のある文が無いことを見る
+    expect(scope.locator("[data-field-error]").filter(has_text=re.compile(r"\S"))).to_have_count(0)
 
 
 def institution(server):
