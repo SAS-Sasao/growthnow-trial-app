@@ -101,4 +101,11 @@ input.code {
   [data-names="top"] .root > :not(.label, .row) {
     grid-column: 1 / -1;
   }
+  /* 別の画面の登録では、欄・探すのボタン・名前を 1 行に並べる */
+  [data-names="above"] .row {
+    flex-wrap: nowrap;
+  }
+  [data-names="above"] .row > input.code {
+    flex: none;
+  }
 }

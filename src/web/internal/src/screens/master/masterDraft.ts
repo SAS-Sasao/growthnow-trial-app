@@ -24,7 +24,10 @@ export function useDraft<T extends object>(loaded: T, identity = "") {
     saved: state.saved,
     dirty: !same(state.form, state.saved),
     set: (patch: Partial<T>) => setState((now) => ({ ...now, form: { ...now.form, ...patch } })),
-    reset: () => setState((now) => ({ ...now, form: now.saved })),
+    /** 入れかけを捨てる。keys を渡すと、その項目だけ */
+    reset: (keys?: readonly (keyof T)[]) =>
+      setState((now) => ({ ...now, form: keys ? { ...now.form, ...pick(now.saved, keys) } : now.saved })),
+    dirtyIn: (keys: readonly (keyof T)[]) => keys.some((key) => !same(state.form[key], state.saved[key])),
     /** 送って保存できた項目は入れかけでなくする。次に読んだ値がそのまま入る */
     settle: (keys: readonly (keyof T)[]) => setState((now) => ({ ...now, saved: { ...now.saved, ...pick(now.form, keys) } })),
   };

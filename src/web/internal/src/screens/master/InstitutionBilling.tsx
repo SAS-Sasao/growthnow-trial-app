@@ -1,9 +1,9 @@
-// SC-06 請求の設定の区画。法人一括の請求先を選んだときは、請求先の締め日区分を写して表示だけにする
+// SC-06 請求の設定のタブの中身。法人一括の請求先を選んだときは、請求先の締め日区分を写して表示だけにする
 import { useEffect, useRef, useState } from "react";
-import { CheckField, CodeField, FieldGrid, FieldList, Section, SelectField, choicesOf } from "../../../../shared";
+import { CheckField, CodeField, EntryFact, EntryGrid, EntryWide, SelectField, choicesOf } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import type { Page } from "../../../../shared/app/types";
-import type { PartProps } from "./InstitutionBasic";
+import { yesNo, type PartProps } from "./InstitutionBasic";
 import { billingCodePicker, lookupBilling } from "./masterLookups";
 import { CLOSING_DAY_TYPES, type BillingListRow } from "./masterTypes";
 
@@ -32,21 +32,17 @@ export function BillingSection({ form, set, editable, showErrors, errors, canRea
 
   if (!editable) {
     return (
-      <Section title="請求の設定">
-        <FieldList
-          items={[
-            { label: "請求先", value: `${form.billing} ${name}`.trim() },
-            { label: "締め日区分", value: form.closing },
-            { label: "請求書郵送要否", value: form.invoiceMail ? "はい" : "いいえ" },
-            { label: "ロット番号記載要否", value: form.lotOnInvoice ? "はい" : "いいえ" },
-          ]}
-        />
-      </Section>
+      <EntryGrid>
+        <EntryWide span={3}><EntryFact label="請求先" value={`${form.billing} ${name}`.trim()} /></EntryWide>
+        <EntryFact label="締め日区分" value={form.closing} />
+        <EntryFact label="請求書郵送要否" value={yesNo(form.invoiceMail, "要", "否")} />
+        <EntryFact label="ロット番号記載要否" value={yesNo(form.lotOnInvoice, "要", "否")} />
+      </EntryGrid>
     );
   }
   return (
-    <Section title="請求の設定">
-      <FieldGrid>
+    <EntryGrid>
+      <EntryWide span={3}>
         <CodeField
           label="請求先"
           subject="請求先"
@@ -55,27 +51,28 @@ export function BillingSection({ form, set, editable, showErrors, errors, canRea
           error={errors.billing_code}
           value={form.billing}
           onChange={(billing) => set({ billing })}
-          lookup={lookupBilling((row) => rows.current.set(row.billing_code, row))}
+          lookup={lookupBilling((row) => rows.current.set(row.billing_code, row), true)}
           picker={billingCodePicker}
+          shortPicker
           onResolved={(match) => {
             const row = match ? (rows.current.get(match.code) ?? null) : null;
             setParty(row);
             if (row?.billing_type === "法人一括" && row.closing_day_type) set({ closing: row.closing_day_type });
           }}
         />
-        <SelectField
-          label="締め日区分"
-          required
-          disabled={corporate}
-          hint={corporate ? "請求先の締め日区分です。変えるときは請求先マスタ登録で変えます。" : undefined}
-          error={errors.closing_day_type}
-          options={choicesOf(CLOSING_DAY_TYPES)}
-          value={form.closing}
-          onChange={(closing) => set({ closing })}
-        />
-        <CheckField label="請求書郵送要否" checked={form.invoiceMail} onChange={(invoiceMail) => set({ invoiceMail })} />
-        <CheckField label="ロット番号記載要否" checked={form.lotOnInvoice} onChange={(lotOnInvoice) => set({ lotOnInvoice })} />
-      </FieldGrid>
-    </Section>
+      </EntryWide>
+      <SelectField
+        label="締め日区分"
+        required
+        disabled={corporate}
+        hint={corporate ? "請求先の締め日区分を写しています" : undefined}
+        error={errors.closing_day_type}
+        options={choicesOf(CLOSING_DAY_TYPES)}
+        value={form.closing}
+        onChange={(closing) => set({ closing })}
+      />
+      <CheckField label="請求書郵送要否" text="要" checked={form.invoiceMail} onChange={(invoiceMail) => set({ invoiceMail })} />
+      <CheckField label="ロット番号記載要否" text="要" checked={form.lotOnInvoice} onChange={(lotOnInvoice) => set({ lotOnInvoice })} />
+    </EntryGrid>
   );
 }

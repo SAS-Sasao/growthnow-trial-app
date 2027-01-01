@@ -5,25 +5,37 @@
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
-.head {
+.head,
+.band {
   display: flex;
   flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-広い);
-  min-height: calc(var(--size-行の高さ) + var(--space-狭い));
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
 }
-.head h2 {
+.head {
+  min-height: calc(var(--size-行の高さ) + var(--space-狭い));
+}
+.band {
+  background: var(--color-見出しの面);
+}
+.band .title {
+  padding-inline: var(--space-標準);
+}
+.head h2,
+.band h3 {
   display: flex;
   flex: 1;
   align-items: stretch;
   min-width: 0;
 }
-.head h2:focus-visible {
+.head h2:focus-visible,
+.band h3:focus-visible {
   outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
 }
-.head button {
+.head button,
+.band button {
   margin-inline-end: var(--space-標準);
 }
 .number,
@@ -51,11 +63,31 @@
 }
 .grid {
   display: grid;
+  align-items: start;
   gap: calc(var(--space-狭い) * 2.5) calc(var(--space-狭い) * 7);
 }
 .grid > *,
 .wide {
   min-width: 0;
+}
+.after {
+  margin-top: calc(var(--space-狭い) * 2.5);
+  color: var(--color-補足の文字);
+}
+/* チェックの欄も、名前を上、チェックと添える言葉（有・可・要）を下に置く */
+.grid label:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-焦点の枠の太さ) var(--space-標準);
+}
+.grid label:has(> input[type="checkbox"]) > span:first-of-type {
+  flex: 1 0 100%;
+  order: -1;
+  font-weight: 700;
+}
+.grid label > input[type="checkbox"] {
+  height: var(--ui-欄の高さ);
+  margin: 0;
 }
 .fact {
   min-width: 0;
@@ -83,10 +115,14 @@
   flex-direction: column;
   min-width: 0;
 }
-.side h3 {
+.side h3,
+.aside h3 {
   padding: var(--space-狭い) var(--space-標準);
   background: var(--color-見出しの面);
   border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.side h3:focus-visible {
+  outline-offset: calc(-1 * var(--size-焦点の枠の太さ));
 }
 .sideBody {
   display: flex;
@@ -94,7 +130,48 @@
   gap: var(--space-狭い);
   padding: var(--space-標準) calc(var(--space-狭い) * 3);
 }
+.aside > section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.aside p {
+  padding: var(--space-標準);
+  color: var(--color-補足の文字);
+}
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--space-標準) calc(var(--space-狭い) * 7);
+}
+.column,
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-標準) calc(var(--space-狭い) * 4);
+  min-width: 0;
+}
 @media (min-width: 721px) {
+  .columns,
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .aside {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: calc(var(--space-標準) * 53);
+    min-height: 0;
+    border-inline-start: var(--size-罫線の太さ) solid var(--color-罫線);
+  }
+  .aside > section {
+    flex: 1;
+    min-height: 0;
+  }
+  .aside > section > div {
+    border: 0;
+  }
   .sheet {
     flex: 1;
     min-height: 0;
@@ -134,6 +211,10 @@
     min-width: 0;
     min-height: 0;
   }
+  /* 枠は 1 枚の側が持つ */
+  .split > .list > div {
+    border: 0;
+  }
   .side {
     --名前の列: calc(var(--space-標準) * 21 + var(--size-焦点の枠の太さ));
     display: flex;
@@ -153,5 +234,13 @@
     grid-template-columns: var(--名前の列) minmax(0, 1fr);
     align-items: center;
     gap: var(--space-標準);
+  }
+  /* 単位の付く短い数の欄は、単位を右に続ける */
+  .columns input[size]:has(+ span) {
+    width: calc(var(--space-標準) * 8);
+  }
+  /* 11 の欄が全部誤りになっても、送らずに収める */
+  .columns [data-field-error] {
+    line-height: 1.3;
   }
 }

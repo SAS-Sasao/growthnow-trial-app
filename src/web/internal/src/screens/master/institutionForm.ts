@@ -107,16 +107,38 @@ function body(f: InstitutionForm) {
 export const createBody = (f: InstitutionForm) => ({ institution_code: f.code, ...body(f) });
 export const updateBody = (f: InstitutionForm, version: number) => ({ version, ...body(f) });
 
-/** keys の項目に欠けか形の誤りがあるか（API-040・041 の必須と画面の確認） */
-export function hasProblem(f: InstitutionForm, keys: readonly FormKey[]): boolean {
+/** API の項目の名前。返った誤りを欄の下に出し、タブごとに数えるために使う */
+export const API_NAMES: Readonly<Record<FormKey, string>> = {
+  code: "institution_code",
+  name: "institution_name",
+  kana: "institution_name_kana",
+  type: "institution_type",
+  office: "office_code",
+  salesRep: "sales_rep_no",
+  postalCode: "postal_code",
+  address: "address",
+  phone: "phone_no",
+  consignment: "consignment_enabled",
+  tradeStatus: "trade_status",
+  stoppedOn: "trade_stopped_on",
+  webOrder: "web_order_enabled",
+  edi: "edi_enabled",
+  ediCode: "edi_partner_code",
+  billing: "billing_code",
+  closing: "closing_day_type",
+  invoiceMail: "invoice_mail_required",
+  lotOnInvoice: "lot_on_invoice",
+};
+
+/** keys のうち、欠けか形の誤りがある項目（API-040・041 の必須と画面の確認） */
+export function problems(f: InstitutionForm, keys: readonly FormKey[]): FormKey[] {
   const required: FormKey[] = ["code", "name", "kana", "type", "office", "billing", "closing", "tradeStatus"];
   if (f.edi) required.push("ediCode");
   if (f.tradeStatus === "取引停止") required.push("stoppedOn");
-  const missing = required.some((key) => keys.includes(key) && f[key] === "");
-  const broken = [
-    keys.includes("kana") && fullKanaError(f.kana),
-    keys.includes("postalCode") && postalCodeError(f.postalCode),
-    keys.includes("phone") && phoneNumberError(f.phone),
-  ].some(Boolean);
-  return missing || broken;
+  const broken: Partial<Record<FormKey, string | undefined>> = {
+    kana: fullKanaError(f.kana),
+    postalCode: postalCodeError(f.postalCode),
+    phone: phoneNumberError(f.phone),
+  };
+  return keys.filter((key) => (required.includes(key) && f[key] === "") || Boolean(broken[key]));
 }

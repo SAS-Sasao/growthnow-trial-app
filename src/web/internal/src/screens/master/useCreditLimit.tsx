@@ -1,8 +1,8 @@
 // SC-06 与信限度（経理。API-046）
 import { useState } from "react";
-import { FieldGrid, FieldList, NumberField, Section, formatDate, formatMoney, message, numberError } from "../../../../shared";
+import { EntryFact, EntryGrid, NumberField, formatDate, formatMoney, message, numberError } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
-import { institutionUrl, type Block, type BlockContext } from "./block";
+import { institutionUrl, type Block, type BlockContext, type TabSection } from "./block";
 import { userNameOf } from "./masterCodes";
 import { useDraft } from "./masterDraft";
 import type { CodeItem } from "./masterTypes";
@@ -16,53 +16,61 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
   const draft = useDraft({ amount: registered ? String(limit?.credit_limit) : "" });
   const [showErrors, setShowErrors] = useState(false);
   const amount = draft.form.amount;
-  if (!detail) return { view: null, actions: [], dirty: false };
+  const section: TabSection = { tab: "与信限度", view: null, dirty: false, errors: 0 };
+  const revert = () => draft.reset();
+  if (!detail) return { sections: [section], actions: [], revert };
+  const wrong = amount === "" || Boolean(numberError(amount, RULE));
+  const error = context.errorsOf("credit").credit_limit;
 
   const submit = () => {
-    if (amount === "" || numberError(amount, RULE)) {
-      setShowErrors(true);
-      context.invalid();
-      return;
-    }
+    setShowErrors(true);
+    if (wrong) return context.invalid("credit");
     context.operate("credit", async () => {
       await request(institutionUrl(detail.institution_code, "/credit-limit"), {
         method: "PUT",
         body: { version: registered ? limit?.version : undefined, credit_limit: Number(amount) },
       });
-      return message(registered ? "MSG-C14" : "MSG-C13", { 対象: "与信限度" }).text;
+      return {
+        text: message(registered ? "MSG-C14" : "MSG-C13", { 対象: "与信限度" }).text,
+        target: `${detail.institution_name}（${detail.institution_code}）`,
+      };
+    }, {}, () => {
+      draft.settle(["amount"]);
+      setShowErrors(false);
     });
   };
 
-  const shown = [
-    { label: "設定日", value: limit?.set_on && formatDate(limit.set_on) },
-    { label: "設定者", value: userNameOf(employees, limit?.set_by) },
-  ];
-  if (limit?.shared) shown.push({ label: "限度の共有", value: `${limit.member_institution_count ?? ""} 医療機関で共有` });
-
   const view = (
-    <Section title="与信限度">
+    <EntryGrid
+      after={limit?.shared && `この限度は、同じ請求先の ${limit.member_institution_count ?? ""} 医療機関で共有します。`}
+    >
       {editable ? (
-        <FieldGrid>
-          <NumberField
-            label="与信限度額"
-            required
-            showErrors={showErrors}
-            error={context.errorsOf("credit").credit_limit}
-            {...RULE}
-            unit="円"
-            hint={amount && !numberError(amount, RULE) ? `税込 ${formatMoney(amount)}` : "税込"}
-            value={amount}
-            onChange={(next) => draft.set({ amount: next })}
-          />
-        </FieldGrid>
+        <NumberField
+          label="与信限度額"
+          required
+          showErrors={showErrors}
+          error={error}
+          {...RULE}
+          hint={amount && !numberError(amount, RULE) ? `税込 ${formatMoney(amount)}` : "円・税込"}
+          value={amount}
+          onChange={(next) => {
+            draft.set({ amount: next });
+            context.fix(["credit_limit"]);
+          }}
+        />
       ) : (
-        <FieldList items={[{ label: "与信限度額", value: formatMoney(limit?.credit_limit), kind: "number" }]} />
+        <EntryFact label="与信限度額（税込）" value={formatMoney(limit?.credit_limit)} code />
       )}
-      <FieldList items={shown} />
-    </Section>
+      <EntryFact label="設定日" value={limit?.set_on && formatDate(limit.set_on)} code />
+      <EntryFact label="設定者" value={userNameOf(employees, limit?.set_by)} />
+    </EntryGrid>
   );
   const actions: Block["actions"] = editable
-    ? [{ id: "credit", kind: "normal", label: "与信限度を設定", busy: context.busy, onClick: submit }]
+    ? [{ id: "credit", kind: "normal", label: "与信限度を設定", short: "設定", busy: context.busy, onClick: submit }]
     : [];
-  return { view, actions, dirty: editable && draft.dirty };
+  return {
+    sections: [{ ...section, view, dirty: editable && draft.dirty, errors: (showErrors && wrong) || error ? 1 : 0 }],
+    actions,
+    revert,
+  };
 }

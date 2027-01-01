@@ -6,14 +6,15 @@ import { request, type ApiError } from "../../../../shared/app/api";
 import { screenPath } from "../../../../shared/app/paths";
 import { institutionUrl, type Block, type BlockContext, type Texts } from "./block";
 import {
+  API_NAMES,
   BASIC_KEYS,
   BILLING_KEYS,
   EMPTY_INSTITUTION,
   WEB_KEYS,
   createBody,
   formOf,
-  hasProblem,
   merged,
+  problems,
   updateBody,
   type FormKey,
 } from "./institutionForm";
@@ -50,7 +51,8 @@ export function useInstitutionMain(
   const navigate = useNavigate();
   const isNew = detail === null;
   const draft = useDraft(detail ? formOf(detail) : EMPTY_INSTITUTION);
-  const [showErrors, setShowErrors] = useState(false);
+  /** 押した操作が保存する項目。誤りは、その項目にだけ出す */
+  const [asked, setAsked] = useState<readonly FormKey[]>([]);
   const salesAdmin = hasRole(roles, SALES_ADMIN);
   const can = {
     basic: salesAdmin,
@@ -59,25 +61,32 @@ export function useInstitutionMain(
     billing: hasRole(roles, ACCOUNTING) || (isNew && salesAdmin),
   };
   const errors = context.errorsOf("main");
-  const part = { form: draft.form, set: draft.set, showErrors, errors };
+  const part = {
+    form: draft.form,
+    errors,
+    set: (patch: Partial<typeof draft.form>) => {
+      draft.set(patch);
+      context.fix((Object.keys(patch) as FormKey[]).map((key) => API_NAMES[key]));
+    },
+  };
   const editableKeys: FormKey[] = [...(can.basic ? BASIC_KEYS : []), ...(can.web ? WEB_KEYS : [])];
 
   const check = (value: typeof draft.form, keys: readonly FormKey[]) => {
-    if (!hasProblem(value, keys)) return true;
-    setShowErrors(true);
-    context.invalid();
+    setAsked(keys);
+    if (problems(value, keys).length === 0) return true;
+    context.invalid("main");
     return false;
   };
 
   const create = () => {
     if (!check(draft.form, [...BASIC_KEYS, ...WEB_KEYS, ...BILLING_KEYS])) return;
-    const { code, ediCode } = draft.form;
+    const { code, name, ediCode } = draft.form;
     operate(
       "main",
       async () => {
         await request("/api/internal/institutions", { method: "POST", body: createBody(draft.form) });
         navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(code)}`, { replace: true });
-        return message("MSG-C13", { 対象: "医療機関" }).text;
+        return { text: message("MSG-C13", { 対象: "医療機関" }).text, target: `${name}（${code}）` };
       },
       createTexts(ediCode),
     );
@@ -91,32 +100,47 @@ export function useInstitutionMain(
       "main",
       async () => {
         await request(institutionUrl(detail.institution_code), { method: "PUT", body: updateBody(value, detail.version) });
-        return message("MSG-C14", { 対象: subject }).text;
+        return { text: message("MSG-C14", { 対象: subject }).text, target: `${value.name}（${value.code}）` };
       },
       { ...BASE_TEXTS, DUPLICATE_KEY: EDI_DUPLICATE },
-      () => draft.settle(keys),
+      () => {
+        draft.settle(keys);
+        setAsked([]);
+      },
     );
   };
 
   const actions: Block["actions"] = [];
   const busy = context.busy;
   if (isNew) {
-    actions.push({ id: "create", kind: "normal", label: "医療機関を登録", busy, onClick: create });
+    actions.push({ id: "create", kind: "normal", label: "医療機関を登録", short: "登録", busy, onClick: create });
   } else {
     if (editableKeys.length > 0) {
-      actions.push({ id: "change", kind: "normal", label: "医療機関を変更", busy, onClick: () => update(editableKeys, "医療機関") });
+      actions.push({ id: "change", kind: "normal", label: "医療機関を変更", short: "変更", busy, onClick: () => update(editableKeys, "医療機関") });
     }
     if (can.billing) {
-      actions.push({ id: "billing", kind: "normal", label: "請求の設定を変更", busy, onClick: () => update(BILLING_KEYS, "請求の設定") });
+      actions.push({ id: "billing", kind: "normal", label: "請求の設定を変更", short: "変更", busy, onClick: () => update(BILLING_KEYS, "請求の設定") });
     }
   }
 
-  const view = (
-    <>
-      <BasicSection {...part} editable={can.basic} isNew={isNew} offices={offices} employees={employees} />
-      <WebSection {...part} editable={can.web} />
-      <BillingSection {...part} editable={can.billing} canRead={hasRole(roles, ACCOUNTING, SALES_ADMIN)} />
-    </>
-  );
-  return { view, actions, dirty: draft.dirty };
+  const shown = (keys: readonly FormKey[]) => keys.some((key) => asked.includes(key));
+  const state = (keys: readonly FormKey[], editable: boolean) => {
+    const wrong = new Set(problems(draft.form, keys.filter((key) => asked.includes(key))));
+    for (const key of keys) if (errors[API_NAMES[key]]) wrong.add(key);
+    return { dirty: editable && draft.dirtyIn(keys), errors: editable ? wrong.size : 0 };
+  };
+  const sections: Block["sections"] = [
+    {
+      tab: "基本",
+      view: <BasicSection {...part} showErrors={shown(BASIC_KEYS)} editable={can.basic} isNew={isNew} offices={offices} employees={employees} />,
+      ...state(BASIC_KEYS, can.basic),
+    },
+    { tab: "Web 注文と EDI", view: <WebSection {...part} showErrors={shown(WEB_KEYS)} editable={can.web} />, ...state(WEB_KEYS, can.web) },
+    {
+      tab: "請求の設定",
+      view: <BillingSection {...part} showErrors={shown(BILLING_KEYS)} editable={can.billing} canRead={hasRole(roles, ACCOUNTING, SALES_ADMIN)} />,
+      ...state(BILLING_KEYS, can.billing),
+    },
+  ];
+  return { sections, actions, revert: () => draft.reset(asked) };
 }
