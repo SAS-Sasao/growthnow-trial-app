@@ -18,10 +18,11 @@ import {
   USER_STATUSES,
   USER_TYPES,
   choicesOf,
-  dayEndJst,
-  dayStartJst,
   formatDate,
   formatDateTime,
+  minuteEndJst,
+  minuteStartJst,
+  nowJst,
   todayJst,
   userPicker,
   yearsBefore,
@@ -54,7 +55,7 @@ interface Conditions {
 const TYPES = ["登録", "変更", "取り消し", "出力", "参照", "ログイン", "ログアウト"];
 const fiveYearsAgo = () => yearsBefore(todayJst(), 5);
 const defaults = (): Conditions => ({
-  range: { from: todayJst(), to: todayJst() },
+  range: { from: `${todayJst()}T00:00`, to: nowJst() },
   login: "",
   user: null,
   types: [],
@@ -108,8 +109,8 @@ const picker: CodePicker<Picker["conditions"][number]["key"], Picker["columns"][
 
 function paramsOf(c: Conditions): Query {
   return {
-    operated_at_from: dayStartJst(c.range.from),
-    operated_at_to: dayEndJst(c.range.to),
+    operated_at_from: minuteStartJst(c.range.from),
+    operated_at_to: minuteEndJst(c.range.to),
     user_id: c.user?.id,
     operation_type: c.types,
     result: c.result,
@@ -122,8 +123,8 @@ function paramsOf(c: Conditions): Query {
 
 function rangeError({ from, to }: DateRange): string | undefined {
   if (!from || !to) return "操作日時の「から」と「まで」を入れてください。";
-  if (from > to) return "「まで」は「から」以後の日を入れてください。";
-  if (from <= fiveYearsAgo()) return `${formatDate(fiveYearsAgo())} より後の日を入れてください。`;
+  if (from > to) return "「まで」は「から」以後の日時を入れてください。";
+  if (from.slice(0, 10) <= fiveYearsAgo()) return `${formatDate(fiveYearsAgo())} より後の日を入れてください。`;
   return undefined;
 }
 
@@ -176,7 +177,9 @@ export function OperationLogsScreen() {
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement("a");
     link.href = url;
-    link.download = `操作記録_${query.cond.range.from}_${query.cond.range.to}.csv`;
+    // ファイルの名前に使えない「:」を除く
+    const { from, to } = query.cond.range;
+    link.download = `操作記録_${from}_${to}.csv`.replaceAll(":", "");
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -230,7 +233,7 @@ export function OperationLogsScreen() {
           searching={logs.searching}
           onSearch={submit}
           onClear={clear}
-          dateRanges={[{ label: "操作日時", value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
+          dateRanges={[{ label: "操作日時", time: true, value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
           more={{
             values: moreOf(cond),
             defaults: moreOf(defaults()),
@@ -265,7 +268,6 @@ export function OperationLogsScreen() {
           <CodeField
             label="利用者"
             subject="利用者"
-            hint="氏名も可"
             value={cond.login}
             onChange={(login) => setCond({ ...cond, login, user: cond.user?.login === login ? cond.user : null })}
             lookup={lookupUser}
