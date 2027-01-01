@@ -80,3 +80,19 @@ def test_読めない値は入れたまま残す(sign_in, typed):
     box.press("Tab")
     expect(box).to_have_value(typed)
     expect(box).to_have_attribute("aria-invalid", "true")
+
+
+@pytest.mark.e2e
+def test_窓を閉じて欄へ戻ったときも数字だけになる(sign_in):
+    page = open_limit(sign_in)
+    page.route("**/credit-limit", lambda call: call.fulfill(status=200, content_type="application/json", body="{}"))
+    box = field(page, "与信限度額")
+    box.fill("600000")
+    page.keyboard.press("F9")
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.keyboard.press("Enter")
+    expect(box).to_be_focused()
+    expect(box).to_have_value(re.compile(r"^\d+$"))
+    box.fill("700000")
+    box.press("Tab")
+    expect(box).to_have_value("700,000")
