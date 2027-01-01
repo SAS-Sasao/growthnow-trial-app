@@ -31,7 +31,7 @@ export const nameOf = (items: readonly CodeItem[], code: string | null | undefin
 const INTERNAL_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** 人は決まっているのに、氏名を引けないとき。まだ居ない（承認の前の「－」）のと見分ける */
-const UNNAMED = "氏名を表示できません";
+const UNNAMED = "氏名不明";
 
 /** 利用者 ID（確認者・設定者・入力者・承認者）から社員の氏名。一覧を読み終わるまでは空にする。バッチの行は BATCH のまま出す */
 export const userNameOf = (items: readonly CodeItem[], userId: string | null | undefined): string => {
