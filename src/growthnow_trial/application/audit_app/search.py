@@ -41,6 +41,10 @@ class SearchOperationLogs:
             check_result_limit(total, LIMIT_MESSAGE, limit=CSV_LIMIT if as_csv else SCREEN_LIMIT)
             rows = uow.operation_logs.search(criteria, limit=None if as_csv else size,
                                              offset=0 if as_csv else (page - 1) * size)
+            if as_csv:
+                # 人が読む CSV では、対象データをエンティティの名前で出す(DC-249)。定義に無い値は記録のまま
+                names = uow.operation_logs.entity_names()
+                rows = [{**row, "target_table": names.get(row["target_table"], row["target_table"])} for row in rows]
             RecordOperation(uow.operation_logs, self.clock).record(
                 user_id=actor_id, operation_type=audit.OUTPUT if as_csv else audit.VIEW, function_id="FN-043",
                 target_table="operation_log", operation_detail=f"{total} 件", client_address=client_address)

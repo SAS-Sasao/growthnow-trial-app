@@ -242,3 +242,18 @@ items:
     操作日時の範囲: 2027-10-01〜2027-10-31
     前提: 社員の行、医療機関担当者の行、登録の無いログイン ID nobody の失敗したログインの行（利用者 ID が空）が各 1 件
   expected: はじめの 2 行は利用者の氏名とログイン ID を返す。3 行目は氏名とログイン ID が空で、入力ログイン ID が nobody。CSV にも氏名とログイン ID の列がある
+# ---- 2027-01-01 改訂（DC-249）
+- id: UT-1713
+  target:
+    module: MD-22
+    function: SearchOperationLogs.execute
+  fn:
+  - FN-043
+  technique: 同値分割
+  decided_by:
+  - DC-249
+  input:
+    形: CSV
+    操作日時の範囲: 2027-10-01〜2027-10-31
+    前提: 対象データに、エンティティの定義（specs/design/sales/entities）の全部のテーブルの物理名を 1 件ずつ持つ行と、対象データが空の行、定義に無い値 old_table の行が各 1 件
+  expected: CSV の対象データは、全部の行がエンティティの定義の名前（order_header は「受注ヘッダ」など）。空の行は空、定義に無い値は old_table のまま。同じ条件の JSON の応答の対象データは、テーブルの物理名のまま

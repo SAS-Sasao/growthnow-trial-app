@@ -48,6 +48,12 @@ class SqlOperationLogRepository:
         sql = _WITH_USER.format(logs=sql, order=", ".join(f"l.{n} {d}" for n, d in keys))
         return [dict(row) for row in self.session.execute(text(sql), params).mappings()]
 
+    def entity_names(self) -> dict[str, str]:
+        """テーブルの物理名 → エンティティの名前。名前はエンティティの定義から作った表の注釈(COMMENT ON TABLE)を読む。"""
+        sql = ("SELECT relname, obj_description(oid, 'pg_class') AS name FROM pg_class "
+               "WHERE relkind IN ('r', 'p') AND pg_table_is_visible(oid)")
+        return {row["relname"]: row["name"] for row in self.session.execute(text(sql)).mappings() if row["name"]}
+
     @staticmethod
     def _conditions(criteria: LogCriteria) -> tuple[str, dict]:
         parts, params = [], {}

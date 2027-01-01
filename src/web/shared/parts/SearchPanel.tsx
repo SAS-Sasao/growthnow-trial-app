@@ -66,7 +66,7 @@ export interface SearchPanelProps {
   /** はじめに出す条件に入らない条件 */
   more?: MoreConditions;
   searching?: boolean;
-  /** 「探す」がその画面の主な操作のとき true。Ctrl+Enter でも探す（操作の帯に主が無い画面で使う） */
+  /** 「探す」がその画面の主な操作のとき true。Ctrl+Enter でも探す（操作の帯に主が無い画面で使う）。色は付けない（塗るのは帯の F9 だけ） */
   primary?: boolean;
   /** 今日（yyyy-mm-dd）。渡さなければ日本時間の今日 */
   today?: string;
@@ -237,7 +237,6 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
       <div className={styles.actions}>
         <button
           type="submit"
-          data-variant={primary ? "primary" : undefined}
           aria-keyshortcuts={primary ? "Control+Enter" : undefined}
           aria-disabled={searching}
         >

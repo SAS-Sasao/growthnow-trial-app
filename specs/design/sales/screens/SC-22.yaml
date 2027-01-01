@@ -1,7 +1,7 @@
 # 画面詳細（ux-designer B・設計チームの段 3。2026-12-21 初回の設計）
 id: SC-22
 inquiry: [INQ-207, INQ-208]
-decided_by: [DC-105, DC-106, DC-109, DC-174, DC-177, DC-178, DC-186, DC-188, DC-189, DC-191, DC-192, DC-193, DC-194, DC-200, DC-203, DC-204, DC-205, DC-206]
+decided_by: [DC-105, DC-106, DC-109, DC-174, DC-177, DC-178, DC-186, DC-188, DC-189, DC-191, DC-192, DC-193, DC-194, DC-200, DC-203, DC-204, DC-205, DC-206, DC-248]
 purpose: 情報システム部が利用者（社員・医療機関担当者）を登録・停止・再開し、役割（見られる・できる範囲）を割り当てる。一覧で探して選び、一覧の右の登録の欄で直す
 basis:
   - 役割を付けるのは情報システム部。退職したときは人事の連絡を受けてその日のうちに止める（FN-042 の exceptions）
@@ -50,7 +50,7 @@ search:
   - {name: 利用状態, kind: 選択, maps_to: 利用者.利用状態, type: enum, default: 利用中, note: 値は利用中・停止の 2 つだけなので、どちらか 1 つか指定なしで選ぶ}
   - {name: 所属の医療機関, kind: 一致, maps_to: 医療機関担当者.医療機関, type: string(10), note: 医療機関名・カナで探す小窓（PA-06。API-038）から選ぶ}
   - {name: 所属営業所, kind: 選択, maps_to: 社員.所属営業所, type: string(4)}
-  - {name: 最終ログイン日時, kind: 範囲, maps_to: 利用者.最終ログイン日時, type: timestamp}
+  - {name: 最終ログイン日時, kind: 範囲, maps_to: 利用者.最終ログイン日時, type: timestamp, note: 日付だけで入れ、日の単位で探す（「から」はその日の 0 時から、「まで」はその日の終わりまで）}
 list:
   columns: [利用者区分, 氏名, ログイン ID, 役割, 利用状態, ロック中, 最終ログイン日時]
   sort: [{by: 利用者区分, order: 昇順}, {by: ログイン ID, order: 昇順}]

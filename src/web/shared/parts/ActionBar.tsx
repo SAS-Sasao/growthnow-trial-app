@@ -133,10 +133,10 @@ const watchNarrow = (changed: () => void) => {
 
 export interface ActionBarProps {
   actions: readonly Action[];
-  /** 通常の操作の並びに置く部品（CSV と PDF の出力） */
+  /** 帯の右の端に置く部品（CSV と PDF の出力）。あるときは、右の端の案内の文を出さない */
   tools?: ReactNode;
   keys?: SearchKeys;
-  /** 帯の右の端に出す短い案内。省くと、主な操作があるときに Ctrl+Enter の案内を出す */
+  /** 帯の右の端に出す短い案内。省くと、主な操作があるときに Ctrl+Enter の案内を出す。tools があるときは出さない */
   tip?: string;
   /** ログインの前の画面 */
   anonymous?: boolean;
@@ -284,7 +284,6 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
           {working}
           {!withKeys && primary && button(primary)}
           {middle.map(button)}
-          {tools}
           {danger.map(button)}
           {otherBacks.map(button)}
           {withKeys && keyItems.filter((k) => k.op === "primary").map(keyButton)}
@@ -293,7 +292,11 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
               {reason}
             </span>
           ))}
-          {withKeys && reasons.length === 0 && hint && <span className={styles.tip}>{hint}</span>}
+          {tools ? (
+            <div className={styles.tools}>{tools}</div>
+          ) : (
+            withKeys && reasons.length === 0 && hint && <span className={styles.tip}>{hint}</span>
+          )}
         </div>
       )}
       {dialog}

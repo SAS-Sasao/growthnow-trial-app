@@ -5,6 +5,7 @@ import {
   EntryGrid,
   EntrySplit,
   EntryWide,
+  HistoryTable,
   NumberField,
   SALES_STATUSES,
   SelectField,
@@ -15,7 +16,6 @@ import {
 } from "../../../../shared";
 import { fullKanaError } from "../../../../shared/validation";
 import { PRICE_RULE, endDateOf, endError } from "./edits";
-import { HistoryTable } from "./HistoryTable";
 import { optionsOf } from "./masterCodes";
 import type { CodeItem } from "./masterTypes";
 import { gtinError, type PriceForm, type ProductForm, type StandardPriceRow } from "./productForm";
