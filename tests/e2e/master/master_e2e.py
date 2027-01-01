@@ -41,6 +41,7 @@ def _load(name, path):
 if str(ACCESS) not in sys.path:
     sys.path.append(str(ACCESS))     # access の補助が読み込む evidence を引けるようにする
 base = sys.modules.get("e2e_access_kit") or _load("e2e_access_base", ACCESS / "conftest.py")
+confirm_dialog, close_window = base.confirm_dialog, base.close_window
 
 # access のエビデンスの書き方を、別の読み込みとして master の置き場所に向ける
 ev_module = _load("master_evidence", ACCESS / "evidence.py")

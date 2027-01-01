@@ -83,7 +83,7 @@ export interface WrongShown {
   text: string;
 }
 
-/** 誤りの出ている欄を、画面の並びの順に返す。文は欄の下に出ている物と同じ */
+/** 誤りの出ている欄を、画面の並びの順に返す。開いていないタブの中の欄も数える。文は欄の下に出ている物と同じ */
 export function wrongFields(): WrongShown[] {
   const scope = entry() ?? document.querySelector("main");
   const seen = new Set<Element>();
@@ -91,7 +91,7 @@ export function wrongFields(): WrongShown[] {
   for (const field of scope?.querySelectorAll<HTMLInputElement>("[aria-invalid=true]") ?? []) {
     const group = field.closest("fieldset[aria-describedby]");
     const place = group ?? field;
-    if (seen.has(place) || !shows(field)) continue;
+    if (seen.has(place) || !(shows(field) || field.closest("[role=tabpanel][hidden]"))) continue;
     seen.add(place);
     const name = group ? textOf(group.querySelector("legend")) : (field.getAttribute("aria-label") ?? textOf(field.labels?.[0]));
     const text = textOf(errorOf(field));
