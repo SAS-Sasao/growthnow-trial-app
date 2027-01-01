@@ -45,17 +45,22 @@ export function PasswordChangeScreen() {
     setWrong(null);
     setSent((n) => n + 1);
     failure.clear();
-    if (!current || !next || !confirm) return;
+    if (!current || !next || !confirm) return failure.invalid();
     if (next !== confirm) {
       setWrong("mismatch");
-      return;
+      return failure.invalid();
     }
     try {
       await request("/api/auth/password", { method: "POST", body: { current_password: current, new_password: next } });
     } catch (error) {
       const code = error instanceof ApiError ? error.code : "";
-      if (code === "CURRENT_PASSWORD_MISMATCH") setWrong("current");
-      else if (code === "PASSWORD_POLICY_VIOLATION") setWrong("policy");
+      // 欄の下の文は残し、同じ文を窓でも出して、閉じたら直す欄へ戻る
+      const refuse = (field: "current" | "policy", text: string, returnTo: string) => {
+        setWrong(field);
+        notify({ kind: "エラー", text, returnTo });
+      };
+      if (code === "CURRENT_PASSWORD_MISMATCH") refuse("current", CURRENT_WRONG, "今のパスワード");
+      else if (code === "PASSWORD_POLICY_VIOLATION") refuse("policy", PASSWORD_POLICY, "新しいパスワード");
       else if (code === "ACCOUNT_LOCKED") end("PASSWORD_LOCKED");
       else failure.report(error);
       return;

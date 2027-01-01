@@ -8,7 +8,7 @@ import { PasswordField, TextField } from "../parts/Fields";
 import { Message } from "../parts/Message";
 import { SelfEntryPage } from "../patterns/forms";
 import { ApiError, request } from "./api";
-import type { ScreenText } from "./failure";
+import { useFailure, type ScreenText } from "./failure";
 import { useNotify } from "./notify";
 import { PASSWORD_HINT, PASSWORD_MISMATCH, PASSWORD_POLICY } from "./passwordTexts";
 
@@ -22,6 +22,7 @@ const EXPIRED: ScreenText = { kind: "エラー", text: "このリンクは期限
 export function PasswordResetScreen({ audience }: { audience: string }) {
   const navigate = useNavigate();
   const notify = useNotify();
+  const failure = useFailure();
   // 送るたびに数を変え、パスワードの欄を伏せ字に戻す
   const [sent, setSent] = useState(0);
   const [params, setParams] = useSearchParams();
@@ -40,23 +41,27 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
   const [mismatch, setMismatch] = useState(false);
   const [result, setResult] = useState<ScreenText | null>(null);
 
+  // 失敗は窓で出し、閉じたら直す欄へ戻る
+  const refuse = (text: ScreenText, returnTo?: string) => notify({ kind: "エラー", text: text.text, returnTo });
   const failed = (error: unknown) => {
     const code = error instanceof ApiError ? error.code : "INTERNAL_ERROR";
-    if (code === "PASSWORD_POLICY_VIOLATION") setPolicyError(true);
-    else if (code === "RESET_TOKEN_INVALID") {
-      setResult(EXPIRED);
+    if (code === "PASSWORD_POLICY_VIOLATION") {
+      setPolicyError(true);
+      notify({ kind: "エラー", text: PASSWORD_POLICY, returnTo: "新しいパスワード" });
+    } else if (code === "RESET_TOKEN_INVALID") {
+      refuse(EXPIRED, "ログイン ID");
       setPassword("");
       setConfirm("");
       setShowErrors(false);
       setToken(null);
-    } else if (code === "VALIDATION_ERROR") setResult(message("MSG-C09"));
-    else if (code === "OPERATION_LOG_FAILED") setResult(message("MSG-C07"));
-    else setResult(message("MSG-C17"));
+    } else if (code === "VALIDATION_ERROR") refuse(message("MSG-C09"));
+    else if (code === "OPERATION_LOG_FAILED") refuse(message("MSG-C07"));
+    else refuse(message("MSG-C17"));
   };
 
   const apply = useSubmitOnce(async () => {
     setShowErrors(true);
-    if (!loginId) return;
+    if (!loginId) return failure.invalid();
     setResult(null);
     try {
       await request("/api/auth/password-reset", { method: "POST", body: { login_id: loginId } });
@@ -71,10 +76,10 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
     setPolicyError(false);
     setMismatch(false);
     setSent((n) => n + 1);
-    if (!password || !confirm) return;
+    if (!password || !confirm) return failure.invalid();
     if (password !== confirm) {
       setMismatch(true);
-      return;
+      return failure.invalid();
     }
     setResult(null);
     try {
