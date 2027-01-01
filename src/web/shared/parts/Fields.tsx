@@ -1,6 +1,10 @@
 // PA-15 入力の欄。名前・必須の文字・入れ方の例・欄の下の誤りを同じ形で持つ。誤りの文は validation.ts と同じ
 import {
+  useEffect,
   useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
   useState,
   type FocusEvent,
   type InputHTMLAttributes,
@@ -8,6 +12,7 @@ import {
   type Ref,
   type SelectHTMLAttributes,
 } from "react";
+import { formatQuantity } from "../format";
 import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
 import { FieldError } from "./FieldError";
 import styles from "./Fields.module.css";
@@ -158,11 +163,44 @@ export type NumberFieldProps = FieldCommonProps &
     /** 入れてよい小数の桁数（既定は整数） */
     decimals?: number;
     unit?: string;
+    /** 欄を離れている間だけ 3 桁ごとのカンマを付ける（円の整数の金額）。onChange に渡す値は変えない */
+    commas?: boolean;
     ref?: Ref<HTMLInputElement>;
   };
 
-export function NumberField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, decimals = 0, unit, onBlur, className, ...rest }: NumberFieldProps) {
+/**
+ * 欄に入っているか。窓が閉じて焦点が戻る分は React の onFocus に届かない（画面を組み替えている間の出来事のため）ので、じかに受ける。
+ * 入って値の見せ方が替わると選んでいた所が外れるので、押して入ったとき（押した所に入る）のほかは、Tab と同じに全部を選ぶ
+ */
+function useInside(watch: boolean) {
+  const input = useRef<HTMLInputElement>(null);
+  const pressed = useRef(false);
+  const [inside, setInside] = useState(false);
+  useEffect(() => {
+    const element = input.current;
+    if (!watch || !element) return;
+    const quit = new AbortController();
+    const on = (type: string, run: () => void) => element.addEventListener(type, run, { signal: quit.signal });
+    on("pointerdown", () => (pressed.current = true));
+    on("focus", () => setInside(true));
+    on("blur", () => {
+      pressed.current = false;
+      setInside(false);
+    });
+    return () => quit.abort();
+  }, [watch]);
+  useLayoutEffect(() => {
+    if (inside && !pressed.current) input.current?.select();
+  }, [inside]);
+  return { input, inside };
+}
+
+export function NumberField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, decimals = 0, unit, commas = false, onBlur, className, ref, ...rest }: NumberFieldProps) {
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  const { input, inside } = useInside(commas);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement, [input]);
+  const wrong = numberError(value, { min, max, decimals });
+  const grouped = commas && !inside && value !== "" && !wrong;
   return (
     <FieldShell
       id={id}
@@ -171,17 +209,18 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
       hint={hint}
       hideLabel={hideLabel}
       inputProps={inputProps}
-      error={error ?? requiredError ?? numberError(value, { min, max, decimals })}
+      error={error ?? requiredError ?? wrong}
       after={unit && <span className={styles.unit}>{unit}</span>}
     >
       {(control) => (
         <input
           {...rest}
           {...control}
+          ref={input}
           type="text"
           inputMode={decimals > 0 ? "decimal" : "numeric"}
           className={[styles.number, className].filter(Boolean).join(" ")}
-          value={value}
+          value={grouped ? formatQuantity(value) : value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={(e) => {
             leave();

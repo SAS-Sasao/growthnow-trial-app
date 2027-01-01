@@ -51,7 +51,8 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
           showErrors={showErrors}
           error={error}
           {...RULE}
-          hint={amount && !numberError(amount, RULE) ? `税込 ${formatMoney(amount)}` : "円・税込"}
+          commas
+          hint="円・税込"
           value={amount}
           onChange={(next) => {
             draft.set({ amount: next });
