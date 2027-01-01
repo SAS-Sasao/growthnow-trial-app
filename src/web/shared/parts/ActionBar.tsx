@@ -4,7 +4,7 @@ import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, t
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { items, resolve, type KeyOp, type KeyPress, type ResolvedOp, type ScreenState } from "../screen/KeyBar";
-import { BackSlot } from "./AppShell";
+import { BackSlot, newTabHelp } from "./AppShell";
 import { ConfirmDialog } from "./Message";
 import { NARROW, useShell } from "./ShellProvider";
 import styles from "./ActionBar.module.css";
@@ -177,7 +177,7 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
 
   const run: Partial<Record<ResolvedOp, () => void>> = {
     back: back && (() => press(back)),
-    help: () => window.open(helpTo, "_blank", "noopener"),
+    help: () => window.open(newTabHelp(helpTo), "_blank", "noopener"),
     new: fresh && (() => press(fresh)),
     search: keys.search,
     clear: keys.clear,
@@ -265,7 +265,8 @@ export function ActionBar({ actions, tools, keys = {}, tip, anonymous }: ActionB
             type="button"
             className={styles.back}
             aria-disabled={back.disabledReason || busy ? true : undefined}
-            aria-keyshortcuts="Escape"
+            // ログインの前の画面は、キーの割り当てを知らせない（キーの帯を出さない。SC-31）
+            aria-keyshortcuts={anonymous ? undefined : "Escape"}
             onClick={() => {
               if (!busy) press(back);
             }}

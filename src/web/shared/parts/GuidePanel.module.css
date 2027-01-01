@@ -1,5 +1,7 @@
+/* PA-19 幅 760px の箱。長い語も箱の中で折り返す（SC-33） */
 .panel {
-  max-width: 40em;
+  width: min(760px, 100vw - var(--space-広い) * 2);
+  overflow-wrap: anywhere;
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
@@ -11,14 +13,18 @@
 }
 
 .block,
-.actions,
-.contact {
+.actions {
   padding: var(--space-標準) var(--space-広い);
+}
+
+.block h3 {
+  margin: 0;
+  font-size: var(--ui-字);
 }
 
 .steps {
   margin: 0;
-  padding: 0 var(--space-広い) var(--space-標準) var(--space-区画の間);
+  padding-left: var(--space-区画の間);
 }
 
 .actions {
@@ -31,9 +37,4 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--ui-押す所);
-}
-
-.contact {
-  border-top: var(--size-罫線の太さ) solid var(--color-罫線);
-  color: var(--color-補足の文字);
 }

@@ -18,7 +18,7 @@ import { useMe, useSession } from "./session";
 const CURRENT_WRONG = "今のパスワードが違います。確認して入れ直してください";
 
 export function PasswordChangeScreen() {
-  const { refresh, logout, end } = useSession();
+  const { side, refresh, logout, end } = useSession();
   const me = useMe();
   const navigate = useNavigate();
   const notify = useNotify();
@@ -84,7 +84,16 @@ export function PasswordChangeScreen() {
           : { id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate("/menu") },
       ]}
       sections={
-        <EntryForm label="パスワード" onSubmit={() => void submit()}>
+        <EntryForm
+          label="パスワード"
+          onSubmit={() => void submit()}
+          heading={
+            <>
+              <h2>パスワード</h2>
+              <p>販売管理（{side === "portal" ? "医療機関向け" : "社内向け"}）</p>
+            </>
+          }
+        >
           <PasswordField
             label="今のパスワード"
             value={current}

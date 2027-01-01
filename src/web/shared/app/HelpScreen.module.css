@@ -1,0 +1,39 @@
+/* SC-34 左に使い方、右に問合せの窓口。高さは帯を除いた全部を使う */
+.help {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-標準);
+  min-height: 0;
+  padding-bottom: var(--space-広い);
+}
+.contact {
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--color-面);
+  border: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.contact h2 {
+  padding: var(--space-標準) var(--space-広い);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.contact dl {
+  margin: 0;
+  padding: var(--space-標準) var(--space-広い);
+}
+.contact dt {
+  font-weight: 700;
+}
+.contact dd {
+  margin: 0 0 var(--space-標準);
+}
+@media screen and (max-width: 720px) {
+  .help {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+}
