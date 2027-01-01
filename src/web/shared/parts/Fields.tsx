@@ -319,11 +319,27 @@ export type PasswordFieldProps = FieldCommonProps &
     autoComplete: "current-password" | "new-password";
     /** 画面の側で値を空にしたときに変える。欄を出た扱いを戻し、空の誤りを出さない */
     resetKey?: number;
+    /** 送るたびに変える値。変わると伏せ字に戻す（PA-26） */
+    sendKey?: number;
     ref?: Ref<HTMLInputElement>;
   };
 
-export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, resetKey, ...rest }: PasswordFieldProps) {
-  const [shown, setShown] = useState(false);
+/** 目のアイコン。文字で見せている間は斜めの線を付ける */
+function EyeIcon({ crossed }: { crossed: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {crossed && <path d="M4 20 20 4" />}
+    </svg>
+  );
+}
+
+export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, resetKey, sendKey, ...rest }: PasswordFieldProps) {
+  // 文字で見せた時の印を覚え、送った後・失敗した後は伏せ字に戻る
+  const now = `${resetKey ?? 0}:${sendKey ?? 0}`;
+  const [shownAt, setShownAt] = useState<string | null>(null);
+  const shown = shownAt === now;
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors, resetKey);
   return (
     <FieldShell
@@ -334,25 +350,32 @@ export function PasswordField({ label, required, error, showErrors, hint, hideLa
       hideLabel={hideLabel}
       inputProps={inputProps}
       error={error ?? requiredError}
-      after={
-        <button type="button" onClick={() => setShown(!shown)}>
-          {shown ? "隠す" : "表示"}
-        </button>
-      }
     >
       {(control) => (
-        <input
-          {...rest}
-          {...control}
-          type={shown ? "text" : "password"}
-          spellCheck={false}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={(e) => {
-            leave();
-            onBlur?.(e);
-          }}
-        />
+        <span className={styles.password}>
+          <input
+            {...rest}
+            {...control}
+            type={shown ? "text" : "password"}
+            spellCheck={false}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={(e) => {
+              leave();
+              onBlur?.(e);
+            }}
+          />
+          <button
+            type="button"
+            className={styles.eye}
+            aria-label={shown ? "パスワードを隠す" : "パスワードを表示"}
+            // 欄の中の位置を変えない（押しても欄から焦点を奪わない）
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setShownAt(shown ? null : now)}
+          >
+            <EyeIcon crossed={shown} />
+          </button>
+        </span>
       )}
     </FieldShell>
   );
