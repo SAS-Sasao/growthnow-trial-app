@@ -1,0 +1,25 @@
+run_id: 20270101-0946-build
+started: "2027-01-01T09:46:00+09:00"
+team: build
+answers:
+  mode: 改訂
+  until: build
+  env: none
+  deploy: local
+  inputs: [specs/features/sales/screen_operation.feature, specs/unit/sales/screen_operation.yaml, docs/02-design/02-screens, docs/00-project/screen-build-plan.yaml]
+trigger: 画面の操作性の改訂（計画の順 1〜6）
+feature: sales/screen_operation
+read_versions: {req: null, req_tag: null, spec: spec/v4}
+ready: null
+stages:
+  - {stage: "順 0 単体の試験と戻り先の表を先に（順 2〜4 の分）", red: "対象 63 件。未実装 62・テストの誤り 0・未確認 0・許した 1"}
+red_allow:
+  - {test: "tests/web/test_return_targets.py::test_業務のエラーの戻り先は画面のメッセージに出る組だけ", reason: "画面一覧の表と画面詳細のメッセージという、仕様どうしの照合。仕様の側がそろったので実装の前から通る。実装の表との照合は同じファイルのほかの 2 本で見る"}
+loop_allow:
+  - {rule: DL5, target: "sales/screen_operation.feature: まだ作っていない社内の画面も、縦にも横にも送らずに使える", reason: "順 7（まだ無い画面）の分。この周では作らない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 幅が 1278px の端末でも、まだ作っていない社内の画面を横に送らずに使える", reason: "順 7（まだ無い画面）の分。この周では作らない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: まだ作っていない社内の画面も、行を選んだ後に送らずに使える", reason: "順 7（まだ無い画面）の分。この周では作らない"}
+  - {rule: DL5, target: "sales/screen_operation.feature: 機能が全部使えるときは、よく使う機能が決めた並びで全部出る", reason: "順 7（まだ無い画面）の分。この周では作らない"}
+escalations: []
+changed_ids: []
+decisions: []

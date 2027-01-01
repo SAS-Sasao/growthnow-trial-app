@@ -3,6 +3,7 @@
 KeyBar.resolve(押したキー, 画面の状態) → {op, label, prevent}
   op: back・help・new・search・clear・primary・closeWindow・closePicker・closeView・showList。何もしないときは null
   label: 主な操作のときの名前。prevent: ブラウザの動きを止める印
+  画面の状態の form: 欄のある区画のボタンの名前（ログインの前の画面）。欄で Enter を押したときは op が submit、label がその名前
 KeyBar.items(画面の状態) → {keys: [{key, op, label, enabled}], buttons: [名前]}
 """
 from __future__ import annotations
@@ -154,3 +155,21 @@ def test_UT_1622_契約単価登録の主な操作は役割と行で変わる(ca
     assert [r["label"] for r in got[:3]] == ["契約単価を登録", "契約単価を変更", "承認して当てる"]
     assert (got[3]["op"], got[3]["prevent"]) == (NONE, STOP)
     assert got[4]["label"] == "契約単価を変更"      # 兼ねる人の承認はボタンだけ
+
+
+def test_UT_1637_ログインの前の画面で受けるのは欄のEnterと戻るだけ(call):
+    def before(screen, form, back=None):
+        return {"side": "internal", "width": 1366, "screen": screen, "signedIn": False, "form": form,
+                "ops": {"back": back} if back else {}, "selected": None}
+
+    login = before("SC-11", "ログイン")
+    resets = [before("SC-31", form, "ログインに戻る") for form in ("再設定を申し込む", "パスワードを設定")]
+    for screen in (login, *resets):
+        [enter] = resolve(call, screen, "Enter")
+        assert (enter["op"], enter["label"]) == ("submit", screen["form"])
+        got = resolve(call, screen, "F9", "Ctrl+Enter", "F1")
+        assert (ops(got), prevents(got)) == ([NONE] * 3, [STOP] * 3), screen["form"]
+    assert ops(resolve(call, login, "Escape")) == [NONE]
+    for screen in resets:
+        [esc] = resolve(call, screen, "Escape")
+        assert (esc["op"], esc["label"]) == ("back", "ログインに戻る")

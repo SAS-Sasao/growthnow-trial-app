@@ -3,7 +3,9 @@
 ErrorView.of({code, on, target, own}) → {show, kind, message, target, field}
   on: action（操作のボタンを押した）・search（探した）・open（画面を開いた）・input（入力の途中）
   own: その画面のメッセージ {code: {id, kind}}。show: window・list・field・guide・login・password
-ReturnTarget.of({kind, code, screen, before, beforeGone, errors, codeField, entryFirst, selectedRow, userType, own}) → 戻り先の名前
+ReturnTarget.of({kind, code, screen, before, beforeGone, errors, order, opened, movedTo, codeField, entryFirst, selectedRow, userType, own})
+  → {to: 戻り先の名前, open: 先に開くタブか「ほかの条件」。無ければ null}
+  errors: 誤りの欄の名前か {field, in: 欄の入っているタブか「ほかの条件」}。order: タブの並び。opened: いま開いている物。movedTo: 移った先の画面の番号
 """
 from __future__ import annotations
 
@@ -17,8 +19,12 @@ def view(call, *cases):
     return call("ErrorView.of", *[[{"on": "action", "target": "利用者", "own": {}, **c}] for c in cases])
 
 
-def back(call, *cases):
+def returned(call, *cases):
     return call("ReturnTarget.of", *[[{"kind": "エラー", "screen": "SC-22", **c}] for c in cases])
+
+
+def back(call, *cases):
+    return [r["to"] for r in returned(call, *cases)]
 
 
 def test_UT_1585_窓の種類ごとの戻り先(call):
@@ -118,3 +124,25 @@ def test_UT_1628_画面と区分で替わる戻り先(call):
                *[{"code": "VALIDATION_ERROR", "before": "利用者を再開", "errors": [], "userType": t} for t in ("社員", "医療機関担当者")],
                {"code": "NOT_FOUND", "before": BUTTON, "own": True})
     assert got == [csv, "在籍状態", "担当状態", "一覧"]
+
+
+def test_UT_1629_開いていないタブとほかの条件は開いてから戻る(call):
+    tabs = ["基本", "Web 注文と EDI", "請求の設定", "与信限度", "販売許可", "90 日未満の了承", "納品先"]
+    basic, closing, place = ({"field": "医療機関名", "in": "基本"}, {"field": "請求先", "in": "請求の設定"},
+                             {"field": "納品先名", "in": "納品先"})
+    cycle = {"field": "締め日区分", "in": "請求の設定"}
+    wrong = {"code": "VALIDATION_ERROR", "screen": "SC-06", "before": "医療機関を登録", "order": tabs}
+    got = returned(
+        call, {**wrong, "opened": ["基本"], "errors": [closing, cycle]}, {**wrong, "opened": ["基本"], "errors": [closing, basic]},
+        {**wrong, "screen": "SC-22", "order": ["ほかの条件"], "opened": [],
+         "errors": [{"field": "最終ログイン日時（から）", "in": "ほかの条件"}]},
+        {**wrong, "opened": ["納品先"], "errors": [place, closing]})
+    assert got == [{"to": "請求先", "open": "請求の設定"}, {"to": "医療機関名", "open": None},
+                   {"to": "最終ログイン日時（から）", "open": "ほかの条件"}, {"to": "請求先", "open": "請求の設定"}]
+
+
+def test_UT_1630_画面を移った後は移った先の最初のボタンか欄(call):
+    got = back(call, {"kind": "注意", "screen": "SC-11", "movedTo": "SC-14", "before": "ログイン"},
+               {"kind": "完了", "screen": "SC-32", "movedTo": "SC-14", "before": "パスワードを変更"},
+               {"kind": "注意", "screen": "SC-11", "movedTo": "SC-32", "before": "ログイン"})
+    assert got == ["メニューの最初のボタン"] * 2 + ["今のパスワード"]
