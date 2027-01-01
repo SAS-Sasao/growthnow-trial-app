@@ -16,6 +16,10 @@ export interface AppShellProps {
   number?: { label: string; value: ReactNode };
   /** ログインの前の画面の形（利用者・知らせ・メニュー・期限切れを出さない） */
   anonymous?: boolean;
+  /** 本体の中身を、帯を除いた場所の中央に置く */
+  centered?: boolean;
+  /** 上の帯を出さない（ログインの画面だけ）。画面の名前（h1）は中身が持つ（SC-11） */
+  bare?: boolean;
   /** 使わない（左の縦のメニューをなくした）。渡している所を直したら消す */
   hideMenu?: boolean;
   /** 見出しの右に足すもの（セッションの期限・ログアウト） */
@@ -23,7 +27,10 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-export function AppShell({ title, number, anonymous, headerTools, children }: AppShellProps) {
+/** 新しいタブで開くヘルプの URL。印を付け、開いた側で「開いた画面へ戻る」を出す（SC-34） */
+export const newTabHelp = (helpTo: string) => (helpTo === "/help" ? "/help?tab=1" : helpTo);
+
+export function AppShell({ title, number, anonymous, centered, bare, headerTools, children }: AppShellProps) {
   const { pathname } = useLocation();
   const { user, notices, helpTo, helpHidden, passwordChangeTo, loginTo, sessionExpired } = useShell();
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
@@ -41,27 +48,29 @@ export function AppShell({ title, number, anonymous, headerTools, children }: Ap
 
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <div className={styles.slot} ref={setBackSlot} />
-        <h1>{title}</h1>
-        <div className={styles.who}>
-          {shownUser && (
-            <>
-              <span>{shownUser.name}</span>
-              {shownUser.role && <span className={styles.role}>{shownUser.role}</span>}
-            </>
-          )}
-          {!anonymous && notices !== undefined && <div className={styles.notices}>知らせ {notices}</div>}
-          {/* 新しいタブで開き、今の画面の入力をそのまま残す */}
-          {!anonymous && !helpHidden && pathname !== helpTo && (
-            <Link to={helpTo} target="_blank">
-              ヘルプ・問合せ窓口
-            </Link>
-          )}
-          {headerTools}
-        </div>
-      </header>
-      <main className={styles.main}>
+      {!bare && (
+        <header className={styles.header}>
+          <div className={styles.slot} ref={setBackSlot} />
+          <h1>{title}</h1>
+          <div className={styles.who}>
+            {shownUser && (
+              <>
+                <span>{shownUser.name}</span>
+                {shownUser.role && <span className={styles.role}>{shownUser.role}</span>}
+              </>
+            )}
+            {!anonymous && notices !== undefined && <div className={styles.notices}>知らせ {notices}</div>}
+            {/* 新しいタブで開き、今の画面の入力をそのまま残す */}
+            {!anonymous && !helpHidden && pathname !== helpTo && (
+              <Link to={newTabHelp(helpTo)} target="_blank">
+                ヘルプ・問合せ窓口
+              </Link>
+            )}
+            {headerTools}
+          </div>
+        </header>
+      )}
+      <main className={styles.main} data-centered={centered || undefined}>
         {restricted && <Message {...messageForCode("PASSWORD_CHANGE_REQUIRED")} />}
         {!anonymous && sessionExpired && (
           <Message {...messageForCode("UNAUTHENTICATED")}>

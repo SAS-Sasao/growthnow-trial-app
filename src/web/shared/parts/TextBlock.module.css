@@ -1,17 +1,40 @@
+/* 見出し・選ぶ欄・本文の 3 段。置いた場所の高さが決まっているときは、本文だけを送る */
 .block {
   display: flex;
   flex-direction: column;
-  gap: var(--space-標準);
-  max-width: 48rem;
-  padding: var(--space-広い);
+  min-width: 0;
+  min-height: 0;
   background: var(--color-面);
   border: var(--size-罫線の太さ) solid var(--color-罫線);
 }
 .title {
-  padding-bottom: var(--space-狭い);
+  padding: var(--space-標準) var(--space-広い);
+  background: var(--color-見出しの面);
+  border-bottom: var(--size-罫線の太さ) solid var(--color-罫線);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-標準) var(--space-広い);
+  padding: var(--space-標準) var(--space-広い);
   border-bottom: var(--size-罫線の太さ) solid var(--color-細い罫線);
 }
+/* 欄の名前と選ぶ所を 1 行にする */
+.tools > div {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-標準);
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-標準) var(--space-広い);
+}
 .text {
+  margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

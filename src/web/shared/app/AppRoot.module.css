@@ -1,4 +1,8 @@
 /* 開発のサーバだけに出る、部品の見本への入口 */
 .devEntry {
-  padding: var(--space-広い);
+  /* 画面の高さに足さないように、右下の隅に重ねる（見本に無い物で縦の送りを作らない） */
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-狭い) var(--space-広い);
 }

@@ -15,10 +15,33 @@
   padding: var(--space-広い);
 }
 /* 欄は区画の幅いっぱいにする */
+.fields > * {
+  align-items: stretch;
+}
 .fields input:not([type="checkbox"]) {
   flex: 1;
   width: 100%;
   min-width: 0;
+}
+.result {
+  min-height: calc(60em / 14);
+  margin: 0 var(--space-広い) var(--space-標準);
+}
+/* 記号と種類の言葉を文の頭に置き、3 行（60px）に収める */
+.result > * {
+  display: block;
+  padding: 0;
+  border: 0;
+  line-height: calc(20em / 14);
+}
+.result > * > * {
+  margin-right: var(--space-標準);
+}
+/* 携帯の幅は字が大きく、一番長い文が 4 行になる */
+@media screen and (max-width: 720px) {
+  .result {
+    min-height: calc(80em / 16);
+  }
 }
 .actions {
   display: flex;
