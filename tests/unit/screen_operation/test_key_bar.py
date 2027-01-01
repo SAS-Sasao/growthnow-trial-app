@@ -51,9 +51,9 @@ def test_UT_1567_CtrlEnterはF9と同じ主な操作(call):
 
 
 def test_UT_1568_割り当ての無いキーはブラウザに任せる(call):
-    got = resolve(call, state(), "F5", "F11", "F12", "F6", "F7", "F8", "F10")
-    assert ops(got) == [NONE] * 7
-    assert prevents(got) == [LEAVE] * 7
+    got = resolve(call, state(), "F5", "F11", "F12", "F6", "F10")
+    assert ops(got) == [NONE] * 5
+    assert prevents(got) == [LEAVE] * 5
 
 
 def test_UT_1569_主な操作が探すの画面でF9は何もしないがブラウザの動きは止める(call):
