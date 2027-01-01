@@ -60,7 +60,10 @@ def open_calendar(new_page, who, year=2029):
 
 
 def month(page, number):
-    page.get_by_role("group", name="対象").get_by_role("button", name=f"{number}月", exact=True).click()
+    """1 月から、次の月のボタンで number 月まで送る。"""
+    for shown in range(2, number + 1):
+        button(page, "次の月").click()
+        expect(page.get_by_role("group", name="出している月")).to_contain_text(f"{shown} 月")
 
 
 def set_holiday(page, date_label, name):

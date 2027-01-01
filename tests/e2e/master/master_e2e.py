@@ -376,6 +376,22 @@ def section(page, title):
     return page.get_by_role("region", name=title, exact=True)
 
 
+def _tab(page, name):
+    """区画のタブ（PA-27）。名前の後に「入力中」か「誤り N 件」が続くことがある。"""
+    return page.get_by_role("tab", name=re.compile("^" + re.escape(name)))
+
+
+def open_tab(page, name):
+    """押せるようになったタブを開く。"""
+    expect(_tab(page, name)).not_to_have_attribute("aria-disabled", "true")
+    _tab(page, name).click()
+    expect(_tab(page, name)).to_have_attribute("aria-selected", "true")
+
+
+def panel(page, name):
+    return page.get_by_role("tabpanel", name=re.compile("^" + re.escape(name)))
+
+
 def press(page, name):
     """ボタンを押して、呼んだ API が終わるまで待つ。"""
     button(page, name).click()

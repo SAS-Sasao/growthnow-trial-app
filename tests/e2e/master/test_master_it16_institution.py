@@ -6,9 +6,10 @@ from __future__ import annotations
 
 from playwright.sync_api import expect
 
-from master_e2e import (CONFLICT, INVALID, NOT_RECORDED, TODAY, Case, browser, button, choose, code, code_field,
-                        field, fill, login, make_user, message, new_api, new_page, no_operation_log, office, open_path,
-                        paper, playwright, press, pressed, problem, psql, q, row, scalar, section, setup, writes)
+from master_e2e import (CONFLICT, INVALID, NOT_RECORDED, TODAY, Case, browser, button, choose, close_window, code,
+                        code_field, field, fill, login, make_user, message, new_api, new_page, no_operation_log, office,
+                        open_path, open_tab, panel, paper, playwright, press, pressed, problem, psql, q, row, scalar,
+                        setup, writes)
 
 INSTITUTIONS = "/api/internal/institutions"
 
@@ -43,6 +44,7 @@ def fill_billing(page, billing, name="テスト病院 M", email=None):
 
 
 def fill_institution(page, institution, billing, rep=None, name="テスト病院 M", office_code="S01"):
+    open_tab(page, "基本")
     fill(page, "医療機関コード", institution)
     fill(page, "医療機関名", name)
     fill(page, "医療機関名カナ", "テストビョウイン")
@@ -50,6 +52,7 @@ def fill_institution(page, institution, billing, rep=None, name="テスト病院
     choose(page, "担当営業所", value=office_code)
     if rep:
         choose(page, "担当営業", value=rep.employee_no)
+    open_tab(page, "請求の設定")
     code_field(page, "請求先", billing)
 
 
@@ -63,7 +66,7 @@ def fill_destination(page, destination):
 def open_institution(new_page, who, institution):
     page = login(new_page, who)
     open_path(page, f"/sc-06?code={institution}")
-    expect(section(page, "基本")).to_be_visible()
+    open_tab(page, "基本")
     return page
 
 
@@ -97,17 +100,20 @@ def test_IT_16_P01(setup, new_page):
         expect(button(clerk_page, "医療機関を登録")).to_be_visible()  # 前の画面の欄に打たないよう、移った先を待つ
         fill_institution(clerk_page, institution, billing, sales)
         press(clerk_page, "医療機関を登録")
-        expect(section(clerk_page, "納品先")).to_be_visible()
+        close_window(clerk_page)
+        open_tab(clerk_page, "納品先")
         fill_destination(clerk_page, destination)
         press(clerk_page, "納品先を足す")
         case.step(clerk_page, 2)
 
         page = open_institution(new_page, accountant, institution)
+        open_tab(page, "与信限度")
         fill(page, "与信限度額", "500000")
         press(page, "与信限度を設定")
         case.step(page, 3)
 
         page = open_institution(new_page, qa, institution)
+        open_tab(page, "販売許可")
         choose(page, "許可種別", index=1)
         fill(page, "有効開始日", "2028-01-01")
         fill(page, "有効期限", "2030-12-31")
@@ -138,12 +144,14 @@ def test_IT_16_P02(setup, new_page):
     institution = setup.institution(billing)
     with Case("IT-16", "P2") as case:
         page = open_institution(new_page, accountant, institution)
+        open_tab(page, "与信限度")
         fill(page, "与信限度額", "-1")
         press(page, "与信限度を設定")
         shown, actual = message(page, INVALID)
         case.step(page, 1)
         case.expect(page, 1, shown and count("credit_limit", "billing_code", billing) == 0,
                     f"画面「{actual}」・与信限度の行 {count('credit_limit', 'billing_code', billing)}")
+        close_window(page)
         fill(page, "与信限度額", "0")
         press(page, "与信限度を設定")
         shown, actual = message(page, "与信限度を登録しました")
@@ -157,6 +165,7 @@ def test_IT_16_P03(setup, new_page):
     institution = setup.institution()
     with Case("IT-16", "P3") as case:
         page = open_institution(new_page, clerk, institution)
+        open_tab(page, "90 日未満の了承")
         choose(page, "了承状態", label="了承")
         fill(page, "了承日", TODAY)
         fill(page, "了承者役職", "手術部 部長")
@@ -172,6 +181,7 @@ def test_IT_16_P04(setup, new_page):
     institution = setup.institution()
     with Case("IT-16", "P4") as case:
         page = open_institution(new_page, clerk, institution)
+        open_tab(page, "90 日未満の了承")
         choose(page, "了承状態", label="了承")
         press(page, "了承を登録")
         shown, actual = message(page, INVALID)
@@ -216,11 +226,13 @@ def test_IT_16_P06(setup, new_page):
 
     with Case("IT-16", "P6") as case:
         page = open_institution(new_page, clerk, institution)
+        open_tab(page, "納品先")
         fill_destination(page, f"{institution}-40")
         press(page, "納品先を足す")
-        section(page, "納品先").scroll_into_view_if_needed()
+        panel(page, "納品先").scroll_into_view_if_needed()
         case.step(page, 1)
         case.expect(page, 1, total() == 40, f"納品先 {total()} 件")
+        close_window(page)
         fill_destination(page, f"{institution}-41")
         press(page, "納品先を足す")
         shown, actual = message(page, "1 つの医療機関に置ける納品先は 40 までです。使わない納品先を停止にしてください")
