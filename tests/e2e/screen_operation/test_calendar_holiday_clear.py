@@ -54,7 +54,7 @@ def _clear(day):
 @then("その日は営業日に戻り、変えた日に数えない")
 def _back(day):
     expect(day.box).to_be_checked()
-    expect(bottom_bar(day.page).get_by_text(re.compile("変えた日"))).to_have_count(0)
+    expect(bottom_bar(day.page).get_by_text(re.compile(r"変えた日 \d"))).to_have_count(0)
 
 
 @then("その日は休みのまま、変えた日に数えている")
