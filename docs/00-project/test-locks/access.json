@@ -1,19 +1,20 @@
 {
  "feature": "access",
- "spec": "spec/v4",
- "locked_at": "2027-01-01T11:05:08+09:00",
- "unlocked": null,
+ "spec": "spec/v2",
+ "locked_at": "2026-12-25T17:10:08+09:00",
+ "unlocked": {
+  "at": "2027-01-01T10:31:24+09:00",
+  "spec": "spec/v4"
+ },
  "files": {
   "tests/conftest.py": "544543ee4d50f9bc4cdc83aaf62c00aab375c05639c4c72dd9746221bf176419",
   "tests/docs/test_renames.py": "b60772bbad3fbc97eda3c994336b7c615f407a9a9b430a7898832b2c59c9cc66",
-  "tests/e2e/screen_operation/test_guides.py": "1fc2fcce8a22beb7a7e7fa8f946af2b0ee1f9c166825929522b127464506101c",
   "tests/e2e/shared/conftest.py": "c285f4299df3714f416d1ec179a2ddac913f7d7c70a2c7b53f60c2d965152607",
   "tests/e2e/shared/test_formats_messages.py": "810dba99b12f81d450c294970f339f900b880ec0f9320ba9d854bb43866e17ff",
   "tests/e2e/shared/test_functions.py": "dcc08e1936ac691d826ae3c83d189aee9597ee437764a86dd6c88adb4d26694f",
-  "tests/e2e/shared/test_parts.py": "bcedcc66e0c4fc249bf7665f8a0f6bc139186819d4a21bd69d4ebd7220d63ac0",
+  "tests/e2e/shared/test_parts.py": "34ced8089a33ed9d2d5bccf4f69cf767c7012ce66225632afc1804a649285726",
   "tests/e2e/shared/test_retained_contract.py": "3730db98201dfc032386abc8eeb44e16a31e274100ca62537aab8eaa1075bfc0",
-  "tests/e2e/shared/test_states_patterns.py": "73e59a06995b8c64c9d41c3d85c4647e9232cdfff5027f766dd73ef3d8e04bad",
-  "tests/e2e/shared/test_window_parts.py": "927c645882886a2f05321ae5d369d1c4350ba2f40a482e4d304deacc043dc757",
+  "tests/e2e/shared/test_states_patterns.py": "9ccf9b6c2b4e656ad802d90a12edf69046f0cd3282442bcadc9d5b5d0a0d3d32",
   "tests/env/test_local_users.py": "b499d35992a98fded7b7ae26d2f29acf0dba896c0ae5973673038651b370280e",
   "tests/env/test_report_pdf.py": "a20c415a3d94905705aa0002eee204e2d2dd97673e370329e1bd213d682ecae9",
   "tests/steps/access/conftest.py": "2966fec07af26185f08db7710e977df629614f64f29715aa1ef54d1b8346afeb",
