@@ -1,4 +1,5 @@
-// SC-08 契約単価登録。一覧は「探す」まで出さない（DC-156）。?institution=&product=&from= で開くと、その 1 件を右の登録の欄に出す
+// SC-08 契約単価登録。?institution=&product=&from= で開くと、その 1 件を右の登録の欄に、はじめの条件で探した一覧を左に出す。
+// 新しく入れるために開いたときは、一覧を「探す」まで出さない（DC-156）
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ApprovalPage, DetailPane, message, useRetainedState } from "../../../../shared";
@@ -45,6 +46,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   const [newCount, setNewCount] = useState(0);
 
   const [searched, setSearched] = useRetainedState("contract-prices-searched", false);
+  const listed = searched || opened !== null;
   const list = useListSearch<ContractConditions, ContractRow>({
     key: "contract-prices",
     defaults: () => DEFAULT_CONDITIONS,
@@ -72,7 +74,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
     canApprove,
     onSaved: () => {
       setStill(true);
-      if (searched) void list.reload();
+      if (listed) void list.reload();
     },
     onOpenNew: () => show("new"),
     onBack: () => navigate(screenPath("SC-21")),
@@ -118,7 +120,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
           />
         }
         list={
-          searched ? (
+          listed ? (
             <ContractList
               rows={list.rows}
               total={list.total}

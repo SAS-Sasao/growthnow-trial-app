@@ -57,8 +57,8 @@ def test_操作記録の終わりの日はその日の最後の行を含み翌�
     ui_login(page, sample_admin(), "internal")
     open_screen(page, "SC-23")
     search = page.get_by_role("search").first
-    search.get_by_label("操作日時 から").fill(str(last_day))
-    search.get_by_label("操作日時 まで").fill(str(last_day))
+    search.get_by_label("操作日時 から").fill(f"{last_day}T00:00")
+    search.get_by_label("操作日時 まで").fill(f"{last_day}T23:59")
     more_field(search, "対象キー").fill(mark)
     with page.expect_response(lambda r: "operation-logs" in r.url and mark in r.url) as found:
         button(search, "探す").click()

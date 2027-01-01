@@ -96,6 +96,15 @@
   width: 9.3em;
   padding: 0 var(--space-狭い);
 }
+/* 分までがカレンダーの印に隠れないように、幅の狭い番号の書体で出す */
+.date input[type="datetime-local"] {
+  width: 12.7em;
+  padding: 0 var(--space-標準);
+  font-family: var(--family-番号の書体);
+}
+.date > span {
+  white-space: nowrap;
+}
 .number {
   font-family: var(--family-番号の書体);
   text-align: end;
