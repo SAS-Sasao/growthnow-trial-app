@@ -1,0 +1,14 @@
+{
+ "feature": "screens-server",
+ "spec": "spec/v4",
+ "locked_at": "2027-01-01T10:11:57+09:00",
+ "unlocked": null,
+ "files": {
+  "tests/unit/access/test_access_operation_search_user.py": "f72335ea6dc8c0cf3c17e241abab6b83d06c5e25982dec06dd8cdefe7680799a",
+  "tests/unit/api_common/conftest.py": "e79ea555579e30e630b0170696e26f79ffc764d4fcf637b00c7f55cec480b401",
+  "tests/unit/api_common/test_api_unknown_item.py": "ce0583bbd2bea25cbaba49d080c8a15abf23a022136a2428a69fd1c73d9f602d",
+  "tests/unit/master/org/test_master_org_calendar_range.py": "05fbbbce7431c0ce5c6104a9edc78fda2b8c7bf678c4cd5d9162691c5abb4470",
+  "tests/unit/master/party/test_master_party_billing_lock.py": "c1641cb5298903c9ce4abc705549480441fb320189a1b9f05a01b5762994baa1",
+  "tests/unit/master/party/test_master_party_billing_view.py": "831384fa91962e103662ecbe3595394ed176e286b83b00095103c7b17da56928"
+ }
+}

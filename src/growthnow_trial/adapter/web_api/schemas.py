@@ -4,7 +4,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 def text_field(max_length: int, min_length: int = 1):
@@ -33,30 +33,36 @@ Version = Annotated[int, Field(ge=1, le=2_147_483_647)]
 RoleCodes = list[text_field(40)]
 
 
-class LocalLogin(BaseModel):
+class RequestBody(BaseModel):
+    """要求の本文の型の元。要求に無い項目(明細の中も)があれば VALIDATION_ERROR で断る(DC-218)。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class LocalLogin(RequestBody):
     login_id: text_field(254)
     password: text_field(64)
 
 
-class Logout(BaseModel):
+class Logout(RequestBody):
     reason: Literal["操作", "時間切れ"] | None = None
 
 
-class ResetRequest(BaseModel):
+class ResetRequest(RequestBody):
     login_id: text_field(254)
 
 
-class ResetConfirm(BaseModel):
+class ResetConfirm(RequestBody):
     token: text_field(200)
     new_password: text_field(256)
 
 
-class PasswordChange(BaseModel):
+class PasswordChange(RequestBody):
     current_password: text_field(64)
     new_password: text_field(256)
 
 
-class BlankAsAbsent(BaseModel):
+class BlankAsAbsent(RequestBody):
     @field_validator("*", mode="before")
     @classmethod
     def blank_is_absent(cls, value):
@@ -90,7 +96,7 @@ class UserRegister(BlankAsAbsent):
 # 必須の項目の空文字は形の誤り(400)になる。
 
 
-class EmployeeChange(BaseModel):
+class EmployeeChange(RequestBody):
     employment_status: Literal["在籍", "退職"] | None = None
     retired_on: dt.date | Literal[""] | None = None
     employee_name: text_field(60) | None = None
@@ -98,7 +104,7 @@ class EmployeeChange(BaseModel):
     email: Email | Literal[""] | None = None
 
 
-class ContactChange(BaseModel):
+class ContactChange(RequestBody):
     contact_status: Literal["担当中", "担当外"] | None = None
     contact_name: text_field(60) | None = None
     department_name: text_field(60, 0) | None = None
@@ -106,22 +112,22 @@ class ContactChange(BaseModel):
     invoice_recipient: bool | None = None
 
 
-class UserUpdate(BaseModel):
+class UserUpdate(RequestBody):
     version: Version
     login_id: text_field(254) | None = None
     contact: ContactChange | None = None
     employee: EmployeeChange | None = None
 
 
-class RoleAssign(BaseModel):
+class RoleAssign(RequestBody):
     version: Version
     role_codes: RoleCodes
 
 
-class Suspend(BaseModel):
+class Suspend(RequestBody):
     version: Version
     suspended_on: dt.date
 
 
-class VersionOnly(BaseModel):
+class VersionOnly(RequestBody):
     version: Version

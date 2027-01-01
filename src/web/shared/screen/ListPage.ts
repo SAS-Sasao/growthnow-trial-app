@@ -14,3 +14,17 @@ export function page_for(first: number, pageSize: number, total: number): number
   const last = Math.max(1, Math.ceil(total / pageSize));
   return Math.min(last, Math.max(1, Math.ceil(first / pageSize)));
 }
+
+/** マスタ一覧のタブごとの、行を開く先の画面を使える役割 */
+const OPENERS: Readonly<Record<string, readonly string[]>> = {
+  医療機関: ["SALES", "SALES_ADMIN", "ACCOUNTING", "QA_REGULATORY", "IT_ADMIN", "BRANCH_MANAGER"],
+  請求先: ["ACCOUNTING"],
+  商品: ["PRODUCT"],
+  契約単価: ["SALES", "SALES_ADMIN", "BRANCH_MANAGER"],
+};
+
+/** 行を開けるかと、帯に出す一覧の使い方の文。開けない役割には文も出さない */
+export function openable({ tab, roles }: { tab: string; roles: readonly string[] }): { open: boolean; tip: string | null } {
+  const open = (OPENERS[tab] ?? []).some((role) => roles.includes(role));
+  return { open, tip: open ? "行を選んで Enter で開く" : null };
+}

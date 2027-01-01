@@ -30,8 +30,10 @@ export interface ScreenState {
   ops: { back?: string; help?: string; new?: string; search?: string; clear?: string };
   /** 主な操作の名前。画面がじかに渡すときは表を引かない（null は主な操作なし） */
   primary?: string | null;
-  /** 選んだ行。新しく入れているときは null */
+  /** 選んだ行か、開いている 1 件の状態。新しく入れているときは null */
   selected?: string | null;
+  /** 開いているタブの中の表で選んだ行。無ければ null */
+  row?: string | null;
   /** 開いているタブ */
   tab?: string;
   roles?: readonly string[];
@@ -61,7 +63,28 @@ export interface KeyItem {
 /** 主な操作が「探す」の画面。F3 で探し、F9 は使わない */
 const SEARCH = "探す";
 
-type PrimaryRule = (state: Pick<ScreenState, "selected" | "tab" | "roles">) => string | null;
+type Situation = Pick<ScreenState, "selected" | "row" | "tab" | "roles">;
+type PrimaryRule = (state: Situation) => string | null;
+
+/** 医療機関マスタ登録で、開いているタブを直せる役割と、その操作。1 つの役割が直せるタブは重ならない */
+const INSTITUTION_TABS: Readonly<Record<string, { roles: readonly string[]; change: string; add?: string }>> = {
+  基本: { roles: ["SALES_ADMIN"], change: "医療機関を変更" },
+  "Web 注文と EDI": { roles: ["SALES_ADMIN", "IT_ADMIN"], change: "医療機関を変更" },
+  請求の設定: { roles: ["ACCOUNTING"], change: "請求の設定を変更" },
+  与信限度: { roles: ["ACCOUNTING"], change: "与信限度を設定" },
+  販売許可: { roles: ["QA_REGULATORY"], change: "販売許可を変更", add: "販売許可を登録" },
+  "90 日未満の了承": { roles: ["SALES_ADMIN"], change: "了承を登録" },
+  納品先: { roles: ["SALES_ADMIN"], change: "納品先を変更", add: "納品先を足す" },
+};
+
+const overlaps = (wanted: readonly string[], roles: readonly string[] = []) => wanted.some((role) => roles.includes(role));
+
+function institution({ selected, row, tab = "", roles }: Situation): string | null {
+  if (!selected) return overlaps(["SALES_ADMIN"], roles) ? "医療機関を登録" : null;
+  const edit = INSTITUTION_TABS[tab];
+  if (!edit || !overlaps(edit.roles, roles)) return null;
+  return edit.add && !row ? edit.add : edit.change;
+}
 
 function contractPrice({ selected, roles = [] }: Parameters<PrimaryRule>[0]): string | null {
   const enters = roles.includes("SALES_ADMIN");
@@ -75,6 +98,7 @@ function contractPrice({ selected, roles = [] }: Parameters<PrimaryRule>[0]): st
 /** 画面ごとの主な操作。ここに無い画面は primary を渡す */
 const PRIMARY: Readonly<Record<string, PrimaryRule>> = {
   "SC-02": ({ selected }) => (selected ? "注文を変更" : "注文を出す"),
+  "SC-06": institution,
   "SC-07": ({ selected, tab }) => (tab === "標準単価の履歴" ? "標準単価を足す" : selected ? "商品を変更" : "商品を登録"),
   "SC-08": contractPrice,
   "SC-22": ({ selected }) => (selected ? "利用者を変更" : "利用者を登録"),
@@ -83,10 +107,36 @@ const PRIMARY: Readonly<Record<string, PrimaryRule>> = {
 };
 
 /** その時の主な操作の名前。無ければ null */
-export function primaryOf(state: Pick<ScreenState, "screen" | "primary" | "selected" | "tab" | "roles">): string | null {
+export function primaryOf(state: Situation & Pick<ScreenState, "screen" | "primary">): string | null {
   if (state.primary !== undefined) return state.primary;
   return (state.screen && PRIMARY[state.screen]?.(state)) || null;
 }
+
+/** マスタ一覧のタブごとの、新しく登録できる役割 */
+const CREATORS: Readonly<Record<string, string>> = {
+  医療機関: "SALES_ADMIN",
+  請求先: "ACCOUNTING",
+  商品: "PRODUCT",
+  契約単価: "SALES_ADMIN",
+};
+
+/** 新しく入れる操作（F2）が、役割とタブで使えるか替わる画面。ここに無い画面は、操作を渡すかどうかで決まる */
+const STARTS: Readonly<Record<string, (state: Situation) => boolean>> = {
+  "SC-06": ({ selected, tab = "", roles }) =>
+    Boolean(selected && INSTITUTION_TABS[tab]?.add && overlaps(INSTITUTION_TABS[tab].roles, roles)),
+  "SC-07": () => false,
+  "SC-08": ({ roles }) => overlaps(["SALES_ADMIN"], roles),
+  "SC-21": ({ tab = "", roles }) => tab in CREATORS && overlaps([CREATORS[tab]], roles),
+};
+
+export function can_start(state: Situation & Pick<ScreenState, "screen">): boolean {
+  return STARTS[state.screen ?? ""]?.(state) ?? true;
+}
+
+/** 見るだけの区画（タブ）を開いているときに、帯の右の端へ出す文 */
+export const VIEW_ONLY = "この区画は見るだけです";
+
+const noteOf = (state: ScreenState) => (state.tab && state.selected && primaryOf(state) === null ? VIEW_ONLY : null);
 
 /** 帯の並び。使えないキーも同じ位置に残す */
 const KEYS: readonly { key: string; code: string; op: KeyOp; name: string }[] = [
@@ -100,6 +150,9 @@ const KEYS: readonly { key: string; code: string; op: KeyOp; name: string }[] = 
 
 /** 操作の名前。今は使えないなら null */
 function labelOf(op: KeyOp, state: ScreenState): string | null {
+  if (op === "new" && !can_start(state)) return null;
+  // 見るだけの欄が条件の区画に重なっている間は、見えない条件で探さない
+  if ((op === "search" || op === "clear") && state.open?.includes("view")) return null;
   if (op !== "primary") return state.ops[op] ?? null;
   const primary = primaryOf(state);
   return primary === SEARCH ? null : primary;
@@ -147,14 +200,16 @@ export function resolve(press: KeyPress, state: ScreenState): Resolved {
   return label === null ? nothing : { op, label, prevent: true };
 }
 
-export function items(state: ScreenState): { keys: KeyItem[]; buttons: string[] } {
+export function items(state: ScreenState): { keys: KeyItem[]; buttons: string[]; note?: string } {
+  const note = noteOf(state);
+  const noted = note === null ? {} : { note };
   if (!usesFunctionKeys(state)) {
     const primary = labelOf("primary", state);
-    return { keys: [], buttons: primary ? [primary] : [] };
+    return { keys: [], buttons: primary ? [primary] : [], ...noted };
   }
   const keys = KEYS.map(({ key, op, name }) => {
     const label = labelOf(op, state);
     return { key, op, label: label ?? name, enabled: label !== null };
   });
-  return { keys, buttons: [] };
+  return { keys, buttons: [], ...noted };
 }
