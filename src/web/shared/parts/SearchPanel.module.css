@@ -125,6 +125,19 @@
     width: 12.3em;
   }
 }
+/* 右に登録の欄がある画面（区画の幅 810px）でも、「ほかの条件」を 1 行に収める */
+@media (min-width: 721px) and (max-width: 1300px) {
+  .moreConditions {
+    column-gap: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+  .moreConditions .date input[type="date"] {
+    width: 8.2em;
+    font-family: var(--family-番号の書体);
+  }
+  .moreConditions button {
+    padding: 0 calc(var(--space-狭い) + var(--size-焦点の枠の太さ));
+  }
+}
 @media (max-width: 720px) {
   .conditions > *,
   .moreConditions > * {

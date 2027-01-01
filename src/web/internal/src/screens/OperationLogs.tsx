@@ -214,7 +214,6 @@ export function OperationLogsScreen() {
         primary: true,
         closeView: viewing ? close : undefined,
       }}
-      tip="Ctrl+Enter でも探す・一覧は矢印で選び Enter で開く"
       tools={
         <ExportButtons
           subject="操作記録"

@@ -61,6 +61,18 @@
   color: var(--color-補足の文字);
 }
 
+/* 出力のボタンは右の端から動かさない。出力の途中と終わりの知らせは、ボタンの左に出す */
+.tools {
+  min-width: 0;
+  margin-inline-start: auto;
+}
+.tools > * {
+  justify-content: flex-end;
+}
+.tools > * > :not(button) {
+  order: -1;
+}
+
 /* 残りの幅に入る分だけ出す */
 .tip {
   flex: 1 1 0;
