@@ -13,7 +13,7 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
   const { detail } = context;
   const limit = detail?.credit_limit;
   const registered = limit?.credit_limit !== undefined && limit.credit_limit !== null;
-  const draft = useDraft({ amount: registered ? String(limit?.credit_limit) : "" });
+  const draft = useDraft({ amount: registered ? String(limit?.credit_limit) : "" }, registered ? limit?.version : undefined);
   const [showErrors, setShowErrors] = useState(false);
   const amount = draft.form.amount;
   const section: TabSection = { tab: "与信限度", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
@@ -27,7 +27,7 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
     context.operate("与信限度を設定", async () => {
       await request(institutionUrl(detail.institution_code, "/credit-limit"), {
         method: "PUT",
-        body: { version: registered ? limit?.version : undefined, credit_limit: Number(amount) },
+        body: { version: draft.versionOf(["amount"]), credit_limit: Number(amount) },
       });
       return {
         text: message(registered ? "MSG-C14" : "MSG-C13", { 対象: "与信限度" }).text,

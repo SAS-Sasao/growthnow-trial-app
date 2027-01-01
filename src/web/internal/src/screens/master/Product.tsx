@@ -71,8 +71,8 @@ function ProductEntry({ code }: { code: string }) {
   const { data: detail, failure, busy } = record;
   const deviceClasses = useCodes("device-classes");
   const taxCategories = useCodes("tax-categories");
-  const product = useDraft(detail ? productFormOf(detail) : EMPTY_PRODUCT);
-  const price = useDraft(EMPTY_PRICE);
+  const product = useDraft(detail ? productFormOf(detail) : EMPTY_PRODUCT, detail?.version);
+  const price = useDraft(EMPTY_PRICE, undefined);
   const tabsId = useId();
   const [tab, setTab] = useState<Tab>(PRODUCT_TAB);
   /** 画面の確認で誤りがあった操作のタブ */
@@ -136,11 +136,11 @@ function ProductEntry({ code }: { code: string }) {
       () => product.settle(PRODUCT_FIELDS),
     );
 
-  const update = (current: ProductDetail) =>
+  const update = () =>
     operate(
       "商品を変更",
       PRODUCT_TAB,
-      () => request(pathOf(code), { method: "PUT", body: productUpdateBody(product.form, current.version) }),
+      () => request(pathOf(code), { method: "PUT", body: productUpdateBody(product.form, product.versionOf(PRODUCT_FIELDS)) }),
       { text: message("MSG-C14", { 対象: "商品" }).text, target },
       () => product.settle(PRODUCT_FIELDS),
     );
@@ -168,7 +168,7 @@ function ProductEntry({ code }: { code: string }) {
   if (primary === "商品を登録") {
     actions.push({ id: "create", kind: "primary", label: primary, short: "登録", onClick: create, busy });
   } else if (primary === "商品を変更" && detail) {
-    actions.push({ id: "change", kind: "primary", label: primary, short: "変更", onClick: () => update(detail), busy });
+    actions.push({ id: "change", kind: "primary", label: primary, short: "変更", onClick: update, busy });
   } else if (primary === "標準単価を足す" && detail) {
     actions.push({
       id: "price",

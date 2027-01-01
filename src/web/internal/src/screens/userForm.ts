@@ -1,5 +1,6 @@
 // SC-22 の区画の入力の値。読んだ中身との差で、変えたかと確認の文を決める
 import { incomplete } from "../../../shared/screen/DateEntry";
+import { same, type Version } from "../../../shared/screen/DraftVersion";
 import type { UserDetail, UserType } from "../../../shared/app/types";
 
 export interface UserForm {
@@ -81,15 +82,13 @@ export function isDirtyForm(form: UserForm, saved: UserForm): boolean {
   return fieldsChanged(form, saved) || [...form.roles].sort().join() !== [...saved.roles].sort().join();
 }
 
-const comparable = (value: unknown) => JSON.stringify(Array.isArray(value) ? [...value].sort() : value);
-
 /**
  * 操作の後に読み直した値（loaded）へ、まだ送っていない入れかけ（saved から変えた項目）を載せ直す。
  * sent は今の操作で送った項目で、読み直した値にする
  */
 export function keepEdits(form: UserForm, saved: UserForm, loaded: UserForm, sent: readonly (keyof UserForm)[]): UserForm {
   const edited = (Object.keys(loaded) as (keyof UserForm)[]).filter(
-    (key) => !sent.includes(key) && comparable(form[key]) !== comparable(saved[key]),
+    (key) => !sent.includes(key) && !same(form[key], saved[key]),
   );
   return { ...loaded, ...Object.fromEntries(edited.map((key) => [key, form[key]])) };
 }
@@ -149,7 +148,7 @@ export function createBody(form: UserForm) {
       };
 }
 
-export function updateBody(form: UserForm, version: number) {
+export function updateBody(form: UserForm, version: Version) {
   const common = { version, login_id: form.loginId };
   return form.userType === "社員"
     ? {

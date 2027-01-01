@@ -14,6 +14,7 @@ import {
 } from "react";
 import { formatQuantity } from "../format";
 import { HALF_TEXT, incomplete } from "../screen/DateEntry";
+import { partial, plain } from "../screen/NumberEntry";
 import { dateRangeError, numberError, requiredError as emptyError } from "../validation";
 import { DateInput } from "./DateInput";
 import { FieldError } from "./FieldError";
@@ -168,7 +169,7 @@ export type NumberFieldProps = FieldCommonProps &
     /** 入れてよい小数の桁数（既定は整数） */
     decimals?: number;
     unit?: string;
-    /** 欄を離れている間だけ 3 桁ごとのカンマを付ける（円の整数の金額）。onChange に渡す値は変えない */
+    /** 円の整数の金額。欄を離れている間だけ 3 桁ごとのカンマを付ける。カンマ付きと全角でも入れられ、onChange には数字だけを渡す */
     commas?: boolean;
     ref?: Ref<HTMLInputElement>;
   };
@@ -205,7 +206,10 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
   const { input, inside } = useInside(commas);
   useImperativeHandle(ref, () => input.current as HTMLInputElement, [input]);
-  const wrong = numberError(value, { min, max, decimals });
+  /** 欄にいる間に打った文字。数字だけに直した値で出し直すと、打っている所が動く */
+  const [raw, setRaw] = useState("");
+  const typing = commas && inside && plain(raw) === value;
+  const wrong = typing && partial(raw) ? undefined : numberError(value, { min, max, decimals });
   const grouped = commas && !inside && value !== "" && !wrong;
   return (
     <FieldShell
@@ -227,9 +231,13 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
           type="text"
           inputMode={decimals > 0 ? "decimal" : "numeric"}
           className={[styles.number, className].filter(Boolean).join(" ")}
-          value={grouped ? formatQuantity(value) : value}
-          onChange={(e) => onChange(e.target.value)}
+          value={grouped ? formatQuantity(value) : typing ? raw : value}
+          onChange={(e) => {
+            setRaw(e.target.value);
+            onChange(commas ? plain(e.target.value) : e.target.value);
+          }}
           onBlur={(e) => {
+            setRaw("");
             leave();
             onBlur?.(e);
           }}

@@ -31,6 +31,7 @@ import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
 import { incomplete } from "../../../shared/screen/DateEntry";
+import { hold, versionOf, type Held } from "../../../shared/screen/DraftVersion";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
 import { primaryOf } from "../../../shared/screen/KeyBar";
@@ -133,9 +134,11 @@ export function UsersScreen() {
   const [roles, setRoles] = useState<readonly RoleRow[]>([]);
   const [selected, setSelected] = useState<Selected>({ isNew: true, still: true });
   // form は区画に入れている値、saved は読んだ値
-  const [{ form, saved }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM });
+  const [{ form, saved, held }, setValues] = useState({ form: EMPTY_FORM, saved: EMPTY_FORM, held: {} as Held });
   const [showErrors, setShowErrors] = useState(false);
   const [suspendedOn, setSuspendedOn] = useState(todayJst);
+  /** 登録できたが、まだ読み込めていない利用者 */
+  const [created, setCreated] = useState<string | null>(null);
   /** 新しく入れる操作をした回数。登録の欄の最初の欄へ移る合図 */
   const [newCount, setNewCount] = useState(0);
   /** 区画を替えた回数。遅れて届いた応答で、別の利用者の区画を書き換えない */
@@ -164,8 +167,9 @@ export function UsersScreen() {
     pane.current += 1;
     setReading(false);
     setSelected(next);
-    setValues({ form: values, saved: values });
+    setValues({ form: values, saved: values, held: {} });
     setShowErrors(false);
+    setCreated(null);
     setSuspendedOn(todayJst());
   };
 
@@ -192,6 +196,23 @@ export function UsersScreen() {
     if (error !== null) failure.report(error);
   };
 
+  /** 「読み直す」を押したとき。一覧も読む。どちらかが読めなければ、今の欄とボタンのまま窓で知らせる */
+  const refresh = (userId: string) =>
+    void act.submit(async () => {
+      const error = (await users.reload()) ?? (await open(userId, true));
+      if (error !== null) failure.report(error);
+    });
+
+  /** 登録した利用者を開く。読めなければ、入れた値は登録済みとして残し、「読み直す」で開けるようにする */
+  const openCreated = async (userId: string): Promise<unknown> => {
+    const error = await open(userId, true);
+    if (error !== null) {
+      setCreated(userId);
+      setValues((now) => ({ ...now, saved: now.form }));
+    }
+    return error;
+  };
+
   /** 開いている利用者を読み直す。sent のほかの入れかけは残す。読めなければ、その失敗を返す */
   const reload = async (userId: string, sent: readonly (keyof UserForm)[]): Promise<unknown> => {
     const asked = pane.current;
@@ -200,7 +221,10 @@ export function UsersScreen() {
       if (asked !== pane.current) return null;
       const loaded = formOf(found);
       setSelected({ isNew: false, detail: found, still: true });
-      setValues((now) => ({ form: keepEdits(now.form, now.saved, loaded, sent), saved: loaded }));
+      setValues((now) => {
+        const kept = keepEdits(now.form, now.saved, loaded, sent);
+        return { form: kept, saved: loaded, held: hold({ ...now, form: kept, loaded, version: detail?.version }) };
+      });
       setShowErrors(false);
       return null;
     } catch (error) {
@@ -228,7 +252,7 @@ export function UsersScreen() {
       try {
         const userId = await call();
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
-        const unread = asked === pane.current ? await (detail ? reload(userId, sent) : open(userId, true)) : null;
+        const unread = asked === pane.current ? await (detail ? reload(userId, sent) : openCreated(userId)) : null;
         const error = (await users.reload()) ?? unread;
         const target = `${name}（${userId}）`;
         if (error === null) notify({ kind: "完了", text: done, target });
@@ -260,10 +284,13 @@ export function UsersScreen() {
     );
   };
 
+  /** 区画の値を送る操作の版。ほかの人の直しと重なった欄は、直し始めたときの版（DC-253） */
+  const versionFor = (keys: readonly (keyof UserForm)[]) => versionOf({ form, saved, held, version: detail?.version, keys });
+
   const change = (user: UserDetail) => {
     if (!complete(false)) return;
     operate(
-      () => post(user.user_id, "", updateBody(form, user.version), "PUT"),
+      () => post(user.user_id, "", updateBody(form, versionFor(CHANGE_FIELDS)), "PUT"),
       message("MSG-C14", { 対象: "利用者" }).text,
       { DUPLICATE_KEY: DUPLICATE, MASTER_NOT_FOUND: NO_MASTER },
       CHANGE_FIELDS,
@@ -279,7 +306,7 @@ export function UsersScreen() {
   const primary = primaryOf({ screen: "SC-22", selected: detail?.user_status ?? null });
   const kindOf = (label: string) => (label === primary ? "primary" : "normal");
 
-  if (selected.isNew) {
+  if (selected.isNew && created === null) {
     actions.push({ id: "create", kind: kindOf("利用者を登録"), label: "利用者を登録", short: "登録", onClick: create, busy });
   }
   actions.push({
@@ -324,7 +351,7 @@ export function UsersScreen() {
       },
       onClick: () =>
         operate(
-          () => post(id, "/roles", { version, role_codes: form.roles }, "PUT"),
+          () => post(id, "/roles", { version: versionFor(["roles"]), role_codes: form.roles }, "PUT"),
           "役割を割り当てました。本人がログインし直すと、新しい役割で使えます",
           { ROLE_NOT_ALLOWED: NOT_ALLOWED },
           ["roles"],
@@ -400,6 +427,7 @@ export function UsersScreen() {
     users.search(cond);
   };
   const main = actions.find((a) => a.kind === "primary");
+  const reloadable = detail?.user_id ?? created;
 
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
@@ -496,6 +524,7 @@ export function UsersScreen() {
             onPageChange={users.goPage}
             loading={users.loading}
             overLimit={users.over}
+            unread={users.unread}
             rowKey={(r) => r.user_id}
             selection="single"
             selectedKeys={detail ? [detail.user_id] : []}
@@ -509,7 +538,7 @@ export function UsersScreen() {
               title="利用者"
               keepFocus={selected.still}
               newCount={newCount}
-              onReload={detail && failure.stale ? () => void act.submit(() => pick(detail.user_id, true)) : undefined}
+              onReload={reloadable && (failure.stale || created !== null) ? () => refresh(reloadable) : undefined}
             >
               <UserPane
                 detail={detail}

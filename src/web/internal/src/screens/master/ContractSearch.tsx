@@ -71,6 +71,7 @@ export interface ContractListProps {
   onPageChange: (page: number) => void;
   loading: boolean;
   overLimit: boolean;
+  unread: boolean;
   selectedKey: string | null;
   onOpen: (row: ContractRow) => void;
   nameOf: (userId: string | null | undefined) => string;

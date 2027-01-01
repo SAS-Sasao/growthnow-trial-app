@@ -22,13 +22,15 @@ const BILLING_TYPE_MISMATCH: ScreenText = {
 };
 const DUPLICATE: ScreenText = { ...message("MSG-C16", { 対象: "請求先コード" }), field: "billing_code" };
 
+const BILLING_FIELDS = Object.keys(EMPTY_BILLING) as (keyof typeof EMPTY_BILLING)[];
+
 const urlOf = (code: string) => `/api/internal/billing-parties/${encodeURIComponent(code)}`;
 
 function BillingEditor({ code }: { code: string }) {
   const navigate = useNavigate();
   const record = useRecord<BillingDetail>(code ? urlOf(code) : "");
   const detail = record.data;
-  const draft = useDraft(detail ? formOf(detail) : EMPTY_BILLING);
+  const draft = useDraft(detail ? formOf(detail) : EMPTY_BILLING, detail?.version);
   const [showErrors, setShowErrors] = useState(false);
   const [changed, setChanged] = useState<readonly LinkedInstitution[]>([]);
   useDirty(draft.dirty);
@@ -56,7 +58,7 @@ function BillingEditor({ code }: { code: string }) {
     );
   };
 
-  const change = (billing: BillingDetail) => {
+  const change = () => {
     if (!check()) return;
     setChanged([]);
     record.operate(
@@ -64,14 +66,14 @@ function BillingEditor({ code }: { code: string }) {
       async () => {
         const result = await request<{ changed_institutions?: LinkedInstitution[] }>(urlOf(code), {
           method: "PUT",
-          body: updateBody(draft.form, billing.version),
+          body: updateBody(draft.form, draft.versionOf(BILLING_FIELDS)),
         });
         setChanged(result.changed_institutions ?? []);
         return { text: message("MSG-C14", { 対象: "請求先" }).text, target };
       },
       { BILLING_TYPE_MISMATCH },
       () => {
-        draft.settle(Object.keys(EMPTY_BILLING) as (keyof typeof EMPTY_BILLING)[]);
+        draft.settle(BILLING_FIELDS);
         setShowErrors(false);
       },
     );
@@ -80,7 +82,7 @@ function BillingEditor({ code }: { code: string }) {
   const actions: Action[] = [];
   const busy = record.busy;
   if (!code) actions.push({ id: "create", kind: "primary", label: "請求先を登録", short: "登録", busy, onClick: create });
-  else if (detail) actions.push({ id: "change", kind: "primary", label: "請求先を変更", short: "変更", busy, onClick: () => change(detail) });
+  else if (detail) actions.push({ id: "change", kind: "primary", label: "請求先を変更", short: "変更", busy, onClick: change });
   actions.push(backAction("一覧へ戻る", draft.dirty, () => navigate(screenPath("SC-21"))));
 
   const reload = () =>

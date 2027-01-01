@@ -1,5 +1,6 @@
 // SC-29 の請求先の項目。読んだ値との変換・送る本文・画面の確認
 import { emailError, kanaError, phoneNumberError, postalCodeError } from "../../../../shared";
+import type { Version } from "../../../../shared/screen/DraftVersion";
 import type { BillingDetail } from "./masterTypes";
 
 export interface BillingForm {
@@ -56,7 +57,7 @@ function body(f: BillingForm) {
 }
 
 export const createBody = (f: BillingForm) => ({ billing_code: f.code, ...body(f) });
-export const updateBody = (f: BillingForm, version: number) => ({ version, ...body(f) });
+export const updateBody = (f: BillingForm, version: Version) => ({ version, ...body(f) });
 
 export function hasProblem(f: BillingForm): boolean {
   const required = [f.code, f.name, f.type, f.postalCode, f.address];

@@ -14,6 +14,7 @@ import { first, saved } from "../../../../shared/screen/SectionTabs";
 import {
   NO_EDITS,
   changedText,
+  holdCalendar,
   keepCalendarEdits,
   readCalendar,
   saveBusiness,
@@ -52,8 +53,9 @@ function useCalendar() {
     try {
       const found = await readCalendar(year, center);
       if (asked !== turn.current) return null;
-      setCalendar(found);
-      setEdits((now) => (keep ? keepCalendarEdits({ ...now, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found) : NO_EDITS));
+      const kept = keep ? keepCalendarEdits({ ...edits, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found) : NO_EDITS;
+      setCalendar(calendar && keep ? holdCalendar(calendar, found, kept) : found);
+      setEdits(kept);
       return null;
     } catch (error) {
       return asked === turn.current ? error : null;

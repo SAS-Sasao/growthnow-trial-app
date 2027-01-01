@@ -68,13 +68,16 @@ function columns(licenses: readonly License[], types: readonly CodeItem[]): Colu
   ];
 }
 
+/** 変更のときに送る項目 */
+const CHANGE_FIELDS = ["validTo", "licenseNo", "verifiedOn"] as const;
+
 export function useLicenses(context: BlockContext, editable: boolean, types: readonly CodeItem[], employees: readonly CodeItem[]): Block {
   const { detail } = context;
   const me = useMe();
   const licenses = detail?.licenses ?? [];
   const [selectedKey, setSelectedKey] = useState("");
   const selected = licenses.find((l) => keyOf(l) === selectedKey);
-  const draft = useDraft(formOf(selected), selected ? keyOf(selected) : "new");
+  const draft = useDraft(formOf(selected), selected?.version, selected ? keyOf(selected) : "new");
   const [showErrors, setShowErrors] = useState(false);
   const dirty = editable && draft.dirty;
   const discard = useDiscardConfirm(dirty);
@@ -145,12 +148,12 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
     context.operate(
       "販売許可を変更",
       async () => {
-        await request(institutionUrl(detail.institution_code, path), { method: "PUT", body: { version: license.version, ...values } });
+        await request(institutionUrl(detail.institution_code, path), { method: "PUT", body: { version: draft.versionOf(CHANGE_FIELDS), ...values } });
         return { text: message("MSG-C14", { 対象: "販売許可" }).text, target: targetOf(license.license_type_code) };
       },
       texts,
       () => {
-        draft.settle(["validTo", "licenseNo", "verifiedOn"]);
+        draft.settle(CHANGE_FIELDS);
         setShowErrors(false);
       },
     );

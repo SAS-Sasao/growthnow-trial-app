@@ -20,11 +20,11 @@ export function InvoiceIssuerScreen() {
   const navigate = useNavigate();
   const record = useRecord<Issuer>(ISSUER);
   const found = record.data;
-  const draft = useDraft(found ? issuerFormOf(found) : EMPTY_ISSUER);
+  const draft = useDraft(found ? issuerFormOf(found) : EMPTY_ISSUER, found?.version);
   const [showErrors, setShowErrors] = useState(false);
   useDirty(draft.dirty);
 
-  const save = (current: Issuer) => {
+  const save = () => {
     if (!issuerValid(draft.form)) {
       setShowErrors(true);
       record.invalid("issuer");
@@ -33,7 +33,7 @@ export function InvoiceIssuerScreen() {
     record.operate(
       "issuer",
       async () => {
-        await request(ISSUER, { method: "PUT", body: issuerBody(draft.form, current.version) });
+        await request(ISSUER, { method: "PUT", body: issuerBody(draft.form, draft.versionOf(ISSUER_FIELDS)) });
         return { text: message("MSG-C14", { 対象: "発行元設定" }).text, target: draft.form.issuerName };
       },
       {},
@@ -45,7 +45,7 @@ export function InvoiceIssuerScreen() {
   };
 
   const actions: Action[] = [];
-  if (found) actions.push({ id: "save", kind: "primary", label: "発行元設定を保存", short: "保存", busy: record.busy, onClick: () => save(found) });
+  if (found) actions.push({ id: "save", kind: "primary", label: "発行元設定を保存", short: "保存", busy: record.busy, onClick: save });
   actions.push(backAction("メニューに戻る", draft.dirty, () => navigate(screenPath("SC-14"))));
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;

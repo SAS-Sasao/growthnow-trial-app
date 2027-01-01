@@ -8,6 +8,7 @@ import styles from "./DataTable.module.css";
 import { isComposing } from "./ime";
 import { TableSkeleton } from "./Loading";
 import { Message } from "./Message";
+import { useRetainedState } from "./retained";
 import { useWorking } from "./working";
 
 interface ColumnBase<Row> {
@@ -42,6 +43,7 @@ export interface SortState {
 type AllRows = {
   total?: never;
   page?: never;
+  unread?: never;
   onPageChange?: never;
   /** 値が変わったら 1 頁目に戻る（探し直すたびに変える） */
   resetKey?: string | number;
@@ -52,6 +54,8 @@ type AllRows = {
 type PagedRows = {
   total: number;
   page: number;
+  /** 探したが読み込めなかった。0 件とは言わない */
+  unread: boolean;
   onPageChange: (page: number) => void;
   resetKey?: never;
   /** fit のとき、区画に入る件数が決まったときと変わったときに呼ぶ。呼び出し側は pageSize を替え、今の 1 行目が入るページを出す */
@@ -102,6 +106,8 @@ export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
   fit?: boolean;
   /** 区画の高さの全部を使い、ページに分けずに全部の行を表の中で送る（1 件の中の明細の表）。文字を渡すと、件数の後に添える */
   scroll?: boolean | string;
+  /** 行を開いて別の画面へ移る一覧で、開いた行を覚える名前。戻ったときにその行を選ぶ（一覧ごとに変える） */
+  returnKey?: string;
 };
 
 // 列の幅は「パソコンの字（14）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
@@ -117,9 +123,9 @@ const SORT_MARKS = { ascending: ` ${SYMBOLS.昇順}`, descending: ` ${SYMBOLS.�
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
-    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, onPageChange, resetKey, sort, onSortChange,
+    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, unread = false, onPageChange, resetKey, sort, onSortChange,
     selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
-    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange,
+    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange, returnKey,
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
   const uid = useId();
@@ -127,6 +133,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLTableSectionElement>(null);
   const refocus = useRef(false);
+  const [opened, setOpened, forgetOpened] = useRetainedState<string | null>(`${returnKey}-opened`, null);
   /** 区画に入る件数。測るまでと、fit でないときは null */
   const [fitted, setFitted] = useState<number | null>(null);
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -236,6 +243,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       if (blockedReason(row) !== null) return;
       onSelectionChange?.([rowKey(row)]);
     }
+    if (returnKey !== undefined) setOpened(rowKey(row));
     onActivate?.(row);
   };
 
@@ -271,6 +279,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     refocus.current = false;
     body.current?.rows[0]?.focus();
   }, [firstKey]);
+
+  // 開いた画面から戻ったら、開いていた行へ 1 回だけ移る。読み込みの間に選んだ所（欄・窓のボタン）からは動かさない
+  useEffect(() => {
+    if (!showTable || opened === null) return;
+    forgetOpened();
+    if (document.activeElement !== document.body) return;
+    [...(body.current?.rows ?? [])].find((row) => row.dataset.rowKey === opened)?.focus();
+  }, [showTable]);
 
   // 幅を変えるまでは、列を区画の幅の割合で分けて横に送らない
   const filling = fit || Boolean(scroll);
@@ -434,7 +450,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   {scroll ? `全 ${formatQuantity(count, " 件")}${typeof scroll === "string" ? `（${scroll}）` : ""}` : <>{formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜{formatQuantity(Math.min(count, from + shown.length - 1), "件目")}</>}
                 </p>
               )}
-              {!over && count === 0 && <p>{message("MSG-C10", { 対象: subject }).text}</p>}
+              {!over && count === 0 && <p>{unread ? message("MSG-C27").text : message("MSG-C10", { 対象: subject }).text}</p>}
             </>
           )}
         </div>

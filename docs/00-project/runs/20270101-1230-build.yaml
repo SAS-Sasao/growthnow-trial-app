@@ -7,13 +7,13 @@ answers:
   env: none
   deploy: local
   inputs: [specs/features/sales/screen_operation.feature, docs/02-design/02-screens/ui-parts.yaml]
-trigger: 画面の見た目とキーの操作のレビューの所見（DC-252）
+trigger: 画面の見た目とキーの操作のレビューの所見（DC-252・DC-255）
 feature: sales/screen_operation
 read_versions: {req: null, req_tag: null, spec: spec/v4}
 ready: null
 stages:
-  - {stage: "試験を先に（画面の試験 8 本。サーバーの応答は架空の物）", red: "対象 37 件で未実装 30・許した 7"}
-  - {stage: "実装", green: "足した 37 件が、架空の応答で緑。画面の共通の動きと部品の見本の試験 439 件を同じ架空の応答で回し、402 件が緑。残り 39 件（利用者や単価の登録を本物の API に頼る物など）は、直す前の画面でも同じに落ちる。本物の API での確かめは合流の後に回す"}
+  - {stage: "試験を先に（画面の試験 9 本。サーバーの応答は架空の物）", red: "対象 44 件で未実装 35・許した 9"}
+  - {stage: "実装", green: "足した 44 件が、架空の応答で緑。画面の共通の動きと部品の見本の試験 491 件を同じ架空の応答で回し、452 件が緑。残り 39 件（利用者や単価の登録を本物の API に頼る物など）は、直す前の画面でも同じに落ちる。本物の API での確かめは合流の後に回す"}
 red_allow:
   - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_ログインの前の画面では受けない[SC-11-/api/auth/local/login]", reason: "今の動きを固定する。欄を選んだままの Ctrl+Enter を通す直しで、ログインの画面まで送るようにならないことを見る"}
   - {test: "tests/e2e/screen_operation/test_ctrl_enter_fields.py::test_ログインの前の画面では受けない[SC-31-/api/auth/password-reset]", reason: "同じ（パスワード再設定）"}
@@ -22,6 +22,8 @@ red_allow:
   - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[12a]", reason: "カンマを付ける直しで、読めない値を書き換えないことを見る"}
   - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[-1]", reason: "同じ（範囲の外）"}
   - {test: "tests/e2e/screen_operation/test_money_field.py::test_読めない値は入れたまま残す[1.5]", reason: "同じ（小数）"}
+  - {test: "tests/e2e/screen_operation/test_return_to_row.py::test_元の行が無いときは選び直さない", reason: "元の行を選ぶ直しで、行が無いときに別の行を選ばないことを見る"}
+  - {test: "tests/e2e/screen_operation/test_return_to_row.py::test_読み込みの間に選んだ欄からは移らない", reason: "元の行を選ぶ直しで、先に選んだ欄から動かさないことを見る"}
 escalations: []
-changed_ids: [DC-252]
+changed_ids: [DC-252, DC-255]
 decisions: []

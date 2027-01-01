@@ -50,7 +50,7 @@ export function useInstitutionMain(
   const { detail, operate } = context;
   const navigate = useNavigate();
   const isNew = detail === null;
-  const draft = useDraft(detail ? formOf(detail) : EMPTY_INSTITUTION);
+  const draft = useDraft(detail ? formOf(detail) : EMPTY_INSTITUTION, detail?.version);
   /** 押した操作が保存する項目。誤りは、その項目にだけ出す */
   const [asked, setAsked] = useState<readonly FormKey[]>([]);
   const salesAdmin = hasRole(roles, SALES_ADMIN);
@@ -98,7 +98,7 @@ export function useInstitutionMain(
     operate(
       action,
       async () => {
-        await request(institutionUrl(detail.institution_code), { method: "PUT", body: updateBody(value, detail.version) });
+        await request(institutionUrl(detail.institution_code), { method: "PUT", body: updateBody(value, draft.versionOf(keys)) });
         return { text: message("MSG-C14", { 対象: subject }).text, target: `${value.name}（${value.code}）` };
       },
       { ...BASE_TEXTS, DUPLICATE_KEY: EDI_DUPLICATE },

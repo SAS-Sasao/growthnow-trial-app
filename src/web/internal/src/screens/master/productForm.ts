@@ -1,5 +1,6 @@
 // SC-07 の区画の入力の値と、送る形・画面の確認
 import { incomplete } from "../../../../shared/screen/DateEntry";
+import type { Version } from "../../../../shared/screen/DraftVersion";
 import { fullKanaError, numberError } from "../../../../shared/validation";
 import { NO_END, PRICE_RULE, endError } from "./edits";
 
@@ -149,7 +150,7 @@ function commonBody(form: ProductForm) {
 }
 
 export const productCreateBody = (form: ProductForm) => ({ product_code: form.productCode, ...commonBody(form) });
-export const productUpdateBody = (form: ProductForm, version: number) => ({ version, ...commonBody(form) });
+export const productUpdateBody = (form: ProductForm, version: Version) => ({ version, ...commonBody(form) });
 
 export interface PriceForm {
   validFrom: string;
