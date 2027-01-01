@@ -1,6 +1,6 @@
 // 部品の見本（PA-01・07〜12・14〜17・19）。値はすべて架空
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { ActionBar, type Action } from "../../parts/ActionBar";
 import { AppShell } from "../../parts/AppShell";
 import { ShellProvider, type MenuGroup } from "../../parts/ShellProvider";
@@ -252,6 +252,7 @@ const NOTICES: NoticeCount[] = [
 ];
 
 export function AppShellSample() {
+  const navigate = useNavigate();
   const [expired, setExpired] = useState(false);
   return (
     <ShellProvider
@@ -266,12 +267,13 @@ export function AppShellSample() {
       <p>
         <Link to="/catalog">見本の目次へ</Link>
       </p>
-      <p>見出しには画面の名前・ログインした人・役割・知らせ・問合せ窓口を置きます。左のメニューは畳めます。</p>
+      <p>上の帯には、左に戻るのボタンと画面の名前、右に氏名・役割・知らせ・ヘルプの入口を置きます。</p>
       <div className={styles.row}>
         <button type="button" onClick={() => setExpired(true)}>
           ログインの期限切れを受けたとき
         </button>
       </div>
+      <ActionBar actions={[{ id: "back", kind: "back", label: "見本の目次へ戻る", onClick: () => navigate("/catalog") }]} />
     </AppShell>
     </ShellProvider>
   );

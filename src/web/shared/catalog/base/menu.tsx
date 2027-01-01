@@ -37,6 +37,15 @@ export function MenuRowsSample() {
   );
 }
 
+/** 役割を 2 つ持つ人。同じ機能は 1 つになり、準備中の SC-25 は出ない */
+export function FavoritesSample() {
+  return (
+    <MenuContext.Provider value={{ ...SAMPLE, roles: ["SALES_ADMIN", "SALES"] }}>
+      <MenuEntries />
+    </MenuContext.Provider>
+  );
+}
+
 export function PasswordFieldSample() {
   const [password, setPassword] = useState("");
   return <PasswordField label="パスワード" value={password} onChange={setPassword} autoComplete="current-password" />;

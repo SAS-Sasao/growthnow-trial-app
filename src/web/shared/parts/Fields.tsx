@@ -100,14 +100,14 @@ function useRequiredError(
   required: boolean | undefined,
   value: string | readonly string[] | boolean,
   showErrors: boolean | undefined,
-  resetKey = 0,
+  { resetKey = 0, choose = false }: { resetKey?: number; choose?: boolean } = {},
 ) {
   // 出たことは resetKey ごとに覚える（画面の側で値を空にしたら、触っていない扱いに戻す）
   const [left, setLeft] = useState<number | null>(null);
   const visible = left === resetKey || showErrors === true;
   return {
     visible,
-    requiredError: visible && required ? emptyError(label, value) : undefined,
+    requiredError: visible && required ? emptyError(label, value, choose) : undefined,
     leave: () => setLeft(resetKey),
   };
 }
@@ -240,7 +240,7 @@ export type SelectFieldProps = FieldCommonProps &
   };
 
 export function SelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, options, placeholder, onBlur, ...rest }: SelectFieldProps) {
-  const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors, { choose: true });
   return (
     <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError}>
       {(control) => (
@@ -343,7 +343,7 @@ export function PasswordField({ label, required, error, showErrors, hint, hideLa
   const now = `${resetKey ?? 0}:${sendKey ?? 0}`;
   const [shownAt, setShownAt] = useState<string | null>(null);
   const shown = shownAt === now;
-  const { requiredError, leave } = useRequiredError(label, required, value, showErrors, resetKey);
+  const { requiredError, leave } = useRequiredError(label, required, value, showErrors, { resetKey });
   return (
     <FieldShell
       id={id}

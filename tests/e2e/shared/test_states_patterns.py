@@ -73,8 +73,9 @@ def test_state_conflict(open_screen, msg):
 
 def test_state_disabled(open_screen):
     page = open_screen("state-disabled")
-    target = page.locator('button[aria-disabled="true"]').first
+    target = button(page, "受注を登録")
     expect(target).to_be_visible()
+    expect(target).to_have_attribute("aria-disabled", "true")
     target.focus()
     expect(target).to_be_focused()
     reason = described_text(target)
@@ -92,10 +93,12 @@ def test_仮のパスワードの画面_題とC19とヘルプ(open_screen, msg):
     expect(page.get_by_text(msg("MSG-C19")).first).to_be_visible()
     entry = page.get_by_role("link", name="ヘルプ・問合せ窓口").or_(button(page, "ヘルプ・問合せ窓口")).first
     expect(entry).to_be_visible()
-    entry.click()
-    expect(page).to_have_url(re.compile(r"/catalog/state-first-password-help$"))
-    expect(page.locator("h1")).to_have_count(1)
-    expect(page.locator("h1")).not_to_have_text("パスワード変更")
+    with page.expect_popup() as opened:          # 新しいタブで開き、今の画面を残す（PA-01）
+        entry.click()
+    expect(opened.value).to_have_url(re.compile(r"/catalog/state-first-password-help$"))
+    expect(opened.value.locator("h1")).to_have_count(1)
+    expect(opened.value.locator("h1")).not_to_have_text("パスワード変更")
+    expect(page.locator("h1")).to_have_text("パスワード変更")
 
 
 def test_仮のパスワードの間はほかの画面を開くと変更の画面へ移る(page, urls):
