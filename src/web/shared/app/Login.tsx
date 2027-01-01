@@ -86,11 +86,14 @@ export function LoginScreen({ audience }: { audience: string }) {
   });
 
   const reason = params.get("reason");
+  const back = reason ? (REASONS[reason] ?? REASONS.LOGIN_FAILED) : null;
   useEffect(() => {
-    // 期限切れは窓で知らせ、閉じた後も同じ文を区画に残す（PA-07）
-    if (reason === "UNAUTHENTICATED") notify({ kind: "注意", id: "MSG-C06", text: message("MSG-C06").text, returnTo: "ログイン ID" });
-  }, [reason, notify]);
-  const shown = result ?? (reason ? (REASONS[reason] ?? REASONS.LOGIN_FAILED) : null);
+    // 期限切れと失敗の理由は窓で知らせ、閉じた後も同じ文を区画に残す（PA-07・SC-11）
+    if (back?.kind === "注意" || back?.kind === "エラー") {
+      notify({ kind: back.kind, id: reason === "UNAUTHENTICATED" ? "MSG-C06" : undefined, text: back.text, returnTo: "ログイン ID" });
+    }
+  }, [reason, back, notify]);
+  const shown = result ?? back;
   let notice: ReactNode = null;
   if (shown) notice = <Message key={shown.text} kind={shown.kind} text={shown.text} />;
 
