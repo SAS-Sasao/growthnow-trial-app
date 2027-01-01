@@ -42,9 +42,9 @@ function hintOf({ items, returnTo: name, onClose }: WindowNote, moved: boolean):
 export function NotifyProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<Shown>({ now: null, waiting: [] });
   const asking = useAsking();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   /** 閉じた窓の戻り先。続けて窓が出る間は待ち、先に閉じた方の戻り先を使う */
-  const closed = useRef<{ name?: string; from: string; moves: boolean } | null>(null);
+  const closed = useRef<{ name?: string; from: string; key: string; moves: boolean; returned?: boolean } | null>(null);
   /** 知らせを出した画面の道筋。窓が出る前に画面を移ることがある */
   const places = useRef(new WeakMap<WindowNote, string>());
   const here = useRef(pathname);
@@ -67,15 +67,16 @@ export function NotifyProvider({ children }: { children: ReactNode }) {
     const back = closed.current;
     if (!quiet || !back) return;
     if (back.from === pathname) {
-      returnTo(back.name);
-      // 閉じた後に画面を移る知らせは、移り終わるのを待つ
-      if (!back.moves) closed.current = null;
+      if (!back.returned) returnTo(back.name);
+      back.returned = true;
+      // 閉じた後に画面を移る知らせは、移り終わるのを待つ。同じ道筋で開き直したとき（新規 → 登録した 1 件）も、移り終わりに数える
+      if (!back.moves || back.key !== key) closed.current = null;
       return;
     }
     closed.current = null;
     const movedTo = screenOf(pathname, "internal");
     arrive(movedTo ? returnOf({ kind: "完了", screen: movedTo, movedTo }).to : null);
-  }, [quiet, pathname]);
+  }, [quiet, pathname, key]);
 
   return (
     <NotifyContext.Provider value={notify}>
@@ -90,7 +91,7 @@ export function NotifyProvider({ children }: { children: ReactNode }) {
           hint={hintOf(note, from !== pathname)}
           onAnswer={() => {
             if (!closed.current?.name) {
-              closed.current = { name: note.returnTo, from, moves: note.onClose !== undefined && !note.returnTo };
+              closed.current = { name: note.returnTo, from, key, moves: note.onClose !== undefined && !note.returnTo };
             }
             setShown((now) => (now.now?.note === note ? take(now, now.waiting) : now));
             note.onClose?.();

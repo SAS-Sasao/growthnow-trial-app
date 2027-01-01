@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { DataTable, todayJst } from "../../../../shared";
 import { useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
+import { RETURN_KEYS } from "../../../../shared/parts/returnRow";
 import { contractColumns } from "./contractColumns";
 import { DEFAULT_CONDITIONS, rowKeyOf, searchContracts, type ContractConditions, type ContractRow } from "./contractData";
 import { ContractSearch } from "./ContractSearch";
@@ -73,7 +74,7 @@ export function useContractPriceTab(props: TabProps & { offices: readonly CodeIt
       overLimit={list.over}
       unread={list.unread}
       rowKey={rowKeyOf}
-      returnKey="master-contract-prices"
+      returnKey={RETURN_KEYS.contracts}
       onActivate={props.canOpen ? open : undefined}
     />
   );

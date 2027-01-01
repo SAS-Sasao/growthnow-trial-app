@@ -9,6 +9,7 @@ import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
 import { screenPath } from "../../../../shared/app/paths";
 import { arrive } from "../../../../shared/parts/returning";
+import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
 import { saved } from "../../../../shared/screen/SectionTabs";
 import { useCodes } from "./masterCodes";
@@ -66,6 +67,7 @@ export function ProductScreen() {
 
 function ProductEntry({ code }: { code: string }) {
   const navigate = useNavigate();
+  const [, setReturnRow] = useReturnRow(RETURN_KEYS.products);
   const location = useLocation();
   const record = useRecord<ProductDetail>(code ? pathOf(code) : "");
   const { data: detail, failure, busy } = record;
@@ -133,7 +135,10 @@ function ProductEntry({ code }: { code: string }) {
             state: { registered: true },
           }),
       },
-      () => product.settle(PRODUCT_FIELDS),
+      () => {
+        product.settle(PRODUCT_FIELDS);
+        setReturnRow(product.form.productCode);
+      },
     );
 
   const update = () =>

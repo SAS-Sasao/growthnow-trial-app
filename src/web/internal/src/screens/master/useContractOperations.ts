@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { formatDate, message } from "../../../../shared";
 import type { ScreenText } from "../../../../shared/app/failure";
+import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { contractActions } from "./contractActions";
 import {
   CONTRACT_FIELDS,
@@ -9,6 +10,7 @@ import {
   contractValid,
   createContract,
   rejectContract,
+  rowKeyOf,
   updateContract,
   type ContractForm,
   type ContractRow,
@@ -64,6 +66,7 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
   const { record, draft, row, isNew, dirty } = pane;
   const { form, saved } = draft;
   const [showErrors, setShowErrors] = useState(false);
+  const [, setReturnRow] = useReturnRow(RETURN_KEYS.contracts);
   /** 理由が空のまま差し戻そうとした（ふだんは必須の印を付けない） */
   const [rejectTried, setRejectTried] = useState(false);
 
@@ -102,7 +105,11 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
         "契約単価を登録しました。営業所長の承認の後に受注に当たります",
         CONTRACT_FIELDS,
         `${form.institution}・${form.product}・${formatDate(form.validFrom)} から`,
-        () => pane.openSaved({ institution: form.institution, product: form.product, validFrom: form.validFrom }),
+        () => {
+          pane.openSaved({ institution: form.institution, product: form.product, validFrom: form.validFrom });
+          // マスタ一覧へ戻ったときに、登録した行を選ぶ（DC-258）
+          setReturnRow(rowKeyOf({ institution_code: form.institution, product_code: form.product, valid_from: form.validFrom }));
+        },
       ),
     );
 

@@ -56,7 +56,7 @@
 .actionable {
   cursor: pointer;
 }
-.table tr[aria-selected="true"] td {
+.table tr:is([aria-selected="true"], [aria-current]) td {
   background: var(--color-見出しの面);
 }
 /* 選んだ行は面の色のほかに、行の頭の罫線で分かる。選ぶ前も同じ幅を取り、字を動かさない */
@@ -65,6 +65,11 @@
 }
 .table tr[aria-selected="true"] td:first-child {
   border-inline-start-color: var(--color-文字);
+}
+/* 一覧へ戻ったときに選んだ行。選ぶ欄の無い一覧なので、罫線の分だけ余白を引いて字を動かさない */
+.table tr[aria-current] td:first-child {
+  padding-inline-start: calc(var(--space-標準) - var(--space-狭い));
+  border-inline-start: var(--space-狭い) solid var(--color-文字);
 }
 .count {
   margin-inline-end: auto;
@@ -157,7 +162,7 @@
   .table td.pinned {
     background: var(--color-面);
   }
-  .table tr[aria-selected="true"] td.pinned {
+  .table tr:is([aria-selected="true"], [aria-current]) td.pinned {
     background: var(--color-見出しの面);
   }
   .table th.pinned {
@@ -223,8 +228,11 @@
     padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
   }
   /* 選べない行には罫線が無いので、その分を余白で取る */
-  .table[data-within] tr:not([aria-selected]) > td:first-child {
+  .table[data-within] tr:not([aria-selected], [aria-current]) > td:first-child {
     padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ));
+  }
+  .table[data-within] tr[aria-current] > td:first-child {
+    padding-inline-start: calc(var(--space-標準) + var(--size-焦点の枠の太さ) - var(--space-狭い));
   }
   .table[data-within="share"] .column {
     width: var(--割合);

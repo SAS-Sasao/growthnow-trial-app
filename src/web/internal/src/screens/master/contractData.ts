@@ -22,7 +22,7 @@ export interface ContractRow {
   version: number;
 }
 
-export const rowKeyOf = (r: ContractRow) => `${r.institution_code} ${r.product_code} ${r.valid_from}`;
+export const rowKeyOf = (r: Pick<ContractRow, "institution_code" | "product_code" | "valid_from">) => `${r.institution_code} ${r.product_code} ${r.valid_from}`;
 
 export interface ContractConditions {
   institution: string;

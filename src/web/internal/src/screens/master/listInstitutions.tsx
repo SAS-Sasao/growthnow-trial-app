@@ -18,6 +18,7 @@ import {
 import { request, type Query } from "../../../../shared/app/api";
 import { useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
+import { RETURN_KEYS } from "../../../../shared/parts/returnRow";
 import type { Page } from "../../../../shared/app/types";
 import { expiryOf, expiryLimit } from "./expiry";
 import type { Columns, TabProps, TabView } from "./listCommon";
@@ -193,7 +194,7 @@ export function useInstitutionTab(props: TabProps & { active: boolean; fromMenu:
       overLimit={list.over}
       unread={list.unread}
       rowKey={(r) => r.institution_code}
-      returnKey="master-institutions"
+      returnKey={RETURN_KEYS.institutions}
       onActivate={canOpen ? (r) => navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(r.institution_code)}`) : undefined}
     />
   );

@@ -14,6 +14,7 @@ import {
 import { request } from "../../../../shared/app/api";
 import { useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
+import { RETURN_KEYS } from "../../../../shared/parts/returnRow";
 import type { Page } from "../../../../shared/app/types";
 import type { Columns, TabProps, TabView } from "./listCommon";
 import { nameOf, optionsOf } from "./masterCodes";
@@ -123,7 +124,7 @@ export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }
       overLimit={list.over}
       unread={list.unread}
       rowKey={(r) => r.product_code}
-      returnKey="master-products"
+      returnKey={RETURN_KEYS.products}
       onActivate={props.canOpen ? (r) => navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(r.product_code)}`) : undefined}
     />
   );

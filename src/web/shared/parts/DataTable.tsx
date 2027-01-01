@@ -8,7 +8,7 @@ import styles from "./DataTable.module.css";
 import { isComposing } from "./ime";
 import { TableSkeleton } from "./Loading";
 import { Message } from "./Message";
-import { useRetainedState } from "./retained";
+import { useReturnRow } from "./returnRow";
 import { useWorking } from "./working";
 
 interface ColumnBase<Row> {
@@ -133,7 +133,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLTableSectionElement>(null);
   const refocus = useRef(false);
-  const [opened, setOpened, forgetOpened] = useRetainedState<string | null>(`${returnKey}-opened`, null);
+  const [opened, setOpened, forgetOpened] = useReturnRow(returnKey);
+  /** 戻ったときに選んだ行。別の行を開くまで印を付けておく */
+  const [returned, setReturned] = useState<string | null>(null);
   /** 区画に入る件数。測るまでと、fit でないときは null */
   const [fitted, setFitted] = useState<number | null>(null);
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -285,7 +287,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     if (!showTable || opened === null) return;
     forgetOpened();
     if (document.activeElement !== document.body) return;
-    [...(body.current?.rows ?? [])].find((row) => row.dataset.rowKey === opened)?.focus();
+    const row = [...(body.current?.rows ?? [])].find((each) => each.dataset.rowKey === opened);
+    if (!row) return;
+    row.focus();
+    setReturned(opened);
   }, [showTable]);
 
   // 幅を変えるまでは、列を区画の幅の割合で分けて横に送らない
@@ -403,6 +408,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       data-row-key={key}
                       tabIndex={actionable ? 0 : undefined}
                       aria-selected={selection ? selected : undefined}
+                      aria-current={key === returned || undefined}
                       aria-describedby={reasonId}
                       className={actionable ? styles.actionable : undefined}
                       onClick={actionable ? (e) => { e.currentTarget.focus(); activate(row); } : undefined}
