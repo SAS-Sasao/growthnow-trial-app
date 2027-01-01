@@ -209,7 +209,7 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
   /** 欄にいる間に打った文字。数字だけに直した値で出し直すと、打っている所が動く */
   const [raw, setRaw] = useState("");
   const typing = commas && inside && plain(raw) === value;
-  const wrong = typing && partial(raw) ? undefined : numberError(value, { min, max, decimals });
+  const wrong = typing && !showErrors && partial(raw) ? undefined : numberError(value, { min, max, decimals });
   const grouped = commas && !inside && value !== "" && !wrong;
   return (
     <FieldShell
