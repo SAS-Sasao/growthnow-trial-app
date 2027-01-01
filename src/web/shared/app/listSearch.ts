@@ -87,7 +87,11 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     found: list !== null,
     searching: loading,
     loading: loading || list === null,
-    search: (next: C) => void run({ cond: next, page: 1, size: latest.current.size }),
+    search: (next: C) => {
+      // 件数が決まる前に探したときも、画面を開いたときの読み込みとは数えない
+      started.current = true;
+      void run({ cond: next, page: 1, size: latest.current.size });
+    },
     goPage: (page: number) => void run({ ...latest.current, page }),
     fit,
     reload: () => run(latest.current),

@@ -8,6 +8,7 @@ import { ORIGIN, wrongFields } from "../parts/returning";
 import { of as shownOf, type ErrorCase, type NoticeKind } from "../screen/ErrorView";
 import { RELOAD, of as returnOf } from "../screen/ReturnTarget";
 import { ApiError } from "./api";
+import { isDirty } from "./dirty";
 import { useNotify } from "./notify";
 import { screenOf } from "./paths";
 import { useSession } from "./session";
@@ -99,7 +100,8 @@ export function useFailure() {
     const own = code === null ? undefined : texts[code];
     const shown = shownOf({
       code,
-      on,
+      // 入力が残っている間は、後から届いた読み込みの失敗でも画面を替えない（入力が消える）
+      on: on === "open" && isDirty(pathname) ? "action" : on,
       target: values?.対象 === undefined ? null : String(values.対象),
       own: code !== null && own ? { [code]: { id: code, kind: noticeKind(own.kind) } } : {},
     });
@@ -120,7 +122,7 @@ export function useFailure() {
       onField: Object.keys(wrong).length > 0,
       userType,
     });
-  }, []);
+  }, [pathname]);
 
   /** 画面の確認で誤りがあったとき */
   const invalid = useCallback(
