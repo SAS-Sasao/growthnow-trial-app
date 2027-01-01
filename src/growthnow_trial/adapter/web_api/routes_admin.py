@@ -17,7 +17,8 @@ from . import schemas
 from .common import Page, Size, actor, aware, choice, page_body, sort_keys
 
 # CSV の見出しは画面(SC-23)の項目の名前
-LOG_CSV = (("操作日時", "operated_at"), ("利用者", "user_id"), ("入力ログイン ID", "login_id_input"),
+LOG_CSV = (("操作日時", "operated_at"), ("利用者", "user_id"), ("氏名", "display_name"), ("ログイン ID", "login_id"),
+           ("入力ログイン ID", "login_id_input"),
            ("操作種別", "operation_type"), ("結果", "result"), ("機能 ID", "function_id"),
            ("対象データ", "target_table"), ("対象キー", "target_key"), ("操作内容", "operation_detail"),
            ("接続元", "client_address"))

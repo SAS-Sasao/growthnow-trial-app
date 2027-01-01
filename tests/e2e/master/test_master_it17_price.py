@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from playwright.sync_api import expect
 
-from master_e2e import (AUDIT, BUSY, COLS, CONFLICT, INVALID, NOT_RECORDED, Case, browser, button, choose, code,
-                        code_field, field, fill, gtin, held, login, make_user, message, new_api, new_page, paper,
+from master_e2e import (AUDIT, BUSY, COLS, CONFLICT, INVALID, NOT_RECORDED, Case, browser, button, choose, close_window,
+                        code, code_field, confirm_dialog, field, fill, gtin, held, login, make_user, message, new_api, new_page, paper,
                         no_operation_log, office, open_path, playwright, press, pressed, problem, psql, q, row, scalar,
                         section, setup, trigger, wait_until, writes)
 
@@ -114,7 +114,7 @@ def fill_contract(page, institution, product, valid_from, price, valid_to=None):
 
 def approve(page):
     button(page, "承認して当てる").click()
-    page.get_by_role("dialog").get_by_role("button", name="承認して当てる").click()
+    confirm_dialog(page)
     page.wait_for_load_state("networkidle")
 
 
@@ -137,9 +137,11 @@ def test_IT_17_P01(setup, new_page):
         expect(button(page, "商品を登録")).to_be_visible()  # 前の画面の欄に打たないよう、移った先を待つ
         fill_product(page, product, barcode=barcode)
         press(page, "商品を登録")
+        close_window(page)
         expect(section(page, "標準単価の履歴")).to_be_visible()
         add_price(page, "2028-02-01", "30000.00")
-        press(page, "標準単価を足す")
+        answer = pressed(page, "標準単価を足す")  # 返事が来る前に次の画面を開くと、送信が途中で切れる
+        assert answer == (201, None), answer
         case.step(page, 1)
         open_path(page, "/sc-21")
         page.get_by_role("tab", name="商品").or_(button(page, "商品")).first.click()
@@ -550,7 +552,7 @@ def test_IT_17_P25(setup, new_page):
         page = open_contract(new_page, manager, institution, product, "2028-04-01")
         with trigger("contract_price", slow, body="PERFORM pg_sleep(2)", event="UPDATE"):
             button(page, "承認して当てる").click()
-            page.get_by_role("dialog").get_by_role("button", name="承認して当てる").click()
+            confirm_dialog(page)
             # ほかのファイルが行を持つための pg_sleep(held)は数えない
             sleeping = ("SELECT count(*) FROM pg_stat_activity WHERE wait_event = 'PgSleep' "
                         "AND application_name NOT LIKE 'e2e-hold-%'")
@@ -575,7 +577,7 @@ def test_IT_17_P26(setup, new_page):
         with held(f"SELECT 1 FROM product WHERE product_code = {q(product)} FOR UPDATE"):
             button(page, "承認して当てる").click()
             with page.expect_response(lambda r: r.url.endswith("/approve"), timeout=20000) as info:
-                page.get_by_role("dialog").get_by_role("button", name="承認して当てる").click()
+                confirm_dialog(page)
             answer = info.value
             error = answer.json().get("code") if answer.status >= 400 else None
             shown, actual = message(page, BUSY, timeout=15000)

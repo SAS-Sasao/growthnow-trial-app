@@ -37,7 +37,7 @@ export function PasswordChangeScreen() {
   useEffect(() => {
     if (!restricted || told.current) return;
     told.current = true;
-    notify({ ...message("MSG-C19"), id: "MSG-C19" });
+    notify({ kind: "注意", id: "MSG-C19", text: message("MSG-C19").text });
   }, [restricted, notify]);
 
   const { submit, busy } = useSubmitOnce(async () => {

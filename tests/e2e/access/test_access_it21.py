@@ -7,7 +7,7 @@ import uuid
 
 from playwright.sync_api import expect
 
-from e2e_access_kit import (MESSAGES, NEW_PASSWORD, PASSWORD, URLS, button, compose, confirm_dialog, field, fill_login,
+from e2e_access_kit import (MESSAGES, NEW_PASSWORD, PASSWORD, URLS, button, close_window, compose, confirm_dialog, field, fill_login,
                             log_count, mail_count, mailed_password, mails_to, menu_link, open_screen, psql, q, reset_link, route,
                             sample_clerk, screen_message, sees, select_user, session_count, ui_login, user_row)
 from evidence import Evidence
@@ -51,6 +51,8 @@ def test_IT_21_P01(page, new_api, make_user):
     mails, logged = len(mails_to(user.email)), log_count(where)
     open_screen(page, "SC-11", "portal")
     button(page, "パスワードを忘れた方").or_(page.get_by_role("link", name="パスワードを忘れた方")).click()
+    # ログインの画面にも同じ名前の欄があるので、再設定の画面に替わってから入れる
+    expect(page.get_by_role("heading", level=1)).to_have_text("パスワード再設定")
     field(page, "ログイン ID").fill(user.login_id)
     button(page, "再設定を申し込む").click()
     ok, actual = sees(page, ACCEPTED)
@@ -242,6 +244,7 @@ def test_IT_21_P09(new_page, new_api, make_user):
     notice, actual = sees(mine, MESSAGES["PASSWORD_CHANGE_REQUIRED"])
     ev.step(mine, 2)
     ev.expect(mine, 2, notice, actual)
+    close_window(mine)
     user.password = temporary
     api = new_api("portal", user)
     response = api.call("POST", "/api/portal/orders", {"lines": []})
@@ -260,7 +263,11 @@ def test_IT_21_P09(new_page, new_api, make_user):
     change_password(mine, temporary, NEW_PASSWORD)
     expect(mine).to_have_url(re.compile(r"/menu$"))
     ev.step(mine, 3)
-    menu_link(mine, "Web 注文").click()
+    # Web 注文の画面はまだ作っていないので、メニューでは「準備中」で押せない（DC-202）。道筋を直に開き、
+    # パスワードの変更やログインへ戻されないことを見る
+    expect(menu_link(mine, "Web 注文")).to_be_visible()
+    open_screen(mine, "SC-02", "portal")
+    mine.wait_for_load_state("networkidle")
     ev.step(mine, 4)
     # 期待 5（Web 注文の画面が使える）は Web 注文（SC-02）が後の feature なので行を書かない
     assert "/password" not in mine.url and "/login" not in mine.url, mine.url
