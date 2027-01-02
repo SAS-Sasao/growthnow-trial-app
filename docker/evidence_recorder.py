@@ -104,7 +104,7 @@ def chosen(before: dict, after: dict, text: str, names: dict[str, str], limit: i
             old, new = ([], 0), (rows, len(rows))
             if len(rows) >= limit:      # 手順の間に上限より多く増えた
                 entry["newest"] = limit
-        elif table == "session" and not about_login(text) and _untouched(old) == _untouched(new):
+        elif table == "session" and old != new and not about_login(text) and _untouched(old) == _untouched(new):
             continue
         elif max(old[1], new[1]) > limit:
             entry["newest"] = limit
