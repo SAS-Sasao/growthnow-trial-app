@@ -1,4 +1,4 @@
-// 共通メッセージの表。文言は messages.json（ui-parts.yaml の messages の写し）だけに置き、画面に書き写さない
+// 共通メッセージの表。文言は 1 つの表（messages.json）だけに置き、画面に書き写さない
 import table from "./messages.json";
 
 export type MessageKind = "エラー" | "注意" | "情報" | "確認" | "完了";

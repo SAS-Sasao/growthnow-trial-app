@@ -1,4 +1,4 @@
-// API の要求と応答の型（specs/design/sales/openapi.yaml の該当の口から起こした）
+// ログイン・利用者・操作記録など、共通で使う API の要求と応答の型。形は API の設計と同じ
 export type UserType = "社員" | "医療機関担当者";
 export type UserStatus = "利用中" | "停止";
 export type OperationType = "登録" | "変更" | "取り消し" | "出力" | "参照" | "ログイン" | "ログアウト";

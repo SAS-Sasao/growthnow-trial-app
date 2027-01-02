@@ -1,4 +1,4 @@
-// 項目の型ごとの表し方（ui-parts.yaml の formats）。文字列の小数は Number にしない（桁を落とさない）
+// 日付・金額・数量など、項目の型ごとの表し方（画面の共通の決まり）。文字列の小数は Number にしない（桁を落とさない）
 export type FormatValue = string | number | null | undefined;
 
 export const EMPTY = "－";

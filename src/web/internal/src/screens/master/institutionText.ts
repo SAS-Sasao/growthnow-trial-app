@@ -1,4 +1,4 @@
-// SC-06 の画面の設計（specs/design/sales/screens/SC-06.yaml の messages）の文言。共通の文言は shared の表から引く
+// 医療機関マスタの画面（SC-06）だけで使うメッセージの文言。共通の文言は共通メッセージの表から引く
 import type { ScreenText } from "../../../../shared/app/failure";
 
 /** MSG-04 */
