@@ -8,6 +8,7 @@ import { EntryForm } from "../parts/EntryForm";
 import { PasswordField } from "../parts/Fields";
 import { Message } from "../parts/Message";
 import { SelfEntryPage } from "../patterns/forms";
+import { NO_REPLY, NO_REPLY_PASSWORD } from "../screen/WaitLimit";
 import { ApiError, request } from "./api";
 import { useDirty } from "./dirty";
 import { ErrorGuide } from "./ErrorGuide";
@@ -63,7 +64,7 @@ export function PasswordChangeScreen() {
       if (code === "CURRENT_PASSWORD_MISMATCH") refuse("current", CURRENT_WRONG, "今のパスワード");
       else if (code === "PASSWORD_POLICY_VIOLATION") refuse("policy", PASSWORD_POLICY, "新しいパスワード");
       else if (code === "ACCOUNT_LOCKED") end("PASSWORD_LOCKED");
-      else failure.report(error);
+      else failure.report(error, { texts: { [NO_REPLY]: { kind: "エラー", text: NO_REPLY_PASSWORD } } });
       return;
     }
     // 仮のパスワードの印が外れたのを読み直してから進む

@@ -7,6 +7,7 @@ import { Message } from "../parts/Message";
 import { ORIGIN, wrongFields } from "../parts/returning";
 import { of as shownOf, type ErrorCase, type NoticeKind } from "../screen/ErrorView";
 import { RELOAD, of as returnOf } from "../screen/ReturnTarget";
+import { NO_REPLY, NO_REPLY_TEXT } from "../screen/WaitLimit";
 import { ApiError } from "./api";
 import { isDirty } from "./dirty";
 import { useNotify } from "./notify";
@@ -45,6 +46,8 @@ interface Asked extends Pick<ReportOptions, "userType"> {
 }
 
 const GUIDES: Readonly<Record<string, GuideKind>> = { "MSG-C05": "forbidden", "MSG-C17": "stopped" };
+/** どの画面でも同じ文で知らせる、表に無い失敗 */
+const COMMON: Readonly<Record<string, ScreenText>> = { [NO_REPLY]: { kind: "エラー", text: NO_REPLY_TEXT } };
 const RELOAD_LOSES = "読み直すと、入れた値は消えます";
 const noticeKind = (kind: MessageKind): NoticeKind => (kind === "エラー" ? "エラー" : "注意");
 
@@ -97,7 +100,7 @@ export function useFailure() {
 
   const report = useCallback((error: unknown, { load = false, on = load ? "open" : "action", texts = {}, values, userType }: ReportOptions = {}) => {
     const code = error instanceof ApiError ? error.code : null;
-    const own = code === null ? undefined : texts[code];
+    const own = code === null ? undefined : (texts[code] ?? COMMON[code]);
     const shown = shownOf({
       code,
       // 入力が残っている間は、後から届いた読み込みの失敗でも画面を替えない（入力が消える）

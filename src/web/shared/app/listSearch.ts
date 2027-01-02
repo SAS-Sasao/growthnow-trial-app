@@ -49,8 +49,10 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   const shown = useRef<typeof query | null>(null);
   /** 区画に入る件数。件数を替えた読み込みが失敗しても、次に読むときに使う */
   const fitting = useRef(query.size);
+  /** 読み込みの失敗を知らせた後、まだ一度も読めていない */
+  const told = useRef(false);
 
-  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" | "page" | "again" = "search"): Promise<unknown> => {
+  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" | "page" | "fit" | "again" = "search"): Promise<unknown> => {
     const current = ++turn.current;
     latest.current = next;
     setQuery(next);
@@ -59,8 +61,9 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     try {
       const found = await fetch(next.cond, next.page, next.size);
       if (current !== turn.current) return null;
+      told.current = false;
       const start = (next.page - 1) * next.size + 1;
-      const kept = on === "page" && read.current?.cond === next.cond && read.current.total === found.total ? read.current.rows : [];
+      const kept = (on === "page" || on === "fit") && read.current?.cond === next.cond && read.current.total === found.total ? read.current.rows : [];
       read.current = { cond: next.cond, total: found.total, rows: new Map([...kept, ...found.items.map((row, i) => [start + i, row] as const)]) };
       shown.current = next;
       setList({ rows: found.items, total: found.total, over: false, unread: false });
@@ -68,7 +71,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     } catch (error) {
       if (current !== turn.current) return null;
       const over = error instanceof ApiError && error.code === "RESULT_LIMIT_OVER";
-      if (!over && shown.current && (on === "page" || on === "again")) {
+      if (!over && shown.current && (on === "page" || on === "fit" || on === "again")) {
         // ページ送りと操作の後の読み直しの失敗では、出ている行とページを残す（DC-254）
         latest.current = shown.current;
         setQuery(shown.current);
@@ -78,7 +81,10 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
         setList({ rows: [], total: 0, over, unread: !over });
       }
       if (over) return null;
-      if (on !== "again") onError(error, on === "open" ? on : "search");
+      // 窓の大きさを変えただけの読み直しでは、同じ失敗を繰り返し知らせない
+      const repeated = on === "fit" && told.current;
+      told.current = true;
+      if (on !== "again" && !repeated) onError(error, on === "open" ? on : "search");
       return error;
     } finally {
       if (current === turn.current) setLoading(false);
@@ -109,7 +115,7 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     fitting.current = size;
     const now = latest.current;
     if (started.current && size === now.size) return;
-    const on = started.current ? "page" : "open";
+    const on = started.current ? "fit" : "open";
     started.current = true;
     const first = (now.page - 1) * now.size + 1;
     // 全部の件数が分かる前（画面に戻ったとき）は、残しておいたページをそのまま信じる
