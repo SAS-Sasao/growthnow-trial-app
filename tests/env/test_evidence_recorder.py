@@ -135,7 +135,8 @@ def test_APIの呼び出しが前提か手順の操作か(opened, prepared, meth
 
 
 @pytest.mark.parametrize("text, expected", [("利用者 1 件ができる", False), ("止めた利用者はログインできない", True),
-                                            ("セッションは 0 行", True), ("ロックが解ける", True), ("仮のパスワード", True)])
+                                            ("セッションは 0 行", True), ("ロックが解ける", True), ("仮のパスワード", True),
+                                            ("同じログイン ID は登録できない", False)])
 def test_ログインを確かめるパターンだけログインの行を載せる(text, expected):
     assert load("evidence_recorder").about_login(text) is expected
 
