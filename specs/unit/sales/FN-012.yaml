@@ -4,6 +4,7 @@
 #   短期限品了承: 1000000001 は了承（了承日 2027-03-01）・1000000002 は無し。ジョブの名前 shipping-instruction-create
 items:
 - id: UT-165
+  name: 短期限品を了承した医療機関には、出荷を可にする
   target: {module: MD-02, function: ShippingInstructionPlanner.plan}
   fn: [FN-012]
   technique: デシジョンテーブル
@@ -12,6 +13,7 @@ items:
   input: {受注: 'J00000000002', 医療機関 1000000001 の短期限品了承: 了承状態 了承}
   expected: 出荷指示の短期限品出荷可否が可になる
 - id: UT-166
+  name: 短期限品を了承していない医療機関には、出荷を否にする
   target: {module: MD-02, function: ShippingInstructionPlanner.plan}
   fn: [FN-012]
   technique: デシジョンテーブル
@@ -20,6 +22,7 @@ items:
   input: {受注: 'J00000000003', 医療機関 1000000002 の短期限品了承: 無し}
   expected: 出荷指示の短期限品出荷可否が否になる。了承状態が取り下げの医療機関でも否
 - id: UT-167
+  name: 確定の明細は、出荷指示を作ると出荷指示済になる
   target: {module: MD-01, function: OrderLine.mark_instructed}
   fn: [FN-012]
   technique: 状態遷移
@@ -28,6 +31,7 @@ items:
   input: {明細の状態: 確定, 出荷指示番号: 'S00000000001'}
   expected: 明細の状態が出荷指示済になる（ここから受注の変更・取消はできない）
 - id: UT-168
+  name: 保留の明細は、出荷指示済にできない
   target: {module: MD-01, function: OrderLine.mark_instructed}
   fn: [FN-012]
   technique: 状態遷移
@@ -36,6 +40,7 @@ items:
   input: {明細の状態: 保留, 保留理由: 与信超過, 操作: 出荷指示済にする}
   expected: 不正な状態の遷移の例外を投げ、明細は保留のまま。出荷指示明細は作らない
 - id: UT-169
+  name: 定時の起動で、確定の受注ごとに出荷指示を作る
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: 同値分割
@@ -43,6 +48,7 @@ items:
   input: {起動: 2027-04-05T11:00:00+09:00（毎時 0 分）, 状態が確定の受注: J00000000002 と J00000000003}
   expected: 出荷指示 2 件（J00000000002 は物流センター 0001・短期限品出荷可否 可、J00000000003 は物流センター 0002・否。どちらも送信状態 未送信）、出荷指示明細 3 行（指示数量 10・5・1）。受注明細 3 行が出荷指示済になる。送信待ちの行はまだ無い（0 行のまま。ファイル 1 本ごとの行は連携のワーカー FN-013 が作る）
 - id: UT-170
+  name: 前の回が終わっていないと、何もせず次の回に拾う
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: エラー
@@ -51,6 +57,7 @@ items:
   input: {ジョブのロック shipping-instruction-create: 10:00 の回が持ったまま, 起動: 11:00 の回}
   expected: 11:00 の回は何もせず終わる。出荷指示は増えず、受注明細は確定のまま（次の回に拾う）
 - id: UT-171
+  name: 出荷の拠点が決まらない受注は飛ばし、担当に知らせる
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: エラー
@@ -59,6 +66,7 @@ items:
   input: {状態が確定の受注: J00000000004（納品先 1000000001-002 の出荷物流センターが空）と J00000000002}
   expected: J00000000004 を飛ばし（出荷指示 0 件・明細は確定のまま）、情報システム部と営業事務へ「マスタに無いコードです」を知らせる。J00000000002 の出荷指示 1 件は作る
 - id: UT-172
+  name: 途中で DB エラーになった受注の分だけを戻す
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: エラー
@@ -66,6 +74,7 @@ items:
   input: {状態が確定の受注: J00000000002 と J00000000003（この順）, 起こすこと: J00000000003 の出荷指示明細を作るところで DB のエラー}
   expected: J00000000003 の分だけロールバック（出荷指示 0 件・明細は確定のまま）。J00000000002 の未送信の出荷指示 1 件は残る（送信待ちの行はどちらの分もまだ無い）
 - id: UT-173
+  name: 同じ回をもう一度流しても、出荷指示は増えない
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: 同値分割
@@ -73,6 +82,7 @@ items:
   input: {起動: 11:00 の回が終わった後に同じ回をもう 1 度流す, 状態が確定の受注: 0 件（11:00 の回で全部が出荷指示済になった）}
   expected: 出荷指示は 2 件のまま（2 度作らない）。出荷指示作成は送信待ちの行を作らない（0 行のまま）
 - id: UT-174
+  name: 出荷指示の作成と重なった数量の変更は断る
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: エラー
@@ -83,6 +93,7 @@ items:
   input: {受注: 'J00000000002（版 1。jimu01 が画面で版 1 を読んだ）', 起こすこと: 11:00 の回が受注の行を FOR UPDATE で取り、明細を読み直して出荷指示済にし、受注の版を 1 足して 2 でコミットした後、jimu01 が画面の版 1 で明細 1 の数量を 10 から 12 に変える}
   expected: 営業事務の変更は 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）になり、明細 1 は出荷指示済・数量 10、受注は版 2 のまま。出荷指示明細の指示数量も 10 のまま
 - id: UT-175
+  name: 出荷指示を置けないと、送信エラーにして知らせる
   target: {module: MD-25, function: OutboxWorker.send}
   fn: [FN-012]
   technique: エラー
@@ -91,6 +102,7 @@ items:
   input: {送信待ちの行: 出荷指示 S00000000001, 倉庫管理システムの口: 4 回とも置けない}
   expected: 5 分おきに 3 回まで送り直し、出荷指示の送信状態を送信エラー・送信回数 3 にする。情報システム部と開発側の保守の窓口へ「出荷指示を送れませんでした」を 1 通知らせる
 - id: UT-176
+  name: 出荷の CSV は 3,000 件まで出し、超えると断る
   target: {module: MD-14, function: ListShipments.execute}
   fn: [FN-012]
   technique: 境界値
@@ -99,6 +111,7 @@ items:
   input: {要求: GET /api/internal/shipments（出荷一覧の CSV）, 合う出荷: 3001 件, 上限: 3000 件}
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件を絞ってください」）を返す。3,000 件なら 200 で CSV に 3,000 行
 - id: UT-177
+  name: 医療機関の担当者には、出荷指示の一覧を返さない
   target: {module: MD-28, function: InternalRouter.get_shipments}
   fn: [FN-012]
   technique: 権限
@@ -108,6 +121,7 @@ items:
   input: {利用者: hosp01（医療機関担当者 SH-08）, 要求: GET /api/internal/shipments}
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、出荷指示を返さない
 - id: UT-329
+  name: 作成の途中で取り消した明細は、出荷指示に含めない
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: エラー
@@ -116,6 +130,7 @@ items:
   input: {起動: 2027-04-05T11:00:00+09:00 の回, 確定の受注を選んだ結果: J00000000002（明細 1・明細 2 とも確定・版 3）と J00000000003, 起こすこと: 選んだ後、jimu01 が J00000000002 の明細 2 を取り消す（受注の行を取って版 4 でコミット）。ジョブはその後に J00000000002 の受注の行を FOR UPDATE で取る}
   expected: ジョブは受注の行を取ってから明細を読み直すので、確定の明細は明細 1 だけ。明細 1 だけの出荷指示 1 件（未送信）・出荷指示明細 1 行を作り、明細 1 は出荷指示済、明細 2 は取り消しのまま（取消を上書きしない）。更新した件数 1 は読み直した明細の数 1 と合うので戻さない。J00000000002 は版 5。J00000000003 の出荷指示 1 件も作る
 - id: UT-331
+  name: 緊急受注の出荷指示は、定時の回を待たずに作る
   target: {module: MD-14, function: CreateShippingInstructions.create_for_order}
   fn: [FN-012, FN-011]
   technique: 同値分割
@@ -125,6 +140,7 @@ items:
   expected: ジョブのロックを取りに行かずに（待たずに）J00000000022 の出荷指示 1 件（未送信）を作り、明細は出荷指示済になる。11:00 の回のジョブ記録は実行中のまま。11:00 の回は J00000000022 を確定の明細として拾わない（2 度作らない）
 # ---- 2026-12-21 改訂（DC-073。ジョブ記録 EN-051 の状態の遷移。U1 の抜け）
 - id: UT-889
+  name: 定時の回は、実行中の記録を作り、正常終了にする
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -134,6 +150,7 @@ items:
   input: {ジョブ: 出荷指示作成（BT-02）, 起動: '2027-04-05T11:00:00+09:00 の定時の回', 対象: 受注 J00000000002 と J00000000003 の確定の明細 3 行}
   expected: 起動のときにジョブ記録 1 行（ジョブ ID BT-02・起動区分 定時・実行状態 実行中・開始日時 2027-04-05T11:00:00+09:00）を作り、手順を終えたら実行状態 正常終了・終了日時あり・処理件数 2（出荷指示 2 件）にする
 - id: UT-890
+  name: DB の接続が切れた回は、異常終了にして知らせる
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -143,6 +160,7 @@ items:
   input: {ジョブ: 出荷指示作成（BT-02）, 起動: '2027-04-05T12:00:00+09:00 の定時の回', 起こすこと: 出荷指示明細を作るところで DB の接続が切れる}
   expected: その回の出荷指示の作成はロールバックし（出荷指示 0 件・明細は確定のまま）、ジョブ記録は実行状態 異常終了・終了日時あり・結果内容に DB の接続の誤りの原因を残す。監視（AR-15）が情報システム部へ知らせる
 - id: UT-891
+  name: 実行中のまま残った回の記録は、次の回でも直さない
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -152,6 +170,7 @@ items:
   input: {ジョブ記録: BT-02 の 2027-04-05T13:00:00+09:00 の回（ジョブが落ちて実行状態 実行中のまま）, 操作: 次の回（14:00）の起動}
   expected: 前の回の行は実行中のまま直さない（手で正常終了・異常終了にする道は無い）。14:00 の回は新しいジョブ記録 1 行（実行中）を作って動く。ジョブ記録は 2 行
 - id: UT-892
+  name: 終わった回の手動の流し直しは、新しい記録を作る
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -161,6 +180,7 @@ items:
   input: {ジョブ記録: BT-02 の 11:00 の回（実行状態 正常終了・処理件数 2）, 操作: 同じ 11:00 の回を情報システム部が手で流し直す}
   expected: 11:00 の行は正常終了・処理件数 2 のまま。流し直しは新しいジョブ記録 1 行（起動区分 手動・起動者あり）を作る
 - id: UT-893
+  name: 異常終了の回を流し直しても、元の記録は書き換えない
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -171,6 +191,7 @@ items:
   expected: 12:00 の行は異常終了・結果内容のまま（正常終了に書き換えない）。流し直しは新しいジョブ記録 1 行を作り、終われば正常終了にする
 # ---- 2026-12-21 改訂の 2 回目（EN-051 の始まりと見送り）
 - id: UT-991
+  name: 起動した回は、手順の前に実行中の記録を確定する
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -180,6 +201,7 @@ items:
   input: {ジョブ: 出荷指示作成（BT-02）, 起動: '2027-04-05T15:00:00+09:00 の定時の回', アドバイザリロック: ほかに持つ回は無い（取れる）}
   expected: ロックを取れた後、手順の前に別の短いトランザクションでジョブ記録 1 行（ジョブ ID BT-02・起動区分 定時・実行状態 実行中・開始日時 2027-04-05T15:00:00+09:00・終了日時 空）をコミットする。手順の途中で業務が戻ってもこの行は残る
 - id: UT-992
+  name: 前の回が実行中なら、見送りの記録を残して何もしない
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
@@ -189,6 +211,7 @@ items:
   input: {ジョブ: 出荷指示作成（BT-02）, 起動: '2027-04-05T16:00:00+09:00 の定時の回', アドバイザリロック: 15:00 の回がまだ実行中で持っている, 状態が確定の受注: J00000000004 の明細 1 行}
   expected: ロックが取れず、ジョブ記録 1 行（ジョブ ID BT-02・開始日時 2027-04-05T16:00:00+09:00・実行状態 見送り）を作って何もせず終わる。出荷指示は 0 件・J00000000004 の明細は確定のまま（次の回で拾う）。15:00 の回の行は実行中のまま
 - id: UT-993
+  name: ジョブの記録は、終了の状態では作れない
   target: {module: MD-29, function: JobRecord.start}
   fn: [FN-012]
   technique: 状態遷移
@@ -198,6 +221,7 @@ items:
   input: {ジョブ: 出荷指示作成（BT-02）, 操作: ジョブ記録を実行状態 正常終了（または 異常終了）で新しく作る}
   expected: 不正な状態の遷移の例外を投げ、ジョブ記録は作らない（作るときの実行状態は 実行中 か 見送り だけ）
 - id: UT-994
+  name: 見送りの回の記録は、実行中に戻せない
   target: {module: MD-29, function: JobRunner.run}
   fn: [FN-012]
   technique: 状態遷移
