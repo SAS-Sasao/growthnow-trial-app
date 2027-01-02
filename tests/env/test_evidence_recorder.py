@@ -1,0 +1,140 @@
+"""証跡の記録係への差し替え（docker/evidence_recorder.py）と、成績書の備考（docker/evidence_books.py）の確かめ。Docker と画面は使わない。
+
+汎用版の証跡の道具（evidence_capture・evidence_book）が要る確かめは、道具の無い版では理由を出して飛ばす。
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import pathlib
+import types
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+TOOLS = pathlib.Path(os.environ.get("EVIDENCE_TOOLS", ROOT / "tools"))
+needs_tools = pytest.mark.skipif(not (TOOLS / "evidence_capture.py").exists(),
+                                 reason="証跡の道具がまだ案件に無い（EVIDENCE_TOOLS で場所を渡すと回る）")
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name + "_under_test", ROOT / f"docker/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# ---------------------------------------------------------------- 前を取り直すか
+@pytest.mark.parametrize("first, prep, login, changed, expected", [
+    (True, False, False, False, True),      # 準備の後で初めて画面を開いた
+    (True, True, False, False, True),
+    (True, False, True, False, False),      # ログインの失敗を重ねている（数を消さない）
+    (True, True, True, False, True),        # ログインの後に準備のデータを足した
+    (True, True, False, True, False),       # 画面で変えた後は、変えた分を消さない
+    (True, False, False, True, False),
+    (False, False, False, False, False),    # 2 番目からの手順は、前の手順の後が前
+    (False, True, False, False, True),
+    (False, True, True, True, False),
+])
+def test_画面を開く時に前を取り直すのは業務の変更が無い間だけ(first, prep, login, changed, expected):
+    assert load("evidence_recorder").retakes(first, prep, login, changed) is expected
+
+
+# ---------------------------------------------------------------- 実際の欄の文
+@pytest.mark.parametrize("raw, shown", [
+    ('API 403 {"type":"about:blank","title":"この操作をする権限がありません","status":403,"code":"FORBIDDEN",'
+     '"errors":[],"correlation_id":"1b2c"}・利用者役割 [\'SALES_ADMIN\']',
+     "API 403 FORBIDDEN「この操作をする権限がありません」・利用者役割 営業事務"),
+    ("利用状態 利用中・http://127.0.0.1:25173/menu", "利用状態 利用中・/menu の画面"),
+    ("2 回ともメニューが開いた: ['メニュー', 'メニュー']", "2 回ともメニューが開いた: メニュー・メニュー"),
+    ("受注明細 []", "受注明細 無し"),
+    ("画面の文「保存しました」", "画面の文「保存しました」"),
+])
+def test_実際の欄は応答の生の形を1行の文にする(raw, shown):
+    assert load("evidence_recorder").plain(raw, {"SALES_ADMIN": "営業事務"}) == shown
+
+
+def test_役割の名前は長い記号の中を置き換えない():
+    plain = load("evidence_recorder").plain
+    assert plain("SALES_ADMIN と SALES", {"SALES": "営業", "SALES_ADMIN": "営業事務"}) == "営業事務 と 営業"
+    assert plain("SALES_X", {"SALES": "営業"}) == "SALES_X"
+
+
+# ---------------------------------------------------------------- DB の前後
+def test_1回の問合せで全部の表を読み表の名前を引用符で囲む():
+    sql = load("evidence_recorder").snapshot_sql([("return", ["return_no"]), ("job_log", [])], 200)
+    assert 'from "return"' in sql and 'order by "return_no" desc' in sql and "limit 200" in sql
+    assert sql.count(";") == 0
+
+
+# ---------------------------------------------------------------- 記録係
+class Page:
+    def screenshot(self, path, **options):
+        pathlib.Path(path).write_bytes(b"png")
+
+
+@pytest.fixture
+def recorder(monkeypatch):
+    module = load("evidence_recorder")
+    monkeypatch.setattr(module, "roles", lambda: {})
+    return module
+
+
+@needs_tools
+def test_手順と期待が道具の記録の形で残りNGでも行を残して落ちる(recorder, tmp_path):
+    counts = iter(range(1, 50))
+
+    def run(args):
+        if "logs" in args:
+            return 'api-1  | 2027 INFO "GET /health HTTP/1.1" 200\napi-1  | 2027 INFO "POST /api/x HTTP/1.1" 201\n'
+        if "information_schema" in args[-1]:
+            return "operation_log\n"
+        return json.dumps({"operation_log": {"rows": [{"log_no": next(counts)}], "total": 1}})
+
+    take = recorder.Take(tmp_path, {"spec_tag": "spec/v7", "commit": "8b193a8d", "executor": "自動実行",
+                                    "started": "2027-01-03T00:00:00+09:00"}, runner=run)
+    case = take.case("IT-18", "P1")
+    case.step(Page(), 1)
+    with pytest.raises(AssertionError, match="IT-18 P1 期待 1"):
+        case.expect(Page(), 1, False, "セッション +0 行")
+    rows = [json.loads(line) for line in (tmp_path / "results.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [(r["kind"], r["no"], r.get("result")) for r in rows] == [("begin", 1, None), ("step", 1, None), ("expect", 1, "NG")]
+    assert {"image", "log", "db"} <= set(rows[1]) and all(r["run_sha"] and r["spec_sha"] for r in rows)
+    log = (tmp_path / rows[1]["log"]).read_text(encoding="utf-8")
+    assert "POST /api/x" in log and "/health" not in log
+    table = json.loads((tmp_path / rows[1]["db"]).read_text(encoding="utf-8"))["tables"][0]
+    assert table["before"] != table["after"] and not table["truncated"]
+
+
+@needs_tools
+def test_手順の途中で止まったら次の手順に止まった印を残す(recorder, tmp_path):
+    take = recorder.Take(tmp_path, {"spec_tag": "spec/v7", "commit": "8b193a8d", "executor": "自動実行",
+                                    "started": "2027-01-03T00:00:00+09:00"}, runner=lambda args: "{}")
+    case = take.case("IT-18", "P8")
+    case.step(Page(), 1)
+    case.stopped(TimeoutError("ボタンが出ない"))
+    last = json.loads((tmp_path / "results.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert (last["kind"], last["no"]) == ("step", 2) and "ボタンが出ない" in last["error"]
+
+
+# ---------------------------------------------------------------- 備考の理由
+def test_未実施と保留の備考に理由が読める文を足す():
+    note = load("evidence_books").with_reason
+    reasons = {"IT-18 P3": "この周では署名の確かめを実装していない"}
+    questions = {"INQ-121": "2 人が同時に直したときの扱い"}
+    assert note("IT-18", "P3", "未実施", "実施の記録が無い", [], reasons, questions) == \
+        "実施の記録が無い。理由: この周では署名の確かめを実装していない"
+    assert note("IT-18", "P7", "保留", "期待値は INQ-121 の回答待ち（合否から外す）", ["INQ-121"], reasons, questions) == \
+        "期待値は INQ-121 の回答待ち（合否から外す）。INQ-121: 2 人が同時に直したときの扱い"
+    assert note("IT-18", "P1", "OK", "", [], reasons, questions) == ""
+
+
+def test_理由の一覧は結合テストの原本にあるパターンだけを指す():
+    import yaml
+
+    items = yaml.safe_load((ROOT / "docs/02-design/06-tests/integration-tests.yaml").read_text(encoding="utf-8"))["items"]
+    known = {f"{i['id']} {p['id']}" for i in items for p in i["patterns"]}
+    reasons = load("evidence_books").reasons()
+    assert reasons and set(reasons) <= known
+    assert all(isinstance(v, str) and len(v) >= 10 for v in reasons.values())
