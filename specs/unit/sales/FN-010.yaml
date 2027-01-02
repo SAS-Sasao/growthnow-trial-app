@@ -91,7 +91,7 @@ items:
   input: {明細 1 の状態: 出荷指示済, 操作: 数量を 10 から 12 に変える}
   expected: ORDER_NOT_CHANGEABLE（メッセージ「今の状態では変えられない明細があります」）を返し、明細 1 は数量 10 のまま
 - id: UT-142
-  name: 確かめを通った登録の明細は、確定にする
+  name: 受注時の確認を通った登録の明細は、確定にする
   target: {module: MD-01, function: OrderLine.confirm}
   fn: [FN-010]
   technique: 状態遷移
@@ -156,7 +156,7 @@ items:
   input: {受注番号: 'J00000000002（明細 2 行 登録）', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注・受注明細は 0 件（受注登録のトランザクションごと戻る）
 - id: UT-149
-  name: 無い受注番号の確定は断り、何も更新しない
+  name: 存在しない受注番号の確定は断り、何も更新しない
   target: {module: MD-13, function: ConfirmOrder.execute}
   fn: [FN-010]
   technique: エラー
@@ -176,7 +176,7 @@ items:
   input: {要求: GET /api/internal/orders, 受注日: 2027-04-01〜2027-04-30, 合う受注: 1001 件, 画面の上限: 1000 件}
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う受注が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。合う受注が 1,000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す
 - id: UT-151
-  name: 受注の CSV を置き場に書けないと断り、担当に知らせる
+  name: 受注の CSV を保存できないと、エラーを返し情報システム部に知らせる
   target: {module: MD-13, function: ListOrders.export_csv}
   fn: [FN-010]
   technique: エラー

@@ -210,7 +210,7 @@ items:
     前提: 締めのジョブが B000000010 の行を持ったまま 6 秒
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、医療機関 2 件は締め日区分 月末・版 4 のまま
 - id: UT-1336
-  name: 医療機関ごとの請求先には、締め日を設定できない
+  name: 登録済みの医療機関ごとの請求先に、締め日は設定できない
   target:
     module: MD-19
     function: MaintainBillingParty.change
@@ -305,7 +305,7 @@ items:
     締め日区分: 空
   expected: 400 VALIDATION_ERROR。請求先 0 件
 - id: UT-1533
-  name: 医療機関ごとの請求先に、締め日は指定できない
+  name: 医療機関ごとの請求先の新規登録で、締め日は指定できない
   target:
     module: MD-19
     function: MaintainBillingParty.register

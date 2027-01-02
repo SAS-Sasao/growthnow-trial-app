@@ -57,7 +57,7 @@ items:
   input: {ジョブのロック shipping-instruction-create: 10:00 の回が持ったまま, 起動: 11:00 の回}
   expected: 11:00 の回は何もせず終わる。出荷指示は増えず、受注明細は確定のまま（次の回に拾う）
 - id: UT-171
-  name: 出荷の拠点が決まらない受注は飛ばし、担当に知らせる
+  name: 出荷の拠点が未設定の受注は飛ばし、情報システム部と営業事務に知らせる
   target: {module: MD-14, function: CreateShippingInstructions.execute}
   fn: [FN-012]
   technique: エラー

@@ -19,7 +19,7 @@ items:
     名前: 架空総合病院 2
   expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。医療機関は 1 件のまま
 - id: UT-682
-  name: 無い請求先を指定した医療機関は登録できない
+  name: マスタに無い請求先を指定した医療機関は登録できない
   target:
     module: MD-19
     function: MaintainMedicalInstitution.register
@@ -33,7 +33,7 @@ items:
     請求先: B999999999（無い）
   expected: 422 MASTER_NOT_FOUND（マスタに無いコードです）。医療機関 0 件
 - id: UT-683
-  name: 無い営業所を担当にする変更は断る
+  name: マスタに無い営業所を担当にする変更は断る
   target:
     module: MD-19
     function: MaintainMedicalInstitution.change
@@ -134,7 +134,7 @@ items:
     有効開始日: 2025-04-01（同じ組がもうある）
   expected: 409 DUPLICATE_KEY。販売許可は 1 件のまま
 - id: UT-690
-  name: 無い許可種別の販売許可は登録できない
+  name: マスタに無い許可種別の販売許可は登録できない
   target:
     module: MD-19
     function: MaintainMedicalInstitution.add_license
@@ -659,7 +659,7 @@ items:
     操作: D000000040 と D000000041 の登録を同時に送る
   expected: 医療機関の行を取って順に処理し、先の 1 件だけ登録して 40 件になる。後の 1 件は 422 DESTINATION_LIMIT_OVER（納品先は 40 までです）
 - id: UT-1468
-  name: 無い医療機関の短期限品の了承は登録できない
+  name: マスタに無い医療機関の短期限品の了承は登録できない
   target:
     module: MD-14
     function: RecordShortExpiryConsent.execute

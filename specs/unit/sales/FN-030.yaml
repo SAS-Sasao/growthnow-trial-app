@@ -90,7 +90,7 @@ items:
     画面で読んだ版: 1
   expected: 409 VERSION_CONFLICT。ロットは出荷停止にならず版 2 のまま、倉庫管理システムへの送信待ち 0 件
 - id: UT-673
-  name: 裏の検索が失敗すると、画面と担当に知らせる
+  name: 回収対象の検索が失敗すると、画面と情報システム部に知らせる
   target:
     module: MD-20
     function: SearchRecallTargets.result
@@ -133,7 +133,7 @@ items:
   expected: 403 FORBIDDEN。ロットは出荷停止にならない
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-940
-  name: 処理中の出荷停止を送り直すと、二重にしない
+  name: 処理中の出荷停止を送り直しても、二重に登録しない
   target:
     module: MD-14
     function: SendShippingInstructions.stop_lot

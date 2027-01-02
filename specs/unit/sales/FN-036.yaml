@@ -98,7 +98,7 @@ items:
     単価: 1100.0
   expected: 409 DUPLICATE_KEY。契約単価は 1 件のまま
 - id: UT-728
-  name: 無い医療機関の契約単価は登録できない
+  name: マスタに無い医療機関の契約単価は登録できない
   target:
     module: MD-19
     function: MaintainContractPrice.register

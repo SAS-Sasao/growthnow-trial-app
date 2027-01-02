@@ -337,7 +337,7 @@ items:
   expected: （数えた数が多い〔負の差〕ときの扱いは DC-155 の仮置き）その行を登録の対象から外して印を付け、画面に MSG-05「数えた数がシステムの残りより多い行があります。この行は登録しません。原因を調べて、元の消費報告を直してください」を出す。消費報告明細は 0 行・預託在庫は 25 のまま
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-911
-  name: 処理中の棚卸差を送り直すと、二重には処理しない
+  name: 処理中の棚卸差を送り直しても、二重に処理しない
   target: {module: MD-16, function: ManageConsignmentStock.register_stocktake}
   fn: [FN-022]
   technique: エラー
@@ -367,7 +367,7 @@ items:
   input: {医療機関: '1000000001', 棚卸の日: 2027-04-30, ロット番号: LOT-A001（預託在庫 25）, 差の数量: 2, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで消費報告 0 件・消費報告明細 0 行・預託在庫は 25 のまま。受付記録の処理中の行は消え 0 件になる
 - id: UT-914
-  name: 処理中の返品を送り直すと、二重には処理しない
+  name: 処理中の返品を送り直しても、二重に処理しない
   target: {module: MD-16, function: ManageConsignmentStock.register_return}
   fn: [FN-022]
   technique: エラー
@@ -387,7 +387,7 @@ items:
   input: {受注番号: 'J00000000001', 明細番号: 1（出荷済数量 3・返品数量 0）, 返品数量: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで返品 0 件・受注明細 1 は返品数量 0・状態 出荷確定のまま。受付記録の処理中の行は消え 0 件になる
 - id: UT-916
-  name: 処理中の引き上げを送り直すと、二重にしない
+  name: 処理中の引き上げを送り直しても、二重に処理しない
   target: {module: MD-16, function: ManageConsignmentStock.register_withdrawal}
   fn: [FN-022]
   technique: エラー
@@ -464,7 +464,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。CSV は返さない
 - id: UT-1561
-  name: 営業事務には、病院の担当者の氏名を返さない
+  name: 営業事務には、医療機関担当者の氏名を返さない
   target:
     module: MD-16
     function: ListConsumptionReports.execute

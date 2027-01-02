@@ -113,7 +113,7 @@ items:
   input: {要求: POST /api/internal/order-price-checks, 医療機関: '1000000009（取引停止）', 明細: PRD-0000000000000002 を数量 1}
   expected: 422 INSTITUTION_SUSPENDED を返し、受注・受注明細は 0 件のまま
 - id: UT-110
-  name: 知らせのメールを送れないと、担当部署に知らせる
+  name: 許可の期限の通知を送れないと、情報システム部に知らせる
   target: {module: MD-25, function: OutboxWorker.send}
   fn: [FN-008]
   technique: エラー
@@ -132,7 +132,7 @@ items:
   input: {利用者: butsuryu01（物流 SH-03）, 要求: POST /api/internal/order-price-checks}
   expected: 403 FORBIDDEN を返し、販売許可の結果を返さない
 - id: UT-112
-  name: 同じ種別と開始日の販売許可は、重ねて登録できない
+  name: 高度管理の販売許可は、同じ開始日で重ねて登録できない
   target: {module: MD-19, function: MaintainMedicalInstitution.add_license}
   fn: [FN-032, FN-008]
   technique: エラー

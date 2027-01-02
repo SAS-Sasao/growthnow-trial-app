@@ -2,7 +2,7 @@
 # 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
 items:
 - id: UT-1364
-  name: 再設定を申し込むと、30 分のリンクを送る
+  name: パスワードの再設定を申し込むと、30 分のリンクを送る
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -16,7 +16,7 @@ items:
     利用者: 利用者 byoin01（ログイン ID byoin01@example.test・利用中）
   expected: 202 を返し、30 分で切れる 1 回だけのリンクのメールを 1 通送る。操作記録 1 件。パスワードの値は残さない
 - id: UT-1365
-  name: 未登録や停止中の ID にも、同じ返事をする
+  name: 未登録や停止中の ID の再設定申し込みにも、同じ応答を返す
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -43,7 +43,7 @@ items:
     ログイン ID: 254 文字と 255 文字と空の 3 とおり
   expected: 254 文字は 202。255 文字と空は 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）
 - id: UT-1367
-  name: 操作記録を残せない再設定は、受け付けない
+  name: 操作記録を残せない再設定の申し込みは、受け付けない
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -59,7 +59,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まず、メールは 0 通
 - id: UT-1368
-  name: 続けて 2 回申し込んでも、同じ返事にする
+  name: パスワードの再設定を続けて 2 回申し込んでも、同じ応答を返す
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -194,7 +194,7 @@ items:
     リンク: 有効
   expected: どれも PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。パスワードは変わらない
 - id: UT-1377
-  name: 操作記録を残せない再設定は、変えない
+  name: リンクが有効でも、記録を残せなければ再設定しない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -333,7 +333,7 @@ items:
     利用者: ログインしていない（セッションなし）
   expected: 401 UNAUTHENTICATED（メッセージ「ログインの期限が切れました。ログインし直してください」）。何も変えない
 - id: UT-1386
-  name: 操作記録を残せない変更は、変えない
+  name: 操作記録を残せないパスワード変更は、変えない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -366,7 +366,7 @@ items:
     起こすこと: 認証の仕組みの呼び出しが失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。操作記録もセッションの削除も戻し、パスワードは変わらない
 - id: UT-1388
-  name: 仮のパスワードを発行し、ログインを切る
+  name: 仮のパスワードを発行すると、本人のログインを切る
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -425,7 +425,7 @@ items:
     利用者: 営業事務（SH-02）と、本番の認証の基盤がパスワードを持たない社内の利用者を対象にした情報システム部の 2 とおり
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、発行しない
 - id: UT-1392
-  name: 停止中や無い利用者には、仮パスワードを出さない
+  name: 停止中や存在しない利用者には、仮パスワードを出さない
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -472,7 +472,7 @@ items:
     版: 3
   expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、案内を送れません」）。仮のパスワードは発行せず、版 3 のまま
 - id: UT-1450
-  name: メールが無い人の再設定も、同じ返事にする
+  name: メールが無い人の再設定にも、同じ応答を返す
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -618,7 +618,7 @@ items:
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、版 3 のまま、セッションは 1 つ残り、案内メールは 0 通
 # ---- 2026-12-24 改訂（DC-188。再設定の申込は認証の仕組みの失敗を応答に出さない）
 - id: UT-1086
-  name: 認証側が再設定に失敗しても、同じ返事にする
+  name: 認証側が再設定に失敗しても、同じ応答を返す
   target: {module: MD-21, function: RequestPasswordReset.execute}
   fn: [FN-050]
   technique: エラー

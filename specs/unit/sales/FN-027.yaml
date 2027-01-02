@@ -18,7 +18,7 @@ items:
     利用者: 経理（SH-04）
   expected: 422 INVOICE_NOT_ISSUED（発行していない請求書です）。PDF を返さない
 - id: UT-647
-  name: PDF を置き場から読めないと、担当に知らせる
+  name: 請求書の PDF を読めないと、情報システム部に知らせる
   target:
     module: MD-27
     function: S3FileStore.get

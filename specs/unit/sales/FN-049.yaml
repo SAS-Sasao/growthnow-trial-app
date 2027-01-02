@@ -64,7 +64,7 @@ items:
     祝日名: 40 字と 41 字の 2 とおり
   expected: 40 字は保存できる。41 字は 400 VALIDATION_ERROR で何も保存しない
 - id: UT-1356
-  name: 無い物流センターの稼働日は保存できない
+  name: マスタに無い物流センターの稼働日は保存できない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_center_days
@@ -232,7 +232,7 @@ items:
     前提: 行が無い
   expected: 2028-01-08（土）は稼働、2028-01-09（日）は稼働しない。営業日カレンダーはどちらも休み
 - id: UT-1447
-  name: 無い物流センターの暦は返さない
+  name: マスタに無い物流センターの暦は返さない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.get

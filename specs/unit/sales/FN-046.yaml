@@ -323,7 +323,7 @@ items:
   expected: 消込 AL0012 は取り消し・AL0011 は有効のまま、入金は一部消込・消込済金額 60,000・版 4、請求 IV0000000002 の入金済金額は 40,000 減る
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-967
-  name: 処理中の消込を送り直すと、二重にしない
+  name: 処理中の消込を送り直しても、二重に消し込まない
   target:
     module: MD-18
     function: AllocateReceipt.execute

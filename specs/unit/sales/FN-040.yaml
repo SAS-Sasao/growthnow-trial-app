@@ -30,7 +30,7 @@ items:
     前提: 条件に合う行 5,000
   expected: 5,000 行を返す
 - id: UT-754
-  name: 消費の PDF を作れないと出さず、知らせる
+  name: 消費一覧の PDF を作れないと、出力せず情報システム部に知らせる
   target:
     module: MD-27
     function: ListExporter.export_consumption

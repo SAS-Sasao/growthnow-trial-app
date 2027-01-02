@@ -15,7 +15,7 @@ items:
     販売単位の数量: 3
   expected: 最小単位の数量 30
 - id: UT-719
-  name: 病院の消費の担当者は、商品を変更できない
+  name: 医療機関の消費報告の担当者は、商品を変更できない
   target:
     module: MD-21
     function: AuthorizeRequest.check

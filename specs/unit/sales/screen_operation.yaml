@@ -49,7 +49,7 @@ items:
   input: "日本語の変換の途中: はい, 押したキー: F1・F2・F3・F4・F6・F9・F10・Enter・Ctrl+Enter・Esc を 1 つずつ"
   expected: "どれも操作を返さず、ブラウザの動きを止める印も付けない（変換に使わせる）"
 - id: UT-1571
-  name: 窓が開いている間は、画面のキー操作をしない
+  name: 確認などの小窓が開いている間は、画面のキー操作を受け付けない
   target: {module: MD-31, function: KeyBar.resolve}
   technique: 状態遷移
   aspect: 二重登録
@@ -76,7 +76,7 @@ items:
   input: "押したまま続けて届いたキー: F9（2 回目から repeat の印が付く）"
   expected: "1 回目だけ主な操作を返し、2 回目からは操作を返さない"
 - id: UT-1574
-  name: 病院向けの画面は、キーの一覧を出さない
+  name: 医療機関向けの画面は、キーの一覧を出さない
   target: {module: MD-31, function: KeyBar.items}
   technique: 同値分割
   aspect: 正常
@@ -94,7 +94,7 @@ items:
   input: "向き: 社内向け, 画面: 操作記録照会"
   expected: "Esc・F1・F2・F3・F4・F9 の 6 つをこの順に返し、F2 と F9 に使えない印を付ける"
 - id: UT-1576
-  name: 知らせの窓は、種類で見出しと初めのボタンを決める
+  name: 知らせの小窓は、種類で見出しと初めのボタンを決める
   target: {module: MD-31, function: MessageWindow.view}
   technique: デシジョンテーブル
   aspect: 正常
@@ -102,7 +102,7 @@ items:
   input: "種類: 完了・エラー・注意・確認 を 1 つずつ"
   expected: "見出しは順に ● 完了・✕ エラー・▲ 注意・？ 確認。ボタンは確認だけが「いいえ」「はい」の順の 2 つ、ほかは「閉じる」の 1 つ。初めに選ぶのは確認が「いいえ」、ほかは「閉じる」。読み上げの役割は完了が dialog、ほかは alertdialog"
 - id: UT-1577
-  name: 確認の窓の Esc は、いつも「いいえ」にする
+  name: 確認の小窓の Esc は、いつも「いいえ」にする
   target: {module: MD-31, function: MessageWindow.press}
   technique: デシジョンテーブル
   aspect: 正常
@@ -110,7 +110,7 @@ items:
   input: "種類: 確認, 選んでいるボタン: いいえ・はい, 押したキー: Enter・Esc"
   expected: "いいえで Enter は「いいえ」、はいで Enter は「はい」、Esc はどちらを選んでいても「いいえ」を返す"
 - id: UT-1578
-  name: 押したままの Enter では、確認の窓を閉じない
+  name: 押したままの Enter では、確認の小窓を閉じない
   target: {module: MD-31, function: MessageWindow.press}
   technique: 状態遷移
   aspect: 二重登録
@@ -118,7 +118,7 @@ items:
   input: "種類: 確認, 選んでいるボタン: はい, 押したキー: 前の画面から押したままの Enter（repeat の印つき）"
   expected: "何も返さず、窓は開いたまま"
 - id: UT-1579
-  name: 確認の窓の中で、矢印と Tab で選ぶ先を移る
+  name: 確認の小窓の中で、矢印と Tab で選ぶ先を移る
   target: {module: MD-31, function: MessageWindow.press}
   technique: 状態遷移
   aspect: 正常
@@ -166,7 +166,7 @@ items:
   input: "同じメッセージの番号で対象が違うエラーを 2 回足す"
   expected: "待っている知らせは 2 件になる"
 - id: UT-1585
-  name: 窓を閉じたら、元の欄か最初の誤りの欄に戻る
+  name: 小窓を閉じたら、元の欄か最初の誤りの欄に戻る
   target: {module: MD-31, function: ReturnTarget.of}
   technique: デシジョンテーブル
   aspect: 正常
@@ -182,7 +182,7 @@ items:
   input: "窓を開く前の欄: ロックを解除のボタン（終わった後は出なくなる）"
   expected: "登録の欄の最初の欄を返す。登録の欄が無い画面では、一覧の選んだ行を返す"
 - id: UT-1587
-  name: 操作のエラーは、内容に合う文をエラー窓で出す
+  name: 操作のエラーは、内容に合う文をエラーの小窓で出す
   target: {module: MD-31, function: ErrorView.of}
   technique: デシジョンテーブル
   aspect: 正常
@@ -312,7 +312,7 @@ items:
   input: "画面: 操作記録照会（主な操作が探す）, 押したキー: Ctrl+Enter"
   expected: "探すを返す"
 - id: UT-1602
-  name: 病院向けの画面は、機能キーを使わない
+  name: 医療機関向けの画面は、機能キーを使わない
   target: {module: MD-31, function: KeyBar.resolve}
   technique: デシジョンテーブル
   aspect: 正常
@@ -390,7 +390,7 @@ items:
   input: "場面: 画面を開いた, コード: FORBIDDEN・NOT_FOUND・INTERNAL_ERROR・表に無い UNKNOWN_CODE・返事なし（通信が切れた）"
   expected: "どれもエラー案内の画面（SC-33）へ移るを返し、窓は出さない。文は順に MSG-C05・SC-33 の MSG-01・残りの 3 つは MSG-C17"
 - id: UT-1611
-  name: 無いコードは、入力中は欄の下だけに知らせる
+  name: マスタに無いコードは、入力中は欄の下だけに知らせる
   target: {module: MD-31, function: ErrorView.of}
   technique: デシジョンテーブル
   aspect: 入力の誤り
@@ -398,7 +398,7 @@ items:
   input: "コード: MASTER_NOT_FOUND, 対象: 医療機関, 場面: 入力の途中（欄を離れた）・登録のボタンを押した"
   expected: "入力の途中は欄の下だけに MSG-C22、登録のときはエラーの窓と欄の下に MSG-C22 を返す"
 - id: UT-1612
-  name: CSV の件数超過は、注意の窓で知らせる
+  name: CSV の件数超過は、注意の小窓で知らせる
   target: {module: MD-31, function: ErrorView.of}
   technique: デシジョンテーブル
   aspect: 境界値
@@ -492,7 +492,7 @@ items:
   input: "画面: 契約単価登録, 押したキー: F9, 役割と行: (1) 営業事務で新しく入れている (2) 営業事務で差し戻しの行 (3) 営業所長で入力の行 (4) 営業事務で承認の行 (5) 営業事務と営業所長を兼ねる人で入力の行"
   expected: "(1) 契約単価を登録 (2) 契約単価を変更 (3) 承認して当てる (4) 操作を返さず、ブラウザの動きは止める (5) 契約単価を変更（承認して当てる は返さない）"
 - id: UT-1623
-  name: 知らせの窓は、押し直した Enter で閉じる
+  name: 知らせの小窓は、押し直した Enter で閉じる
   target: {module: MD-31, function: MessageWindow.press}
   technique: 状態遷移
   aspect: 二重登録
@@ -550,7 +550,7 @@ items:
   input: "入力の誤りのある欄: (1) 開いていない「請求の設定」のタブの中だけ (2) 開いている「基本」のタブの中と「請求の設定」のタブの中 (3) 閉じている「ほかの条件」の中だけ (4) 「請求の設定」と「納品先」のタブの中で、開いているのは「納品先」"
   expected: "(1) 「請求の設定」のタブを開く印と、その中の最初の誤りの欄 (2) 「基本」のタブの最初の誤りの欄で、開く物は無し (3) 「ほかの条件」を開く印と、その中の最初の誤りの欄 (4) 「請求の設定」のタブを開く印と、その中の最初の誤りの欄"
 - id: UT-1630
-  name: 窓を閉じた後は、移った先の最初の場所を選ぶ
+  name: 小窓を閉じた後は、移った先の最初の場所を選ぶ
   target: {module: MD-31, function: ReturnTarget.of}
   technique: 同値分割
   aspect: 正常
@@ -769,7 +769,7 @@ items:
   input: "押したキー: F7 と F8 を 1 つずつ。画面: (1) 利用者・権限管理（タブが無い） (2) マスタ一覧を携帯の幅（390）で開いている (3) 医療機関向けの、タブのある画面"
   expected: "どれも操作を返さず、ブラウザの動きを止める印も付けない"
 - id: UT-1725
-  name: 窓や処理の途中は、タブ移動のキーを効かせない
+  name: 小窓や処理の途中は、タブ移動のキーを効かせない
   target: {module: MD-31, function: KeyBar.resolve}
   technique: デシジョンテーブル
   aspect: 二重登録

@@ -15,7 +15,7 @@ items:
     前提: 受注明細 1 → 出荷指示明細 1 → 出荷実績明細 1 → 請求明細 1（請求 IV0000000001）→ 売上仕訳 1（SJ00000000001）
   expected: 受注明細 1 行に、出荷指示明細・出荷実績明細・請求明細・売上仕訳 SJ00000000001 を 1 つずつつないで返す
 - id: UT-758
-  name: 無い受注番号は、見つからないと返す
+  name: 存在しない受注番号は、見つからないと返す
   target:
     module: MD-20
     function: TraceTrade.execute
@@ -53,7 +53,7 @@ items:
     受注番号: 000000000018（12 桁の数字だけ。先頭の J が無い）
   expected: 400 VALIDATION_ERROR。何も返さない（J00000000018 の受注を引かない）
 - id: UT-760
-  name: 担当外の受注は、有るかも知らせない
+  name: 担当外の受注は、有無を伝えず「見つからない」と返す
   target:
     module: MD-20
     function: TraceTrade.execute

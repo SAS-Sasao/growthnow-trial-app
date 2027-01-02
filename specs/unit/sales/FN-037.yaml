@@ -3,7 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-739
-  name: 医療機関の担当者には、社内の単価検索を返さない
+  name: 医療機関の担当者は、社内の単価検索を使えない
   target:
     module: MD-28
     function: InternalRouter.get_contract_prices

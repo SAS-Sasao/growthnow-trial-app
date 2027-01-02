@@ -130,7 +130,7 @@ items:
     利用者: 営業事務（SH-02）
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、ロックは解けない
 - id: UT-1403
-  name: 無い利用者のロック解除は、見つからないと返す
+  name: 存在しない利用者のロック解除は、見つからないと返す
   target:
     module: MD-21
     function: UnlockAccount.execute

@@ -3,7 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-676
-  name: 無い検索番号の回収対象は、一覧も CSV も出さない
+  name: 存在しない検索番号の回収対象は、一覧も CSV も出さない
   target:
     module: MD-20
     function: SearchRecallTargets.result
@@ -17,7 +17,7 @@ items:
     検索の番号: RS9999999999（無い）
   expected: 404 NOT_FOUND（見つかりません）。一覧も CSV も出さない
 - id: UT-677
-  name: CSV を置き場に書けないと断り、担当に知らせる
+  name: 回収対象の CSV を保存できないと、エラーを返し情報システム部に知らせる
   target:
     module: MD-27
     function: ListExporter.export_recall

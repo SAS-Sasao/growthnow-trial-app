@@ -37,7 +37,7 @@ items:
   input: {利用者: jimu01, 商品: PRD-0000000000000003（在庫が無い）}
   expected: 200 で 0 行を返し、画面に「ありません」と出す
 - id: UT-246
-  name: 病院の担当者は、ほかの病院の預託在庫を見られない
+  name: 医療機関担当者は、ほかの医療機関の預託在庫を見られない
   target: {module: MD-15, function: QueryStock.execute}
   fn: [FN-020, FN-023]
   technique: 権限
@@ -46,7 +46,7 @@ items:
   input: {利用者: tablet01（医療機関 1000000001）, 要求: GET /api/portal/consignment-stocks, 病院: '1000000002'}
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、1000000002 の預託在庫を返さない
 - id: UT-247
-  name: 病院の担当者には、自院の預託在庫だけを返す
+  name: 医療機関担当者には、自院の預託在庫だけを返す
   target: {module: MD-15, function: QueryStock.execute}
   fn: [FN-020, FN-023]
   technique: 権限
@@ -54,7 +54,7 @@ items:
   input: {利用者: tablet01（医療機関 1000000001）, 要求: GET /api/portal/consignment-stocks（病院を指定しない）}
   expected: 200 で 1000000001 の預託在庫 1 行（LOT-A001 が 25）だけを返す。1000000002 の 8 は返さない
 - id: UT-248
-  name: 病院の担当者には、センター在庫を返さない
+  name: 医療機関担当者には、センター在庫を返さない
   target: {module: MD-28, function: InternalRouter.get_center_stocks}
   fn: [FN-020]
   technique: 権限
@@ -105,7 +105,7 @@ items:
   input: {要求: GET /api/internal/consignment-stocks（jimu01。病院を指定）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う在庫が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
 - id: UT-1024
-  name: 病院向けの預託在庫も 1,000 件までしか返さない
+  name: 医療機関向けの預託在庫も 1,000 件までしか返さない
   target: {module: MD-28, function: PortalRouter.get_consignment_stocks}
   fn: [FN-020]
   technique: 境界値

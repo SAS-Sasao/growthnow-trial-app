@@ -32,7 +32,7 @@ items:
     GS1 バーコード番号: 空
   expected: 422 GTIN_REQUIRED（高度管理医療機器は GS1 バーコード番号が要ります）。商品 0 件
 - id: UT-704
-  name: 無い税区分の商品は登録できない
+  name: マスタに無い税区分の商品は登録できない
   target:
     module: MD-19
     function: MaintainProduct.register
@@ -59,7 +59,7 @@ items:
     医療機器分類: 04 に変える
   expected: 422 GTIN_REQUIRED。医療機器分類は 03・版 2 のまま
 - id: UT-706
-  name: 無い医療機器分類への変更は断る
+  name: マスタに無い医療機器分類への変更は断る
   target:
     module: MD-19
     function: MaintainProduct.change

@@ -290,7 +290,7 @@ items:
   input: {利用者: tablet01, ロット番号: LOT-A001, 消費数量: 1, 使った日: 2027-04-06（今日 2027-04-05 より後）}
   expected: 400 VALIDATION_ERROR を返し、消費報告は作らず預託在庫は 25 のまま
 - id: UT-305
-  name: 営業の利用者は、病院の口で消費を報告できない
+  name: 営業の利用者は、医療機関向けの口で消費を報告できない
   target:
     module: MD-28
     function: PortalRouter.post_consumption_reports
@@ -306,7 +306,7 @@ items:
     要求: POST /api/portal/consumption-reports
   expected: 401 UNAUTHENTICATED を返し、消費報告は作らない。拒否の操作記録は残さない
 - id: UT-306
-  name: 病院の担当者は、社内の口で消費を確認できない
+  name: 医療機関担当者は、社内の口で消費を確認できない
   target:
     module: MD-28
     function: InternalRouter.post_consumption_confirm
@@ -363,7 +363,7 @@ items:
   expected: 422 CONSIGNMENT_SHORTAGE を返し、画面に MSG-05「預託在庫の残りが合いません。読み直してからもう一度操作してください」を出す。明細 1 は消費数量 2・版 1、預託在庫は 23 のまま
 # ---- 2026-12-21 改訂（DC-076・DC-082・DC-084。独立レビュー R2-04 と U1・TC2 の抜け）
 - id: UT-919
-  name: 処理中の消費報告を送り直すと、二重にしない
+  name: 処理中の消費報告を送り直しても、二重に登録しない
   target: {module: MD-16, function: RegisterConsumptionReport.execute}
   fn: [FN-023]
   technique: エラー

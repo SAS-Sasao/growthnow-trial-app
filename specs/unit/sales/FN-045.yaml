@@ -104,7 +104,7 @@ items:
     請求: IV0000000010（発行確定・入金済・請求金額 110,000）
   expected: 消し込まない。消込 0 件、入金は未消込、請求の入金済金額は 110,000 のまま
 - id: UT-806
-  name: 無い請求番号の入金は、消し込まない
+  name: 存在しない請求番号の入金は、消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -242,7 +242,7 @@ items:
   expected: 403 FORBIDDEN。入金 0 件
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-965
-  name: 処理中の取込を送り直すと、二重に取り込まない
+  name: 処理中の取込を送り直しても、二重に取り込まない
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
