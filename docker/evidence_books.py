@@ -38,14 +38,25 @@ def with_reason(it: str, pattern: str, verdict: str, note: str, pending: list[st
     return "。".join(x.rstrip("。") for x in [note, *more] if x)
 
 
+def unmatched(results: dict, why: dict) -> tuple[list[str], list[str]]:
+    """記録のあるシナリオの中で (理由の無い未実施・途中まで, もう要らない理由)。"""
+    taken = {it for (it, _), r in results.items() if r["verdict"] != "未実施" or r.get("runs")}
+    gap = {f"{it} {p}" for (it, p), r in results.items() if it in taken and (r["verdict"] == "未実施" or "記録が無い" in r["note"])}
+    return ([f"{it} {p}" for it, p in results if f"{it} {p}" in gap and f"{it} {p}" not in why],
+            [k for k in why if k.split(" ")[0] in taken and k not in gap])
+
+
 def main() -> int:
     sys.path.insert(0, str(TOOLS))
     import evidence_book as book
 
     results, why, asked = book.results, reasons(), questions()
+    wrong: dict[str, None] = {}
 
     def noted(root, spec, runs, found=None):
         out = results(root, spec, runs, found)
+        lacking, stale = unmatched(out, why)
+        wrong.update(dict.fromkeys([f"{k}: 理由が無い" for k in lacking] + [f"{k}: 実施できているので理由の行を消す" for k in stale]))
         for item in spec:
             for p in item["patterns"]:
                 r, pending = out[(item["id"], p["id"])], p.get("pending") or []
@@ -53,7 +64,10 @@ def main() -> int:
         return out
 
     book.results = noted
-    return book.main([*sys.argv[1:], "--root", str(ROOT)])
+    code = book.main([*sys.argv[1:], "--root", str(ROOT)])
+    for line in wrong:
+        print(f"[誤り] tests/e2e/evidence-reasons.yaml: {line}")
+    return code or int(bool(wrong))
 
 
 if __name__ == "__main__":
