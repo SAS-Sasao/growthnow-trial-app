@@ -1,0 +1,19 @@
+# 変更管理台帳の原本（DOC-P18）。範囲・日程・費用を変える依頼を 1 件ずつ残す。tools/change_log.py draft が起票の案を足す。
+# 影響（impact。日程・費用の有無と額・品質）を調べて書いてから判断する。判断・判断者・判断日・会議体・契約の扱い・双方の承認は人が決めて書く。
+meta: {title: 変更管理台帳, renders_to: [{doc: DOC-P18, part: "1"}]}
+items:
+  - id: CR-001
+    raised_on: '2027-01-02'
+    requested_by: 開発側（設計の見直し）
+    title: 伝票に、その時点の名前・住所・商品の内容を残す
+    content: 受注・出荷指示・消費の報告・請求の伝票に、その時点の医療機関・納品先・商品の名前や住所を残し、後でマスタを直しても、過去の伝票・帳票・連携の表示を変えない。残す値と、今のマスタから出す値を、項目ごとに決める
+    reason: 今の設計は単価と金額と請求書の発行元だけを残し、商品名・規格・入数・医療機関名・納品先の住所は今のマスタから出す。出荷や請求の後に名前や住所が変わると、過去の伝票の表示が当時と変わり、何をどこへ売ったかを確かめられなくなる
+    kind: 変更
+    priority: 高
+    baseline: 設計の第 7 版
+    impact: {requirements: [], documents: [], effort_days: '', schedule_effect: '', schedule: '', cost_effect: '', cost_amount: '', cost: '', quality: ''}
+    decision: ''
+    contract: ''
+    contract_change: ''
+    target_version: ''
+    source: ''
