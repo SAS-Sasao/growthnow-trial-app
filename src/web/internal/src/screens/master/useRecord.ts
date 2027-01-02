@@ -1,5 +1,6 @@
 // 登録の画面が開いている 1 件の読み込みと、1 回ずつの操作（SC-06・07・08・29・36）
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router";
 import { useSubmitOnce } from "../../../../shared";
 import { ApiError, request } from "../../../../shared/app/api";
 import { useFailure, type ScreenText } from "../../../../shared/app/failure";
@@ -14,6 +15,25 @@ export interface Done {
   target?: string;
   /** 窓を閉じた後（登録した 1 件を開き直すなど） */
   onClose?: () => void;
+}
+
+/** 登録した 1 件へ移るときの、移り方と印。戻るボタンで新しい登録の欄へ戻さない */
+export const REGISTERED = { replace: true, state: { registered: true } } as const;
+
+/**
+ * ?code= で開く登録の画面の、開いている 1 件と、画面を作り直す合図（key）。
+ * 登録した 1 件へ移るときだけは作り直さない（読み込めなかったときに、入れた値を残す）
+ */
+export function useOpenedCode(): { code: string; key: number } {
+  const [params] = useSearchParams();
+  const { state } = useLocation();
+  const code = params.get("code") ?? "";
+  const [entry, setEntry] = useState({ code, key: 0 });
+  if (entry.code !== code) {
+    const registered = entry.code === "" && (state as { registered?: boolean } | null)?.registered === true;
+    setEntry({ code, key: entry.key + (registered ? 0 : 1) });
+  }
+  return { code, key: entry.key };
 }
 
 /**
@@ -31,7 +51,10 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   /** 操作が失敗した回数（画面の確認も数える）。誤りのあるタブを開く合図 */
   const [failures, setFailures] = useState(0);
   const current = useRef(id);
-  current.current = id;
+  /** 登録できて、これから移る先の id。道筋が替わるまでの描き直しで、前の id（空）に戻さない */
+  const coming = useRef("");
+  if (id !== "") coming.current = "";
+  current.current = coming.current || id;
   const asked = useRef("");
   /** 登録できて、これから開く 1 件 */
   const created = useRef<{ id: string; read: () => Promise<T> } | null>(null);
@@ -52,16 +75,20 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   };
 
   /** 操作の after で、登録できた 1 件へ移る。読むのは操作の後の読み直しなので、失敗しても画面を替えない（DC-250・DC-254） */
-  const openCreated = (next: string, readNext: () => Promise<T>) => {
+  const openCreated = (next: string, readNext: () => Promise<T> = () => request<T>(next)) => {
     created.current = { id: next, read: readNext };
     asked.current = next;
+    coming.current = next;
   };
 
   useEffect(() => {
     if (asked.current === id) return;
     asked.current = id;
     if (id) void load().then((error) => error !== null && failure.report(error, { load: true }));
-    else setData(null);
+    else {
+      setData(null);
+      setReadId("");
+    }
     // id が変わったときだけ
   }, [id]);
 
@@ -124,6 +151,8 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
   return {
     data: id ? data : null,
     loading: id !== "" && data === null,
+    /** 登録できたが、まだ読み込めていない。入れた値を残して「読み直す」を出す */
+    unread: id !== "" && data === null && readId === id,
     /** 別の 1 件を読んでいて、出している 1 件がまもなく替わる */
     reading: id !== "" && readId !== id,
     failure,

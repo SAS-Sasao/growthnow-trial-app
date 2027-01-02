@@ -22,6 +22,7 @@ import {
 import { BasicSection, WebSection } from "./InstitutionBasic";
 import { BillingSection } from "./InstitutionBilling";
 import { useDraft } from "./masterDraft";
+import { REGISTERED } from "./useRecord";
 import { ACCOUNTING, IT_ADMIN, SALES_ADMIN, hasRole } from "./masterRoles";
 import type { CodeItem } from "./masterTypes";
 import { BILLING_TYPE_MISMATCH, CLOSING_GROUP_MISMATCH } from "./institutionText";
@@ -80,17 +81,23 @@ export function useInstitutionMain(
   };
 
   const create = () => {
-    if (!check("医療機関を登録", draft.form, [...BASIC_KEYS, ...WEB_KEYS, ...BILLING_KEYS])) return;
+    const keys = [...BASIC_KEYS, ...WEB_KEYS, ...BILLING_KEYS];
+    if (!check("医療機関を登録", draft.form, keys)) return;
     const { code, name, ediCode } = draft.form;
     operate(
       "医療機関を登録",
       async () => {
         await request("/api/internal/institutions", { method: "POST", body: createBody(draft.form) });
         setReturnRow(code);
-        navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(code)}`, { replace: true });
+        context.openCreated(code);
+        navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(code)}`, REGISTERED);
         return { text: message("MSG-C13", { 対象: "医療機関" }).text, target: `${name}（${code}）` };
       },
       createTexts(ediCode),
+      () => {
+        draft.settle(keys);
+        setAsked([]);
+      },
     );
   };
 
