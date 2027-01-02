@@ -83,6 +83,10 @@ def snapshot_sql(tables: list[tuple[str, list[str]]], limit: int) -> str:
     return "select json_build_object(" + ", ".join(parts) + ")"
 
 
+COMMON = re.compile(r"^(created|updated)_(at|by|program)$")      # どの表にもある登録・更新の記録の列
+SHOWN = ("DB の前後は、変わった表と期待値に出る表だけを載せた。どの表にもある登録・更新の日時と担当の列（created_・updated_）と、"
+         "ログインを確かめないパターンでのセッションの使った時刻だけの動きは省いた")
+TOUCH = {"last_accessed_at", "expires_at"}      # 要求のたびに動くセッションの列
 LOG_TABLE = "operation_log"      # 増えるだけの表。参照のたびに行が増えるので、手順の間の行だけを載せる
 
 
@@ -100,6 +104,8 @@ def chosen(before: dict, after: dict, text: str, names: dict[str, str], limit: i
             old, new = ([], 0), (rows, len(rows))
             if len(rows) >= limit:      # 手順の間に上限より多く増えた
                 entry["newest"] = limit
+        elif table == "session" and not about_login(text) and _untouched(old) == _untouched(new):
+            continue
         elif max(old[1], new[1]) > limit:
             entry["newest"] = limit
         one = (entry, old, new)
@@ -110,14 +116,26 @@ def chosen(before: dict, after: dict, text: str, names: dict[str, str], limit: i
     return out or rest
 
 
+def _untouched(taken: tuple) -> tuple:
+    return [{k: v for k, v in r.items() if k not in TOUCH} for r in taken[0]], taken[1]
+
+
+def call_kind(opened: bool, prepared: bool, method: str, path: str) -> tuple[bool, bool]:
+    """試験が API を直に呼んだ時の (前提のデータか, 手順の操作か)。画面をまだ開いていなければ前提とみる。"""
+    if method == "GET" or path.endswith("/login") and not prepared:
+        return False, False
+    return (True, False) if prepared or not opened else (False, True)
+
+
 def about_login(text: str) -> bool:
     """ログインそのものを確かめるパターンか（名前と期待値の文で決める）。ほかのパターンでは、ログインは準備とみて DB の前を取り直す。"""
     return bool(re.search(r"ログイン|ログアウト|セッション|ロック|パスワード", text))
 
 
 def local_row(row: dict) -> dict:
-    """DB の行の日時を「日付 時刻」にする（DB は日本時間。時差の +09:00 まで付くと、成績書の欄で切れる）。"""
-    return {k: re.sub(r"^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d(?:\.\d+)?)\+09:00$", r"\1 \2", v) if isinstance(v, str) else v for k, v in row.items()}
+    """共通の列を除き、DB の行の日時を「日付 時刻」にする（DB は日本時間。時差の +09:00 まで付くと、成績書の欄で切れる）。"""
+    return {k: re.sub(r"^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d(?:\.\d+)?)\+09:00$", r"\1 \2", v) if isinstance(v, str) else v
+            for k, v in row.items() if not COMMON.match(k)}
 
 
 def local_log(line: str) -> str:
@@ -252,7 +270,7 @@ def _meta(items) -> dict:
     if changed or dirty:
         raise pytest.UsageError(f"凍結した仕様 {tag} から変わった物: {changed or '無し'}。コミットしていない物: {dirty or '無し'}")
     return {"spec_tag": tag, "commit": _git("rev-parse", "--short", "HEAD"), "feature": os.environ["EVIDENCE_RUN"].rsplit("_", 1)[0],
-            "executor": EXECUTOR, "env": f"Chromium（Playwright {importlib.metadata.version('playwright')}）・画面 1280×800・ライトの表示",
+            "executor": EXECUTOR, "env": f"Chromium（Playwright {importlib.metadata.version('playwright')}）・画面 1280×800・ライトの表示。{SHOWN}",
             "started": dt.datetime.now(JST).isoformat(timespec="seconds")}
 
 
@@ -327,10 +345,8 @@ def _patch_tests() -> None:
         def watched(self, method, path, *args, _call=call, **options):
             prepared = _prepared()
             for case in _cases:
-                if prepared:
-                    case.prep = True
-                elif method != "GET" and not path.endswith("/login"):
-                    case.changed = True
+                prep, changed = call_kind(case.page is not None, prepared, method, path)
+                case.prep, case.changed = case.prep or prep, case.changed or changed
             return _call(self, method, path, *args, **options)
 
         module.Api.call, module.Api._evidence = watched, True
