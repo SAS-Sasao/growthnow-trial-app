@@ -192,15 +192,15 @@ def test_手順の途中で止まったら次の手順に止まった印を残�
 
 
 # ---------------------------------------------------------------- 備考の理由
-def test_未実施と保留の備考に理由が読める文を足す():
+def test_保留の備考に問合せの要点を足す():
+    """未実施の理由は証跡の道具が備考に足すので、ここでは足さない（同じ文が 2 回出た）。"""
     note = load("evidence_books").with_reason
-    reasons = {"IT-18 P3": "この周では署名の確かめを実装していない"}
     questions = {"INQ-121": "2 人が同時に直したときの扱い"}
-    assert note("IT-18", "P3", "未実施", "実施の記録が無い", [], reasons, questions) == \
-        "実施の記録が無い。理由: この周では署名の確かめを実装していない"
-    assert note("IT-18", "P7", "保留", "期待値は INQ-121 の回答待ち（合否から外す）", ["INQ-121"], reasons, questions) == \
+    done = "実施の記録が無い。理由: この周では署名の確かめを実装していない"
+    assert note("IT-18", "P3", "未実施", done, [], questions) == done
+    assert note("IT-18", "P7", "保留", "期待値は INQ-121 の回答待ち（合否から外す）", ["INQ-121"], questions) == \
         "期待値は INQ-121 の回答待ち（合否から外す）。INQ-121: 2 人が同時に直したときの扱い"
-    assert note("IT-18", "P1", "OK", "", [], reasons, questions) == ""
+    assert note("IT-18", "P1", "OK", "", [], questions) == ""
 
 
 def test_理由の一覧は結合テストの原本にあるパターンだけを指す():
@@ -208,7 +208,9 @@ def test_理由の一覧は結合テストの原本にあるパターンだけ�
 
     items = yaml.safe_load((ROOT / "docs/02-design/06-tests/integration-tests.yaml").read_text(encoding="utf-8"))["items"]
     known = {f"{i['id']} {p['id']}" for i in items for p in i["patterns"]}
+    rows = yaml.safe_load((ROOT / "docs/00-project/test-results.yaml").read_text(encoding="utf-8"))["not_run"]
     reasons = load("evidence_books").reasons()
+    assert reasons == {r["id"]: r["reason"] for r in rows} and len(reasons) == len(rows)
     assert reasons and set(reasons) <= known
     assert all(isinstance(v, str) and len(v) >= 10 for v in reasons.values())
 
@@ -237,9 +239,9 @@ def test_番地そのものを確かめる実際の文は_番地を残す():
 def test_期待値の字と実際が違う所の説明は_判定を変えずに備考へ出す():
     books = load("evidence_books")
     notes = {"IT-17 P5": "画面の文は画面の設計のとおりで、期待値の文と違う"}
-    assert books.with_reason("IT-17", "P5", "OK", "", [], {}, {}, notes) == "期待値との違い: 画面の文は画面の設計のとおりで、期待値の文と違う"
-    assert books.with_reason("IT-17", "P5", "未実施", "実施の記録が無い", [], {}, {}, notes) == "実施の記録が無い"
-    assert books.with_reason("IT-17", "P1", "OK", "", [], {}, {}, notes) == ""
+    assert books.with_reason("IT-17", "P5", "OK", "", [], {}, notes) == "期待値との違い: 画面の文は画面の設計のとおりで、期待値の文と違う"
+    assert books.with_reason("IT-17", "P5", "未実施", "実施の記録が無い", [], {}, notes) == "実施の記録が無い"
+    assert books.with_reason("IT-17", "P1", "OK", "", [], {}, notes) == ""
 
 
 def test_期待値との違いの一覧は結合テストの原本にあるパターンだけを指す():
