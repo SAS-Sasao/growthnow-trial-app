@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-762
+  name: 利用者を停止すると、ログイン中の状態も切る
   target:
     module: MD-21
     function: ManageUsersAndRoles.suspend
@@ -15,6 +16,7 @@ items:
     停止日: '2027-10-31'
   expected: 利用状態は停止・停止日 2027-10-31・版 5。その人のセッション 2 つを消す
 - id: UT-763
+  name: 停止した利用者は、再開すると利用中に戻る
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -26,6 +28,7 @@ items:
     利用者: U0001（利用状態 停止・停止日 2027-10-31・版 5）
   expected: 利用状態は利用中・版 6
 - id: UT-764
+  name: 停止前からのログインは、停止後に使えない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -39,6 +42,7 @@ items:
     操作: 停止の前に作ったセッションの cookie で API-080 を呼ぶ
   expected: 401 UNAUTHENTICATED（ログインの期限が切れました。ログインし直してください）。利用状態は停止のまま
 - id: UT-765
+  name: 利用中の利用者を再開しても、何も変えない
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -53,6 +57,7 @@ items:
     操作: 再開（API-092）
   expected: 200。何も変えない（利用状態は利用中のまま、停止日は空、版も同じ）
 - id: UT-766
+  name: 署名の合わない認証結果ではログインさせない
   target:
     module: MD-21
     function: Login.complete
@@ -65,6 +70,7 @@ items:
     認証の結果: 署名の合わないトークン
   expected: LOGIN_FAILED（ログインできませんでした）。セッションを作らない、最終ログイン日時は変えない
 - id: UT-767
+  name: 停止した社員はログインできない
   target:
     module: MD-21
     function: Login.complete
@@ -78,6 +84,7 @@ items:
     利用者: U0010（利用状態 停止）
   expected: ACCOUNT_SUSPENDED（この利用者は止まっています）。セッションを作らない
 - id: UT-768
+  name: 期限切れの認証では、担当者をログインさせない
   target:
     module: MD-21
     function: Login.complete
@@ -90,6 +97,7 @@ items:
     認証の結果: 有効期限の切れたトークン（医療機関担当者 MC0000000001）
   expected: LOGIN_FAILED。セッションを作らない
 - id: UT-769
+  name: 停止した医療機関の担当者はログインできない
   target:
     module: MD-21
     function: Login.complete
@@ -103,6 +111,7 @@ items:
     利用者: U0102（利用状態 停止）
   expected: ACCOUNT_SUSPENDED。セッションを作らない
 - id: UT-770
+  name: 登録済と同じログイン ID は登録できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -116,6 +125,7 @@ items:
     ログイン ID: user01@example.invalid（もうある）
   expected: 409 DUPLICATE_KEY。利用者は増えない
 - id: UT-771
+  name: 医療機関の担当者に、経理の役割は付けない
   target:
     module: MD-09
     function: User.assign_roles
@@ -129,6 +139,7 @@ items:
     役割: 経理
   expected: 422 ROLE_NOT_ALLOWED（この利用者には付けられない役割です）。利用者 0 件・利用者役割 0 件
 - id: UT-772
+  name: 無い営業所を所属にした社員は登録しない
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -145,6 +156,7 @@ items:
     所属営業所: S999（無い）
   expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。利用者 0 件・社員 0 件
 - id: UT-773
+  name: ほかの人が使うログイン ID には変えられない
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -158,6 +170,7 @@ items:
     ログイン ID: user02@example.invalid（U0002 が使っている）
   expected: 409 DUPLICATE_KEY。U0001 のログイン ID は変えない
 - id: UT-774
+  name: ほかの人が先に更新した利用者の変更は断る
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -173,6 +186,7 @@ items:
     画面で読んだ版: 5
   expected: 409 VERSION_CONFLICT。版 6 のまま
 - id: UT-775
+  name: 医療機関の担当者に、社内の役割は足さない
   target:
     module: MD-09
     function: User.assign_roles
@@ -186,6 +200,7 @@ items:
     足す役割: 営業事務
   expected: 422 ROLE_NOT_ALLOWED。利用者役割は注文の担当者 1 件のまま
 - id: UT-776
+  name: ほかの人が先に更新した役割の割り当ては断る
   target:
     module: MD-21
     function: ManageUsersAndRoles.assign_roles
@@ -201,6 +216,7 @@ items:
     役割: 営業事務・経理
   expected: 409 VERSION_CONFLICT。利用者役割は変えない
 - id: UT-777
+  name: ほかの人が先に更新した利用者の停止は断る
   target:
     module: MD-21
     function: ManageUsersAndRoles.suspend
@@ -215,6 +231,7 @@ items:
     画面で読んだ版: 7
   expected: 409 VERSION_CONFLICT。利用状態は利用中のまま
 - id: UT-778
+  name: ほかの人が先に更新した利用者の再開は断る
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -229,6 +246,7 @@ items:
     画面で読んだ版: 2
   expected: 409 VERSION_CONFLICT。利用状態は停止のまま
 - id: UT-779
+  name: 最後の操作から 29 分 59 秒は、まだ使える
   target:
     module: MD-26
     function: SessionCookie.validate
@@ -240,6 +258,7 @@ items:
     次の操作: '10:29:59'
   expected: セッションは有効。最後の操作を 10:29:59 にする
 - id: UT-780
+  name: 操作が 30 分ないと、ログインし直しになる
   target:
     module: MD-26
     function: SessionCookie.validate
@@ -252,6 +271,7 @@ items:
     次の操作: '10:30:00'
   expected: 401 UNAUTHENTICATED（ログインの期限が切れました。ログインし直してください）。セッションを消す
 - id: UT-781
+  name: 経理は、利用者の役割を割り当てられない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -265,6 +285,7 @@ items:
     利用者 ID: U0001
   expected: 403 FORBIDDEN（この操作をする権限がありません）。利用者役割は変えない
 - id: UT-782
+  name: ログイン ID が空の利用者は登録できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -279,6 +300,7 @@ items:
     ログイン ID: 空
   expected: 400 VALIDATION_ERROR。利用者 0 件
 - id: UT-783
+  name: 操作記録を残せない利用者の登録は、全部戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -294,6 +316,7 @@ items:
     前提: 操作記録を書けない
   expected: OPERATION_LOG_FAILED でロールバックする。利用者 0 件・利用者役割 0 件
 - id: UT-784
+  name: 担当者は、自分の医療機関だけを見られる
   target:
     module: MD-21
     function: Login.complete
@@ -306,6 +329,7 @@ items:
   expected: セッションを作り、見られる範囲は H000000001 だけ。最終ログイン日時を入れ、操作記録（ログイン）1 行
 # ---- 2026-12-21 改訂（DC-082。U1 の抜け。操作記録を書けないときはその操作ごと戻す）
 - id: UT-956
+  name: 操作記録を残せない社内ログインは、成立させない
   target:
     module: MD-21
     function: Login.complete
@@ -322,6 +346,7 @@ items:
     起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
   expected: 302 でログインの画面（SC-11）へ理由の印 OPERATION_LOG_FAILED を付けて戻す。セッション 0 件、最終ログイン日時は 2027-10-01T09:00:00+09:00 のまま
 - id: UT-957
+  name: ログアウトの記録を残せないと、ログインのまま
   target:
     module: MD-21
     function: Login.logout
@@ -338,6 +363,7 @@ items:
     起こすこと: 操作記録（ログアウト）の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでセッションは 1 件のまま（ログインしたまま）。操作記録は増えない
 - id: UT-958
+  name: 記録を残せない担当者のログインは成立させない
   target:
     module: MD-21
     function: Login.complete
@@ -354,6 +380,7 @@ items:
     起こすこと: 操作記録（ログイン）の表への書き込みが失敗する
   expected: 302 でログインの画面（SC-11）へ理由の印 OPERATION_LOG_FAILED を付けて戻す。セッション 0 件、U0103 の最終ログイン日時は変わらない
 - id: UT-959
+  name: 担当者のログアウトを記録できないと、そのまま
   target:
     module: MD-21
     function: Login.logout
@@ -370,6 +397,7 @@ items:
     起こすこと: 操作記録（ログアウト）の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでセッションは 1 件のまま。操作記録は増えない
 - id: UT-960
+  name: 操作記録を残せないログイン ID の変更は戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -387,6 +415,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックでログイン ID は user01@example.invalid・版 4 のまま
 - id: UT-961
+  name: 操作記録を残せない役割の割り当ては戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.assign_roles
@@ -404,6 +433,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで利用者役割は営業事務の 1 行・版 4 のまま
 - id: UT-962
+  name: 操作記録を残せない利用者の停止は戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.suspend
@@ -420,6 +450,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0001 は利用中・版 8、セッションは 2 件のまま
 - id: UT-963
+  name: 操作記録を残せない利用者の再開は戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -437,6 +468,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで U0010 は停止・版 3 のまま
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1337
+  name: 利用者の検索は、1,000 件を超えると返さない
   target:
     module: MD-21
     function: ManageUsersAndRoles.search
@@ -451,6 +483,7 @@ items:
     該当件数: 1,001 件
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う利用者が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
 - id: UT-1338
+  name: ロック中の社員は、ログインせず案内を出す
   target:
     module: MD-21
     function: Login.complete
@@ -465,6 +498,7 @@ items:
     利用者: 利用者 sys02（社内）（続けて 5 回失敗して 14 分 59 秒たった）
   expected: 302 でログインの画面（SC-11）へ理由の印 ACCOUNT_LOCKED を付けて戻し、画面に「続けてログインに失敗したため、15 分間ログインできません。時間をおくか、社内の方は情報システム部へ、医療機関の方は担当の営業へご連絡ください」を出す。セッションは作らない
 - id: UT-1339
+  name: 仮のパスワードの社員は、変更の画面へ送る
   target:
     module: MD-21
     function: Login.complete
@@ -478,6 +512,7 @@ items:
     利用者: 利用者 sys02（社内）（情報システム部が発行した仮のパスワードの印がある）
   expected: 302 でパスワード変更の画面（SC-32）へ送る。作ったセッションは password_change_required が真で、メニューは出さない
 - id: UT-1340
+  name: ロック中の担当者は、ログインせず案内を出す
   target:
     module: MD-21
     function: Login.complete
@@ -492,6 +527,7 @@ items:
     利用者: 医療機関の担当者 byoin01（続けて 5 回失敗して 14 分 59 秒たった）
   expected: 302 でログインの画面（SC-11）へ理由の印 ACCOUNT_LOCKED を付けて戻し、画面に「続けてログインに失敗したため、15 分間ログインできません。時間をおくか、社内の方は情報システム部へ、医療機関の方は担当の営業へご連絡ください」を出す。セッションは作らない
 - id: UT-1341
+  name: 仮のパスワードの担当者は、変更の画面へ送る
   target:
     module: MD-21
     function: Login.complete
@@ -505,6 +541,7 @@ items:
     利用者: 医療機関の担当者 byoin01（情報システム部が発行した仮のパスワードの印がある）
   expected: 302 でパスワード変更の画面（SC-32）へ送る。作ったセッションは password_change_required が真で、メニューは出さない
 - id: UT-1342
+  name: パスワードを変えるまでは、業務の操作をさせない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -519,6 +556,7 @@ items:
     呼ぶ API: API-080（利用者情報取得）・API-104（パスワード変更）・API-079（ログアウト）・API-112（ヘルプ）・API-063（請求書検索）
   expected: API-080・API-104・API-079・API-112 は通す。API-063 は 403 PASSWORD_CHANGE_REQUIRED にして処理しない
 - id: UT-1343
+  name: 想定外の誤りは、中身を見せずに返す
   target:
     module: MD-28
     function: ProblemDetailsHandler.handle
@@ -531,6 +569,7 @@ items:
     起こすこと: API-063 の処理の中で想定外の例外が起きる
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）を返し、本文に例外の中身を出さない
 - id: UT-1344
+  name: ヘルプには、自分の使える画面の説明だけを出す
   target:
     module: MD-21
     function: GetHelp.execute
@@ -545,6 +584,7 @@ items:
   expected: 窓口の連絡先と受付の時間（平日 7〜22 時・土曜 8〜17 時）と、営業事務が使える画面の使い方だけを返す。利用者・権限管理（SC-22）の使い方は返さない
 # ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
 - id: UT-1431
+  name: 手元の構成では、確認コードでログインできる
   target:
     module: MD-21
     function: Login.complete
@@ -558,6 +598,7 @@ items:
     確認コード: local-users.csv の code
   expected: 200 で行き先（社内のメニュー）を返し、Cookie を付ける。仮のパスワードの扱いにしない
 - id: UT-1432
+  name: 確認コード違いと未登録は、同じ失敗として返す
   target:
     module: MD-21
     function: Login.complete
@@ -572,6 +613,7 @@ items:
     ログイン ID: jimu01 で確認コードが違う場合と、登録の無い nobody の 2 とおり
   expected: どちらも 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件。nobody は操作記録の利用者 ID を空にし login_id_input に nobody を残す
 - id: UT-1433
+  name: ロック中は、正しい確認コードでも入れない
   target:
     module: MD-21
     function: Login.complete
@@ -588,6 +630,7 @@ items:
     確認コード: 正しい値
   expected: 423 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）。セッション 0 件
 - id: UT-1434
+  name: 停止した利用者は、正しい確認コードでも入れない
   target:
     module: MD-21
     function: Login.complete
@@ -602,6 +645,7 @@ items:
     確認コード: 正しい値
   expected: ACCOUNT_SUSPENDED（メッセージ「この利用者は止まっています」）。セッション 0 件
 - id: UT-1435
+  name: 操作記録を残せない手元のログインは成立しない
   target:
     module: MD-21
     function: Login.complete
@@ -616,6 +660,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED。セッション 0 件、最終ログイン日時は変わらない
 - id: UT-1436
+  name: ログイン ID が空のログインは受け付けない
   target:
     module: MD-21
     function: Login.complete
@@ -629,6 +674,7 @@ items:
     ログイン ID: 空
   expected: 400 VALIDATION_ERROR。何もしない
 - id: UT-1437
+  name: 本番の構成には、手元のログインの口が無い
   target:
     module: MD-28
     function: AdapterAssembler.assemble
@@ -641,6 +687,7 @@ items:
     呼ぶ API: API-113
   expected: 手元のログインの口は登録されず、404 になる
 - id: UT-1438
+  name: 登録の確定に失敗したら、認証の登録も消す
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -656,6 +703,7 @@ items:
     起こすこと: 認証の仕組みの create_account の後のコミットが失敗する
   expected: delete_account で認証のアカウントを消し、利用者 0 件。500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）
 - id: UT-1439
+  name: 認証側の停止に失敗したら、停止を全部戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.suspend
@@ -670,6 +718,7 @@ items:
     起こすこと: 認証の仕組みの disable_account が失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、利用状態は利用中・版 4・セッションも残る
 - id: UT-1440
+  name: 手元の利用者定義とログイン ID が重なれば止める
   target:
     module: MD-26
     function: LocalIdentityProvider.load_users
@@ -683,6 +732,7 @@ items:
   expected: 起動を止め、同じ login_id が重なることをログに出す
 # ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
 - id: UT-1473
+  name: 役割を付け替えると、ログイン中の状態を切る
   target:
     module: MD-21
     function: ManageUsersAndRoles.assign_roles
@@ -697,6 +747,7 @@ items:
     画面で読んだ版: 4
   expected: 利用者役割は経理の 1 行・版 5。U0001 のセッションは 0 件になる
 - id: UT-1474
+  name: 役割を外すと、入り直しても外した操作はできない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -711,6 +762,7 @@ items:
     操作: 付け替えの前の Cookie で営業事務の API を呼び、次にログインし直して同じ API を呼ぶ
   expected: 前の Cookie は 401 UNAUTHENTICATED。ログインし直した後は 403 FORBIDDEN（外した役割の API は使えない）
 - id: UT-1475
+  name: 2 つの役割を持つ人は、広い方の範囲を見る
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -726,6 +778,7 @@ items:
     呼ぶ API: API-003 受注検索
   expected: 見られる範囲は広い方で、H000000001 と H000000002 の受注を返す。営業と営業所長のどちらかで使える操作はすべて使える
 - id: UT-1476
+  name: 営業所長には、自分の営業所の受注だけを返す
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -742,6 +795,7 @@ items:
     登録: S01 の医療機関の受注 2 件と S02 の受注 1 件
   expected: 403 にせず、S01 の 2 件だけを返す
 - id: UT-1477
+  name: 預託営業には、担当の医療機関の消費だけを返す
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -758,6 +812,7 @@ items:
     登録: H000000001 の消費報告 1 件と H000000002 の消費報告 1 件
   expected: H000000001 の 1 件だけを返す
 - id: UT-1478
+  name: 多要素認証を外す指定を付けた登録は断る
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -777,6 +832,7 @@ items:
     ログイン ID: byoin10@example.test
   expected: 400 VALIDATION_ERROR で登録しない（要求に無い項目は断る）。利用者・役割・医療機関担当者は増えず、認証のアカウントも作らない
 - id: UT-1479
+  name: メールの無い医療機関の担当者は登録できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -794,6 +850,7 @@ items:
     ログイン ID: byoin11
   expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、案内を送れません」）。利用者 0 件・医療機関担当者 0 件・認証のアカウント 0 件
 - id: UT-1480
+  name: 手元の構成では、メールの無い社員を登録しない
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -810,6 +867,7 @@ items:
     社員番号: E000000022（メールアドレス無し）
   expected: 422 MAIL_NOT_REGISTERED。利用者 0 件・認証のアカウント 0 件
 - id: UT-1481
+  name: 本番では、メールの無い社員も登録できる
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -825,6 +883,7 @@ items:
     社員番号: E000000022（メールアドレス無し）
   expected: 利用者 1 件を登録する。認証のアカウントも仮のパスワードも作らず、メールは 0 通
 - id: UT-1482
+  name: 停止した人がコードを誤ると、停止と教えない
   target:
     module: MD-21
     function: Login.complete
@@ -840,6 +899,7 @@ items:
     確認コード: 違う値
   expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。停止の案内は出さない。セッション 0 件
 - id: UT-1483
+  name: 仮のパスワードは、7 日たつ直前まで使える
   target:
     module: MD-21
     function: Login.complete
@@ -856,6 +916,7 @@ items:
     確認コード: 仮のパスワード
   expected: 200。パスワード変更の画面へ送り、セッションの password_change_required は真
 - id: UT-1484
+  name: 仮のパスワードは、発行から 7 日で使えない
   target:
     module: MD-21
     function: Login.complete
@@ -873,6 +934,7 @@ items:
     確認コード: 仮のパスワード
   expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件
 - id: UT-1485
+  name: よその画面からの更新の要求は断る
   target:
     module: MD-28
     function: OriginGuard.check
@@ -890,6 +952,7 @@ items:
     設定: PUBLIC_URL_INTERNAL と PUBLIC_URL_PORTAL は別の URL
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
 - id: UT-1486
+  name: ログアウトは、その端末のログインだけを切る
   target:
     module: MD-21
     function: Login.logout
@@ -903,6 +966,7 @@ items:
     操作: A の Cookie でログアウトする
   expected: A だけを消し、B は残る。B の Cookie は引き続き使える
 - id: UT-1487
+  name: 利用者の検索は、参照の記録を残す
   target:
     module: MD-21
     function: ManageUsersAndRoles.search
@@ -917,6 +981,7 @@ items:
     該当件数: 2 件
   expected: 2 件を返し、操作記録に種別「参照」の行を 1 件残す
 - id: UT-1488
+  name: 利用者の詳細を見ると、参照の記録が残る
   target:
     module: MD-21
     function: ManageUsersAndRoles.get
@@ -931,6 +996,7 @@ items:
     対象: U0001
   expected: ログイン ID・社員番号・社員の氏名とメールアドレス・最終ログイン日時を返し、操作記録に種別「参照」の行を 1 件残す
 - id: UT-1489
+  name: 参照の記録を残せないと、利用者の詳細を返さない
   target:
     module: MD-21
     function: ManageUsersAndRoles.get
@@ -947,6 +1013,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED。利用者の中身は返さない
 - id: UT-1503
+  name: 参照の記録を残せないと、利用者の一覧を返さない
   target:
     module: MD-21
     function: ManageUsersAndRoles.search
@@ -963,6 +1030,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED。利用者の一覧は返さない
 - id: UT-1504
+  name: 認証側の ID 変更に失敗したら、全部戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -978,6 +1046,7 @@ items:
     起こすこと: 認証の仕組みの change_login_id が失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、ログイン ID は byoin01@example.test・版 4 のまま
 - id: UT-1505
+  name: 認証側の再開に失敗したら、停止のままにする
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -993,6 +1062,7 @@ items:
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、利用状態は停止・版 5 のまま
 # ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
 - id: UT-1509
+  name: 預託営業は、受注を検索できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -1008,6 +1078,7 @@ items:
     呼ぶ API: API-003 受注検索
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。受注は返さない
 - id: UT-1510
+  name: 預託営業には、担当の医療機関だけを返す
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -1023,6 +1094,7 @@ items:
     登録: H000000001 と H000000002
   expected: H000000001 だけを返す
 - id: UT-1511
+  name: 担当者の氏名や部署を直しても、ログインは残す
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1038,6 +1110,7 @@ items:
     画面で読んだ版: 3
   expected: 200。担当者の 3 項目が変わり、利用者の版は 4。操作記録 1 件。認証の仕組みは呼ばず、セッションは消さない
 - id: UT-1512
+  name: メールを変えると、前のアドレスにも知らせる
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1052,6 +1125,7 @@ items:
     画面で読んだ版: 3
   expected: 200。メールアドレスは new@example.test・版 4。change_email を呼び、old@example.test へ変わったことを知らせるメールを 1 通送る
 - id: UT-1513
+  name: メールを変えたら、前の再設定リンクは使えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -1068,6 +1142,7 @@ items:
     新しいパスワード: Kakuu-pass-2027
   expected: RESET_TOKEN_INVALID（メッセージ「このリンクは期限が切れたか、もう使われています。もう一度申し込んでください」）。パスワードは変わらない
 - id: UT-1514
+  name: メールを変えたら、前の仮パスワードは使えない
   target:
     module: MD-21
     function: Login.complete
@@ -1084,6 +1159,7 @@ items:
     確認コード: 変える前に送った仮のパスワード
   expected: 401 LOGIN_FAILED（メッセージ「ログインできませんでした」）。セッション 0 件
 - id: UT-1515
+  name: 認証側のメール変更に失敗したら、全部戻す
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1100,6 +1176,7 @@ items:
     起こすこと: 認証の仕組みの change_email が失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、メールアドレスは前の値・版 3 のまま。前のアドレスへのメールは 0 通
 - id: UT-1516
+  name: 社員の営業所を変えると、ログイン中を切る
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1114,6 +1191,7 @@ items:
     画面で読んだ版: 2
   expected: 200。社員の所属営業所は S02・版 3。jimu01 のセッションは 0 件
 - id: UT-1517
+  name: 社員の氏名を直しても、ログインは残す
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1128,6 +1206,7 @@ items:
     画面で読んだ版: 2
   expected: 200。社員の氏名が変わり版 3。セッションは 2 件のまま
 - id: UT-1518
+  name: 無い営業所への所属の変更は断る
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1144,6 +1223,7 @@ items:
     所属営業所: S999（無い）
   expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。版 2 のまま、セッションは消さない
 - id: UT-1519
+  name: 担当者の変更に、社員の項目は指定できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1159,6 +1239,7 @@ items:
     要求: employee の項目（社員の氏名）を送る
   expected: 400 VALIDATION_ERROR。何も変えない
 - id: UT-1520
+  name: 社員の変更に、担当者の項目は指定できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1174,6 +1255,7 @@ items:
     要求: contact の項目（部署名）を送る
   expected: 400 VALIDATION_ERROR。何も変えない
 - id: UT-1521
+  name: 担当者の利用者 ID と番号は、自動で振る
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -1188,6 +1270,7 @@ items:
     要求: 利用者 ID と医療機関担当者番号は送らない
   expected: 登録し、応答に利用者 ID（36 桁の UUID）と医療機関担当者番号（P と 11 桁の数字）を返す。2 件目の登録の番号は 1 件目と重ならない
 - id: UT-1522
+  name: 利用者のいる社員に、2 人目の利用者は作らない
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -1204,6 +1287,7 @@ items:
     ログイン ID: other@example.invalid
   expected: 409 DUPLICATE_KEY（同じコードがもう登録されています）。利用者も社員も変えない
 - id: UT-1523
+  name: 社内の更新は、病院向け画面からは受け付けない
   target:
     module: MD-28
     function: OriginGuard.check
@@ -1219,6 +1303,7 @@ items:
     Origin: PUBLIC_URL_PORTAL の URL
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
 - id: UT-1524
+  name: 送り元の分からない更新の要求は断る
   target:
     module: MD-28
     function: OriginGuard.check
@@ -1234,6 +1319,7 @@ items:
     Origin: 見出し無し
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。何も変えない
 - id: UT-1525
+  name: 認証の口は、社内と病院の両画面から使える
   target:
     module: MD-28
     function: OriginGuard.check
@@ -1249,6 +1335,7 @@ items:
   expected: どちらも通す
 # ---- 2026-12-24 改訂の 5 回目（DC-193・194）
 - id: UT-1540
+  name: 社員を退職にすると、利用者も停止する
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1264,6 +1351,7 @@ items:
     画面で読んだ版: 2
   expected: 200。社員は退職（退職日 2027-10-31）。同じトランザクションで利用者を停止し、セッションは 0 件
 - id: UT-1541
+  name: 退職日が空のままでは、退職にできない
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1280,6 +1368,7 @@ items:
     退職日: 空
   expected: 400 VALIDATION_ERROR。在籍状態も利用状態も変えない
 - id: UT-1542
+  name: 担当を外れた担当者は、停止し請求書も止める
   target:
     module: MD-21
     function: ManageUsersAndRoles.change
@@ -1294,6 +1383,7 @@ items:
     画面で読んだ版: 3
   expected: 200。担当状態は担当外、請求書受取は いいえ、利用状態は停止、セッションは 0 件
 - id: UT-1543
+  name: 退職した社員の利用者は再開できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -1308,6 +1398,7 @@ items:
     利用者: 退職した社員の利用者 jimu02（停止・版 3）
   expected: 400 VALIDATION_ERROR。停止のまま版 3
 - id: UT-1544
+  name: 担当を外れた担当者の利用者は再開できない
   target:
     module: MD-21
     function: ManageUsersAndRoles.resume
@@ -1322,6 +1413,7 @@ items:
     利用者: 担当外の医療機関担当者の利用者 byoin02（停止・版 3）
   expected: 400 VALIDATION_ERROR。停止のまま版 3
 - id: UT-1545
+  name: 利用者を停止・再開しても、在籍状態は変えない
   target:
     module: MD-21
     function: ManageUsersAndRoles.suspend
@@ -1335,6 +1427,7 @@ items:
     操作: API-091 で停止し、API-092 で再開する
   expected: 利用状態は停止、次に利用中。在籍状態は在籍のまま変わらない
 - id: UT-1546
+  name: 停止中の利用者を停止しても、何も変えない
   target:
     module: MD-21
     function: ManageUsersAndRoles.suspend
@@ -1347,6 +1440,7 @@ items:
     利用者: 停止中の利用者 jimu03（停止日 2027-10-01・版 4）
   expected: 200。何も変えない（停止日 2027-10-01・版 4 のまま）
 - id: UT-1547
+  name: 同じ社員の登録が同時に来ても、1 件だけにする
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
@@ -1361,6 +1455,7 @@ items:
   expected: 1 件だけ登録し、もう 1 件は 409 DUPLICATE_KEY。社員も利用者も 1 件
 # ---- 2027-01-01 改訂（DC-245）
 - id: UT-1712
+  name: 指定が無ければ、担当者は多要素認証を要にする
   target:
     module: MD-21
     function: ManageUsersAndRoles.register
