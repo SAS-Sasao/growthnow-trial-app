@@ -1,0 +1,29 @@
+meta: {title: 操作マニュアル, renders_to: [{doc: DOC-O03, part: "1"}, {doc: DOC-O03, part: "2"}, {doc: DOC-O03, part: "3"}]}
+items:
+  - id: UM-01
+    name: パスワードを忘れたときに再設定する
+    who: [医療機関の担当]
+    screens: [SC-31]
+    steps:
+      - {screen: SC-31, shot: UM-01_P01_S01, mark: ログインID, do: 「ログイン ID」の欄に、ご自分のログイン ID を入れます, expect: —}
+      - {screen: SC-31, shot: UM-01_P01_S01, mark: 申込, do: 「再設定を申し込む」を押します, expect: 登録してあるメールアドレスに、再設定の案内が届きます, note: メールのリンクは、30 分以内に 1 回だけ使えます。}
+  - id: UM-02
+    name: 利用者の情報と役割を変える
+    who: [情報システムの担当]
+    screens: [SC-14, SC-22]
+    steps:
+      - {screen: SC-14, shot: UM-02_P01_S01, mark: 利用者・権限管理, do: メニューで「利用者・権限管理」を押します, expect: 利用者・権限管理の画面が開きます}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 氏名の欄, do: 「氏名」の欄に、氏名かログイン ID の一部を入れます, expect: —}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 探す, do: 「探す」を押します, expect: 当てはまる利用者が一覧に出ます}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 行, do: 一覧で、変える利用者の行を押します, expect: 右側にその利用者の内容が出ます}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: ログインID, do: 「ログイン ID」を直します, expect: —, note: 変えないときは、そのままにします。}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 在籍状態, do: 「在籍状態」を選びます, expect: 退職する人は「退職」にします, note: 退職にすると、その日のうちにログインできなくなります。}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 氏名, do: 「氏名」を直します, expect: —}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 所属営業所, do: 「所属営業所」を選びます, expect: 見られる範囲が、選んだ営業所に変わります}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 変更, do: 「利用者を変更」（F9 キー）を押します, expect: 確認の窓で「はい」を押すと、直した内容が保存されます}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 役割, do: 役割を変えるときは、受け持つ役割にチェックを入れます, expect: —}
+      - {screen: SC-22, shot: UM-02_P01_S02, mark: 割り当て, do: 「役割を割り当てる」を押します, expect: 本人は一度ログアウトになり、次のログインから新しい役割で使えます}
+      - {do: 変えた内容を、本人に電話かメールで知らせます, expect: 役割を変えたときは、ログインし直すように伝えます}
+      - {do: 申請書に、変えた日と担当者の名前を書きます, expect: —}
+      - {do: 申請書を上長に回して、確認をもらいます, expect: —}
+      - {do: 確認の済んだ申請書を、利用者の管理のつづりに保管します, expect: —, note: 保管する年数は、社内の文書の決まりに従います。}

@@ -1,0 +1,228 @@
+{
+ "shots": {
+  "UM-01_P01_S01": {
+   "commit": "8b193a8d",
+   "from": "out/manual-shots",
+   "image": "UM-01_P01_S01.png",
+   "marks": [
+    {
+     "box": [
+      457,
+      430,
+      366,
+      28
+     ],
+     "kind": "type",
+     "mark": "ログインID",
+     "part": "ログイン ID必須",
+     "texts": [
+      "708b0d7403c266e2"
+     ]
+    },
+    {
+     "box": [
+      457,
+      500,
+      176,
+      28
+     ],
+     "kind": "press",
+     "mark": "申込",
+     "part": "再設定を申し込む",
+     "texts": [
+      "42cb75c1a6be334c"
+     ]
+    }
+   ],
+   "screen": "SC-31",
+   "screen_sha": "fc3e6cf3d122a01f",
+   "sha256": "692db9068c3e730e0db0a48815f6a2a40639928ed536e267c904c3b8889c4640",
+   "spec_tag": "spec/v7",
+   "started": "2027-01-03T02:03:59+09:00",
+   "test_words": []
+  },
+  "UM-02_P01_S01": {
+   "commit": "8b193a8d",
+   "from": "out/manual-shots",
+   "image": "UM-02_P01_S01.png",
+   "marks": [
+    {
+     "box": [
+      209,
+      134,
+      184,
+      52
+     ],
+     "kind": "press",
+     "mark": "利用者・権限管理",
+     "part": "利用者・権限管理",
+     "same": 2,
+     "texts": [
+      "7834bffcd66bc30f"
+     ]
+    }
+   ],
+   "screen": "SC-14",
+   "screen_sha": "4a4036704474d27f",
+   "sha256": "a260ea54d12e24096937f69da25da05c8b54262b49727a59e780613bcf8670f4",
+   "spec_tag": "spec/v7",
+   "started": "2027-01-03T02:03:59+09:00",
+   "test_words": []
+  },
+  "UM-02_P01_S02": {
+   "commit": "8b193a8d",
+   "from": "out/manual-shots",
+   "image": "UM-02_P01_S02.png",
+   "marks": [
+    {
+     "box": [
+      134,
+      88,
+      172,
+      28
+     ],
+     "kind": "type",
+     "mark": "氏名の欄",
+     "part": "氏名",
+     "same": 2,
+     "texts": [
+      "6acf0be1a25a1bdb"
+     ]
+    },
+    {
+     "box": [
+      669,
+      88,
+      49,
+      28
+     ],
+     "kind": "press",
+     "mark": "探す",
+     "part": "探す",
+     "texts": [
+      "715e114ba8d55d1b"
+     ]
+    },
+    {
+     "box": [
+      16,
+      169,
+      812,
+      28
+     ],
+     "kind": "row",
+     "mark": "行",
+     "part": "",
+     "texts": [
+      "854b62671c33cc38"
+     ]
+    },
+    {
+     "box": [
+      991,
+      134,
+      260,
+      28
+     ],
+     "kind": "type",
+     "mark": "ログインID",
+     "part": "ログイン ID必須",
+     "texts": [
+      "c6c8fc607835b26d"
+     ]
+    },
+    {
+     "box": [
+      1185,
+      166,
+      66,
+      28
+     ],
+     "kind": "choose",
+     "mark": "在籍状態",
+     "part": "在籍状態",
+     "texts": [
+      "0e711f8b0b1caa0d"
+     ]
+    },
+    {
+     "box": [
+      991,
+      198,
+      260,
+      28
+     ],
+     "kind": "type",
+     "mark": "氏名",
+     "part": "氏名必須",
+     "same": 2,
+     "texts": [
+      "8e0dbcba106970c2"
+     ]
+    },
+    {
+     "box": [
+      991,
+      230,
+      260,
+      28
+     ],
+     "kind": "choose",
+     "mark": "所属営業所",
+     "part": "所属営業所必須",
+     "texts": [
+      "fe0359b1a3a11e29"
+     ]
+    },
+    {
+     "box": [
+      582,
+      764,
+      92,
+      28
+     ],
+     "kind": "press",
+     "mark": "変更",
+     "part": "利用者を変更",
+     "texts": [
+      "86dae2e08fc3023d"
+     ]
+    },
+    {
+     "box": [
+      853,
+      331,
+      398,
+      96
+     ],
+     "kind": "group",
+     "mark": "役割",
+     "part": "",
+     "texts": [
+      "0cde20f2e187766c"
+     ]
+    },
+    {
+     "box": [
+      1120,
+      303,
+      131,
+      28
+     ],
+     "kind": "press",
+     "mark": "割り当て",
+     "part": "役割を割り当てる",
+     "texts": [
+      "cf7754b133f120c0"
+     ]
+    }
+   ],
+   "screen": "SC-22",
+   "screen_sha": "87450c83caccbc70",
+   "sha256": "2268faaf3c7c814519614ea4919211da94e1910d223d377cccab4a34587da7ac",
+   "spec_tag": "spec/v7",
+   "started": "2027-01-03T02:03:59+09:00",
+   "test_words": []
+  }
+ }
+}
