@@ -53,7 +53,7 @@ master_schedule:
     - {id: PH-12, name: 外部結合テスト, start: 2027-10, end: 2027-11, wbs: ['7'], status: 確定}
     - {id: PH-6, name: 総合テスト, start: 2027-11, end: 2027-12, wbs: ['8'], status: 確定}
     - {id: PH-7, name: 受入テスト, start: 2027-12, end: 2027-12, wbs: ['9'], gate: 受入, status: 確定}
-    - {id: PH-8, name: 移行のリハーサル, start: 2027-11, end: 2027-12, wbs: ['10.3'], status: 確定}
+    - {id: PH-8, name: 移行のリハーサル, start: 2027-11, end: 2027-12, wbs: ['10.3'], status: 確定, test_level: [移行リハーサル]}
     - {id: PH-9, name: 切り替え, start: 2028-01, end: 2028-01, wbs: ['10.4', '11.4'], status: 確定}
     - {id: PH-10, name: 運用保守, start: 2028-01, end: 2028-03, wbs: ['12.1'], status: 確定}
 
