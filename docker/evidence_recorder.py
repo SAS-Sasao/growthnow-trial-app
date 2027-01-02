@@ -116,7 +116,7 @@ class Take:
     def snapshot(self, tables: list[str]) -> dict:
         if not tables:
             return {}
-        got = json.loads(self._psql(snapshot_sql([(t, self.rec.ent[t]["key"]) for t in tables], self.ec.ROW_LIMIT)).strip().splitlines()[-1])
+        got = json.loads(self._psql(snapshot_sql([(t, self.rec.ent[t]["key"]) for t in tables], self.ec.ROW_LIMIT)))
         return {t: (got[t]["rows"], int(got[t]["total"])) for t in tables}
 
     def case(self, it: str, pattern: str) -> Case:
