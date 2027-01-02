@@ -49,7 +49,7 @@ items:
     利用者: 医療機関「架空総合病院」（H000000001） の請求書の受け手（SH-10）
   expected: 422 INVOICE_NOT_ISSUED。PDF を返さない
 - id: UT-649
-  name: ほかの医療機関の請求書は、有るかも知らせない
+  name: ほかの医療機関の請求書は、有無を伝えず「見つからない」と返す
   target:
     module: MD-17
     function: IssueInvoices.get_pdf
