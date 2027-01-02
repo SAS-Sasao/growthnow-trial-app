@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-600
+  name: 締め日が違う医療機関の出荷は、締めに載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -16,6 +17,7 @@ items:
     出荷実績明細: 未請求 1 件（出荷日 2027-10-15・金額 50,000）
   expected: 対象にしない。請求 0 件・請求明細 0 件、出荷実績明細は未請求のまま
 - id: UT-601
+  name: 締め日当日の出荷は、請求に載せる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -29,6 +31,7 @@ items:
     出荷実績明細: 未請求 1 件（出荷日 2027-10-31・金額 50,000）
   expected: 請求明細 1 件（明細区分 出荷・金額 50,000）を作り、出荷実績明細の請求状態を請求済にする
 - id: UT-602
+  name: 締め日の翌日の出荷は、次の締めに回す
   target:
     module: MD-05
     function: BillingTarget.select
@@ -42,6 +45,7 @@ items:
     出荷実績明細: 未請求 1 件（出荷日 2027-11-01・金額 50,000）
   expected: 対象にしない。請求明細 0 件、出荷実績明細は未請求のまま（2027-11-30 の締めで載せる）
 - id: UT-603
+  name: 締め日当日に使った消費は、請求に載せる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -55,6 +59,7 @@ items:
     消費報告明細: 請求対象 1 件（使用日 2027-10-31・数量 2・単価 15,000）
   expected: 請求明細 1 件（明細区分 消費・金額 30,000）を作り、消費報告明細の状態を請求確定にする
 - id: UT-604
+  name: 確認まで済んでいない消費は、締めに載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -68,6 +73,7 @@ items:
     消費報告明細: 入力 1 件・確認 1 件（使用日 2027-10-20）
   expected: 対象にしない。請求明細 0 件、消費報告明細は入力 1 件・確認 1 件のまま
 - id: UT-605
+  name: 締め日当日の返品は、マイナスで請求に載せる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -81,6 +87,7 @@ items:
     返品: 登録 1 件（返品日 2027-10-31・金額 12,000）
   expected: 請求明細 1 件（明細区分 返品・金額 -12,000）を作り、返品の状態を請求確定にする
 - id: UT-606
+  name: 取り消した消費と返品は、締めに載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -95,6 +102,7 @@ items:
     返品: 取り消し 1 件（返品日 2027-10-12）
   expected: 対象にしない。請求明細 0 件、消費報告明細と返品は取り消しのまま
 - id: UT-607
+  name: 20 日締めは、21 日の出荷を載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -108,6 +116,7 @@ items:
     出荷実績明細: 未請求 2 件（出荷日 2027-10-20・2027-10-21）
   expected: 2027-10-20 の 1 件だけ請求明細（明細区分 出荷）にし請求済にする。2027-10-21 の 1 件は未請求のまま
 - id: UT-608
+  name: 締め日の違う返品と消費は、締めに載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -122,6 +131,7 @@ items:
     消費報告明細: 請求対象 1 件（使用日 2027-10-12）
   expected: 対象にしない。請求明細 0 件、返品は登録・消費報告明細は請求対象のまま
 - id: UT-609
+  name: 前の締めより後に記録した出荷は、今回に載せる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -136,6 +146,7 @@ items:
     出荷実績明細: 未請求 1 件（出荷日 2027-09-28。前の締めの後に遅れて記録）
   expected: 今回の締めに載せ、明細の日付は出荷日 2027-09-28 のままにする（DC-132 の仮置き）。請求明細 1 件、出荷実績明細は請求済
 - id: UT-610
+  name: 載せる明細が無い請求先には、請求書を作らない
   target:
     module: MD-17
     function: CloseBilling.run
@@ -150,6 +161,7 @@ items:
     載せる明細: 0 件（出荷実績明細・消費報告明細・返品のどれも対象外）
   expected: 請求 0 件（0 円の請求書を作らない。DC-132 の仮置き）。締めの請求書件数に数えない
 - id: UT-611
+  name: 消費税は税率ごとに合計して、円未満を切り捨てる
   target:
     module: MD-05
     function: TaxCalculation.calculate
@@ -160,6 +172,7 @@ items:
     請求明細: 税区分 10%（T010）の税抜 123,456 と 8%（T008）の税抜 54,321
   expected: '請求税額 2 件: 10% は 12,345（12,345.6 の円未満切り捨て）、8% は 4,345（4,345.68 の円未満切り捨て）。請求の消費税額 16,690・請求金額 194,467'
 - id: UT-612
+  name: 出荷を締めると、受注の明細が請求確定になる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -173,6 +186,7 @@ items:
     今回の締め日: '2027-10-31'
   expected: 受注明細の状態は請求確定、出荷実績明細は請求済になる
 - id: UT-613
+  name: 請求書を取り消すと、出荷と受注は請求前に戻る
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -186,6 +200,7 @@ items:
     取消理由: 単価の誤り
   expected: 請求は取り消し、受注明細は出荷確定、出荷実績明細は未請求に戻る
 - id: UT-614
+  name: 請求済の出荷は、次の締めで二重に載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -200,6 +215,7 @@ items:
     今回の締め日: '2027-10-31'
   expected: 対象にしない。請求明細 0 件、受注明細は請求確定のまま（2 度請求しない）
 - id: UT-615
+  name: 登録の返品を締めると、請求確定になる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -212,6 +228,7 @@ items:
     今回の締め日: '2027-10-31'
   expected: 請求明細（明細区分 返品・金額 -8,000）1 件を作り、返品の状態を請求確定にする
 - id: UT-616
+  name: 請求書を取り消すと、返品は登録に戻る
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -225,6 +242,7 @@ items:
     取消理由: 数量の誤り
   expected: 請求は取り消し、返品の状態は登録に戻る
 - id: UT-617
+  name: 請求確定の返品は、次の締めに載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -237,6 +255,7 @@ items:
     今回の締め日: '2027-10-31'
   expected: 対象にしない。請求明細 0 件、返品は請求確定のまま
 - id: UT-618
+  name: 請求対象の消費を締めると、請求確定になる
   target:
     module: MD-05
     function: BillingTarget.select
@@ -249,6 +268,7 @@ items:
     今回の締め日: '2027-10-31'
   expected: 請求明細（明細区分 消費・金額 20,000）1 件を作り、消費報告明細の状態を請求確定にする
 - id: UT-619
+  name: 請求書を取り消すと、消費は請求対象に戻る
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -262,6 +282,7 @@ items:
     取消理由: ロット番号の誤り
   expected: 請求は取り消し、消費報告明細の状態は請求対象に戻る
 - id: UT-620
+  name: 請求確定の消費は、次の締めに載せない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -274,6 +295,7 @@ items:
     今回の締め日: '2027-10-31'
   expected: 対象にしない。請求明細 0 件、消費報告明細は請求確定のまま
 - id: UT-621
+  name: 締め確定の請求書を取り消すと、理由が残る
   target:
     module: MD-05
     function: Invoice.cancel
@@ -287,6 +309,7 @@ items:
     取消日: '2027-11-01'
   expected: 請求の状態は取り消し、取消日 2027-11-01・取消理由「単価の誤り」、版 2
 - id: UT-622
+  name: 発行後の取り消しは、取消の売上仕訳を作る
   target:
     module: MD-05
     function: Invoice.cancel
@@ -299,6 +322,7 @@ items:
     取消理由: 数量の誤り
   expected: 請求の状態は取り消し、版 3。取り消しの売上仕訳 1 件（仕訳区分 取り消し・税抜 -100,000）を同じトランザクションで作る
 - id: UT-623
+  name: 取り消していない請求書は、出し直せない
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -312,6 +336,7 @@ items:
     操作: 出し直し
   expected: INVOICE_NOT_CANCELLED（先に請求書を取り消してください）を返す。新しい請求 0 件、元の請求は締め確定のまま
 - id: UT-624
+  name: 取り消し済の請求書は、もう一度取り消せない
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -325,6 +350,7 @@ items:
     取消理由: 重ねて取り消し
   expected: 422 INVOICE_NOT_CANCELLABLE（この請求書は取り消せません）。請求は取り消し・版 3 のまま、売上仕訳は増えない
 - id: UT-625
+  name: 消込のある請求書は取り消せない
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -338,6 +364,7 @@ items:
     消込: 有効 1 件（消込額 50,000）
   expected: 422 INVOICE_HAS_ALLOCATION（消込を先に取り消してください）。請求は発行確定のまま
 - id: UT-626
+  name: 締めの処理を待てないと、請求書の取り消しを戻す
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -352,6 +379,7 @@ items:
     前提: 締めのジョブが同じ請求先の行を FOR UPDATE で取ったまま 5 秒を過ぎる
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、請求は発行確定のまま・売上仕訳は増えない
 - id: UT-627
+  name: ほかの人が先に更新した請求書の取り消しは断る
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -367,6 +395,7 @@ items:
     画面で読んだ版: 2
   expected: 409 VERSION_CONFLICT（他の人が先に更新しました。読み直してから、もう一度操作してください）。請求は版 3 のまま
 - id: UT-628
+  name: 発行確定の請求書は、出し直しできない
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -380,6 +409,7 @@ items:
     操作: 出し直し
   expected: 422 INVOICE_NOT_CANCELLED。出し直しの請求 0 件
 - id: UT-629
+  name: 採番を待てないと出し直さず、番号も使わない
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -393,6 +423,7 @@ items:
     前提: 採番の表の行を別の出し直しが取ったまま 5 秒を過ぎる
   expected: 503 LOCK_TIMEOUT。ロールバックし、出し直しの請求 0 件・請求書番号は採番しない（欠番を作らない）
 - id: UT-630
+  name: ほかの人が先に更新した請求書の出し直しは断る
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -408,6 +439,7 @@ items:
     画面で読んだ版: 3
   expected: 409 VERSION_CONFLICT。出し直しの請求 0 件
 - id: UT-631
+  name: 出し直しは、新しい番号の請求書と仕訳を作る
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -425,6 +457,7 @@ items:
     受付の番号: 7f1c0b0e-0000-4000-8000-000000000001
   expected: 200 を返す。1 つのトランザクションで、新しい請求 1 件（請求書番号 IV0000000045・請求区分 出し直し・出し直し元請求 IV0000000001・状態 締め確定・締めの番号 CL0000000001〈元の請求の締めを写す〉・税抜 100,000・消費税 10,000）、売上仕訳 1 件（請求 IV0000000045・仕訳区分 売上・税抜 100,000・消費税 10,000・送信状態 未送信）、請求書発行の送信待ちの行 1 行（連携 請求書発行・送るキー IV0000000045・状態 待ち）を作る。採番の行は次の値 46・版 45 になる。元の請求 IV0000000001 は取り消しのまま番号を残す。次の締めを待たずに連携のワーカーが発行する（UT-974）
 - id: UT-632
+  name: 締めが実行中なら、締めを重ねて動かさない
   target:
     module: MD-17
     function: CloseBilling.run
@@ -438,6 +471,7 @@ items:
     前提: 同じ締め日の締めのジョブがもう動いている（ジョブのロックを取れない）
   expected: LOCK_TIMEOUT で何もせず終わる。締め 0 件・請求 0 件を新しく作らない
 - id: UT-633
+  name: 締めが途中で失敗すると、残りを未請求で知らせる
   target:
     module: MD-17
     function: CloseBilling.run
@@ -452,6 +486,7 @@ items:
     前提: 2 件目の請求税額の作成で DB の接続が切れる
   expected: CLOSING_ERROR。締めの処理状態はエラー、経理と情報システム部へ知らせ 1 件。1 件目の請求 1 件はコミット済み、2 件目は請求 0 件・出荷実績明細は未請求のまま（ロールバック）
 - id: UT-634
+  name: 締めの流し直しは、請求の無い分だけを作る
   target:
     module: MD-17
     function: CloseBilling.run
@@ -464,6 +499,7 @@ items:
     前提: 前の回が 2 件目で CLOSING_ERROR（1 件目 B000000001 は請求 IV0000000001 を作成済み）
   expected: 流し直すと 2 件目・3 件目だけ請求を作る。請求は B000000001 が 1 件のまま（2 件にしない）、締めは完了・請求書件数 3
 - id: UT-635
+  name: 締め日でない日は、締めをしない
   target:
     module: MD-17
     function: CloseBilling.run
@@ -475,6 +511,7 @@ items:
     起動の日: 2027-10-15（月末・20 日・25 日のどれでもない）
   expected: 締めの対象の締め日区分が無いので何もせず終わる。締め 0 件・請求 0 件
 - id: UT-636
+  name: 営業事務は、請求書を取り消せない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -488,6 +525,7 @@ items:
     請求: IV0000000001（状態 発行確定）
   expected: 403 FORBIDDEN（この操作をする権限がありません）。請求は発行確定のまま
 - id: UT-847
+  name: 預託補充で出荷した分は、請求しない
   target:
     module: MD-05
     function: BillingTarget.select
@@ -502,6 +540,7 @@ items:
   expected: 請求しない。請求明細 0 件、出荷実績明細は請求対象外のまま
 # ---- 2026-12-21 改訂（DC-069・DC-081・DC-082・DC-084。独立レビュー R1-01・R1-04 と U1・TC2 の抜け）
 - id: UT-925
+  name: 操作記録を残せない請求書の取り消しは、全部戻す
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -520,6 +559,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで請求は発行確定・版 2、出荷実績明細は請求済のまま、取り消しの売上仕訳は 0 件。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
 - id: UT-926
+  name: 処理中の出し直しを送り直すと、二重にしない
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -536,6 +576,7 @@ items:
     受付記録: 同じ受付の番号・経理の利用者・API-067 の行が受付状態 処理中（受付日時は 20 秒前）
   expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、出し直さない。2 回目で出し直しの請求・売上仕訳は増えず、採番の次の値も進まない
 - id: UT-927
+  name: 同じ受付番号で別の請求書の出し直しは断る
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -552,6 +593,7 @@ items:
     2 回目: 同じ受付の番号・同じ API-067 で請求 IV0000000002 を出し直し
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、IV0000000002 の出し直しの請求は 0 件。採番の次の値は 46 のまま
 - id: UT-928
+  name: 操作記録を残せない出し直しは、番号も使わない
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -573,6 +615,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで出し直しの請求 0 件・出し直しの売上仕訳 0 件・請求書発行の送信待ちの行 0 行、採番の次の値は 45 のまま（IV0000000045 を欠番にしない）。受付記録の処理中の行は消え 0 件になり、ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
 - id: UT-929
+  name: 締め日区分の混じる請求先は締めず、知らせる
   target:
     module: MD-17
     function: CloseBilling.run
@@ -590,6 +633,7 @@ items:
   expected: B000000010 は締めずに請求 0 件・出荷実績明細は未請求のまま、締めの記録に「同じ請求先の医療機関と締め日区分が違います」を残して経理へ知らせのメール 1 通を送信待ちに入れる。B000000001 は締めて請求 1 件を作る
 # ---- 2026-12-21 改訂の 2 回目（DC-086。出し直しの売上仕訳の計上日は INQ-185 の回答待ちなので UT-631 から分けた）
 - id: UT-326
+  name: 出し直しの売上は、元の売上の日で計上する
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice
@@ -607,6 +651,7 @@ items:
   expected: （DC-163 の仮置き）出し直しの売上仕訳（請求 IV0000000045・仕訳区分 売上）の計上日は 2027-10-20（元の売上の日。出し直しの日 2027-11-02 ではない）
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1304
+  name: 締めの一覧は、1,000 件を超えると返さない
   target:
     module: MD-17
     function: CloseBilling.list
@@ -621,6 +666,7 @@ items:
     該当件数: 1,001 件
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う締めが 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
 - id: UT-1305
+  name: 20 日が土曜でも、20 日締めの請求を作る
   target:
     module: MD-17
     function: CloseBilling.run
@@ -634,6 +680,7 @@ items:
     対象: 締め日区分 20 日の請求先 B000000002 に未請求の出荷実績明細 1 件（出荷日 2027-11-19・金額 10,000・税率 10%）
   expected: 締めて請求 1 件（税抜 10,000・消費税 1,000）を作り、締めは完了になる
 - id: UT-1306
+  name: 税率の改定をまたぐ出荷は、出荷日の税率で分ける
   target:
     module: MD-05
     function: TaxCalculation.calculate
@@ -647,6 +694,7 @@ items:
     明細: 出荷実績明細 2 件（出荷日 2027-09-30 の税抜 100,000 と 2027-10-01 の税抜 100,000。税区分 T010）
   expected: 明細の税率は 2027-09-30 が 10.0%、2027-10-01 が 12.0%。請求税額は 2 行（T010・10.0% は 10,000、T010・12.0% は 12,000）。消費税の合計 22,000・請求金額 222,000
 - id: UT-1307
+  name: 税率の改定をまたぐ消費は、使用日の税率で分ける
   target:
     module: MD-05
     function: TaxCalculation.calculate
@@ -660,6 +708,7 @@ items:
     明細: 消費報告明細 2 件（使用日 2027-09-30 の税抜 50,000 と 2027-10-01 の税抜 50,000。税区分 T010）
   expected: 請求税額は 2 行（10.0% は 5,000、12.0% は 6,000）
 - id: UT-1308
+  name: 返品の税率は、返品日でなく元の出荷日で決める
   target:
     module: MD-05
     function: TaxCalculation.calculate
@@ -673,6 +722,7 @@ items:
     明細: 返品 2 件（どちらも返品日 2027-10-05・税抜 -10,000。元の出荷日は 2027-09-30 と 2027-10-01）
   expected: 返品日でなく元の出荷日の税率を使う。9/30 出荷の返品は 10.0%（消費税 -1,000）、10/1 出荷の返品は 12.0%（消費税 -1,200）
 - id: UT-1309
+  name: 元の出荷が 2 件ある返品は、後の日の税率を使う
   target:
     module: MD-05
     function: TaxCalculation.calculate
@@ -686,6 +736,7 @@ items:
   expected: 後の日の出荷 2027-10-01 の税率 12.0% を使う（消費税 -1,200）
 # ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
 - id: UT-1537
+  name: 仕訳の作成中は、請求書の取り消しを断る
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice
@@ -702,6 +753,7 @@ items:
     前提: 売上仕訳のジョブ（FN-028）がジョブのロックを持ったまま
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、請求は発行確定のまま・売上仕訳は増えない
 - id: UT-1538
+  name: 仕訳の作成中は、請求書の出し直しを断る
   target:
     module: MD-17
     function: CloseBilling.reissue_invoice

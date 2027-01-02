@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-637
+  name: 締め確定の請求書を発行し、メールで知らせる
   target:
     module: MD-05
     function: Invoice.issue
@@ -15,6 +16,7 @@ items:
     請求先: 請求先「架空総合病院 経理課」（B000000001）（請求書通知メールアドレス keiri@example.invalid）
   expected: 請求の状態は発行確定、請求書ファイル invoices/2027/10/IV0000000001.pdf・発行日時が入り版 2。発行の知らせのメールの送信待ち 1 件（PDF は添付しない）
 - id: UT-638
+  name: 発行済の請求書は、流し直しても作り直さない
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -28,6 +30,7 @@ items:
     操作: 請求書一括発行を流し直す
   expected: 作り直さない。PDF の作成 0 件・発行の知らせの送信待ち 0 件、請求は発行確定のまま
 - id: UT-639
+  name: 締めが終わる前は、郵送用のファイルを出さない
   target:
     module: MD-17
     function: IssueInvoices.print_file
@@ -41,6 +44,7 @@ items:
     締め: CL0000000001（処理状態 実行中）
   expected: CLOSING_NOT_FINISHED（締めがまだ終わっていません）。郵送用の印刷用のファイルを出さない
 - id: UT-640
+  name: 置き場に書けないと、郵送用ファイルを出さない
   target:
     module: MD-27
     function: WeasyPrintInvoiceRenderer.render_print_file
@@ -54,6 +58,7 @@ items:
     前提: PDF の置き場に書けない
   expected: REPORT_OUTPUT_FAILED（請求書を出せませんでした。急ぐときは控えのファイルを使ってください）。印刷用のファイル 0 本、情報システム部へ知らせ 1 件
 - id: UT-641
+  name: PDF を作れない請求だけ、締め確定のまま残す
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -67,6 +72,7 @@ items:
     前提: 2 件目の PDF の作成が失敗する
   expected: REPORT_OUTPUT_FAILED。1 件目・3 件目は発行確定、2 件目は締め確定のまま請求書ファイル 空（作成済みの印を付けない）。送信待ち 2 件、情報システム部へ知らせ 1 件
 - id: UT-642
+  name: 知らせのメールは 3 回送り直して止める
   target:
     module: MD-25
     function: OutboxWorker.send
@@ -79,6 +85,7 @@ items:
     前提: メールの送りが 4 回続けて失敗する（初回と 5 分おきの 3 回）
   expected: SEND_FAILED。送り直しは 3 回で止め、送信待ちの行は失敗・回数 3（初回は数えない）、情報システム部と経理へ知らせ 1 件。請求は発行確定のまま
 - id: UT-643
+  name: 発行の処理が動いている間は、重ねて動かさない
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -90,6 +97,7 @@ items:
     前提: 請求書一括発行のジョブがもう動いている（ジョブのロックを取れない）
   expected: 何もせず終わる。PDF の作成 0 件・送信待ち 0 件
 - id: UT-644
+  name: ロット番号と郵送が要る医療機関の指定を反映する
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -101,6 +109,7 @@ items:
     請求明細: 2 件（ロット番号 LOT-A001・LOT-B002）
   expected: PDF の明細にロット番号の列が付き LOT-A001・LOT-B002 が載る。郵送の印刷用のファイルにこの請求書が入る
 - id: UT-645
+  name: 営業は、郵送用の請求書ファイルを取れない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -115,6 +124,7 @@ items:
   expected: 403 FORBIDDEN。ファイルを出さない
 # ---- 2026-12-21 改訂の 2 回目（DC-086。出し直した請求書はその場で発行する）
 - id: UT-974
+  name: 出し直した請求書は、次の締めを待たず発行する
   target:
     module: MD-17
     function: IssueInvoices.issue_reissued
@@ -133,6 +143,7 @@ items:
     動く日時: 2027-11-02T10:01:00+09:00（出し直しのコミットの 1 分後。次の締め 2027-11-30 を待たない）
   expected: 請求 IV0000000045 は発行確定・請求書ファイル invoices/2027/11/IV0000000045.pdf・発行日時 2027-11-02T10:01:00+09:00・版 2 になる。送信待ちの行 5004 は送信中を経て済み。同じトランザクションで発行の知らせのメールの送信待ち 1 行（あて先 keiri@example.invalid）を作り、郵送の印刷の対象に IV0000000045 が 1 件入る
 - id: UT-975
+  name: 締めの後の一括発行は、出し直し分を作らない
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -148,6 +159,7 @@ items:
   expected: BT-07 は締めの請求 IV0000000046 だけを読んで PDF 1 件を作り発行確定にする。出し直しの請求 IV0000000045 は読まず、締め確定・請求書ファイル 空のまま（発行は送信待ちの行 5004 を拾う連携のワーカーだけがする。PDF を 2 度作らない）
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1310
+  name: 発行すると、発行元と振込先と支払期限を写す
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -163,6 +175,7 @@ items:
     設定: 請求書発行元設定（発行元名「架空メディカル」・適格請求書登録番号 T1234567890123・振込先「架空銀行 本店 普通 0000001」・支払期限月数 1）
   expected: 発行確定になり、請求に発行元名・住所・電話番号・登録番号・振込先の口座の写しと支払期限 2027-11-30 を入れる。PDF に「振込の依頼人名の前に請求書番号を入れる」案内を載せる
 - id: UT-1311
+  name: 支払期限の月数 0 は、締めた月の末日にする
   target:
     module: MD-05
     function: InvoiceIssuer.payment_due_date
@@ -176,6 +189,7 @@ items:
     支払期限月数: 0
   expected: 支払期限は 2027-10-31（締め日の属する月の末日）
 - id: UT-1312
+  name: 年をまたぐ支払期限は、うるう年の末日になる
   target:
     module: MD-05
     function: InvoiceIssuer.payment_due_date
@@ -189,6 +203,7 @@ items:
     支払期限月数: 2
   expected: 支払期限は 2028-02-29（年をまたぎ、うるう年の 2 月の末日）
 - id: UT-1313
+  name: 振込先を変えても、発行済の請求書は変わらない
   target:
     module: MD-17
     function: IssueInvoices.get_pdf
@@ -202,6 +217,7 @@ items:
     請求: IV0000000001
   expected: 請求に写した口座番号 0000001 のまま出す。請求の行は変わらない
 - id: UT-1314
+  name: 発行元が未登録なら、1 件も発行せず知らせる
   target:
     module: MD-17
     function: IssueInvoices.run
@@ -216,6 +232,7 @@ items:
     設定: 請求書発行元設定の行が 0 件
   expected: INVOICE_ISSUER_NOT_SET（メッセージ「請求書発行元が登録されていないため発行できません」）。3 件とも締め確定のまま・請求書ファイル 空、送信待ち 0 件、経理と情報システム部へ知らせる
 - id: UT-1315
+  name: 社内の請求書検索は、1,000 件を超えると返さない
   target:
     module: MD-17
     function: IssueInvoices.search
@@ -230,6 +247,7 @@ items:
     該当件数: 1,001 件
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う請求書が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
 - id: UT-1316
+  name: 医療機関の請求書一覧も、1,000 件超は返さない
   target:
     module: MD-17
     function: IssueInvoices.search
@@ -244,6 +262,7 @@ items:
     該当件数: 1,001 件
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う請求書が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
 - id: UT-1317
+  name: 発行済の PDF を読めないと、返さず知らせる
   target:
     module: MD-27
     function: WeasyPrintInvoiceRenderer.render
