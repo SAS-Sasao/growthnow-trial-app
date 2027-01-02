@@ -150,7 +150,7 @@ items:
   input: {医療機関: '1000000099（マスタに無い）', 許可種別: 高度管理医療機器等販売業, 有効開始日: 2027-04-01}
   expected: 422 MASTER_NOT_FOUND を返し、販売許可は作らない
 - id: UT-114
-  name: ほかの人が先に更新した販売許可の変更は断る
+  name: 版が古いと、販売許可の有効期限の変更を断る
   target: {module: MD-19, function: MaintainMedicalInstitution.change_license}
   fn: [FN-032, FN-008]
   technique: エラー

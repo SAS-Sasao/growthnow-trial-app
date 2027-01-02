@@ -62,7 +62,7 @@ items:
   input: {緊急受注の印: 有り, 受付日時: 2027-04-03T00:00:00+09:00（土曜。物流センター 0001 は土曜稼働 有り）}
   expected: 当日出荷対象 真・出荷日 2027-04-03
 - id: UT-159
-  name: 緊急受注の印の値がおかしいと、受注を作らない
+  name: 緊急受注の印の値が不正なら、受注を作らない
   target: {module: MD-13, function: JudgeUrgentOrder.execute}
   fn: [FN-011]
   technique: エラー

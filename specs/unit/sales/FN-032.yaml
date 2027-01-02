@@ -819,7 +819,7 @@ items:
     画面で読んだ版: 2
   expected: 200。3 項目が変わり版 3
 - id: UT-1551
-  name: 情報システム部は、名前を混ぜた変更をできない
+  name: 情報システム部は、名前も含む変更はできない
   target:
     module: MD-19
     function: MaintainMedicalInstitution.change

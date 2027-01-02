@@ -97,7 +97,7 @@ items:
     前提: 請求書一括発行のジョブがもう動いている（ジョブのロックを取れない）
   expected: 何もせず終わる。PDF の作成 0 件・送信待ち 0 件
 - id: UT-644
-  name: ロット番号と郵送が要る医療機関の指定を反映する
+  name: ロット番号の記載と郵送の指定を請求書に反映する
   target:
     module: MD-17
     function: IssueInvoices.run
