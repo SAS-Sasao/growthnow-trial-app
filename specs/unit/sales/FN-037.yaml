@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-739
+  name: 医療機関の担当者には、社内の単価検索を返さない
   target:
     module: MD-28
     function: InternalRouter.get_contract_prices
@@ -19,6 +20,7 @@ items:
     要求: GET /api/internal/contract-prices?product_code=P0000000000000000001（社内向けの契約単価の検索 API-057。H000000001 と H000000002 の契約単価がある）
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、契約単価を返さない。自分の医療機関の契約単価は Web 注文の商品の検索（API-015。UT-1562）で見る
 - id: UT-740
+  name: 判定日を指定すると、その日の単価 1 件を返す
   target:
     module: MD-19
     function: MaintainContractPrice.search
@@ -33,6 +35,7 @@ items:
   - DC-199
   expected: 判定日 2027-10-15 に当たる 2027-10-01〜9999-12-31（承認）の 1 件だけを承認状態つきで返す
 - id: UT-741
+  name: 単価の移行が途中で止まると、全部戻して入れ直す
   target:
     module: MD-23
     function: ImportMigrationData.load
@@ -47,6 +50,7 @@ items:
   expected: そのまとまりは契約単価 0 件に戻る。入れ直すと 180,000 件（承認状態は全部 承認）
 # ---- 2026-12-25 改訂（INQ-204 の決め。DC-199）
 - id: UT-1564
+  name: 判定日が無ければ、入力中を含めて全部返す
   target:
     module: MD-19
     function: MaintainContractPrice.search

@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-721
+  name: 営業所長が承認すると、古い単価は前日で終わる
   target:
     module: MD-07
     function: ContractPrice.approve
@@ -17,6 +18,7 @@ items:
     利用者: 営業所長（担当営業所 S01）
   expected: 承認状態は承認、承認者・承認日時が入り版 2。古い行の適用終了日は 2027-09-30
 - id: UT-722
+  name: 入力の契約単価を差し戻すと、理由が残る
   target:
     module: MD-07
     function: ContractPrice.reject
@@ -28,6 +30,7 @@ items:
     差し戻し理由: 単価の桁の誤り
   expected: 承認状態は差し戻し、差し戻し理由「単価の桁の誤り」、版 2。古い行は変えない
 - id: UT-723
+  name: 差し戻しの単価を直して出すと、入力に戻る
   target:
     module: MD-07
     function: ContractPrice.resubmit
@@ -40,6 +43,7 @@ items:
     利用者: 営業事務（SH-02）
   expected: 承認状態は入力、単価 1,100.00、版 3
 - id: UT-724
+  name: 営業事務は、契約単価を承認できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -54,6 +58,7 @@ items:
     呼ぶ API: API-060 契約単価承認
   expected: 403 FORBIDDEN。承認状態は入力・版 1 のまま
 - id: UT-725
+  name: 承認済の契約単価は、もう一度承認できない
   target:
     module: MD-07
     function: ContractPrice.approve
@@ -66,6 +71,7 @@ items:
     操作: 承認
   expected: 422 NOT_PENDING_APPROVAL（承認待ちではありません）。承認者・承認日時は変えない
 - id: UT-726
+  name: 差し戻し済の契約単価は、もう一度差し戻せない
   target:
     module: MD-07
     function: ContractPrice.reject
@@ -78,6 +84,7 @@ items:
     操作: 差し戻し
   expected: 422 NOT_PENDING_APPROVAL。差し戻しのまま版 2
 - id: UT-727
+  name: 同じ開始日の契約単価は、重ねて登録できない
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -91,6 +98,7 @@ items:
     単価: 1100.0
   expected: 409 DUPLICATE_KEY。契約単価は 1 件のまま
 - id: UT-728
+  name: 無い医療機関の契約単価は登録できない
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -105,6 +113,7 @@ items:
     単価: 1100.0
   expected: 422 MASTER_NOT_FOUND。契約単価 0 件
 - id: UT-729
+  name: 承認した契約単価は直せない
   target:
     module: MD-19
     function: MaintainContractPrice.change
@@ -117,6 +126,7 @@ items:
     直す単価: 1050.0
   expected: 422 PRICE_NOT_EDITABLE（承認した契約単価は直せません。新しい適用開始日で登録してください）。単価 1,100.00 のまま
 - id: UT-730
+  name: ほかの人が先に更新した契約単価の修正は断る
   target:
     module: MD-19
     function: MaintainContractPrice.change
@@ -132,6 +142,7 @@ items:
     直す単価: 1050.0
   expected: 409 VERSION_CONFLICT。単価は変えない・版 3 のまま
 - id: UT-731
+  name: 差し戻しの契約単価は承認できない
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -144,6 +155,7 @@ items:
     操作: 承認
   expected: 422 NOT_PENDING_APPROVAL。差し戻しのまま、古い行の適用終了日は 9999-12-31 のまま
 - id: UT-732
+  name: ほかの人が先に更新した契約単価の承認は断る
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -157,6 +169,7 @@ items:
     画面で読んだ版: 1
   expected: 409 VERSION_CONFLICT。入力のまま、古い行の適用終了日は 9999-12-31 のまま
 - id: UT-733
+  name: 承認済の契約単価は差し戻せない
   target:
     module: MD-19
     function: MaintainContractPrice.reject
@@ -170,6 +183,7 @@ items:
     差し戻し理由: 再確認
   expected: 422 NOT_PENDING_APPROVAL。承認のまま
 - id: UT-734
+  name: ほかの人が先に更新した単価の差し戻しは断る
   target:
     module: MD-19
     function: MaintainContractPrice.reject
@@ -184,6 +198,7 @@ items:
     差し戻し理由: 再確認
   expected: 409 VERSION_CONFLICT。入力のまま・差し戻し理由は空のまま
 - id: UT-735
+  name: マイナスの契約単価は登録できない
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -196,6 +211,7 @@ items:
     単価: -0.01
   expected: 400 VALIDATION_ERROR。契約単価 0 件
 - id: UT-736
+  name: 契約単価 0.01 円は、入力の状態で登録する
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -208,6 +224,7 @@ items:
     利用者: 営業事務（利用者 ID U0002）
   expected: 契約単価 1 件（単価 0.01・承認状態 入力・入力者 U0002）を作る
 - id: UT-737
+  name: 終了日が開始日より前の契約単価は登録しない
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -222,6 +239,7 @@ items:
     単価: 1100.0
   expected: 400 VALIDATION_ERROR。契約単価 0 件
 - id: UT-738
+  name: 操作記録を残せない単価の承認は、全部戻す
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -237,6 +255,7 @@ items:
   expected: OPERATION_LOG_FAILED でロールバックする。承認状態は入力・版 1、古い行の適用終了日は 9999-12-31 のまま
 # ---- 2026-12-21 改訂（DC-082。U1 の抜け）
 - id: UT-953
+  name: 操作記録を残せない単価の登録は戻す
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -253,6 +272,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで H000000002 × P0000000000000000001 の契約単価は 0 行のまま
 - id: UT-954
+  name: 操作記録を残せない単価の修正は戻す
   target:
     module: MD-19
     function: MaintainContractPrice.change
@@ -271,6 +291,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで単価 1,100.00・承認状態 入力・版 1 のまま
 - id: UT-955
+  name: 操作記録を残せない単価の差し戻しは戻す
   target:
     module: MD-19
     function: MaintainContractPrice.reject
@@ -290,6 +311,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで承認状態は入力・差し戻し理由 空・版 1 のまま
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1327
+  name: 契約単価の検索は、1,000 件を超えると返さない
   target:
     module: MD-19
     function: MaintainContractPrice.search
@@ -305,6 +327,7 @@ items:
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う契約単価が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
 # ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
 - id: UT-1428
+  name: 後の版が承認済なら、前の単価は承認できない
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -319,6 +342,7 @@ items:
     承認済みの版: 2027-10-01 から
   expected: 422 PRICE_PERIOD_OVERLAP（メッセージ「同じ期間に始まる単価がもうあります」）。入力のまま、承認済みの版は変わらない
 - id: UT-1429
+  name: 版が古い承認は、状態より先に版の違いで断る
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -334,6 +358,7 @@ items:
     画面で読んだ版: 1
   expected: 版を先に確認して 409 VERSION_CONFLICT（NOT_PENDING_APPROVAL にしない）
 - id: UT-1430
+  name: 終了日が空の契約単価は、期限なしで保存する
   target:
     module: MD-19
     function: MaintainContractPrice.register
@@ -348,6 +373,7 @@ items:
   expected: 適用終了日 9999-12-31 で保存し、応答の適用終了日は空
 # ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
 - id: UT-1454
+  name: 承認しても、終わった単価の版は変えない
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -362,6 +388,7 @@ items:
     利用者: その医療機関の担当営業所 S01 の営業所長
   expected: 承認する。2027-04-01 の版の適用終了日は 2027-09-30。2026-04-01 の版は 2026-09-30 のまま変えない
 - id: UT-1455
+  name: 終わりのある版の後の承認は、古い版を変えない
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -376,6 +403,7 @@ items:
     利用者: 担当営業所 S01 の営業所長
   expected: 承認する。2027-04-01 の版は 2027-09-30 のまま（2027-10-01〜2028-03-31 の受注は標準単価になる）
 - id: UT-1456
+  name: 3 版あるときの承認は、直前の版だけを終わらせる
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -390,6 +418,7 @@ items:
     利用者: 担当営業所 S01 の営業所長
   expected: 2027-04-01 の版だけ適用終了日が 2027-09-30 になる。2025-04-01 と 2026-04-01 の版は変えない。4 つの期間は重ならない
 - id: UT-1457
+  name: 使用中の商品の単価は、待ちきれず承認しない
   target:
     module: MD-19
     function: MaintainContractPrice.approve
@@ -406,6 +435,7 @@ items:
     起こすこと: 別のトランザクションが商品 P0000000000000000001 の行を持ったまま 5 秒を超える
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ロールバックし、承認状態は入力・版 1、古い版の適用終了日は変えない
 - id: UT-1458
+  name: 担当でない営業所長は、契約単価を承認できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -423,6 +453,7 @@ items:
     呼ぶ API: API-060 契約単価承認
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）。承認状態は入力・版 1 のまま
 - id: UT-1459
+  name: 担当でない営業所長は、契約単価を差し戻せない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -440,6 +471,7 @@ items:
     呼ぶ API: API-061 契約単価差し戻し
   expected: 403 FORBIDDEN。承認状態は入力・差し戻し理由 空・版 1 のまま
 - id: UT-1460
+  name: 営業所長には、自分の営業所の単価だけを返す
   target:
     module: MD-19
     function: MaintainContractPrice.search
@@ -457,6 +489,7 @@ items:
   expected: S01 の 2 件だけを返す。S02 の 3 件は返さない
 # ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
 - id: UT-1526
+  name: 2 つの役割の人には、呼べる役割の範囲で返す
   target:
     module: MD-19
     function: MaintainContractPrice.search
@@ -474,6 +507,7 @@ items:
   expected: 営業の範囲だけで、H000000001 の 1 件を返す
 # ---- 2026-12-24 改訂（DC-195。版の行を直したときは操作内容に前後の値を入れる）
 - id: UT-1084
+  name: 単価を直すと、前後の値が記録に残る
   target: {module: MD-19, function: MaintainContractPrice.change}
   fn: [FN-036, FN-043]
   technique: 同値分割

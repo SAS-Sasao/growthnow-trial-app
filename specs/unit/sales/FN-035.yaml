@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-718
+  name: 販売単位の数量は、入数を掛けて数える
   target:
     module: MD-07
     function: Product.to_minimum_unit
@@ -14,6 +15,7 @@ items:
     販売単位の数量: 3
   expected: 最小単位の数量 30
 - id: UT-719
+  name: 病院の消費の担当者は、商品を変更できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -28,6 +30,7 @@ items:
     呼ぶ API: API-055 商品変更
   expected: 401 UNAUTHENTICATED を返し、商品は変えない。拒否の操作記録は残さない
 - id: UT-720
+  name: 商品の移行が途中で止まると、全部戻して入れ直す
   target:
     module: MD-23
     function: ImportMigrationData.load

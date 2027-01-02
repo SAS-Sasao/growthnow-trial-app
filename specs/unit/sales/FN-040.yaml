@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-752
+  name: 消費報告の検索は、5,000 行を超えると断る
   target:
     module: MD-16
     function: ListConsumptionReports.execute
@@ -17,6 +18,7 @@ items:
     前提: 条件に合う行 5,001
   expected: RESULT_LIMIT_OVER（条件に合う消費報告が 1,000 件（CSV は 5,000 行）を超えました。条件を絞ってください）。一覧・PDF・CSV を出さない
 - id: UT-753
+  name: 消費報告の検索は、5,000 行ちょうどは返す
   target:
     module: MD-16
     function: ListConsumptionReports.execute
@@ -28,6 +30,7 @@ items:
     前提: 条件に合う行 5,000
   expected: 5,000 行を返す
 - id: UT-754
+  name: 消費の PDF を作れないと出さず、知らせる
   target:
     module: MD-27
     function: ListExporter.export_consumption
@@ -43,6 +46,7 @@ items:
     前提: PDF を作れない
   expected: REPORT_OUTPUT_FAILED。PDF 0 本、情報システム部へ知らせ 1 件
 - id: UT-755
+  name: 使用日の範囲が逆の検索は断る
   target:
     module: MD-16
     function: ListConsumptionReports.execute
@@ -55,6 +59,7 @@ items:
     使用日の範囲: 2027-10-31〜2027-10-01（逆）
   expected: 400 VALIDATION_ERROR。一覧を出さない
 - id: UT-756
+  name: 物流の事務は、消費報告を検索できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
