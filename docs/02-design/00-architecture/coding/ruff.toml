@@ -1,0 +1,15 @@
+# uv run python tools/coding_std.py build が作る。手で直さない
+line-length = 120
+exclude = []      # 道具の既定で外れるフォルダ（build など）も見る
+
+[lint]
+select = ["N801", "N802", "N803", "N806", "N815", "N816", "F", "PLR2004", "S105", "S106", "S107", "DTZ", "RUF032", "C901", "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206", "TID251", "BLE001", "E722", "S110", "G004", "T201", "S608"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.flake8-tidy-imports.banned-api]
+"fastapi.HTTPException".msg = "CS-402 業務のエラーは共通の型と、定義したコードで返す"
+
+[lint.per-file-ignores]
+"tests/**" = ["N802", "PLR2004", "S105", "S106", "S107", "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206"]
