@@ -24,7 +24,7 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
   const submit = () => {
     setShowErrors(true);
     if (wrong) return context.invalid("与信限度を設定");
-    if (registered && !draft.dirty) return context.unchanged();
+    // 同じ額でも送る。見直した記録として、サーバーが設定日と設定者を書く
     context.operate("与信限度を設定", async () => {
       await request(institutionUrl(detail.institution_code, "/credit-limit"), {
         method: "PUT",

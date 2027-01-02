@@ -137,6 +137,7 @@ export function BusinessCalendarScreen() {
         await open.put(calendar, edits);
         const error = await refresh(calendar, action, "ok");
         const done = { text: message("MSG-C14", { 対象: "暦" }).text, target: `${calendar.year} 年の${open.tab}` };
+        if (failure.left()) return;
         if (error === null) notify({ kind: "完了", ...done });
         else failure.unread(error, done);
       } catch (error) {

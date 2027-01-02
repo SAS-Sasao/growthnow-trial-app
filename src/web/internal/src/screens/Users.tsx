@@ -50,6 +50,7 @@ import {
   isDirtyForm,
   keepEdits,
   missingFields,
+  stopsOnSave,
   updateBody,
   type UserForm,
 } from "./userForm";
@@ -272,6 +273,7 @@ export function UsersScreen() {
         // 操作の間に別の利用者へ移っていたら、区画は触らない。登録の後は登録した利用者を開く
         const unread = asked === pane.current ? await (detail ? reload(userId, sent) : openCreated(userId)) : null;
         const error = (await users.reload()) ?? unread;
+        if (failure.left()) return;
         if (error === null) notify({ kind: "完了", text: done, target });
         else failure.unread(error, { text: done, target });
       } catch (error) {
@@ -306,7 +308,7 @@ export function UsersScreen() {
 
   const change = (user: UserDetail) => {
     if (!complete(false)) return;
-    if (!fieldsChanged(form, saved)) return unchanged.tell();
+    if (!fieldsChanged(form, saved) && !stopsOnSave(saved, user.user_status === "利用中")) return unchanged.tell();
     operate(
       () => post(user.user_id, "", updateBody(form, versionFor(CHANGE_FIELDS)), "PUT"),
       message("MSG-C14", { 対象: "利用者" }).text,

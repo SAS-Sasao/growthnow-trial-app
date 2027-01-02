@@ -78,6 +78,10 @@ export function fieldsChanged(form: UserForm, saved: UserForm): boolean {
   return JSON.stringify({ ...form, roles: [] }) !== JSON.stringify({ ...saved, roles: [] });
 }
 
+/** 値が同じでも、保存するとサーバーが利用を止めるか、請求書の受取をやめる（退職か担当外の人） */
+export const stopsOnSave = (form: UserForm, active: boolean): boolean =>
+  form.userType === "社員" ? form.employmentStatus === "退職" && active : form.contactStatus === "担当外" && (active || form.invoiceRecipient);
+
 export function isDirtyForm(form: UserForm, saved: UserForm): boolean {
   return fieldsChanged(form, saved) || [...form.roles].sort().join() !== [...saved.roles].sort().join();
 }

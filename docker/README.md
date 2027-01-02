@@ -46,7 +46,7 @@ curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 | `DEV_MEM_LIMIT`・`DEV_CPUS`（devcontainer の `dev`） | 2g・2 |
 
 ポートは `.env` で変える。使われているときは `bash docker/check-ports.sh` が何が使っているかを出して止まる。
-WSL から Windows の側を確かめられなかったときは、そう出して続ける（使われていれば、コンテナの起動がエラーで止まる）。
+WSL から Windows の側を確かめられなかったときは、そう出して続ける（使われていれば、コンテナの起動がエラーで止まる）。起動できても画面がいつもと違うときは、Windows の側で別の物が同じポートを使っていないかを見る。
 `docker compose up` を直接打つとこの確認はしない。
 
 コンテナ・DB のボリューム・イメージは compose のプロジェクト名ごとに分かれる。プロジェクト名は指定が無ければフォルダ名なので、
@@ -280,7 +280,7 @@ docker compose exec -T api python -m growthnow_trial.jobs BT-16 <フォルダ>  
 
 - **5 回続けて間違えると、その人は 15 分ログインできない**（正しいパスワードを入れても入れない）。15 分待つか、`local-staff01` の利用者・権限管理の画面で「ロックを解除」を押す
 - パスワードを画面で変えた人は、上の表の 6 桁のコードでは入れない。変えた値は `local-data/files/auth/state.json` がハッシュで持つ。`docker compose down -v` で DB を作り直しても、このファイルは残る
-- 1 人だけを初めのコードに戻す（ロックも解ける）。1 行目のログイン ID を、戻す人の物に変えて流す:
+- 1 人だけを初めのコードに戻す（ロックも解ける）。1 行目のログイン ID を、戻す人の物に変えて流す。同じ時にほかの人がログインすると、その記録と重なって片方が消えることがあるので、だれも使っていない時に流す:
 
 ```bash
 docker compose exec -T api python - local-staff01@example.com <<'PY'

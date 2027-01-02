@@ -86,6 +86,16 @@ export function useFailure() {
     });
   }, [asked, notify, pathname, side]);
 
+  // 画面を離れたか。操作の後の読み直しを待つ間に離れたら、移った先で結果の窓を出さない
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+  const left = useCallback(() => gone.current, []);
+
   const clear = useCallback(() => {
     setAsked(null);
     setStale(false);
@@ -165,6 +175,7 @@ export function useFailure() {
       unread,
       invalid,
       fix,
+      left,
       /** 画面の先頭に出す「読み直す」。登録の欄の見出しに出す画面では使わず、stale を見る */
       notice(reload: () => void): ReactNode {
         if (!stale) return undefined;
@@ -177,6 +188,6 @@ export function useFailure() {
         );
       },
     }),
-    [guide, fields, stale, clear, show, report, unread, invalid, fix],
+    [guide, fields, stale, clear, show, report, unread, invalid, fix, left],
   );
 }

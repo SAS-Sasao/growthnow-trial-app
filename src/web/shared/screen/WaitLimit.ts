@@ -11,7 +11,7 @@ export const NO_REPLY_TEXT = `${LATE}もう一度押す前に、一覧か、開�
 export const NO_REPLY_PASSWORD = `${LATE}もう一度押す前に、新しいパスワードでログインできるかを確かめてください。`;
 
 /** 何度しても増えない操作。読み込みと同じに、いつもの失敗として知らせる */
-const REPEATABLE = ["/api/auth/login", "/api/auth/logout"];
+const REPEATABLE = ["/api/auth/local/login", "/api/internal/auth/logout", "/api/portal/auth/logout"];
 
 /** 上限までに返事が来なかったときの、エラーのコード */
 export const lateCode = (method: string, path: string): string =>

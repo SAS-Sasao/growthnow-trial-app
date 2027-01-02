@@ -107,6 +107,7 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
         // 読めなくても、読んでいる途中のままにしない
         if (opening && unread !== null) setReadId(opening.id);
         const error = unread ?? (await others) ?? null;
+        if (failure.left()) return;
         if (error === null) notify({ kind: "完了", ...done });
         else failure.unread(error, done);
       } catch (error) {

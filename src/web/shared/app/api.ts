@@ -95,10 +95,13 @@ async function exchange<T>(path: string, options: RequestOptions, read: (respons
   }
 }
 
-/** 本文を自分で読む呼び出し（CSV の出力）。上限は返事が始まるまで */
-export const send = (path: string, options: RequestOptions = {}): Promise<Response> => exchange(path, options, async (response) => response);
+/**
+ * 本文を自分で読む呼び出し（CSV の出力）。作るのに時間がかかるので、待つ上限は付けない。
+ * 中止の合図（signal）は、本文を読み終えるまで効く
+ */
+export const send = (path: string, options: RequestOptions = {}): Promise<Response> => open(path, options, options.signal);
 
-async function open(path: string, { method = "GET", body, query, quiet }: RequestOptions, signal: AbortSignal): Promise<Response> {
+async function open(path: string, { method = "GET", body, query, quiet }: RequestOptions, signal?: AbortSignal): Promise<Response> {
   // 画面の確認から漏れても、途中まで入れた日付を空や別の値として送らない
   if (incomplete(body) || incomplete(query)) throw new ApiError("VALIDATION_ERROR", 0);
   let response: Response;
@@ -111,7 +114,7 @@ async function open(path: string, { method = "GET", body, query, quiet }: Reques
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
-    if (signal.aborted) throw error;
+    if (signal?.aborted) throw error;
     throw new ApiError("INTERNAL_ERROR", 0);
   }
   if (response.ok) return response;

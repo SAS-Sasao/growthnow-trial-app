@@ -117,7 +117,9 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
 
   const update = (target: ContractRow) =>
     checked(() => {
-      if (!draft.dirtyIn(CHANGE_FIELDS)) return onUnchanged();
+      // 差し戻された行は、値が同じでも送る。サーバーが承認状態を「入力」に戻し、もう一度承認を受けられる
+      const same = form.validTo === saved.validTo && Number(form.price) === Number(saved.price);
+      if (same && target.approval_status !== "差し戻し") return onUnchanged();
       run(
         () => updateContract(target, form, draft.versionOf(CHANGE_FIELDS)),
         message("MSG-C14", { 対象: "契約単価" }).text,
