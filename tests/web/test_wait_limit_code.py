@@ -19,10 +19,13 @@ def run(expression):
 
 @pytest.mark.parametrize("method,path,code", [
     ("GET", "/api/internal/products", "INTERNAL_ERROR"),
-    ("POST", "/api/auth/login", "INTERNAL_ERROR"),
+    ("POST", "/api/auth/local/login", "INTERNAL_ERROR"),
+    ("POST", "/api/internal/auth/logout", "INTERNAL_ERROR"),
+    ("POST", "/api/portal/auth/logout", "INTERNAL_ERROR"),
     ("POST", "/api/internal/products", "NO_REPLY"),
     ("PUT", "/api/internal/products/P1", "NO_REPLY"),
     ("POST", "/api/auth/password", "NO_REPLY"),
+    ("POST", "/api/auth/password-reset/confirm", "NO_REPLY"),
 ])
 def test_済んだか分からない操作だけを_別に知らせる(method, path, code):
     assert run(f"m.lateCode({json.dumps(method)}, {json.dumps(path)})") == code
