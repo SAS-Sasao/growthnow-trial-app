@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 毎晩の CI（GitHub の実行環境）で、画面の試験を利用者の PC と同じ前提にする。docker/e2e-up.sh が CI のときだけ呼ぶ。手元では使わない。
+# 毎晩の自動の試験で、画面の試験を利用者の PC と同じ前提にする。docker/e2e-up.sh が自動の試験のときだけ呼ぶ。手元では使わない。
 # 書いた環境の値は、この後の段（画面を通す試験）から効く。前提の確かめは tests/e2e/shared/test_browser_environment.py
 set -euo pipefail
 : "${GITHUB_ENV:?GitHub の実行環境でだけ使う}"
