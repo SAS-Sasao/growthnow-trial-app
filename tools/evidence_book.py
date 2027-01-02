@@ -185,6 +185,42 @@ def fn_names(root: pathlib.Path) -> dict[str, str]:
 
 
 NO_RECORD = "記録が無い"
+REASONS = "docs/00-project/test-results.yaml"   # 未実施の理由（not_run: [{id: IT-18 P3, reason: …}]）。人が書く
+REASON_KEYS = ("id", "reason")
+INSIDE_RE = re.compile(r"(?<![A-Za-z])PR(?![A-Za-z])|プルリク|Pull Request|(?<![A-Za-z])(?:AI|CI)(?![A-Za-z])", re.I)   # 理由に書くと、発注元の読む冊に出てしまう内部の言葉
+
+
+def not_run(root: pathlib.Path, known: set[str]) -> tuple[dict[str, str], list[str]]:
+    """未実施の理由 {「IT-18 P3」: 理由} と、欄の誤り。判定には使わない（備考に出すだけ）。欄が無ければ、どちらも空。"""
+    try:
+        y = _yaml(root / REASONS)
+    except (OSError, ValueError, yaml.YAMLError) as e:
+        return {}, [f"読めないので、未実施の理由を出せない（{type(e).__name__}）"]
+    rows = y.get("not_run") if isinstance(y, dict) else None
+    out: dict[str, str] = {}
+    bad = [] if rows is None or isinstance(rows, list) else ["not_run が一覧でない"]
+    for n, r in enumerate(rows if isinstance(rows, list) else [], 1):
+        odd = sorted(map(str, set(r) - set(REASON_KEYS))) if isinstance(r, dict) else []
+        if odd or not isinstance(r, dict):
+            bad.append(f"not_run の {n} 行目は {{id, reason}} で書く" + (f"（知らないキー {'・'.join(odd)}）" if odd else ""))
+            continue
+        k, why = str(r.get("id") or ""), r.get("reason") or ""
+        if k not in known:
+            bad.append(f"not_run の {n} 行目の {k or '（id が無い）'} は結合テスト仕様に無いパターン")
+        elif not isinstance(why, str):
+            bad.append(f"not_run の {k} の理由が文でない（一覧や組でなく、文で書く）")
+        elif not why.strip():
+            bad.append(f"not_run の {k} は理由が空")
+        elif k in out:
+            bad.append(f"not_run に {k} の行が 2 つある")
+        else:
+            out[k] = why.strip()
+    return out, bad
+
+
+def _undone(r: dict) -> bool:
+    """未実施か、記録が足りない保留か（理由を書ける物）。"""
+    return r["verdict"] == "未実施" or r["verdict"] == "保留" and ("記録が無い" in r["note"])
 
 
 def load_runs(evdir: pathlib.Path) -> list[dict]:
@@ -281,6 +317,10 @@ def results(root: pathlib.Path, spec: list[dict], runs: list[dict], found: list[
                   "steps": _by_no(recs, "step"), "expects": _by_no(recs, "expect"),
                   "runs": len(per[k]), "previous": judged[at - 1][0] if at > 0 else "", "tz": tz,
                   "defects": sorted({str(r["defect"]) for r in recs if r.get("defect")})}   # 記録の任意のキー defect（不具合の管理の番号）
+    for k, why in not_run(root, {" ".join(k) for k in idx})[0].items():
+        r = out[tuple(k.split(" ", 1))]
+        if _undone(r):
+            r["note"] = "。".join(x for x in (r["note"], f"理由: {EC.no_paths(why)}") if x)
     return out
 
 
@@ -426,6 +466,24 @@ def when(v, tz: dt.tzinfo = JST) -> str:
         return f"{t.astimezone(tz):%Y-%m-%d %H:%M:%S}"
     m = re.match(r"(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)", str(v or ""))
     return f"{m.group(1)} {m.group(2)}" if m else str(v or "")
+
+
+ISO_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$")
+
+
+def db_time(v, tz: dt.tzinfo = JST):
+    """DB の値が ISO 8601 の日時なら「日付 時刻」（秒の下は元の桁のまま）。時差が付いていれば案件の時間帯に直す。ほかの値はそのまま。
+    夏時間の終わりに 2 回ある時刻は、時差も添える。直すと年の範囲を出る値（無期限の印の 9999-12-31 など）は、元の字のまま。"""
+    m = ISO_RE.match(v) if isinstance(v, str) else None
+    if m and m.group(4) and (t := EC.started_at({"started": v})):
+        try:
+            t = t.astimezone(tz)
+            twice = t.replace(fold=0).utcoffset() != t.replace(fold=1).utcoffset()
+        except (OverflowError, ValueError):
+            return v
+        at = t.replace(microsecond=0).isoformat(" ")   # 年はいつも 4 桁
+        return at[:19] + (m.group(3) or "") + (f" {at[19:]}" if twice else "")
+    return f"{m.group(1)} {m.group(2)}{m.group(3) or ''}" if m and not m.group(4) else v
 
 
 def first_at(r: dict) -> str:
@@ -1069,6 +1127,11 @@ def check(root: pathlib.Path, strict: bool = False, feature: pathlib.Path | None
                 out.append(("error" if used == n else "warn", w,
                             f"{k[0]} {k[1]} の手順 {lack_text(gap)} に求める記録が無い（手順を通した証跡の無い判定にしない）"
                             + ("" if used == n else "。後の回で取り直してあるので判定には使わない") + _screen_hint(gap)))
+    why, bad = not_run(root, {" ".join(k) for k in idx})
+    out += [("error", REASONS, m) for m in bad]
+    out += [("warn", REASONS, f"not_run の {k} の理由に、内部の言葉か手元のパスがある。成績書は発注元が読むので書き直す") for k, x in why.items() if INSIDE_RE.search(x) or EC.no_paths(x) != x]
+    out += [("warn", REASONS, f"not_run の {k} は、もう未実施でない（{res[tuple(k.split(' ', 1))]['verdict']}）。行を消す") for k in why
+            if not _undone(res[tuple(k.split(" ", 1))])]
     for p in stale_books(root, root / OUT):
         out.append(("error" if strict else "warn", _where(root, p.parent), f"前の名前の成績書 {p.name} が残っている（今の原本に無い名前。古い判定の冊が混ざるので片付ける）"))
     for it in spec:   # 直した後の取り直しで版が分かれるのは普通なので、止めずに知らせる
@@ -1510,9 +1573,10 @@ def _log_block(ws, row: int, label: str, lines: list[str], fname: str, ncol: int
     return row + 1
 
 
-def _db_rows(t: dict) -> tuple[list[tuple[str, str, dict, dict]], int]:
+def _db_rows(t: dict, tz: dt.tzinfo = JST) -> tuple[list[tuple[str, str, dict, dict]], int]:
     """変わった行だけ [(行の名前, 区分, 前, 後)] と、変わらない行の数。前後の行は、取ったときに伏せる前の値で付けた番号（ids）で結ぶ。
-    番号の無い記録は主キー（key）で結び、同じ値の行（主キーを伏せた行）は出てきた順で結ぶ。伏せた列の変化は「変わった」とだけ出す。"""
+    番号の無い記録は主キー（key）で結び、同じ値の行（主キーを伏せた行）は出てきた順で結ぶ。伏せた列の変化は「変わった」とだけ出す。
+    比べるのは記録の値のまま。日時を案件の時間帯に直すのは、行の名前と表に書くときだけ。"""
     key = [str(k) for k in t.get("key") or []]
     ids = t.get("ids") if isinstance(t.get("ids"), dict) else {}
     marks = t.get("changed") if isinstance(t.get("changed"), dict) else {}
@@ -1531,7 +1595,7 @@ def _db_rows(t: dict) -> tuple[list[tuple[str, str, dict, dict]], int]:
     lab = t.get("labels") or {}
 
     def name(r: dict, n: int) -> str:
-        return "・".join(f"{lab.get(c) or c}={r.get(c)}" + (f"（{n}行目）" if EC.MASK in str(r.get(c)) else "") for c in key)
+        return "・".join(f"{lab.get(c) or c}={db_time(r.get(c), tz)}" + (f"（{n}行目）" if EC.MASK in str(r.get(c)) else "") for c in key)
 
     before, after = by_id("before"), by_id("after")
     out, same = [], 0
@@ -1541,7 +1605,7 @@ def _db_rows(t: dict) -> tuple[list[tuple[str, str, dict, dict]], int]:
             continue
         b = before[k]
         hid = {c: a[c] for c in marks.get(k) or [] if c in a and a[c] == b.get(c)}   # 伏せる前は違ったのに、伏せた後は同じに見える列
-        a = {**a, **{c: f"{v}（変わった）" if v == EC.MASK else f"{v}（伏せた所が変わった）" for c, v in hid.items()}}
+        a = {**a, **{c: f"{v}（変わった）" if v == EC.MASK else f"{db_time(v, tz)}（伏せた所が変わった）" for c, v in hid.items()}}
         if a != b:
             out.append((name(b, n), "変わった行", b, a))
         else:
@@ -1550,17 +1614,17 @@ def _db_rows(t: dict) -> tuple[list[tuple[str, str, dict, dict]], int]:
     return out, same
 
 
-def _db_block(ws, row: int, label: str, t: dict, ncol: int, fname: str = "") -> int:
+def _db_block(ws, row: int, label: str, t: dict, ncol: int, fname: str = "", tz: dt.tzinfo = JST) -> int:
     """DB の前後（行ごとに 列・前・後・差 の表。変わったセルに色）。"""
     from openpyxl.styles import Alignment, Font, PatternFill
     row = _head(ws, row, label, ncol)
-    changed, same = _db_rows(t)
+    changed, same = _db_rows(t, tz)
     if not changed:
         _cell(ws, row, 1, f"前後で変わった行は無い（条件に当たる行 {same} 行）")
         ws.merge_cells(start_row=row, end_row=row, start_column=1, end_column=ncol)
         return row + 2
     fill = PatternFill(fill_type="solid", fgColor=ST.color("indigo_light"))
-    show = lambda v: "（空）" if v in (None, "") else ({True: "はい", False: "いいえ"}[v] if isinstance(v, bool) else str(v))   # noqa: E731
+    show = lambda v: "（空）" if v in (None, "") else ({True: "はい", False: "いいえ"}[v] if isinstance(v, bool) else str(db_time(v, tz)))   # noqa: E731
     ws_w = [ws.column_dimensions[chr(65 + j)].width or 9 for j in range(ncol)]
     for nm, kind, b, a in changed[:DB_SHOW]:
         row = _head(ws, row, f"行 {nm}（{kind}）" if nm else kind, ncol)
@@ -1707,7 +1771,7 @@ def _pattern_sheet(bk: DB.Book, it: dict, no: int, p: dict, r: dict, fns: dict[s
         if b[0] == "log":
             row = _log_block(ws, row, b[1], b[2], b[3], ncol)
         elif b[0] == "db":
-            row = _db_block(ws, row, b[1], b[2], ncol, b[3])
+            row = _db_block(ws, row, b[1], b[2], ncol, b[3], tz)
         else:   # 見出しは折り返す（期待値の確かめの見出しは長く、1 行では日時が切れた。見た目の 4）
             row = _put_image(ws, b[2], _head(ws, row, b[1], ncol, b[3]), width_px) + 1
         if not groups or groups[-1][0] != b[-1]:

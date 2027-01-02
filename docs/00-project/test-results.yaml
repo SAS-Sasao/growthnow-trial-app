@@ -1,0 +1,173 @@
+# テスト結果報告書（DOC-T21）の原本。人が書くのは判定・根拠・受け入れた人・教訓だけ。
+# 終了基準の文は全体テスト計画、実施と合格の数は実行の記録（stage_report.py collect）から出すので、ここに写さない。
+meta:
+  title: テスト結果報告書
+  renders_to:
+  - doc: DOC-T21
+    part: '1'
+  - doc: DOC-T21
+    part: '2'
+  - doc: DOC-T21
+    part: '3'
+  - doc: DOC-T21
+    part: '4'
+  - doc: DOC-T21
+    part: '5'
+  - doc: DOC-T21
+    part: '6'
+defect_source: こちらの台帳
+stages:
+- level: 単体テスト
+  test_level:
+  - 単体テスト
+  verdict: ''
+  judged_on: ''
+  judged_by: ''
+  summary: ''
+  exit:
+  - num: 1
+    result: ''
+    evidence: ''
+  - num: 2
+    result: ''
+    evidence: ''
+  deviations: []
+  blockers: []
+  remaining: []
+  lessons: []
+- level: 内部結合テスト
+  test_level:
+  - 内部結合テスト
+  verdict: ''
+  judged_on: ''
+  judged_by: ''
+  summary: ''
+  exit:
+  - num: 1
+    result: ''
+    evidence: ''
+  - num: 2
+    result: ''
+    evidence: ''
+  - num: 3
+    result: ''
+    evidence: ''
+  deviations: []
+  blockers: []
+  remaining: []
+  lessons: []
+- level: 外部結合テスト
+  test_level:
+  - 外部結合テスト
+  verdict: ''
+  judged_on: ''
+  judged_by: ''
+  summary: ''
+  exit:
+  - num: 1
+    result: ''
+    evidence: ''
+  - num: 2
+    result: ''
+    evidence: ''
+  - num: 3
+    result: ''
+    evidence: ''
+  deviations: []
+  blockers: []
+  remaining: []
+  lessons: []
+- level: 総合テスト
+  test_level:
+  - 総合テスト
+  verdict: ''
+  judged_on: ''
+  judged_by: ''
+  summary: ''
+  exit:
+  - num: 1
+    result: ''
+    evidence: ''
+  - num: 2
+    result: ''
+    evidence: ''
+  - num: 3
+    result: ''
+    evidence: ''
+  - num: 4
+    result: ''
+    evidence: ''
+  deviations: []
+  blockers: []
+  remaining: []
+  lessons: []
+- level: 受入テスト
+  test_level:
+  - 受入テスト
+  verdict: ''
+  judged_on: ''
+  judged_by: ''
+  summary: ''
+  exit:
+  - num: 1
+    result: ''
+    evidence: ''
+  - num: 2
+    result: ''
+    evidence: ''
+  deviations: []
+  blockers: []
+  remaining: []
+  lessons: []
+- level: 移行リハーサル
+  test_level: []
+  verdict: ''
+  judged_on: ''
+  judged_by: ''
+  summary: ''
+  exit:
+  - num: 1
+    result: ''
+    evidence: ''
+  - num: 2
+    result: ''
+    evidence: ''
+  deviations: []
+  blockers: []
+  remaining: []
+  lessons: []
+# 結合テストで実施していない・途中までのパターンの理由。成績書の備考に出る（判定は変わらない）。確かめられるようになったら、試験を足して行を消す
+not_run:
+  - {id: IT-16 P3, reason: 期待値は出荷への反映で、出荷の機能がまだ無い。操作までを記録した}
+  - {id: IT-16 P17, reason: 知らせを外へ送る機能（連携送信）がまだ無い}
+  - {id: IT-16 P19, reason: 期待値 2（請求先の画面に出る医療機関の表）を確かめる自動の試験をまだ作っていない。期待値 1 は確かめた}
+  - {id: IT-16 P29, reason: 画面はできているが、この手順を通す自動の試験をまだ作っていない}
+  - {id: IT-17 P8, reason: 受注を登録する機能がまだ無い。契約単価の登録と承認（期待値 1）までを確かめた}
+  - {id: IT-17 P11, reason: 手順 1 の記録だけを取った。手順 2 と 3 は同じ試験の中で続けて行い、期待値は確かめたが、手順ごとの記録が無い}
+  - {id: IT-17 P17, reason: 受注登録の画面がまだ無い}
+  - {id: IT-17 P22, reason: 受注を登録する機能がまだ無い。標準単価の版の期間（期待値 1）までを確かめた}
+  - {id: IT-17 P23, reason: 受注を登録する機能がまだ無い。契約単価の版の期間（期待値 1）までを確かめた}
+  - {id: IT-17 P27, reason: 画面はできているが、この手順を通す自動の試験をまだ作っていない}
+  - {id: IT-18 P3, reason: 社内の認証の仕組みとのつなぎ方が決まっていないので、改ざんした結果を返す試験をまだ作っていない}
+  - {id: IT-18 P5, reason: この手順を画面で通す自動の試験をまだ作っていない。付けられない役割を止めることは単体テストで確かめている}
+  - {id: IT-18 P9, reason: 期待値 1 の受注検索の画面がまだ無い。29 分ではログインが切れないことまでを見た}
+  - {id: IT-18 P15, reason: 受注の一覧と受注照会がまだ無い}
+  - {id: IT-18 P18, reason: 受注を登録する機能がまだ無い}
+  - {id: IT-18 P19, reason: 消費報告と受注の検索がまだ無い}
+  - {id: IT-18 P20, reason: 受注の一覧がまだ無い}
+  - {id: IT-18 P23, reason: 接続元の IP アドレスの制限は検証の環境で確かめる。手元の環境では確かめられない}
+  - {id: IT-21 P3, reason: この手順を画面で通す自動の試験をまだ作っていない。リンクの期限は単体テストで確かめている}
+  - {id: IT-21 P9, reason: Web 注文の画面がまだ無いので、期待値 5 は確かめていない。期待値 1〜4 は確かめた}
+  - {id: IT-21 P18, reason: 認証の仕組みへの依頼を失敗させる自動の試験をまだ作っていない}
+  - {id: IT-21 P22, reason: 時計を 7 日進めて確かめる自動の試験をまだ作っていない}
+  - {id: IT-21 P25, reason: 画面はできているが、この手順を通す自動の試験をまだ作っていない}
+  - {id: IT-22 P3, reason: ロックの時間の境目を画面で確かめる自動の試験をまだ作っていない}
+  - {id: IT-23 P2, reason: 受注照会の画面がまだ無い}
+  - {id: IT-23 P4, reason: Web 注文の画面がまだ無いので、そこから画面を開けること（期待値 1）は記録していない。期待値 2 は確かめた}
+  - {id: IT-23 P6, reason: 画面はできているが、この手順を通す自動の試験をまだ作っていない}
+  - {id: IT-23 P7, reason: 画面はできているが、この手順を通す自動の試験をまだ作っていない}
+  - {id: IT-24 P2, reason: 期待値の当日出荷対象は受注の機能で決まり、受注の機能がまだ無い。センター稼働日の保存までを記録した}
+  - {id: IT-24 P3, reason: 保留の受注を知らせる機能がまだ無い}
+  - {id: IT-24 P10, reason: 受注を登録する機能がまだ無い}
+  - {id: IT-25 P4, reason: 請求書を発行する機能がまだ無い}
+  - {id: IT-25 P5, reason: 請求書を発行する機能がまだ無い}

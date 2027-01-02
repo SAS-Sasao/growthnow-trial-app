@@ -35,7 +35,9 @@ NAME = re.compile(r"[A-Za-z][A-Za-z0-9_.\-]*")
 WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
 # 名前の後ろに来てよい、値との間の字（引用符・区切り・開く括弧・空白・行の頭の印「api-1  | 」）
 BETWEEN = re.compile(r"""(?:\[\])?(?P<close>[\\"']*)[ \t]*(?P<sep>=>|:=|[:=：＝,])(?P<open>(?:[ \t\r\n\\"'\[{(]|\bb(?=["'])|\n[\w.\-]{1,40}[ \t]*\|)*)""")
-VALUE = re.compile(r"""[^\s"'\\,;&\]})]+""")
+NEXT = r"""\n?[\w.\-]{1,60}=|\n?(?:ログイン|サインイン|ユーザー?|利用者|社員|従業員|職員|スタッフ|担当者)の?[ 　]\n?[\w.\-]{1,30}="""   # 行の見出しの、次の列の名前
+VALUE = re.compile(r"""(?:[^\s"'\\,;&\]})・（]|・(?!""" + NEXT + r""")|（(?!(?:新しい行|変わった行|消えた行)）(?:\n|$)))+""")   # 行の見出しの「・次の列=」と「（新しい行）」は値でない
+HALF = re.compile(r"""[=:：＝][ \t]*[\\"']*""" + re.escape(MASKED) + "・(?!" + NEXT + r""")[ \t　]*([^\s"'\\,;&\]})・（]+)""")   # 値の後ろ半分が残った形（名前=＊伏せ＊・スミス）
 TAIL = re.compile(re.escape(MASKED) + r"""[\\]*["'][\\"']*[A-Za-z0-9]""")
 SPLIT = re.compile(r"""(?:name|key|header|field)[\\]*["']\s*:\s*[\\]*["']([\w.\- ]{1,60})[\\]*["']\s*,\s*[\\]*["']val(?:ue|ues)?[\\]*["']\s*:\s*[\\"'\[{ \t]*([^\s"'\\,}\]]*)""")   # {"name": "Cookie", "value": "…"}
 KEY_HEADS = ("AKIA", "ASIA", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "sk-", "xoxb-", "xoxp-", "xoxa-", "xoxr-", "xoxs-", "eyJ")
@@ -103,8 +105,12 @@ def _split(text: str) -> bool:
     return any(_is_secret(m.group(1)) and _bare(m.group(2), m.group(1)) for m in SPLIT.finditer(text))
 
 
+def _half(text: str) -> bool:
+    return any(not m.group(1).startswith(MASKED) and not COUNT.match(m.group(1)) for m in HALF.finditer(text))
+
+
 def in_text(text: str) -> bool:
-    return bool(TAIL.search(text)) or _named(text) or _split(text) or _mail(text) or _phone(text) or _key(text)
+    return bool(TAIL.search(text)) or _half(text) or _named(text) or _split(text) or _mail(text) or _phone(text) or _key(text)
 
 
 def found(v) -> bool:
