@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-658
+  name: 売上仕訳の CSV を置けたら、送信済にする
   target:
     module: MD-25
     function: AccountingCsvGateway.put
@@ -15,6 +16,7 @@ items:
     CSV: SJ_20271031.csv
   expected: 会計システムの置き場に SJ_20271031.csv を 1 本置く。売上仕訳 120 件の送信状態は送信済・送信ファイル名 SJ_20271031.csv
 - id: UT-659
+  name: 置き場に 4 回つながらないと、送信エラーにする
   target:
     module: MD-25
     function: OutboxWorker.send
@@ -29,6 +31,7 @@ items:
     前提: 置き場への接続が初回と 5 分おきの 3 回とも失敗する
   expected: SEND_FAILED。売上仕訳 120 件は送信エラー、情報システム部と開発側の保守の窓口へメール 1 件
 - id: UT-660
+  name: 1 件選んで送り直すと、同じ CSV の分も戻る
   target:
     module: MD-17
     function: SendSalesJournal.resend
@@ -47,6 +50,7 @@ items:
     操作: 情報システム部 sys01 が SC-30 で SJ00000000001 の 1 件だけを選んで送り直す（API-099）
   expected: 200 を返し、同じ CSV に載った売上仕訳 120 件の全部が送信状態 未送信・版 3 になる。送信待ちの行 7001 は作り直さず 失敗 → 待ち・送った回数 0・送るキー SJ_20271031.csv のまま（送信待ちの行の数は変わらない）。操作記録 1 件。連携のワーカーの次の回で同じ名前・同じ中身（120 行）で置き直し、120 件は送信済になる（置き場のファイルは 1 本）
 - id: UT-661
+  name: 初回の送信の失敗では、送信エラーにしない
   target:
     module: MD-25
     function: OutboxWorker.send
@@ -59,6 +63,7 @@ items:
     前提: 置き場への初回の接続が失敗する（送った回数 0）
   expected: 送信エラーにしない。売上仕訳は未送信のまま、5 分後に 2 回目を送る
 - id: UT-662
+  name: 送信済の仕訳は、流し直しても送信済のまま
   target:
     module: MD-25
     function: OutboxWorker.send
@@ -71,6 +76,7 @@ items:
     操作: 売上仕訳作成の流し直しで同じ締めの CSV を作り直す
   expected: 送信状態は送信済のまま（未送信・送信エラーに戻さない）。送信日時は変えない
 - id: UT-663
+  name: 送信エラーの仕訳は、流し直しでは戻さない
   target:
     module: MD-25
     function: OutboxWorker.send
@@ -83,6 +89,7 @@ items:
     操作: 売上仕訳作成の流し直し
   expected: 送信エラーのまま（未送信に戻さない）。送り直しは情報システム部が待ちに戻したときだけ
 - id: UT-664
+  name: 送る仕訳が無いときは、ファイルを置かない
   target:
     module: MD-17
     function: SendSalesJournal.run
@@ -94,6 +101,7 @@ items:
     送信待ち: 0 件（売上仕訳の CSV が無い）
   expected: 置き場に何も置かない。送信状態を変えた売上仕訳 0 件
 - id: UT-665
+  name: 別のワーカーが動いている間は、何もしない
   target:
     module: MD-17
     function: SendSalesJournal.run
@@ -105,6 +113,7 @@ items:
     前提: 連携のワーカーのロックを別のワーカーが取っている
   expected: 何もせず終わる。置いたファイル 0 本・送信状態を変えた売上仕訳 0 件
 - id: UT-666
+  name: 置いた直後に止まったら、同じ名前で置き直す
   target:
     module: MD-25
     function: OutboxWorker.send
@@ -118,6 +127,7 @@ items:
 # ---- 2026-12-21 改訂（DC-072・DC-082・DC-085。送信エラーの送り直しと送信中止。U1・TC2 の抜け）
 #   利用者 sys01（情報システム部 SH-06）。送信エラーの売上仕訳 SJ00000000121・SJ00000000122（送信ファイル名 SJ_20271130.csv・版 2）
 - id: UT-931
+  name: 送信済が混じる仕訳の送り直しは、全部戻す
   target:
     module: MD-17
     function: SendSalesJournal.resend
@@ -133,6 +143,7 @@ items:
     選んだ売上仕訳: SJ00000000121（送信エラー・版 2）と SJ00000000001（送信済・版 2）
   expected: 422 NOT_SEND_ERROR（メッセージ「送信エラーのものだけ送り直し・送信中止にできます」）を返し、選んだ行を全部戻す。SJ00000000121 は送信エラー・版 2、SJ00000000001 は送信済・版 2 のまま、送信待ちの行は増えない
 - id: UT-932
+  name: ほかの人が先に更新した仕訳の送り直しは戻す
   target:
     module: MD-17
     function: SendSalesJournal.resend
@@ -149,6 +160,7 @@ items:
     選んだ売上仕訳: SJ00000000121（画面の版 2）と SJ00000000122（画面の版 2・今の版 3）
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、ロールバックで SJ00000000121 も送信エラー・版 2 のまま。送信待ちの行は増えない
 - id: UT-933
+  name: 操作記録を残せない仕訳の送り直しは戻す
   target:
     module: MD-17
     function: SendSalesJournal.resend
@@ -166,6 +178,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで 2 件とも送信エラー・版 2、送信待ちの行は 0 行増。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
 - id: UT-934
+  name: 未送信が混じる仕訳の送信中止は、全部戻す
   target:
     module: MD-17
     function: SendSalesJournal.stop_sending
@@ -182,6 +195,7 @@ items:
     送信中止理由: 経理が会計システムに手で入れる
   expected: 422 NOT_SEND_ERROR を返し、選んだ行を全部戻す。SJ00000000121 は送信エラー・送信中止理由 空、SJ00000000123 は未送信のまま
 - id: UT-935
+  name: ほかの人が先に更新した仕訳は、送信中止にしない
   target:
     module: MD-17
     function: SendSalesJournal.stop_sending
@@ -199,6 +213,7 @@ items:
     送信中止理由: 経理が会計システムに手で入れる
   expected: 409 VERSION_CONFLICT を返し、SJ00000000121 は送信エラー・送信中止理由 空・版 3 のまま
 - id: UT-936
+  name: 操作記録を残せない仕訳の送信中止は戻す
   target:
     module: MD-17
     function: SendSalesJournal.stop_sending
@@ -217,6 +232,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで 2 件とも送信エラー・送信中止理由 空・版 2 のまま。その CSV の送信待ちの行も失敗のまま（送信中止にしない。DC-090）
 - id: UT-937
+  name: 送信エラーの仕訳は、理由を残して中止できる
   target:
     module: MD-05
     function: SalesJournal.stop_sending
@@ -233,6 +249,7 @@ items:
     操作した人: sys01
   expected: 送信状態が送信中止になり、送信中止理由「経理が会計システムに手で入れる」が入る。版 3。送信待ちの行は作らない（会計システムへは送らない）
 - id: UT-328
+  name: 選んだ仕訳を送信中止すると、CSV を置かない
   target:
     module: MD-17
     function: SendSalesJournal.stop_sending
@@ -252,6 +269,7 @@ items:
     操作の日時: '2027-12-01T09:00:00+09:00'
   expected: 200 を返す。1 つのトランザクションで 3 行とも送信状態 送信中止・送信中止理由「経理が会計システムに手で入れる」・送信中止日時 2027-12-01T09:00:00+09:00・送信中止者 sys01・版 3 になり、送信待ちの行 7002 は失敗 → 送信中止になる。操作記録 1 件。連携のワーカーは SJ_20271130.csv を置かない
 - id: UT-938
+  name: 送信中止した仕訳は、送り直せない
   target:
     module: MD-05
     function: SalesJournal.resend
@@ -268,6 +286,7 @@ items:
     操作: 送り直す
   expected: NOT_SEND_ERROR を投げ、送信状態は送信中止のまま（送信中止は終わりの状態）。送信待ちの行は作らない
 - id: UT-939
+  name: 送信中止の理由は、空と 200 字超を受け付けない
   target:
     module: MD-17
     function: SendSalesJournal.stop_sending
