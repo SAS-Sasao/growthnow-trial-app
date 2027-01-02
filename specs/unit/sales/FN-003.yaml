@@ -5,6 +5,7 @@
 #   商品 PRD-0000000000000001 架空ガーゼ（一般医療機器・契約単価 1,200）・PRD-0000000000000002 架空カテーテル（高度管理医療機器）・PRD-0000000000009999（マスタに無い）
 items:
 - id: UT-031
+  name: Web 注文の数量 1（下限）は、受け付けて確定する
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 境界値
@@ -13,6 +14,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 1}
   expected: 201 を返し、受注 1 件（受け方 Web・受付者 hosp01）と受注明細 1 行（数量 1・単価 1,200・状態 確定）ができる
 - id: UT-032
+  name: Web 注文の数量 0 は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 境界値
@@ -22,6 +24,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 0}
   expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
 - id: UT-033
+  name: Web 注文の数量 9,999（上限）は、受け付けて確定する
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 境界値
@@ -30,6 +33,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 9999, 与信の残り: 50000000}
   expected: 201 を返し、受注明細 1 行（数量 9,999・金額 11,998,800・状態 確定）ができる
 - id: UT-034
+  name: Web 注文の数量 10,000（上限超え）は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 境界値
@@ -40,6 +44,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 10000}
   expected: 400 VALIDATION_ERROR（明細 1 の数量）を返し、受注は 0 件のまま
 - id: UT-035
+  name: 納品先が未入力の Web 注文は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -48,6 +53,7 @@ items:
   input: {利用者: hosp01, 納品先: 空, 商品: PRD-0000000000000001, 数量: 2}
   expected: 400 VALIDATION_ERROR（納品先は必須）を返し、受注は 0 件のまま
 - id: UT-036
+  name: ほかの医療機関の納品先は、有無を知らせずに断る
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 権限
@@ -57,6 +63,7 @@ items:
   input: {利用者: hosp01（医療機関 1000000001）, 納品先: 1000000002-001（架空クリニックの納品先）, 商品: PRD-0000000000000001, 数量: 2}
   expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）を返し、ほかの医療機関の納品先があるかを知らせない。受注は 0 件のまま
 - id: UT-037
+  name: 社内の利用者は、Web 注文の入口を使えない
   target: {module: MD-28, function: PortalRouter.post_orders}
   fn: [FN-003]
   technique: 権限
@@ -66,6 +73,7 @@ items:
   input: {利用者: jimu01（営業事務 SH-02）, 要求: POST /api/portal/orders に 1000000001-001・PRD-0000000000000001・数量 1}
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、受注は 0 件のまま
 - id: UT-038
+  name: 同じ Web 注文を 2 回送っても、受注は 1 件だけできる
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 同値分割
@@ -73,6 +81,7 @@ items:
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000031, 送る回数: 2, 中身: hosp01 が 1000000001-001 に PRD-0000000000000001 を数量 3（2 回とも同じ）}
   expected: 2 回とも 201 で同じ受注番号を返し、受注は 1 件・受注明細は 1 行のまま
 - id: UT-039
+  name: 許可のある医療機関は、管理医療機器を含めて注文できる
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: 同値分割
@@ -80,6 +89,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 明細: PRD-0000000000000001 を 5 箱と PRD-0000000000000002 を 1 本, 販売許可: 高度管理医療機器の許可 有効期限 2030-03-31, 受け取った時刻: 2027-04-05T10:00:00+09:00}
   expected: 201 を返す。受注 1 件（受け方 Web・受注日 2027-04-05）、受注明細 2 行（どちらも状態 確定）。応答の明細 1 に契約単価 1,200・金額 6,000 が載る
 - id: UT-040
+  name: マスタに無い商品の Web 注文は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -90,6 +100,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000009999, 数量: 1}
   expected: 422 MASTER_NOT_FOUND を返し、受注は 0 件のまま
 - id: UT-041
+  name: 販売許可の期限が切れた高度管理医療機器は注文できない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003, FN-008]
   technique: エラー
@@ -98,6 +109,7 @@ items:
   input: {利用者: hosp01, 明細: PRD-0000000000000002 を数量 1 の 1 行だけ, 医療機関 1000000001 の販売許可: 有効期限 2027-03-31（期限切れ）, 受注日: 2027-04-05}
   expected: 422 LICENSE_INVALID を返し、受注は 0 件のまま
 - id: UT-042
+  name: 取引を停止した医療機関の Web 注文は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -106,6 +118,7 @@ items:
   input: {利用者: hosp09（医療機関 1000000009 取引停止の担当者）, 納品先: 1000000009-001, 商品: PRD-0000000000000001, 数量: 1}
   expected: 422 INSTITUTION_SUSPENDED（メッセージ「取引を止めている医療機関です」）を返し、受注は 0 件のまま
 - id: UT-043
+  name: 行の取り合いで待ちきれない Web 注文は、何も残さない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003, FN-009]
   technique: エラー
@@ -114,6 +127,7 @@ items:
   input: {利用者: hosp01, 商品: PRD-0000000000000001, 数量: 3, 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注 0 件・受注明細 0 件・受付の記録 0 件
 - id: UT-044
+  name: 確定した Web 注文は、数量を変えられない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -123,6 +137,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000005', 明細 1 の状態: 確定, 変える数量: 3 から 4, 版: 1}
   expected: 422 ORDER_NOT_CHANGEABLE（メッセージ「今の状態では変えられない明細があります」）を返し、数量 3・版 1 のまま
 - id: UT-045
+  name: 保留の Web 注文でも、マスタに無い商品には変えられない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -133,6 +148,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過）', 変える商品: PRD-0000000000009999, 版: 1}
   expected: 422 MASTER_NOT_FOUND を返し、明細は商品 PRD-0000000000000001・版 1 のまま
 - id: UT-046
+  name: 販売許可が無いと、高度管理医療機器の明細を足せない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003, FN-008]
   technique: エラー
@@ -142,6 +158,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細 1 行・保留 与信超過）', 足す明細: PRD-0000000000000002 を数量 1（明細番号は空）, 医療機関の販売許可: 0 件, 版: 1}
   expected: 422 LICENSE_INVALID を返し、変更の全部を戻す。明細は 1 行（PRD-0000000000000001・保留）のまま・版 1
 - id: UT-047
+  name: ほかの人が先に更新した Web 注文の変更は断る
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -151,6 +168,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006', 今の版: 2, 画面の版: 1, 変える数量: 3 から 2}
   expected: 409 VERSION_CONFLICT を返し、受注は版 2・数量 3 のまま
 - id: UT-048
+  name: 行の取り合いで変更を待ちきれないと、何も変えない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -159,6 +177,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006', 変える数量: 3 から 2, 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで受注は版 1・数量 3 のまま
 - id: UT-049
+  name: 確定した Web 注文は取り消せない
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: エラー
@@ -168,6 +187,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000005', 明細の状態: 確定, 版: 1, 取消理由: 医療機関から取り消しの連絡}
   expected: 422 ORDER_NOT_CHANGEABLE を返し、明細は確定・版 1 のまま
 - id: UT-050
+  name: ほかの人が先に更新した Web 注文の取消は断る
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: エラー
@@ -178,6 +198,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留）', 今の版: 3, 画面の版: 2, 取消理由: 医療機関から取り消しの連絡}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 3 のまま
 - id: UT-051
+  name: 保留の Web 注文は取り消せて、操作記録が残る
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: 状態遷移
@@ -187,6 +208,7 @@ items:
   expected: 200 を返し、明細の状態が取り消し・受注の版が 2 になる。操作記録 1 件
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-868
+  name: 同じ受付の番号で数量を変えた再送は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -196,6 +218,7 @@ items:
   input: {利用者: hosp01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000868, 1 回目: 1000000001-001 に PRD-0000000000000001 を数量 3（201 で済）, 2 回目: 同じ受付の番号で数量 4}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、受注は 1 件で数量 3 のまま
 - id: UT-869
+  name: 処理中の注文と同じ再送は断り、受注を増やさない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -205,6 +228,7 @@ items:
   input: {利用者: hosp01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000869, 受付記録: 同じ受付の番号・hosp01・API-010 の行が受付状態 処理中（受付日時は 10 秒前）, 2 回目の中身: 1 回目と同じ}
   expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。2 回目で受注は増えず、受付記録は処理中の 1 行のまま
 - id: UT-870
+  name: 操作記録を残せない Web 注文は、何も残さない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -214,6 +238,7 @@ items:
   input: {利用者: hosp01, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 3, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000870, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで受注 0 件・受注明細 0 行。受付記録の処理中の行は消え 0 件になる
 - id: UT-871
+  name: 操作記録を残せない変更は、何も変えない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -223,6 +248,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過）', 変える数量: 3 から 2, 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで受注は版 1・数量 3・保留のまま
 - id: UT-872
+  name: 操作記録を残せない取消は、何も変えない
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: エラー
@@ -232,6 +258,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過）', 版: 1, 起こすこと: 操作記録の表への書き込みが失敗する, 取消理由: 医療機関から取り消しの連絡}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細は保留・受注は版 1 のまま
 - id: UT-973
+  name: 締め処理と重なり待ちきれない取消は、何も変えない
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: エラー
@@ -243,6 +270,7 @@ items:
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細は確定・受注は版 1 のまま
 # ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
 - id: UT-1004
+  name: 注文の一覧は 1,000 件まで返し、1,001 件は断る
   target: {module: MD-28, function: PortalRouter.get_orders}
   fn: [FN-003]
   technique: 境界値
@@ -254,6 +282,7 @@ items:
   input: {要求: GET /api/portal/orders（hosp01）, 合う行: 1001 件と 1000 件の 2 とおり}
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
 - id: UT-1005
+  name: 商品の一覧は 1,000 件まで返し、1,001 件は断る
   target: {module: MD-28, function: PortalRouter.get_products}
   fn: [FN-003]
   technique: 境界値
@@ -266,6 +295,7 @@ items:
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う注文や商品が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
 # ---- 2026-12-24 改訂の 2 回目（DC-179〜183 の突き合わせの決め）
 - id: UT-1036
+  name: Web 注文を使えない医療機関の注文は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.execute}
   fn: [FN-003]
   technique: エラー
@@ -276,6 +306,7 @@ items:
   input: {利用者: hosp01, 医療機関 1000000001 の Web 注文可否: いいえ, 納品先: 1000000001-001, 商品: PRD-0000000000000001, 数量: 2}
   expected: 403 WEB_ORDER_NOT_ALLOWED（メッセージ「この医療機関は Web 注文を使えません」）を返し、受注は 0 件のまま
 - id: UT-1037
+  name: Web 注文を使えない医療機関は、注文を変更できない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -286,6 +317,7 @@ items:
   input: {利用者: hosp01, 医療機関 1000000001 の Web 注文可否: いいえ, 受注番号: 'J00000000006（保留・版 1）', 変える数量: 3 から 2}
   expected: 403 WEB_ORDER_NOT_ALLOWED を返し、数量 3・版 1 のまま
 - id: UT-1038
+  name: 取引を停止した医療機関は、注文を変更できない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: エラー
@@ -296,6 +328,7 @@ items:
   input: {利用者: hosp01, 医療機関 1000000001 の取引状態: 取引停止, 受注番号: 'J00000000006（保留・版 1）', 変える数量: 3 から 2}
   expected: 422 INSTITUTION_SUSPENDED を返し、数量 3・版 1 のまま
 - id: UT-1039
+  name: 注文の照会では「確認中」と出し、与信の情報は出さない
   target: {module: MD-28, function: PortalRouter.get_order}
   fn: [FN-003]
   technique: 同値分割
@@ -304,6 +337,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000006（明細は保留 与信超過・打ち切り数量 空）', 要求: GET /api/portal/orders/J00000000006}
   expected: 200 を返し、明細の状態は 確認中・打ち切り数量 空。与信判定・承認者・保留理由の項目は応答に無い
 - id: UT-1040
+  name: ほかの医療機関の受注は照会できない
   target: {module: MD-28, function: PortalRouter.get_order}
   fn: [FN-003]
   technique: 権限
@@ -313,6 +347,7 @@ items:
   input: {利用者: hosp01（医療機関 1000000001）, 要求: 医療機関 1000000002 の受注を GET}
   expected: 404 NOT_FOUND（メッセージ「見つかりません」）を返し、受注の中身を返さない
 - id: UT-1041
+  name: 取消理由が空の取消は受け付けない
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: エラー
@@ -323,6 +358,7 @@ items:
   expected: 400 VALIDATION_ERROR を返し、明細は保留・版 1 のまま
 # ---- 2026-12-24 改訂の 3 回目（レビューの指摘への決め DC-182・DC-186〜189）
 - id: UT-1050
+  name: 与信内まで数量を減らした保留の注文は確定する
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003, FN-010]
   technique: 状態遷移
@@ -332,6 +368,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000023（保留 与信超過・明細 1 は PRD-0000000000000001 を数量 100・単価 1,200・版 1）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 100 から 75, 変更の日時: '2027-04-05T11:30:00+09:00', 版: 1}
   expected: '200 を返し、明細 1 は確定・確定日時 2027-04-05T11:30:00+09:00。応答に与信判定・保留理由の項目は無い'
 - id: UT-1051
+  name: 納品先の一覧は自院の利用中の分を返し、参照を記録する
   target: {module: MD-28, function: PortalRouter.get_destinations}
   fn: [FN-003]
   technique: 同値分割
@@ -340,6 +377,7 @@ items:
   input: {利用者: hosp01, 要求: GET /api/portal/destinations}
   expected: 200 で自分の医療機関の利用中の納品先を返し、操作記録に記録の種別 参照 が 1 件できる
 - id: UT-1052
+  name: 参照の記録を残せないと、納品先の一覧を返さない
   target: {module: MD-28, function: PortalRouter.get_destinations}
   fn: [FN-003]
   technique: エラー
@@ -351,6 +389,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED を返し、納品先の名前と住所は返さない
 # ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
 - id: UT-1062
+  name: ほかの医療機関の受注は、数量を変更できない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: 権限
@@ -360,6 +399,7 @@ items:
   input: {利用者: hosp01（医療機関 1000000001）, 受注番号: 'J00000000030（医療機関 1000000002 の受注。明細は保留・数量 3・版 1）', 変える数量: 3 から 2, 版: 1}
   expected: 404 NOT_FOUND を返し、受注 J00000000030 は数量 3・保留・版 1 のまま。操作記録に変更の成功は増えない
 - id: UT-1063
+  name: ほかの医療機関の受注は、取り消せない
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: 権限
@@ -370,6 +410,7 @@ items:
   expected: 404 NOT_FOUND を返し、受注 J00000000030 は保留・取消理由 空・版 1 のまま
 # ---- 2026-12-24 改訂の 5 回目（採り直し 3 回目の決め DC-193・DC-194）
 - id: UT-1075
+  name: 数量を減らしても与信を超える注文は、保留のまま
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003, FN-010]
   technique: 状態遷移
@@ -379,6 +420,7 @@ items:
   input: {利用者: hosp01, 受注番号: 'J00000000023（保留 与信超過・PRD-0000000000000001 を数量 100・単価 1,200・版 1）', この受注を除く与信の残り（税込）: 100000, 消費税率: 10%, 変える数量: 100 から 90, 版: 1}
   expected: '200 を返し、税込 118,800 はまだ超えるので明細は保留・保留理由 与信超過のまま。税抜合計金額 108,000・版 2'
 - id: UT-1076
+  name: 明細の全部を取り消すと、税抜合計金額は 0 になる
   target: {module: MD-13, function: PlaceWebOrder.cancel}
   fn: [FN-003]
   technique: 同値分割
@@ -388,6 +430,7 @@ items:
   expected: 200 を返し、明細が取り消しになり、税抜合計金額は 0・版 2
 # ---- 2026-12-25 改訂（INQ-202 の決め。医療機関の担当者は自分の契約単価を Web 注文の商品の検索で見る。DC-199）
 - id: UT-1562
+  name: 商品の単価は、自院の契約単価だけを見せる
   target: {module: MD-28, function: PortalRouter.get_products}
   fn: [FN-003, FN-007, FN-037]
   technique: 同値分割
@@ -397,6 +440,7 @@ items:
   expected: 200 を返し、商品 P0000000000000000001 の単価に H000000001 の契約単価 1,200 だけを出す（H000000002 の 1,100 は返さない）
 # ---- 2026-12-31 改訂（単価は API-010・API-013 の要求に無い項目。社内の受注登録と同じに断る。DC-218）
 - id: UT-1659
+  name: 単価を足して送る Web 注文は受け付けない
   target: {module: MD-28, function: PortalRouter.post_orders}
   fn: [FN-003]
   technique: エラー
@@ -406,6 +450,7 @@ items:
   input: {利用者: hosp01, 要求: POST /api/portal/orders, 納品先: 1000000001-001, 明細: PRD-0000000000000001 を数量 10, 明細に足して送る項目: unit_price 1}
   expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）を返し、受注は 0 件のまま。受付記録の処理中の行も残らない
 - id: UT-1660
+  name: 単価を足して送る数量の変更は受け付けない
   target: {module: MD-28, function: PortalRouter.put_order}
   fn: [FN-003]
   technique: エラー
@@ -416,6 +461,7 @@ items:
   expected: 400 VALIDATION_ERROR を返し、明細 1 は数量 3・単価 1,200・保留のまま、版 1 のまま
 # ---- 2027-01-01 改訂（Web の注文の変更の明細の上限と、送らない項目・null。DC-238・DC-239）
 - id: UT-1708
+  name: 取消行を含め 99 行の Web 注文には、明細を足せない
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: 境界値
@@ -425,6 +471,7 @@ items:
   input: {受注番号: J00000000003（Web・保留・明細 99 行。うち明細 1 は取り消し・版 1）, 足す明細: PRD-0000000000000001 を数量 1}
   expected: 400 VALIDATION_ERROR（取り消しの行も 99 行に数える）を返し、明細は 99 行・版 1 のまま
 - id: UT-1709
+  name: 希望納品日に空を指定すると空になり、備考は残る
   target: {module: MD-13, function: PlaceWebOrder.change}
   fn: [FN-003]
   technique: 同値分割
