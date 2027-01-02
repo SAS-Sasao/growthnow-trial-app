@@ -1,4 +1,5 @@
 """販売許可確認(FN-008)のうち、期限が近い医療機関の一覧とメニューの件数。"""
+
 from __future__ import annotations
 
 import datetime as dt

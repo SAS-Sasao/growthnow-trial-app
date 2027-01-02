@@ -10,7 +10,8 @@
       シナリオのステップ定義（tests/steps/<feature>/ の test_*.py）より前のコミットで足した
   DL2 テストの確定が実装より先: src/ を変えたコミット（依存の定義 pyproject.toml・uv.lock・package.json・package-lock.json だけは数えない）の時点で確定の一覧（docs/00-project/test-locks/*.json）が無い・
       範囲の中で足した確定の一覧より前に src/ を変えた
-  DL3 テストと実装を混ぜない: 1 つのコミットが tests/steps・tests/unit・tests/e2e・tests/external の .py と src/ を両方変えた
+  DL3 テストと実装を混ぜない: 1 つのコミットが tests/steps・tests/unit・tests/e2e・tests/external の .py か画面の単体の試験
+      （src/web の *.test.* など。test_lock.WEB_TESTS。src/ の下にあるが実装に数えない）と、src/ を両方変えた
   DL4 赤の記録: tests/steps・tests/unit の test_*.py を足した・変えたコミットの本文に、red_check の記録の行
       （`red_check.py … --trailer` が出す `Red-Check: exit=0 …`）が無い・exit が 0 でない
   DL5 シナリオの結び付け: 確定の一覧のある feature の凍結した .feature のシナリオが、tests/steps の @scenario・scenarios() の
@@ -19,10 +20,22 @@
       tests/steps の結び付けは外部結合を済ませたことにならない）。@総合 のシナリオは結び付けを求めず「総合 未実施」として数える
       （手で回す分は総合テスト仕様書の Excel に記録する。自動にするときは tests/e2e に結び付ける）
   DL6 題の形: src/ を変えたコミットの題が `feat: 緑 …`・`fix: 緑 …`・`refactor: …` でない・テストのコミットの題が
-      `test: 赤 …` でない・緑の題に UT 番号もシナリオも無い・緑の題の UT-N の赤のテスト（test_UT_N_…）が親のコミットに無い
+      `test: 赤 …` でない・緑の題に UT 番号もシナリオも無い・緑の題の UT-N の赤のテスト（test_UT_N_…）が親のコミットに無い・
+      もう緑の番号だけを題に書いて（直前の緑より後に、その番号の赤が無い）、新しい実装のファイルを足した（tools/loop_fresh.py）
   DL7 実装だけの変更の理由（知らせるだけで止めない）: src/ を変え、仕様（specs/・要件と設計の原本）もテストも変えていない範囲で、理由の無いコミットごと。
       理由は、緑の題の UT 番号かシナリオ・コミットの本文の「仕様を変えない理由: …」の行・実行の記録の loop_allow のどれか。
       機能要件の範囲（project.yaml の anchor_businesses）を書いた案件だけで見る
+
+  DL8 骨組みの見直し（作り方の定義のある案件だけ）: 題が `feat: 骨組み …` のコミットは、定義で骨組みを使う部品（red.skeleton と entry.test）に
+      限り、試験の確定より前に置ける。未実装の印（red.marker）を足していないか、後に同じ部品の確定が無ければ止める
+  DL9 確定した試験を外せるのは人だけ: 範囲の中のコミットが、確定の一覧から試験を外した・指紋を変えた・一覧を消した・名前を変えた・別の一覧へ移したのに、
+      仕様の改訂でも、比べる元（main）に入った人の承認の記録（docs/00-project/test-unlocks.yaml。tools/lock_release.py）でもない。一覧に足した指紋が、そのコミットにある試験の中身と違い、
+      実装より前に同じ中身の試験も入っていない（これだけは、枝を作り直さないと消えない）。
+      記録の形の誤りも言う。元に戻せば消える。下の loop_allow では許さない（AI が書ける記録なので）
+  DL10 読まれない実装（知らせるだけで止めない）: 範囲で足した実装のファイルの名前が、確定した試験にも、そこからたどれる実装にも出てこない
+
+案件が作り方の定義（build-definition.yaml）を持てば、どれが実装・試験・走り方かは定義の分類で決まり（tools/stacks/guards.py）、DL2 は部品ごとに見る。
+定義の変更と実装の変更は同じ範囲に入れない（DL3）。無い案件は、このファイルの決めで動く。
 
 許す: docs/00-project/runs/*.yaml の `loop_allow: [{rule, commit | target, reason}]`（実行の記録。オーケストレーターが書き、
 PR で人が読む）。reason が空の行は数えない。許したものは「許した」として出す（黙って消さない）。
@@ -41,6 +54,10 @@ import subprocess
 import sys
 
 import id_shapes
+import lock_release
+import loop_fresh
+import own_definition
+import test_lock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOCKS = "docs/00-project/test-locks/"
@@ -52,10 +69,12 @@ BIND_DIRS = (STEPS, E2E, EXTERNAL)        # シナリオを結び付ける所（
 DEPENDENCY_FILES = ("pyproject.toml", "uv.lock", "package.json", "package-lock.json")   # 環境の担当が書く依存の定義（実装に数えない）
 TEST_DIRS = (STEPS, UNIT, E2E, EXTERNAL)  # 実装と混ぜない（DL3）
 RED_DIRS = (STEPS, UNIT)                  # 赤の記録が要る（DL4）。e2e は画面ができてから回すので外す
+# tests/external も外す: 相手（本物・模擬）の無い所では外部結合の赤を見られない。赤は周の報告に書く（build-loop 2.5 の 1）
 RED_KEYS = ("対象", "未実装", "テストの誤り", "未確認", "通る", "許した")
 RED_RE = re.compile(r"^Red-Check:\s*exit=(\d+)((?:\s+\S+=\d+)*)\s*$", re.M)
 GREEN_TITLE = re.compile(r"^(feat|fix): 緑[ 　]")
 REFACTOR_TITLE = re.compile(r"^refactor: ")
+SKELETON_TITLE = re.compile(r"^feat: 骨組み[ 　]")
 RED_TITLE = re.compile(r"^test: 赤[ 　]")
 UT_RE = re.compile(id_shapes.of("UT", capture=True))
 SCENARIO_KW = ("Scenario Outline", "Scenario Template", "Scenario", "Example",
@@ -95,7 +114,7 @@ def _is_test(path: str, dirs=TEST_DIRS) -> bool:
 
 
 def _is_impl(path: str) -> bool:
-    return path.startswith(SRC) and path.rsplit("/", 1)[-1] not in DEPENDENCY_FILES
+    return path.startswith(SRC) and path.rsplit("/", 1)[-1] not in DEPENDENCY_FILES and not test_lock.is_web_test(path)
 
 
 def _feature_of(path: str, top: str) -> str | None:
@@ -114,17 +133,16 @@ def commits(root: pathlib.Path, base: str) -> list[dict]:
     for sha in _git(root, "rev-list", "--reverse", "--no-merges", f"{base}..HEAD").split():
         msg = _git(root, "show", "-s", "--format=%B", sha)
         files = {}
-        for line in _git(root, "show", "--format=", "--name-status", "--no-renames", sha).splitlines():
-            st, _, path = line.partition("\t")
-            if path:
-                files[path] = st[:1]
+        said = _git(root, "show", "--format=", "--name-status", "--no-renames", "-z", sha).split("\0")      # -z: 日本語や引用符の入る名前を包ませない
+        for st, path in zip(said[::2], said[1::2]):
+            files[path] = st.strip()[:1]
         out.append({"sha": sha, "title": msg.splitlines()[0] if msg else "", "message": msg, "files": files})
     return out
 
 
 def _tree_has(root: pathlib.Path, rev: str, prefix: str, pattern: str | None = None) -> list[str]:
     try:
-        names = _git(root, "ls-tree", "-r", "--name-only", rev, "--", prefix.rstrip("/")).splitlines()
+        names = [n for n in _git(root, "ls-tree", "-r", "-z", "--name-only", rev, "--", prefix.rstrip("/")).split("\0") if n]
     except GitError:
         return []
     return [n for n in names if pattern is None or re.search(pattern, n)]
@@ -219,20 +237,46 @@ def scenario_tags(text: str) -> list[tuple[str, set[str]]]:
     return out
 
 
+def _passed(call: ast.Call, slot: tuple[int, str]):
+    """手元の関数の呼び出しで、slot（何番目・引数の名前）に渡した値。"""
+    i, param = slot
+    return call.args[i] if i < len(call.args) else next((k.value for k in call.keywords if k.arg == param), None)
+
+
+def _bind_helpers(tree: ast.Module) -> dict[str, tuple]:
+    """scenario を呼ぶだけの手元の関数（1 段）: 名前 → (feature, シナリオの名前)。それぞれ、引数なら (何番目, 引数の名前)、ほかは式。"""
+    out = {}
+    for fn in tree.body:
+        if not isinstance(fn, ast.FunctionDef):
+            continue
+        params = [a.arg for a in fn.args.args]
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", "")) == "scenario" and len(n.args) >= 2:
+                slots = tuple((params.index(a.id), a.id) if isinstance(a, ast.Name) and a.id in params else a for a in n.args[:2])
+                if isinstance(slots[1], tuple):   # シナリオの名前を引数で受ける関数だけ
+                    out[fn.name] = slots
+    return out
+
+
 def bindings(root: pathlib.Path, dirs: tuple[str, ...] = BIND_DIRS) -> tuple[set[tuple[str, str]], list[str]]:
-    """dirs（既定は tests/steps・tests/e2e・tests/external）の下の @scenario(feature, 名前) と scenarios(場所)。"""
+    """dirs（既定は tests/steps・tests/e2e・tests/external）の下の @scenario(feature, 名前) と scenarios(場所)。ファイルも渡せる。"""
     pairs, places = set(), []
-    for p in sorted(x for d in dirs for x in (root / d).rglob("*.py")):
+    for p in sorted(x for d in dirs for x in ([root / d] if (root / d).is_file() else (root / d).rglob("*.py"))):
         try:
             tree = ast.parse(p.read_text(encoding="utf-8"))
         except (SyntaxError, UnicodeDecodeError):
             continue
         consts = _const_strings(tree)
+        helpers = _bind_helpers(tree)
         for n in ast.walk(tree):
             if not isinstance(n, ast.Call):
                 continue
             name = getattr(n.func, "id", getattr(n.func, "attr", ""))
-            if name == "scenario" and len(n.args) >= 2:
+            if name in helpers and isinstance(n.func, ast.Name):   # 同じ名前の持ち物（table.bind）は別の物
+                f, s = (_arg(_passed(n, slot), consts) if isinstance(slot, tuple) else _arg(slot, consts) for slot in helpers[name])
+                if f and s:
+                    pairs.add((f.strip("./"), s.strip()))
+            elif name == "scenario" and len(n.args) >= 2:
                 f, s = _arg(n.args[0], consts), _arg(n.args[1], consts)
                 if f and s:
                     pairs.add((f.strip("./"), s.strip()))
@@ -254,7 +298,7 @@ def _matches(rel: str, ref: str) -> bool:
 def _locked_features(root: pathlib.Path):
     locked = {p.stem for p in (root / LOCKS).glob("*.json")}
     for f in sorted((root / FEATURES).rglob("*.feature")):
-        if f.stem in locked:
+        if {f.stem, test_lock.path_of(root, f.stem).stem} & locked:      # 空白の入る名前は、一覧の名前では - に替わる
             yield f.relative_to(root / FEATURES).as_posix(), scenario_tags(f.read_text(encoding="utf-8"))
 
 
@@ -295,10 +339,153 @@ def _anchored(root: pathlib.Path) -> bool:
     return bool(scope_of(doc.get("project"))) if isinstance(doc, dict) else False
 
 
+# ---------------------------------------------------------------- 作り方の定義のある案件
+def _added(diff: str) -> list[str]:
+    """差分の文で、足した行（ファイルの名前の行は除く）。"""
+    out, inside = [], False
+    for x in diff.splitlines():
+        if x.startswith(("diff --git ", "@@")):
+            inside = x.startswith("@@")
+        elif inside and x.startswith("+"):
+            out.append(x[1:])
+    return out
+
+
+class Order:
+    """コミットの順を、定義の分類と確定の一覧の中身で見る。"""
+
+    def __init__(self, root: pathlib.Path, g, cs: list[dict]):
+        self.root, self.g, self.cs, self._locks = root, g, cs, {}
+        self.passed: dict[str, str] = {}                  # 題の番号で通したコミット → その中身（知らせに出す）
+
+    def parts(self, c: dict) -> set[str]:
+        """コミットが実装を変えた部品。"""
+        return {p.id for f in c["files"] if self.g.impl(f) and (p := self.g.component(f))}
+
+    def locks(self, rev: str) -> dict[str, dict]:
+        """rev の時点の確定の一覧。名前 → {files, uts: {(番号, 部品)}, parts}。"""
+        try:
+            tree = _git(self.root, "rev-parse", "--verify", "--quiet", f"{rev}:{LOCKS.rstrip('/')}").strip()
+        except GitError:
+            return {}
+        if tree not in self._locks:
+            out = {}
+            for path in _tree_has(self.root, rev, LOCKS, r"\.json$"):
+                try:
+                    doc = json.loads(_git(self.root, "show", f"{rev}:{path}"))
+                    files = list(doc["files"])
+                    uts = {(int(m[1]), str(r["component"])) for r in doc["uts"] if (m := UT_RE.fullmatch(str(r["id"])))} if "uts" in doc \
+                        else {u for f in files if self.g.kind(f) == "test" for u in self.g.units(f, self.text(rev, f))}
+                except (ValueError, KeyError, TypeError):
+                    raise GitError(f"{rev[:7]} の {path} が確定の一覧として読めない") from None
+                out[path[len(LOCKS):-5]] = {"files": files, "uts": uts, "parts": self.g.locked_parts(files) | {c for _, c in uts}}
+            self._locks[tree] = out
+        return self._locks[tree]
+
+    def text(self, rev: str, path: str) -> str:
+        p = subprocess.run(["git", "show", f"{rev}:{path}"], cwd=self.root, capture_output=True)
+        return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else ""
+
+    def gained(self, c: dict) -> dict[str, tuple[str, set]]:
+        """コミットが新しく確定した部品 → (一覧の名前, 増えた UT)。前からある一覧に足した分も数える。"""
+        if not any(p.startswith(LOCKS) for p in c["files"]):
+            return {}
+        was, now, out = self.locks(f"{c['sha']}^"), self.locks(c["sha"]), {}
+        old_files = {f for x in was.values() for f in x["files"]}
+        old_uts = {u for x in was.values() for u in x["uts"]}
+        for name, x in now.items():
+            uts = x["uts"] - old_uts
+            for part in self.g.locked_parts(set(x["files"]) - old_files) | {p for _, p in uts}:
+                out[part] = (name, {u for u in uts if u[1] == part})
+        return out
+
+    def early(self, i: int) -> str | None:
+        """i 番目のコミットが、部品の試験の確定より前に実装を変えていれば、その理由（DL2）。"""
+        c = self.cs[i]
+        before = self.locks(f"{c['sha']}^")
+        ids = {int(n) for n in UT_RE.findall(c["title"])}
+        for part in sorted(self.parts(c)):
+            if not self.g.tested(part):
+                if not before:
+                    return f"の時点で確定の一覧（{LOCKS}）が無い"
+                continue
+            if not any(part in x["parts"] for x in before.values()):
+                return f"の時点で、部品 {part} の試験の確定が無い"
+            if not (later := sorted({x[part][0] for d in self.cs[i + 1:] if part in (x := self.gained(d))})):
+                continue
+            after = f"{'・'.join(later)} のテスト（部品 {part}）の確定より前に"
+            uts = {u for x in before.values() for u in x["uts"]}
+            if not (ids and ids <= {n for n, _ in uts} and any((n, part) in uts for n in ids)):
+                return f"が、{after}実装を変えた（先に確定した UT の直しなら、題に UT の番号を書く）"
+            # 題の UT は全部、先に確定してある。今ある実装の直しだけを通す（新しいファイルは、次の機能の実装を先に置いた物と見分けられない）
+            if new := [f for f, st in c["files"].items() if st not in ("M", "D") and self.g.impl(f) and self.g.component(f).id == part]:
+                return f"が、{after}実装のファイル（{new[0]}{' ほか' if len(new) > 1 else ''}）を足した（題の UT の番号で通るのは、今ある実装の直しだけ）"
+            self.passed[c["sha"]] = after
+        return None
+
+    def skeleton(self, i: int) -> dict | str | None:
+        """骨組みのコミットなら、見直した確定（無ければ、認めない理由）。骨組みの題でない・骨組みを使わない部品なら None。"""
+        c = self.cs[i]
+        parts = self.parts(c)
+        if not SKELETON_TITLE.match(c["title"]) or not parts or not all(self.g.skeleton(p) for p in parts):
+            return None
+        found, lines = [], 0
+        for part in sorted(parts):
+            mine = [f for f in c["files"] if self.g.impl(f) and self.g.component(f).id == part]
+            diff = _git(self.root, "show", "--format=", "--unified=0", "--no-renames", "--no-ext-diff", "--no-textconv", "--text", c["sha"], "--", *mine)
+            added = _added(diff)
+            lines += len(added)
+            if not any(m in x for m in self.g.marks(part) for x in added):
+                return f"部品 {part} の骨組みが、未実装の印（{'・'.join(self.g.marks(part)) or '定義に無い'}）を足していない。答えを書いた実装なら、試験の確定の後に「feat: 緑 …」で入れる"
+            at = next(((d, x[part]) for d in self.cs[i + 1:] if part in (x := self.gained(d))), None)
+            if at is None:
+                return f"部品 {part} の骨組みの後に、同じ部品の試験の確定が無い。骨組みが答えを持たないことを、赤で見直せない"
+            found.append({"commit": c["sha"], "component": part, "lock_commit": at[0]["sha"], "feature": at[1][0], "uts": [f"UT-{n:03}" for n, _ in sorted(at[1][1])]})
+        return {"rows": found, "lines": lines}
+
+    def red_before(self, sha: str, n: int) -> bool:
+        """UT の番号 n の契約の試験が、sha の親にあるか。"""
+        p = subprocess.run(["git", "grep", "-l", "-z", "-I", "-F", "-e", str(n), f"{sha}^"], cwd=self.root, capture_output=True)
+        files = [x.partition(":")[2] for x in p.stdout.decode("utf-8", "replace").split("\0") if x]
+        return any(n in {u for u, _ in self.g.units(f, self.text(f"{sha}^", f))} for f in files if self.g.kind(f) == "test")
+
+
+def definition_of(root: pathlib.Path):
+    """案件の作り方の定義の読み手。無ければ None。原本と写しの中身・形まで確かめ、だめなら例外。"""
+    if (g := own_definition.own(root)) is None:
+        return None
+    from stacks import definition as D, stack
+    if not hasattr(test_lock, "own"):                     # 同期が残した前の版は、定義の試験を確定しない
+        raise D.DefinitionError("tools/test_lock.py が前の版。/sync-projects の差分を取り込む")
+    data, bad = stack.read(root / D.DEFINITION)
+    if bad:
+        raise D.DefinitionError(f"{D.DEFINITION} の形に誤りがある（{bad[0].where}: {bad[0].message}）。直して作り直す: {D.COMPILE}")
+    if json.loads((root / D.COMPILED).read_text(encoding="utf-8")) != stack.compiled(data, root / D.DEFINITION):
+        raise D.DefinitionError(f"{D.COMPILED} の中身が原本と合わない。作り直す: {D.COMPILE}")
+    return g
+
+
+def hidden_impl(root: pathlib.Path, base: str, g, had: list[str]):
+    """定義を変えた範囲で、実装かどうかを見る決め。足した・変えた定義が実装を外しても見えるように、比べる元の決めか今の定義のどちらかが実装と言えば実装と見る。"""
+    from stacks import definition as D, guards
+    if not had:
+        return lambda p: _is_impl(p) or g.impl(p)
+    try:
+        was = guards.Guards(root, D.Definition(D.expand(D.parse(_git(root, "show", f"{base}:{D.COMPILED}"), "比べる元の定義"))))
+    except (GitError, D.DefinitionError, KeyError, TypeError):      # 元の定義が読めなければ、文書と入口のほかは全部、実装と見る
+        return lambda p: not p.startswith(("docs/", "script/gn/"))
+    return lambda p: was.impl(p) or g.impl(p)
+
+
 # ---------------------------------------------------------------- 本体
 def check(root: pathlib.Path, base: str) -> dict:
     root = pathlib.Path(root).resolve()
+    g = definition_of(root)
     cs = commits(root, base)
+    order = Order(root, g, cs) if g else None
+    impl = g.impl if g else _is_impl
+    is_red = lambda p: _is_test(p, RED_DIRS)  # noqa: E731
+    is_case = lambda p: _is_test(p) or test_lock.is_web_test(p) or bool(g and g.kind(p) == "test")  # noqa: E731
     allow = allowances(root)
     items: list[dict] = []
 
@@ -309,7 +496,7 @@ def check(root: pathlib.Path, base: str) -> dict:
 
     short = lambda c: c["sha"][:7]  # noqa: E731
     touches = lambda c, pref: any(p.startswith(pref) for p in c["files"])  # noqa: E731
-    src_commits = [c for c in cs if any(_is_impl(p) for p in c["files"])]
+    src_commits = [c for c in cs if any(impl(p) for p in c["files"])]
 
     # DL1 外の輪が先（feature ごとに、単体とステップ定義を最初に足したコミットの順）
     first: dict[tuple[str, str], int] = {}
@@ -319,12 +506,17 @@ def check(root: pathlib.Path, base: str) -> dict:
                 f = _feature_of(p, top)
                 if f and st == "A" and _is_test(p):
                     first.setdefault((top, f), i)
+    for f, x in (order.locks("HEAD") if g else {}).items():      # 定義のある案件は、試験の置き場所が機能の名前を持たない。確定の一覧で引く
+        for i, c in enumerate(cs):
+            for p in x["files"]:
+                if c["files"].get(p) == "A" and (top := STEPS if p.startswith(STEPS) and is_red(p) else UNIT if g.kind(p) == "test" else None):
+                    first[top, f] = min(first.get((top, f), i), i)
     for (top, f), i in sorted(first.items(), key=lambda x: x[1]):
         if top != UNIT:
             continue
         j = first.get((STEPS, f))
         if j is not None and j > i:
-            add("DL1", f"{UNIT}{f}/", f"{f} の単体テスト（{short(cs[i])}）をシナリオのステップ定義（{short(cs[j])}）より先に足した。"
+            add("DL1", f"{LOCKS}{f}.json" if g else f"{UNIT}{f}/", f"{f} の単体テスト（{short(cs[i])}）をシナリオのステップ定義（{short(cs[j])}）より先に足した。"
                 "外の輪（シナリオの赤）から始め、内の輪（単体の赤・緑・リファクタ）へ進む", cs[i]["sha"])
 
     # DL2 テストの確定が実装より先
@@ -333,7 +525,17 @@ def check(root: pathlib.Path, base: str) -> dict:
         for p, st in c["files"].items():
             if p.startswith(LOCKS) and p.endswith(".json") and st == "A":
                 lock_at.setdefault(p[len(LOCKS):-5], i)
-    for c in src_commits:
+    bones: dict[str, dict] = {}                   # 骨組みと認めたコミット（DL8）
+    for c in src_commits if g else []:
+        i = cs.index(c)
+        found = order.skeleton(i)
+        if isinstance(found, str):
+            add("DL8", short(c), f"{short(c)}「{c['title']}」: {found}", c["sha"])
+        if found:
+            bones[c["sha"]] = found if isinstance(found, dict) else {"rows": [], "lines": 0}
+        elif why := order.early(i):
+            add("DL2", short(c), f"{short(c)}「{c['title']}」{why}。テストを書いて赤を見て、test_lock.py lock で確定してから実装する", c["sha"])
+    for c in src_commits if not g else []:
         i = cs.index(c)
         parent = f"{c['sha']}^"
         if not _tree_has(root, parent, LOCKS, r"\.json$"):
@@ -344,15 +546,38 @@ def check(root: pathlib.Path, base: str) -> dict:
         if later:
             add("DL2", c["sha"][:7], f"{short(c)}「{c['title']}」が、{'・'.join(sorted(later))} のテストの確定より前に実装を変えた", c["sha"])
 
+    # DL9 確定した試験を外せるのは、仕様の改訂か、main に入った人の承認だけ。loop_allow（AI が書ける記録）では許さない
+    touched = [(i, c["sha"]) for i, c in enumerate(cs) if any(p.startswith(LOCKS) for p in c["files"])]
+    errors, free = lock_release.history(root, touched, base, [c["sha"] for c in src_commits])
+    items += [{"code": "DL9", "where": sha[:7], "msg": f"{sha[:7]} が、{msg}", "kind": ERROR} for sha, msg in errors]
+    items += [{"code": "DL9", "where": lock_release.FILE, "msg": bad, "kind": ERROR} for bad in lock_release.working(root)[1]]
+    early = {i["where"] for i in items if i["code"] == "DL2"}
+    for i, c in enumerate(cs) if free else []:
+        if any(impl(p) for p in c["files"]) and short(c) not in early and (left := lock_release.still_free(root, free, i, f"{c['sha']}^")):
+            add("DL2", short(c), f"{short(c)}「{c['title']}」が、確定から外した試験（{left[0]}{' ほか' if len(left) > 1 else ''}）を確定し直す前に実装を変えた。"
+                "直して赤を見て、test_lock.py lock で確定し直してから実装する", c["sha"])
+
+    names = [n for f in sorted((root / FEATURES).rglob("*.feature")) for n in scenarios_in(f.read_text(encoding="utf-8"))] if g else []
+    had = _tree_has(root, base, own_definition.DEFINITIONS[0].rpartition("/")[0], r"/build-definition\.ya?ml$")
+    moved = [p for p in own_definition.DEFINITIONS if any(p in c["files"] for c in cs)] if g else []
+    if had and g is None and (beside := [(c, p) for c in cs for p in c["files"] if not p.startswith(("docs/", "script/gn/"))]):
+        add("DL3", had[0], f"作り方の定義を消した範囲で、ほかのファイル（{short(beside[0][0])} の {beside[0][1]}{' ほか' if len(beside) > 1 else ''}）も変えた。"
+            "定義が無くなると、どれが実装かを見分けられない。定義を消す変更だけを先に PR にして、人の承認を得る", target=had[0])
+    counts = hidden_impl(root, base, g, had) if moved else None
+    if moved and (beside := [c for c in cs if any(counts(p) for p in c["files"])]):
+        add("DL3", moved[0], f"作り方の定義の変更と実装の変更（{short(beside[0])}{' ほか' if len(beside) > 1 else ''}）が同じ範囲にある。"
+            "分類を変えると、どの守りが効くかが変わる。定義の変更だけを先に PR にして、人の承認を得る", target=moved[0])
+
     for c in cs:
-        tests = [p for p in c["files"] if p.startswith(TEST_DIRS) and p.endswith(".py")]
-        src = [p for p in c["files"] if _is_impl(p)]
+        tests = [p for p in c["files"] if (p.startswith(TEST_DIRS) and p.endswith(".py")) or test_lock.is_web_test(p)
+                 or g and (g.mixed(p) or g.settings(p))]
+        src = [p for p in c["files"] if impl(p)]
         # DL3 テストと実装を混ぜない
         if tests and src:
             add("DL3", short(c), f"{short(c)}「{c['title']}」がテスト（{tests[0]}{' ほか' if len(tests) > 1 else ''}）と"
                 f"実装（{src[0]}{' ほか' if len(src) > 1 else ''}）を同じコミットで変えた。赤のコミットと緑のコミットに分ける", c["sha"])
         # DL4 赤の記録
-        red_files = [p for p, st in c["files"].items() if st != "D" and _is_test(p, RED_DIRS)]
+        red_files = [p for p, st in c["files"].items() if st != "D" and (g.red(p, is_red) if g else is_red(p))]
         if red_files:
             rec = red_record(c["message"])
             if rec is None:
@@ -363,21 +588,27 @@ def check(root: pathlib.Path, base: str) -> dict:
                     + "・".join(f"{k} {rec[k]}" for k in RED_KEYS if k in rec) + "）。赤を確かめられていない", c["sha"])
         # DL6 題の形
         if src:
-            if not (GREEN_TITLE.match(c["title"]) or REFACTOR_TITLE.match(c["title"])):
+            if c["sha"] in bones:
+                pass
+            elif not (GREEN_TITLE.match(c["title"]) or REFACTOR_TITLE.match(c["title"])):
                 add("DL6", short(c), f"{short(c)}「{c['title']}」: 実装のコミットの題は「feat: 緑 <UT 番号かシナリオ>」か「refactor: …」にする", c["sha"])
             elif GREEN_TITLE.match(c["title"]):
                 ids = UT_RE.findall(c["title"])
-                if not ids and "シナリオ" not in c["title"]:
+                if not ids and not (any(n and n in c["title"] for n in names) if g else "シナリオ" in c["title"]):
                     add("DL6", short(c), f"{short(c)}「{c['title']}」: 緑にした UT 番号（UT-…）かシナリオを題に書く", c["sha"])
                 for n in ids:
-                    if not _grep_tree(root, f"{c['sha']}^", UNIT, rf"def test_UT_0*{int(n)}(_|\()"):
+                    if not _grep_tree(root, f"{c['sha']}^", UNIT, rf"def test_UT_0*{int(n)}(_|\()") and not (g and order.red_before(c["sha"], int(n))):
                         add("DL6", short(c), f"{short(c)}「{c['title']}」: UT-{n} の赤のテスト（test_UT_{n}_…）が、このコミットより前に無い", c["sha"])
+                told = any(x["code"] == "DL2" and x["where"] == short(c) for x in items)           # 確定より前に足したと言った物は、重ねて言わない
+                if not told and (more := loop_fresh.again(root, cs, cs.index(c), [int(n) for n in ids], impl, is_case)):
+                    add("DL6", short(c), f"{short(c)}「{c['title']}」が、もう緑の番号だけを題に書いて、新しい実装のファイル（{more[0]}{' ほか' if len(more) > 1 else ''}）を足した。"
+                        "新しい動きなら、先に試験を書いて「test: 赤 …」の commit を置く。動きを変えずに分けただけなら、題を「refactor: …」にする", c["sha"])
         elif red_files and not RED_TITLE.match(c["title"]):
             add("DL6", short(c), f"{short(c)}「{c['title']}」: テストのコミットの題は「test: 赤 <UT 番号かシナリオ>」にする", c["sha"])
 
     # DL5 シナリオの結び付け
     pend: list[str] = []
-    if any(touches(c, d) for c in cs for d in (STEPS, E2E, EXTERNAL, SRC, FEATURES, LOCKS)):
+    if any(touches(c, d) for c in cs for d in (STEPS, E2E, EXTERNAL, SRC, FEATURES, LOCKS)) or g and src_commits:
         ext = _external_tagged(root)
         for rel, name in unbound(root):
             if (rel, name) in ext:
@@ -392,14 +623,25 @@ def check(root: pathlib.Path, base: str) -> dict:
     # DL7 実装だけの変更の理由（知らせるだけ）
     stated = lambda c: REASON_RE.search(c["message"]) or (GREEN_TITLE.match(c["title"]) and (UT_RE.search(c["title"]) or "シナリオ" in c["title"]))  # noqa: E731
     silent = [c for c in src_commits if not stated(c)]
-    if silent and not any(touches(c, SPEC_DIRS) for c in cs) and _anchored(root):
+    if silent and not any(touches(c, SPEC_DIRS) or g and any(g.mixed(p) for p in c["files"]) for c in cs) and _anchored(root):
         for c in silent:   # 1 つに理由があっても、ほかのコミットの理由にはならない
             add("DL7", short(c), f"{short(c)}「{c['title']}」が、仕様もテストも変えずに実装（src/）だけを変えたのに、理由が書かれていない。動きが変わるなら仕様から直し"
                 "（決まりは .claude/rules/spec-anchor.md）、変わらないならコミットの本文に「仕様を変えない理由: …」の行を書く", c["sha"])
             if items[-1]["kind"] == ERROR:
                 items[-1]["kind"] = NOTICE
 
-    return {"ok": not any(i["kind"] == ERROR for i in items), "commits": len(cs), "items": items, "pending_system": pend}
+    if loose := loop_fresh.unread(root, base, cs, impl):
+        items.append({"code": "DL10", "where": loose[0], "kind": NOTICE, "msg": f"確定した試験からたどれない実装のファイルを {len(loose)} 件足した: {lock_release.names(loose)}。"
+                      "試験の無い動きを足していないかを差分で読む（ファイルの名前が、試験にも、試験からたどれる実装にも出てこない）"})
+    for sha, after in order.passed.items() if g else []:
+        items.append({"code": "DL2", "where": sha[:7], "kind": NOTICE, "msg": f"{sha[:7]}「{next(c['title'] for c in cs if c['sha'] == sha)}」は、{after}実装を変えている。"
+                      "題の UT が先に確定してあるので通した。次の機能の実装が混ざっていないかを差分で読む"})
+    for sha, b in bones.items():
+        if b["rows"]:
+            items.append({"code": "DL8", "where": sha[:7], "kind": NOTICE, "msg": f"{sha[:7]} は試験の確定より前に置いた骨組み（部品 {'・'.join(r['component'] for r in b['rows'])}。実装の {b['lines']} 行を足した）。"
+                          "ここでは印と後の確定だけを見ており、骨組みの上で試験を走らせ直していない（CI の parts の「赤の見直し」が走らせる）。試験の無い所に答えを書いていないかを差分で読む"})
+    return {"ok": not any(i["kind"] == ERROR for i in items), "commits": len(cs), "items": items, "pending_system": pend,
+            **({"skeletons": [r for b in bones.values() for r in b["rows"]]} if g else {})}
 
 
 def to_markdown(res: dict) -> str:
@@ -428,6 +670,13 @@ def main() -> int:
         res = check(a.root, a.base)
     except (GitError, OSError) as e:
         print(f"loop_check: {e}", file=sys.stderr)
+        return 2
+    except MemoryError:
+        raise
+    except Exception as e:                        # 定義が使えなければ、どれが実装かが決まらない
+        if not type(e).__module__.startswith("stacks"):
+            raise
+        print(f"loop_check: 作り方の定義が使えない: {e}", file=sys.stderr)
         return 2
     print(json.dumps(res, ensure_ascii=False, indent=1) if a.json else to_markdown(res))
     return 0 if res["ok"] else 1

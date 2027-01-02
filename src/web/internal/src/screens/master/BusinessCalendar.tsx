@@ -2,7 +2,17 @@
 // 営業日カレンダーは情報システム部、センター稼働日は物流センターの事務が直せる（DC-121）
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, todayJst, useSubmitOnce, type Action, type SectionTabsProps } from "../../../../shared";
+import {
+  MasterEntryPage,
+  SectionTabs,
+  TabPanel,
+  TableSkeleton,
+  message,
+  todayJst,
+  useSubmitOnce,
+  type Action,
+  type SectionTabsProps,
+} from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction, useDiscardConfirm } from "../../../../shared/app/discard";
 import { screenPath } from "../../../../shared/app/paths";
@@ -47,13 +57,20 @@ function useCalendar() {
   const turn = useRef(0);
 
   /** 読めなければ、出している暦と入れかけを残して、その失敗を返す。keep は保存した後と読み直し。drop の部分の入れかけだけを捨てる */
-  const load = async (year: number, center: string, keep = false, drop: readonly (keyof CalendarEdits)[] = []): Promise<unknown> => {
+  const load = async (
+    year: number,
+    center: string,
+    keep = false,
+    drop: readonly (keyof CalendarEdits)[] = [],
+  ): Promise<unknown> => {
     const asked = ++turn.current;
     setLoading(true);
     try {
       const found = await readCalendar(year, center);
       if (asked !== turn.current) return null;
-      const kept = keep ? keepCalendarEdits({ ...edits, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found) : NO_EDITS;
+      const kept = keep
+        ? keepCalendarEdits({ ...edits, ...Object.fromEntries(drop.map((part) => [part, {}])) }, found)
+        : NO_EDITS;
       setCalendar(calendar && keep ? holdCalendar(calendar, found, kept) : found);
       setEdits(kept);
       return null;
@@ -124,7 +141,12 @@ export function BusinessCalendarScreen() {
   /** 操作が保存するタブだけを最新に替え、ほかのタブの入れかけは残す */
   const refresh = (at: Calendar, action: string, result: "ok" | "reload") => {
     const { refresh: done } = saved({ dirty: changed, action, result });
-    return load(at.year, at.center, true, parts.filter((p) => done.includes(p.tab)).map((p) => p.part));
+    return load(
+      at.year,
+      at.center,
+      true,
+      parts.filter((p) => done.includes(p.tab)).map((p) => p.part),
+    );
   };
 
   const action = `${open.tab}を保存`;
@@ -210,7 +232,10 @@ export function BusinessCalendarScreen() {
             {loading && !calendar && <TableSkeleton />}
             {section && (
               <section className={styles.sheet} aria-label="暦" data-sheet="">
-                <SectionTabs {...sectionTabs} note={unregistered && (open.editable ? NOT_REGISTERED_EDITOR : NOT_REGISTERED)} />
+                <SectionTabs
+                  {...sectionTabs}
+                  note={unregistered && (open.editable ? NOT_REGISTERED_EDITOR : NOT_REGISTERED)}
+                />
                 {parts.map((p) => (
                   <TabPanel key={p.part} tabs={tabs} name={p.tab} current={tab}>
                     <div className={styles.calendar}>

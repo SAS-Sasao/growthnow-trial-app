@@ -24,13 +24,21 @@ async function lookup<Row>(
 }
 
 /** onRow は引けた行を知らせる（請求区分と締め日区分を写すため）。withType は名前の後に請求区分を添える */
-export const lookupBilling = (onRow?: (row: BillingListRow) => void, withType = false) => (input: string) =>
-  lookup(input, "billing_code", 10, searchBilling, (row) => {
-    onRow?.(row);
-    return { code: row.billing_code, name: withType ? `${row.billing_name}（${row.billing_type}）` : row.billing_name };
-  });
+export const lookupBilling =
+  (onRow?: (row: BillingListRow) => void, withType = false) =>
+  (input: string) =>
+    lookup(input, "billing_code", 10, searchBilling, (row) => {
+      onRow?.(row);
+      return {
+        code: row.billing_code,
+        name: withType ? `${row.billing_name}（${row.billing_type}）` : row.billing_name,
+      };
+    });
 
-export const billingCodePicker: CodePicker<"billing_code" | "keyword" | "billing_type", "billing_code" | "billing_name" | "billing_type" | "closing_day_type"> = {
+export const billingCodePicker: CodePicker<
+  "billing_code" | "keyword" | "billing_type",
+  "billing_code" | "billing_name" | "billing_type" | "closing_day_type"
+> = {
   definition: billingPicker,
   codeOf: (row) => String(row.billing_code),
   options: { billing_type: choicesOf(BILLING_TYPES) },
@@ -54,11 +62,20 @@ export interface ProductMatch extends CodeMatch {
 }
 
 export const lookupProduct = (input: string) =>
-  lookup(input, "product_code", 20, searchProducts, (row): ProductMatch => ({ code: row.product_code, name: row.product_name, standardPrice: row.standard_price }));
+  lookup(
+    input,
+    "product_code",
+    20,
+    searchProducts,
+    (row): ProductMatch => ({ code: row.product_code, name: row.product_name, standardPrice: row.standard_price }),
+  );
 
 type ProductPicker = typeof internalProductPicker;
 
-export const productCodePicker: CodePicker<ProductPicker["conditions"][number]["key"], ProductPicker["columns"][number]["key"]> = {
+export const productCodePicker: CodePicker<
+  ProductPicker["conditions"][number]["key"],
+  ProductPicker["columns"][number]["key"]
+> = {
   definition: internalProductPicker,
   codeOf: (row) => String(row.product_code),
   search: async (conditions, page) => {

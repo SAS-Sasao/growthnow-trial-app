@@ -95,7 +95,12 @@ function columns(offices: readonly CodeItem[], employees: readonly CodeItem[]): 
     { key: "office", header: "担当営業所", width: 150, render: (r) => nameOf(offices, r.office_code) },
     { key: "rep", header: "担当営業", width: 108, render: (r) => nameOf(employees, r.sales_rep_no) },
     { key: "closing", header: "締め日区分", width: 84, render: (r) => r.closing_day_type },
-    { key: "status", header: "取引状態", width: 100, render: (r) => r.trade_status && <StatusMark kind="取引状態" status={r.trade_status} /> },
+    {
+      key: "status",
+      header: "取引状態",
+      width: 100,
+      render: (r) => r.trade_status && <StatusMark kind="取引状態" status={r.trade_status} />,
+    },
     {
       key: "license",
       header: "販売許可の有効期限",
@@ -115,7 +120,14 @@ function columns(offices: readonly CodeItem[], employees: readonly CodeItem[]): 
   ];
 }
 
-export function useInstitutionTab(props: TabProps & { active: boolean; fromMenu: boolean; offices: readonly CodeItem[]; employees: readonly CodeItem[] }): TabView {
+export function useInstitutionTab(
+  props: TabProps & {
+    active: boolean;
+    fromMenu: boolean;
+    offices: readonly CodeItem[];
+    employees: readonly CodeItem[];
+  },
+): TabView {
   const { active, fromMenu, roles, canOpen, offices, employees } = props;
   const navigate = useNavigate();
   const list = useListSearch<Conditions, InstitutionListRow>({
@@ -137,13 +149,46 @@ export function useInstitutionTab(props: TabProps & { active: boolean; fromMenu:
 
   const moreFields = (
     <>
-      <TextField label="医療機関コード" code maxLength={10} value={cond.code} onChange={(code) => setCond({ ...cond, code })} />
-      <SelectField label="担当営業" placeholder="指定なし" options={optionsOf(employees, cond.rep)} value={cond.rep} onChange={(rep) => setCond({ ...cond, rep })} />
-      <SelectField label="締め日区分" placeholder="指定なし" options={choicesOf(CLOSING_DAY_TYPES)} value={cond.closing} onChange={(closing) => setCond({ ...cond, closing })} />
+      <TextField
+        label="医療機関コード"
+        code
+        maxLength={10}
+        value={cond.code}
+        onChange={(code) => setCond({ ...cond, code })}
+      />
+      <SelectField
+        label="担当営業"
+        placeholder="指定なし"
+        options={optionsOf(employees, cond.rep)}
+        value={cond.rep}
+        onChange={(rep) => setCond({ ...cond, rep })}
+      />
+      <SelectField
+        label="締め日区分"
+        placeholder="指定なし"
+        options={choicesOf(CLOSING_DAY_TYPES)}
+        value={cond.closing}
+        onChange={(closing) => setCond({ ...cond, closing })}
+      />
       {usesBilling ? (
-        <CodeField label="請求先" subject="請求先" value={cond.billing} onChange={(billing) => setCond({ ...cond, billing })} lookup={lookupBilling()} picker={billingCodePicker} shortPicker />
+        <CodeField
+          label="請求先"
+          subject="請求先"
+          value={cond.billing}
+          onChange={(billing) => setCond({ ...cond, billing })}
+          lookup={lookupBilling()}
+          picker={billingCodePicker}
+          shortPicker
+        />
       ) : (
-        <TextField label="請求先" hint="請求先コード" code maxLength={10} value={cond.billing} onChange={(billing) => setCond({ ...cond, billing })} />
+        <TextField
+          label="請求先"
+          hint="請求先コード"
+          code
+          maxLength={10}
+          value={cond.billing}
+          onChange={(billing) => setCond({ ...cond, billing })}
+        />
       )}
     </>
   );
@@ -170,10 +215,32 @@ export function useInstitutionTab(props: TabProps & { active: boolean; fromMenu:
         children: moreFields,
       }}
     >
-      <TextField label="医療機関名" hint="カナの一部も可" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
-      <MultiSelectField label="医療機関種別" options={choicesOf(INSTITUTION_TYPES)} values={cond.types} onChange={(types) => setCond({ ...cond, types })} />
-      <SelectField label="担当営業所" placeholder="指定なし" options={optionsOf(offices, cond.office)} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
-      <SelectField label="取引状態" placeholder="指定なし" options={choicesOf(TRADE_STATUSES.map((s) => s.value))} value={cond.status} onChange={(status) => setCond({ ...cond, status })} />
+      <TextField
+        label="医療機関名"
+        hint="カナの一部も可"
+        value={cond.keyword}
+        onChange={(keyword) => setCond({ ...cond, keyword })}
+      />
+      <MultiSelectField
+        label="医療機関種別"
+        options={choicesOf(INSTITUTION_TYPES)}
+        values={cond.types}
+        onChange={(types) => setCond({ ...cond, types })}
+      />
+      <SelectField
+        label="担当営業所"
+        placeholder="指定なし"
+        options={optionsOf(offices, cond.office)}
+        value={cond.office}
+        onChange={(office) => setCond({ ...cond, office })}
+      />
+      <SelectField
+        label="取引状態"
+        placeholder="指定なし"
+        options={choicesOf(TRADE_STATUSES.map((s) => s.value))}
+        value={cond.status}
+        onChange={(status) => setCond({ ...cond, status })}
+      />
     </SearchPanel>
   );
 
@@ -195,7 +262,9 @@ export function useInstitutionTab(props: TabProps & { active: boolean; fromMenu:
       unread={list.unread}
       rowKey={(r) => r.institution_code}
       returnKey={RETURN_KEYS.institutions}
-      onActivate={canOpen ? (r) => navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(r.institution_code)}`) : undefined}
+      onActivate={
+        canOpen ? (r) => navigate(`${screenPath("SC-06")}?code=${encodeURIComponent(r.institution_code)}`) : undefined
+      }
     />
   );
   return { search, list: table, keys: { search: submit, clear: list.clear, primary: true } };

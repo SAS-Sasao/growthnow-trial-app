@@ -86,9 +86,25 @@ export function SectionTabs({ id, label, tabs, current, onSelect, note }: Sectio
   );
 }
 
-export function TabPanel({ tabs, name, current, children }: { tabs: string; name: string; current: string; children: ReactNode }) {
+export function TabPanel({
+  tabs,
+  name,
+  current,
+  children,
+}: {
+  tabs: string;
+  name: string;
+  current: string;
+  children: ReactNode;
+}) {
   return (
-    <div role="tabpanel" id={panelId(tabs, name)} aria-labelledby={tabId(tabs, name)} hidden={name !== current} className={styles.panel}>
+    <div
+      role="tabpanel"
+      id={panelId(tabs, name)}
+      aria-labelledby={tabId(tabs, name)}
+      hidden={name !== current}
+      className={styles.panel}
+    >
       {children}
     </div>
   );

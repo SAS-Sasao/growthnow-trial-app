@@ -5,7 +5,12 @@ import { PageFrame, Zone, type FrameProps } from "./PageFrame";
 import styles from "./forms.module.css";
 
 /** PT-06 伝票型の登録 */
-export function SlipEntryPage({ header, lines, summary, ...frame }: FrameProps & { header: ReactNode; lines: ReactNode; summary?: ReactNode }) {
+export function SlipEntryPage({
+  header,
+  lines,
+  summary,
+  ...frame
+}: FrameProps & { header: ReactNode; lines: ReactNode; summary?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-06">
       <Zone name="伝票の見出し">{header}</Zone>
@@ -35,7 +40,11 @@ export function MasterEntryPage({ sections, ...frame }: FrameProps & { sections:
 }
 
 /** PT-09 メニュー。入口は本体に出すので、左のメニューは持たない */
-export function MenuPage({ notices, headerTools, ...frame }: FrameProps & { notices?: ReactNode; headerTools?: ReactNode }) {
+export function MenuPage({
+  notices,
+  headerTools,
+  ...frame
+}: FrameProps & { notices?: ReactNode; headerTools?: ReactNode }) {
   return (
     <PageFrame {...frame} headerTools={headerTools} pattern="PT-09" hideMenu>
       <div className={styles.menu}>
@@ -49,7 +58,11 @@ export function MenuPage({ notices, headerTools, ...frame }: FrameProps & { noti
 }
 
 /** PT-10 ログイン。上の帯を出さず、入力の箱を画面の中央に置く。画面の名前（h1）は箱の見出しに置く */
-export function LoginPage({ entry, result, ...frame }: Omit<FrameProps, "number"> & { entry: ReactNode; result?: ReactNode }) {
+export function LoginPage({
+  entry,
+  result,
+  ...frame
+}: Omit<FrameProps, "number"> & { entry: ReactNode; result?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-10" anonymous centered bare>
       <Zone name="入口" narrow>
@@ -86,7 +99,14 @@ export function GuidePage({
   guide,
   fill,
   ...frame
-}: FrameProps & { guide: ReactNode; anonymous?: boolean; centered?: boolean; headerTools?: ReactNode; screenId?: string; fill?: boolean }) {
+}: FrameProps & {
+  guide: ReactNode;
+  anonymous?: boolean;
+  centered?: boolean;
+  headerTools?: ReactNode;
+  screenId?: string;
+  fill?: boolean;
+}) {
   return (
     <PageFrame {...frame} pattern="PT-14">
       <Zone name="案内" fill={fill}>

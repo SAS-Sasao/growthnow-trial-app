@@ -34,7 +34,15 @@ export function stopAtHalfDate(cond: unknown): boolean {
 /** 件数が決まるまでの値（PA-02 の既定） */
 const FIRST_SIZE = 13;
 
-export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, enabled = true, fitted = false }: ListSearchOptions<C, Row>) {
+export function useListSearch<C, Row>({
+  key,
+  defaults,
+  fetch,
+  onError,
+  onStart,
+  enabled = true,
+  fitted = false,
+}: ListSearchOptions<C, Row>) {
   const [cond, setCond] = useRetainedState<C>(`${key}-conditions`, defaults());
   const [query, setQuery] = useRetainedState(`${key}-query`, { cond: defaults(), page: 1, size: FIRST_SIZE });
   const [list, setList] = useState<{ rows: Row[]; total: number; over: boolean; unread: boolean } | null>(null);
@@ -52,7 +60,10 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   /** 読み込みの失敗を知らせた後、まだ一度も読めていない */
   const told = useRef(false);
 
-  const run = async (next: { cond: C; page: number; size: number }, on: "open" | "search" | "page" | "fit" | "again" = "search"): Promise<unknown> => {
+  const run = async (
+    next: { cond: C; page: number; size: number },
+    on: "open" | "search" | "page" | "fit" | "again" = "search",
+  ): Promise<unknown> => {
     const current = ++turn.current;
     latest.current = next;
     setQuery(next);
@@ -63,8 +74,15 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
       if (current !== turn.current) return null;
       told.current = false;
       const start = (next.page - 1) * next.size + 1;
-      const kept = (on === "page" || on === "fit") && read.current?.cond === next.cond && read.current.total === found.total ? read.current.rows : [];
-      read.current = { cond: next.cond, total: found.total, rows: new Map([...kept, ...found.items.map((row, i) => [start + i, row] as const)]) };
+      const kept =
+        (on === "page" || on === "fit") && read.current?.cond === next.cond && read.current.total === found.total
+          ? read.current.rows
+          : [];
+      read.current = {
+        cond: next.cond,
+        total: found.total,
+        rows: new Map([...kept, ...found.items.map((row, i) => [start + i, row] as const)]),
+      };
       shown.current = next;
       setList({ rows: found.items, total: found.total, over: false, unread: false });
       return null;
@@ -103,7 +121,9 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
     const now = read.current;
     if (!now || now.cond !== cond) return null;
     const start = (page - 1) * size + 1;
-    const rows = Array.from({ length: Math.max(0, Math.min(size, now.total - start + 1)) }, (_, i) => now.rows.get(start + i));
+    const rows = Array.from({ length: Math.max(0, Math.min(size, now.total - start + 1)) }, (_, i) =>
+      now.rows.get(start + i),
+    );
     return rows.some((row) => row === undefined) ? null : (rows as Row[]);
   };
 
@@ -136,7 +156,9 @@ export function useListSearch<C, Row>({ key, defaults, fetch, onError, onStart, 
   const resized = () => {
     const now = latest.current;
     const size = fitting.current;
-    return size === now.size ? now : { ...now, size, page: page_for((now.page - 1) * now.size + 1, size, list?.total || 1) };
+    return size === now.size
+      ? now
+      : { ...now, size, page: page_for((now.page - 1) * now.size + 1, size, list?.total || 1) };
   };
 
   return {

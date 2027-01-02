@@ -51,7 +51,12 @@ const ShellContext = createContext<Shell | null>(null);
 
 export const NARROW = "(max-width: 720px)";
 
-export function ShellProvider({ children, menu = [], helpTo = "/help", ...settings }: ShellSettings & { children: ReactNode }) {
+export function ShellProvider({
+  children,
+  menu = [],
+  helpTo = "/help",
+  ...settings
+}: ShellSettings & { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(() => !window.matchMedia(NARROW).matches);
   // 利用者の交代・ログアウト・期限切れでは、前の人の条件を捨てる（最初の表示では捨てない）。
   // 子を描く前に消すので描画の中で行い、交代のときは子を作り直して画面の中の状態も残さない

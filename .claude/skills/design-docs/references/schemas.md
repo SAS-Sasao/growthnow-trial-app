@@ -30,7 +30,7 @@
 | `docs/02-design/08-migration/migration-mapping.yaml` | データ移行の対応表（いまの項目 → エンティティの属性） | `MAP-NNN` | data-architect | DOC-D10 1 |
 | `docs/02-design/08-migration/migration-tools.yaml` | 移行ツールの設計（ツールごとの手順・入力と出力・エラーとやり直し） | `MIG-NN`（移行設計の行を広げる） | function-designer | （DOC-D27 の元。`meta` は無くてよい） |
 | `specs/design/{業務}/entities/*.yaml` | エンティティ定義（1 ファイル 1 エンティティ） | `EN-NNN` | data-architect |
-| `specs/design/{業務}/openapi.yaml` | API 定義（OpenAPI 3.1） | `API-NNN`（`x-id`） | interface-designer |
+| `specs/design/{業務}/openapi.yaml` | API 定義（HTTP と JSON の API。OpenAPI 3.1） | `API-NNN`（`x-id`） | interface-designer |
 | `specs/design/{業務}/screens/*.yaml` | 画面の詳細（レイアウト・項目・動き・メッセージ） | `SC-NN` | ux-designer |
 | `specs/design/{業務}/rules/*.yaml` | 業務ルール（決定表） | `RL-NN` | function-designer |
 | `specs/features/{業務}/*.feature` | Gherkin のシナリオ | タグに要件 ID | spec-writer |
@@ -203,7 +203,17 @@ items:
     errors: [{when: 相手のフォルダに置けない, action: 次の回に置き直す}]   # 無いと D5 の警告
     retry: {times: 3, interval: 10 分, then: 運用の担当へ知らせる}         # 無いと D5 の警告
     fn: [FN-004]
+  - id: IF-02
+    name: 在庫照会
+    partner: 倉庫システム（架空）
+    direction: 受ける
+    method: gRPC
+    format: Protocol Buffers         # 取り決めのファイルがあるつなぎは、形の名前だけを書く
+    agreement: {file: specs/contracts/stock.proto, version: 第 3 版, owner: 倉庫システムの担当}   # 任意。取り決めのファイルがあるつなぎだけ
 ```
+
+**取り決めのファイル**（`agreement`）: 相手との間に、項目の正しい形を決めるファイル（gRPC の proto・WSDL・メッセージのスキーマなど）があるつなぎだけに書く。CSV のようにファイルの無いつなぎには書かない（方式の名前からは推し量らない）。 書ける欄は `file`・`version`・`owner`・`check` の 4 つで、ほかの名前と、関係者の一覧に無い SH の番号は D5 のエラー。欄の名前 `agreement` の打ち間違いに見える欄は、D5 の知らせ（止めない）。
+`file` はリポジトリの直下からの場所で、ファイルが無いと D5 の警告。`version`・`owner`（管理する人。役割の名前か SH の番号）は任意。書くと、IF 詳細設計書の概要の「ファイル・電文の形」の下に「取り決めのファイル」（ファイルの名前・版・管理する人）と「設計書との照合」の 2 行が出る。照合の仕方が「取り決めのファイルが変わるたびに、項目の対応の表と見比べる」と違う案件は `check` に書く（日付は書かない）。
 
 ## テストの段（内部結合・外部結合・総合）
 
@@ -217,7 +227,7 @@ JSTQB の呼び名では、内部結合がコンポーネント統合テスト�
 | テスト目的 | 部品どうしの受け渡し（引数・表の状態・画面の遷移）が設計どおりか | 相手の形式・文字コード・件数・相手の異常・再送・二重の受け取りで、相手と食い違わないか | 業務の担当が業務の手順どおりに使って、業務の終わり（outcomes）に行き着くか。非機能（応答の時間・同時の利用）も見る |
 | テストベース | 画面一覧の遷移（`next`）・業務フローの機能の受け渡し・CRUD・API 一覧・方式設計 | 外部 IF 一覧・IF 詳細設計書（`format`・`method`・`errors`・`retry`・`direction`）と相手の連携の仕様書 | 業務要件の業務フロー（`flow`・`outcomes`）と総合テストの観点表（DOC-T02） |
 | 欠陥と故障の例 | 受け渡しの項目の取り違え・状態の更新の漏れ・画面の遷移の切れ | 桁・区切り・文字化け・件数の上限超え・再送で 2 重に取り込む・相手の停止で止まったまま | 業務の途中で先に進めない・業務をまたぐと金額や状態が合わない・ピークの件数で遅い |
-| アプローチと責務 | 開発側。外の相手は模擬（スタブ。`EXTERNAL_IF_MODE=stub`）。自動のテスト（`tests/steps`・`tests/e2e`）で変更ごとに回す | 開発側と相手の持ち主。相手の検証環境（無いときだけ理由つきの模擬）でつなぐ日を相手と決めて回す（`tests/external`・`EXTERNAL_IF_MODE=partner`） | 開発側のテストの担当（独立したチームが望ましい）と業務の担当。本番に近い環境・データで、業務の手順どおりに通す。手で回す分は成績書（Excel）に記入する |
+| アプローチと責務 | 開発側。外の相手は模擬（スタブ。`EXTERNAL_IF_MODE=stub`）。自動のテスト（`tests/steps`・`tests/e2e`）で変更ごとに回す | 開発側と相手の持ち主。相手の検証環境（無いときだけ理由つきの模擬）でつなぐ日を相手と決めて回す（`tests/external`・`EXTERNAL_IF_MODE=partner`）。相手の環境の前は、原本から作る相手の模擬で先に回す（`EXTERNAL_IF_MODE=mock`。下の「相手の模擬」） | 開発側のテストの担当（独立したチームが望ましい）と業務の担当。本番に近い環境・データで、業務の手順どおりに通す。手で回す分は成績書（Excel）に記入する |
 
 ### 段ごとのシナリオの導き方（設計の原本の行 → 要るシナリオ。`tools/level_cover.py` が数える）
 
@@ -228,7 +238,7 @@ JSTQB の呼び名では、内部結合がコンポーネント統合テスト�
 | 内部結合 | （上の 2 つで、IT が両方の ID を持つが `links` に無いもの） | — | 「両方を含むが、通るかは未確認」。設計の承認でエラー | LV1.未確認 |
 | 外部結合 | 外部 IF（`interfaces.yaml`）1 本 | 1 本以上 | その IF を `interfaces` に持つ XT | LV2 |
 | 外部結合 | 外部 IF の観点（下の表）1 つ | パターン 1 つ以上 | その XT のパターンの `aspect` | LV2 |
-| 外部結合 | 外部 IF の相手 1 つ | 相手と環境の行 1 つ | `partners` の `environment`・`window`・`schedule`・`data`・`ready` | LV2 |
+| 外部結合 | 外部 IF の相手 1 つ | 相手と環境の行 1 つ（2 行以上はエラー） | `partners` の `environment`・`window`・`schedule`・`data`・`ready` | LV2 |
 | 総合 | 業務フロー（`processes`。機能を使う手順のあるもの）1 本 | 1 本以上 | その業務を `processes` に持ち、パターンの `steps` の `flow` でその業務の手順を通す ST | LV3 |
 | 総合 | 業務フローの終わり（`outcomes`）1 つ | パターン 1 つ以上 | パターンの `outcomes` に `BP-NN#OC-N`（1 つのパターンに同じ業務の終わりは 1 つまで。2 つ並べるとエラー）と、その業務の手順の `steps` | LV3 |
 | 総合 | 業務フローの分岐（判断の手順の `branch`）1 本 | 求めない（中間の判断） | 通っていない分岐を `--counts` と検査の情報で数える | LV3（情報） |
@@ -257,8 +267,84 @@ CRUD（`crud.yaml`）のある案件では、機能の受け渡しのうち、�
 
 - 受け入れのシナリオ（`specs/features/`）に段のタグを 1 つだけ付ける: `@外部結合`・`@総合`。タグの無いシナリオは内部結合（`@内部結合` と書いてもよい）。2 つ付けるのはエラー（LV4）
 - 仕様の `scenarios` に書いたシナリオのタグは、仕様の段と合わせる（IT はタグなしか `@内部結合`・XT は `@外部結合`・ST は `@総合`。食い違いはエラー。LV4）。`@外部結合`・`@総合` のシナリオは、その段の仕様のどれかの `scenarios` に書く（無ければ警告）
-- ステップ定義の置き場: 内部結合は `tests/steps/<feature>/`（画面を通すものは `tests/e2e/`）、外部結合は `tests/external/<feature>/`（相手の検証環境があるとき `EXTERNAL_IF_MODE=partner` で回す。ほかは理由つきで飛ぶ。契約のテスト U4 の範囲の外）、総合を自動にするときは `tests/e2e/`
+- ステップ定義の置き場: 内部結合は `tests/steps/<feature>/`（画面を通すものは `tests/e2e/`）、外部結合は `tests/external/<feature>/`（本物の相手は `EXTERNAL_IF_MODE=partner`、相手の模擬は `EXTERNAL_IF_MODE=mock` で回す。ほかは理由つきで飛ぶ。契約のテスト U4 の範囲の外）、総合を自動にするときは `tests/e2e/`
 - 回す: `uv run pytest -m 内部結合`・`-m "not 外部結合"` のように目印で選べる（`pyproject.toml` の markers）
+
+### 相手の模擬（相手とつなぐ前に外部結合を回す）
+
+相手の検証環境が出るまで、外部結合のシナリオを相手の模擬で回す。模擬は外部 IF の原本（`interfaces.yaml`。外部 IF 一覧 DOC-D15・IF 詳細設計書 DOC-D25）から道具で作り、手で直さない。方法の台帳は MT-TS-16。
+
+```bash
+uv run python tools/partner_mock.py plan     # IF ごとの模擬の種類と、観点ごとの起こし方（書かない）
+uv run python tools/partner_mock.py write    # tests/external/mocks/ に見本・WireMock の対応・README、docker/partner-mock/ に compose.yaml を書く
+uv run python tools/partner_mock.py check    # 作ってある模擬が、今の原本から作り直した物と同じか
+docker compose -f docker/partner-mock/compose.yaml up -d
+EXTERNAL_IF_MODE=mock uv run pytest tests/external   # 模擬の相手で回す（本物の相手は EXTERNAL_IF_MODE=partner）
+curl -X POST http://127.0.0.1:8080/__admin/scenarios/reset   # 再送の見本を、もう 1 度最初から失敗させる（回すごとに戻す）
+```
+
+模擬が原本のとおりに動くかは、`uv run python tools/partner_mock_try.py` で確かめる（Docker と sftp の命令が要る）。一時フォルダに 2 組を作って別の名前・空いている口で起こし、ファイルの受け渡し・パスの一致・遅延と切断・再送を 1 回ずつ見て、必ず止める。案件のファイルと、ふだん起こしている組には触らない。
+
+テストの確定との関係: 道具が作った物は、確定（`test_lock.py`）の指紋を取らない。仮の値を決めて作り直しても、アプリが見本を取り込んで消しても、確定の検査は通る。そのかわり `partner_mock.py check` と案件の検査（LV2）が、置き場の中身を原本から作り直した物とファイルの集まりごと照らし、書き換えた物・足りない物・道具が作っていない物をエラーにする。通すのは、受けるファイルの IF の見本をアプリが消した・同じ IF の置き場の中（`done/` など）へ中身のまま移した・送るファイルの IF の置き場に置いた、の 3 つだけ。人が作った見本は模擬の置き場に足さず、試験の側（`tests/external/<feature>/`）に置く（今までどおり指紋を取る）。
+
+同じ PC のほかの案件: compose の組の名前は、案件（`project.yaml` の repo と name）ごとに違う。口の番号は環境変数（`MOCK_PORT_API`・`MOCK_PORT_SFTP`・`MOCK_PORT_PROXY`・IF ごとの `MOCK_PORT_IF_NN`）で変える。つながるのはいつもこの PC からだけ（127.0.0.1）。
+
+| 外部 IF の方式 | 模擬（Docker。版は固定） | 観点の起こし方 |
+|---|---|---|
+| ファイルで受け渡す（CSV・固定長・EDI・SFTP など） | SFTP の置き場（atmoz/sftp） | 受ける IF: 置き場に見本（正常・形の誤り・決めた文字コードで読めない崩れ・0 件・上限を超える件数・同じ中身の 2 つ）を置く。送る IF: 置かれたファイルを取り出して形・文字コード・件数を確かめる |
+| こちらから呼ぶ API | WireMock の対応 | 要求の頭 `X-Mock-Case` で 正常 200・形の誤り 400・接続断・時間切れ・決めた回数だけ 503 の後に 200・外字の応答 を返す |
+| 相手から呼ばれる API | 要求の見本（JSON） | 相手の代わりに正常・形の誤り・二重・外字の要求を送る |
+| どれも | 間に挟む代理（Toxiproxy） | IF ごとの口に latency（遅延）・timeout（応答なし）・reset_peer（切断）を足し、外して戻す |
+
+使う道具（2027-01-02 に GitHub・Docker Hub・ghcr.io で確かめた。像は digest で固定する。`templates/standards/partner-mock-images.yaml`）:
+
+| 道具 | ライセンス | 最後の更新 | 既定にするか |
+|---|---|---|---|
+| WireMock 3.13.3 | Apache-2.0 | 2026-12-15 に 3.13.3 を公開。リポジトリの最後の push は 2026-12-28 | する（API の相手） |
+| Toxiproxy 2.13.0 | MIT | 2026-10-14 に 2.13.0 を公開。最後の push は 2026-12-29 | する（遅延と切断） |
+| atmoz/sftp | MIT | 2026-12-09（Debian trixie に上げた）。その前の commit は 2024-09-14 で、2 年あまり止まっていた。版の名前を出さず、タグ `latest` は 2024-07 の像のままなので、2026-12-23 の像を digest で固定する（付いているタグが無いので、取れなくなったら新しい digest に替える。amd64 だけ） | する（ファイルの相手）。また 1 年を超えて止まれば SFTPGo に替える |
+| SFTPGo（drakkan/sftpgo）v2.8.0 | AGPL-3.0 | 2026-12-08 に v2.8.0 を公開。最後の push は 2027-01-01 | しない（代わりの候補）。更新は最も多いが、ライセンスが AGPL-3.0 で、改変して配るときの決まりが重い（像をそのまま使う分の扱いは未確認）。設定も atmoz/sftp の 1 行より重い |
+| linuxserver/openssh-server | GPL-3.0 | 2027-01-01 に公開 | しない。毎週作り直されるが、SFTP の置き場の作り（利用者の家が /config）が atmoz/sftp と違い、見本の置き方を作り直すことになる |
+| Prism v5.16.0 | Apache-2.0 | 2026-07-17 に v5.16.0 を公開。最後の push は 2026-12-31 | しない（下の理由） |
+| Pact（pact-js v17.1.6） | 未確認（GitHub の表示は NOASSERTION） | 2026-12-22 に v17.1.6 を公開 | しない（下の理由） |
+
+選んだ理由（出典は台帳 MT-TS-16）: WireMock は遅延と接続の異常を JSON で決められ、Docker で動く。Toxiproxy は相手の種類（SFTP・HTTP）によらず遅延と切断を足せる。atmoz/sftp は 1 行で置き場を立てられる。Prism（OpenAPI の定義から模擬を作る）は、相手が OpenAPI を出すときの API の模擬の代わりにする（遅延と接続断の機能は未確認）。Pact（契約のテスト）は、相手のチームも Pact を使うときに限る（公式の文書は、相手が使わない API・公開の API には向かないとする）。外部結合の相手は別の会社のシステムなので既定にしない。
+
+原本に無い値: 文字コード・件数の上限・見出しの行・改行・項目の型・API のパス（IF に `path` を足せば使う）・メソッド・エラーの番号などが原本で 1 つに決まっていなければ、道具は仮の値を置き、`plan`・`write` の出力と README に「仮に置いた値 N 件（外部 IF M 本のうち K 本）」と、外部 IF ごとの中身・理由を出す。「未定」「仮」「候補」と書いた欄、候補が 2 つある欄、道具の知らない語が混ざった句は、決まっていないと読む。読んだ値も、元の文と並べて `plan` と README の IF ごとの節に出す。相手と決めて原本に書き、作り直す。
+
+決まっていると読む書き方:
+
+| 項目 | 読む欄 | 読む書き方 | 読めないとき（仮） |
+|---|---|---|---|
+| 受け渡しの手段 | `method` | ファイル（SFTP） | SFTP の置き場を作る |
+| 文字コード | `method`・`format`・`note` | Shift_JIS・CP932・EUC-JP・UTF-8（BOM なし）・UTF-8（BOM あり） | 書いてある物か UTF-8。UTF-8 は BOM の有無まで要る |
+| ファイルの形 | 同じ | CSV・TSV・CSV（区切りはタブ） | CSV |
+| 見出しの行 | 同じ | 見出しの行あり・見出しの行なし | あり |
+| 改行コード | 同じ | 改行は CRLF（CR+LF）・LF・CR | CRLF |
+| 件数の上限 | `format`・`frequency`・`note` | 1 回の上限 500 件・500 件まで（1 日の件数と平均は読まない） | 10,000 件。見本は 100,000 行まで |
+| 項目の型 | `fields` の `type` | string(20)・int・int(5)・decimal(9,2)・enum(登録,確定) | 文字か YYYY-MM-DD の日付 |
+| API をどちらが呼ぶか | `method`・`format`・`note` | こちらから呼ぶ・相手から呼ばれる（送る IF は、書かなければこちら） | 受ける IF は相手（GET だけ書いてあればこちら） |
+| 本文の形・メソッド | 同じ | JSON・GET などの 1 つ | JSON・どれでも受ける |
+| パス | `path` | `/orders`・`/orders/{id}`（`{…}` は区切り 1 つ分の何の値でも）・`/orders?kind=1` | `/IF-NN`（`:id`・`<id>`・`*` は読めない） |
+| 再送の回数 | `retry.times` | 1〜20 の数 1 つ | 1 回 |
+| 置き場とファイルの名前 | ファイルの IF の `key`・`path` | 読まない（書いてあれば仮と出す） | `/IF-NN` の下。見本は `normal.csv` など |
+
+模擬が読まない欄: `errors` は要る観点にだけ使い、中の数は読まない。`retry` の `interval`・`then`、項目の `required`・`to`・`convert`、`name`・`partner`・`fn`・`inquiry`・`decided_by`・`apis`・`rerun` は模擬の中身に効かない。ほかの欄に書いてあれば「読めない欄」として仮に出す。`note` と `frequency` の読めない句は、README の IF ごとの節に「模擬に入れていない文」として並べる。
+
+模擬で回した記録は、パターンの `ran` に `{with: 模擬, date: 回した日, result: 合格}` で足す（書き方と数え方は下の external-tests.yaml）。pytest の終わりの要約と CI の要約にも「外部結合 模擬の相手で回した N 本…本物の相手では未実施のまま」が出る。
+
+模擬で確かめられること・確かめられないこと:
+
+| | 中身 | 確かめ方 |
+|---|---|---|
+| 確かめられる | こちらの作りの正常の流れ（作る・置く・取る・取り込む） | 模擬で、毎回同じ見本で回す |
+| 確かめられる | 形の誤り・文字コードの崩れ・0 件・上限を超える件数・二重の扱い | 本物の相手では作りにくい誤りの見本を、模擬で何度でも置く |
+| 確かめられる | 相手の異常（つながらない・切れる・時間切れ・置けない）と再送 | Toxiproxy と WireMock で、決めた回数・時間だけ起こす |
+| 確かめられない | 相手の実際の振る舞い（項目の解釈・コードの置き換え・相手の業務の判断） | 模擬は IF の設計から作るので、設計の誤りや相手の仕様書との食い違いは模擬でも同じに誤る。本物の相手で回す |
+| 確かめられない | 相手の性能（応答の時間・処理できる件数・混む時間帯） | 模擬の遅延は決めた値を返すだけ。本物の相手か、相手が出す値で確かめる |
+| 確かめられない | 認証と鍵の運用（鍵の発行・期限・入れ替え・接続元の許可） | 模擬は固定の鍵とパスワード。運用は相手と手順を合わせて確かめる |
+| 確かめられない | 相手の環境の設定（置き場の権限・ファイルの消し方・文字コードの設定） | 本物の置き場の設定は、相手とつなぐ日に確かめる |
+| 確かめられない | 相手の止まり方と戻り方（計画の停止・障害の後の再開） | 相手の停止の連絡と再開の手順は、運用の取り決めで確かめる |
 
 ### 外す（理由つき）
 
@@ -300,6 +386,25 @@ items:
 `links` は、そのパターンが通すつなぎ（画面の遷移 `SC-NN→SC-NN`・機能の受け渡し `FN-NNN→FN-NNN`）。両端はそのシナリオの `screens`・`fn` に書く。
 `links` に無いつなぎは、両方の ID を並べても「通るかは未確認」（LV1.未確認）と数える。
 手順（`steps`）は文の list で書く。`links` は手順の中でなく、パターン（かシナリオ）に書く。手順の中に書いた `links` は数えない。
+
+テストのエビデンスで手順ごとに取る物（ログ・DB の前後）は、パターンの任意の欄 `evidence` に書く（backlog 350。
+要る所のログと DB の記録は道具が取る）。書いた手順だけを取る。書かないパターンは、
+シナリオの `fn` が CRUD マトリックスで作る・直す・消す表を全部の手順の前後で取り（条件が無いので主キーの新しい 20 行だけ）、ログも取る。
+欄の表には条件 `where` を必ず書く。取り方と伏せる列は build-loop の `references/evidence.md`。手順の番号が無い・表がエンティティ定義に無い・
+条件が無いと `tools/evidence_book.py check` の誤り。
+
+```yaml
+items:
+  - id: IT-01
+    patterns:
+      - id: P1
+        name: 与信の内に収まる
+        steps: [ログインする, 数量 1 で登録する]
+        expected: [受注が確定になる]
+        evidence:                    # 任意。手順ごとに取る物（書いた手順だけ）
+          - {step: 2, db: [{table: order_header, where: "order_no = 'J00000001'"}], log: true}
+          # 画面の無い手順は screen: false（無ければ、どの手順にも画面を求める）
+```
 
 移行ツールのつなぎ（抽出から照合まで）も結合テストのシナリオにする（2026-12-20。オーナー指摘「設計の中に移行ツールの設計が入っていないかも」）。
 `kind: 移行` とし、`migration` に通す移行ツールの ID（`MIG-NN`）を書く。どのシナリオでも通らない移行ツールは Z5 の警告（設計の承認ではエラー）、
@@ -358,6 +463,10 @@ items:
 | `note` | 補足（任意） | 不合格の原因・課題の番号など |
 
 記録は回した順に下へ足す（同じ日に何度回してもよい。日付で並べ替えない）。いちばん下の本物の記録が今の状態で、`tools/level_cover.py --counts` は外部結合のパターンを、それが合格なら済み、不合格なら不合格、本物の記録が無ければ未実施と数える。どの行か（模擬の行も）に、日付が無い・実在しない日付・結果が無い・日付が前の行より戻る・ほかのキー・`with` と `result` のほかの値があれば、そのパターンは済みに数えず「記録の不足」とし、`ran の N 行目` を付けたエラー（LV2）にする。模擬で回した分は済みに数えない。
+
+本物の記録は、シナリオが通す外部 IF の全部が、`partners` の `environment` で `相手の検証環境` か `本番の相手` のときだけ数える。`模擬`・未定・ほかの語が 1 本でもあれば「記録の不足」とエラー（LV2）になる（環境を回した所に直すか、模擬で回したなら `with` を `模擬` に直す）。
+
+本物の相手では回さないと決めたパターンは、`mock_only` に理由（8 字以上。なぜ回せないかと、根拠の決定・問合せの番号）を書く。理由にならない文は警告になる。模擬で合格した分も `mock_only` を書いた分も、未実施から引かない。`--counts` と外部結合テスト仕様書の注記は、未実施の内訳（模擬で合格・模擬で不合格・相手か日付・結果が読めない記録・模擬でもまだ。うち模擬だけと決めた数）と、模擬で合格のうち仮の値のある外部 IF を通る数を出す。
 
 ## system-tests.yaml（総合テスト。基本設計で決める）
 
@@ -479,11 +588,12 @@ er_layout:                           # 任意（無ければ道具が並べる�
 ```yaml
 # architecture.yaml（全体図の diagram は要件の architecture.yaml と同じ形。設計に合わせて描き直す）
 meta: {title: 方式, renders_to: [{doc: DOC-D01, part: "1"}]}
+http_api: true                      # 任意。システムの API が HTTP でない案件（gRPC・メッセージなどだけ）は false
 diagram:
   layers: [{id: L1, name: アプリ, components: [{id: api, name: 業務の API, tech: TS-02}]}]
   flows: []
 containers:
-  - {name: api, tech: FastAPI, responsibility: 受注の API}
+  - {name: 業務の API, tech: FastAPI, responsibility: 受注の API}
 crosscutting: [{topic: 認証, decision: ""}, {topic: ログ, decision: ""}]
 data_protection: []                 # 異常とデータの保護（下の節。DOC-D01 の 6 章）
 sizing: [{item: 受注の件数, value: "1 日 300 件", nf: NF-02}]
@@ -494,9 +604,18 @@ items:
   - id: MD-01
     name: order
     layer: domain                   # domain / application / adapter
+    container: 業務の API            # 任意。このモジュールが入る構成要素（方式の containers の name か label）。2 つ以上なら並び
+    # component: api                # 任意。作り方の定義（build-definition.yaml）の部品の id。単体テストを持つ部品が 2 つ以上あるときだけ書く
     depends_on: []                  # 依存の向き（domain は何にも依存しない）
     classes: [{name: Order, kind: 集約, term: TM-001}]
 ```
+
+**構成要素**（modules.yaml の `container`）: 書いた名前が 2 種類以上あると、モジュール設計書 1 章の「モジュール」の次に「構成要素」の列が出る（名前は方式設計書 1 章と同じ字。1 つだけの案件には出ない）。
+書くなら全部の行に書く。一部の行だけに書くと D26 のエラー、構成要素に無い名前は D26 の警告（列を出すかの数には入れない）。方式の図の `kind` が screen・app・api・batch・queue の要素が 2 つ以上あるのに 1 つも書いていないと、D26 の知らせが出る（止めない）。
+`component`（作り方の定義の部品の id）とは別の欄で、`component` はテストの部品を決め、`container` は客先の設計書に出る名前を決める。
+
+**HTTP の API が無い案件**（architecture.yaml の `http_api: false`）: API 一覧（DOC-D16）の 2 つの章の表が「該当なし」になる。取り決めのファイル（`agreement`）があるつなぎが 1 つ以上あれば、1 章の表の下に、一覧は外部 IF 一覧・項目は IF 詳細設計書に示す旨の 1 文も出る。HTTP でない API は外部 IF（`interfaces.yaml`）に書く。
+API の定義に操作が 1 つも無いのに `http_api` が false でないと D26 の知らせ（止めない）、false なのに操作がある・外部 IF が無いと D26 の警告（1 文は出ない）。
 
 ## 異常とデータの保護（architecture.yaml の data_protection。2026-12-21 追記。オーナー指摘「楽観ロックするの？悲観ロックするの？」）
 
@@ -553,12 +672,34 @@ data_protection:
 
 ```yaml
 meta: {title: 技術スタック（確定）, renders_to: [{doc: DOC-D01, part: "2"}]}
+fit_required: true                     # 全部の行に fit を求める印。新しい案件では消さない
 items:
-  - {id: TS-03, layer: RDB, choice: PostgreSQL 17, status: 確定, version: "17", decided_by: [DC-004], nf: [NF-13]}
-  - {id: TS-07, layer: 帳票, choice: TBD, status: 確定, inquiry: [INQ-031]}   # 新しく決めたもの（新しい ID）
+  - {id: TS-03, layer: RDB, choice: PostgreSQL 17, status: 確定, version: "17", fit: {tech: [postgresql@17], at: [aws-rds]}, decided_by: [DC-004], nf: [NF-13]}
+  - {id: TS-07, layer: 帳票, choice: TBD, status: 確定, fit: {none: 未決（INQ-031）}, inquiry: [INQ-031]}   # 新しく決めたもの（新しい ID）
 ```
 
+`tools/tech_fit.py` が、行の `fit` の欄だけを読んで、技術が置き場所で動くかを対応の表と照らす。`choice`・`version` の文では、止める・通すを決めない。`fit` は `uv run python tools/tech_fit.py draft` で下書きを出し、確かめて書く（要件の案にも書く）。値は `templates/standards/tech-fit.yaml` の `techs`・`places` の番号で、どれも並びで書く。1 行に書くのは、技術（`tech`）・置き場所（`place`）・どちらでもない理由（`none`）のどれか。
+
+| 欄 | 意味 | 例 |
+|---|---|---|
+| `fit.tech` | この行の技術。`番号@版` の形で、版を 1 つに決めて書く（範囲・「または」・`latest` は誤り。SQLite のような組み込みの DB だけは版を省ける） | `fit: {tech: [spring-boot@4.2, java@21]}` |
+| `fit.at` | この行の技術を置く場所。書かなければ、原本に出る置き場所の全部と照らす | `fit: {tech: [java@21], at: [aws-ecs]}` |
+| `fit.place` | この行が表す置き場所 | `fit: {place: [aws-ecs, aws-rds]}` |
+| `fit.none` | 技術でも置き場所でもない行の理由 | `fit: {none: 認証の仕組み}` |
+| `other` と `fit.name` | 表に無い技術・置き場所と、その名前。結果は必ず未確認になる | `fit: {tech: [other], name: COBOL 2014}` |
+| `fit.accept` | 使えない組を、決定の記録で通す。後の決定の `supersedes` で取り消された番号では通らない | `fit: {tech: [sqlite], at: [vercel], accept: [{tech: sqlite, at: vercel, decision: DC-012}]}` |
+
+`fit` の無い行・空の `fit`・表に無い番号・知らない欄は、設計の凍結で止まる（TF1）。要件の案と設計の確定の**どちらかに** `fit_required: true` があれば、全部の行に `fit` が要る（片方で書き忘れても外れない）。どちらにも無い案件（前の版から来た物）では、`fit` の無い行は件数を知らせるだけで、止めない。使うときは全部の行に `fit` を書いてから、両方の原本にこの印を足す。
+
+求めるのをやめるときは、両方を `fit_required: false` にし、どちらかに `fit_off: {reason: 外した理由, approved_by: 承認した人の名前}` を書く。書かないと、`false` にしただけで凍結が止まる。印があるのに設計の原本がファイルごと無いとき、印を `meta` や行の中に書いたとき・似た名前で書いたときも止まる。
+
+## build-definition.yaml（作り方の定義）
+
+`docs/02-design/00-architecture/build-definition.yaml`。部品を、どの技術で、どこに置き、どう走らせるかを書く。同梱の組み合わせ（裏側が Python、画面が React、DB が PostgreSQL）だけの案件には要らない。要るかの見分け・書く順・人の承認は `.claude/rules/build-definition.md`。欄の一覧と意味は `uv run python tools/stacks/stack.py fields` で出る。守りが読む `build-definition.json` は `compile` が作るので、手で書かない。客先の文書には出ない。
+
 ## entities/*.yaml（エンティティ定義。DDL はここから生成する）
+
+`tools/gen_ddl.py` が作る DDL は PostgreSQL の書き方である。ほかの DB では、表の作成の文を案件が部品の根の下に持ち、作り方の定義の `own_ddl` に場所と理由を書く（書くのは `env-engineer`。設計とは照らさない）。
 
 ```yaml
 id: EN-001
@@ -582,7 +723,7 @@ states:                              # 状態の遷移（単体テスト仕様�
 
 型は `string(n)`・`integer`・`bigint`・`decimal(p,s)`・`date`・`timestamp`・`boolean`・`enum(a,b,…)`。名前を変えるときは `renamed_from: 古い列名` を書く。
 
-### データ設計の標準（2026-12-21 追記。`templates/standards/data.yaml`・`tools/data_std.py`・spec_check の D9〜D15・D25）
+### データ設計の標準（2026-12-21 追記。`templates/standards/data.yaml`・`tools/data_std.py`・spec_check の D9〜D15・D25・D33・D34）
 
 オーナー指摘「エンティティやカラムが明らかに少ない。受注のステータスは何で管理するの？なんの商品を登録したの？」「共通のカラムはどのテーブルでも持つべき」「履歴が必要なテーブルは絶対ある」「テーブル名なのに『受注の明細』はない、名詞にするべき」「第 3 正規化まで考えるとテーブル数明確に足りなくね？」。上の例は形を示すための短いもので、実際の設計は次の決まりに従う。
 
@@ -596,7 +737,8 @@ history: {way: 履歴テーブル}         # 履歴テーブル / 版の行（co
 attributes:
   - {name: 受注番号, column: order_no, type: string(20), pk: true, fk: EN-001.order_no}
   - {name: 行番号, column: line_no, type: integer, pk: true}
-  - {name: 商品, column: item_code, type: string(13), required: true, fk: EN-004.item_code}
+  - {name: 商品, column: item_code, type: string(13), required: true, fk: EN-004.item_code, master_values: {keep: [商品名], into: [確定時の商品名], when: 受注が確定した時, reason: 済んだ受注を当時の名前で確かめるため}}
+  - {name: 確定時の商品名, column: confirmed_item_name, type: string(100)}   # 残す先。理由は master_values に書いたので snapshot は要らない
   - {name: 数量, column: qty, type: integer, required: true}
   - {name: 単価, column: unit_price, type: "decimal(10,0)", required: true, snapshot: 受注の時点の契約単価を残す（後で契約単価が変わっても受注の金額は変えない）}
   - {name: 状態, column: status, type: "enum(登録,保留,確定,出荷指示済,一部出荷,出荷済,請求済,返品,取消)", required: true}   # 値は業務要件の状態の並びと同じ言葉。状態の単位が明細なら明細に持つ
@@ -615,12 +757,39 @@ attributes:
 | 物理名（`table`） | 論理名（`name`）と 1 対 1。英小文字のスネークケース（`[a-z0-9]` と `_`）・単数形。「〜ヘッダ」は `_header`、「〜明細」は `_detail` で、対になる 2 つは接尾の前をそろえる（`order_header`・`order_detail`、`invoice_header`・`invoice_detail`。`lines` で明細を表さない）。英単語は略さない（`cust`・`qty` は使わない）。`m_`・`t_` を付けない。DB の予約語 1 語だけにしない（利用者は `app_user`）。同じ業務の語にはいつも同じ英単語を当てる。末尾は区分 `type`・種別 `kind`・分類 `category`・記録 `log`。明細の下の表は親の物理名に語を足す（`order_detail_lot`）。ローマ字は使わない。63 バイト以内（`_history` 等を足した名前も）。命名規則表の原本は `templates/standards/data.yaml` の `naming.table` | D11.物理名: 決まりに合わない・ヘッダと明細が対でない（中）・2 つの表の物理名が同じ（履歴テーブル・大文字小文字だけの違いを含む）・DB に作る名前が 63 バイトを越える（エラー） |
 | 網羅 | 概念のエンティティ → 論理のエンティティ（作らないものは `crud.yaml` の `concepts_excluded: [{id: CE-NNN, reason: …}]`）。業務の状態（業務要件の `states`）→ 状態の列（enum の値か、コードの表への外部キー） | D12（警告） |
 | 正規化 | 第 3 正規形まで。繰り返しの列は明細に分ける。外部キーで引けるマスタの属性を写さない（写すなら `snapshot: 理由`） | D13（警告。第 2 正規形と名詞の抜けは design-reviewer のデータの観点） |
+| 残す値と今の値 | 伝票（トランザクション）がマスタ・コードを指す項目ごとに、その時点の値を残すか、今のマスタの値を出すかを `master_values` に 1 回だけ書く。書き方は下の「残す値と今の値」 | D33: 決めが無い（低。知らせるだけ）・書き方の誤り・残す先がそのマスタを指していない（エラー）。D34: 残すと決めた値を今のマスタから出している（高。作業中は警告、設計の承認で止まる。登録中の所と書式の文は知らせるだけ） |
 | ER | 全エンティティに主キー。関連は外部キー。孤立するなら `standalone: 理由`。線の端と置き場所は下の「ER 図の線と置き場所」 | D14: 主キー・外部キーの先（エラー）・孤立・置き場所の欄の形・知らない ID・図に出ないエンティティ・根拠の無い `at_least_one`（警告）。D14.線: 図に残った線の交わりの数（低） |
 | 規模の目安 | 属性（共通カラムを除く）がトランザクション 5・マスタ 3 より少ない（仮の目安。根拠は標準のファイル）・業務が使う概念のエンティティより論理のエンティティが少ない | D15（警告） |
 | 番号の採り方 | 機能の段・方式の文で「DB のシーケンスで取る」「採番の表から取る」と書いた番号は、属性に `numbering: {way: シーケンス, format: 番号の形}` か `numbering: {way: 採番の表, table: EN-NNN, format: …}` を書く。シーケンスは gen_ddl が `CREATE SEQUENCE {table}_{column}_seq` を出す（数の列は既定の値が nextval）。欠番を許さない番号は採番の表（番号の種類〈主キー〉・次の値。名前は「採番」）を案件のエンティティとして作り、同じトランザクションで行を悲観ロックで取って 1 足す。文字の番号は `format` に桁・前ゼロ・年を含むかを書く | D18: 文に書いた番号に numbering が無い・採番の表のエンティティが無い・知らない way（エラー。文に書いた番号の抜けは警告・高）・文字の番号に format が無い（警告） |
 | 文に出る表 | 機能の段（`backend.steps` の what・detail）・バッチの手順（`process`）・方式の異常とデータの保護（`data_protection` の decision・when）に出る「〜の表」「〜の記録」はエンティティにする（名前・テーブル名・`aliases: [別の呼び方]` で当てる）。表でないもの（文書・ログ）は `crud.yaml` の `not_tables: [{name: 決定の記録, reason: …}]`。段の `entity` もエンティティの名前で書く。CRUD の注記で表を「この回では置いていない」「詳細設計で足す」と先送りしない | D18: 「〜の表」「〜の記録」が無い・段の entity が無い・CRUD の注記の先送り（警告・高） |
 | 状態の遷移 | 終わりの状態（出る遷移が無い・`（終わり）` へ出る）でない状態には、人が動かす遷移（取り消す・打ち切る。`by` に役割）を置く。相手のシステムの応答を待つ状態（出荷の指示を送った・送信エラー）が典型。置かないときは `states.no_manual_end: [{state: 状態, reason: 理由}]`。始まりの状態（`（始まり）` から入る・最初の遷移の from・`states.initial`）は見ない。保留の理由のような「{状態}理由」の属性の値は、決定表の then と、その状態へ入る遷移の `when` で同じ語を使う | D23: 行き止まり・システムが送り直しを続けて人が止められない（警告・高）/ 決定表の then の理由が遷移の when に無い・決定表が読める遷移が無い（警告・中） |
 | 操作した人の列 | 名前が `_by` で終わる列（received_by・approved_by）は利用者のエンティティを外部キーで指す（共通カラムの作成者・更新者と同じ）。業務上の担当者を社員で持つときは属性に `actor_reason: 理由`（標準の `actor_columns`） | D24（警告） |
+
+#### 残す値と今の値（`master_values`。`tools/master_values.py`・spec_check の D33・D34）
+
+マスタの名前・住所・入数は後から変わる。伝票がマスタの番号だけを持つと、済んだ取引の画面と帳票まで、今の値に変わる。どちらにするかを、伝票の、マスタを指す項目に書く。
+
+```yaml
+  - {name: 商品, column: item_code, fk: EN-004.item_code, master_values: [{keep: [商品名], into: [確定時の商品名], when: 受注が確定した時, reason: 済んだ受注を当時の名前で確かめるため}, {live: [分類], reason: 探すときにだけ使うため}]}
+  - {name: 倉庫, column: warehouse_code, fk: EN-008.warehouse_code, master_values: {live: true, reason: 名前が変わっても同じ倉庫を指すため}}
+  - {name: 受注番号, column: order_no, fk: EN-001.order_no, master_values: {master: 納品先, keep: [納品先名], into: [指示時の納品先名], when: 出荷を指示した時, reason: 送り状と同じ名前を後から出すため}}
+```
+
+| 欄 | 書くこと |
+|---|---|
+| `keep`・`into` | 残すマスタの項目と、残す先のこの伝票の項目。同じ順に 1 つずつ |
+| `when` | 残す時点（`keep` のとき） |
+| `live` | 今のマスタの値を出す。全部なら `true`、一部なら項目の並び |
+| `reason` | 理由。いつも書く |
+| `master` | マスタの名前。項目が直に指すマスタなら書かない。ほかの伝票やマスタを通して引くときに書く |
+
+- **操作した人**: 利用者のエンティティに `master_values: {live: true, reason: 理由}` を 1 回書けば、全部の伝票の決めになる
+- **外部キーの無い番号**: マスタの主キーと同じ列を持つ項目（保管用のデータなど）も数える
+- **今の値でよい項目**: 伝票が確定する前の一覧のように、残すと決めた値でも今の値を出すのが正しい項目には、画面・帳票・連携なら `master_live: 理由`、API の定義なら `x-master-live: 理由` を書く。理由は文で書く（`true`・記号だけ・TODO・「未定」は理由とみなさない）。同じマスタを 2 つの項目で指し、片方だけを残す伝票（売った相手は残し、請求先は今の値）で、今の値の側の名前を出す項目にも理由を書く
+- **残す先**: 1 つの項目に 1 つの値だけを残す（重なると D33 のエラー）
+- **止めずに知らせる所**: その伝票を登録している画面と API（D34.登録中。直す API〈PUT・PATCH〉と、道に伝票の番号がある API は、登録とみない）・書式の文にだけ値の名前がある項目（D34.文。項目を分けて書けば消える）・理由を書いて外した項目（D34.外した）。この 3 つは `spec_check.py` の結果の一番上に、数と名前で出る。承認する人が見る
+- **一覧**: `uv run python tools/master_values.py` が、伝票がマスタを指す所の全部・決め・まだ決めていない数を表で出す
+- 見ない所: 受ける連携・バッチの入力・伝票の項目を 1 つも持たない画面と帳票・書式の文のうち、値の名前で始まる形と「コードと商品名」の形のほか（「コード・商品名」など）
 
 警告のうち D9 の同じ列・D10 の無い・D12・D13・D14 の孤立は設計の承認（`spec_check --release spec`）ではエラーになる。移行の対応表は共通カラムに行を置かなくてよい（移行ツールが作成プログラム・作成者を入れる。移行ツールの設計に書く）。
 
@@ -684,7 +853,7 @@ messages:                                # code は API のエラーのコード
 ```
 
 部品の `rules` と `a11y` の各行は `checked_by`（確認する検査の番号。機械で確認しないものは `目視`）を持つ。目視の件数は UI15 が情報で出し、設計とコードのレビューで見る。
-`wraps` は部品の元の道具（`module` か `module#名前`）。`src/web/internal/`・`src/web/portal/` の業務の画面が直接読み込むと UI11 になる。技術スタックに合わせて直す。
+`wraps` は部品の元の道具（`module` か `module#名前`）。`src/web/internal/`・`src/web/portal/` の業務の画面が直接読み込むと UI11 になる（同梱の組み合わせの置き場所だけを見る）。技術スタックに合わせて直す。
 型・部品・共通メッセージをやめるときは行を消さず、`status: 廃止` と `replaced_by`（置き換え先の ID）を足す。文書には出ず、使っている所は UI14 が知らせる（仕様の版の確定の検査ではエラー）。
 
 検査（`spec_check` の UI1〜UI15。`tools/common_scan.py`。UI9 は欠番）: 型が無い・型に無い区画（UI1）・共通メッセージの場面に文言を書いている・無い ref（UI2。無い ref はエラー）・
@@ -701,7 +870,7 @@ messages:                                # code は API のエラーのコード
 
 ## openapi.yaml
 
-OpenAPI 3.1。操作ごとに `x-id: API-001` と `x-fn: [FN-001]` を付け、エラーは `responses` に業務のエラーのコードを `x-error-codes: [CREDIT_OVER]` で並べる（単体テスト仕様の網羅の出どころ）。
+HTTP と JSON の API は、作る技術によらず OpenAPI 3.1 で書く。ほかの形のつなぎ（gRPC・SOAP・メッセージ・ファイルなど）は、ここに書き換えず `interfaces.yaml` の行に書く（検査は設計と照らさない）。操作ごとに `x-id: API-001` と `x-fn: [FN-001]` を付け、エラーは `responses` に業務のエラーのコードを `x-error-codes: [CREDIT_OVER]` で並べる（単体テスト仕様の網羅の出どころ）。
 
 ## screens/*.yaml
 
@@ -776,6 +945,7 @@ rules:                               # 列（規則）ごとに 1 行。単体�
 ```yaml
 items:
   - id: UT-001
+    name: 与信の残りと同じ金額の受注は確定する   # 必須。ケースの題。条件とどうなるかを 1 文・全角 40 字まで（半角は 0.5 字。Skill test-plan の「ケースの題」）。単体テスト仕様書の「ケース」の欄に出る
     target: {module: MD-01, function: check_credit}
     fn: [FN-001]
     technique: 境界値               # 同値分割 / 境界値 / デシジョンテーブル / 状態遷移 / エラー / 権限 / 組み合わせ
@@ -880,6 +1050,8 @@ environments:
     env_id: ENV-02                    # インフラ設計の環境の ID（任意）
     url: "https://dev.example.jp"     # https。疎通は url + health
     health: /health
+    health_status: 200                # 疎通で期待する応答の番号（200〜299。無ければ 200）
+    health_text: "database: ok"       # 疎通で本文にあるはずの語（正しく動いているときだけ出る語。3 文字以上。無ければ、出したはずのコミットを探す）
     region: ap-northeast-1
     applied_on: "2027-09-10"          # 反映した日
     iac_version: "infra/v3"           # インフラのリポジトリの版（タグかコミット）
@@ -888,6 +1060,8 @@ environments:
 ```
 
 - 必須（無いとフェーズゲートが止める）: status が「反映済」・url（https）・applied_on・iac_version・infra_run。aws は project.yaml の `infra_repo` も要る
+- 疎通（`deploy_gate.py smoke`）は、番号と本文の手がかりの両方が合ったときだけ「通った」にする。別の URL へ転送されたら「落ちた」。URL が無い・本文で何を見るかが決まらない（コミットが出ず、`health_text` も無い。案件の名前と凍結の版だけでは決めない）ときは「確かめていない」で、合格にしない。本文のコミットが出したはずの物と違えば、ほかの語が合っていても「落ちた」。200〜299 でない `health_status` は、出す前に止める。語は合ったがコミットが本文に無いときは「通った（版は未確認）」（終了コード 3）。`aws` では「確かめていない」にして合格にしない。`revision` は DB の改版の番号の名前でもあるので、出したコミットが本文にあるときは見ない
+- `health` の作り: 本文に `commit`（出したコミット）を出す。DB の接続などが異常なら 200 以外を返すか、正しく動いているときだけ出る語を `health_text` に書く。200 のまま本文だけで異常を返すと、疎通は見分けられない
 
 
 ## 名前の決まり（業務用語の複合名詞。オーナー指摘 102、2026-12-20 追記）
@@ -1042,11 +1216,16 @@ items:
 
 画面の順でなく、利用者の業務の順に書く。画面の項目の説明は画面詳細設計書（DOC-D23）から引けるので写さない。
 
+利用者が読む文（手順の `do`・`expect`・`note` と、質問の `answer`）は **です・ます** で書く（OM13）。道具は文を言い換えず、`do`。`expect`。の順につないで番号つきの文にする。画面の動きの無い手順の `expect` は `—`。ほかの成果物の である調 は変えない。
+
+手順に写しの番号 `shot` を書くと、スライドではその画面の写しを右に置き、`mark` の所に手順と同じ番号の印を描く（撮り方は `.claude/skills/build-loop/references/evidence.md` の「操作マニュアルに載せる写し」）。`shot` は `IT-01_P01_S02`（テストのエビデンスの写し）か `UM-01_P01_S02`（説明書向けのデータで撮った写し）。同じ写しを指す続きの手順は 1 枚にまとまり、1 枚に 6 個まで（超える分は同じ画面をもう一度出して番号を続ける）。画面の写しの字は画面で見る前提の大きさで、紙に刷ると小さくなる。撮ったら `uv run python tools/manual_shots.py keep` で写しを `docs/03-operations/manual-shots/` に写して Git に入れる。印は、`do` の最初の文の「」に書いた部品の名前（ボタンの字・欄の名前）が、撮った部品の名前と合う時だけ付く（値は「」で書かない）。同じ名前が画面に 2 つ以上ある部品と名前の無い部品は、`mark` の呼び名を文に入れる（例: 担当営業所の「追加」）。`shot` の番号は撮った時の番号で、手順を足しても消しても振り直さない。
+
 ```yaml
 meta: {title: 操作マニュアル, renders_to: [{doc: DOC-O03, part: "1"}, {doc: DOC-O03, part: "2"}, {doc: DOC-O03, part: "3"}]}
 intro:                       # この本の使い方。項目は足してよい
   - {what: 画面の入り方, text: 社内の入口の頁から「受注」を選ぶ}
   - {what: 問い合わせの窓口, text: 情報システムの担当（平日 9:00〜17:00）}
+shot_ng_words: []            # 写しに出てはいけない字を案件で足す（OM12。e2e・架空などは道具が持つ）
 items:
   - id: UM-01
     name: 受注を登録する     # 利用者がしたいこと
@@ -1054,9 +1233,9 @@ items:
     process: [BP-01]         # 業務フロー
     screens: [SC-01]
     steps:
-      - {do: 得意先を選ぶ, expect: 得意先の名前と与信の残りが出る, screen: SC-01, note: ""}
+      - {do: 得意先を選びます, expect: 得意先の名前と与信の残りが出ます, screen: SC-01, shot: "", mark: "", note: ""}   # shot は UM-01_P01_S01 の形・mark は撮る時に付けた印の名前
 faq:
-  - {question: 登録した受注を取り消したい, answer: 受注の照会の画面から取り消す, screens: [SC-02]}
+  - {question: 登録した受注を取り消したい, answer: 受注の照会の画面から取り消します, screens: [SC-02]}
 not_covered:                 # 載せない画面と理由。画面一覧の画面は、items・faq・ここのどれかに出す（OM8）
   - {screen: SC-09, why: 運用の担当だけが使う。運用手順書にある}
 ```
@@ -1085,13 +1264,14 @@ finished_on: ""              # 引継ぎを終えた日。書くと全件の受�
 
 `tools/stage_report.py init` が全体テスト計画の段と終了基準から下書きを起こす。終了基準の文は全体テスト計画、実施と合格の数は実行の記録（`collect` が `test-counts.yaml` に書く）から出すので、ここに写さない。不具合の件数は、案件で 1 つに決めた台帳から数える。客先の課題管理のツールで持つ案件は `defect_source: 外部の台帳` にし、`external_defects` の 4 つの欄をすべて書く（欠けると合格にできない）。ツールの名前は PJ 開始前の取り決め（`docs/00-project/kickoff.yaml` の `tools.pm.name`）に書く。
 
-判定が合格・条件付き合格の段は、計画の件数が 0、全体テスト計画の終了基準が無い、終了基準の番号や段の行が重なる、のどれでも落ちる。`合格` で合格していないテスト（未実施・不合格・保留）が残るときは、段に `unpassed: {count: 残りの件数, reason: 扱いの理由}` を書く（件数と理由がそろえば警告、無ければエラー）。
+判定が合格・条件付き合格の段は、計画の件数が 0、全体テスト計画の終了基準が無い、終了基準の番号や段の行が重なる、のどれでも落ちる。単体テストと結合テスト（内部・外部）の段は、手で書いた件数（`counts`）を受けない。`collect` で実行の記録から集計する。集計はパターンごとの番号・判定・仕様の文の控えを持ち、集計の後に仕様か記録が変わったら、記録の無い PC でも集計し直すまで落ちる。外部結合は本物の相手で回した物だけが合格に入る。総合・受入・移行の段は人がするテストなので `counts` に手で書き、数えた場所・日・人の 3 つがそろわなければ落ちる。段の名前が原本の名前（単体テスト・内部結合テスト・外部結合テスト・総合テスト・受入テスト・移行テスト。内部と外部をまとめた「結合テスト」もよい）でなければ、`test_level` に決まった値を書く（書かなければ合格にできない）。落ちた時の文には、次に打つ物が順に書いてある。`合格` で合格していないテスト（未実施・不合格・保留）が残るときは、段に `unpassed: {count: 残りの件数, reason: 扱いの理由}` を書く（件数と理由がそろえば警告、無ければエラー）。
 
 ```yaml
 meta: {title: テスト結果報告書, renders_to: [{doc: DOC-T21, part: "1"}, {doc: DOC-T21, part: "2"}, {doc: DOC-T21, part: "3"}, {doc: DOC-T21, part: "4"}, {doc: DOC-T21, part: "5"}, {doc: DOC-T21, part: "6"}]}
 defect_source: 外部の台帳    # こちらの台帳 / 外部の台帳。1 つの案件で混ぜない
 stages:
   - level: 総合テスト        # 全体テスト計画の段の名前
+    test_level: 総合テスト   # どのテストの段か（決まった値。2 つにまたがる段は [内部結合テスト, 外部結合テスト]）。名前が原本の段の名前と同じなら省ける
     verdict: 条件付き合格    # 合格 / 条件付き合格 / 不合格。空なら未判定
     judged_on: 2028-03-10
     judged_by: [SH-02]
@@ -1099,7 +1279,7 @@ stages:
     exit:                    # num は全体テスト計画の終了基準の順番（1 始まり）
       - {num: 1, result: 満たす, evidence: 総合テスト仕様書の結果の列}
       - {num: 2, result: 満たさない, evidence: 性能の測定の記録, reason: 本番の環境で測り直す, accepted_by: [SH-02], accepted_on: 2028-03-10}
-    counts: {planned: 120, done: 120, ok: 119, place: 総合テスト仕様書の結果の列, counted_on: 2028-03-09, counted_by: [SH-18]}   # 実行の記録が無い段だけ
+    counts: {planned: 120, done: 120, ok: 119, place: 総合テスト仕様書の結果の列, counted_on: 2028-03-09, counted_by: [SH-18]}   # 人がするテストの段（総合・受入・移行）だけ
     external_defects:
       place: 課題管理の「総合テスト」の一覧
       counted_on: 2028-03-09
@@ -1113,4 +1293,8 @@ stages:
     deviations: [{what: 期間, plan: 2 週, actual: 3 週, why: 環境の準備が遅れた}]   # 計画との差
     blockers: [{what: 外部の環境が使えない, workaround: 代わりの応答で確かめた}]     # 妨げ
     lessons: [外部の環境は 1 か月前に予約する]
+not_run:                     # 任意。結合テストで実施していない・途中までのパターンの理由。結合テスト成績書の備考に出る（判定は変わらない）
+  - {id: IT-02 P1, reason: 保留受注承認の画面がまだ無い}
 ```
+
+`not_run` の `id` は「シナリオの番号 パターンの番号」で書く。ファイルがまだ無ければ、`tools/stage_report.py init` で起こしてから書く。`tools/evidence_book.py check` が、仕様に無いパターン・空の理由・文でない理由・同じパターンの 2 行・知らないキーを誤りにし、実施が済んだのに残っている行と、内部の言葉や手元のパスのある理由を注意で知らせる。

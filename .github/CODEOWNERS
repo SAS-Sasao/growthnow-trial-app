@@ -14,6 +14,13 @@
 /db/                               @SAS-Sasao
 # 案件リードの権限の案件の値 → PM
 /docs/00-project/lead-policy.yaml  @SAS-Sasao
+# 追加開発の費用・日程・承認の記録と、変更の中身 → PM
+/docs/00-project/changes.yaml      @SAS-Sasao
+/docs/00-project/changes/          @SAS-Sasao
+# 確定した試験を外す承認（main に入ると効く）→ PM
+/docs/00-project/test-unlocks.yaml @SAS-Sasao
+# 部品の入口（作り方の定義が指す台本。main に入った物だけを打てる）→ 設計を承認する人
+/script/gn/                        @SAS-Sasao
 # ハーネス（hooks・権限・検査）
 /.claude/                          @SAS-Sasao
 /tools/                            @SAS-Sasao

@@ -14,17 +14,30 @@ jobs:
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"   # 汎用版の .tool-versions と同じ
       - run: uv sync --frozen || uv sync
+        id: ready   # ここまでの用意が成功したら、後の検査は前が落ちても全部回す（落ちた段があれば job は赤のまま）
+      - name: 追加開発の承認の欄を、承認の workflow のほかが変えていないか
+        env:
+          BASE: origin/${{ github.base_ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: uv run python tools/change_log.py guard --base "$BASE" --head "$HEAD_BRANCH" --author "$AUTHOR" --sha "$SHA"
       - name: 検査
         id: check
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}   # 参画者の名前の検査（PK6）が、event に repository が無いとき gh で公開・非公開を確かめる
         run: |
           set -o pipefail
           uv run python tools/spec_check.py | tee report.md
       - name: DDL が YAML と合っているか
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: uv run python tools/gen_ddl.py --check
       - name: 人が読む形（deliverables/）が原本の YAML と合っているか
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: |
           set -o pipefail
           uv run python tools/render.py --check | tee -a report.md
@@ -41,12 +54,28 @@ jobs:
               echo "**仕様（specs/）が凍結した版 \`$tag\` から変わっている。** CODEOWNERS（PM と業務の担当）の承認が要る。"
             } >> report.md
           fi
+      - name: ほかの作業との重なり（知らせるだけ。マージは止めない）
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.pull_request.number }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          { echo; uv run python tools/work_overlap.py pr "$N" --base "$BASE" || echo "ほかの作業との重なり: 確かめていません（道具が動かなかった。理由は実行の記録にある）。"; } > overlap.md
+          cat overlap.md >> report.md
+          cat overlap.md >> "$GITHUB_STEP_SUMMARY"
       - name: 結果を PR に書く
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          { echo "### spec-check"; echo; cat report.md; } > body.md
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file body.md --edit-last \
-            || gh pr comment "${{ github.event.pull_request.number }}" --body-file body.md
+          { echo "### spec-check"; echo; cat report.md; } > full.md
+          # 長すぎるコメントは断られ、知らせそのものが出ない。省いて書き、断られたらもっと短くして書き直す（上限の根拠は fit_comment の頭にある）
+          for max in 200000 60000; do
+            uv run python tools/fit_comment.py full.md --max "$max" > body.md || head -c "$max" full.md | iconv -c -f UTF-8 -t UTF-8 > body.md
+            if gh pr comment "${{ github.event.pull_request.number }}" --body-file body.md --edit-last \
+              || gh pr comment "${{ github.event.pull_request.number }}" --body-file body.md; then exit 0; fi
+          done
+          echo "::error::検査の結果を PR に書けなかった。結果は「検査」の段の記録にある"
+          exit 1

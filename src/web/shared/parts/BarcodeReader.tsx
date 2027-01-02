@@ -62,7 +62,15 @@ export interface BarcodeReaderProps<Item extends BarcodeRead = BarcodeRead> {
 }
 
 export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
-  description, items, onAdd, onRemove, scanner, manualFields, columns, addLabel = "番号を追加", manualLabel = "番号を手で入れる",
+  description,
+  items,
+  onAdd,
+  onRemove,
+  scanner,
+  manualFields,
+  columns,
+  addLabel = "番号を追加",
+  manualLabel = "番号を手で入れる",
 }: BarcodeReaderProps<Item>) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -107,7 +115,9 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
   return (
     <div className={styles.root}>
       <div className={styles.frame} role="group" aria-labelledby={`${id}-description`}>
-        <p id={`${id}-description`} className={styles.description}>{description}</p>
+        <p id={`${id}-description`} className={styles.description}>
+          {description}
+        </p>
         {scanner?.({
           onRead: (code) => void add(code, SCANNED),
           onFail: () => {
@@ -135,9 +145,13 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
           onChange={(e) => setManual(e.target.value)}
         />
         {manualFields}
-        <button type="button" onClick={() => void addManual()}>{addLabel}</button>
+        <button type="button" onClick={() => void addManual()}>
+          {addLabel}
+        </button>
       </div>
-      <p role="status" className={styles.notice}>{notice}</p>
+      <p role="status" className={styles.notice}>
+        {notice}
+      </p>
       {failure && <Message kind={failure.kind} text={failure.text} />}
       <div className={styles.result}>
         <table className={styles.table}>
@@ -147,7 +161,9 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
               <th scope="col">番号</th>
               <th scope="col">読取方法</th>
               {shownColumns.map((column) => (
-                <th key={column.key} scope="col" className={column.align === "end" ? styles.end : undefined}>{column.header}</th>
+                <th key={column.key} scope="col" className={column.align === "end" ? styles.end : undefined}>
+                  {column.header}
+                </th>
               ))}
               {onRemove && <th scope="col">操作</th>}
             </tr>
@@ -158,7 +174,10 @@ export function BarcodeReader<Item extends BarcodeRead = BarcodeRead>({
                 <td className={styles.code}>{item.code}</td>
                 <td>{item.method}</td>
                 {shownColumns.map((column) => (
-                  <td key={column.key} className={column.align === "end" ? styles.end : column.mono ? styles.code : undefined}>
+                  <td
+                    key={column.key}
+                    className={column.align === "end" ? styles.end : column.mono ? styles.code : undefined}
+                  >
                     {column.render(item)}
                   </td>
                 ))}

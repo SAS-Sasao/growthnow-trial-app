@@ -1,5 +1,15 @@
 // 欄を「一度入って出た」と覚える範囲。画面が欄の中身を入れ替えたら（登録が済んで空に戻した・新しく入れるにした）、触っていない扱いに戻す
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 interface Round {
   count: number;

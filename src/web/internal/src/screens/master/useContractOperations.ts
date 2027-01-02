@@ -19,7 +19,10 @@ import type { useContractPane } from "./useContractPane";
 
 const TEXTS: Readonly<Record<string, ScreenText>> = {
   PRICE_NOT_EDITABLE: { kind: "エラー", text: "承認した契約単価は直せません。新しい適用開始日で登録してください" },
-  NOT_PENDING_APPROVAL: { kind: "エラー", text: "この契約単価は承認待ちではありません。最新の内容を読み直してください" },
+  NOT_PENDING_APPROVAL: {
+    kind: "エラー",
+    text: "この契約単価は承認待ちではありません。最新の内容を読み直してください",
+  },
   DUPLICATE_KEY: {
     kind: "エラー",
     text: "同じ医療機関・商品・適用開始日の契約単価がもうあります。適用開始日を変えるか、もうある契約単価を開いて直してください",
@@ -64,7 +67,16 @@ export interface ContractOperationInput {
   onUnchanged: () => void;
 }
 
-export function useContractOperations({ pane, roles, canEnter, canApprove, onSaved, onOpenNew, onBack, onUnchanged }: ContractOperationInput) {
+export function useContractOperations({
+  pane,
+  roles,
+  canEnter,
+  canApprove,
+  onSaved,
+  onOpenNew,
+  onBack,
+  onUnchanged,
+}: ContractOperationInput) {
   const { record, draft, row, isNew, dirty } = pane;
   const { form, saved } = draft;
   const [showErrors, setShowErrors] = useState(false);
@@ -77,7 +89,13 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
     setRejectTried(false);
   };
 
-  const run = (call: () => Promise<unknown>, done: string, sent: readonly (keyof ContractForm)[], target: string, after?: () => void) =>
+  const run = (
+    call: () => Promise<unknown>,
+    done: string,
+    sent: readonly (keyof ContractForm)[],
+    target: string,
+    after?: () => void,
+  ) =>
     record.operate(
       "contract",
       async () => {
@@ -110,7 +128,9 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
         () => {
           pane.openSaved({ institution: form.institution, product: form.product, validFrom: form.validFrom });
           // マスタ一覧へ戻ったときに、登録した行を選ぶ（DC-258）
-          setReturnRow(rowKeyOf({ institution_code: form.institution, product_code: form.product, valid_from: form.validFrom }));
+          setReturnRow(
+            rowKeyOf({ institution_code: form.institution, product_code: form.product, valid_from: form.validFrom }),
+          );
         },
       ),
     );
@@ -128,9 +148,15 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
       );
     });
 
-  const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", [], targetOf(target), () =>
-      // 承認した契約単価は差し戻せないので、途中まで入れた理由は捨てる
-      draft.reset(["rejectReason"]),
+  const approve = (target: ContractRow) =>
+    run(
+      () => approveContract(target),
+      "承認しました。適用開始日から受注に当たります",
+      [],
+      targetOf(target),
+      () =>
+        // 承認した契約単価は差し戻せないので、途中まで入れた理由は捨てる
+        draft.reset(["rejectReason"]),
     );
 
   const reject = (target: ContractRow) => {

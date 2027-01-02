@@ -1,4 +1,5 @@
 """手元の見本データを主キーで足すか更新する(seed-local の書き込み)。履歴も書く。"""
+
 from __future__ import annotations
 
 from sqlalchemy import text
@@ -17,10 +18,14 @@ class SqlSeedWriter:
         return columns_of(self.session, table)
 
     def primary_key(self, table: str) -> tuple[str, ...]:
-        rows = self.session.execute(text(
-            "SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid "
-            "AND a.attnum = ANY(i.indkey) WHERE i.indrelid = to_regclass(:t) AND i.indisprimary "
-            "ORDER BY array_position(i.indkey::int2[], a.attnum)"), {"t": table})
+        rows = self.session.execute(
+            text(
+                "SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid "
+                "AND a.attnum = ANY(i.indkey) WHERE i.indrelid = to_regclass(:t) AND i.indisprimary "
+                "ORDER BY array_position(i.indkey::int2[], a.attnum)"
+            ),
+            {"t": table},
+        )
         return tuple(row[0] for row in rows)
 
     def upsert(self, table: str, row: dict) -> str:
@@ -30,7 +35,8 @@ class SqlSeedWriter:
         names = ", ".join(row)
         # 値は列の型に読ませてから比べる(文字列と日付・真偽の違いを「変更」と数えない)
         current = self.session.execute(
-            text(f"SELECT {names} FROM {table} WHERE {where}"), {name: row[name] for name in key}).first()
+            text(f"SELECT {names} FROM {table} WHERE {where}"), {name: row[name] for name in key}
+        ).first()
         if current is None:
             insert_row(self.session, table, row, self.actor, key)
             return "added"

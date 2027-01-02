@@ -1,4 +1,5 @@
 """初期データ登録(FN-048・BT-16)。ファイル 1 本を 1 つの取引にする。"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -49,8 +50,12 @@ class RunResult:
 
 
 def _rejected(name: str, errors: list[RowError]) -> FileResult:
-    return FileResult(name, error_code=INITIAL_DATA_ROW_REJECTED, message=REJECTED_MESSAGE,
-                      rejected=tuple(sorted(errors, key=lambda e: e.line_no)))
+    return FileResult(
+        name,
+        error_code=INITIAL_DATA_ROW_REJECTED,
+        message=REJECTED_MESSAGE,
+        rejected=tuple(sorted(errors, key=lambda e: e.line_no)),
+    )
 
 
 def describe(files) -> str:
@@ -95,8 +100,16 @@ class RegisterInitialData:
             end = _job_end(FAILED, files, f"途中で止まった（{stopped[0]}）")
             return end.count, end.detail
 
-        status = run_job(JOB_ID, lock=self.lock, journal=self.journal, clock=self.clock, trigger="手動",
-                         started_by=BATCH_USER_ID, work=work, on_error=on_error)
+        status = run_job(
+            JOB_ID,
+            lock=self.lock,
+            journal=self.journal,
+            clock=self.clock,
+            trigger="手動",
+            started_by=BATCH_USER_ID,
+            work=work,
+            on_error=on_error,
+        )
         return self._result(status, files, bool(stopped))
 
     @staticmethod

@@ -1,4 +1,5 @@
 """商品(EN-018)の決まり。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

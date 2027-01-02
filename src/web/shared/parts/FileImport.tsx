@@ -22,7 +22,10 @@ export interface FileImportProps {
   children?: ReactNode;
 }
 
-type State = { kind: "idle" | "running" } | { kind: "done"; result: ImportResult } | { kind: "failed"; failure: Pick<CommonMessage, "kind" | "text"> };
+type State =
+  | { kind: "idle" | "running" }
+  | { kind: "done"; result: ImportResult }
+  | { kind: "failed"; failure: Pick<CommonMessage, "kind" | "text"> };
 
 export function FileImport({ label, onImport, accept, hint, errorText, children }: FileImportProps) {
   const id = useId();
@@ -47,8 +50,14 @@ export function FileImport({ label, onImport, accept, hint, errorText, children 
 
   return (
     <div className={styles.root}>
-      <label htmlFor={id} className={styles.label}>{label}</label>
-      {hint && <span id={`${id}-hint`} className={styles.hint}>{hint}</span>}
+      <label htmlFor={id} className={styles.label}>
+        {label}
+      </label>
+      {hint && (
+        <span id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </span>
+      )}
       {/* ブラウザの言葉が出る元の欄は見せず、キーボードと読み上げには残す */}
       <input
         id={id}
@@ -62,7 +71,9 @@ export function FileImport({ label, onImport, accept, hint, errorText, children 
           setState({ kind: "idle" });
         }}
       />
-      <label htmlFor={id} className={styles.choose}>ファイルを選ぶ</label>
+      <label htmlFor={id} className={styles.choose}>
+        ファイルを選ぶ
+      </label>
       <p id={`${id}-name`}>{file ? `選んだファイル: ${file.name}` : "ファイルを選ぶと、取り込めるようになります。"}</p>
       <button type="button" aria-disabled={!file || running} aria-describedby={`${id}-name`} onClick={() => void run()}>
         取り込む
@@ -72,9 +83,18 @@ export function FileImport({ label, onImport, accept, hint, errorText, children 
         {running && <p>取り込んでいます。</p>}
         {state.kind === "done" && (
           <dl className={styles.counts}>
-            <div><dt>取り込んだ件数</dt><dd>{formatQuantity(state.result.imported, "件")}</dd></div>
-            <div><dt>処理した件数</dt><dd>{formatQuantity(state.result.processed, "件")}</dd></div>
-            <div><dt>残った件数</dt><dd>{formatQuantity(state.result.remaining, "件")}</dd></div>
+            <div>
+              <dt>取り込んだ件数</dt>
+              <dd>{formatQuantity(state.result.imported, "件")}</dd>
+            </div>
+            <div>
+              <dt>処理した件数</dt>
+              <dd>{formatQuantity(state.result.processed, "件")}</dd>
+            </div>
+            <div>
+              <dt>残った件数</dt>
+              <dd>{formatQuantity(state.result.remaining, "件")}</dd>
+            </div>
           </dl>
         )}
       </div>

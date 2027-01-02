@@ -47,9 +47,18 @@ export function JobStatus({ receiptNo, receivedAt, status, finished, onCheck, in
   return (
     <div className={styles.root}>
       <dl className={styles.items}>
-        <div><dt>受け付けた番号</dt><dd className={styles.number}>{receiptNo}</dd></div>
-        <div><dt>受け付けた時刻</dt><dd className={styles.number}>{formatDateTime(receivedAt)}</dd></div>
-        <div><dt>状況</dt><dd role="status">{status}</dd></div>
+        <div>
+          <dt>受け付けた番号</dt>
+          <dd className={styles.number}>{receiptNo}</dd>
+        </div>
+        <div>
+          <dt>受け付けた時刻</dt>
+          <dd className={styles.number}>{formatDateTime(receivedAt)}</dd>
+        </div>
+        <div>
+          <dt>状況</dt>
+          <dd role="status">{status}</dd>
+        </div>
       </dl>
       {failed && <Message kind={failed.kind} text={failed.text} />}
       {!finished && (
@@ -58,7 +67,9 @@ export function JobStatus({ receiptNo, receivedAt, status, finished, onCheck, in
           <button type="button" onClick={() => setAuto(!auto)}>
             {auto ? "自動の確認を止める" : "自動の確認を始める"}
           </button>
-          <button type="button" onClick={() => void check()}>今の状況を確認</button>
+          <button type="button" onClick={() => void check()}>
+            今の状況を確認
+          </button>
         </div>
       )}
     </div>

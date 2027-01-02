@@ -49,7 +49,12 @@ const columns = (centers: readonly CodeItem[]): Columns<Destination> => [
   { key: "code", header: "納品先コード", width: 134, mono: true, render: (r) => r.destination_code },
   { key: "name", header: "納品先名", width: 200, pinned: true, stretch: true, render: (r) => r.destination_name },
   { key: "center", header: "出荷物流センター", width: 176, render: (r) => nameOf(centers, r.center_code) },
-  { key: "status", header: "利用状態", width: 96, render: (r) => <StatusMark kind="利用状態" status={r.destination_status} /> },
+  {
+    key: "status",
+    header: "利用状態",
+    width: 96,
+    render: (r) => <StatusMark kind="利用状態" status={r.destination_status} />,
+  },
 ];
 
 export function useDestinations(context: BlockContext, editable: boolean, centers: readonly CodeItem[]): Block {
@@ -147,15 +152,82 @@ export function useDestinations(context: BlockContext, editable: boolean, center
       {selected ? (
         <EntryFact label="納品先コード" value={selected.destination_code} code />
       ) : (
-        <TextField label="納品先コード" required showErrors={showErrors} error={errors.destination_code} code maxLength={14} value={form.code} onChange={(code) => set({ code }, "destination_code")} />
+        <TextField
+          label="納品先コード"
+          required
+          showErrors={showErrors}
+          error={errors.destination_code}
+          code
+          maxLength={14}
+          value={form.code}
+          onChange={(code) => set({ code }, "destination_code")}
+        />
       )}
-      <TextField label="納品先名" required showErrors={showErrors} error={errors.destination_name} maxLength={100} value={form.name} onChange={(name) => set({ name }, "destination_name")} />
-      <TextField label="病院部署コード" error={errors.hospital_department_code} code maxLength={20} value={form.department} onChange={(department) => set({ department }, "hospital_department_code")} />
-      <TextField label="納品先の郵便番号" code maxLength={8} placeholder="例: 100-0001" check={postalCodeError} showErrors={showErrors} error={errors.postal_code} value={form.postalCode} onChange={(postalCode) => set({ postalCode }, "postal_code")} />
-      <TextField label="納品先の住所" required showErrors={showErrors} error={errors.address} maxLength={200} value={form.address} onChange={(address) => set({ address }, "address")} />
-      <TextField label="納品先の電話番号" type="tel" code maxLength={20} check={phoneNumberError} showErrors={showErrors} error={errors.phone_no} value={form.phone} onChange={(phone) => set({ phone }, "phone_no")} />
-      <SelectField label="出荷物流センター" required showErrors={showErrors} error={errors.center_code} placeholder="選んでください" options={optionsOf(centers, form.center)} value={form.center} onChange={(center) => set({ center }, "center_code")} />
-      <SelectField label="利用状態" required options={choicesOf(["利用中", "停止"])} value={form.status} onChange={(status) => set({ status: status as Form["status"] }, "destination_status")} />
+      <TextField
+        label="納品先名"
+        required
+        showErrors={showErrors}
+        error={errors.destination_name}
+        maxLength={100}
+        value={form.name}
+        onChange={(name) => set({ name }, "destination_name")}
+      />
+      <TextField
+        label="病院部署コード"
+        error={errors.hospital_department_code}
+        code
+        maxLength={20}
+        value={form.department}
+        onChange={(department) => set({ department }, "hospital_department_code")}
+      />
+      <TextField
+        label="納品先の郵便番号"
+        code
+        maxLength={8}
+        placeholder="例: 100-0001"
+        check={postalCodeError}
+        showErrors={showErrors}
+        error={errors.postal_code}
+        value={form.postalCode}
+        onChange={(postalCode) => set({ postalCode }, "postal_code")}
+      />
+      <TextField
+        label="納品先の住所"
+        required
+        showErrors={showErrors}
+        error={errors.address}
+        maxLength={200}
+        value={form.address}
+        onChange={(address) => set({ address }, "address")}
+      />
+      <TextField
+        label="納品先の電話番号"
+        type="tel"
+        code
+        maxLength={20}
+        check={phoneNumberError}
+        showErrors={showErrors}
+        error={errors.phone_no}
+        value={form.phone}
+        onChange={(phone) => set({ phone }, "phone_no")}
+      />
+      <SelectField
+        label="出荷物流センター"
+        required
+        showErrors={showErrors}
+        error={errors.center_code}
+        placeholder="選んでください"
+        options={optionsOf(centers, form.center)}
+        value={form.center}
+        onChange={(center) => set({ center }, "center_code")}
+      />
+      <SelectField
+        label="利用状態"
+        required
+        options={choicesOf(["利用中", "停止"])}
+        value={form.status}
+        onChange={(status) => set({ status: status as Form["status"] }, "destination_status")}
+      />
     </>
   ) : (
     <>
@@ -166,7 +238,10 @@ export function useDestinations(context: BlockContext, editable: boolean, center
       <EntryFact label="納品先の住所" value={selected?.address} />
       <EntryFact label="納品先の電話番号" value={selected?.phone_no} code />
       <EntryFact label="出荷物流センター" value={nameOf(centers, selected?.center_code)} />
-      <EntryFact label="利用状態" value={selected && <StatusMark kind="利用状態" status={selected.destination_status} />} />
+      <EntryFact
+        label="利用状態"
+        value={selected && <StatusMark kind="利用状態" status={selected.destination_status} />}
+      />
     </>
   );
 
@@ -198,14 +273,36 @@ export function useDestinations(context: BlockContext, editable: boolean, center
   const actions: Block["actions"] = [];
   if (editable) {
     if (selected) {
-      actions.push({ id: "destination-change", kind: "normal", label: "納品先を変更", short: "変更", busy: context.busy, onClick: () => change(selected) });
+      actions.push({
+        id: "destination-change",
+        kind: "normal",
+        label: "納品先を変更",
+        short: "変更",
+        busy: context.busy,
+        onClick: () => change(selected),
+      });
     } else {
-      actions.push({ id: "destination-add", kind: "normal", label: "納品先を足す", short: "足す", busy: context.busy, onClick: add });
+      actions.push({
+        id: "destination-add",
+        kind: "normal",
+        label: "納品先を足す",
+        short: "足す",
+        busy: context.busy,
+        onClick: add,
+      });
     }
-    actions.push({ id: "destination-new", kind: "normal", label: "新しく入れる", fkey: "F2", onClick: () => select("", true) });
+    actions.push({
+      id: "destination-new",
+      kind: "normal",
+      label: "新しく入れる",
+      fkey: "F2",
+      onClick: () => select("", true),
+    });
   }
   return {
-    sections: [{ ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedCode }],
+    sections: [
+      { ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedCode },
+    ],
     actions,
   };
 }

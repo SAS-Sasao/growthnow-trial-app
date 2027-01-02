@@ -2,10 +2,15 @@
 import { formatDate, parseDecimal } from "./format";
 
 /** 欄の名前に言葉を続ける。英数字で終わる名前（ログイン ID）の後は、ほかの文と同じに空ける */
-export const following = (label: string, rest: string) => (/[A-Za-z0-9]$/.test(label) ? `${label} ${rest}` : `${label}${rest}`);
+export const following = (label: string, rest: string) =>
+  /[A-Za-z0-9]$/.test(label) ? `${label} ${rest}` : `${label}${rest}`;
 
 /** 空なら誤りの文。文字の欄は ""、複数の選択は []、チェックは false が空。1 つを選ぶ欄は choose を渡す */
-export function requiredError(label: string, value: string | readonly string[] | boolean, choose = false): string | undefined {
+export function requiredError(
+  label: string,
+  value: string | readonly string[] | boolean,
+  choose = false,
+): string | undefined {
   if (typeof value === "boolean") return value ? undefined : following(label, "にチェックを入れてください。");
   if (value.length > 0) return undefined;
   return following(label, choose || typeof value !== "string" ? "を選んでください。" : "を入れてください。");
@@ -46,11 +51,14 @@ export function numberError(value: string, { min, max, decimals = 0 }: NumberRul
   if (!low && !high) return undefined;
   const show = (n: number | string) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   if (min !== undefined && max !== undefined) return `${show(min)}〜${show(max)}の数で入れてください。`;
-  return min !== undefined && low ? `${show(min)}以上の数で入れてください。` : `${show(max ?? "")}以下の数で入れてください。`;
+  return min !== undefined && low
+    ? `${show(min)}以上の数で入れてください。`
+    : `${show(max ?? "")}以下の数で入れてください。`;
 }
 
 /** 文字の形の確認を作る。合わなければ誤りの文を返す（空は誤りにしない。必須は requiredError） */
-const shape = (pattern: RegExp, text: string) => (value: string) => (value === "" || pattern.test(value) ? undefined : text);
+const shape = (pattern: RegExp, text: string) => (value: string) =>
+  value === "" || pattern.test(value) ? undefined : text;
 
 export const postalCodeError = shape(/^\d{3}-\d{4}$/, "郵便番号は 999-9999 の形で入れてください。");
 export const phoneNumberError = shape(/^[0-9-]+$/, "半角の数字とハイフンで入れてください。");

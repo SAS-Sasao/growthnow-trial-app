@@ -1,4 +1,5 @@
 """操作記録(MD-10)。"""
+
 from __future__ import annotations
 
 import datetime as dt

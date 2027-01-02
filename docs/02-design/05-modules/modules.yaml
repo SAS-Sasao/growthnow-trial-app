@@ -13,6 +13,8 @@
 # - 外とのつなぎ（認証・ファイルの置き場・メール・ファイルの受け渡し）は、application のポートに本番の実装と手元の代わりの 2 つを置き、起動のときの設定で選ぶ（MD-30。方式の ADR-008・DC-095）。手元の代わりは APP_ENV=local のときだけ選べる
 # - fn は受け持つ機能。functions.yaml の各機能の module には application のモジュール（下の対応）を書く。domain・adapter の fn はその機能の段を受け持つことを示す
 # - 2026-12-24 の 2 回目の改訂: 認証の口と段の順・手元の見本データの道具・行を取る順（DC-177・DC-178・DC-181・DC-183）。レビューの指摘の反映（権限・操作記録・バッチ用の利用者。DC-186〜189）
+# - container は、モジュールが入る構成要素（方式設計の containers の名前）。application は、API の入口（MD-28）の依存・機能一覧の module とバッチ一覧の fn から決めた
+#   （常に動く連携送信 BT-03 は連携のワーカー、ほかのバッチは定時のジョブ）。domain は、それを使う application と同じ。adapter は受け持ちの記述から決めた
 # - 2026-12-24 の改訂: FN-048〜052（初期データ登録・営業日カレンダー・パスワード・ロック・請求書発行元設定）を足した（DC-115・DC-159・DC-174・DC-175）
 meta:
   title: モジュール構成
@@ -25,6 +27,7 @@ items:
   name: order
   label: 受注
   layer: domain
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: []
   fn: [FN-001, FN-003, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
   note: 注文ヘッダ（EN-022・023）と受注（EN-024・025）の状態と決まり。状態は明細ごとに持つ（TM-001）。単価・販売許可・与信の確かめは、application が読んだマスタの値を受け取って判定だけする
@@ -45,6 +48,7 @@ items:
   name: shipping
   label: 出荷
   layer: domain
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: []
   fn: [FN-012, FN-013, FN-014, FN-015, FN-016, FN-017, FN-039]
   note: 出荷指示ヘッダ（EN-026・027）・出荷実績ヘッダ（EN-028・029）・保管出荷実績（EN-030）・返品（EN-031）・短期限品了承（EN-016）
@@ -61,6 +65,7 @@ items:
   name: inventory
   label: 在庫
   layer: domain
+  container: [業務の API, 定時のジョブ]
   depends_on: []
   fn: [FN-018, FN-019, FN-020]
   note: センター在庫（EN-032）。正は倉庫管理システム（TM-006）で、受け取った写しを持つ。引当（TM-035）は倉庫管理システムが行い、ここでは行わない
@@ -72,6 +77,7 @@ items:
   name: consignment
   label: 預託在庫
   layer: domain
+  container: [業務の API, 定時のジョブ]
   depends_on: []
   fn: [FN-022, FN-023, FN-040]
   note: 預託在庫（EN-033）・消費報告ヘッダ（EN-035・036）・引き上げ（EN-034）
@@ -85,6 +91,7 @@ items:
   name: billing
   label: 請求
   layer: domain
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: []
   fn: [FN-025, FN-026, FN-027, FN-028, FN-029, FN-052]
   note: 締め（EN-037）・請求ヘッダ（EN-038〜040）・売上仕訳（EN-041）
@@ -100,6 +107,7 @@ items:
   name: receipt
   label: 入金
   layer: domain
+  container: 業務の API
   depends_on: []
   fn: [FN-045, FN-046]
   note: 入金（EN-042）・消込（EN-043）
@@ -111,6 +119,7 @@ items:
   name: master
   label: マスタ
   layer: domain
+  container: [業務の API, 定時のジョブ]
   depends_on: []
   fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047, FN-048, FN-049]
   note: 医療機関（EN-008〜014）・商品（EN-015・017〜021）・組織（EN-001〜003）のマスタの決まり（有効期間の重なり・必須）
@@ -129,6 +138,7 @@ items:
   name: trace
   label: 追跡と回収
   layer: domain
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: []
   fn: [FN-030, FN-031, FN-041]
   note: 受注明細から請求明細までのつながりと、回収の対象の絞り込み。持つ表は無く、ほかの業務の表を読む
@@ -140,6 +150,7 @@ items:
   name: access
   label: 利用者と権限
   layer: domain
+  container: [業務の API, 定時のジョブ]
   depends_on: []
   fn: [FN-042, FN-050, FN-051]
   note: 利用者（EN-004）・役割（EN-005）・利用者役割（EN-006）
@@ -154,6 +165,7 @@ items:
   name: audit
   label: 操作記録
   layer: domain
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: []
   fn: [FN-043]
   note: 操作記録（EN-007）
@@ -164,6 +176,7 @@ items:
   name: migration
   label: 移行
   layer: domain
+  container: 定時のジョブ
   depends_on: []
   fn: [FN-044]
   note: 移行の変換のルール（MR）とコードの読み替え（MC）を当てる。ルールの中身は移行設計（migration-design.yaml）
@@ -176,6 +189,7 @@ items:
   name: app_common
   label: 処理の流れの共通
   layer: application
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: []
   protection: [DP-01, DP-02, DP-05, DP-06, DP-09]
   note: ユースケースが使うポート（抽象）。トランザクションを開いて閉じるのはユースケースで、UnitOfWork はその器。実装は adapter（MD-24・MD-25）
@@ -194,6 +208,7 @@ items:
   name: order_app
   label: 受注の処理
   layer: application
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-01, MD-12, MD-22]
   fn: [FN-001, FN-003, FN-005, FN-006, FN-007, FN-008, FN-009, FN-010, FN-011, FN-038]
   protection: [DP-01, DP-02, DP-03, DP-04, DP-09, DP-10]
@@ -219,6 +234,7 @@ items:
   name: shipping_app
   label: 出荷の処理
   layer: application
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-02, MD-12, MD-22]
   fn: [FN-012, FN-013, FN-014, FN-015, FN-016, FN-017, FN-039]
   protection: [DP-02, DP-03, DP-05, DP-06, DP-08, DP-10]
@@ -237,6 +253,7 @@ items:
   name: inventory_app
   label: 在庫の処理
   layer: application
+  container: [業務の API, 定時のジョブ]
   depends_on: [MD-03, MD-04, MD-12, MD-22]
   fn: [FN-018, FN-019, FN-020]
   protection: [DP-02, DP-08, DP-10]
@@ -249,6 +266,7 @@ items:
   name: consignment_app
   label: 預託在庫の処理
   layer: application
+  container: [業務の API, 定時のジョブ]
   depends_on: [MD-04, MD-12, MD-22]
   fn: [FN-022, FN-023, FN-040]
   protection: [DP-01, DP-03, DP-04, DP-05, DP-09]
@@ -266,6 +284,7 @@ items:
   name: billing_app
   label: 請求の処理
   layer: application
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-05, MD-12, MD-22]
   fn: [FN-025, FN-026, FN-027, FN-028, FN-029, FN-052]
   protection: [DP-02, DP-04, DP-05, DP-06, DP-08, DP-01, DP-03]
@@ -287,6 +306,7 @@ items:
   name: receipt_app
   label: 入金の処理
   layer: application
+  container: 業務の API
   depends_on: [MD-06, MD-12, MD-22]
   fn: [FN-045, FN-046]
   protection: [DP-01, DP-04, DP-09, DP-10]
@@ -299,6 +319,7 @@ items:
   name: master_app
   label: マスタの処理
   layer: application
+  container: [業務の API, 定時のジョブ]
   depends_on: [MD-07, MD-12, MD-22]
   fn: [FN-032, FN-033, FN-034, FN-035, FN-036, FN-037, FN-047, FN-048, FN-049]
   protection: [DP-01, DP-03, DP-04, DP-05]
@@ -321,6 +342,7 @@ items:
   name: trace_app
   label: 追跡と回収の処理
   layer: application
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-08, MD-12, MD-22]
   fn: [FN-030, FN-031, FN-041]
   note: 読むだけ。回収対象一覧の控えを置き、出力を操作記録に残す
@@ -332,6 +354,7 @@ items:
   name: access_app
   label: 利用者と権限の処理
   layer: application
+  container: [業務の API, 定時のジョブ]
   depends_on: [MD-09, MD-12, MD-22]
   fn: [FN-042, FN-050, FN-051]
   protection: [DP-01, DP-03]
@@ -354,6 +377,7 @@ items:
   name: audit_app
   label: 操作記録の処理
   layer: application
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-10, MD-12]
   fn: [FN-043]
   note: ほかの処理が同じトランザクションの中で呼ぶ。書けなければその操作を止める
@@ -365,6 +389,7 @@ items:
   name: migration_app
   label: 移行の処理
   layer: application
+  container: 定時のジョブ
   depends_on: [MD-11, MD-12]
   fn: [FN-044]
   protection: [DP-08]
@@ -378,6 +403,7 @@ items:
   name: persistence
   label: DB のリポジトリと排他
   layer: adapter
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-23, MD-01, MD-02, MD-03, MD-04, MD-05, MD-06, MD-07, MD-08, MD-09, MD-10, MD-11]
   protection: [DP-01, DP-02, DP-03, DP-04, DP-05, DP-08, DP-09, DP-10, DP-12]
   note: >-
@@ -412,6 +438,7 @@ items:
   name: integration
   label: 外部 IF のファイルの送受信
   layer: adapter
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-12, MD-13, MD-14, MD-15, MD-17, MD-18, MD-23]
   fn: [FN-005, FN-013, FN-015, FN-019, FN-029, FN-045, FN-044, FN-048]
   protection: [DP-06, DP-07, DP-10]
@@ -434,6 +461,7 @@ items:
   name: auth
   label: 認証
   layer: adapter
+  container: 業務の API
   depends_on: [MD-12, MD-21]
   fn: [FN-042, FN-050, FN-051]
   note: "Cognito（社内の利用者の集まり・医療機関担当者の集まり）と OIDC でつなぎ、トークンはサーバの側に置く（BFF）。セッションの Cookie は社内向けと医療機関向けで分ける。本番の実装の部品（AWS の SDK・OpenID Connect の検証・SFTP・S3・SES）は本番の環境を作る段で決め、今回の 4 つの機能のまとまりでは作らない（DC-190）。本番のログインは API-077・081 が認証の仕組みへ 302 で送り、戻りの API-078・082 が 302 で返す（失敗は SC-11 へ理由の印を付けて 302。DC-178）"
@@ -445,6 +473,7 @@ items:
   name: reports
   label: 帳票とファイルの置き場
   layer: adapter
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-12, MD-13, MD-14, MD-16, MD-17, MD-20]
   fn: [FN-027, FN-031, FN-038, FN-039, FN-040]
   note: 請求書の PDF は WeasyPrint で HTML のひな形から作る（ロット番号を載せる医療機関で分岐）。一覧の出力と置き場（本番は S3、手元の代わりはフォルダ）
@@ -457,6 +486,7 @@ items:
   name: web_api
   label: API の入口
   layer: adapter
+  container: 業務の API
   depends_on: [MD-12, MD-13, MD-14, MD-15, MD-16, MD-17, MD-18, MD-19, MD-20, MD-21, MD-22, MD-26, MD-30]
   note: FastAPI のルータ（/api/internal・/api/portal と、両方が使う /api/auth・/api/help）。Pydantic で形を確かめ、権限を確かめてからユースケースを 1 つ呼ぶ。トランザクションは開かない（ユースケースが開く）
   classes:
@@ -473,6 +503,7 @@ items:
   name: jobs
   label: 定時のジョブの入口
   layer: adapter
+  container: 定時のジョブ
   depends_on: [MD-12, MD-13, MD-14, MD-15, MD-17, MD-23, MD-25, MD-30]
   fn: [FN-006, FN-012, FN-014, FN-018, FN-025, FN-026, FN-028, FN-044, FN-048]
   protection: [DP-02, DP-05, DP-08]
@@ -483,6 +514,7 @@ items:
   name: bootstrap
   label: 起動と組み立て
   layer: adapter
+  container: [業務の API, 定時のジョブ, 連携のワーカー]
   depends_on: [MD-12, MD-19, MD-21, MD-24, MD-25, MD-26, MD-27]
   fn: []
   note: >-
@@ -498,6 +530,7 @@ items:
   name: web_shared
   label: 画面の共通部品
   layer: adapter
+  container: [社内向けの画面, 医療機関向けの画面]
   depends_on: []
   fn: []
   decided_by: [DC-200, DC-202, DC-204, DC-205, DC-206, DC-208]

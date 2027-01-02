@@ -94,6 +94,12 @@ export function favorites({ roles, menu, screens, built }: MenuSource & { roles:
 }
 
 /** 知らせ。0 件は出さない。行き先が準備中なら押せない */
-export function notices({ notices: list, built }: { notices: readonly { screen: string; count: number }[]; built: readonly string[] }) {
+export function notices({
+  notices: list,
+  built,
+}: {
+  notices: readonly { screen: string; count: number }[];
+  built: readonly string[];
+}) {
   return list.filter((n) => n.count > 0).map(({ screen, count }) => ({ screen, count, ready: isReady(screen, built) }));
 }

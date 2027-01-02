@@ -1,5 +1,5 @@
-// PA-06 探して選ぶ小窓の条件と列（ui-parts.yaml の 5 種。画面ごとに変えない）
-// 条件の key は API の問い合わせの名前、列の key は応答の項目の名前（specs/design/sales/openapi.yaml）
+// 探して選ぶ小窓（PA-06）の、5 種の条件と列。画面ごとに変えない
+// 条件の key は API の問い合わせの名前、列の key は応答の項目の名前
 import type { StatusKind } from "../statuses";
 
 export interface PickerCondition<C extends string> {

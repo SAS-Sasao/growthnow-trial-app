@@ -72,6 +72,7 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import id_shapes  # noqa: E402
+import pdf_guard
 import deliverable_paths as DP  # noqa: E402
 import doc_layout as L  # noqa: E402
 import doc_style as ST  # noqa: E402
@@ -87,7 +88,7 @@ VIEWS = [("desktop-light", 1280, 900, "light"), ("desktop-dark", 1280, 900, "dar
 ID_TOKEN = id_shapes.LINK_RE
 KINDS = {".html": "html", ".htm": "html", ".docx": "docx", ".xlsx": "xlsx", ".pptx": "pptx"}
 # これが変わったら --changed-from でも全部を見る（fnmatch の形。* は / もまたぐ）
-FULL_WHEN = (".github/workflows/visual-check.yml", "tools/ci_apt.sh", "tools/visual_check.py", "tools/line_breaks.py", "tools/xlsx_figures.py", "tools/doc_layout.py", "tools/doc_style.py", "tools/id_shapes.py",
+FULL_WHEN = (".github/workflows/visual-check.yml", "tools/ci_apt.sh", "tools/visual_check.py", "tools/line_breaks.py", "tools/pdf_guard.py", "tools/xlsx_figures.py", "tools/doc_layout.py", "tools/doc_style.py", "tools/id_shapes.py",
              "tools/function_anchor.py", "tools/render*.py", "tools/diagrams.py", "templates/*")
 
 
@@ -249,7 +250,7 @@ def gated_cells(ws, book: str, vals: dict) -> dict[tuple[int, int], float | None
         wide = max(60.0, sum(ws.column_dimensions[get_column_letter(c)].width or 9 for c in range(1, merged.get((2, 1), 1) + 1))) * 0.9
         out[(2, 1)] = (min(wide, L.ITEM_LEAD) if ST.is_items(ws) else wide) / 2
     for b in L.table_blocks(ws, book):
-        if b["kind"] in ("items", "anchor"):
+        if b["kind"] in ("items", *L.SHEET_WIDTHS):
             c1, r1, c2, r2 = range_boundaries(b["range"])
             per = L.item_parts(b["kind"])
             out.update({(r, c): per.get((c, merged.get((r, c), c))) for r in range(r1, r2 + 1) for c in range(c1, c2 + 1)})
@@ -590,6 +591,7 @@ def sheet_copies(path: pathlib.Path, tmp: pathlib.Path) -> list[tuple[str, pathl
     return out
 
 
+@pdf_guard.guard()
 def check_pdf(pdf: pathlib.Path, rep: Rep, label: str, shots: pathlib.Path, expect_pages: int | None = None,
               first_only: bool = False) -> None:
     import pymupdf
@@ -677,6 +679,7 @@ def check_line_breaks(pptx: pathlib.Path, pdf: pathlib.Path, rep: Rep) -> None:
 BAND_NAMES = ("詳細と注記", "フッタ", "ページ")   # 下の帯の図形（render_slides が付ける名前）
 
 
+@pdf_guard.guard()
 def layout_issues(pptx: pathlib.Path, pdf: pathlib.Path) -> list[tuple[str, int, str]]:
     """描いた PDF の字の位置で見る。[(記号, 枚, 文)]。
     P3: 本文・表の字が下の帯の上端より下か、紙の外に出る。P12: 字の行どうしが重なる（凡例が図に重なる等）。

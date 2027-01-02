@@ -1,4 +1,5 @@
 """要求の本文の形(openapi): 商品・契約単価。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -14,8 +15,11 @@ ProductKana = Annotated[str, StringConstraints(min_length=1, max_length=200, pat
 Gtin = Annotated[str, StringConstraints(min_length=1, max_length=14, pattern=r"^[0-9]+$")]
 
 # 単価は 0.01 円以上・小数 2 桁まで。列は decimal(12,2)
-Money = Annotated[Decimal, Field(ge=Decimal("0.01"), max_digits=12, decimal_places=2),
-                  AfterValidator(lambda value: value.quantize(Decimal("0.01")))]
+Money = Annotated[
+    Decimal,
+    Field(ge=Decimal("0.01"), max_digits=12, decimal_places=2),
+    AfterValidator(lambda value: value.quantize(Decimal("0.01"))),
+]
 
 
 class ProductBody(BlankAsAbsent):

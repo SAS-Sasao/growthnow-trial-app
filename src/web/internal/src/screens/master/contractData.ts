@@ -22,7 +22,8 @@ export interface ContractRow {
   version: number;
 }
 
-export const rowKeyOf = (r: Pick<ContractRow, "institution_code" | "product_code" | "valid_from">) => `${r.institution_code} ${r.product_code} ${r.valid_from}`;
+export const rowKeyOf = (r: Pick<ContractRow, "institution_code" | "product_code" | "valid_from">) =>
+  `${r.institution_code} ${r.product_code} ${r.valid_from}`;
 
 export interface ContractConditions {
   institution: string;
@@ -67,7 +68,11 @@ export interface ContractKey {
   validFrom: string;
 }
 
-export const keyOf = (r: ContractRow): ContractKey => ({ institution: r.institution_code, product: r.product_code, validFrom: r.valid_from });
+export const keyOf = (r: ContractRow): ContractKey => ({
+  institution: r.institution_code,
+  product: r.product_code,
+  validFrom: r.valid_from,
+});
 
 /** 同じ医療機関と商品の組の全部の期間（承認状態を問わない） */
 export const readPair = ({ institution, product }: ContractKey) =>

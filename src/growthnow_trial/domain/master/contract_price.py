@@ -1,4 +1,5 @@
 """契約単価(EN-020)の状態の決まりと、単価適用(RL-01)。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -18,7 +18,10 @@ const SENT: ScreenText = {
   text: "登録のあるログイン ID には、再設定の案内をメールで送りました。メールのリンクは 30 分以内に 1 回だけ使えます",
 };
 const DONE = { kind: "完了", text: "新しいパスワードを設定しました。ログインし直してください" } as const;
-const EXPIRED: ScreenText = { kind: "エラー", text: "このリンクは期限が切れたか、もう使われています。もう一度申し込んでください" };
+const EXPIRED: ScreenText = {
+  kind: "エラー",
+  text: "このリンクは期限が切れたか、もう使われています。もう一度申し込んでください",
+};
 
 export function PasswordResetScreen({ audience }: { audience: string }) {
   const navigate = useNavigate();
@@ -151,7 +154,17 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
               />
             </>
           ) : (
-            <TextField label="ログイン ID" value={loginId} onChange={setLoginId} required showErrors={showErrors} autoComplete="username" code size={32} hint="登録したメールアドレスへ、再設定の案内を送ります。" />
+            <TextField
+              label="ログイン ID"
+              value={loginId}
+              onChange={setLoginId}
+              required
+              showErrors={showErrors}
+              autoComplete="username"
+              code
+              size={32}
+              hint="登録したメールアドレスへ、再設定の案内を送ります。"
+            />
           )}
         </EntryForm>
       }

@@ -1,4 +1,5 @@
 """要求の本文の形(openapi): 暦・発行元・期限の知らせ。"""
+
 from __future__ import annotations
 
 import datetime as dt

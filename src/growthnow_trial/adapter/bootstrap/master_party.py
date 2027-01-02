@@ -1,4 +1,5 @@
 """組み立て: 医療機関・請求先・短期限品了承・コード一覧。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -22,10 +23,12 @@ class PartyCases:
 
 
 def compose(shared: Shared) -> PartyCases:
-    uow = shared.uow_factory(institutions=SqlInstitutionRepository, billing_parties=SqlBillingPartyRepository,
-                             codes=SqlCodeRepository)
+    uow = shared.uow_factory(
+        institutions=SqlInstitutionRepository, billing_parties=SqlBillingPartyRepository, codes=SqlCodeRepository
+    )
     return PartyCases(
         institutions=MaintainMedicalInstitution(uow, shared.clock),
         billing_parties=MaintainBillingParty(uow, shared.clock),
         consent=RecordShortExpiryConsent(uow, shared.clock),
-        codes=ListCodes(uow, shared.clock))
+        codes=ListCodes(uow, shared.clock),
+    )

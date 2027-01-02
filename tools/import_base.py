@@ -31,6 +31,7 @@ import shutil
 import zipfile
 
 import source_yaml as yaml
+import wbs_uid
 
 ACCEPT = "--accept-changed-base"
 KEY = "growthnow-base"
@@ -39,6 +40,7 @@ CORE = "docProps/core.xml"
 DC = "http://purl.org/dc/elements/1.1/"
 META_RE = re.compile(rf'<meta name="{KEY}" content="([^"]*)">')
 MARK = f"\n{KEY}:"   # 説明の欄で、注記と刻印を分ける目印
+NOTE = "作成時の記録"   # 注記の無い本の 1 行目。欄が改行で始まると、openpyxl で保存し直した本を Excel が開けない（xml:space が付く）
 DEPTH = 3     # 項目のキーは 3 段まで。深い YAML（API 定義）で末端を全部持つと、刻印が 1 MB になる
 _CACHE: dict = {}
 
@@ -110,7 +112,8 @@ def _items(path: pathlib.Path) -> dict:
         got = None
         if path.suffix in (".yaml", ".yml"):
             try:
-                got = {k: _h(v) for k, v in _units(yaml.safe_load(path.read_text(encoding="utf-8")) or {})}
+                data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+                got = {k: _h(v) for k, v in _units(wbs_uid.hidden(data) if path.name == "plan.yaml" else data)}   # 計画の行の変わらない印は、人の直しではない
             except (yaml.YAMLError, UnicodeDecodeError):
                 got = None
         _CACHE[key] = got if got is not None else {"": digest(path)}
@@ -208,7 +211,7 @@ def write_stamp(path: pathlib.Path, base: dict) -> None:
                         return
                     el.text = json.dumps(info, ensure_ascii=False, sort_keys=True)
                 else:
-                    el.text = (el.text or "").split(MARK)[0] + MARK + value
+                    el.text = ((el.text or "").split(MARK)[0].strip() or NOTE) + MARK + value
                 parts[n] = (info, etree.tostring(core, xml_declaration=True, encoding="UTF-8", standalone=True))
         with zipfile.ZipFile(path, "w") as z:
             for info, data in parts:

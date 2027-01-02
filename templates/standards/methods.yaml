@@ -633,6 +633,49 @@ sources:
   copy: 第三者の転載
   via: Internet Archive の 2025-06-02 の写し（今の URL は Claude Code の手引きに移り、この節が無い）
   kind: public-guide
+- id: SRC-G50
+  title: WireMock のドキュメント（Simulating Faults・Docker）
+  publisher: WireMock
+  edition: 3.13.3（Docker の版。文書の版は未確認）
+  url: https://wiremock.org/docs/simulating-faults/
+  url_note: ほか 1 頁（https://wiremock.org/docs/standalone/docker/）
+  fetched: 2026-12-25
+  copy: 原本
+  kind: public-guide
+- id: SRC-G51
+  title: Prism の README と Dynamic Response Generation の手引き
+  publisher: Stoplight
+  edition: 未確認
+  url: https://github.com/stoplightio/prism
+  url_note: ほか 1 頁（docs/guides/01-mocking.md）
+  fetched: 2026-12-25
+  copy: 原本
+  kind: public-guide
+- id: SRC-G52
+  title: Pact のドキュメント（Introduction・What is Pact good for?）
+  publisher: Pact Foundation
+  edition: 未確認
+  url: https://docs.pact.io/getting_started/what_is_pact_good_for
+  url_note: ほか 1 頁（https://docs.pact.io/）
+  fetched: 2026-12-25
+  copy: 原本
+  kind: public-guide
+- id: SRC-G53
+  title: Toxiproxy の README
+  publisher: Shopify
+  edition: 2.10.0（Docker の版）
+  url: https://github.com/Shopify/toxiproxy
+  fetched: 2026-12-25
+  copy: 原本
+  kind: public-guide
+- id: SRC-G54
+  title: atmoz/sftp の README
+  publisher: atmoz
+  edition: 未確認（版の名前が無く、Docker の digest で固定する）
+  url: https://github.com/atmoz/sftp
+  fetched: 2026-12-25
+  copy: 原本
+  kind: public-guide
 - id: SRC-ISO9241-110
   title: ISO 9241-110:2020 Ergonomics of human-system interaction — Interaction principles
   publisher: ISO
@@ -2529,6 +2572,122 @@ sources:
   author_kind: 会社の技術ブログ
   site: 会社の技術ブログ
   chars: 4404
+- id: SRC-A-ts-60
+  title: 'WireMockを使用した外部接続APIのモック化'
+  publisher: WealthNavi
+  edition: '2026-01-28'
+  url: https://zenn.dev/wn_engineering/articles/00db6555658d70
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 会社の技術ブログ
+  site: Zenn
+  chars: 2610
+- id: SRC-A-ts-61
+  title: '本番APIの揺らぎをレコーディングして再現する──WireMock×NLB×EC2で構築した負荷テスト基盤'
+  publisher: Sun Asterisk
+  edition: '2025-12-11'
+  url: https://zenn.dev/sun_asterisk/articles/wiremock-nlb-loadtest
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 会社の技術ブログ
+  site: Zenn
+  chars: 9470
+- id: SRC-A-ts-62
+  title: 'OpenAPI(Swagger)からモックサーバーを作成できるPrismまとめ'
+  publisher: 個人
+  writer: 個人-140
+  edition: '2021-03-19'
+  url: https://zenn.dev/wim/articles/prism_mock_server_from_swagger
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 個人
+  site: Zenn
+  chars: 2200
+- id: SRC-A-ts-63
+  title: 'Dockerを活用してOpenAPI(Swagger UI, ReDoc)とPrismでAPIドキュメントとモックサーバーを爆速で作る'
+  publisher: 個人
+  writer: 個人-141
+  edition: '2023-05-01'
+  url: https://zenn.dev/kigi/articles/bb446df063ff54
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 個人
+  site: Zenn
+  chars: 2900
+- id: SRC-A-ts-64
+  title: 'Web・API・Windowsアプリのネットワーク異常系テストのツールと使い分け'
+  publisher: Nishika
+  edition: '2026-11-24'
+  url: https://zenn.dev/team_nishika/articles/2e9c34a33618c5
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 会社の技術ブログ
+  site: Zenn
+  chars: 9321
+- id: SRC-A-ts-65
+  title: 'Toxiproxy ネットワークとシステムの状態をシミュレートするプロクシーサーバのメモ'
+  publisher: 個人
+  writer: 個人-142
+  edition: '2016-07-07'
+  url: https://qiita.com/hiroysato/items/90cf4f5a1f01f16c4868
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 個人
+  site: Qiita
+  chars: 4216
+- id: SRC-A-ts-66
+  title: 'テスト用途のSFTP/FTPS/FTPサーバーを単独で起動するdocker-compose.ymlの例'
+  publisher: 個人
+  writer: 個人-143
+  edition: '2018-10-25'
+  url: https://qiita.com/miyanaga/items/37d4e1632e575c83a745
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 個人
+  site: Qiita
+  chars: 3346
+- id: SRC-A-ts-67
+  title: 'DockerでSTFP検証用のコンテナを用意し、LaravelでSFTPをする'
+  publisher: 個人
+  writer: 個人-144
+  edition: '2021-07-05'
+  url: https://zenn.dev/marushin/articles/6aa0136bd5c330
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 個人
+  site: Zenn
+  chars: 2342
+- id: SRC-A-ts-68
+  title: 'マイクロサービスの契約テスト戦略：Pact導入判断からCI/CD統合まで'
+  publisher: 個人
+  writer: 個人-145
+  edition: '2026-04-20'
+  url: https://zenn.dev/miyan/articles/ci-pact-contract-testing-guide
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 個人
+  site: Zenn
+  chars: 13491
+- id: SRC-A-ts-69
+  title: 'マイクロサービスアーキテクチャに効く！テスト技法 サービス間インターフェースのテスト CDCテスト 概要編'
+  publisher: オージス総研
+  edition: '未確認'
+  url: https://www.ogis-ri.co.jp/otc/hiroba/technical/microservices-test/part1.html
+  fetched: '2026-12-25'
+  copy: 著者の頁
+  kind: practitioner
+  author_kind: 会社の技術ブログ
+  site: 会社の技術ブログ
+  chars: 9601
 - id: SRC-A-op-01
   title: 'AI 診断で出た緊急・高21件中6件は OWASP ASVS の1項目だった。せめて L1 は要件に入れたい話（2026年版） #AWS - Qiita'
   publisher: 個人
@@ -5933,6 +6092,99 @@ methods:
   check_plan: LV1〜LV4 が段ごとに足りない行を ID で出し、設計の承認でエラー。全体テスト計画で外部 IF のある案件が結合テストを分けていなければ Z1
   backlog: []
   reviewed_on: 2026-12-25
+- id: MT-TS-16
+  domain: TS
+  name: 外部結合の相手を模擬（サービスの仮想化）で置き換えて先に回し、本物の相手で確かめた数を別に数える
+  kind: 方法
+  source:
+    ref: SRC-G50
+    also: [SRC-G51, SRC-G52, SRC-G53, SRC-G54]
+    read: WireMock の Simulating Faults・Docker、Prism の README と応答の作り方、Pact の向き不向き、Toxiproxy の README、atmoz/sftp の README（◎）
+    body: 読んだ
+  requires:
+  - id: a
+    text: 相手の応答を模擬で返し、遅延（fixedDelayMilliseconds）と接続の異常（CONNECTION_RESET_BY_PEER など）を起こして、こちらの扱いを確かめる。
+    verified_by:
+    - kind: test
+      ref: tests/tools/test_partner_mock.py::test_API_の相手は_WireMock_の対応で正常_遅延_接続断_N_回失敗の後の成功を返す
+  - id: b
+    text: 遅延・時間切れ・切断は、相手との間に置く代理（Toxiproxy の latency・timeout・reset_peer）で、決めた値だけ起こす。
+    verified_by:
+    - kind: test
+      ref: tests/tools/test_partner_mock.py::test_compose_は版を固定し_模擬と遅延の道具を_IF_ごとに起こせる
+  - id: c
+    text: ファイルで受け渡す相手は、SFTP の置き場を Docker で立て、見本のファイル（正常・形の誤り・文字コードの崩れ・0 件・上限を超える件数・二重）を置く。
+    verified_by:
+    - kind: test
+      ref: tests/tools/test_partner_mock.py::test_受ける_IF_の見本のファイル_正常は読め_文字コードの崩れは読めず_二重は同じ中身
+  - id: d
+    text: 模擬で通っても本物の相手で確かめたことにはしない。回した相手（模擬・本物）を記録し、本物の相手でまだの数を隠さず出す。
+    verified_by:
+    - kind: check
+      ref: LV2
+      sample: tests/tools/test_partner_mock.py::test_模擬で済んだ数と本物の相手でまだ回していない数を段ごとの表に出す
+    - kind: check
+      ref: LV2
+      sample: tests/tools/test_partner_mock.py::test_回した記録の相手と結果は決めた語だけ_模擬だけの理由が無いと警告
+    - kind: test
+      ref: tests/tools/test_partner_mock.py::test_済みになるのは_通す外部_IF_が全部本物の環境で_本物の合格の記録があるときだけ
+  practice:
+    text: 現場では、開発中に自由に呼べない外部の API を WireMock の JSON の対応で模擬し、応答の時間を延ばして時間切れも試す。外部 API の仕様が決まった時点で模擬を作り始める。OpenAPI がある相手は Prism で定義から模擬を立て、Prefer の頭で返すコードや見本を選ぶ。遅延・切断は Toxiproxy をプロキシに挟んで起こし、確かめるのはネットワークそのものでなく、画面・API・データにどう残るか。ファイルの相手は atmoz/sftp の置き場を docker-compose で立てる。Pact は 2 チーム以上の独立した開発などの条件がそろうときに入れ、相手を巻き込むことが壁になる。失敗の例は、サービス間の模擬を手書きしていて本番に出した後に決済だけ壊れたこと
+    source: []
+    values: []
+    articles:
+    - ref: SRC-A-ts-60
+      says: 開発中に自由に呼べない外部接続 API を WireMock で模擬し、応答の時間を延ばして時間切れの扱いを試した。
+      quote: レスポンスに要する時間を設定できるのでタイムアウトも表現できる
+      kind: practice
+    - ref: SRC-A-ts-61
+      says: 外部 API がほぼ使えない制約の中で、WireMock で模擬した外部 API を使って本番に近い負荷を再現した。外部 API の仕様が決まった時点で模擬の準備を始めるのがよい。
+      quote: 外部APIのインターフェース仕様確定時点で準備開始
+      kind: practice
+    - ref: SRC-A-ts-62
+      says: Prism は OpenAPI の定義から模擬を作り、要求の頭 Prefer で返すステータスを選べる。
+      quote: 'ヘッダーに Prefer: code=404 と付与して /pets を叩くことによって404のステータスコードのレスポンスが返ってきます。'
+      kind: practice
+    - ref: SRC-A-ts-63
+      says: OpenAPI の定義と Prism の模擬を Docker で立てる。
+      quote: さらに、OpenAPIのYAMLファイルまたはJSONファイルを元に、モックサーバーとして活用できる「Prism」があります。
+      kind: practice
+    - ref: SRC-A-ts-64
+      says: 遅延・切断はプロキシ（Toxiproxy）で起こし、確かめるのはネットワークでなく、画面・API・データに何が残るか。
+      quote: 通信が遅くなったり切れたりしたときに、画面がどう表示されるか、APIがどう応答するか、データに何が残るかを確認することを目的としています。
+      kind: practice
+    - ref: SRC-A-ts-65
+      says: Toxiproxy で相手への接続に遅延を足して試す。
+      quote: toxiproxy-cli toxic add smtp_test -t latency -a latency=5000
+      kind: practice
+    - ref: SRC-A-ts-66
+      says: テストのための SFTP の置き場を docker-compose で単独に立て、手元のファイルとして見本を置き、結果を確かめる。
+      quote: ローカルファイルとしてテストデータを用意 プログラムはFTP経由でそのファイルを処理 ローカルファイルとして結果を検証・クリーンナップ
+      kind: practice
+    - ref: SRC-A-ts-67
+      says: SFTP の検証の置き場を atmoz/sftp の Docker で立てる。
+      quote: Dockerイメージは atmoz/sftp を使用しています。
+      kind: practice
+    - ref: SRC-A-ts-68
+      says: 契約テストは 2 チーム以上の独立した開発などの条件がそろうときに入れる。サービス間の模擬を手書きしていて本番に出した後に壊れた例を挙げる。
+      quote: サービス間のモックを手書きしていたら、本番デプロイ後に「なぜか決済だけ壊れた」——そんな障害を経験したことがあるだろうか。
+      kind: failure
+    - ref: SRC-A-ts-69
+      says: CDC テストの導入では、連携先のサービスを巻き込むことが壁になる。
+      quote: 基本的なテスト技法と思考法を使いこなすこと、連携先サービスを巻き込むことです。
+      kind: practice
+  applied_to:
+  - kind: tool
+    ref: partner_mock.py#plan
+  - kind: tool
+    ref: level_cover.py#run_states
+  - kind: agent
+    ref: test-designer
+  gap: 外部 IF の原本から模擬（SFTP の置き場と見本・WireMock の対応・Toxiproxy の口）を作る道具、回した相手の記録（ran の with 模擬・本物）と本物でまだの数・その内訳、原本に無い値を仮と出す表、模擬で確かめられること・確かめられないことの表を入れた。Prism と Pact は当てていない（Prism は案件に OpenAPI があるときの代わりとして手引きに書くだけ。遅延と接続断の機能は未確認。Pact は公式の文書が「相手のチームも Pact を使わない API・公開の API には向かない」とし、外部結合の相手は別の会社なので既定にしない）。WireMock の状態を持つ対応（Stateful Behaviour）の頁は読んでいない（実際に動かして再送の 503→503→200 を確かめた）
+  plan: 済（この版で入れた）。OpenAPI を持つ相手から Prism の設定を作るのは未（案件に OpenAPI のある相手が出てから）
+  check_plan: LV2 が、回した相手と結果の語の誤りと、環境が本物でないか環境の行が 2 行ある外部 IF の本物の記録と、原本から作り直した物と違う模擬をエラー、模擬だけの理由の不足を警告、回し始めたら本物でまだの数を知らせる。level_cover --counts と外部結合テスト仕様書の注記に、未実施の内訳（模擬で合格など）と仮の値のある数
+  backlog: []
+  reviewed_on: 2027-01-02
 - id: MT-RV-01
   domain: RV
   name: レビューの種類と手順
@@ -8749,11 +9001,14 @@ no_method:
 - {target_kind: check, target: PK7, category: オーナー指摘, ref: 発注元の人は分かる名前を書き、決める人と窓口の名前の欠けを知らせる（発注元の人も分かっている分は書く）}
 - {target_kind: check, target: PK8, category: オーナー指摘, ref: メールアドレス・電話番号はどこにも書かず、連絡の手段の名前だけを書く}
 - {target_kind: check, target: PK7.所属, category: オーナー指摘, ref: 体制図の左右は参画者の表の所属だけで決め、所属の無い人は推さずに知らせて埋め方の案を出す}
+- {target_kind: check, target: TR3, category: 内部の整合, ref: 出どころの違う件数（実行の記録・手で記入）と、違う版の結果の混ざりを、黙って 1 つの合格にしないための知らせ。合格の条件の欠けはエラーの側が止める（改版の断片 2026-12-24-test-evidence-350）}
+- {target_kind: check, target: TR3.段, category: 内部の整合, ref: 大日程のフェーズと計画のテストの段の対応。当たらない段は、済んだかを確かめるフェーズが無いまま進むので、大日程を書いた時点で知らせる（改版の断片 2027-01-03-small-012c）}
 - {target_kind: check, target: B2, category: 内部の整合, ref: 出典の「どこで決まったか」の表は番号に概要を添える。概要の書き忘れを黙らせない}
 - {target_kind: check, target: I2.月額, category: 内部の整合, ref: 費用の金額は千円の決め（改版の断片 v0111-tables-yen）。千円に読み切れない月額は原文のまま出すので、書き直せるように知らせる}
 - {target_kind: check, target: N4, category: 内部の整合, ref: 成果物定義書の定義の形・指す先・章の抜け（改版履歴 0.7.34）}
 - {target_kind: check, target: N5, category: オーナー指摘, ref: 客先向けの文書に社内の語を出さない（改版履歴 0.7.34）}
 - {target_kind: check, target: N6, category: オーナー指摘, ref: 作るかどうかは人が決めて客先と合意する（改版履歴 0.7.34）}
+- {target_kind: check, target: N6.新しい, category: 汎用版の作りの決め, ref: 版を上げただけの案件を止めず、新しく増えた成果物を作るかが決まっていないことだけを知らせる（docs/changes/2027-01-01-plan-review.md）}
 - {target_kind: check, target: N7, category: オーナー指摘, ref: 文書を足したら成果物の関連の図も直す（オーナー 2026-12-25「成果物関連図は更新しないとだめだよね」。統括の決めで図の更新漏れを止める）}
 - {target_kind: check, target: U3, category: 内部の整合, ref: 単体テスト仕様とテストの対応の抜けを見ていない分を黙らせない（改版履歴の未リリースの変更。U3 の絞り）}
 - {target_kind: check, target: TR4, category: 汎用版の作りの決め, ref: 不具合を外部の台帳で数える案件の書き方（後でやること 219）}
@@ -8761,6 +9016,12 @@ no_method:
 - {target_kind: check, target: P3, category: 汎用版の作りの決め, ref: 状態遷移図の任意の欄（main_path・label）が無いときに推した並びと長い字を知らせ、関わる機能の空きを数える（変更の断片 2026-12-31-state-diagram）}
 - {target_kind: check, target: P3.食い違い, category: 内部の整合, ref: 同じ対象の状態を 2 つの業務に書いたときの遷移と普段の流れの突き合わせ（変更の断片 2026-12-31-state-diagram）}
 - {target_kind: check, target: OM8, category: 汎用版の作りの決め, ref: 利用者の画面が操作マニュアルに載っているかを画面一覧と照らす（後でやること 225）}
+- {target_kind: check, target: OM9, category: 汎用版の作りの決め, ref: 画面の写しを使う案件で、画面のある手順が写しを指しているかを知らせる（後でやること 399。docs/changes/2027-01-03-manual-pictures.md）}
+- {target_kind: check, target: OM10, category: 内部の整合, ref: 手順が指した写しが、今の画面の定義と撮った記録で使えるかを照らす（docs/changes/2027-01-03-manual-pictures.md）}
+- {target_kind: check, target: OM11, category: 内部の整合, ref: 手順と写しの番号・画面の番号・印の名前の食い違いを照らす（docs/changes/2027-01-03-manual-pictures.md）}
+- {target_kind: check, target: OM12, category: 汎用版の作りの決め, ref: 操作マニュアルの写しに試験用の字が写っていないかを撮った時の控えで知らせる（docs/changes/2027-01-03-manual-pictures.md）}
+- {target_kind: check, target: OM13, category: 汎用版の作りの決め, ref: 利用者が読む文を です・ます で書く決め（docs/changes/2027-01-03-manual-pictures.md）}
+- {target_kind: check, target: OM14, category: 内部の整合, ref: 手順の文の部品の名前と操作を、撮った時の部品の控えと照らし、合わなければ印を付けない（docs/changes/2027-01-03-manual-pictures.md）}
 - {target_kind: check, target: DU1, category: 汎用版の作りの決め, ref: 作る時期の来ていない文書を「無い」と言わない（後でやること 378）}
 - {target_kind: check, target: Y7, category: 内部の整合, ref: 前の版の道具が原本の yes・no のキーを書き換えて保存した跡を知らせる（docs/changes/2026-12-25-yaml-bool-keys.md）}
 - {target_kind: check, target: FA1, category: 汎用版の作りの決め, ref: 機能ごとに、誰が・いつ・何のために行う作業かを業務フローと業務要件から引く（docs/changes/2026-12-31-function-anchor-sheet.md）}
@@ -8769,4 +9030,11 @@ no_method:
 - {target_kind: check, target: FA3, category: 汎用版の作りの決め, ref: 守る原則ごとに、実在するシナリオか単体テストを 1 つ以上つなぐ（docs/changes/2026-12-31-function-anchor-sheet.md）}
 - {target_kind: check, target: FA4, category: 汎用版の作りの決め, ref: 凍結の後に機能要件が変わったことを実装の始めに知らせる（docs/changes/2026-12-31-function-anchor-sheet.md）}
 - {target_kind: check, target: D14.線, category: 汎用版の作りの決め, ref: ER 図の箱を道具が並べた結果に残った線の交わりを数で知らせる（docs/changes/2026-12-31-er-diagrams.md）}
+- {target_kind: check, target: TF1, category: 汎用版の作りの決め, ref: 技術と置き場所の組を公式の頁から作った表と照らし、設計で確定した使えない組を凍結で止める（docs/changes/2027-01-02-tech-fit.md）}
+- {target_kind: check, target: TF2, category: 汎用版の作りの決め, ref: 要件の案の使えない組と、条件つき・未確認の組は、止めずに知らせる（docs/changes/2027-01-02-tech-fit.md）}
 - {target_kind: check, target: V5, category: オーナー指摘, ref: 画面を持たない機能要件は、画面の代わりに何で作るかを書く（画面と使う人の表と一緒に出す、機能要件と画面の対応の表）}
+- {target_kind: check, target: U7, category: 汎用版の作りの決め, ref: 成果物の欄が空（「—」）になる原本の書き漏らしを知らせる（後でやること 639）}
+- {target_kind: check, target: V6, category: 内部の整合, ref: 画面と使う人の表は、使う人の足し忘れで共通の画面が社内の画面に数えられる。要件の画面の使う人と設計の画面の権限をそろえる}
+- {target_kind: check, target: D26, category: 内部の整合, ref: 原本の任意の欄（モジュールの container・方式の http_api）が、方式の構成要素・API の定義・外部 IF と食い違うと、客先の設計書に事実と違う内容が出るため}
+- {target_kind: check, target: D26.未記入, category: 内部の整合, ref: 任意の欄の書き忘れは、設計書の列や 1 文が出ないだけで気づけないため、止めずに知らせる}
+- {target_kind: check, target: D5.打ち間違い, category: 内部の整合, ref: 任意の欄の名前を打ち間違えると、設計書の 2 行が指摘なしに抜けるため、名前の形が近い欄を止めずに知らせる}

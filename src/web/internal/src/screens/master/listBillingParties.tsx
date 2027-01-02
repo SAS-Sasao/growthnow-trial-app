@@ -47,16 +47,27 @@ export function useBillingTab(props: TabProps): TabView {
   };
 
   const search = (
-    <SearchPanel
-      key="billing"
-      primary
-      searching={list.searching}
-      onSearch={submit}
-      onClear={list.clear}
-    >
-      <TextField label="請求先コード" code maxLength={10} value={cond.code} onChange={(code) => setCond({ ...cond, code })} />
-      <TextField label="請求先名" hint="振込名義カナの一部も可" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
-      <SelectField label="請求区分" placeholder="指定なし" options={choicesOf(BILLING_TYPES)} value={cond.type} onChange={(type) => setCond({ ...cond, type })} />
+    <SearchPanel key="billing" primary searching={list.searching} onSearch={submit} onClear={list.clear}>
+      <TextField
+        label="請求先コード"
+        code
+        maxLength={10}
+        value={cond.code}
+        onChange={(code) => setCond({ ...cond, code })}
+      />
+      <TextField
+        label="請求先名"
+        hint="振込名義カナの一部も可"
+        value={cond.keyword}
+        onChange={(keyword) => setCond({ ...cond, keyword })}
+      />
+      <SelectField
+        label="請求区分"
+        placeholder="指定なし"
+        options={choicesOf(BILLING_TYPES)}
+        value={cond.type}
+        onChange={(type) => setCond({ ...cond, type })}
+      />
     </SearchPanel>
   );
 
@@ -78,7 +89,9 @@ export function useBillingTab(props: TabProps): TabView {
       unread={list.unread}
       rowKey={(r) => r.billing_code}
       returnKey={RETURN_KEYS.billing}
-      onActivate={props.canOpen ? (r) => navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(r.billing_code)}`) : undefined}
+      onActivate={
+        props.canOpen ? (r) => navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(r.billing_code)}`) : undefined
+      }
     />
   );
   return { search, list: table, keys: { search: submit, clear: list.clear, primary: true } };

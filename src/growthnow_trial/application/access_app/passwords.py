@@ -1,4 +1,5 @@
 """パスワード再設定・変更・仮のパスワード(FN-050。API-102〜105)と、ロックの解除(FN-051。API-106)。"""
+
 from __future__ import annotations
 
 import time
@@ -17,9 +18,16 @@ RESET_REQUEST_FLOOR_SECONDS = 0.25
 
 def _record(uow, clock, user_id, function_id, client_address, detail, login_id_input=None, result=audit.SUCCESS):
     RecordOperation(uow.operation_logs, clock).record(
-        user_id=user_id, login_id_input=login_id_input, operation_type=audit.UPDATE, function_id=function_id,
-        target_table="app_user", target_key=user_id, result=result, operation_detail=detail,
-        client_address=client_address)
+        user_id=user_id,
+        login_id_input=login_id_input,
+        operation_type=audit.UPDATE,
+        function_id=function_id,
+        target_table="app_user",
+        target_key=user_id,
+        result=result,
+        operation_detail=detail,
+        client_address=client_address,
+    )
 
 
 def _check_policy(new_password: str, login_id: str, is_current: bool) -> None:
@@ -27,8 +35,9 @@ def _check_policy(new_password: str, login_id: str, is_current: bool) -> None:
     if is_current:
         reasons.append("今と同じパスワードは使えません")
     if reasons:
-        raise BusinessError("PASSWORD_POLICY_VIOLATION",
-                            field_errors=[{"field": "new_password", "message": r} for r in reasons])
+        raise BusinessError(
+            "PASSWORD_POLICY_VIOLATION", field_errors=[{"field": "new_password", "message": r} for r in reasons]
+        )
 
 
 class RequestPasswordReset:
@@ -59,8 +68,15 @@ class RequestPasswordReset:
             user = uow.users.find_by_login(login_id, for_update=send)
             if user is not None and user.is_batch:
                 user = None
-            _record(uow, self.clock, user.user_id if user else None, "FN-050", client_address,
-                    "パスワード再設定の申込", None if user else login_id)
+            _record(
+                uow,
+                self.clock,
+                user.user_id if user else None,
+                "FN-050",
+                client_address,
+                "パスワード再設定の申込",
+                None if user else login_id,
+            )
             email = uow.users.profile(user).get("email") if send and user and not user.is_suspended else None
             try:
                 if email:
@@ -86,8 +102,7 @@ class SetNewPassword:
             user = uow.users.get(found.user_id, for_update=True)
             if user.is_suspended:
                 raise BusinessError("RESET_TOKEN_INVALID")
-            _check_policy(new_password, user.login_id,
-                          self.provider.is_current_password(user.login_id, new_password))
+            _check_policy(new_password, user.login_id, self.provider.is_current_password(user.login_id, new_password))
             uow.users.update_user(user.user_id, {}, user.version, Actor(user.user_id, "FN-050"))
             _record(uow, self.clock, user.user_id, "FN-050", client_address, "パスワードの再設定")
             uow.sessions.delete_for_user(user.user_id)
@@ -179,5 +194,11 @@ class UnlockAccount:
 
 def _record_admin(uow, clock, actor_id, target_id, function_id, client_address, detail):
     RecordOperation(uow.operation_logs, clock).record(
-        user_id=actor_id, operation_type=audit.UPDATE, function_id=function_id, target_table="app_user",
-        target_key=target_id, operation_detail=detail, client_address=client_address)
+        user_id=actor_id,
+        operation_type=audit.UPDATE,
+        function_id=function_id,
+        target_table="app_user",
+        target_key=target_id,
+        operation_detail=detail,
+        client_address=client_address,
+    )

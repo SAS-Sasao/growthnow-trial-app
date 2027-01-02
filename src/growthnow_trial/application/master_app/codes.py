@@ -1,4 +1,5 @@
 """画面の選択肢に使うコードの一覧(API-062)。"""
+
 from __future__ import annotations
 
 from ..common import BusinessError, business_date

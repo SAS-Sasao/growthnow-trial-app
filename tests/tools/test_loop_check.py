@@ -367,3 +367,114 @@ def test_範囲の設定の無い案件では_DL7_は出ない(built, text):
 def test_実装を変えない_PR_では_DL7_は出ない(built):
     commit(built, "docs: 控え", {"docs/00-project/memo.md": "控え\n"})
     assert codes(LC.check(built, "main"), "notice") == []
+
+
+# ── 画面の単体の試験（src/web の *.test.*）は src/ の下にあるが、実装ではなくテスト ──
+
+WEB = "src/web/shared/money.test.ts"
+
+
+def test_画面の単体の試験だけのコミットは_実装に数えない(repo):
+    commit(repo, "test: 赤 画面の単体 桁区切り", {WEB: "test('x', () => {});\n"})
+    assert LC.check(repo, "main")["items"] == []
+
+
+def test_画面の単体の試験と実装を同じコミットに混ぜると_DL3(repo):
+    commit(repo, "feat: 緑 シナリオ「x」", {WEB: "test('x', () => {});\n", "src/web/shared/money.ts": "export {};\n"})
+    assert "DL3" in {i["code"] for i in LC.check(repo, "main")["items"]}
+
+
+def test_外部結合のテスト_tests_external_だけのコミットは赤の記録が無くても_DL4_にしない(repo):
+    """相手（本物・模擬）の無い所では外部結合の赤を見られないので、赤の記録は周の報告に書く（build-loop 2.5 の 1）。"""
+    outer_red(repo)
+    inner_red(repo)
+    lock(repo)
+    green(repo)
+    ext = ("from pytest_bdd import scenario\n\n\n@scenario('sales/access.feature', '操作が無いまま 30 分でログアウトさせる')\n"
+           "def test_30_分でログアウト():\n    pass\n")
+    commit(repo, "test: 外部結合のシナリオを結び付ける", {"tests/external/access/test_access_partner.py": ext})
+    assert "DL4" not in codes(LC.check(repo, "main"))
+
+
+def test_手元の_1_段の関数で結び付けたシナリオも読む(tmp_path):
+    """画面の試験は、印を付けるために scenario を呼ぶだけの関数を手元に置く。読めないと、結び付いた物を全部「結び付いていない」と出す。"""
+    (tmp_path / "tests/e2e").mkdir(parents=True)
+    (tmp_path / "tests/e2e/test_a.py").write_text('''from pytest_bdd import scenario
+F = "a.feature"
+
+
+def bind(name):
+    return pytest.mark.e2e(scenario(F, name))
+
+
+def bind_in(feature, name=None):
+    wrapped = scenario(feature, name)
+    return wrapped
+
+
+def check(name):
+    return name
+
+
+@bind("受注を登録する")
+def test_x():
+    pass
+
+
+test_y = bind_in("b.feature", name="取り消す")
+check("呼ぶだけの別の関数")
+table.bind("同じ名前の別の物の持ち物")
+
+
+@scenario(F, "直接")
+def test_z():
+    pass
+''', encoding="utf-8")
+    pairs, places = LC.bindings(tmp_path)
+    assert pairs == {("a.feature", "受注を登録する"), ("b.feature", "取り消す"), ("a.feature", "直接")} and places == []
+
+
+# ── git が引用符で包む名前（日本語・引用符）と、空白の入る名前 ──
+
+NAMES = ["受注", "受注 入力", 'a"b', "与信（限度）"]
+
+
+def named(root, name, **change):
+    """名前 name の機能を、二重の輪の順で作る。change で段を崩す。"""
+    import test_lock
+    feature = FEATURE.replace("sales/access", f"sales/{name}")
+    git(root, "switch", "-q", "main")
+    commit(root, "docs: 凍結した仕様", {f"specs/features/sales/{name}.feature": feature})
+    git(root, "switch", "-q", "-C", "build/named")
+    steps = {f"tests/steps/{name}/test_{name}_steps.py": STEPS.replace('"sales/access.feature"', repr(f"sales/{name}.feature"))}
+    commit(root, "test: 赤 シナリオ", change.get("steps", steps), change.get("red", RED))
+    commit(root, "test: 赤 UT-702", {f"tests/unit/{name}/test_{name}.py": UNIT}, RED)
+    locks = {test_lock.path_of(root, name).relative_to(root).as_posix(): json.dumps({"feature": name, "files": {}})}
+    src = {f"src/app/{change.get('src', name)}.py": "def login(who):\n    return False\n"}
+    if change.get("late"):
+        commit(root, "feat: 緑 UT-702", src)
+        commit(root, "test: 確定", locks)
+    else:
+        commit(root, "test: 確定", locks)
+        commit(root, "feat: 緑 UT-702", {**src, **change.get("with_src", {})}, RED)
+    return LC.check(root, "main")
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_日本語と空白と引用符の名前でも_順のとおりなら通る(repo, name):
+    res = named(repo, name)
+    assert res["ok"], res["items"]
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_一覧の名前だけが日本語でも_確定が先にあると読む(repo, name):
+    res = named(repo, name, src="order")
+    assert res["ok"], res["items"]
+
+
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("code, change", [
+    ("DL4", {"red": ""}), ("DL2", {"late": True}), ("DL3", {"with_src": {"tests/unit/与信/test_与信.py": UNIT}}),
+    ("DL5", {"steps": {"tests/steps/a/test_a.py": "def test_a():\n    pass\n"}})], ids=["DL4", "DL2", "DL3", "DL5"])
+def test_日本語と空白と引用符の名前でも_崩した順は見つかる(repo, name, code, change):
+    assert code in codes(named(repo, name, **change))

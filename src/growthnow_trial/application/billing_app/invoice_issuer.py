@@ -1,4 +1,5 @@
 """請求書発行元設定の取得・登録(FN-052)。行は 1 つ(設定番号 1)。"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -9,9 +10,16 @@ from ..common import Actor, Clock, ConcurrencyConflict, DuplicateKey, changed_na
 
 FUNCTION = "FN-052"
 ITEMS = {
-    "issuer_name": "発行元名", "postal_code": "郵便番号", "address": "住所", "phone_no": "電話番号",
-    "registration_no": "適格請求書登録番号", "bank_name": "振込先銀行名", "bank_branch_name": "振込先支店名",
-    "deposit_type": "預金種別", "account_no": "口座番号", "account_holder": "口座名義",
+    "issuer_name": "発行元名",
+    "postal_code": "郵便番号",
+    "address": "住所",
+    "phone_no": "電話番号",
+    "registration_no": "適格請求書登録番号",
+    "bank_name": "振込先銀行名",
+    "bank_branch_name": "振込先支店名",
+    "deposit_type": "預金種別",
+    "account_no": "口座番号",
+    "account_holder": "口座名義",
     "payment_due_months": "支払期限月数",
 }
 
@@ -47,10 +55,17 @@ class MaintainInvoiceIssuer:
                 else:
                     saved = uow.issuer.update(values, actor, version)
                 # 操作内容は項目の名前だけ(口座番号などの値は残さない)
-                record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
-                              operation_type=CREATE if before is None else UPDATE, function_id=FUNCTION,
-                              table="invoice_issuer", key="1",
-                              detail=changed_names(ITEMS, before, values) or None)
+                record_change(
+                    uow,
+                    self.clock,
+                    actor_id=actor_id,
+                    client_address=client_address,
+                    operation_type=CREATE if before is None else UPDATE,
+                    function_id=FUNCTION,
+                    table="invoice_issuer",
+                    key="1",
+                    detail=changed_names(ITEMS, before, values) or None,
+                )
         except DuplicateKey as error:  # 行が無いと読んだ後に、ほかの人が先に登録した
             raise ConcurrencyConflict() from error
         return saved

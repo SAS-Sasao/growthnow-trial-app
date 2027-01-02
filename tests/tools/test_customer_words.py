@@ -1,5 +1,6 @@
 """客先が読む文書に、道具の操作の語が出ない（tools/customer_words.py・spec_check の N5）。"""
 import pathlib
+import subprocess
 
 import pytest
 import yaml
@@ -132,6 +133,64 @@ def test_定義書だけは道具や原本の名前も当てる(tmp_path):
         (out / name).write_text("<p>原本の YAML は templates/standards/x.yaml</p>", encoding="utf-8")
     got = CW.scan(out)
     assert "原本" in got["DOC-X04_成果物定義書.html"] and "原本" not in got["DOC-D01_方式設計書.html"]
+
+
+# ---------------------------------------------------------------- テスト仕様書と成績書（backlog 350）
+TEST_DOCS = ("DOC-T03", "DOC-T04", "DOC-T06", "DOC-T07")   # 結合・単体のテスト仕様書と成績書。発注元の受入で読まれる
+
+
+def catalog_texts(path: pathlib.Path) -> dict[str, list[str]]:
+    """目録（docs/documents.yaml）の、テスト仕様書と成績書の名前・概要・章の名前と導入の文。"""
+    out = {}
+    for d in yaml.safe_load(path.read_text(encoding="utf-8"))["documents"]:
+        if d.get("id") in TEST_DOCS:
+            out[d["id"]] = [str(d.get(k, "")) for k in ("name", "summary")] + [
+                str(p.get(k, "")) for p in d.get("parts") or [] for k in ("name", "lead", "no_figure")]
+    return out
+
+
+def test_テスト仕様書と成績書の目録の文に社内の語が無い():
+    """生成した頁の導入の文（例: 結合テスト仕様書 3 章）は目録から写るので、目録の文で止める。"""
+    got = catalog_texts(ROOT / "docs/documents.yaml")
+    assert sorted(got) == sorted(TEST_DOCS)
+    assert {k: [w for t in v for w in CW.find(t, ROOT)] for k, v in got.items() if any(CW.find(t, ROOT) for t in v)} == {}
+
+
+def test_目録の検査は_試しの案件にあった_AI_用の導入の文を見つける(tmp_path):
+    """直す前の文（試しの案件の写しに残っていた）で、上の検査が落ちることを確かめておく。"""
+    p = tmp_path / "documents.yaml"
+    p.write_text(yaml.safe_dump({"documents": [{"id": "DOC-T03", "name": "結合テスト仕様書", "parts": [
+        {"part": "3", "name": "受け入れのシナリオとの対応", "lead": "AI 用の受け入れのシナリオ（画面をまたぐもの）が、どの結合テストのシナリオで確かめられるかを示す。"}]}]},
+        allow_unicode=True), encoding="utf-8")
+    assert [w for t in catalog_texts(p)["DOC-T03"] for w in CW.find(t)] == ["AI"]
+
+
+def test_テスト仕様書と成績書の定義の文に社内の語が無い():
+    defs = yaml.safe_load((ROOT / "templates/standards/deliverable-definitions.yaml").read_text(encoding="utf-8"))
+    rows = [d for d in defs["documents"] if d.get("id") in TEST_DOCS]
+    assert len(rows) == len(TEST_DOCS)
+    assert {d["id"]: CW.find(yaml.safe_dump(d, allow_unicode=True), ROOT, definition=True) for d in rows
+            if CW.find(yaml.safe_dump(d, allow_unicode=True), ROOT, definition=True)} == {}
+
+
+@pytest.mark.skipif(not (ROOT.parent / "docs/templates/blank/40-テスト").is_dir(), reason="汎用版のリポジトリでだけ確認する（見本は汎用版のルートに置く）")
+def test_テスト仕様書と成績書の見本に社内の語が無い():
+    blank = ROOT.parent / "docs/templates/blank/40-テスト"
+    dirs = [p for p in blank.glob("*/*") if p.is_dir() and p.name.split("_")[0] in TEST_DOCS]   # 段のフォルダの下（結合テスト成績書は 2 つの段にある）
+    assert {p.name.split("_")[0] for p in dirs} == set(TEST_DOCS)
+    assert {p.relative_to(blank).as_posix(): CW.scan(p) for p in dirs if CW.scan(p)} == {}
+
+
+def test_成績書が書く文に社内の語が無い(tmp_path):
+    """実施の記録の版（spec/v3）は、発注元が読む呼び名（設計の承認（第 3 版））にして書く。
+    直す前は「仕様のタグ spec/v3」と書き、この検査で落ちた（2026-12-25）。"""
+    import evidence_book as EB
+    import test_evidence_book as TE
+    root = TE.data_project(tmp_path)
+    TE._db_run(root)
+    out = tmp_path / "book"
+    EB.build_it(root, out, today="2028-02-16")
+    assert list(out.glob("DOC-T06_*.xlsx")) and CW.scan(out) == {}
 
 
 @pytest.mark.parametrize("name", ["_DOC-X05_案件概要.html", "DOC-X05_案件概要.html"])
@@ -332,3 +391,110 @@ def test_壊れた文も_案件の許す語で外せる(tmp_path):
                                   "契約書の原本から、写しを作る", "application.yaml と deployment.yaml", "template.yaml を直す", "docs/api/ に置く", "templates/deployment.yaml"])
 def test_客先の業務と構成の普通の言葉は当てない(text):
     assert CW.find(text) == []
+
+
+def _git(root: pathlib.Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", *args],
+                   check=True, capture_output=True)
+
+
+@pytest.fixture(autouse=True)
+def _どの枝の_CI_でも同じに(monkeypatch):
+    """CI は PR の枝の名前を GITHUB_HEAD_REF で渡す。案件の同期の PR でこの試験を回しても、同じ結果にする。"""
+    monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
+
+
+def _pr_repo(tmp_path) -> pathlib.Path:
+    """崩した見本を main に置き、作業の枝に移った案件。"""
+    root = broken(tmp_path)
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "base")
+    _git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(root, "switch", "-qc", "work")
+    return root
+
+
+def _commit(root: pathlib.Path) -> None:
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "change")
+
+
+def _n5(root: pathlib.Path) -> dict:
+    rep = spec_check.Report()
+    spec_check.check_customer_words(spec_check.Repo(root, rep), rep)
+    return {i["where"].removeprefix("deliverables/"): (i["level"], i["msg"]) for i in rep.items if i["code"] == "N5"}
+
+
+def _levels(root: pathlib.Path) -> dict:
+    return {k: v[0] for k, v in _n5(root).items()}
+
+
+def test_PR_の_CI_では_比べる枝に無かった語だけがエラー_前からある分は警告(tmp_path, monkeypatch):
+    """PR では警告だけで通り、仕様の確定の時に初めてエラーになった（backlog 655）。"""
+    root = _pr_repo(tmp_path)
+    (root / "deliverables" / DECISIONS).write_text("<p>承認のタグを打つ。spec_check で確かめる。</p>", encoding="utf-8")   # 語を足した
+    (root / "deliverables/DOC-R02_システム要件定義書.html").write_text("<p>spec_check で確かめる</p>", encoding="utf-8")   # 足した文書
+    _commit(root)
+    monkeypatch.delenv("GITHUB_BASE_REF", raising=False)
+    assert set(_levels(root).values()) == {"warn"}   # PR の外
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    assert _levels(root) == {DECISIONS: "error", "DOC-R02_システム要件定義書.html": "error",
+                             "DOC-R01_業務要件定義書.pptx": "warn", "DOC-X01_成果物一覧.xlsx": "warn"}
+    new = _n5(root)[DECISIONS][1].split("。")[0]   # エラーの文は、今回足した語を先に言う
+    assert "spec_check" in new and "承認のタグ" not in new
+
+
+def test_作り直しや改名だけでは_前からある語でエラーにしない(tmp_path, monkeypatch):
+    """道具の同期は文書を作り直して同じ PR に足す。前からある語で、その PR を落とさない。"""
+    root = _pr_repo(tmp_path)
+    out = root / "deliverables"
+    (out / DECISIONS).write_text("<p>まだ版が無い。承認の&#12479;&#12464;を打つ<b>か</b>、記録に書く。</p><footer>次の版</footer>", encoding="utf-8")
+    (out / "DOC-R01_業務要件定義書.pptx").rename(out / "DOC-R01_業務要件の定義書.pptx")   # 名前を変え、
+    deck = Presentation(out / "DOC-R01_業務要件の定義書.pptx")                          # 中身も作り直す
+    for n in range(3):
+        deck.slides.add_slide(deck.slide_layouts[6]).shapes.add_textbox(Inches(1), Inches(1), Inches(6), Inches(1)).text_frame.text = f"足した頁 {n}"
+    deck.save(out / "DOC-R01_業務要件の定義書.pptx")
+    (out / "DOC-R01_業務要件定義書.html").write_text("<p>spec_check で確かめる</p>", encoding="utf-8")   # 同じ文書の別の形を初めて作る
+    _commit(root)
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    assert set(_levels(root).values()) == {"warn"}
+
+
+def test_同じ文書で前からある語の数が増えたらエラー(tmp_path, monkeypatch):
+    root = _pr_repo(tmp_path)
+    (root / "deliverables" / DECISIONS).write_text("<p>承認のタグを打つ。</p><p>次も承認のタグを打つ。</p>", encoding="utf-8")
+    _commit(root)
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    assert _levels(root)[DECISIONS] == "error"
+
+
+def test_比べる枝が読めなければ_分けられないと_1_件知らせる(tmp_path, monkeypatch):
+    root = _pr_repo(tmp_path)
+    monkeypatch.setenv("GITHUB_BASE_REF", "nothing")
+    got = _n5(root)
+    assert {v[0] for v in got.values()} == {"warn"} and "origin/nothing" in got["deliverables"][1]
+
+
+def test_git_の無い場所では_比べる枝のことを言わない(tmp_path, monkeypatch):
+    """PR の CI は GITHUB_BASE_REF を全部の試験と道具に渡す。案件のリポジトリでない場所にまで知らせを足さない。"""
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    got = _n5(broken(tmp_path))
+    assert "deliverables" not in got and len(got) == 3
+
+
+def test_同期の枝では_足した語も警告にする(tmp_path, monkeypatch):
+    """同期は様式の変わった文書と新しい文書を作る。原本に前からある語で、案件の同期の PR を落とさない（同期の枝の名前は tools/ci_scope.py）。"""
+    root = _pr_repo(tmp_path)
+    (root / "deliverables/DOC-R02_システム要件定義書.html").write_text("<p>spec_check で確かめる</p>", encoding="utf-8")   # 新しい文書
+    _commit(root)
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    monkeypatch.setenv("GITHUB_HEAD_REF", "chore/harness-sync-0.12.0-1a2b3c4")
+    assert _levels(root)["DOC-R02_システム要件定義書.html"] == "error"   # 名前だけで、同期の記録を変えていない枝は、普段の枝と同じ
+    (root / ".harness").mkdir(exist_ok=True)
+    (root / ".harness/lock.yaml").write_text("version: 0.12.0\n", encoding="utf-8")   # 同期は記録も書き換える
+    _commit(root)
+    assert set(_levels(root).values()) == {"warn"}
+    assert "spec_check" in _n5(root)["DOC-R02_システム要件定義書.html"][1]
+    monkeypatch.setenv("GITHUB_HEAD_REF", "feature/harness-sync-note")
+    assert _levels(root)["DOC-R02_システム要件定義書.html"] == "error"

@@ -1,4 +1,5 @@
 """販売許可期限通知(BT-10)。送信待ちの行を作るまで(送るのは連携のワーカー)。"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -20,8 +21,9 @@ class NotifyExpiringLicenses:
 
     def run(self) -> str:
         """実行状態を返す。"""
-        return run_job(JOB_ID, lock=self.lock, journal=self.journal, clock=self.clock, trigger="定時",
-                       work=self._notify)
+        return run_job(
+            JOB_ID, lock=self.lock, journal=self.journal, clock=self.clock, trigger="定時", work=self._notify
+        )
 
     def _notify(self, job_run_id: int) -> None:
         """送信待ちの行とジョブ記録の終わりを 1 つの取引にする。"""

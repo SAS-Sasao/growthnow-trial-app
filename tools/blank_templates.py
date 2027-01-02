@@ -27,6 +27,7 @@ import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -38,6 +39,7 @@ import doc_map
 import doc_style as ST
 import id_shapes
 import render as R
+import tailor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEST = "templates/blank"      # payload の中。空の原本（YAML）と説明だけを置く
@@ -61,7 +63,7 @@ HEADINGS = (("機能仕様とバックエンドの処理", "function-specs"), ("
             ("業務フローの `flow`", "business-requirements"), ("業務の区分", "business-requirements"),
             ("移行の設計", "migration-design"))
 PATTERNS = (("entities/", "entities"), ("screens/*", "screen-detail"), ("rules/*", "rules"), ("specs/unit", "units"))
-SKIP_HEADINGS = ("meta（", "問合せの候補", "目録の文書の項目")
+SKIP_HEADINGS = ("meta（", "問合せの候補", "目録の文書の項目", "変更の中身（")   # 変更の中身の雛形は change_log.py draft --cr が、前の文を写して作る
 SKIP_KEYS = {"subsystems", "subsystems_common"}   # 空の定義でサブシステム別の版に割れないように
 
 
@@ -173,6 +175,7 @@ TYPE_VALUE = re.compile(r"^(?:string|decimal)\(\d+(?:,\d+)?\)$|^(?:string|intege
 FIXED_KEYS = {"kind", "status", "means", "op", "io", "currency", "technique", "stage", "placeholder", "suru", "sc", "checked_by"}   # 決まった値の項目は例の値を残す
 LIST_KEYS = {"type", "area", "category", "level", "impact", "likelihood", "handling"}   # docs/lists.yaml にある値なら残す項目
 KEEP_NUMBERS = {"order", "level", "no", "seq", "priority", "years", "days_per_month", "phase", "step", "step_minutes"}
+FILE_NUMBERS = {"plan-reviews.yaml": {"version", "delay_business_days", "progress_ratio", "progress_notice", "notice_weeks"}}   # その原本だけで例の数を残す項目（0 だと働きが変わる）
 def label(key: str, file: str = "") -> str:
     if re.match(id_shapes.of("SC"), file):   # 画面の詳細は 1 画面 1 ファイル。呼び名の表は 1 つにまとめる
         file = "screen-detail.yaml"
@@ -209,7 +212,7 @@ def blank(value, key: str, comments: dict, fixed: set[str], file: str = ""):
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, (int, float)):
-        return value if key in KEEP_NUMBERS else 0
+        return value if key in KEEP_NUMBERS or key in FILE_NUMBERS.get(file, ()) else 0
     if not isinstance(value, str):   # 日付
         return value
     t = value.strip()
@@ -265,10 +268,14 @@ def point_refs(value, ids: dict[str, str]):
 # 種類ごとに別の表・別の枚になる項目は、種類ごとに 1 行の例を置く（(原本, 並び, 項目, 足す値)）
 ROWS_PER_KIND = (("functional-requirements", "items", "kind", ("帳票", "データ", "外部IF")),
                  ("nonfunctional-requirements", "items", "category", ("移行性",)),
-                 ("operations", "tasks", "area", ("保守",)))
+                 ("operations", "tasks", "area", ("保守",)),
+                 ("architecture", "containers", "name", ("ここに別の名前を書く",)),   # 構成要素が 2 つあると、モジュール設計書に列が出る形を見本にする
+                 ("modules", "items", "container", ("ここに別の名前を書く",)))
 
 
 def rows_per_kind(stem: str, data: dict) -> dict:
+    if stem == "modules" and (data.get("items") or [{}])[0].get("container"):
+        data["items"][0]["container"] = "ここに名前を書く"   # 方式の構成要素の名前と同じ字にする（方式に無い名前は列の数に入らない）
     for name, key, field, values in ROWS_PER_KIND:
         rows = data.get(key)
         if stem != name or not rows or not isinstance(rows[0], dict):
@@ -335,6 +342,34 @@ paths:
 """
 
 
+def real_tables(made: dict, raw: dict) -> list[str]:
+    """エンティティの表の名前（物理名）は、原本の形の例の値（order_header）を残す。書き込みの場所の文（ここにテーブル名を書く）は
+    表の名前の形でないので、結合テストの evidence の欄が指すと検査の誤りになり、雛形の成績書に誤りの文が出る（雛形は書き方の正しい見本にする）。"""
+    out = []
+    for rel, (data, _) in made.items():
+        t = str((raw.get(rel) or {}).get("table") or "")
+        if "/entities/" in rel and isinstance(data, dict) and re.match(r"^[a-z][a-z0-9_]*$", t):
+            data["table"] = t
+            out.append(t)
+    return out
+
+
+def fit_evidence(data: dict, tables: list[str]) -> dict:
+    """結合テストの evidence の欄を、空の原本の中で書き方の正しい見本にする: 手順の番号は手順の数に収め、表はエンティティの表を指す。"""
+    for it in data.get("items") or []:
+        for p in (it.get("patterns") or []) if isinstance(it, dict) else []:
+            if not isinstance(p, dict):
+                continue
+            n = max(1, len(p.get("steps") or []))
+            for e in p.get("evidence") or []:
+                if isinstance(e, dict) and isinstance(e.get("step"), int):
+                    e["step"] = min(max(1, e["step"]), n)
+                for d in (e.get("db") or []) if isinstance(e, dict) else []:
+                    if isinstance(d, dict) and tables:
+                        d["table"] = tables[0]
+    return data
+
+
 def write_sources(root: pathlib.Path, catalog: dict, dest: pathlib.Path) -> dict[str, str]:
     """空の原本を dest の下に書く。返すのは {相対パス: 本文}。"""
     shp, fixed = shapes(root), fixed_values(root)
@@ -345,15 +380,18 @@ def write_sources(root: pathlib.Path, catalog: dict, dest: pathlib.Path) -> dict
         if s:
             made[rel] = (blank(s["data"], "", s["comments"], fixed, pathlib.PurePosixPath(rel).name), s["comments"])
             defined_ids(made[rel][0], ids)
+    tables = real_tables(made, {rel: shp[key]["data"] for rel, key in source_paths(catalog).items() if shp.get(key)})
     for rel, (data, comments) in made.items():
         data = point_refs(data, ids)
+        if rel.endswith("/integration-tests.yaml"):
+            data = fit_evidence(data, tables)
         if rel.endswith("/functions.yaml"):   # process は業務要件では業務フロー、機能一覧では処理の手順
             data = json.loads(json.dumps(data, ensure_ascii=False).replace("ここに業務フローを書く", "ここに処理の手順を書く"))
         if rel.endswith(("/legacy-spec.yaml", "/traceability.yaml")):   # function は設計では関数、現行の引き継ぎの原本では機能
             data = json.loads(json.dumps(data, ensure_ascii=False).replace("ここに関数の名前を書く", "ここに機能を書く"))
         if rel.endswith("/test-results.yaml"):   # 段の名前は、全体テスト計画の段（levels の name）と同じ字にする
             data = json.loads(json.dumps(data, ensure_ascii=False, default=str).replace("ここに段を書く", "ここに名前を書く"))
-        if rel.startswith(("docs/01", "docs/02-design/06-tests", "docs/03")):
+        if rel.startswith(("docs/01", "docs/02-design/00-architecture", "docs/02-design/05-modules", "docs/02-design/06-tests", "docs/03")):
             data = rows_per_kind(pathlib.PurePosixPath(rel).stem, data)
         out[rel] = dump(data, comments)
     out[f"specs/design/{BIZ}/openapi.yaml"] = OPENAPI
@@ -420,6 +458,10 @@ def project_dir(root: pathlib.Path, catalog: dict, tmp: pathlib.Path, sources: d
     (tmp / "docs").mkdir(parents=True, exist_ok=True)
     for f in ("documents.yaml", "lists.yaml"):
         shutil.copy(root / "docs" / f, tmp / "docs" / f)
+    # 案件が決めるまで待つ成果物も、ほかの成果物と同じく作る案として空の見本を置く（tools/tailor.py の waiting）
+    tbl = tailor.table(root)
+    (tmp / tailor.DEFAULTS).parent.mkdir(parents=True, exist_ok=True)
+    (tmp / tailor.DEFAULTS).write_text(yaml.safe_dump({**tbl, "rules": [r for r in tbl.get("rules") or [] if not r.get("wait")]}, allow_unicode=True, sort_keys=False), encoding="utf-8")
     # 成果物定義書の案件の定義は、空の見本の値が汎用版の既定の定義を差し替えてしまうので流し込まない（空の原本としては配る）
     skip = {"docs/00-project/environments.yaml", "docs/00-project/revisions.yaml", "docs/00-project/deliverable-definitions.yaml"}
     for rel, body in sources.items():
@@ -445,36 +487,106 @@ def outline(d: dict, folder: pathlib.Path) -> str:
     return name
 
 
-def review_blank(d: dict, folder: pathlib.Path, lists: dict) -> None:
+def review_blank(d: dict, root: pathlib.Path, tmp: pathlib.Path, out: pathlib.Path) -> list[pathlib.Path]:
     """レビュー指摘表（成果物ごとに作る台帳）は、対象を空にした 1 冊を置く。"""
     import review_sheet
+    folder = out / DP.doc_dir(d)
     folder.mkdir(parents=True, exist_ok=True)
     target = {"id": "DOC-○○", "name": "（対象の成果物の名前）", "file_name": "対象"}
-    review_sheet.build(folder / f'{d["id"]}_{DP.short_name(d)}.xlsx', target, [], lists, TODAY)
+    book = folder / f'{d["id"]}_{DP.short_name(d)}.xlsx'
+    review_sheet.build(book, target, [], R.DL.load_lists(root)[0], TODAY)
+    return [book]
+
+
+def evidence_blank(d: dict, root: pathlib.Path, tmp: pathlib.Path, out: pathlib.Path) -> list[pathlib.Path]:
+    """テストの成績書（backlog 350）は、空の原本から記録の無い（全部が未実施の）1 冊を作る。"""
+    import evidence_book as EB
+    none = tmp / "_no_evidence"   # 記録の置き場を空にする（未実施だけの見本）
+    if d["id"] == "DOC-T07":
+        return EB.build_unit(tmp, out / DP.doc_dir(d), today=TODAY, junit=none / "junit.xml")
+    files = []
+    for lv in EB.IT_LEVELS:   # シナリオの段ごとに、その段のフォルダへ（内部結合と外部結合を混ぜない。同じ DOC-T06 のまま）
+        if EB.load_spec(tmp, lv):
+            where = out / DP.STAGES["T"] / (EB.level_folder(lv) or lv) / DP.dir_name(d)
+            shutil.rmtree(where, ignore_errors=True)
+            files += EB.build_it(tmp, where, today=TODAY, evdir=none, level=lv, form=True)
+    return files
+
+
+SAID = "ここに処理の概要を書く（ソースの先頭の説明が入る）"
+PROGRAMS = {"src/app/adapter/web_api/order_api.py": f'"""{SAID}"""\nfrom app.application import order_entry\n\nadd = order_entry.add\n',
+            "src/app/application/order_entry.py": f'"""{SAID}"""\nfrom app.adapter.persistence import order_store\nfrom app.domain import order\n\n\ndef add(x):\n    order.check(x)\n    order_store.save(x)\n',
+            "src/app/adapter/persistence/order_store.py": f'"""{SAID}"""\n\n\ndef save(x):\n    return x\n',
+            "src/app/domain/order.py": f'"""{SAID}"""\n\n\ndef check(x):\n    return x\n',
+            "src/app/domain/clock.py": f'"""{SAID}"""\n\n\ndef now():\n    return None\n',
+            "src/web/internal/OrderEntry.tsx": f"// {SAID}\nexport const OrderEntry = () => null;\n",
+            "tests/unit/test_order.py": "def test_add():\n    pass\n"}
+
+
+def program_blank(d: dict, root: pathlib.Path, tmp: pathlib.Path, out: pathlib.Path) -> list[pathlib.Path]:
+    """プログラム一覧は、分け方のひな形と小さいソース（PROGRAMS）から 1 冊を作る。図に字を描くので、和文の字体が無い機械では作れない。"""
+    import program_book
+    import program_scan
+    if no_font():
+        return []
+    work, book = tmp / "_programs", out / DP.doc_file(d, "xlsx")
+    for rel, text in {**PROGRAMS, program_scan.MAP: (root / "templates/program-map.yaml").read_text(encoding="utf-8")}.items():
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(work)], check=True)   # 道具は、Git が見ているファイルを数える
+    program_book.build({**program_scan.measure(work), "date": TODAY}, book, "")
+    return [book]
+
+
+# render.py でない道具が本を作る文書 → 空の見本を作る関数。同じ形の文書を目録に足したら、ここに足す
+# （書き忘れると章立てだけの HTML になり、雛形集の試験「目録の全部の文書に、形式ごとの見本がある」が赤になる）
+OWN_TOOL = {"DOC-P15": review_blank, "DOC-T06": evidence_blank, "DOC-T07": evidence_blank, "DOC-B10": program_blank}
+
+
+def own_blanks(catalog: dict, root: pathlib.Path, tmp: pathlib.Path, out: pathlib.Path, kept: list[str]) -> dict[str, list[pathlib.Path]]:
+    """OWN_TOOL の文書の見本。字体が無くて作れない物は、置いてある見本をそのまま使い、名前を kept に足す（無ければ章立てだけになる）。"""
+    made = {}
+    for d in active(catalog):
+        if d["id"] in OWN_TOOL:
+            shutil.rmtree(out / DP.doc_dir(d), ignore_errors=True)   # 集計の README などは置かない
+            made[d["id"]] = OWN_TOOL[d["id"]](d, root, tmp, out)
+            placed = places(root)["blank"] / DP.doc_file(d, "xlsx")
+            if not made[d["id"]] and no_font() and placed.is_file():
+                book = out / DP.doc_file(d, "xlsx")
+                book.parent.mkdir(parents=True, exist_ok=True)
+                made[d["id"]] = [pathlib.Path(shutil.copy(placed, book))]
+                kept.append(book.name)
+    return made
+
+
+def strip_marks(path: pathlib.Path) -> None:
+    """空の見本は公開する物なので、公的な様式が持つ元の機関の機密ラベルの印と、印刷の足の「Confidential」を持ち込まない。"""
+    R.render_forms.strip_parts(path, (*R.render_forms.LABELS_IN_FILE, (rb"&amp;LConfidential(?=&amp;|<)", "xl/worksheets/")))
 
 
 def build(root: pathlib.Path, out: pathlib.Path) -> dict:
     """雛形の一式を out に作る。返すのは {"documents": [(目録の文書, [ファイル], 原本から作れたか)], "errors": [...]}。"""
-    catalog = R.render_forms.load_catalog(root)[0]
+    catalog, kept = R.render_forms.load_catalog(root)[0], []
     with tempfile.TemporaryDirectory() as t:
         tmp = pathlib.Path(t)
         sources = write_sources(root, catalog, out / SOURCES)
         project_dir(root, catalog, tmp, sources)
         with patched():
             res = R.render(tmp, out, today=TODAY, office_fit="off", base_stamp=False)   # 空の見本は取り込まないので刻印を持たない
+        own = own_blanks(catalog, root, tmp, out, kept)
+    for x in [p for p in out.rglob("*") if p.suffix in (".docx", ".xlsx")]:
+        strip_marks(x)
     for x in out.rglob(DP.REVIEW):   # 成果物ごとのレビュー指摘表の雛形は置かない（DOC-P15 の 1 冊だけを置く）
         shutil.rmtree(x)
     (out / R.TRACE).unlink(missing_ok=True)
     made = dict(res["documents"])
-    lists = R.DL.load_lists(root)[0]
     rows = []
     for d in active(catalog):
         rel = DP.doc_dir(d)
         folder = out / rel if rel else out
         ok = True
-        if d.get("builtin") == "review":
-            shutil.rmtree(folder, ignore_errors=True)   # 集計の README などは置かない
-            review_blank(d, folder, lists)
+        if own.get(d["id"]):
+            pass   # 別の道具の本（OWN_TOOL）
         elif d.get("builtin") == "deliverables":
             files = list(made.get(d["id"]) or [])
         elif not made.get(d["id"]):
@@ -485,7 +597,7 @@ def build(root: pathlib.Path, out: pathlib.Path) -> dict:
                 x.unlink()
             files = sorted(p.relative_to(out).as_posix() for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
         rows.append((d, files, ok))
-    return {"documents": rows, "errors": res["errors"]}
+    return {"documents": rows, "errors": res["errors"], "kept": kept}
 
 
 # ---------------------------------------------------------------- 一覧の頁
@@ -606,11 +718,15 @@ def has_media(p: pathlib.Path) -> bool:
         return any("/media/" in n for n in z.namelist())
 
 
+def no_font() -> bool:
+    """この PC に日本語の字体が無いか。"""
+    return doc_map._font_file(str((ST.load().get("font") or {}).get("family_en") or "BIZ UDPGothic")) is None
+
+
 def no_font_for(fresh: pathlib.Path, placed: pathlib.Path) -> bool:
     """この PC に日本語の字体が無く、図を作れなかったファイルか（字体が無い かつ 置いてある見本の側にだけ画像がある）。
     字体があるのに画像が消えたファイルは含めない（道具の間違いなので「違う」と知らせる）。"""
-    return (placed.suffix in OFFICE and has_media(placed) and not has_media(fresh)
-            and doc_map._font_file(str((ST.load().get("font") or {}).get("family_en") or "BIZ UDPGothic")) is None)
+    return placed.suffix in OFFICE and has_media(placed) and not has_media(fresh) and no_font()
 
 
 def unseen_note(names: list[str]) -> str:
@@ -682,7 +798,7 @@ def run(root: pathlib.Path, write: bool) -> tuple[list[str], dict]:
         fresh = pathlib.Path(t) / "blank"
         fresh.mkdir()
         result = build(root, fresh)
-        unseen = result["unseen"] = []   # 字体が無いので体裁を見ていないファイル
+        unseen = result["unseen"] = list(result["kept"])   # 字体が無いので体裁を見ていないファイル
         to = places(root)
         if generic(root):   # 空の原本は payload に、雛形は Pages に分ける
             src = pathlib.Path(t) / "sources"

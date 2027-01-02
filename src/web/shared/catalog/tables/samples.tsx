@@ -23,7 +23,13 @@ import {
   type PickerDefinition,
   type PickerRow,
 } from "../../parts/pickers";
-import { clearRetainedState, SearchPanel, useRetainedState, type DateRange, type NumberRange } from "../../parts/SearchPanel";
+import {
+  clearRetainedState,
+  SearchPanel,
+  useRetainedState,
+  type DateRange,
+  type NumberRange,
+} from "../../parts/SearchPanel";
 import { StatusMark, ToneMark } from "../../parts/StatusMark";
 import { ORDER_LINE_STATUSES, type OrderLineStatus } from "../../statuses";
 import styles from "../Catalog.module.css";
@@ -258,14 +264,19 @@ export function LinesTableSample() {
         rowKey={(line) => String(line.id)}
         maxRows={5}
         onAddRow={() =>
-          setLines((list) => [...list, { id: Math.max(0, ...list.map((l) => l.id)) + 1, code: "", quantity: "", price: 0 }])
+          setLines((list) => [
+            ...list,
+            { id: Math.max(0, ...list.map((l) => l.id)) + 1, code: "", quantity: "", price: 0 },
+          ])
         }
         onRemoveRow={(index) => setLines((list) => list.filter((_, i) => i !== index))}
         rowResult={(line) => {
           // 打った字の誤りは欄が出す。空だけは行の結果で欄に結ぶ（同じ欄に誤りの文を 2 つ並べない）
           const missing = requiredError("数量", line.quantity);
           if (missing) return { tone: "error", text: "要修正", errors: { quantity: missing } };
-          return numberError(line.quantity, QUANTITY_RULE) ? { tone: "error", text: "要修正" } : { tone: "ok", text: "確認済" };
+          return numberError(line.quantity, QUANTITY_RULE)
+            ? { tone: "error", text: "要修正" }
+            : { tone: "ok", text: "確認済" };
         }}
         totals={{ amount: <Money value={lines.reduce((sum, l) => sum + amountOf(l), 0)} /> }}
       />
@@ -279,9 +290,18 @@ type InstitutionCondition = (typeof institutionPicker.conditions)[number]["key"]
 type InstitutionColumn = (typeof institutionPicker.columns)[number]["key"];
 
 const institution = (
-  code: string, name: string, type: string, office: string, status: string,
+  code: string,
+  name: string,
+  type: string,
+  office: string,
+  status: string,
 ): PickerRow<InstitutionColumn> => ({
-  id: code, institution_code: code, institution_name: name, institution_type: type, office_code: office, trade_status: status,
+  id: code,
+  institution_code: code,
+  institution_name: name,
+  institution_type: type,
+  office_code: office,
+  trade_status: status,
 });
 
 const INSTITUTIONS = [
@@ -308,7 +328,9 @@ async function searchRows<R extends string>(
 ): Promise<PickerSearchResult<R>> {
   await wait(100);
   const words = Object.values(conditions).filter(Boolean).map(String);
-  const matched = rows.filter((row) => words.every((word) => Object.values<unknown>(row).some((v) => String(v).includes(word))));
+  const matched = rows.filter((row) =>
+    words.every((word) => Object.values<unknown>(row).some((v) => String(v).includes(word))),
+  );
   return { rows: matched.slice((page - 1) * 50, page * 50), total: matched.length };
 }
 
@@ -326,7 +348,8 @@ const BILLINGS = Array.from({ length: 53 }, (_, i) => {
 
 const institutionCodePicker = {
   definition: institutionPicker,
-  search: (conditions: Partial<Record<InstitutionCondition, string>>, page?: number) => searchRows(INSTITUTIONS, conditions, page),
+  search: (conditions: Partial<Record<InstitutionCondition, string>>, page?: number) =>
+    searchRows(INSTITUTIONS, conditions, page),
   codeOf: (row: PickerRow<InstitutionColumn>) => String(row.institution_code),
   options: {
     institution_type: ["病院", "診療所", "調剤薬局"].map((v) => ({ value: v, label: v })),
@@ -432,19 +455,32 @@ export function PickerSample() {
         label="商品の小窓（社内）を開く"
         definition={internalProductPicker}
         rows={[
-          { id: "1", product_code: "P0001", product_name: "架空滅菌手袋", specification: "M 100枚", maker_name: "架空製作所", sales_unit: "箱", sales_status: "販売中" },
+          {
+            id: "1",
+            product_code: "P0001",
+            product_name: "架空滅菌手袋",
+            specification: "M 100枚",
+            maker_name: "架空製作所",
+            sales_unit: "箱",
+            sales_status: "販売中",
+          },
         ]}
       />
       <PickerDemo
         label="商品の小窓（医療機関向け）を開く"
         definition={portalProductPicker}
-        rows={[{ id: "1", product_name: "架空滅菌手袋", specification: "M 100枚", maker_name: "架空製作所", sales_unit: "箱", contract_price: 1200 }]}
+        rows={[
+          {
+            id: "1",
+            product_name: "架空滅菌手袋",
+            specification: "M 100枚",
+            maker_name: "架空製作所",
+            sales_unit: "箱",
+            contract_price: 1200,
+          },
+        ]}
       />
-      <PickerDemo
-        label="請求先の小窓を開く"
-        definition={billingPicker}
-        rows={BILLINGS}
-      />
+      <PickerDemo label="請求先の小窓を開く" definition={billingPicker} rows={BILLINGS} />
       <PickerDemo
         label="利用者の小窓を開く"
         definition={userPicker}
@@ -513,23 +549,23 @@ export function BarcodeSample() {
   };
   return (
     <>
-    <BarcodeReader
-      description="商品の箱の GS1 バーコードを読みます。この見本はカメラを使いません。9999999999999 は預託在庫に無い番号です。"
-      items={items}
-      onAdd={add}
-      onRemove={(id) => setItems((list) => list.filter((item) => item.id !== id))}
-      scanner={({ onRead, onFail }) => (
-        <div className={styles.row}>
-          <button type="button" onClick={() => onRead("04900000000015")}>
-            見本のバーコードを読み取る
-          </button>
-          <button type="button" onClick={onFail}>
-            読めないときを試す
-          </button>
-        </div>
-      )}
-    />
-    <CustomBarcodeSample />
+      <BarcodeReader
+        description="商品の箱の GS1 バーコードを読みます。この見本はカメラを使いません。9999999999999 は預託在庫に無い番号です。"
+        items={items}
+        onAdd={add}
+        onRemove={(id) => setItems((list) => list.filter((item) => item.id !== id))}
+        scanner={({ onRead, onFail }) => (
+          <div className={styles.row}>
+            <button type="button" onClick={() => onRead("04900000000015")}>
+              見本のバーコードを読み取る
+            </button>
+            <button type="button" onClick={onFail}>
+              読めないときを試す
+            </button>
+          </div>
+        )}
+      />
+      <CustomBarcodeSample />
     </>
   );
 }
@@ -544,7 +580,10 @@ function CustomBarcodeSample() {
   const add = async (code: string, method: ReadMethod) => {
     if (code === "1111111111111") return { kind: "注意" as const, text: "50 行まで読み取れます。" };
     if (code === "2222222222222") throw { code: "UNAUTHENTICATED" };
-    setItems((list) => [...list, { id: `${list.length}-${Date.now()}`, code, method, remaining: 50 - list.length - 1 }]);
+    setItems((list) => [
+      ...list,
+      { id: `${list.length}-${Date.now()}`, code, method, remaining: 50 - list.length - 1 },
+    ]);
     return true;
   };
   return (
@@ -556,7 +595,9 @@ function CustomBarcodeSample() {
         onAdd={add}
         addLabel="番号を確認"
         manualLabel="確認する番号"
-        columns={[{ key: "remaining", header: "残り", align: "end", render: (item) => formatQuantity(item.remaining, "行") }]}
+        columns={[
+          { key: "remaining", header: "残り", align: "end", render: (item) => formatQuantity(item.remaining, "行") },
+        ]}
       />
     </section>
   );

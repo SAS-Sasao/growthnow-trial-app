@@ -1,4 +1,4 @@
-// 共通メッセージの表。文言は messages.json（ui-parts.yaml の messages の写し）だけに置き、画面に書き写さない
+// 共通メッセージの表。文言は 1 つの表（messages.json）だけに置き、画面に書き写さない
 import table from "./messages.json";
 
 export type MessageKind = "エラー" | "注意" | "情報" | "確認" | "完了";
@@ -12,7 +12,7 @@ export interface CommonMessage {
 /** 部品の Message と並べないところで使う呼び名（index.ts は CommonMessage だけを出す） */
 export type Message = CommonMessage;
 
-export type MessageValues= Readonly<Record<string, string | number>>;
+export type MessageValues = Readonly<Record<string, string | number>>;
 
 interface Entry extends CommonMessage {
   code?: string;

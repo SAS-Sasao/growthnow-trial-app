@@ -1,4 +1,5 @@
 """単価の版の決まり(DC-182)。標準単価の追加と契約単価の承認で同じ。"""
+
 from __future__ import annotations
 
 import datetime as dt

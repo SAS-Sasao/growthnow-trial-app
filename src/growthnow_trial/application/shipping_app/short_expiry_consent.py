@@ -1,4 +1,5 @@
 """90 日未満の了承の登録と取り下げ(MD-14 RecordShortExpiryConsent。API-047。FN-016)。"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -16,8 +17,9 @@ class RecordShortExpiryConsent:
         self.uow_factory = uow_factory
         self.clock = clock
 
-    def record(self, institution_code: str, version: int | None, values: dict, *, actor_id: str,
-               client_address: str | None) -> dict:
+    def record(
+        self, institution_code: str, version: int | None, values: dict, *, actor_id: str, client_address: str | None
+    ) -> dict:
         if values["consented_on"] > business_date(self.clock()):
             raise invalid("consented_on", "今日以前の日を入れてください")
         try:
@@ -25,8 +27,9 @@ class RecordShortExpiryConsent:
         except DuplicateKey:  # 行が無いと読んだ後に、ほかの人が先に登録した
             raise ConcurrencyConflict() from None
 
-    def _save(self, institution_code: str, version: int | None, values: dict, actor_id: str,
-              client_address: str | None) -> dict:
+    def _save(
+        self, institution_code: str, version: int | None, values: dict, actor_id: str, client_address: str | None
+    ) -> dict:
         actor = Actor(actor_id, FUNCTION)
         row = {**values, "registered_by": actor_id}
         with self.uow_factory() as uow:
@@ -41,8 +44,16 @@ class RecordShortExpiryConsent:
             else:
                 new_version = uow.institutions.update_consent(institution_code, row, version, actor)
                 operation = UPDATE
-            record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
-                          operation_type=operation, function_id=FUNCTION, table="short_expiry_consent",
-                          key=institution_code, detail="了承状態、了承日、了承者役職",
-                          institution_code=institution_code)
+            record_change(
+                uow,
+                self.clock,
+                actor_id=actor_id,
+                client_address=client_address,
+                operation_type=operation,
+                function_id=FUNCTION,
+                table="short_expiry_consent",
+                key=institution_code,
+                detail="了承状態、了承日、了承者役職",
+                institution_code=institution_code,
+            )
         return {"consent_status": values["consent_status"], "version": new_version}

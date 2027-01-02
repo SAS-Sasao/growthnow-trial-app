@@ -211,6 +211,13 @@ def test_参照は_ID_でなく名前と一覧の番号で示す(tmp_path):
     assert m.ref("IF-01") == "倉庫への出荷指示（外部 IF 一覧 No.1）"
     assert m.ref("RL-01") == "与信確認"            # 一覧の無いものは名前だけ
     assert DB.unit_from(m, "EN-001#登録->禁止") == "受注の状態「登録」からの禁止の遷移"
+    at = root / "docs/02-design/02-screens/ui-parts.yaml"          # 客先が読む欄に、共通部品の番号を出さない
+    at.parent.mkdir(parents=True, exist_ok=True)
+    at.write_text("patterns: [{id: PT-01, name: 一覧型}]\nparts: [{id: PA-07, name: 金額の欄}]\n"
+                  "messages: [{id: MSG-C10, when: 探した結果が 0 件, text: x}]\n", encoding="utf-8")
+    m = DB.Model(root, cat, {"business": "main"})
+    assert [DB.unit_from(m, x) for x in ("PA-07", "PA-07#負の数", "PT-01", "MSG-C10")] == [
+        "共通部品「金額の欄」", "共通部品「金額の欄」（負の数）", "画面の型「一覧型」", "共通メッセージ「探した結果が 0 件」"]
     assert DB.list_no("SC-01") == "1" and DB.list_no("FN-026") == "26"
     cols, rows, _ = DB.view_rows(m, "functions")
     plain = " ".join(DB.cell_text(v) for r in rows for v in r[:-1])
@@ -646,3 +653,17 @@ def test_段の仕様書の版と状態は_表紙と_html_の頭と改版履歴�
     out = _approved_case(tmp_path / "b", only_inner)
     st, ap, heads, cover, revs = _four_places(out, "43-外部結合テスト", "DOC-T08", "外部結合テスト仕様書")
     assert (st, ap, heads, revs) == ("未着手", None, ["v2案（未着手）"], []) and "v1" not in cover
+
+
+def test_設計の画面遷移図は_長い名前の箱が下の箱と重ならない():
+    import design_figs
+    import figure_lint
+    long_ = "受注の内容を確かめて在庫を引き当てる画面（取引先ごとの例外があるときは、営業の担当が内容を確かめてから登録する）"
+    items = [{"id": "SC-01", "name": "ログイン", "type": "ログイン・認証"}, {"id": "SC-02", "name": long_, "type": "検索と一覧", "to": ["SC-04"]},
+             {"id": "SC-03", "name": "出荷の一覧", "type": "検索と一覧", "to": ["SC-04"]}, {"id": "SC-04", "name": "受注の登録", "type": "登録・更新"}]
+    model = type("M", (), {"fr_screens": {}, "items": lambda self, kind: items if kind == "screens" else []})()
+    for x in items:
+        x["next"] = x.pop("to", [])
+    html = design_figs.fig_design_screen_flow({"_design": model}, doc_id="DOC-D02")
+    assert "取引先ごとの例外" in html
+    assert figure_lint.lint_svg(html) == []

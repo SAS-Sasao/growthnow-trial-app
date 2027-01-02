@@ -5,7 +5,13 @@ import { useListSearch } from "../../../../shared/app/listSearch";
 import { screenPath } from "../../../../shared/app/paths";
 import { RETURN_KEYS } from "../../../../shared/parts/returnRow";
 import { contractColumns } from "./contractColumns";
-import { DEFAULT_CONDITIONS, rowKeyOf, searchContracts, type ContractConditions, type ContractRow } from "./contractData";
+import {
+  DEFAULT_CONDITIONS,
+  rowKeyOf,
+  searchContracts,
+  type ContractConditions,
+  type ContractRow,
+} from "./contractData";
 import { ContractSearch } from "./ContractSearch";
 import type { TabProps, TabView } from "./listCommon";
 import { userNameOf } from "./masterCodes";
@@ -19,7 +25,9 @@ const defaultsFor = (manager: boolean) => (): ContractConditions => ({
   statuses: manager ? DEFAULT_CONDITIONS.statuses : [],
 });
 
-export function useContractPriceTab(props: TabProps & { offices: readonly CodeItem[]; employees: readonly CodeItem[] }): TabView {
+export function useContractPriceTab(
+  props: TabProps & { offices: readonly CodeItem[]; employees: readonly CodeItem[] },
+): TabView {
   const { offices, employees } = props;
   const navigate = useNavigate();
   const list = useListSearch<ContractConditions, ContractRow>({

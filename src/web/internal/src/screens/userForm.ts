@@ -80,7 +80,9 @@ export function fieldsChanged(form: UserForm, saved: UserForm): boolean {
 
 /** 値が同じでも、保存するとサーバーが利用を止めるか、請求書の受取をやめる（退職か担当外の人） */
 export const stopsOnSave = (form: UserForm, active: boolean): boolean =>
-  form.userType === "社員" ? form.employmentStatus === "退職" && active : form.contactStatus === "担当外" && (active || form.invoiceRecipient);
+  form.userType === "社員"
+    ? form.employmentStatus === "退職" && active
+    : form.contactStatus === "担当外" && (active || form.invoiceRecipient);
 
 export function isDirtyForm(form: UserForm, saved: UserForm): boolean {
   return fieldsChanged(form, saved) || [...form.roles].sort().join() !== [...saved.roles].sort().join();
@@ -90,7 +92,12 @@ export function isDirtyForm(form: UserForm, saved: UserForm): boolean {
  * 操作の後に読み直した値（loaded）へ、まだ送っていない入れかけ（saved から変えた項目）を載せ直す。
  * sent は今の操作で送った項目で、読み直した値にする
  */
-export function keepEdits(form: UserForm, saved: UserForm, loaded: UserForm, sent: readonly (keyof UserForm)[]): UserForm {
+export function keepEdits(
+  form: UserForm,
+  saved: UserForm,
+  loaded: UserForm,
+  sent: readonly (keyof UserForm)[],
+): UserForm {
   const edited = (Object.keys(loaded) as (keyof UserForm)[]).filter(
     (key) => !sent.includes(key) && !same(form[key], saved[key]),
   );
@@ -108,7 +115,8 @@ export function changeCautions(form: UserForm, saved: UserForm): string[] {
     : form.contactStatus === "担当外" && saved.contactStatus !== "担当外";
   const cautions: string[] = [];
   if (left) cautions.push("この利用者も止まり、今のログインはすべて切れます。");
-  else if (staff && form.officeCode !== saved.officeCode) cautions.push("見られる範囲が変わるため、今のログインはすべて切れます。");
+  else if (staff && form.officeCode !== saved.officeCode)
+    cautions.push("見られる範囲が変わるため、今のログインはすべて切れます。");
   if (staff ? form.email !== saved.email : form.contactEmail !== saved.contactEmail) {
     cautions.push(
       "前のアドレスにも変わったことを知らせます。使っていない再設定のリンクと仮のパスワードは使えなくなるので、仮のパスワードの人には発行し直してください。",

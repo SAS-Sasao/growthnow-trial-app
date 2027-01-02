@@ -3,6 +3,7 @@
 APP_ENV=local のときだけ動く。seeds/local/{テーブルの物理名}.csv を、主キーで足すか更新する
 (何度流しても同じ結果)。ある分の CSV だけを順に入れて件数を出す。
 """
+
 from __future__ import annotations
 
 import csv
@@ -22,26 +23,50 @@ SEED_DIR = pathlib.Path(__file__).resolve().parents[2] / "seeds" / "local"
 
 # 入れる順(MD-30): 初期データ(FN-048 の順)→ 社員 → 請求先 → … → 請求書発行元設定
 ORDER = (
-    "device_category", "license_kind", "sales_office", "distribution_center", "tax_type", "number_sequence",
+    "device_category",
+    "license_kind",
+    "sales_office",
+    "distribution_center",
+    "tax_type",
+    "number_sequence",
     "role",
-    "employee", "billing_party", "medical_institution", "delivery_destination", "medical_institution_contact",
-    "app_user", "user_role",
-    "credit_limit", "sales_license", "product", "standard_price", "contract_price", "lot", "center_stock",
-    "business_calendar", "center_operating_day", "invoice_issuer",
+    "employee",
+    "billing_party",
+    "medical_institution",
+    "delivery_destination",
+    "medical_institution_contact",
+    "app_user",
+    "user_role",
+    "credit_limit",
+    "sales_license",
+    "product",
+    "standard_price",
+    "contract_price",
+    "lot",
+    "center_stock",
+    "business_calendar",
+    "center_operating_day",
+    "invoice_issuer",
 )
 
 
 def _rows(path: pathlib.Path) -> list[dict]:
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        return [{name: value if value != "" else None for name, value in row.items()}
-                for row in csv.DictReader(stream)]
+        return [{name: value if value != "" else None for name, value in row.items()} for row in csv.DictReader(stream)]
 
 
 def _ensure_batch_user(writer: SqlSeedWriter) -> str:
     """バッチ用の利用者(DC-189)。もうあれば何もしない。"""
-    return writer.upsert("app_user", {
-        "user_id": BATCH_USER_ID, "user_type": "バッチ", "login_id": BATCH_USER_ID, "mfa_required": "false",
-        "user_status": "利用中"})
+    return writer.upsert(
+        "app_user",
+        {
+            "user_id": BATCH_USER_ID,
+            "user_type": "バッチ",
+            "login_id": BATCH_USER_ID,
+            "mfa_required": "false",
+            "user_status": "利用中",
+        },
+    )
 
 
 def load(engine, seed_dir: pathlib.Path = SEED_DIR) -> list[str]:
@@ -77,8 +102,7 @@ def main() -> int:
         return 1
     try:
         db = AdapterSettings.from_env(os.environ).db
-        engine = make_engine(host=db.host, port=db.port, database=db.database, user=db.user,
-                             password=db.password)
+        engine = make_engine(host=db.host, port=db.port, database=db.database, user=db.user, password=db.password)
         lines = load(engine)
     except StartupError as error:
         print(f"入れられない: {error}", file=sys.stderr)

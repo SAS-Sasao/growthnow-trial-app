@@ -42,7 +42,9 @@ function named(name: string): HTMLElement | null {
     const group = [...scope.querySelectorAll("legend")].find((e) => textOf(e) === wanted && shows(e));
     const inGroup = group?.parentElement && firstIn(group.parentElement, FIELDS);
     if (inGroup) return inGroup;
-    const press = [...scope.querySelectorAll<HTMLElement>("button, a[href]")].find((e) => textOf(e) === wanted && usable(e));
+    const press = [...scope.querySelectorAll<HTMLElement>("button, a[href]")].find(
+      (e) => textOf(e) === wanted && usable(e),
+    );
     if (press) return press;
   }
   return null;
@@ -104,7 +106,9 @@ export function wrongFields(): WrongShown[] {
     const place = group ?? field;
     if (seen.has(place) || !(shows(field) || field.closest("[role=tabpanel][hidden]"))) continue;
     seen.add(place);
-    const name = group ? textOf(group.querySelector("legend")) : (field.getAttribute("aria-label") ?? textOf(field.labels?.[0]));
+    const name = group
+      ? textOf(group.querySelector("legend"))
+      : (field.getAttribute("aria-label") ?? textOf(field.labels?.[0]));
     const text = textOf(errorOf(field));
     found.push({ name, text: text.includes(name) ? text : `${name}: ${text}` });
   }

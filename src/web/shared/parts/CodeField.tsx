@@ -57,7 +57,21 @@ type State =
   | { kind: "error"; text: string };
 
 export function CodeField<C extends string = never, R extends string = never>({
-  label, subject, value, onChange, lookup, onResolved, picker, shortPicker = false, hideName = false, hint, required = false, error, showErrors, hideLabel, inputProps,
+  label,
+  subject,
+  value,
+  onChange,
+  lookup,
+  onResolved,
+  picker,
+  shortPicker = false,
+  hideName = false,
+  hint,
+  required = false,
+  error,
+  showErrors,
+  hideLabel,
+  inputProps,
 }: CodeFieldProps<C, R>) {
   const id = useId();
   const { working, typed: locked } = useWorking();
@@ -166,7 +180,11 @@ export function CodeField<C extends string = never, R extends string = never>({
           }}
         />
         {picker && (
-          <button type="button" aria-label={shortPicker ? picker.definition.title : undefined} onClick={() => !working && setOpen(true)}>
+          <button
+            type="button"
+            aria-label={shortPicker ? picker.definition.title : undefined}
+            onClick={() => !working && setOpen(true)}
+          >
             {shortPicker ? "探す" : picker.definition.title}
           </button>
         )}
@@ -174,7 +192,11 @@ export function CodeField<C extends string = never, R extends string = never>({
           {state.kind === "found" ? state.match.name : state.kind === "loading" ? "名前を引いています。" : ""}
         </span>
       </div>
-      {hint && <span id={`${id}-hint`} className={styles.hint}>{hint}</span>}
+      {hint && (
+        <span id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </span>
+      )}
       <FieldError id={`${id}-error`} text={errorText} aria-live="polite" />
       {state.kind === "candidates" && (
         <ul className={styles.candidates} aria-label={following(label, "の候補")}>

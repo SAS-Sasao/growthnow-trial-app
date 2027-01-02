@@ -5,6 +5,7 @@
 - 操作記録(5 年): 毎日の回では消さない。1 月の回は件数を出すだけで、承認の後に人が起動する削除の回
   (delete_retained)だけが、操作記録の削除だけの DB の利用者で消す(DC-126・DC-191)
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable

@@ -1,4 +1,5 @@
 """営業日カレンダーとセンター稼働日の取得・登録(FN-049)。MasterReader の稼働日の実装でもある。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -66,12 +67,16 @@ def _default_values(day: dt.date, center: dict | None, business: dict | None) ->
     is_business = business["is_business_day"] if business else BusinessCalendar.default_business_day(day)
     if center is None:
         return {"is_business_day": is_business, "holiday_name": None}
-    return {"is_operating": BusinessCalendar.default_center_operating(
-        day, saturday_open=center["saturday_open"], business_day=is_business)}
+    return {
+        "is_operating": BusinessCalendar.default_center_operating(
+            day, saturday_open=center["saturday_open"], business_day=is_business
+        )
+    }
 
 
-def _changed_items(repository: CalendarRepository, center: dict | None, days: Sequence[dict],
-                   items: tuple[str, ...]) -> dict[dt.date, list[str]]:
+def _changed_items(
+    repository: CalendarRepository, center: dict | None, days: Sequence[dict], items: tuple[str, ...]
+) -> dict[dt.date, list[str]]:
     """書く前に呼ぶ。日付ごとの、今の値(行が無ければ既定)から変わる項目。"""
     if not days:
         return {}
@@ -102,11 +107,17 @@ class MaintainBusinessCalendar:
             day = first + dt.timedelta(days=offset)
             row = business.get(day)
             is_business = row["is_business_day"] if row else BusinessCalendar.default_business_day(day)
-            days.append(_shown(day, row, {"is_business_day": is_business,
-                                          "holiday_name": row["holiday_name"] if row else None}))
+            days.append(
+                _shown(day, row, {"is_business_day": is_business, "holiday_name": row["holiday_name"] if row else None})
+            )
             center_row = operating.get(day)
-            is_operating = center_row["is_operating"] if center_row else BusinessCalendar.default_center_operating(
-                day, saturday_open=center["saturday_open"], business_day=is_business)
+            is_operating = (
+                center_row["is_operating"]
+                if center_row
+                else BusinessCalendar.default_center_operating(
+                    day, saturday_open=center["saturday_open"], business_day=is_business
+                )
+            )
             center_days.append(_shown(day, center_row, {"is_operating": is_operating}))
         return {"year": year, "days": days, "center_code": center_code, "center_operating_days": center_days}
 
@@ -119,21 +130,59 @@ class MaintainBusinessCalendar:
             business = uow.calendar.business_days(on, on).get(on)
         is_business = business["is_business_day"] if business else BusinessCalendar.default_business_day(on)
         return BusinessCalendar.default_center_operating(
-            on, saturday_open=center["saturday_open"], business_day=is_business)
+            on, saturday_open=center["saturday_open"], business_day=is_business
+        )
 
-    def save_business_days(self, days: Sequence[dict], delete_dates: Sequence[dt.date], *, actor_id: str,
-                           client_address: str | None, year: int | None = None) -> list[dict]:
+    def save_business_days(
+        self,
+        days: Sequence[dict],
+        delete_dates: Sequence[dt.date],
+        *,
+        actor_id: str,
+        client_address: str | None,
+        year: int | None = None,
+    ) -> list[dict]:
         _check_year(year, days, delete_dates)
-        return self._save(BUSINESS_TABLE, {}, days, delete_dates, ("is_business_day", "holiday_name"),
-                          actor_id=actor_id, client_address=client_address)
+        return self._save(
+            BUSINESS_TABLE,
+            {},
+            days,
+            delete_dates,
+            ("is_business_day", "holiday_name"),
+            actor_id=actor_id,
+            client_address=client_address,
+        )
 
-    def save_center_days(self, center_code: str, days: Sequence[dict], delete_dates: Sequence[dt.date], *,
-                         actor_id: str, client_address: str | None) -> list[dict]:
-        return self._save(CENTER_TABLE, {"center_code": center_code}, days, delete_dates, ("is_operating",),
-                          actor_id=actor_id, client_address=client_address)
+    def save_center_days(
+        self,
+        center_code: str,
+        days: Sequence[dict],
+        delete_dates: Sequence[dt.date],
+        *,
+        actor_id: str,
+        client_address: str | None,
+    ) -> list[dict]:
+        return self._save(
+            CENTER_TABLE,
+            {"center_code": center_code},
+            days,
+            delete_dates,
+            ("is_operating",),
+            actor_id=actor_id,
+            client_address=client_address,
+        )
 
-    def _save(self, table: str, base_key: dict, days, delete_dates, items: tuple[str, ...], *, actor_id: str,
-              client_address: str | None) -> list[dict]:
+    def _save(
+        self,
+        table: str,
+        base_key: dict,
+        days,
+        delete_dates,
+        items: tuple[str, ...],
+        *,
+        actor_id: str,
+        client_address: str | None,
+    ) -> list[dict]:
         """変えた日と消した日の全部と操作記録を 1 つの取引にする。1 日でも版が違えば全部戻る。"""
         _check_dates(days, delete_dates)
         actor = Actor(actor_id, FUNCTION)
@@ -146,15 +195,26 @@ class MaintainBusinessCalendar:
                 # 日付の順に書く(同時の保存どうしの行き詰まりを避ける)
                 for day in sorted(days, key=lambda d: d["calendar_date"]):
                     version = uow.calendar.save_day(
-                        table, {**base_key, "calendar_date": day["calendar_date"]},
-                        {name: day[name] for name in items}, actor, day.get("version"))
+                        table,
+                        {**base_key, "calendar_date": day["calendar_date"]},
+                        {name: day[name] for name in items},
+                        actor,
+                        day.get("version"),
+                    )
                     saved.append({"calendar_date": day["calendar_date"], "version": version})
                 for date in deleted:
                     uow.calendar.delete_day(table, {**base_key, "calendar_date": date})
-                record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
-                              operation_type=UPDATE, function_id=FUNCTION, table=table,
-                              key=log_key(base_key.get("center_code"), [*changed, *deleted]),
-                              detail=log_detail(changed, deleted))
+                record_change(
+                    uow,
+                    self.clock,
+                    actor_id=actor_id,
+                    client_address=client_address,
+                    operation_type=UPDATE,
+                    function_id=FUNCTION,
+                    table=table,
+                    key=log_key(base_key.get("center_code"), [*changed, *deleted]),
+                    detail=log_detail(changed, deleted),
+                )
         except DuplicateKey as error:  # 行の無い日を、ほかの人が先に作った
             raise ConcurrencyConflict() from error
         return saved

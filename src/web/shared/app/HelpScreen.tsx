@@ -57,17 +57,15 @@ export function HelpScreen({ from }: { from?: Location }) {
     // ブラウザが閉じさせないときは、メニューへ移る
     window.setTimeout(() => navigate("/menu"), 300);
   };
-  if (from || ownTab || passed?.back) actions.push({ id: "back", kind: "back", label: "開いた画面へ戻る", onClick: goBack });
+  if (from || ownTab || passed?.back)
+    actions.push({ id: "back", kind: "back", label: "開いた画面へ戻る", onClick: goBack });
   if (!restricted) {
     actions.push({
       id: "menu",
       kind: "back",
       label: "メニューに戻る",
       onClick: () => navigate("/menu"),
-      confirm:
-        from && isDirty(from.pathname)
-          ? DISCARD_BACK
-          : undefined,
+      confirm: from && isDirty(from.pathname) ? DISCARD_BACK : undefined,
     });
   }
 

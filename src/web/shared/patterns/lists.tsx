@@ -21,8 +21,12 @@ function Conditions({ children }: { children: ReactNode }) {
 function SearchAndList({ search, list }: ListSlots) {
   return (
     <>
-      <section aria-label="検索条件" className={styles.area}><Conditions>{search}</Conditions></section>
-      <section aria-label="一覧" className={`${styles.area} ${styles.list}`}>{list}</section>
+      <section aria-label="検索条件" className={styles.area}>
+        <Conditions>{search}</Conditions>
+      </section>
+      <section aria-label="一覧" className={`${styles.area} ${styles.list}`}>
+        {list}
+      </section>
     </>
   );
 }
@@ -35,14 +39,22 @@ function ListWithPane({ search, list, detail }: ListSlots & { detail?: ReactNode
         <SearchAndList search={search} list={list} />
       </div>
       {detail && (
-        <section aria-label="選んだ 1 件" className={styles.pane} data-names="left">{detail}</section>
+        <section aria-label="選んだ 1 件" className={styles.pane} data-names="left">
+          {detail}
+        </section>
       )}
     </div>
   );
 }
 
 /** PT-01 検索と一覧。view は、行を選んだときに条件と一覧の右へ重ねる見るだけの欄（ViewPane） */
-export function SearchListPage({ search, list, view, extra, ...frame }: FrameProps & ListSlots & { view?: ReactNode; extra?: ReactNode }) {
+export function SearchListPage({
+  search,
+  list,
+  view,
+  extra,
+  ...frame
+}: FrameProps & ListSlots & { view?: ReactNode; extra?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-01">
       <div className={styles.stack}>
@@ -108,7 +120,12 @@ export function TabbedListPage({ tabs, search, list, ...frame }: FrameProps & Li
 }
 
 /** PT-05 帳票の出力 */
-export function ReportPage({ report, search, preview, ...frame }: FrameProps & { report: ReactNode; search: ReactNode; preview?: ReactNode }) {
+export function ReportPage({
+  report,
+  search,
+  preview,
+  ...frame
+}: FrameProps & { report: ReactNode; search: ReactNode; preview?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-05">
       <Zone name="帳票を選ぶ">{report}</Zone>
@@ -119,7 +136,13 @@ export function ReportPage({ report, search, preview, ...frame }: FrameProps & {
 }
 
 /** PT-11 取込エラーの再処理 */
-export function ReprocessPage({ search, list, detail, reason, ...frame }: FrameProps & ListSlots & { detail?: ReactNode; reason?: ReactNode }) {
+export function ReprocessPage({
+  search,
+  list,
+  detail,
+  reason,
+  ...frame
+}: FrameProps & ListSlots & { detail?: ReactNode; reason?: ReactNode }) {
   return (
     <PageFrame {...frame} pattern="PT-11">
       <ListWithPane search={search} list={list} detail={detail} />

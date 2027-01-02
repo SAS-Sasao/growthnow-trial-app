@@ -13,7 +13,10 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
   const { detail } = context;
   const limit = detail?.credit_limit;
   const registered = limit?.credit_limit !== undefined && limit.credit_limit !== null;
-  const draft = useDraft({ amount: registered ? String(limit?.credit_limit) : "" }, registered ? limit?.version : undefined);
+  const draft = useDraft(
+    { amount: registered ? String(limit?.credit_limit) : "" },
+    registered ? limit?.version : undefined,
+  );
   const [showErrors, setShowErrors] = useState(false);
   const amount = draft.form.amount;
   const section: TabSection = { tab: "与信限度", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
@@ -25,19 +28,24 @@ export function useCreditLimit(context: BlockContext, editable: boolean, employe
     setShowErrors(true);
     if (wrong) return context.invalid("与信限度を設定");
     // 同じ額でも送る。見直した記録として、サーバーが設定日と設定者を書く
-    context.operate("与信限度を設定", async () => {
-      await request(institutionUrl(detail.institution_code, "/credit-limit"), {
-        method: "PUT",
-        body: { version: draft.versionOf(["amount"]), credit_limit: Number(amount) },
-      });
-      return {
-        text: message(registered ? "MSG-C14" : "MSG-C13", { 対象: "与信限度" }).text,
-        target: `${detail.institution_name}（${detail.institution_code}）`,
-      };
-    }, {}, () => {
-      draft.settle(["amount"]);
-      setShowErrors(false);
-    });
+    context.operate(
+      "与信限度を設定",
+      async () => {
+        await request(institutionUrl(detail.institution_code, "/credit-limit"), {
+          method: "PUT",
+          body: { version: draft.versionOf(["amount"]), credit_limit: Number(amount) },
+        });
+        return {
+          text: message(registered ? "MSG-C14" : "MSG-C13", { 対象: "与信限度" }).text,
+          target: `${detail.institution_name}（${detail.institution_code}）`,
+        };
+      },
+      {},
+      () => {
+        draft.settle(["amount"]);
+        setShowErrors(false);
+      },
+    );
   };
 
   const view = (

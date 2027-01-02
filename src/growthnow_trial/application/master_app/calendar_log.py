@@ -1,4 +1,5 @@
 """暦の保存の操作記録に残す対象と内容(DC-194)。変えた日と項目の名前だけで、値は入れない。"""
+
 from __future__ import annotations
 
 import datetime as dt

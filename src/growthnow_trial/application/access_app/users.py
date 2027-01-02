@@ -1,4 +1,5 @@
 """利用者と権限の管理(SC-22。API-086〜093)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -9,7 +10,16 @@ from ...domain.access import User, generate_temporary_password
 from ...domain.access.role import CONTACT
 from ...domain.access.user import ACTIVE, RETIRED, SUSPENDED, is_no_longer_working
 from ..audit_app import RecordOperation
-from ..common import Actor, BusinessError, Clock, ConcurrencyConflict, DuplicateKey, business_date, check_result_limit, invalid
+from ..common import (
+    Actor,
+    BusinessError,
+    Clock,
+    ConcurrencyConflict,
+    DuplicateKey,
+    business_date,
+    check_result_limit,
+    invalid,
+)
 from .common import run_with_provider
 from .ports import AccessUnitOfWorkFactory, IdentityProvider, UserCriteria
 
@@ -17,10 +27,20 @@ FUNCTION = "FN-042"
 SEARCH_LIMIT = 1000
 LIMIT_MESSAGE = "条件に合う利用者が 1,000 件を超えました。条件を絞ってください"
 
-EMPLOYEE_LABELS = {"employee_name": "氏名", "office_code": "所属営業所", "email": "メールアドレス",
-                   "employment_status": "在籍状態", "retired_on": "退職日"}
-CONTACT_LABELS = {"contact_name": "氏名", "department_name": "部署名", "email": "メールアドレス",
-                  "invoice_recipient": "請求書受取", "contact_status": "担当状態"}
+EMPLOYEE_LABELS = {
+    "employee_name": "氏名",
+    "office_code": "所属営業所",
+    "email": "メールアドレス",
+    "employment_status": "在籍状態",
+    "retired_on": "退職日",
+}
+CONTACT_LABELS = {
+    "contact_name": "氏名",
+    "department_name": "部署名",
+    "email": "メールアドレス",
+    "invoice_recipient": "請求書受取",
+    "contact_status": "担当状態",
+}
 
 
 def target_user(uow, user_id: str) -> User:
@@ -67,13 +87,22 @@ class _EmployeeRegistration:
     def save(self, uow, actor: Actor, email: str | None) -> dict:
         """社員の行を足すか直し、利用者の行に入れる列を返す。"""
         if self.existing is None:
-            uow.users.insert_employee({
-                "employee_no": self.employee_no, "employee_name": self.fields["employee_name"],
-                "office_code": self.fields["office_code"], "email": self.fields.get("email"),
-                "employment_status": "在籍"}, actor)
+            uow.users.insert_employee(
+                {
+                    "employee_no": self.employee_no,
+                    "employee_name": self.fields["employee_name"],
+                    "office_code": self.fields["office_code"],
+                    "email": self.fields.get("email"),
+                    "employment_status": "在籍",
+                },
+                actor,
+            )
         else:
-            changes = {k: v for k, v in self.fields.items()
-                       if k in ("employee_name", "office_code", "email") and v and v != self.existing[k]}
+            changes = {
+                k: v
+                for k, v in self.fields.items()
+                if k in ("employee_name", "office_code", "email") and v and v != self.existing[k]
+            }
             if changes:
                 uow.users.update_employee(self.employee_no, changes, actor)
         return {"employee_no": self.employee_no, "contact_no": None}
@@ -97,11 +126,18 @@ class _ContactRegistration:
 
     def save(self, uow, actor: Actor, email: str | None) -> dict:
         contact_no = uow.users.next_contact_no()
-        uow.users.insert_contact({
-            "contact_no": contact_no, "institution_code": self.institution_code,
-            "contact_name": self.fields["contact_name"], "department_name": self.fields.get("department_name"),
-            "email": email, "invoice_recipient": bool(self.fields.get("invoice_recipient")),
-            "contact_status": "担当中"}, actor)
+        uow.users.insert_contact(
+            {
+                "contact_no": contact_no,
+                "institution_code": self.institution_code,
+                "contact_name": self.fields["contact_name"],
+                "department_name": self.fields.get("department_name"),
+                "email": email,
+                "invoice_recipient": bool(self.fields.get("invoice_recipient")),
+                "contact_status": "担当中",
+            },
+            actor,
+        )
         return {"employee_no": None, "contact_no": contact_no}
 
 
@@ -142,23 +178,35 @@ def _contact_changes(sent: dict, profile: dict) -> tuple[dict, bool]:
 
 
 class ManageUsersAndRoles:
-    def __init__(self, uow_factory: AccessUnitOfWorkFactory, provider: IdentityProvider, clock: Clock, *,
-                 employee_password_managed: bool):
+    def __init__(
+        self,
+        uow_factory: AccessUnitOfWorkFactory,
+        provider: IdentityProvider,
+        clock: Clock,
+        *,
+        employee_password_managed: bool,
+    ):
         self.uow_factory = uow_factory
         self.provider = provider
         self.clock = clock
         self.employee_password_managed = employee_password_managed  # 本番の社内の利用者はアカウントを作らない
 
-    def _record(self, uow, actor_id, client_address, operation_type, target_key, detail=None,
-                institution_code=None):
+    def _record(self, uow, actor_id, client_address, operation_type, target_key, detail=None, institution_code=None):
         RecordOperation(uow.operation_logs, self.clock).record(
-            user_id=actor_id, operation_type=operation_type, function_id=FUNCTION, target_table="app_user",
-            target_key=target_key, operation_detail=detail, institution_code=institution_code,
-            client_address=client_address)
+            user_id=actor_id,
+            operation_type=operation_type,
+            function_id=FUNCTION,
+            target_table="app_user",
+            target_key=target_key,
+            operation_detail=detail,
+            institution_code=institution_code,
+            client_address=client_address,
+        )
 
     # ---------------------------------------------------------------- 参照
-    def search(self, criteria: UserCriteria, *, page: int, size: int, actor_id: str,
-               client_address: str | None) -> tuple[list[dict], int]:
+    def search(
+        self, criteria: UserCriteria, *, page: int, size: int, actor_id: str, client_address: str | None
+    ) -> tuple[list[dict], int]:
         with self.uow_factory() as uow:
             total = uow.users.count(criteria)
             check_result_limit(total, LIMIT_MESSAGE, limit=SEARCH_LIMIT)
@@ -175,8 +223,9 @@ class ManageUsersAndRoles:
                 raise BusinessError("NOT_FOUND")
             profile = uow.users.profile(user)
             roles = uow.users.role_rows(user_id)
-            self._record(uow, actor_id, client_address, audit.VIEW, user_id,
-                         institution_code=profile.get("institution_code"))
+            self._record(
+                uow, actor_id, client_address, audit.VIEW, user_id, institution_code=profile.get("institution_code")
+            )
         status = self.provider.status(user.login_id)
         return {"user": user, "profile": profile, "roles": roles, "status": status}
 
@@ -205,16 +254,37 @@ class ManageUsersAndRoles:
                 raise BusinessError("MAIL_NOT_REGISTERED")
 
             owner = registration.save(uow, actor, email)
-            uow.users.insert_user({
-                "user_id": user_id, "user_type": user_type, **owner,
-                "login_id": login_id, "mfa_required": is_contact, "user_status": ACTIVE}, actor)
+            uow.users.insert_user(
+                {
+                    "user_id": user_id,
+                    "user_type": user_type,
+                    **owner,
+                    "login_id": login_id,
+                    "mfa_required": is_contact,
+                    "user_status": ACTIVE,
+                },
+                actor,
+            )
             uow.users.replace_roles(user_id, role_codes, business_date(self.clock()), actor)
-            self._record(uow, actor_id, client_address, audit.CREATE, user_id, f"役割 {len(role_codes)} 件",
-                         registration.institution_code)
+            self._record(
+                uow,
+                actor_id,
+                client_address,
+                audit.CREATE,
+                user_id,
+                f"役割 {len(role_codes)} 件",
+                registration.institution_code,
+            )
             if needs_account:
-                ask(self.provider.create_account, login_id, email, generate_temporary_password(login_id),
-                    user_type=user_type, undo=lambda: self.provider.delete_account(login_id),
-                    undo_on_commit=True)
+                ask(
+                    self.provider.create_account,
+                    login_id,
+                    email,
+                    generate_temporary_password(login_id),
+                    user_type=user_type,
+                    undo=lambda: self.provider.delete_account(login_id),
+                    undo_on_commit=True,
+                )
             result = {"user_id": user_id, "version": 1}
             if owner["contact_no"]:
                 result["contact_no"] = owner["contact_no"]
@@ -264,12 +334,19 @@ class ManageUsersAndRoles:
                 uow.users.update_contact(user.contact_no, changes, actor)
             elif changes:
                 uow.users.update_employee(user.employee_no, changes, actor)
-            changed = (["ログイン ID"] if login_id != user.login_id else [])
+            changed = ["ログイン ID"] if login_id != user.login_id else []
             changed += [labels[k] for k in labels if k in changes]
             if suspend:
                 changed.append("利用状態")
-            self._record(uow, actor_id, client_address, audit.UPDATE, user_id, "、".join(changed),
-                         profile.get("institution_code"))
+            self._record(
+                uow,
+                actor_id,
+                client_address,
+                audit.UPDATE,
+                user_id,
+                "、".join(changed),
+                profile.get("institution_code"),
+            )
             if suspend or "office_code" in changes:
                 uow.sessions.delete_for_user(user_id)
             self._tell_provider(ask, user.login_id, login_id, suspend, changes, profile.get("email"))
@@ -280,21 +357,27 @@ class ManageUsersAndRoles:
         except DuplicateKey:
             raise BusinessError("DUPLICATE_KEY") from None
 
-    def _tell_provider(self, ask, old_login_id: str, login_id: str, suspend: bool, changes: dict,
-                       old_email: str | None) -> None:
+    def _tell_provider(
+        self, ask, old_login_id: str, login_id: str, suspend: bool, changes: dict, old_email: str | None
+    ) -> None:
         """後の依頼の失敗で戻せる依頼を先に、知らせのメールを送るメールアドレスの変更を最後に頼む。"""
         provider = self.provider
         if login_id != old_login_id:
-            ask(provider.change_login_id, old_login_id, login_id,
-                undo=lambda: provider.change_login_id(login_id, old_login_id))
+            ask(
+                provider.change_login_id,
+                old_login_id,
+                login_id,
+                undo=lambda: provider.change_login_id(login_id, old_login_id),
+            )
         if suspend:
             ask(provider.disable_account, login_id, undo=lambda: provider.enable_account(login_id))
         if "email" in changes:
             ask(provider.change_email, login_id, changes["email"] or "", old_email=old_email)
 
     # ---------------------------------------------------------------- 役割(API-090)
-    def assign_roles(self, user_id: str, version: int, role_codes: list[str], *, actor_id: str,
-                     client_address: str | None) -> dict:
+    def assign_roles(
+        self, user_id: str, version: int, role_codes: list[str], *, actor_id: str, client_address: str | None
+    ) -> dict:
         codes = list(dict.fromkeys(role_codes))
         actor = Actor(actor_id, FUNCTION)
         with self.uow_factory() as uow:
@@ -310,8 +393,9 @@ class ManageUsersAndRoles:
         return {"user_id": user_id, "version": new_version}
 
     # ---------------------------------------------------------------- 停止と再開(API-091・092)
-    def suspend(self, user_id: str, version: int, suspended_on: dt.date, *, actor_id: str,
-                client_address: str | None) -> dict:
+    def suspend(
+        self, user_id: str, version: int, suspended_on: dt.date, *, actor_id: str, client_address: str | None
+    ) -> dict:
         actor = Actor(actor_id, FUNCTION)
 
         def work(uow, ask):
@@ -320,11 +404,11 @@ class ManageUsersAndRoles:
             if user.is_suspended:
                 return {"user_status": user.user_status, "version": user.version}
             new_version = uow.users.update_user(
-                user_id, {"user_status": SUSPENDED, "suspended_on": suspended_on}, user.version, actor)
+                user_id, {"user_status": SUSPENDED, "suspended_on": suspended_on}, user.version, actor
+            )
             self._record(uow, actor_id, client_address, audit.UPDATE, user_id, "利用状態、停止日")
             uow.sessions.delete_for_user(user_id)
-            ask(self.provider.disable_account, user.login_id,
-                undo=lambda: self.provider.enable_account(user.login_id))
+            ask(self.provider.disable_account, user.login_id, undo=lambda: self.provider.enable_account(user.login_id))
             return {"user_status": SUSPENDED, "version": new_version}
 
         return run_with_provider(self.uow_factory, work)
@@ -340,10 +424,10 @@ class ManageUsersAndRoles:
             if is_no_longer_working(uow.users.profile(user)):
                 raise invalid("user_status", "退職か担当外の利用者は再開できません")
             new_version = uow.users.update_user(
-                user_id, {"user_status": ACTIVE, "suspended_on": None}, user.version, actor)
+                user_id, {"user_status": ACTIVE, "suspended_on": None}, user.version, actor
+            )
             self._record(uow, actor_id, client_address, audit.UPDATE, user_id, "利用状態、停止日")
-            ask(self.provider.enable_account, user.login_id,
-                undo=lambda: self.provider.disable_account(user.login_id))
+            ask(self.provider.enable_account, user.login_id, undo=lambda: self.provider.disable_account(user.login_id))
             return {"user_status": ACTIVE, "version": new_version}
 
         return run_with_provider(self.uow_factory, work)

@@ -1,4 +1,5 @@
 """ログイン・ログアウト・自分の情報・パスワード・ヘルプ(API-077〜084・102〜104・112・113)。"""
+
 from __future__ import annotations
 
 from urllib.parse import quote
@@ -12,7 +13,9 @@ from ..auth import SessionCookie
 from . import schemas
 from .problem import log
 
-RESET_ACCEPTED = "登録のあるログイン ID には、再設定の案内をメールで送りました。メールのリンクは 30 分以内に 1 回だけ使えます"
+RESET_ACCEPTED = (
+    "登録のあるログイン ID には、再設定の案内をメールで送りました。メールのリンクは 30 分以内に 1 回だけ使えます"
+)
 _SIDES = (("internal", EMPLOYEE), ("portal", CONTACT))
 
 
@@ -26,8 +29,9 @@ def build_router(cases, *, local_login: bool) -> APIRouter:
 
     def callback(request: Request):
         try:
-            result = cases.login.by_callback(dict(request.query_params), request.state.client_address,
-                                             _previous_sessions(request))
+            result = cases.login.by_callback(
+                dict(request.query_params), request.state.client_address, _previous_sessions(request)
+            )
         except BusinessError as error:
             if error.code == "OPERATION_LOG_FAILED":
                 log.error("操作の記録を残せないためログインを取り消した")
@@ -47,8 +51,12 @@ def build_router(cases, *, local_login: bool) -> APIRouter:
     def add_side(prefix: str, user_type: str) -> None:
         def logout(request: Request, body: schemas.Logout | None = None):
             principal = request.state.principal
-            cases.logout.run(principal.user.user_id, principal.session_hash, body.reason if body else None,
-                             request.state.client_address)
+            cases.logout.run(
+                principal.user.user_id,
+                principal.session_hash,
+                body.reason if body else None,
+                request.state.client_address,
+            )
             response = Response(status_code=204)
             SessionCookie.clear(response, user_type)
             return response
@@ -69,10 +77,12 @@ def build_router(cases, *, local_login: bool) -> APIRouter:
         add_side(prefix, user_type)
 
     if local_login:
+
         @router.post("/api/auth/local/login")
         def login(body: schemas.LocalLogin, request: Request):
-            result = cases.login.by_password(body.login_id, body.password, request.state.client_address,
-                                             _previous_sessions(request))
+            result = cases.login.by_password(
+                body.login_id, body.password, request.state.client_address, _previous_sessions(request)
+            )
             response = JSONResponse({"redirect_to": result.redirect_to})
             SessionCookie.set(response, result.user_type, result.session_id)
             return response
@@ -90,8 +100,13 @@ def build_router(cases, *, local_login: bool) -> APIRouter:
     @router.post("/api/auth/password", status_code=204)
     def change_password(body: schemas.PasswordChange, request: Request):
         principal = request.state.principal
-        cases.change_password.run(principal.user.user_id, principal.session_hash, body.current_password,
-                                  body.new_password, request.state.client_address)
+        cases.change_password.run(
+            principal.user.user_id,
+            principal.session_hash,
+            body.current_password,
+            body.new_password,
+            request.state.client_address,
+        )
         return Response(status_code=204)
 
     @router.get("/api/help")

@@ -1,4 +1,4 @@
-/* 値の原本は docs/02-design/02-screens/ui-parts.yaml の tokens。ここ以外の CSS に色と px を直に書かない */
+/* 画面の色・字の大きさ・余白の値。画面の共通の決まりと同じ値を持ち、ほかの CSS には色と px を直に書かない */
 :root {
   --base-墨: #17211f;
   --base-薄墨: #46524f;

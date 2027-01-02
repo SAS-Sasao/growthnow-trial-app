@@ -90,8 +90,10 @@ function BillingEditor({ code }: { code: string }) {
 
   const actions: Action[] = [];
   const busy = record.busy;
-  if (!code) actions.push({ id: "create", kind: "primary", label: "請求先を登録", short: "登録", busy, onClick: create });
-  else if (detail) actions.push({ id: "change", kind: "primary", label: "請求先を変更", short: "変更", busy, onClick: change });
+  if (!code)
+    actions.push({ id: "create", kind: "primary", label: "請求先を登録", short: "登録", busy, onClick: create });
+  else if (detail)
+    actions.push({ id: "change", kind: "primary", label: "請求先を変更", short: "変更", busy, onClick: change });
   actions.push(backAction("一覧へ戻る", draft.dirty, () => navigate(screenPath("SC-21"))));
 
   const reload = () =>
@@ -119,7 +121,14 @@ function BillingEditor({ code }: { code: string }) {
             title={detail?.billing_name ?? "請求先"}
             onReload={(detail || record.unread) && record.failure.stale ? () => void reload() : undefined}
           >
-            <BillingSections form={draft.form} set={set} billing={detail} changed={changed} showErrors={showErrors} errors={record.errorsOf("billing")} />
+            <BillingSections
+              form={draft.form}
+              set={set}
+              billing={detail}
+              changed={changed}
+              showErrors={showErrors}
+              errors={record.errorsOf("billing")}
+            />
           </EntrySheet>
         )
       }

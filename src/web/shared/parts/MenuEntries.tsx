@@ -1,5 +1,13 @@
 // PA-24 メニューの行と PA-25 よく使う機能。並び・準備中・矢印の移り先は screen/MenuRows が決める
-import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Link, useNavigate } from "react-router";
 import { screenOf, screenPath } from "../app/paths";
 import * as MenuRows from "../screen/MenuRows";
@@ -114,7 +122,12 @@ function MenuLines({ menu, screens, built }: MenuData) {
   const move = (event: KeyboardEvent, row: number, col: number) => {
     if (!event.key.startsWith("Arrow") || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    const to = MenuRows.move(rows.map((r) => r.buttons.length), { row, col }, event.key, window.innerWidth);
+    const to = MenuRows.move(
+      rows.map((r) => r.buttons.length),
+      { row, col },
+      event.key,
+      window.innerWidth,
+    );
     buttons.current[to.row]?.[to.col]?.focus();
   };
 
@@ -123,7 +136,15 @@ function MenuLines({ menu, screens, built }: MenuData) {
       {groups.map((group) => (
         <div key={group.label} role="group" aria-label={group.label} className={styles.group}>
           <div className={styles.category}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               {ICONS[group.label]}
             </svg>
             <span>{group.label}</span>

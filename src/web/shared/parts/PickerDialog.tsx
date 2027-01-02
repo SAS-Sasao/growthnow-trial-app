@@ -42,14 +42,23 @@ export function PickerDialog<C extends string, R extends string>(props: PickerDi
 }
 
 function OpenPicker<C extends string, R extends string>({
-  definition, search, onSelect, onClose, options, returnFocusRef,
+  definition,
+  search,
+  onSelect,
+  onClose,
+  options,
+  returnFocusRef,
 }: PickerDialogProps<C, R>) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const sequence = useRef(0);
   const [conditions, setConditions] = useState<Partial<Record<C, string>>>({});
   // 出ている結果と、その結果を引いた条件とページ（ページ送りは、打ちかけの条件でなくこの条件で引く）
-  const [found, setFound] = useState<{ result: PickerSearchResult<R>; query: Partial<Record<C, string>>; page: number } | null>(null);
+  const [found, setFound] = useState<{
+    result: PickerSearchResult<R>;
+    query: Partial<Record<C, string>>;
+    page: number;
+  } | null>(null);
   const [loading, setLoading] = useState<"search" | "page" | null>(null);
   const [failed, setFailed] = useState<CommonMessage | null>(null);
 
@@ -122,7 +131,9 @@ function OpenPicker<C extends string, R extends string>({
     >
       <div className={styles.head}>
         <h2 id={`${id}-title`}>{definition.title}</h2>
-        <button type="button" onClick={() => close()}>閉じる</button>
+        <button type="button" onClick={() => close()}>
+          閉じる
+        </button>
       </div>
       <div
         className={styles.conditions}
@@ -144,7 +155,9 @@ function OpenPicker<C extends string, R extends string>({
                 <select id={fieldId} value={value} onChange={(e) => change(e.target.value)}>
                   <option value="">指定なし</option>
                   {options?.[condition.key]?.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
                   ))}
                 </select>
               ) : (
@@ -156,12 +169,18 @@ function OpenPicker<C extends string, R extends string>({
                   onChange={(e) => change(e.target.value)}
                 />
               )}
-              {condition.hint && <span id={`${fieldId}-hint`} className={styles.hint}>{condition.hint}</span>}
+              {condition.hint && (
+                <span id={`${fieldId}-hint`} className={styles.hint}>
+                  {condition.hint}
+                </span>
+              )}
             </div>
           );
         })}
         <div className={styles.actions}>
-          <button type="button" aria-disabled={loading !== null} onClick={() => void run()}>探す</button>
+          <button type="button" aria-disabled={loading !== null} onClick={() => void run()}>
+            探す
+          </button>
           <button
             type="button"
             onClick={() => {

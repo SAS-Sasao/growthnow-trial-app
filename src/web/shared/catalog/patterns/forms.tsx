@@ -11,7 +11,15 @@ import { GuidePanel } from "../../parts/GuidePanel";
 import { LinesTable } from "../../parts/LinesTable";
 import { Message } from "../../parts/Message";
 import { NoticeCounts } from "../../parts/NoticeCounts";
-import { GuidePage, LoginPage, MasterEntryPage, MenuPage, SelfEntryPage, SlipEntryPage, SlipViewPage } from "../../patterns/forms";
+import {
+  GuidePage,
+  LoginPage,
+  MasterEntryPage,
+  MenuPage,
+  SelfEntryPage,
+  SlipEntryPage,
+  SlipViewPage,
+} from "../../patterns/forms";
 import { noop, OrderLineMark } from "./common";
 import styles from "../Catalog.module.css";
 
@@ -40,9 +48,11 @@ export function OrderEntrySample() {
     { id: 1, code: "P0001", quantity: "20" },
     { id: 2, code: "P0002", quantity: "5" },
   ]);
-  const amountOf = (line: Line) => (PRODUCTS[line.code]?.price ?? 0) * (/^\d+$/.test(line.quantity) ? Number.parseInt(line.quantity, 10) : 0);
+  const amountOf = (line: Line) =>
+    (PRODUCTS[line.code]?.price ?? 0) * (/^\d+$/.test(line.quantity) ? Number.parseInt(line.quantity, 10) : 0);
   const total = lines.reduce((sum, line) => sum + amountOf(line), 0);
-  const change = (id: number, patch: Partial<Line>) => setLines((list) => list.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+  const change = (id: number, patch: Partial<Line>) =>
+    setLines((list) => list.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   return (
     <SlipEntryPage
       title="受注登録"
@@ -57,8 +67,20 @@ export function OrderEntrySample() {
             onChange={setInstitution}
             lookup={async (input) => (input === "H0001" ? { code: "H0001", name: "架空中央病院" } : null)}
           />
-          <SelectField label="納品先" required value={place} onChange={setPlace} options={options(["中央倉庫", "手術室"])} />
-          <SelectField label="受け方" required value={way} onChange={setWay} options={options(["電話", "FAX", "メール"])} />
+          <SelectField
+            label="納品先"
+            required
+            value={place}
+            onChange={setPlace}
+            options={options(["中央倉庫", "手術室"])}
+          />
+          <SelectField
+            label="受け方"
+            required
+            value={way}
+            onChange={setWay}
+            options={options(["電話", "FAX", "メール"])}
+          />
           <DateField label="希望納品日" value={due} onChange={setDue} />
           <CheckField label="緊急受注" checked={urgent} onChange={setUrgent} />
           <TextField label="備考" value={note} onChange={setNote} maxLength={200} />
@@ -70,19 +92,51 @@ export function OrderEntrySample() {
           rows={lines}
           rowKey={(l) => String(l.id)}
           maxRows={99}
-          onAddRow={() => setLines((list) => [...list, { id: Math.max(0, ...list.map((l) => l.id)) + 1, code: "", quantity: "" }])}
+          onAddRow={() =>
+            setLines((list) => [...list, { id: Math.max(0, ...list.map((l) => l.id)) + 1, code: "", quantity: "" }])
+          }
           onRemoveRow={(index) => setLines((list) => list.filter((_, i) => i !== index))}
           columns={[
-            { key: "code", header: "商品", render: (l, _, input) => <TextField label="商品" hideLabel inputProps={input} code size={8} value={l.code} onChange={(code) => change(l.id, { code })} /> },
+            {
+              key: "code",
+              header: "商品",
+              render: (l, _, input) => (
+                <TextField
+                  label="商品"
+                  hideLabel
+                  inputProps={input}
+                  code
+                  size={8}
+                  value={l.code}
+                  onChange={(code) => change(l.id, { code })}
+                />
+              ),
+            },
             { key: "name", header: "商品名", render: (l) => PRODUCTS[l.code]?.name ?? "" },
             {
               key: "quantity",
               header: "数量",
               align: "end",
-              render: (l, _, input) => <NumberField label="数量" hideLabel inputProps={input} size={5} min={1} max={9999} value={l.quantity} onChange={(quantity) => change(l.id, { quantity })} />,
+              render: (l, _, input) => (
+                <NumberField
+                  label="数量"
+                  hideLabel
+                  inputProps={input}
+                  size={5}
+                  min={1}
+                  max={9999}
+                  value={l.quantity}
+                  onChange={(quantity) => change(l.id, { quantity })}
+                />
+              ),
             },
             { key: "unit", header: "販売単位", render: (l) => PRODUCTS[l.code]?.unit ?? "" },
-            { key: "price", header: "単価", align: "end", render: (l) => <Money value={PRODUCTS[l.code]?.price} decimals={2} /> },
+            {
+              key: "price",
+              header: "単価",
+              align: "end",
+              render: (l) => <Money value={PRODUCTS[l.code]?.price} decimals={2} />,
+            },
             { key: "amount", header: "金額", align: "end", render: (l) => <Money value={amountOf(l)} /> },
           ]}
           totals={{ amount: <Money value={total} /> }}
@@ -113,11 +167,33 @@ export function OrderEntrySample() {
 }
 
 type Row = Record<string, string> & { id: string };
-const cell = (key: string, header: string, width?: number, mono?: boolean): Column<Row> => ({ key, header, width, mono, render: (r) => r[key] });
+const cell = (key: string, header: string, width?: number, mono?: boolean): Column<Row> => ({
+  key,
+  header,
+  width,
+  mono,
+  render: (r) => r[key],
+});
 
 const ORDER_LINES: Row[] = [
-  { id: "1", product: "滅菌手袋 M（100 枚）", quantity: "20", price: "1200", amount: "24000", shipped: "20", state: "出荷確定" },
-  { id: "2", product: "輸液セット 20 滴（50 本）", quantity: "5", price: "4800", amount: "24000", shipped: "0", state: "出荷指示済" },
+  {
+    id: "1",
+    product: "滅菌手袋 M（100 枚）",
+    quantity: "20",
+    price: "1200",
+    amount: "24000",
+    shipped: "20",
+    state: "出荷確定",
+  },
+  {
+    id: "2",
+    product: "輸液セット 20 滴（50 本）",
+    quantity: "5",
+    price: "4800",
+    amount: "24000",
+    shipped: "0",
+    state: "出荷指示済",
+  },
 ];
 
 export function OrderViewSample() {
@@ -150,10 +226,28 @@ export function OrderViewSample() {
             columns={[
               cell("id", "明細番号", 90, true),
               cell("product", "商品", 240),
-              { key: "quantity", header: "数量", align: "end", width: 80, render: (r) => <Quantity value={r.quantity} /> },
-              { key: "price", header: "単価", align: "end", width: 110, render: (r) => <Money value={r.price} decimals={2} /> },
+              {
+                key: "quantity",
+                header: "数量",
+                align: "end",
+                width: 80,
+                render: (r) => <Quantity value={r.quantity} />,
+              },
+              {
+                key: "price",
+                header: "単価",
+                align: "end",
+                width: 110,
+                render: (r) => <Money value={r.price} decimals={2} />,
+              },
               { key: "amount", header: "金額", align: "end", width: 110, render: (r) => <Money value={r.amount} /> },
-              { key: "shipped", header: "出荷済数量", align: "end", width: 110, render: (r) => <Quantity value={r.shipped} /> },
+              {
+                key: "shipped",
+                header: "出荷済数量",
+                align: "end",
+                width: 110,
+                render: (r) => <Quantity value={r.shipped} />,
+              },
               { key: "state", header: "状態", width: 140, render: (r) => <OrderLineMark value={r.state} /> },
             ]}
           />
@@ -167,7 +261,13 @@ export function OrderViewSample() {
               cell("id", "出荷実績番号", 180, true),
               { key: "day", header: "出荷日", width: 120, render: (r) => <DateText value={r.day} /> },
               cell("lot", "ロット番号", 140, true),
-              { key: "quantity", header: "出荷数量", align: "end", width: 100, render: (r) => <Quantity value={r.quantity} /> },
+              {
+                key: "quantity",
+                header: "出荷数量",
+                align: "end",
+                width: 100,
+                render: (r) => <Quantity value={r.quantity} />,
+              },
             ]}
           />
         </>
@@ -181,14 +281,22 @@ export function OrderViewSample() {
           kind: "danger",
           label: "受注を取り消す",
           onClick: noop,
-          confirm: { message: message("MSG-C21", { 対象: "受注明細", 明細番号: "2" }).text, confirmLabel: "受注を取り消す", cancelLabel: "取り消さない" },
+          confirm: {
+            message: message("MSG-C21", { 対象: "受注明細", 明細番号: "2" }).text,
+            confirmLabel: "受注を取り消す",
+            cancelLabel: "取り消さない",
+          },
         },
         {
           id: "cutoff",
           kind: "danger",
           label: "残りを打ち切る",
           onClick: noop,
-          confirm: { message: "出荷していない残りの数量を打ち切ります。打ち切ると戻せません。打ち切りますか。", confirmLabel: "残りを打ち切る", cancelLabel: "打ち切らない" },
+          confirm: {
+            message: "出荷していない残りの数量を打ち切ります。打ち切ると戻せません。打ち切りますか。",
+            confirmLabel: "残りを打ち切る",
+            cancelLabel: "打ち切らない",
+          },
         },
         { id: "back", kind: "back", label: "一覧へ戻る", onClick: noop },
       ]}
@@ -211,7 +319,8 @@ export function ProductEntrySample() {
   const [lot, setLot] = useState(true);
   const [expiry, setExpiry] = useState(true);
   const [prices, setPrices] = useState<Price[]>([{ id: 1, from: "2026-04-01", price: "1200.00" }]);
-  const change = (id: number, patch: Partial<Price>) => setPrices((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  const change = (id: number, patch: Partial<Price>) =>
+    setPrices((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   return (
     <MasterEntryPage
       title="商品マスタ登録"
@@ -222,7 +331,13 @@ export function ProductEntrySample() {
           <FieldGrid>
             <TextField label="商品コード" code required value={code} onChange={setCode} maxLength={20} />
             <TextField label="商品名" required value={name} onChange={setName} maxLength={200} />
-            <SelectField label="医療機器分類" required value={category} onChange={setCategory} options={options(["一般", "管理", "高度管理", "医療機器でない"])} />
+            <SelectField
+              label="医療機器分類"
+              required
+              value={category}
+              onChange={setCategory}
+              options={options(["一般", "管理", "高度管理", "医療機器でない"])}
+            />
           </FieldGrid>
           <h2>単位</h2>
           <FieldGrid>
@@ -240,11 +355,41 @@ export function ProductEntrySample() {
             rows={prices}
             rowKey={(p) => String(p.id)}
             maxRows={20}
-            onAddRow={() => setPrices((list) => [...list, { id: Math.max(0, ...list.map((p) => p.id)) + 1, from: "", price: "" }])}
+            onAddRow={() =>
+              setPrices((list) => [...list, { id: Math.max(0, ...list.map((p) => p.id)) + 1, from: "", price: "" }])
+            }
             onRemoveRow={(index) => setPrices((list) => list.filter((_, i) => i !== index))}
             columns={[
-              { key: "from", header: "適用開始日", render: (p, _, input) => <DateField label="適用開始日" hideLabel inputProps={input} value={p.from} onChange={(from) => change(p.id, { from })} /> },
-              { key: "price", header: "標準単価", align: "end", render: (p, _, input) => <NumberField label="標準単価" hideLabel inputProps={input} size={10} decimals={2} min={0} value={p.price} onChange={(price) => change(p.id, { price })} /> },
+              {
+                key: "from",
+                header: "適用開始日",
+                render: (p, _, input) => (
+                  <DateField
+                    label="適用開始日"
+                    hideLabel
+                    inputProps={input}
+                    value={p.from}
+                    onChange={(from) => change(p.id, { from })}
+                  />
+                ),
+              },
+              {
+                key: "price",
+                header: "標準単価",
+                align: "end",
+                render: (p, _, input) => (
+                  <NumberField
+                    label="標準単価"
+                    hideLabel
+                    inputProps={input}
+                    size={10}
+                    decimals={2}
+                    min={0}
+                    value={p.price}
+                    onChange={(price) => change(p.id, { price })}
+                  />
+                ),
+              },
             ]}
           />
         </>
@@ -294,7 +439,13 @@ export function LoginSample() {
           <h1>ログイン</h1>
           <p>販売管理（{document.documentElement.dataset.side === "portal" ? "医療機関向け" : "社内向け"}）</p>
           <TextField label="ログイン ID" required autoComplete="username" value={loginId} onChange={setLoginId} />
-          <PasswordField label="パスワード" required autoComplete="current-password" value={password} onChange={setPassword} />
+          <PasswordField
+            label="パスワード"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+          />
           <div className={styles.row}>
             <button type="submit" data-variant="primary">
               ログイン
@@ -306,7 +457,14 @@ export function LoginSample() {
           <p className={styles.note}>利用できる時間: 平日 7 時〜22 時・土曜 8 時〜17 時</p>
         </form>
       }
-      result={failed && <Message kind="エラー" text="ログイン ID かパスワードが違います。入力を確認して、もう一度ログインしてください。" />}
+      result={
+        failed && (
+          <Message
+            kind="エラー"
+            text="ログイン ID かパスワードが違います。入力を確認して、もう一度ログインしてください。"
+          />
+        )
+      }
     />
   );
 }
@@ -320,8 +478,21 @@ export function PasswordChangeSample() {
       title="パスワード変更"
       sections={
         <div className={styles.section}>
-          <PasswordField label="今のパスワード" required autoComplete="current-password" value={current} onChange={setCurrent} />
-          <PasswordField label="新しいパスワード" required hint="12〜64 文字" autoComplete="new-password" value={next} onChange={setNext} />
+          <PasswordField
+            label="今のパスワード"
+            required
+            autoComplete="current-password"
+            value={current}
+            onChange={setCurrent}
+          />
+          <PasswordField
+            label="新しいパスワード"
+            required
+            hint="12〜64 文字"
+            autoComplete="new-password"
+            value={next}
+            onChange={setNext}
+          />
           <PasswordField
             label="新しいパスワード（確認用）"
             required
@@ -354,9 +525,7 @@ export function GuideErrorSample() {
           contact="問合せ窓口: 営業日の 9 時から 17 時まで"
         />
       }
-      actions={[
-        { id: "back", kind: "back", label: "メニューに戻る", onClick: noop },
-      ]}
+      actions={[{ id: "back", kind: "back", label: "メニューに戻る", onClick: noop }]}
     />
   );
 }

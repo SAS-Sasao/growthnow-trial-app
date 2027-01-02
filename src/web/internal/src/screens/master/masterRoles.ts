@@ -8,4 +8,5 @@ export const IT_ADMIN = "IT_ADMIN";
 export const PRODUCT = "PRODUCT";
 export const BRANCH_MANAGER = "BRANCH_MANAGER";
 
-export const hasRole = (roles: readonly string[], ...wanted: string[]): boolean => wanted.some((role) => roles.includes(role));
+export const hasRole = (roles: readonly string[], ...wanted: string[]): boolean =>
+  wanted.some((role) => roles.includes(role));

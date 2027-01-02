@@ -12,6 +12,8 @@ uv run python tools/render.py --check   # deliverables/ が原本の YAML と合
 
 `--office-fit` の既定は `off`（本物の Office を起動しない）。`--office-fit auto` を付けると、Windows の PowerPoint がある PC（WSL を含む）では PowerPoint が起動して表の高さを測る。`auto` で作るのは、人がそう指定したときだけ。
 
+成果物は 4 本まで並べて作る。本数はメモリーの空き（WSL では Windows の空きも）とコアの数で決まり、終わりに「作った本数」と出る。空きが足りないとき・`--office-fit auto` のとき・Windows と macOS では 1 本になる。PC が重いときは `RENDER_JOBS=1` を付けると並べない。「1 本でやり直す」と出たら、書かれた文書の途中で処理が落ちている（多くはメモリー不足）。やり直しまで済んで終わりの値が 0 なら、できた物はそのまま使える。
+
 | 何で決まるか | 中身 |
 |---|---|
 | `docs/documents.yaml` | 文書の一覧・形式（html・docx・xlsx）・章立て・原本の置き場所。公的な様式に流し込む文書（`form`）もここ |
@@ -36,7 +38,7 @@ docs/                     原本の YAML・目録・様式と選択肢の設定�
 ```
 
 - フォルダは成果物 ID の工程の文字で決まる（目録に dir は書かない）。1 つの文書の HTML・Word・Excel・PowerPoint は同じフォルダ
-- 前の置き場所 `docs/rendered/` に生成物が残っていると、render が消して「移した」と出す。`git add -A docs/rendered deliverables` で記録する
+- 前の置き場所 `docs/rendered/` に生成物が残っていると、render が消して「移した」と出す。`git add -A docs/rendered deliverables .harness/made-files.txt` で記録する
 
 ## 出るもの
 

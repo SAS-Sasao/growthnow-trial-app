@@ -19,11 +19,26 @@ export const MENU: MenuGroup[] = [
   },
   {
     label: "在庫と回収",
-    items: [item("在庫照会"), item("預託在庫消費一覧"), item("消費報告確認"), item("棚卸差登録"), item("引き上げ登録"), item("回収対象検索")],
+    items: [
+      item("在庫照会"),
+      item("預託在庫消費一覧"),
+      item("消費報告確認"),
+      item("棚卸差登録"),
+      item("引き上げ登録"),
+      item("回収対象検索"),
+    ],
   },
   { label: "請求", items: [item("請求書検索・一覧"), item("入金消込", "pt-02"), item("請求書発行元設定")] },
   { label: "帳票とマスタ", items: [item("帳票出力", "pt-05"), item("マスタ一覧", "pt-04")] },
-  { label: "管理", items: [item("利用者・権限管理"), item("操作記録照会"), item("送信エラー一覧", "pt-03"), item("営業日カレンダー登録")] },
+  {
+    label: "管理",
+    items: [
+      item("利用者・権限管理"),
+      item("操作記録照会"),
+      item("送信エラー一覧", "pt-03"),
+      item("営業日カレンダー登録"),
+    ],
+  },
   { label: "本人", items: [item("パスワード変更", "pt-13"), item("ヘルプ・問合せ窓口", "pt-14")] },
 ];
 

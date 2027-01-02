@@ -117,12 +117,21 @@ export const PRODUCT_API_NAMES: Readonly<Record<keyof ProductForm, string>> = {
   expiryManaged: "expiry_managed",
 };
 
-const REQUIRED = ["productCode", "productName", "classCode", "taxCode", "salesUnit", "baseUnit", "unitsPerSalesUnit"] as const;
+const REQUIRED = [
+  "productCode",
+  "productName",
+  "classCode",
+  "taxCode",
+  "salesUnit",
+  "baseUnit",
+  "unitsPerSalesUnit",
+] as const;
 
 /** 画面の確認で誤りのある欄（必須の空と形）。重なりや GS1 バーコード番号の必須は API が確かめる */
 export function productWrong(form: ProductForm): string[] {
   const wrong: (keyof ProductForm)[] = REQUIRED.filter((name) => form[name] === "");
-  if (form.salesStatus === "販売終了" && (form.discontinuedOn === "" || incomplete(form.discontinuedOn))) wrong.push("discontinuedOn");
+  if (form.salesStatus === "販売終了" && (form.discontinuedOn === "" || incomplete(form.discontinuedOn)))
+    wrong.push("discontinuedOn");
   if (fullKanaError(form.productNameKana)) wrong.push("productNameKana");
   if (gtinError(form.gtin)) wrong.push("gtin");
   if (form.unitsPerSalesUnit !== "" && numberError(form.unitsPerSalesUnit, { min: 1 })) wrong.push("unitsPerSalesUnit");

@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import functools
+import io
 import pathlib
 import re
 import zipfile
@@ -111,6 +113,31 @@ def fix_zip(path: pathlib.Path, when: dt.datetime | None = None) -> None:
             info = zipfile.ZipInfo(name, date_time=FIXED_ZIP_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
+            z.writestr(info, data)
+
+
+# 公的な様式に埋まった、元の機関の機密ラベルの印（様式を配る機関の組織のもので、案件の成果物の区分ではない）
+LABELS_IN_FILE = ((rb'<Relationship [^>]*Target="/?docMetadata/LabelInfo\.xml"[^>]*/>', "_rels/.rels"),
+                  (rb'<Override PartName="/docMetadata/LabelInfo\.xml"[^>]*/>', "[Content_Types].xml"),
+                  (rb'<property [^>]*name="MSIP_[^>]*>.*?</property>', "docProps/custom.xml"))
+
+
+def strip_parts(path: pathlib.Path, marks: tuple = LABELS_IN_FILE) -> None:
+    """Office のファイルから、機密ラベルの部品と marks（消す形, どの部品か）の物を落とす。ほかの中身と zip の中の時刻は変えない。"""
+    with zipfile.ZipFile(path) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    kept = []
+    for info, data in items:
+        if info.filename == "docMetadata/LabelInfo.xml":
+            continue
+        for pattern, where in marks:
+            if info.filename.startswith(where):
+                data = re.sub(pattern, b"", data, flags=re.S)
+        kept.append((info, data))
+    if [d for _, d in kept] == [d for _, d in items]:
+        return
+    with zipfile.ZipFile(path, "w") as z:
+        for info, data in kept:
             z.writestr(info, data)
 
 
@@ -262,11 +289,15 @@ def headings(doc, form: dict) -> list[dict]:
     top, depth = int(form.get("top", 1)), int(form.get("depth", 3))
     pat = re.compile(form.get("heading_style") or r"^Heading (\d+)$")
     heads, cnt, stack = [], [0] * 12, []
+    names: dict[str | None, str] = {}   # 段落の体裁の ID → 名前（python-docx は段落ごとに、文書の体裁の一覧を初めから探す）
     for el in doc.element.body.iterchildren():
         if el.tag != qn("w:p"):
             continue
         p = Paragraph(el, doc._body)
-        m = pat.match(p.style.name if p.style is not None else "")
+        sid = el.style
+        if sid not in names:
+            names[sid] = p.style.name if p.style is not None else ""
+        m = pat.match(names[sid])
         if not m or not p.text.strip():
             continue
         lv = int(m.group(1)) - top + 1
@@ -938,6 +969,7 @@ def fill_xlsx(form: dict, tpl: pathlib.Path, d: dict, parts: dict, srcs: dict, c
     from openpyxl import load_workbook
     from openpyxl.styles import Alignment, Font
     wb = load_workbook(str(tpl))
+    ST.quick_styles(wb)
     counts, warnings = {"rows": 0}, []
     if form.get("writer"):
         if form["writer"] not in WRITERS:
@@ -1002,7 +1034,7 @@ def revision_sheet(wb, rows: list[list[str]], by: list[tuple[str, str]] | None =
     return ws
 
 
-def source_sheet(wb, note: str, ctx: dict, items: list | None = None):
+def source_sheet(wb, note: str, ctx: dict, items: list | None = None, width: float = 88):
     """末尾の「出典と生成」のシート（A4 縦の幅に収める）。様式に無いので足すシートなので、自前の様式の体裁（style.yaml）。
     その前に「改版履歴」のシートを足す（ctx の revisions か、render が入れた REVISIONS）。
     items があれば、その下に「どこで決まったか」の表を足す（tools/origins.py。列が 6 つになるので紙は横）。"""
@@ -1010,7 +1042,7 @@ def source_sheet(wb, note: str, ctx: dict, items: list | None = None):
     if revs is not None and "改版履歴" not in wb.sheetnames:
         revision_sheet(wb, revs)
     ws = wb.create_sheet("出典と生成")
-    width = sum(origins.WIDTHS) if items else 88
+    width = sum(origins.WIDTHS) if items else width
     ws.column_dimensions["A"].width = width
     for i, t in enumerate(["出典", human(note), f"更新日: {ctx['date']}。"], 1):
         # 行は先に切っておく（字体の無い環境の LibreOffice で折り返しが紙の外へ出るため）。字の幅の違いに 2 割の余裕を見る
@@ -1034,13 +1066,14 @@ def source_sheet(wb, note: str, ctx: dict, items: list | None = None):
 
 
 def finish_book(wb, lay: dict) -> None:
-    """流し込まなかった様式のシートも印刷が横に割れないようにし、選択肢のシートを最後に隠して置く。"""
+    """流し込まなかった様式のシートも印刷が横に割れないようにし、選択肢のシートを最後に隠して置く。
+    どの本も保存の直前にここを通る（test_page_break_order）。改頁もここで番号順にする。"""
     for other in wb.worksheets:
+        DL.sort_breaks(other)
         pr = other.sheet_properties.pageSetUpPr
         if other.sheet_state != "visible" or other.title == DL.LIST_SHEET:
             continue
-        DL.grow_wrapped_rows(other)   # 様式の行の高さが足りず、折り返した文字が切れるのを防ぐ
-        DL.fit_heads(other)   # 自前の体裁の見出しの行と題の行は、字が罫線に触れない高さにする
+        DL.settle_rows(other)
         if not (pr and pr.fitToPage):
             DL.print_setup(other, None, DL.merged_layout(lay, other.title))
     if DL.LIST_SHEET in wb.sheetnames:
@@ -1121,6 +1154,8 @@ def _append_revisions(doc, rows: list[list[str]], h: dict) -> None:
     tb = doc.add_table(rows=1 + len(body), cols=len(REV.COLUMNS))
     try:
         tb.style = "Table Grid"
+    except MemoryError:
+        raise
     except Exception:   # 様式に「表 (格子)」が無い
         pass
     for j, x in enumerate(REV_HEAD):
@@ -1145,13 +1180,34 @@ def fill(form: dict, tpl: pathlib.Path, d: dict, parts: dict, srcs: dict, no_met
     PEOPLE = people.People(next((x.get("items") for r, x in srcs.items()
                                  if str(r).endswith("stakeholders.yaml") and isinstance(x, dict)), None))
     if form.get("kind") == "docx":
-        return fill_docx(form, tpl, d, parts, srcs, no_meta, ctx, path, h)
-    if form.get("kind") == "xlsx":
-        return fill_xlsx(form, tpl, d, parts, srcs, ctx, path)
-    return {"warnings": [f"form.kind「{form.get('kind')}」は無い（docx・xlsx）"], "skipped": True}
+        res = fill_docx(form, tpl, d, parts, srcs, no_meta, ctx, path, h)
+    elif form.get("kind") == "xlsx":
+        res = fill_xlsx(form, tpl, d, parts, srcs, ctx, path)
+    else:
+        return {"warnings": [f"form.kind「{form.get('kind')}」は無い（docx・xlsx）"], "skipped": True}
+    if tpl.parent.parts[-2:] == ("templates", "public") and path.is_file():   # 自前の様式（docs/templates/）の印は変えない
+        strip_parts(path)
+    return res
 
 
 # ---------------------------------------------------------------- 様式と対応表の照合（spec_check の X1）
+def _read_heads(data: bytes, top: int, depth: int, style: str | None) -> list[dict]:
+    """様式の見出し。鍵は様式の中身なので、書き換えた様式には前の答えを返さない。呼ぶ側は書き換えない。"""
+    from docx import Document
+    return headings(Document(io.BytesIO(data)), {"top": top, "depth": depth, "heading_style": style})
+
+
+def _read_book(data: bytes):
+    """様式のブック（読むだけ。呼ぶ側は書き換えない）。"""
+    from openpyxl import load_workbook
+    return load_workbook(io.BytesIO(data), read_only=False)
+
+
+# 飾り（@）で書くと、スライドの指紋（tools/gen_fingerprint.py）がこのファイルの飾りの付いた定義を全部含め、案件の PowerPoint が古い扱いになる
+_form_heads = functools.lru_cache(maxsize=32)(_read_heads)
+_form_book = functools.lru_cache(maxsize=32)(_read_book)
+
+
 def validate(root: pathlib.Path, tool_root: pathlib.Path) -> list[tuple[str, str]]:
     """目録の form ごとに、様式のファイル・見出し・シート・列が対応表と合うかを確かめる。[(対応表のファイル, 何が合わないか)]"""
     catalog, notes = load_catalog(root)
@@ -1168,8 +1224,7 @@ def validate(root: pathlib.Path, tool_root: pathlib.Path) -> list[tuple[str, str
             continue
         try:
             if form.get("kind") == "docx":
-                from docx import Document
-                heads = headings(Document(str(tpl)), form)
+                heads = _form_heads(tpl.read_bytes(), int(form.get("top", 1)), int(form.get("depth", 3)), form.get("heading_style"))
                 if not heads:
                     out.append((d["id"], f"{tpl.name}: 見出しが無い（form.heading_style を確かめる）"))
                     continue
@@ -1183,8 +1238,7 @@ def validate(root: pathlib.Path, tool_root: pathlib.Path) -> list[tuple[str, str
                         if why:
                             out.append((d["id"], f"{key}: {why}"))
             elif form.get("kind") == "xlsx":
-                from openpyxl import load_workbook
-                wb = load_workbook(str(tpl), read_only=False)
+                wb = _form_book(tpl.read_bytes())
                 for spec in form.get("sheets") or []:
                     out += [(d["id"], w) for w in check_sheet(wb, spec)]
                 if form.get("writer") and form["writer"] not in WRITERS:

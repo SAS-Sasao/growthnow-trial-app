@@ -22,7 +22,11 @@ export interface ExportButtonsProps {
   /** 出せたときの知らせの {対象}。省くと subject */
   doneSubject?: string;
   /** 今の条件で出す。操作の記録は受けた側（API）が残す */
-  onExport: (format: ExportFormat, signal: AbortSignal, onProgress: (value: number, max: number) => void) => Promise<void>;
+  onExport: (
+    format: ExportFormat,
+    signal: AbortSignal,
+    onProgress: (value: number, max: number) => void,
+  ) => Promise<void>;
   formats?: readonly ExportFormat[];
   /** ボタンの文言を画面の設計のとおりにする（省くと「CSV を出す」）。label より先 */
   labels?: Partial<Record<ExportFormat, string>>;
@@ -43,7 +47,16 @@ type State =
   | { kind: "failed"; failure: Pick<CommonMessage, "kind" | "text"> };
 
 export function ExportButtons({
-  subject, doneSubject, onExport, formats = ["csv", "pdf"], labels, label, total, csvMax = 60000, limitSubject, limitText,
+  subject,
+  doneSubject,
+  onExport,
+  formats = ["csv", "pdf"],
+  labels,
+  label,
+  total,
+  csvMax = 60000,
+  limitSubject,
+  limitText,
 }: ExportButtonsProps) {
   const id = useId();
   const controller = useRef<AbortController | null>(null);
@@ -69,7 +82,8 @@ export function ExportButtons({
     setState({ kind: "running", format });
     try {
       await onExport(format, own.signal, (value, max) => {
-        if (!own.signal.aborted && controller.current === own) setState({ kind: "running", format, progress: { value, max } });
+        if (!own.signal.aborted && controller.current === own)
+          setState({ kind: "running", format, progress: { value, max } });
       });
       setState({ kind: own.signal.aborted ? "canceled" : "done", format });
     } catch (error) {

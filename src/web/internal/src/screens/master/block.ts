@@ -17,7 +17,12 @@ export interface BlockContext {
    * API を 1 回呼び、返った文を知らせて読み直す。action は操作の名前（ボタンと同じ。保存するタブは screen/SectionTabs.ts の表で決まる）、
    * texts はその操作の誤りの文、after は成功の後の入れ直し
    */
-  operate: (action: string, run: () => Promise<string | Done>, texts?: Texts | ((error: ApiError) => Texts), after?: () => Promise<unknown> | void) => void;
+  operate: (
+    action: string,
+    run: () => Promise<string | Done>,
+    texts?: Texts | ((error: ApiError) => Texts),
+    after?: () => Promise<unknown> | void,
+  ) => void;
   /** そのタブを保存する操作で API が返した項目ごとの誤り */
   errorsOf: (tab: string) => Readonly<Record<string, string>>;
   /** 画面の確認で誤りがあったとき。action は押した操作の名前 */
@@ -51,9 +56,14 @@ export interface Block {
   actions: Action[];
 }
 
-export const institutionUrl = (code: string, path = "") => `/api/internal/institutions/${encodeURIComponent(code)}${path}`;
+export const institutionUrl = (code: string, path = "") =>
+  `/api/internal/institutions/${encodeURIComponent(code)}${path}`;
 
 /** 誤りのある項目の数。画面の確認（found）は操作を押した後だけ、API が返した誤り（returned）はいつも数える */
-export function countWrong(returned: Readonly<Record<string, string>>, asked: boolean, found: Readonly<Record<string, boolean>>): number {
+export function countWrong(
+  returned: Readonly<Record<string, string>>,
+  asked: boolean,
+  found: Readonly<Record<string, boolean>>,
+): number {
   return Object.entries(found).filter(([name, wrong]) => (asked && wrong) || Boolean(returned[name])).length;
 }

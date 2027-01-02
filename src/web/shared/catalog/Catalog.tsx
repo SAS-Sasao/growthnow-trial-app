@@ -60,35 +60,35 @@ export default function Catalog() {
   // 上位で 1 回だけ置く。頁を移っても同じ土台なので、メニューの開閉が残る
   return (
     <ShellProvider {...(current?.shell ?? ANONYMOUS)}>
-    <Routes>
-      <Route
-        index
-        element={
-          <AppShell title="部品の見本">
-            <Contents pages={pages} />
-          </AppShell>
-        }
-      />
-      {pages.map((page) => (
+      <Routes>
         <Route
-          key={page.path}
-          path={page.path}
+          index
           element={
-            page.bare ? (
-              <div key={page.path}>{page.element}</div>
-            ) : (
-              <AppShell key={page.path} title={page.title}>
-                <p className={styles.back}>
-                  <Link to="/catalog">見本の目次へ</Link>
-                  <span className={styles.number}>{numberOf(page.path)}</span>
-                </p>
-                {page.element}
-              </AppShell>
-            )
+            <AppShell title="部品の見本">
+              <Contents pages={pages} />
+            </AppShell>
           }
         />
-      ))}
-    </Routes>
+        {pages.map((page) => (
+          <Route
+            key={page.path}
+            path={page.path}
+            element={
+              page.bare ? (
+                <div key={page.path}>{page.element}</div>
+              ) : (
+                <AppShell key={page.path} title={page.title}>
+                  <p className={styles.back}>
+                    <Link to="/catalog">見本の目次へ</Link>
+                    <span className={styles.number}>{numberOf(page.path)}</span>
+                  </p>
+                  {page.element}
+                </AppShell>
+              )
+            }
+          />
+        ))}
+      </Routes>
     </ShellProvider>
   );
 }

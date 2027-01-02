@@ -1,4 +1,5 @@
 """仮のパスワードと再設定の案内の期限・回数の決まり(DC-188)。"""
+
 from __future__ import annotations
 
 import datetime as dt

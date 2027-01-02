@@ -8,8 +8,21 @@ import { ORDER_LINE_STATUSES } from "../../statuses";
 import styles from "../Catalog.module.css";
 
 const COLORS = [
-  "文字", "補足の文字", "地", "面", "見出しの面", "縞の面", "操作", "操作の文字",
-  "罫線", "細い罫線", "焦点の枠", "エラー", "注意", "完了", "取り消し",
+  "文字",
+  "補足の文字",
+  "地",
+  "面",
+  "見出しの面",
+  "縞の面",
+  "操作",
+  "操作の文字",
+  "罫線",
+  "細い罫線",
+  "焦点の枠",
+  "エラー",
+  "注意",
+  "完了",
+  "取り消し",
 ];
 const FONTS = [
   ["大", "画面の名前"],
@@ -69,14 +82,24 @@ export function Tokens() {
 
 const FORMAT_ROWS = [
   { name: "money", label: "金額", input: "1234567", shown: <Money value={1234567} /> },
-  { name: "money-decimal", label: "単価（小数 2 桁）", input: '"1234.5"', shown: <Money value="1234.5" decimals={2} /> },
+  {
+    name: "money-decimal",
+    label: "単価（小数 2 桁）",
+    input: '"1234.5"',
+    shown: <Money value="1234.5" decimals={2} />,
+  },
   { name: "money-negative", label: "金額（値引き・返品）", input: "-1200", shown: <Money value={-1200} /> },
   { name: "money-zero", label: "金額が 0", input: "0", shown: <Money value={0} /> },
   { name: "money-empty", label: "値が無い", input: "null", shown: <Money value={null} /> },
   { name: "quantity", label: "数量", input: "1200・箱", shown: <Quantity value={1200} unit="箱" /> },
   { name: "quantity-zero", label: "数量が 0", input: "0・箱", shown: <Quantity value={0} unit="箱" /> },
   { name: "date", label: "日付", input: "2026-01-05", shown: <DateText value="2026-01-05" /> },
-  { name: "datetime", label: "日時（日本時間）", input: "2026-12-24T15:05:00Z", shown: <DateTimeText value="2026-12-24T15:05:00Z" /> },
+  {
+    name: "datetime",
+    label: "日時（日本時間）",
+    input: "2026-12-24T15:05:00Z",
+    shown: <DateTimeText value="2026-12-24T15:05:00Z" />,
+  },
   { name: "code", label: "番号とコード", input: "000120", shown: <Code value="000120" /> },
   { name: "flag-on", label: "緊急の受注", input: "true・緊急", shown: <Flag value={true} word="緊急" /> },
   { name: "flag-off", label: "緊急でない受注", input: "false", shown: <Flag value={false} word="緊急" /> },

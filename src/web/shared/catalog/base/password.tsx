@@ -7,7 +7,7 @@ import type { ShellSettings } from "../../parts/ShellProvider";
 import styles from "../Catalog.module.css";
 
 export const RESTRICTED: ShellSettings = {
-  user: { id: "sample", name:"営業事務 A", role: "営業事務", mustChangePassword: true },
+  user: { id: "sample", name: "営業事務 A", role: "営業事務", mustChangePassword: true },
   passwordChangeTo: "/catalog/state-first-password",
   loginTo: "/catalog/pt-10",
   helpTo: "/catalog/state-first-password-help",
@@ -20,9 +20,28 @@ export function FirstPasswordState() {
   return (
     <AppShell title="パスワード変更">
       <div className={styles.section}>
-        <PasswordField label="今のパスワード" required autoComplete="current-password" value={current} onChange={setCurrent} />
-        <PasswordField label="新しいパスワード" required hint="12〜64 文字" autoComplete="new-password" value={next} onChange={setNext} />
-        <PasswordField label="新しいパスワード（確認用）" required autoComplete="new-password" value={again} onChange={setAgain} />
+        <PasswordField
+          label="今のパスワード"
+          required
+          autoComplete="current-password"
+          value={current}
+          onChange={setCurrent}
+        />
+        <PasswordField
+          label="新しいパスワード"
+          required
+          hint="12〜64 文字"
+          autoComplete="new-password"
+          value={next}
+          onChange={setNext}
+        />
+        <PasswordField
+          label="新しいパスワード（確認用）"
+          required
+          autoComplete="new-password"
+          value={again}
+          onChange={setAgain}
+        />
       </div>
       <ActionBar
         actions={[

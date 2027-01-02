@@ -1,5 +1,13 @@
 // PA-09 書式。右寄せは置く側（表の列・項目の表示）が決める
-import { formatCode, formatDate, formatDateTime, formatFlag, formatMoney, formatQuantity, type FormatValue } from "../format";
+import {
+  formatCode,
+  formatDate,
+  formatDateTime,
+  formatFlag,
+  formatMoney,
+  formatQuantity,
+  type FormatValue,
+} from "../format";
 import styles from "./Formats.module.css";
 
 export function Money({ value, decimals }: { value: FormatValue; decimals?: 0 | 2 }) {

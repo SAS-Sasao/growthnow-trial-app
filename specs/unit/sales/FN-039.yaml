@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-747
+  name: 出荷の検索は、3,000 行を超えると断る
   target:
     module: MD-14
     function: ListShipments.execute
@@ -18,6 +19,7 @@ items:
     前提: 条件に合う行 3,001
   expected: RESULT_LIMIT_OVER（条件に合う出荷が 1,000 件（CSV は 3,000 行）を超えました。条件を絞ってください）。一覧も CSV も出さない
 - id: UT-748
+  name: 出荷の検索は、3,000 行ちょうどは返す
   target:
     module: MD-14
     function: ListShipments.execute
@@ -30,6 +32,7 @@ items:
     前提: 条件に合う行 3,000
   expected: 3,000 行を返す
 - id: UT-749
+  name: 出荷の CSV を置き場に書けないと知らせる
   target:
     module: MD-27
     function: ListExporter.export_shipments
@@ -45,6 +48,7 @@ items:
     前提: CSV の置き場に書けない
   expected: REPORT_OUTPUT_FAILED。CSV 0 本、情報システム部へ知らせ 1 件
 - id: UT-750
+  name: 出荷日の範囲が逆の検索は断る
   target:
     module: MD-14
     function: ListShipments.execute
@@ -57,6 +61,7 @@ items:
     出荷日の範囲: 2027-10-31〜2027-10-01（逆）
   expected: 400 VALIDATION_ERROR。一覧を出さない
 - id: UT-751
+  name: 経理は、出荷を検索できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -70,6 +75,7 @@ items:
   expected: 403 FORBIDDEN。一覧を出さない
 # ---- 2026-12-24 改訂の 5 回目（DC-193・194）
 - id: UT-1556
+  name: 操作記録を残せないと、出荷の CSV を返さない
   target:
     module: MD-14
     function: ListShipments.export_csv

@@ -1,4 +1,5 @@
 """UnitOfWork の実装。セッションを 1 つ持ち、成功でコミット・例外でロールバック(DP-01)。"""
+
 from __future__ import annotations
 
 from collections.abc import Callable

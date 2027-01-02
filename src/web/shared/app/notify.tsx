@@ -1,5 +1,14 @@
 // PA-23 メッセージの窓を、画面より上の 1 か所で 1 つずつ出す。画面を移っても続き、閉じるまで消えない
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLocation } from "react-router";
 import { MessageWindow, useAsking, type WindowNote } from "../parts/Message";
 import { arrive, returnTo } from "../parts/returning";

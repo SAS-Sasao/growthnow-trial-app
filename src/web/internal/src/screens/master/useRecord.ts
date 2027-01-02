@@ -7,7 +7,8 @@ import { useFailure, type ScreenText } from "../../../../shared/app/failure";
 import { useNotify } from "../../../../shared/app/notify";
 import { errors as savedBy } from "../../../../shared/screen/SectionTabs";
 
-export type OperationTexts = Readonly<Record<string, ScreenText>> | ((error: ApiError) => Readonly<Record<string, ScreenText>>);
+export type OperationTexts =
+  Readonly<Record<string, ScreenText>> | ((error: ApiError) => Readonly<Record<string, ScreenText>>);
 
 /** 完了の窓の文と、何についてかの行 */
 export interface Done {
@@ -92,7 +93,12 @@ export function useRecord<T>(id: string, read: () => Promise<T> = () => request<
     // id が変わったときだけ
   }, [id]);
 
-  const operate = (action: string, run: () => Promise<string | Done>, texts: OperationTexts = {}, after?: () => Promise<unknown> | void) =>
+  const operate = (
+    action: string,
+    run: () => Promise<string | Done>,
+    texts: OperationTexts = {},
+    after?: () => Promise<unknown> | void,
+  ) =>
     void act.submit(async () => {
       failure.clear();
       setFailed("");

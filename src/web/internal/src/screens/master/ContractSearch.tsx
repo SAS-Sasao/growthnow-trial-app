@@ -32,7 +32,17 @@ export interface ContractSearchProps {
 /** 「ほかの条件」に入れる条件 */
 const moreOf = ({ validFrom, enteredBy }: ContractConditions) => ({ validFrom, enteredBy });
 
-export function ContractSearch({ cond, onChange, onSearch, onClear, searching, offices, employees, primary, withValidOn }: ContractSearchProps) {
+export function ContractSearch({
+  cond,
+  onChange,
+  onSearch,
+  onClear,
+  searching,
+  offices,
+  employees,
+  primary,
+  withValidOn,
+}: ContractSearchProps) {
   return (
     <SearchPanel
       primary={primary}
@@ -42,22 +52,47 @@ export function ContractSearch({ cond, onChange, onSearch, onClear, searching, o
       more={{
         values: moreOf(cond),
         defaults: moreOf(DEFAULT_CONDITIONS),
-        dateRanges: [{ label: "適用開始日", value: cond.validFrom, onChange: (validFrom) => onChange({ ...cond, validFrom }) }],
+        dateRanges: [
+          { label: "適用開始日", value: cond.validFrom, onChange: (validFrom) => onChange({ ...cond, validFrom }) },
+        ],
         children: (
-          <SelectField label="入力者" placeholder="指定なし" options={employees} value={cond.enteredBy}
-            onChange={(enteredBy) => onChange({ ...cond, enteredBy })} />
+          <SelectField
+            label="入力者"
+            placeholder="指定なし"
+            options={employees}
+            value={cond.enteredBy}
+            onChange={(enteredBy) => onChange({ ...cond, enteredBy })}
+          />
         ),
       }}
     >
-      <CodeField label="医療機関" subject="医療機関" value={cond.institution}
-        onChange={(institution) => onChange({ ...cond, institution })} lookup={lookupInstitution} picker={institutionCodePicker(offices)} shortPicker />
-      <CodeField label="商品" subject="商品" value={cond.product}
-        onChange={(product) => onChange({ ...cond, product })} lookup={lookupProduct} picker={productCodePicker} shortPicker />
+      <CodeField
+        label="医療機関"
+        subject="医療機関"
+        value={cond.institution}
+        onChange={(institution) => onChange({ ...cond, institution })}
+        lookup={lookupInstitution}
+        picker={institutionCodePicker(offices)}
+        shortPicker
+      />
+      <CodeField
+        label="商品"
+        subject="商品"
+        value={cond.product}
+        onChange={(product) => onChange({ ...cond, product })}
+        lookup={lookupProduct}
+        picker={productCodePicker}
+        shortPicker
+      />
       {withValidOn && (
         <DateField label="適用日" value={cond.validOn} onChange={(validOn) => onChange({ ...cond, validOn })} />
       )}
-      <MultiSelectField label="承認状態" options={choicesOf(APPROVAL_STATUSES.map((s) => s.value))} values={cond.statuses}
-        onChange={(statuses) => onChange({ ...cond, statuses })} />
+      <MultiSelectField
+        label="承認状態"
+        options={choicesOf(APPROVAL_STATUSES.map((s) => s.value))}
+        values={cond.statuses}
+        onChange={(statuses) => onChange({ ...cond, statuses })}
+      />
     </SearchPanel>
   );
 }

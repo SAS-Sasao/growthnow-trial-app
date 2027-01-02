@@ -24,7 +24,10 @@ const OPENERS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** 行を開けるかと、帯に出す一覧の使い方の文。開けない役割には文も出さない */
-export function openable({ tab, roles }: { tab: string; roles: readonly string[] }): { open: boolean; tip: string | null } {
+export function openable({ tab, roles }: { tab: string; roles: readonly string[] }): {
+  open: boolean;
+  tip: string | null;
+} {
   const open = (OPENERS[tab] ?? []).some((role) => roles.includes(role));
   return { open, tip: open ? "行を選んで Enter で開く" : null };
 }

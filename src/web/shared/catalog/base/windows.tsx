@@ -7,7 +7,11 @@ import { ConfirmDialog, type WindowNote } from "../../parts/Message";
 import { wrongFields } from "../../parts/returning";
 import styles from "../Catalog.module.css";
 
-const DONE: WindowNote = { kind: "完了", text: message("MSG-C13", { 対象: "受注" }).text, target: "000000000120（架空中央病院）" };
+const DONE: WindowNote = {
+  kind: "完了",
+  text: message("MSG-C13", { 対象: "受注" }).text,
+  target: "000000000120（架空中央病院）",
+};
 const CAUTION: WindowNote = { kind: "注意", text: messageForCode("DUPLICATE_REQUEST").text };
 const ERROR: WindowNote = { kind: "エラー", text: message("MSG-C17").text };
 const NAMES = ["欄 1", "欄 2", "欄 3", "欄 4", "欄 5", "欄 6", "欄 7"];
@@ -69,7 +73,12 @@ function Windows() {
             setShowErrors(true);
             window.setTimeout(() => {
               const wrong = wrongFields();
-              show({ kind: "エラー", text: message("MSG-C09").text, items: wrong.map((w) => w.text), returnTo: wrong[0]?.name });
+              show({
+                kind: "エラー",
+                text: message("MSG-C09").text,
+                items: wrong.map((w) => w.text),
+                returnTo: wrong[0]?.name,
+              });
             });
           }}
         >

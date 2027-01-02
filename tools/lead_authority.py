@@ -30,7 +30,7 @@ DECISIONS = "docs/00-project/decisions.yaml"
 BASE_ENV = "GROWTHNOW_LEAD_BASE"          # tick を始めたときのコミット（lead_run.py が渡す）
 BASE_FILE = ".claude/state/lead/base"     # 対話で任せるときの同じ値
 ANSWERS_ENV = "GROWTHNOW_LEAD_ANSWERS"   # tick の始めに済んでいた人の答え（lead_run.py が渡す。リードは変えられない）
-ACTIVE = ".claude/state/lead/active"     # hooks/_common.py の LEAD_ACTIVE と同じ
+ACTIVE = ".claude/state/lead/active"     # hooks/after_bash.py の ACTIVE と同じ
 RECORDS_BRANCH = "lead/records"
 COMMENT_BY = re.compile(r"PR のコメント \S+#issuecomment-(\d+)")
 ORDER = {"self": 0, "notify": 1, "wait": 2}
@@ -57,8 +57,20 @@ def _read(root: pathlib.Path, path: str, ref: str | None) -> str | None:
     return _git(root, "show", f"{ref}:./{path}")
 
 
-def load(root: pathlib.Path, ref: str | None = None) -> dict:
-    """{ops, limits, approvers, merge_always_wait_paths, headless_allow, levels, errors}。errors は案件の値の誤り。"""
+def _accepted(root: pathlib.Path) -> pathlib.Path:
+    """人が最後に認めた版の置き場（hooks の after_bash.view）。守りの無い所では root のまま。"""
+    try:
+        sys.path.insert(0, str(ROOT / ".claude/hooks"))
+        import after_bash
+        return pathlib.Path(after_bash.view(str(root)))
+    except ImportError:
+        return root
+
+
+def load(root: pathlib.Path, ref: str | None = None, draft: bool = False) -> dict:
+    """{ops, limits, approvers, merge_always_wait_paths, headless_allow, levels, errors}。errors は案件の値の誤り。
+    作業の木の表が変わっていても、人が認めるまでは前の版で決める。draft は今の中身で読む（人が直した値を、認める前に確かめる check・show だけ）。"""
+    root = root if ref or draft else _accepted(root)
     text = _read(root, DEFAULT, ref)
     if text is None:
         raise ValueError(f"{DEFAULT} が無い")
@@ -127,12 +139,12 @@ def write_guards(cfg: dict) -> list[tuple[str, str, str]]:
 
 
 # ---------------------------------------------------------------- 任せている間は、人が決める指定を道具が断る（backlog 185）
-def _ancestor_lead() -> bool:
-    """呼んだ側（親のプロセス）に任せている印があるか。`env -u GROWTHNOW_LEAD` で自分の環境だけ消しても分かる（/proc のある OS だけ）。"""
+def _ancestor(marks: tuple[str, ...]) -> bool:
+    """呼んだ側（親のプロセス）に印（名前=値）があるか。`env -u GROWTHNOW_LEAD` で自分の環境だけ消しても分かる（/proc のある OS だけ）。"""
     pid = os.getppid()
     for _ in range(40):
         try:
-            if b"GROWTHNOW_LEAD=1" in pathlib.Path(f"/proc/{pid}/environ").read_bytes().split(b"\0"):
+            if {m.encode() for m in marks} & set(pathlib.Path(f"/proc/{pid}/environ").read_bytes().split(b"\0")):
                 return True
             pid = int(pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
         except (OSError, ValueError, IndexError):
@@ -142,10 +154,27 @@ def _ancestor_lead() -> bool:
     return False
 
 
+def marked(root: pathlib.Path) -> bool:
+    """会話の中で任せている印があるか。命令が印を消した跡（hooks の after_bash）も数える。"""
+    try:
+        sys.path.insert(0, str(ROOT / ".claude/hooks"))
+        import after_bash
+        return after_bash.entrusted(str(root))
+    except ImportError:                     # hooks の無い所（道具だけを写した場所）
+        return (pathlib.Path(root) / ACTIVE).exists()
+
+
 def unattended(root: pathlib.Path) -> bool:
     """案件リードに任せている間か（環境変数・印のファイル・呼んだ側の環境変数）。"""
-    return (os.environ.get("GROWTHNOW_LEAD") == "1" or (pathlib.Path(root) / ACTIVE).exists() or (ROOT / ACTIVE).exists()
-            or _ancestor_lead())
+    return (os.environ.get("GROWTHNOW_LEAD") == "1" or marked(root) or marked(ROOT)
+            or _ancestor(("GROWTHNOW_LEAD=1",)))
+
+
+def nobody(root: pathlib.Path) -> bool:
+    """聞いても答える人がいない実行か。判定はここ 1 か所（tools/build_scope.py と、守りの guard_bash・guard_write が使う）。
+    案件リードに任せている間・Actions の実装のループ・claude -p（CLAUDE_CODE_ENTRYPOINT が sdk で始まる）。"""
+    return (unattended(root) or os.environ.get("GROWTHNOW_LOOP") == "1" or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk")
+            or _ancestor(("GROWTHNOW_LOOP=1",)))
 
 
 def refuse(root: pathlib.Path, what: str) -> bool:
@@ -258,7 +287,7 @@ def verify(root: pathlib.Path, base: str | None = None, trusted: dict | None = N
     base = base or os.environ.get(BASE_ENV) or (state.read_text(encoding="utf-8").strip() if state.exists() else "") or "HEAD"
     committed = _git(root, "rev-parse", "--verify", "--quiet", base + "^{commit}") is not None
     answered = set(answers(inbox))
-    if trusted is not None or os.environ.get("GROWTHNOW_LEAD") == "1" or (root / ACTIVE).exists():
+    if trusted is not None or os.environ.get("GROWTHNOW_LEAD") == "1" or marked(root):
         if trusted is None:
             given = os.environ.get(ANSWERS_ENV)
             trusted = json.loads(given) if given else known_answers(root, base) if committed else {}
@@ -324,7 +353,7 @@ def main(argv: list[str] | None = None) -> int:
         fails = verify(root)
         print("\n".join(fails) if fails else "lead_authority: 記録は権限の表に合っている")
         return 1 if fails else 0
-    cfg = load(root)
+    cfg = load(root, draft=True)
     if a.cmd == "show":
         print("| ID | 段 | 固定 | 操作 |\n|---|---|---|---|")
         for op, row in cfg["ops"].items():

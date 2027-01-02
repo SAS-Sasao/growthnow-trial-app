@@ -103,7 +103,18 @@ export function wholeDays({ from, to }: DateRange): DateRange {
 // 条件の保持は retained.ts。画面はここからも読める
 export { clearRetainedState, useRetainedState } from "./retained";
 
-export function SearchPanel({ onSearch, onClear, dateRanges = [], children, searching = false, primary = false, today, numberRanges = [], more, searchLabel = "探す" }: SearchPanelProps) {
+export function SearchPanel({
+  onSearch,
+  onClear,
+  dateRanges = [],
+  children,
+  searching = false,
+  primary = false,
+  today,
+  numberRanges = [],
+  more,
+  searchLabel = "探す",
+}: SearchPanelProps) {
   const id = useId();
   const { working, typed } = useWorking();
   const base = today ?? todayJst();
@@ -111,7 +122,9 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
   /** 一度離れた日付の条件。打っている途中では、途中までの誤りを出さない */
   const [left, setLeft] = useState<readonly string[]>([]);
   // 閉じている所の誤りは見えないので、誤りと途中までの日付がある間は開いておく
-  const wrong = [...(more?.dateRanges ?? []), ...(more?.numberRanges ?? [])].some((range) => range.error || incomplete(range.value));
+  const wrong = [...(more?.dateRanges ?? []), ...(more?.numberRanges ?? [])].some(
+    (range) => range.error || incomplete(range.value),
+  );
   const open = opened || wrong;
   const count = more && !open ? hidden_count(more.values, more.defaults) : 0;
   const search = () => {
@@ -168,9 +181,15 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 ))}
               </div>
               <div className={styles.shortcuts}>
-                <button type="button" onClick={() => pick(todayRange(base))}>今日</button>
-                <button type="button" onClick={() => pick(weekRange(base))}>今週</button>
-                <button type="button" onClick={() => pick(monthRange(base))}>今月</button>
+                <button type="button" onClick={() => pick(todayRange(base))}>
+                  今日
+                </button>
+                <button type="button" onClick={() => pick(weekRange(base))}>
+                  今週
+                </button>
+                <button type="button" onClick={() => pick(monthRange(base))}>
+                  今月
+                </button>
                 {range.shortcuts?.map((shortcut) => (
                   <button key={shortcut.label} type="button" onClick={() => pick(shortcut.range(base))}>
                     {shortcut.label}
@@ -178,7 +197,9 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 ))}
               </div>
             </div>
-            <span id={hintId} className={styles.hint}>{range.time ? "例: 2026/1/5 9:00" : "例: 2026/1/5"}</span>
+            <span id={hintId} className={styles.hint}>
+              {range.time ? "例: 2026/1/5 9:00" : "例: 2026/1/5"}
+            </span>
             {error && <FieldError id={errorId} className={styles.error} text={error} />}
           </fieldset>
         );
@@ -209,7 +230,11 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
                 </label>
               ))}
             </div>
-            {range.hint && <span id={hintId} className={styles.hint}>{range.hint}</span>}
+            {range.hint && (
+              <span id={hintId} className={styles.hint}>
+                {range.hint}
+              </span>
+            )}
             {range.error && <FieldError id={errorId} className={styles.error} text={range.error} />}
           </fieldset>
         );
@@ -245,14 +270,14 @@ export function SearchPanel({ onSearch, onClear, dateRanges = [], children, sear
         )}
       </div>
       <div className={styles.actions}>
-        <button
-          type="submit"
-          aria-keyshortcuts={primary ? "Control+Enter" : undefined}
-          aria-disabled={searching}
-        >
+        <button type="submit" aria-keyshortcuts={primary ? "Control+Enter" : undefined} aria-disabled={searching}>
           {searchLabel}
         </button>
-        {onClear && <button type="button" onClick={onClear}>条件を消す</button>}
+        {onClear && (
+          <button type="button" onClick={onClear}>
+            条件を消す
+          </button>
+        )}
       </div>
       {more && (
         <div id={`${id}-more`} className={styles.moreConditions} hidden={!open}>

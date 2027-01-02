@@ -1,4 +1,5 @@
 """定時のジョブ(MD-30)。起動と結果を job_log に残し、二重の起動はアドバイザリロックで止める(DP-05)。"""
+
 from __future__ import annotations
 
 import logging
@@ -46,8 +47,14 @@ def _run_purge(job_id: str, settings, clock, delete_retained: bool) -> int:
         return JobEnd(DONE, *use_case.run(delete_retained=delete_retained))
 
     try:
-        status = run_job(job_id, lock=AdvisoryJobLock(engine), journal=SqlJobLog(engine), clock=clock,
-                         trigger="手動" if delete_retained else "定時", work=work)
+        status = run_job(
+            job_id,
+            lock=AdvisoryJobLock(engine),
+            journal=SqlJobLog(engine),
+            clock=clock,
+            trigger="手動" if delete_retained else "定時",
+            work=work,
+        )
         return 1 if status == FAILED else 0
     finally:
         engine.dispose()

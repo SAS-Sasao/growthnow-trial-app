@@ -1,4 +1,5 @@
 """請求先の決まり(FN-047・DC-118・DC-179・DC-192)。"""
+
 from __future__ import annotations
 
 GROUP = "法人一括"

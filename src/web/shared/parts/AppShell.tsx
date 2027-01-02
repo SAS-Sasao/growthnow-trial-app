@@ -34,9 +34,28 @@ export interface AppShellProps {
 /** 上の帯の入口と F1 で開くヘルプの URL。印（tab）に元の画面の番号を入れ、開いた側で使い方と「開いた画面へ戻る」を出す（SC-34） */
 export const HelpAddress = createContext("/help");
 
-export function AppShell({ title, number, anonymous, centered, bare, headerTools, ownNotice, screenId, children }: AppShellProps) {
+export function AppShell({
+  title,
+  number,
+  anonymous,
+  centered,
+  bare,
+  headerTools,
+  ownNotice,
+  screenId,
+  children,
+}: AppShellProps) {
   const { pathname } = useLocation();
-  const { user, notices, helpTo, helpHidden, passwordChangeTo, loginTo, sessionExpired, screenId: current } = useShell();
+  const {
+    user,
+    notices,
+    helpTo,
+    helpHidden,
+    passwordChangeTo,
+    loginTo,
+    sessionExpired,
+    screenId: current,
+  } = useShell();
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {

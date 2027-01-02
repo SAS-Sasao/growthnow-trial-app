@@ -8,7 +8,15 @@ import { DateField, MultiSelectField, NumberField, SelectField, TextField } from
 import { DateText, DateTimeText, Money, Quantity } from "../../parts/Formats";
 import { ExportButtons } from "../../parts/ExportButtons";
 import { SearchPanel, useRetainedState, type DateRange } from "../../parts/SearchPanel";
-import { ApprovalPage, BulkListPage, ReportPage, ReprocessPage, SearchDetailPage, SearchListPage, TabbedListPage } from "../../patterns/lists";
+import {
+  ApprovalPage,
+  BulkListPage,
+  ReportPage,
+  ReprocessPage,
+  SearchDetailPage,
+  SearchListPage,
+  TabbedListPage,
+} from "../../patterns/lists";
 import { ORDER_LINE_STATUSES } from "../../statuses";
 import { noop, OrderLineMark } from "./common";
 import styles from "../Catalog.module.css";
@@ -22,8 +30,19 @@ const text = (key: string, header: string, width?: number, mono?: boolean): Colu
   mono,
   render: (row) => row[key],
 });
-const money = (key: string, header: string): Column<Row> => ({ key, header, align: "end", width: 130, render: (row) => <Money value={row[key]} /> });
-const date = (key: string, header: string): Column<Row> => ({ key, header, width: 110, render: (row) => <DateText value={row[key]} /> });
+const money = (key: string, header: string): Column<Row> => ({
+  key,
+  header,
+  align: "end",
+  width: 130,
+  render: (row) => <Money value={row[key]} />,
+});
+const date = (key: string, header: string): Column<Row> => ({
+  key,
+  header,
+  width: 110,
+  render: (row) => <DateText value={row[key]} />,
+});
 const rowKey = (row: Row) => row.id;
 /** 見本の出力。何も作らずに終わる */
 const exportSample = async () => {};
@@ -70,9 +89,25 @@ export function OrderListSample() {
           onClear={resetConditions}
           dateRanges={[{ label: "受注日", value: conditions.date, onChange: (date) => change({ date }) }]}
         >
-          <TextField label="受注番号" code value={conditions.orderNo} onChange={(orderNo) => change({ orderNo })} maxLength={12} />
-          <TextField label="医療機関名" value={conditions.institution} onChange={(institution) => change({ institution })} hint="名前の一部で探せます" />
-          <MultiSelectField label="状態" values={conditions.statuses} onChange={(statuses) => change({ statuses })} options={options(ORDER_LINE_STATUSES.map((s) => s.value))} />
+          <TextField
+            label="受注番号"
+            code
+            value={conditions.orderNo}
+            onChange={(orderNo) => change({ orderNo })}
+            maxLength={12}
+          />
+          <TextField
+            label="医療機関名"
+            value={conditions.institution}
+            onChange={(institution) => change({ institution })}
+            hint="名前の一部で探せます"
+          />
+          <MultiSelectField
+            label="状態"
+            values={conditions.statuses}
+            onChange={(statuses) => change({ statuses })}
+            options={options(ORDER_LINE_STATUSES.map((s) => s.value))}
+          />
         </SearchPanel>
       }
       list={
@@ -105,9 +140,30 @@ export function OrderListSample() {
 }
 
 const DEPOSITS: Row[] = [
-  { id: "NY0000000031", date: "2026-12-18", payer: "カクウチユウオウビョウイン", amount: "1629540", rest: "1629540", state: "未消込" },
-  { id: "NY0000000034", date: "2026-12-21", payer: "カクウエキマエクリニック", amount: "220000", rest: "55000", state: "一部消込" },
-  { id: "NY0000000037", date: "2026-12-22", payer: "カクウミナトビョウイン", amount: "88000", rest: "88000", state: "未消込" },
+  {
+    id: "NY0000000031",
+    date: "2026-12-18",
+    payer: "カクウチユウオウビョウイン",
+    amount: "1629540",
+    rest: "1629540",
+    state: "未消込",
+  },
+  {
+    id: "NY0000000034",
+    date: "2026-12-21",
+    payer: "カクウエキマエクリニック",
+    amount: "220000",
+    rest: "55000",
+    state: "一部消込",
+  },
+  {
+    id: "NY0000000037",
+    date: "2026-12-22",
+    payer: "カクウミナトビョウイン",
+    amount: "88000",
+    rest: "88000",
+    state: "未消込",
+  },
 ];
 
 export function PaymentSample() {
@@ -166,7 +222,13 @@ export function PaymentSample() {
         )
       }
       actions={[
-        { id: "apply", kind: "primary", label: "消し込む", onClick: noop, disabledReason: selected ? undefined : "入金の行を選んでください。" },
+        {
+          id: "apply",
+          kind: "primary",
+          label: "消し込む",
+          onClick: noop,
+          disabledReason: selected ? undefined : "入金の行を選んでください。",
+        },
         { id: "import", kind: "normal", label: "明細を取り込む", onClick: noop },
         { id: "find", kind: "normal", label: "請求書を探す", onClick: noop },
         { id: "invoices", kind: "normal", label: "請求書の一覧へ", onClick: noop },
@@ -176,7 +238,11 @@ export function PaymentSample() {
           label: "消込を取り消す",
           disabledReason: selected ? undefined : "入金の行を選んでください。",
           onClick: noop,
-          confirm: { message: message("MSG-C11", { 対象: "消込", 番号: "KS0000000012" }).text, confirmLabel: "消込を取り消す", cancelLabel: "取り消さない" },
+          confirm: {
+            message: message("MSG-C11", { 対象: "消込", 番号: "KS0000000012" }).text,
+            confirmLabel: "消込を取り消す",
+            cancelLabel: "取り消さない",
+          },
         },
         { id: "back", kind: "back", label: "メニューに戻る", onClick: noop },
       ]}
@@ -185,9 +251,30 @@ export function PaymentSample() {
 }
 
 const ERRORS: Row[] = [
-  { id: "SJ0000000081", kind: "出荷指示", state: "送信エラー", times: "3", detail: "相手の受け口につながらない", at: "2026-12-23T00:00:00Z" },
-  { id: "SJ0000000082", kind: "出荷指示", state: "送信エラー", times: "3", detail: "相手の受け口につながらない", at: "2026-12-23T00:00:00Z" },
-  { id: "UR0000000014", kind: "売上仕訳", state: "送信中止", times: "1", detail: "ファイルの形式の誤り", at: "2026-12-23T09:10:00Z" },
+  {
+    id: "SJ0000000081",
+    kind: "出荷指示",
+    state: "送信エラー",
+    times: "3",
+    detail: "相手の受け口につながらない",
+    at: "2026-12-23T00:00:00Z",
+  },
+  {
+    id: "SJ0000000082",
+    kind: "出荷指示",
+    state: "送信エラー",
+    times: "3",
+    detail: "相手の受け口につながらない",
+    at: "2026-12-23T00:00:00Z",
+  },
+  {
+    id: "UR0000000014",
+    kind: "売上仕訳",
+    state: "送信中止",
+    times: "1",
+    detail: "ファイルの形式の誤り",
+    at: "2026-12-23T09:10:00Z",
+  },
 ];
 
 export function SendErrorSample() {
@@ -229,16 +316,34 @@ export function SendErrorSample() {
           ]}
         />
       }
-      bulk={<TextField label="送信中止理由" value={reason} onChange={setReason} hint="送信を中止するときに入れます" maxLength={200} />}
+      bulk={
+        <TextField
+          label="送信中止理由"
+          value={reason}
+          onChange={setReason}
+          hint="送信を中止するときに入れます"
+          maxLength={200}
+        />
+      }
       actions={[
-        { id: "resend", kind: "primary", label: "送り直す", onClick: noop, disabledReason: keys.length === 0 ? "一覧で行を選んでください。" : undefined },
+        {
+          id: "resend",
+          kind: "primary",
+          label: "送り直す",
+          onClick: noop,
+          disabledReason: keys.length === 0 ? "一覧で行を選んでください。" : undefined,
+        },
         {
           id: "stop",
           kind: "danger",
           label: "送信中止",
           onClick: noop,
           disabledReason: keys.length === 0 ? "一覧で行を選んでください。" : undefined,
-          confirm: { message: "選んだ行の送信を中止します。中止しますか。", confirmLabel: "送信中止", cancelLabel: "中止しない" },
+          confirm: {
+            message: "選んだ行の送信を中止します。中止しますか。",
+            confirmLabel: "送信中止",
+            cancelLabel: "中止しない",
+          },
         },
         { id: "back", kind: "back", label: "メニューに戻る", onClick: noop },
       ]}
@@ -258,7 +363,10 @@ export function MasterListSample() {
   const tab = TABS.find((t) => t.name === tabName) ?? TABS[0]!;
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
-  const rows: Row[] = tab.names.map((value, i) => ({ id: `${tab.code}${String(i + 1).padStart(4, "0")}`, name: value }));
+  const rows: Row[] = tab.names.map((value, i) => ({
+    id: `${tab.code}${String(i + 1).padStart(4, "0")}`,
+    name: value,
+  }));
   return (
     <TabbedListPage
       title="マスタ一覧"
@@ -303,7 +411,13 @@ export function ReportSample() {
       title="帳票出力"
       report={
         <div className={styles.row}>
-          <SelectField label="帳票" required value={report} onChange={setReport} options={options(["受注一覧", "出荷一覧", "預託在庫消費一覧"])} />
+          <SelectField
+            label="帳票"
+            required
+            value={report}
+            onChange={setReport}
+            options={options(["受注一覧", "出荷一覧", "預託在庫消費一覧"])}
+          />
         </div>
       }
       search={
@@ -320,7 +434,12 @@ export function ReportSample() {
             subject={report}
             rows={ORDERS}
             rowKey={rowKey}
-            columns={[text("id", "受注番号", 130, true), date("date", "受注日"), text("institution", "医療機関名", 200), money("total", "税抜合計金額")]}
+            columns={[
+              text("id", "受注番号", 130, true),
+              date("date", "受注日"),
+              text("institution", "医療機関名", 200),
+              money("total", "税抜合計金額"),
+            ]}
           />
         </>
       }
@@ -342,8 +461,20 @@ export function ReportSample() {
 }
 
 const REQUESTS: Row[] = [
-  { id: "CH000000000000000051", at: "2026-12-22T23:30:00Z", slip: "A-20261223-01", institution: "架空みなと病院", reason: "商品がマスタに無い" },
-  { id: "CH000000000000000052", at: "2026-12-23T01:00:00Z", slip: "B-7781", institution: "架空中央病院", reason: "納品先がマスタに無い" },
+  {
+    id: "CH000000000000000051",
+    at: "2026-12-22T23:30:00Z",
+    slip: "A-20261223-01",
+    institution: "架空みなと病院",
+    reason: "商品がマスタに無い",
+  },
+  {
+    id: "CH000000000000000052",
+    at: "2026-12-23T01:00:00Z",
+    slip: "B-7781",
+    institution: "架空中央病院",
+    reason: "納品先がマスタに無い",
+  },
 ];
 
 export function ImportErrorSample() {
@@ -364,7 +495,13 @@ export function ImportErrorSample() {
           }}
           dateRanges={[{ label: "受信日", value: range.value, onChange: range.onChange }]}
         >
-          <SelectField label="医療機関" value={institution} onChange={setInstitution} placeholder="すべて" options={options(INSTITUTIONS)} />
+          <SelectField
+            label="医療機関"
+            value={institution}
+            onChange={setInstitution}
+            placeholder="すべて"
+            options={options(INSTITUTIONS)}
+          />
         </SearchPanel>
       }
       list={
@@ -395,21 +532,50 @@ export function ImportErrorSample() {
               subject="注文の明細"
               rows={[{ id: "1", code: "X-4471", quantity: "20", reason: "受信商品コードがマスタに無い" }]}
               rowKey={rowKey}
-              columns={[text("id", "明細番号", 90, true), text("code", "受信商品コード", 160, true), { key: "quantity", header: "数量", align: "end", width: 80, render: (row) => <Quantity value={row.quantity} /> },text("reason", "明細の取込エラー理由", 260)]}
+              columns={[
+                text("id", "明細番号", 90, true),
+                text("code", "受信商品コード", 160, true),
+                {
+                  key: "quantity",
+                  header: "数量",
+                  align: "end",
+                  width: 80,
+                  render: (row) => <Quantity value={row.quantity} />,
+                },
+                text("reason", "明細の取込エラー理由", 260),
+              ]}
             />
           </DetailPane>
         )
       }
-      reason={<TextField label="取り消しの理由" value={reason} onChange={setReason} hint="注文を取り消すときに入れます" maxLength={200} />}
+      reason={
+        <TextField
+          label="取り消しの理由"
+          value={reason}
+          onChange={setReason}
+          hint="注文を取り消すときに入れます"
+          maxLength={200}
+        />
+      }
       actions={[
-        { id: "fix", kind: "normal", label: "受注登録で直す", onClick: noop, disabledReason: selected ? undefined : "注文の行を選んでください。" },
+        {
+          id: "fix",
+          kind: "normal",
+          label: "受注登録で直す",
+          onClick: noop,
+          disabledReason: selected ? undefined : "注文の行を選んでください。",
+        },
         {
           id: "cancel",
           kind: "danger",
           label: "注文を取り消す",
           disabledReason: selected ? undefined : "注文の行を選んでください。",
           onClick: noop,
-          confirm: { message: message("MSG-C11", { 対象: "注文", 番号: selected ?? "CH000000000000000051" }).text, confirmLabel: "注文を取り消す", cancelLabel: "取り消さない" },
+          confirm: {
+            message: message("MSG-C11", { 対象: "注文", 番号: selected ?? "CH000000000000000051" }).text,
+            confirmLabel: "注文を取り消す",
+            cancelLabel: "取り消さない",
+          },
         },
         { id: "back", kind: "back", label: "メニューに戻る", onClick: noop },
       ]}
@@ -418,8 +584,24 @@ export function ImportErrorSample() {
 }
 
 const HOLDS: Row[] = [
-  { id: "000000000108", date: "2026-12-21", institution: "架空中央病院", total: "2480000", limit: "5000000", over: "380000", days: "3" },
-  { id: "000000000117", date: "2026-12-23", institution: "架空駅前クリニック", total: "640000", limit: "1000000", over: "90000", days: "1" },
+  {
+    id: "000000000108",
+    date: "2026-12-21",
+    institution: "架空中央病院",
+    total: "2480000",
+    limit: "5000000",
+    over: "380000",
+    days: "3",
+  },
+  {
+    id: "000000000117",
+    date: "2026-12-23",
+    institution: "架空駅前クリニック",
+    total: "640000",
+    limit: "1000000",
+    over: "90000",
+    days: "1",
+  },
 ];
 
 export function ApprovalSample() {
@@ -470,7 +652,11 @@ export function ApprovalSample() {
             <FieldList
               items={[
                 { label: "保留理由", value: "与信超過" },
-                { label: "超える額", value: <Money value={HOLDS.find((h) => h.id === selected)?.over} />, kind: "number" },
+                {
+                  label: "超える額",
+                  value: <Money value={HOLDS.find((h) => h.id === selected)?.over} />,
+                  kind: "number",
+                },
               ]}
             />
             <TextField label="承認のコメント" value={comment} onChange={setComment} maxLength={200} />
@@ -478,15 +664,31 @@ export function ApprovalSample() {
         )
       }
       actions={[
-        { id: "approve", kind: "primary", label: "承認して確定", onClick: noop, disabledReason: selected ? undefined : "受注の行を選んでください。" },
-        { id: "open", kind: "normal", label: "受注照会を開く", onClick: noop, disabledReason: selected ? undefined : "受注の行を選んでください。" },
+        {
+          id: "approve",
+          kind: "primary",
+          label: "承認して確定",
+          onClick: noop,
+          disabledReason: selected ? undefined : "受注の行を選んでください。",
+        },
+        {
+          id: "open",
+          kind: "normal",
+          label: "受注照会を開く",
+          onClick: noop,
+          disabledReason: selected ? undefined : "受注の行を選んでください。",
+        },
         {
           id: "stop",
           kind: "danger",
           label: "承認しないで止める",
           disabledReason: selected ? undefined : "受注の行を選んでください。",
           onClick: noop,
-          confirm: { message: "この受注を承認しないで止めます。取り消した受注は戻せません。止めますか。", confirmLabel: "承認しないで止める", cancelLabel: "戻って確認する" },
+          confirm: {
+            message: "この受注を承認しないで止めます。取り消した受注は戻せません。止めますか。",
+            confirmLabel: "承認しないで止める",
+            cancelLabel: "戻って確認する",
+          },
         },
         { id: "back", kind: "back", label: "メニューに戻る", onClick: noop },
       ]}

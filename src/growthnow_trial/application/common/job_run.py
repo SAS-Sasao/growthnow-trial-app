@@ -1,4 +1,5 @@
 """ジョブの枠(DP-05)。ロックを取り、実行中の行を作り、終わりを残す。取れなければ見送りを残す。"""
+
 from __future__ import annotations
 
 import logging
@@ -27,9 +28,17 @@ class JobEnd:
     detail: str
 
 
-def run_job(job_id: str, *, lock: JobLockPort, journal: JobJournal, clock: Clock, trigger: str,
-            work: Callable[[int], JobEnd | None], started_by: str | None = None,
-            on_error: Callable[[Exception], tuple[int, str]] | None = None) -> str:
+def run_job(
+    job_id: str,
+    *,
+    lock: JobLockPort,
+    journal: JobJournal,
+    clock: Clock,
+    trigger: str,
+    work: Callable[[int], JobEnd | None],
+    started_by: str | None = None,
+    on_error: Callable[[Exception], tuple[int, str]] | None = None,
+) -> str:
     """実行状態を返す。
 
     work はジョブ記録の番号を受け、終わりの内容を返す。None は work が自分の取引で終わりを書いた(正常終了)。

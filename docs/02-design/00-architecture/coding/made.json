@@ -1,0 +1,10 @@
+{
+ "harness": "af4aff0f4b42e1ee",
+ "project": "924932abc267643a",
+ "files": {
+  "docs/02-design/00-architecture/coding/rules.md": "6c85a132caa3d5ab",
+  "docs/02-design/00-architecture/coding/ruff.toml": "c7644dbe59e3a0d4",
+  "docs/02-design/00-architecture/coding/biome.json": "4ee10625089314e2",
+  "deliverables/50-実装/コーディング規約/コーディング規約.xlsx": "6947646ada08001d"
+ }
+}

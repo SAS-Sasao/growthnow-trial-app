@@ -1,4 +1,5 @@
 """販売許可の期限の知らせ(RL-02 の R7・R8)。"""
+
 from __future__ import annotations
 
 import datetime as dt

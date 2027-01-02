@@ -40,7 +40,15 @@ export function datesOfMonth(year: number, month: number): string[] {
 /** 1 つの列に並べる日の数 */
 const DAYS = 11;
 
-function Part({ dates, caption, year, month, columns, isOff, isChanged }: CalendarTableProps & { dates: readonly string[] }) {
+function Part({
+  dates,
+  caption,
+  year,
+  month,
+  columns,
+  isOff,
+  isChanged,
+}: CalendarTableProps & { dates: readonly string[] }) {
   const day = (date: string) => Number(date.slice(8));
   return (
     <table className={styles.table}>
@@ -48,7 +56,9 @@ function Part({ dates, caption, year, month, columns, isOff, isChanged }: Calend
       <colgroup>
         <col style={{ width: 56 }} />
         <col style={{ width: 40 }} />
-        {columns.map((column) => <col key={column.key} style={{ width: column.width }} />)}
+        {columns.map((column) => (
+          <col key={column.key} style={{ width: column.width }} />
+        ))}
       </colgroup>
       <thead>
         <tr>
@@ -84,7 +94,9 @@ export function CalendarTable(props: CalendarTableProps) {
   const parts = [dates.slice(0, DAYS), dates.slice(DAYS, DAYS * 2), dates.slice(DAYS * 2)];
   return (
     <div className={styles.parts}>
-      {parts.map((part) => <Part key={part[0]} {...props} dates={part} />)}
+      {parts.map((part) => (
+        <Part key={part[0]} {...props} dates={part} />
+      ))}
     </div>
   );
 }

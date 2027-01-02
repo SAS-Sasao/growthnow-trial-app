@@ -30,7 +30,7 @@ export function RetainedState() {
   const [expired, setExpired] = useState(false);
   const [opened, setOpened] = useState(0);
   const [frame, setFrame] = useState(0);
-  const reopen =() => setOpened((n) => n + 1);
+  const reopen = () => setOpened((n) => n + 1);
 
   // この見本にはログインし直す先が無いので、1 秒後に期限切れを下げて欄を開き直す
   useEffect(() => {

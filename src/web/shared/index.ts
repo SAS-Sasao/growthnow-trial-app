@@ -12,7 +12,14 @@ export * from "./parts/SectionTabs";
 export * from "./parts/TextBlock";
 export * from "./parts/MenuEntries";
 export { ShellProvider, type MenuGroup, type ShellSettings, type ShellUser } from "./parts/ShellProvider";
-export { message, messageForCode, messageFromError,type CommonMessage, type MessageKind, type MessageValues } from "./messages";
+export {
+  message,
+  messageForCode,
+  messageFromError,
+  type CommonMessage,
+  type MessageKind,
+  type MessageValues,
+} from "./messages";
 export * from "./statuses";
 export * from "./parts/ActionBar";
 export * from "./parts/AppShell";

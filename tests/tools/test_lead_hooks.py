@@ -8,6 +8,8 @@ import sys
 
 import pytest
 
+from own_tools import plain
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HOOKS = ROOT / ".claude/hooks"
 LEAD = {"GROWTHNOW_LEAD": "1"}
@@ -22,8 +24,8 @@ def merge_to_main(root):
                        check=True, capture_output=True)
 
 
-def run(script, payload, env=None, root=ROOT):
-    e = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+def run(script, payload, env=None, root=None):
+    e = dict(os.environ, CLAUDE_PROJECT_DIR=str(root or plain()))
     for k in ("GROWTHNOW_LOOP", "GROWTHNOW_LEAD", "GROWTHNOW_LEAD_BASE"):
         e.pop(k, None)
     e.update(env or {})
@@ -36,12 +38,12 @@ def decision(out):
     return (out.get("hookSpecificOutput") or {}).get("permissionDecision", "allow")
 
 
-def bash(cmd, agent="", env=LEAD, root=ROOT):
+def bash(cmd, agent="", env=LEAD, root=None):
     return decision(run("guard_bash.py", {"agent_type": agent, "tool_input": {"command": cmd}}, env, root))
 
 
-def write(path, agent="", env=LEAD, root=ROOT):
-    return decision(run("guard_write.py", {"agent_type": agent, "tool_input": {"file_path": str(root / path)}}, env, root))
+def write(path, agent="", env=LEAD, root=None):
+    return decision(run("guard_write.py", {"agent_type": agent, "tool_input": {"file_path": str((root or plain()) / path)}}, env, root))
 
 
 @pytest.fixture
@@ -433,6 +435,9 @@ def test_捨てない形は_人の会話では通す(project, cmd):
     "uv run python tools/doc_import.py --apply --accept-changed-base",
     "uv run python tools/intake.py --apply --plan out/intake/plan.json --accept-changed-base",
     "uv run python tools/runbook_sheet.py pull --from 当日.xlsx --accept-changed-base",
+    "uv run python tools/plan_review.py approve 2 --side 発注元 --by 決裁者 --on 2027-06-04", "uv run python tools/plan_review.py --root . sign 2 --on 2027-06-11",
+    "uv run python tools/plan_review.py withdraw 2 --by 決裁者 --on 2027-06-03 --reason x",
+    "uv run python tools/plan_review.py drop --phase 設計 --change CR-001 --by 会議体 --on 2027-06-03",
 ])
 def test_フェーズの承認とテーラリングの確定は_人を待つ(project, cmd):
     assert bash(cmd, root=project) == "deny", cmd

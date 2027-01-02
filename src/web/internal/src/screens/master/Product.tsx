@@ -1,7 +1,17 @@
 // SC-07 商品マスタ登録。?code= があればその商品を直し、無ければ新しく登録する
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
-import { EntrySheet, FieldRound, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, type Action, type SectionTabsProps } from "../../../../shared";
+import {
+  EntrySheet,
+  FieldRound,
+  MasterEntryPage,
+  SectionTabs,
+  TabPanel,
+  TableSkeleton,
+  message,
+  type Action,
+  type SectionTabsProps,
+} from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
@@ -134,7 +144,11 @@ function ProductEntry({ code }: { code: string }) {
     operate(
       "商品を変更",
       PRODUCT_TAB,
-      () => request(pathOf(code), { method: "PUT", body: productUpdateBody(product.form, product.versionOf(PRODUCT_FIELDS)) }),
+      () =>
+        request(pathOf(code), {
+          method: "PUT",
+          body: productUpdateBody(product.form, product.versionOf(PRODUCT_FIELDS)),
+        }),
       { text: message("MSG-C14", { 対象: "商品" }).text, target },
       () => product.settle(PRODUCT_FIELDS),
     );
@@ -194,7 +208,12 @@ function ProductEntry({ code }: { code: string }) {
     current: tab,
     onSelect: (name) => setTab(name as Tab),
     tabs: [
-      { name: PRODUCT_TAB, input: product.dirty, errors: countOf(PRODUCT_TAB), disabled: record.loading && !record.unread },
+      {
+        name: PRODUCT_TAB,
+        input: product.dirty,
+        errors: countOf(PRODUCT_TAB),
+        disabled: record.loading && !record.unread,
+      },
       { name: PRICE_TAB, input: price.dirty, errors: countOf(PRICE_TAB), disabled: record.loading || isNew },
     ],
   };
@@ -221,7 +240,10 @@ function ProductEntry({ code }: { code: string }) {
                 isNew={isNew}
                 form={product.form}
                 onChange={(patch) => {
-                  record.fix(PRODUCT_TAB, (Object.keys(patch) as (keyof ProductForm)[]).map((name) => PRODUCT_API_NAMES[name]));
+                  record.fix(
+                    PRODUCT_TAB,
+                    (Object.keys(patch) as (keyof ProductForm)[]).map((name) => PRODUCT_API_NAMES[name]),
+                  );
                   product.set(patch);
                 }}
                 deviceClasses={deviceClasses}
@@ -237,7 +259,10 @@ function ProductEntry({ code }: { code: string }) {
                     rows={detail.standard_prices ?? []}
                     form={price.form}
                     onChange={(patch) => {
-                      record.fix(PRICE_TAB, (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]));
+                      record.fix(
+                        PRICE_TAB,
+                        (Object.keys(patch) as (keyof PriceForm)[]).map((name) => PRICE_API_NAMES[name]),
+                      );
                       price.set(patch);
                     }}
                     showErrors={checkedTab === PRICE_TAB}

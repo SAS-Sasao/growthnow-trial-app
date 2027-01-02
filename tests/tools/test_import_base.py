@@ -51,6 +51,19 @@ EXEMPT = {   # 持ち帰ったファイルを読んで書くが、共通の確�
 }
 
 
+def test_計画の行に変わらない印を振っても_作った時の原本の記録は変わらない(tmp_path):
+    rel = "docs/01-requirements/04-plan/plan.yaml"
+    p = tmp_path / rel
+    p.parent.mkdir(parents=True)
+    body = "master_schedule:\n  phases:\n    - {id: PH-1, name: 設計%s}\nwbs:\n  items:\n    - {task: %s%s}\n"
+    got = []
+    for values in (("", "画面", ""), (", uid: p-0a1b2c3d", "画面", ", uid: w-0a1b2c3d"), ("", "帳票", "")):
+        p.write_text(body % values, encoding="utf-8")
+        IB._CACHE.clear()
+        got.append(IB.item_base(tmp_path, [rel]))
+    assert got[0] == got[1] != got[2]
+
+
 def test_持ち帰ったファイルから書く道具は_共通の確かめを呼ぶか_除く理由がある():
     hits, without = set(), []
     for p in sorted((ROOT / "tools").glob("*.py")):
@@ -124,3 +137,21 @@ def test_人が決める指定は_環境変数を外しても_印のファイル
     mark.parent.mkdir(parents=True)
     mark.write_text("", encoding="utf-8")
     assert REFUSED in (lambda r: r.stdout + r.stderr)(sh(run, lead=False))
+
+
+def test_刻印を書いた本は_openpyxl_で保存し直しても_Excel_が読めない属性が付かない(tmp_path):
+    """説明の欄が改行で始まると、openpyxl が xml:space を付け、本物の Excel がその本を開けなくなる（backlog 641）。"""
+    import zipfile
+
+    import openpyxl
+    p = tmp_path / "a.xlsx"
+    openpyxl.Workbook().save(p)
+    base = {"docs/a.yaml#X-1": "0123456789abcdef"}
+    IB.write_stamp(p, base)
+    IB.write_stamp(p, base)   # 書き直しても注記の行は増えない
+    text = openpyxl.load_workbook(p).properties.description
+    assert text == text.strip() and text.count(IB.KEY) == 1 and IB.read_stamp(p) == base
+    again = tmp_path / "b.xlsx"
+    openpyxl.load_workbook(p).save(again)
+    assert "xml:space" not in zipfile.ZipFile(again).read("docProps/core.xml").decode("utf-8") and IB.read_stamp(again) == base
+    assert len(text.split("\n")) == 2

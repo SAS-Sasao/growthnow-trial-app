@@ -33,7 +33,9 @@ export function BillingSection({ form, set, editable, showErrors, errors, canRea
   if (!editable) {
     return (
       <EntryGrid>
-        <EntryWide span={3}><EntryFact label="請求先" value={`${form.billing} ${name}`.trim()} /></EntryWide>
+        <EntryWide span={3}>
+          <EntryFact label="請求先" value={`${form.billing} ${name}`.trim()} />
+        </EntryWide>
         <EntryFact label="締め日区分" value={form.closing} />
         <EntryFact label="請求書郵送要否" value={yesNo(form.invoiceMail, "要", "否")} />
         <EntryFact label="ロット番号記載要否" value={yesNo(form.lotOnInvoice, "要", "否")} />
@@ -71,8 +73,18 @@ export function BillingSection({ form, set, editable, showErrors, errors, canRea
         value={form.closing}
         onChange={(closing) => set({ closing })}
       />
-      <CheckField label="請求書郵送要否" text="要" checked={form.invoiceMail} onChange={(invoiceMail) => set({ invoiceMail })} />
-      <CheckField label="ロット番号記載要否" text="要" checked={form.lotOnInvoice} onChange={(lotOnInvoice) => set({ lotOnInvoice })} />
+      <CheckField
+        label="請求書郵送要否"
+        text="要"
+        checked={form.invoiceMail}
+        onChange={(invoiceMail) => set({ invoiceMail })}
+      />
+      <CheckField
+        label="ロット番号記載要否"
+        text="要"
+        checked={form.lotOnInvoice}
+        onChange={(lotOnInvoice) => set({ lotOnInvoice })}
+      />
     </EntryGrid>
   );
 }

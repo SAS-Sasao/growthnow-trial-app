@@ -88,6 +88,7 @@ REVIEW = "_レビュー"
 REVIEW_TEMPLATE = "雛形"
 REVIEW_PREFIX = "DOC-P15_レビュー指摘表_"
 SUMMARY = "_集計"
+SIZES = "_規模.tsv"                                    # プログラム一覧の本の隣に置く、同じ集計の文字の表の名前の終わり
 REVIEW_SUMMARY_DIR = f"{STAGES['P']}/DOC-P15_レビュー指摘表/{SUMMARY}"   # 全シート集計と README
 REVIEW_PAST = "_前の形"   # 途中で新しい形へ移した成果物の、前の形の台帳の名前の終わり
 REVIEW_INNER_PREFIX = f"_{REVIEW_PREFIX}社内_"   # 社内（受託側の中）のレビューの台帳。客先に渡さない
@@ -366,8 +367,8 @@ def legacy_stem(d: dict) -> str:
 
 
 def formats_of(d: dict) -> list[str]:
-    """その文書が自分の名前で出すファイルの拡張子（P15 と、1 件 1 ファイルだけの文書は持たない）。"""
-    if d.get("builtin") == "review" or (d.get("each") and not d.get("parts")):
+    """その文書が自分の名前で出すファイルの拡張子（P15・テストの成績書（T06・T07。out/evidence/ に作る）と、1 件 1 ファイルだけの文書は持たない）。"""
+    if d.get("builtin") in ("review", "evidence") or (d.get("each") and not d.get("parts")):
         return []
     form = d.get("form") if isinstance(d.get("form"), dict) else None
     return [str(form.get("kind") or "docx")] if form else [str(x) for x in d.get("formats") or ["html"]]

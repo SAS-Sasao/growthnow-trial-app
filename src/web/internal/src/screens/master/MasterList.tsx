@@ -14,13 +14,33 @@ import { useContractPriceTab } from "./listContractPrices";
 import { useInstitutionTab } from "./listInstitutions";
 import { useProductTab } from "./listProducts";
 import { useCodes } from "./masterCodes";
-import { ACCOUNTING, BRANCH_MANAGER, IT_ADMIN, LOGISTICS, PRODUCT, QA, SALES, SALES_ADMIN, hasRole } from "./masterRoles";
+import {
+  ACCOUNTING,
+  BRANCH_MANAGER,
+  IT_ADMIN,
+  LOGISTICS,
+  PRODUCT,
+  QA,
+  SALES,
+  SALES_ADMIN,
+  hasRole,
+} from "./masterRoles";
 
 /** roles は検索の API を呼べる役割。「新しく登録」と行を開ける役割は screen/ の KeyBar.ts と ListPage.ts が持つ */
 const TABS = [
-  { value: "institutions", label: "医療機関", screenId: "SC-06", roles: [SALES, SALES_ADMIN, ACCOUNTING, QA, IT_ADMIN, BRANCH_MANAGER] },
+  {
+    value: "institutions",
+    label: "医療機関",
+    screenId: "SC-06",
+    roles: [SALES, SALES_ADMIN, ACCOUNTING, QA, IT_ADMIN, BRANCH_MANAGER],
+  },
   { value: "billing", label: "請求先", screenId: "SC-29", roles: [ACCOUNTING, SALES_ADMIN] },
-  { value: "products", label: "商品", screenId: "SC-07", roles: [SALES, SALES_ADMIN, LOGISTICS, QA, PRODUCT, BRANCH_MANAGER] },
+  {
+    value: "products",
+    label: "商品",
+    screenId: "SC-07",
+    roles: [SALES, SALES_ADMIN, LOGISTICS, QA, PRODUCT, BRANCH_MANAGER],
+  },
   { value: "contract-prices", label: "契約単価", screenId: "SC-08", roles: [SALES, SALES_ADMIN, BRANCH_MANAGER] },
 ] as const;
 
@@ -56,7 +76,13 @@ export function MasterListScreen() {
     };
   };
   const views: Record<TabKey, TabView> = {
-    institutions: useInstitutionTab({ ...props("institutions"), active: current?.value === "institutions", fromMenu, offices, employees }),
+    institutions: useInstitutionTab({
+      ...props("institutions"),
+      active: current?.value === "institutions",
+      fromMenu,
+      offices,
+      employees,
+    }),
     billing: useBillingTab(props("billing")),
     products: useProductTab({ ...props("products"), classes }),
     "contract-prices": useContractPriceTab({ ...props("contract-prices"), offices, employees }),
@@ -65,9 +91,18 @@ export function MasterListScreen() {
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
   if (!current) return <ErrorGuide kind="forbidden" />;
 
-  const actions: Action[] = [{ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate(screenPath("SC-14")) }];
+  const actions: Action[] = [
+    { id: "menu", kind: "back", label: "メニューに戻る", onClick: () => navigate(screenPath("SC-14")) },
+  ];
   if (can_start({ screen: "SC-21", tab: current.label, roles: me.roles })) {
-    actions.push({ id: "new", kind: "normal", label: "新しく登録", short: "新規", fkey: "F2", onClick: () => navigate(screenPath(current.screenId)) });
+    actions.push({
+      id: "new",
+      kind: "normal",
+      label: "新しく登録",
+      short: "新規",
+      fkey: "F2",
+      onClick: () => navigate(screenPath(current.screenId)),
+    });
   }
 
   return (

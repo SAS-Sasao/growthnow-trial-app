@@ -72,7 +72,12 @@ function columns(licenses: readonly License[], types: readonly CodeItem[]): Colu
 /** 変更のときに送る項目 */
 const CHANGE_FIELDS = ["validTo", "licenseNo", "verifiedOn"] as const;
 
-export function useLicenses(context: BlockContext, editable: boolean, types: readonly CodeItem[], employees: readonly CodeItem[]): Block {
+export function useLicenses(
+  context: BlockContext,
+  editable: boolean,
+  types: readonly CodeItem[],
+  employees: readonly CodeItem[],
+): Block {
   const { detail } = context;
   const me = useMe();
   const licenses = detail?.licenses ?? [];
@@ -89,7 +94,10 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const { form } = draft;
   const today = todayJst();
   const errors = context.errorsOf("販売許可");
-  const periodError = form.validFrom && form.validTo && !incomplete(form.validTo) && form.validTo <= form.validFrom ? "有効開始日より後の日を入れてください。" : undefined;
+  const periodError =
+    form.validFrom && form.validTo && !incomplete(form.validTo) && form.validTo <= form.validFrom
+      ? "有効開始日より後の日を入れてください。"
+      : undefined;
 
   const found = {
     license_type_code: !form.type,
@@ -150,7 +158,10 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
     context.operate(
       "販売許可を変更",
       async () => {
-        await request(institutionUrl(detail.institution_code, path), { method: "PUT", body: { version: draft.versionOf(CHANGE_FIELDS), ...values } });
+        await request(institutionUrl(detail.institution_code, path), {
+          method: "PUT",
+          body: { version: draft.versionOf(CHANGE_FIELDS), ...values },
+        });
         return { text: message("MSG-C14", { 対象: "販売許可" }).text, target: targetOf(license.license_type_code) };
       },
       texts,
@@ -171,15 +182,55 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
         </>
       ) : (
         <>
-          <SelectField label="許可種別" required showErrors={showErrors} error={errors.license_type_code} placeholder="選んでください" options={optionsOf(types, form.type)} value={form.type} onChange={(type) => set({ type }, "license_type_code")} />
-          <DateField label="有効開始日" required showErrors={showErrors} error={errors.valid_from} value={form.validFrom} onChange={(validFrom) => set({ validFrom }, "valid_from")} />
+          <SelectField
+            label="許可種別"
+            required
+            showErrors={showErrors}
+            error={errors.license_type_code}
+            placeholder="選んでください"
+            options={optionsOf(types, form.type)}
+            value={form.type}
+            onChange={(type) => set({ type }, "license_type_code")}
+          />
+          <DateField
+            label="有効開始日"
+            required
+            showErrors={showErrors}
+            error={errors.valid_from}
+            value={form.validFrom}
+            onChange={(validFrom) => set({ validFrom }, "valid_from")}
+          />
         </>
       )}
       {editable ? (
         <>
-          <DateField label="有効期限" required showErrors={showErrors} error={periodError ?? errors.valid_to} value={form.validTo} onChange={(validTo) => set({ validTo }, "valid_to")} />
-          <TextField label="許可番号" required showErrors={showErrors} error={errors.license_no} code maxLength={40} value={form.licenseNo} onChange={(licenseNo) => set({ licenseNo }, "license_no")} />
-          <DateField label="確認日" required showErrors={showErrors} error={errors.verified_on} max={today} value={form.verifiedOn} onChange={(verifiedOn) => set({ verifiedOn }, "verified_on")} />
+          <DateField
+            label="有効期限"
+            required
+            showErrors={showErrors}
+            error={periodError ?? errors.valid_to}
+            value={form.validTo}
+            onChange={(validTo) => set({ validTo }, "valid_to")}
+          />
+          <TextField
+            label="許可番号"
+            required
+            showErrors={showErrors}
+            error={errors.license_no}
+            code
+            maxLength={40}
+            value={form.licenseNo}
+            onChange={(licenseNo) => set({ licenseNo }, "license_no")}
+          />
+          <DateField
+            label="確認日"
+            required
+            showErrors={showErrors}
+            error={errors.verified_on}
+            max={today}
+            value={form.verifiedOn}
+            onChange={(verifiedOn) => set({ verifiedOn }, "verified_on")}
+          />
         </>
       ) : (
         <>
@@ -220,14 +271,36 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
   const actions: Block["actions"] = [];
   if (editable) {
     if (selected) {
-      actions.push({ id: "license-change", kind: "normal", label: "販売許可を変更", short: "変更", busy: context.busy, onClick: () => change(selected) });
+      actions.push({
+        id: "license-change",
+        kind: "normal",
+        label: "販売許可を変更",
+        short: "変更",
+        busy: context.busy,
+        onClick: () => change(selected),
+      });
     } else {
-      actions.push({ id: "license-add", kind: "normal", label: "販売許可を登録", short: "登録", busy: context.busy, onClick: register });
+      actions.push({
+        id: "license-add",
+        kind: "normal",
+        label: "販売許可を登録",
+        short: "登録",
+        busy: context.busy,
+        onClick: register,
+      });
     }
-    actions.push({ id: "license-new", kind: "normal", label: "新しく入れる", fkey: "F2", onClick: () => select("", true) });
+    actions.push({
+      id: "license-new",
+      kind: "normal",
+      label: "新しく入れる",
+      fkey: "F2",
+      onClick: () => select("", true),
+    });
   }
   return {
-    sections: [{ ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedKey }],
+    sections: [
+      { ...section, view, dirty, errors: countWrong(errors, showErrors, found), row: selected && selectedKey },
+    ],
     actions,
   };
 }

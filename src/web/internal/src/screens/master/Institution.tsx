@@ -1,7 +1,15 @@
 // SC-06 医療機関マスタ登録。区画をタブで切り替え、区画ごとに直せる役割が違う。直せない区画は表示だけにする
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, type Action, type SectionTabsProps } from "../../../../shared";
+import {
+  EntrySheet,
+  MasterEntryPage,
+  SectionTabs,
+  TabPanel,
+  TableSkeleton,
+  type Action,
+  type SectionTabsProps,
+} from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
@@ -85,7 +93,10 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   const actions: Action[] = record.loading
     ? []
     : [
-        ...all.flatMap((block) => block.actions).filter((a) => a.label === primary).map((a): Action => ({ ...a, kind: "primary", confirm: undefined })),
+        ...all
+          .flatMap((block) => block.actions)
+          .filter((a) => a.label === primary)
+          .map((a): Action => ({ ...a, kind: "primary", confirm: undefined })),
         ...own.filter((a) => a.fkey === "F2"),
       ];
   actions.push(backAction("一覧へ戻る", edited, () => navigate(screenPath("SC-21"))));
@@ -101,7 +112,12 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   const sectionTabs: SectionTabsProps = {
     id: tabs,
     label: "医療機関の区画",
-    tabs: sections.map((s) => ({ name: s.tab, input: s.dirty, errors: s.errors, disabled: (record.loading && !record.unread) || (!detail && AFTER_CREATED.includes(s.tab)) })),
+    tabs: sections.map((s) => ({
+      name: s.tab,
+      input: s.dirty,
+      errors: s.errors,
+      disabled: (record.loading && !record.unread) || (!detail && AFTER_CREATED.includes(s.tab)),
+    })),
     current: tab,
     onSelect: onTab,
   };

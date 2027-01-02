@@ -55,8 +55,19 @@ const columns = (classes: readonly CodeItem[]): Columns<ProductRow> => [
   { key: "maker", header: "メーカー名", width: 160, render: (r) => r.maker_name },
   { key: "class", header: "医療機器分類", width: 128, render: (r) => nameOf(classes, r.class_code) },
   { key: "unit", header: "販売単位", width: 72, render: (r) => r.sales_unit },
-  { key: "status", header: "販売状態", width: 100, render: (r) => r.sales_status && <StatusMark kind="販売状態" status={r.sales_status} /> },
-  { key: "price", header: "標準単価", width: 140, align: "end", render: (r) => formatMoney(r.standard_price, { decimals: 2 }) },
+  {
+    key: "status",
+    header: "販売状態",
+    width: 100,
+    render: (r) => r.sales_status && <StatusMark kind="販売状態" status={r.sales_status} />,
+  },
+  {
+    key: "price",
+    header: "標準単価",
+    width: 140,
+    align: "end",
+    render: (r) => formatMoney(r.standard_price, { decimals: 2 }),
+  },
 ];
 
 export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }): TabView {
@@ -89,7 +100,13 @@ export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }
         defaults: moreOf(defaults()),
         children: (
           <>
-            <TextField label="GS1 バーコード番号" code maxLength={14} value={cond.gtin} onChange={(gtin) => setCond({ ...cond, gtin })} />
+            <TextField
+              label="GS1 バーコード番号"
+              code
+              maxLength={14}
+              value={cond.gtin}
+              onChange={(gtin) => setCond({ ...cond, gtin })}
+            />
             <MultiSelectField
               label="医療機器分類"
               options={optionsOf(classes)}
@@ -100,10 +117,32 @@ export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }
         ),
       }}
     >
-      <TextField label="商品コード" code maxLength={20} value={cond.code} onChange={(code) => setCond({ ...cond, code })} />
-      <TextField label="商品名" hint="カナ・規格の一部も可" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
-      <TextField label="メーカー名" maxLength={100} value={cond.maker} onChange={(maker) => setCond({ ...cond, maker })} />
-      <SelectField label="販売状態" placeholder="指定なし" options={choicesOf(SALES_STATUSES.map((s) => s.value))} value={cond.status} onChange={(status) => setCond({ ...cond, status })} />
+      <TextField
+        label="商品コード"
+        code
+        maxLength={20}
+        value={cond.code}
+        onChange={(code) => setCond({ ...cond, code })}
+      />
+      <TextField
+        label="商品名"
+        hint="カナ・規格の一部も可"
+        value={cond.keyword}
+        onChange={(keyword) => setCond({ ...cond, keyword })}
+      />
+      <TextField
+        label="メーカー名"
+        maxLength={100}
+        value={cond.maker}
+        onChange={(maker) => setCond({ ...cond, maker })}
+      />
+      <SelectField
+        label="販売状態"
+        placeholder="指定なし"
+        options={choicesOf(SALES_STATUSES.map((s) => s.value))}
+        value={cond.status}
+        onChange={(status) => setCond({ ...cond, status })}
+      />
     </SearchPanel>
   );
 
@@ -125,7 +164,9 @@ export function useProductTab(props: TabProps & { classes: readonly CodeItem[] }
       unread={list.unread}
       rowKey={(r) => r.product_code}
       returnKey={RETURN_KEYS.products}
-      onActivate={props.canOpen ? (r) => navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(r.product_code)}`) : undefined}
+      onActivate={
+        props.canOpen ? (r) => navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(r.product_code)}`) : undefined
+      }
     />
   );
   return { search, list: table, keys: { search: submit, clear: list.clear, primary: true } };

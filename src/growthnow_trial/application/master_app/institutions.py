@@ -1,4 +1,5 @@
 """医療機関の検索・照会・登録・変更(MD-19 MaintainMedicalInstitution。API-038〜041)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -9,25 +10,59 @@ from ...domain.access_codes import ACCOUNTING, EMPLOYED
 from ...domain.master.billing_party import GROUP, BillingParty
 from ...domain.master.medical_institution import DEFAULT_CLOSING, MedicalInstitution
 from ..audit_app import CREATE, UPDATE, VIEW
-from ..common import (Actor, BusinessError, ConcurrencyConflict, changed_names, check_result_limit, invalid,
-                      require_in_scope)
+from ..common import (
+    Actor,
+    BusinessError,
+    ConcurrencyConflict,
+    changed_names,
+    check_result_limit,
+    invalid,
+    require_in_scope,
+)
 from .institution_parts import InstitutionParts
 
 FUNCTION = "FN-032"
 TABLE = "medical_institution"
 LIMIT_MESSAGE = "条件に合う医療機関が 1,000 件を超えました。条件を絞ってください"
-SORT_KEYS = ("institution_code", "institution_name", "institution_type", "office_code", "sales_rep_no",
-             "closing_day_type", "trade_status", "nearest_license_valid_to")
+SORT_KEYS = (
+    "institution_code",
+    "institution_name",
+    "institution_type",
+    "office_code",
+    "sales_rep_no",
+    "closing_day_type",
+    "trade_status",
+    "nearest_license_valid_to",
+)
 _LABELS = {
-    "institution_name": "医療機関名", "institution_name_kana": "医療機関名カナ", "institution_type": "医療機関種別",
-    "billing_code": "請求先", "office_code": "担当営業所", "sales_rep_no": "担当営業",
-    "closing_day_type": "締め日区分", "invoice_mail_required": "請求書郵送要否",
-    "lot_on_invoice": "ロット番号記載要否", "consignment_enabled": "預託在庫有無", "web_order_enabled": "Web 注文可否",
-    "edi_enabled": "EDI 接続有無", "edi_partner_code": "EDI 取引先コード", "postal_code": "郵便番号",
-    "address": "住所", "phone_no": "電話番号", "trade_status": "取引状態", "trade_stopped_on": "取引停止日"}
+    "institution_name": "医療機関名",
+    "institution_name_kana": "医療機関名カナ",
+    "institution_type": "医療機関種別",
+    "billing_code": "請求先",
+    "office_code": "担当営業所",
+    "sales_rep_no": "担当営業",
+    "closing_day_type": "締め日区分",
+    "invoice_mail_required": "請求書郵送要否",
+    "lot_on_invoice": "ロット番号記載要否",
+    "consignment_enabled": "預託在庫有無",
+    "web_order_enabled": "Web 注文可否",
+    "edi_enabled": "EDI 接続有無",
+    "edi_partner_code": "EDI 取引先コード",
+    "postal_code": "郵便番号",
+    "address": "住所",
+    "phone_no": "電話番号",
+    "trade_status": "取引状態",
+    "trade_stopped_on": "取引停止日",
+}
 # 省かれたら今の値のままにする項目(空にできないもの)
-_KEPT_WHEN_ABSENT = ("closing_day_type", "invoice_mail_required", "lot_on_invoice", "consignment_enabled",
-                     "web_order_enabled", "edi_enabled")
+_KEPT_WHEN_ABSENT = (
+    "closing_day_type",
+    "invoice_mail_required",
+    "lot_on_invoice",
+    "consignment_enabled",
+    "web_order_enabled",
+    "edi_enabled",
+)
 
 
 @dataclass(frozen=True)
@@ -102,8 +137,16 @@ class MaintainMedicalInstitution(InstitutionParts):
             self._record(uow, (actor_id, client_address), CREATE, FUNCTION, TABLE, code, institution_code=code)
         return {"institution_code": code, "version": 1}
 
-    def change(self, code: str, version: int, values: dict, *, role_codes: Collection[str], actor_id: str,
-               client_address: str | None) -> dict:
+    def change(
+        self,
+        code: str,
+        version: int,
+        values: dict,
+        *,
+        role_codes: Collection[str],
+        actor_id: str,
+        client_address: str | None,
+    ) -> dict:
         """values の None は「省かれた」。役割で直せる項目は空にし、直せない項目は変えない。"""
         with self.uow_factory() as uow:
             before, billing = self._lock_for_change(uow, code, values)
@@ -122,8 +165,16 @@ class MaintainMedicalInstitution(InstitutionParts):
                 self._check_billing_capacity(uow, billing, code)
             self._closing_for(billing, after["closing_day_type"], after["closing_day_type"])
             new_version = uow.institutions.update(code, after, version, Actor(actor_id, FUNCTION))
-            self._record(uow, (actor_id, client_address), UPDATE, FUNCTION, TABLE, code,
-                         changed_names(_LABELS, before, after), code)
+            self._record(
+                uow,
+                (actor_id, client_address),
+                UPDATE,
+                FUNCTION,
+                TABLE,
+                code,
+                changed_names(_LABELS, before, after),
+                code,
+            )
         return {"institution_code": code, "version": new_version}
 
     @staticmethod
@@ -132,8 +183,10 @@ class MaintainMedicalInstitution(InstitutionParts):
         current = uow.institutions.get(code)
         if current is None:
             raise BusinessError("NOT_FOUND")
-        changing = (values["billing_code"] != current["billing_code"]
-                    or values.get("closing_day_type") not in (None, current["closing_day_type"]))
+        changing = values["billing_code"] != current["billing_code"] or values.get("closing_day_type") not in (
+            None,
+            current["closing_day_type"],
+        )
         read = uow.billing_parties.lock if changing else uow.billing_parties.get
         billing = read(values["billing_code"])
         return uow.institutions.lock(code), billing
@@ -149,14 +202,20 @@ class MaintainMedicalInstitution(InstitutionParts):
             after[name] = value
         # 締め日区分を省いて法人一括の請求先へ移すときは、請求先の値を写す
         moved = after["billing_code"] != before["billing_code"]
-        if (values.get("closing_day_type") is None and moved and ACCOUNTING in role_codes
-                and billing is not None and billing["billing_type"] == GROUP):
+        if (
+            values.get("closing_day_type") is None
+            and moved
+            and ACCOUNTING in role_codes
+            and billing is not None
+            and billing["billing_type"] == GROUP
+        ):
             after["closing_day_type"] = billing["closing_day_type"]
         return after
 
     @staticmethod
     def _check_masters(uow, values: dict, before: dict | None = None) -> None:
         """値を入れたか変えた参照だけを確かめる。担当営業は在籍の社員(SC-06)。"""
+
         def changed(name: str) -> bool:
             return values.get(name) is not None and (before is None or values[name] != before[name])
 

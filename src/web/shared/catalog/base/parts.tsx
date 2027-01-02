@@ -8,7 +8,15 @@ import { ConflictNotice, useSubmitOnce } from "../../parts/Concurrency";
 import { CalendarTable, dayOfWeek } from "../../parts/CalendarTable";
 import { TargetTabs } from "../../parts/TargetTabs";
 import { FieldList } from "../../parts/FieldList";
-import { CheckField, DateField, MultiSelectField, NumberField, PasswordField, SelectField, TextField } from "../../parts/Fields";
+import {
+  CheckField,
+  DateField,
+  MultiSelectField,
+  NumberField,
+  PasswordField,
+  SelectField,
+  TextField,
+} from "../../parts/Fields";
 import { Code, DateText, DateTimeText, Flag, Money, Quantity } from "../../parts/Formats";
 import { GuidePanel } from "../../parts/GuidePanel";
 import { Progress, TableSkeleton } from "../../parts/Loading";
@@ -17,7 +25,13 @@ import { NoticeCounts, type NoticeCount } from "../../parts/NoticeCounts";
 import { Permitted } from "../../parts/Permitted";
 import { StatusMark } from "../../parts/StatusMark";
 import { message } from "../../messages";
-import { APPROVAL_STATUSES, LICENSE_EXPIRIES, ORDER_LINE_STATUSES, SALES_STATUSES, TRADE_STATUSES } from "../../statuses";
+import {
+  APPROVAL_STATUSES,
+  LICENSE_EXPIRIES,
+  ORDER_LINE_STATUSES,
+  SALES_STATUSES,
+  TRADE_STATUSES,
+} from "../../statuses";
 import { postalCodeError } from "../../validation";
 import styles from "../Catalog.module.css";
 
@@ -256,25 +270,27 @@ export function AppShellSample() {
   const [expired, setExpired] = useState(false);
   return (
     <ShellProvider
-      user={{ id: "sample", name: "営業事務 A",role: "営業事務", mustChangePassword: false }}
+      user={{ id: "sample", name: "営業事務 A", role: "営業事務", mustChangePassword: false }}
       passwordChangeTo="/catalog/pt-13"
       loginTo="/catalog/pt-10"
       sessionExpired={expired}
       notices={<NoticeCounts items={NOTICES} />}
       menu={MENU}
     >
-    <AppShell title="見出しとメニュー" number={{ label: "受注番号", value: "000000000120" }}>
-      <p>
-        <Link to="/catalog">見本の目次へ</Link>
-      </p>
-      <p>上の帯には、左に戻るのボタンと画面の名前、右に氏名・役割・知らせ・ヘルプの入口を置きます。</p>
-      <div className={styles.row}>
-        <button type="button" onClick={() => setExpired(true)}>
-          ログインの期限切れを受けたとき
-        </button>
-      </div>
-      <ActionBar actions={[{ id: "back", kind: "back", label: "見本の目次へ戻る", onClick: () => navigate("/catalog") }]} />
-    </AppShell>
+      <AppShell title="見出しとメニュー" number={{ label: "受注番号", value: "000000000120" }}>
+        <p>
+          <Link to="/catalog">見本の目次へ</Link>
+        </p>
+        <p>上の帯には、左に戻るのボタンと画面の名前、右に氏名・役割・知らせ・ヘルプの入口を置きます。</p>
+        <div className={styles.row}>
+          <button type="button" onClick={() => setExpired(true)}>
+            ログインの期限切れを受けたとき
+          </button>
+        </div>
+        <ActionBar
+          actions={[{ id: "back", kind: "back", label: "見本の目次へ戻る", onClick: () => navigate("/catalog") }]}
+        />
+      </AppShell>
     </ShellProvider>
   );
 }
@@ -291,10 +307,36 @@ export function FieldSample() {
   const [submitted, setSubmitted] = useState(false);
   return (
     <div className={styles.section}>
-      <NumberField label="数量" required showErrors={submitted} value={quantity} onChange={setQuantity} min={1} max={9999} unit="箱" hint="1〜9,999" />
+      <NumberField
+        label="数量"
+        required
+        showErrors={submitted}
+        value={quantity}
+        onChange={setQuantity}
+        min={1}
+        max={9999}
+        unit="箱"
+        hint="1〜9,999"
+      />
       <TextField label="備考" value={note} onChange={setNote} maxLength={200} hint="例: 午後の便で届ける" />
-      <TextField label="郵便番号" code maxLength={8} check={postalCodeError} showErrors={submitted} value={postal} onChange={setPostal} />
-      <DateField label="納品希望日" required showErrors={submitted} min="2026-12-01" value={date} onChange={setDate} hint="2026/12/1 以降" />
+      <TextField
+        label="郵便番号"
+        code
+        maxLength={8}
+        check={postalCodeError}
+        showErrors={submitted}
+        value={postal}
+        onChange={setPostal}
+      />
+      <DateField
+        label="納品希望日"
+        required
+        showErrors={submitted}
+        min="2026-12-01"
+        value={date}
+        onChange={setDate}
+        hint="2026/12/1 以降"
+      />
       <SelectField
         label="物流センター"
         required
@@ -314,7 +356,14 @@ export function FieldSample() {
         onChange={setStatuses}
         options={ORDER_LINE_STATUSES.map((s) => ({ value: s.value, label: s.value }))}
       />
-      <PasswordField label="パスワード" required showErrors={submitted} autoComplete="current-password" value={password} onChange={setPassword} />
+      <PasswordField
+        label="パスワード"
+        required
+        showErrors={submitted}
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+      />
       <button type="button" onClick={() => setSubmitted(true)}>
         登録を押したとき
       </button>
@@ -359,7 +408,10 @@ export function GuideSample() {
       <GuidePanel
         title="ログインできませんでした"
         what="ログイン ID かパスワードが違います。"
-        steps={["入力を確かめて、もう一度ログインしてください。", "パスワードを忘れたときは、問合せ窓口へご連絡ください。"]}
+        steps={[
+          "入力を確かめて、もう一度ログインしてください。",
+          "パスワードを忘れたときは、問合せ窓口へご連絡ください。",
+        ]}
         actions={[{ label: "ログインに戻る", to: "/catalog/pt-10" }]}
         contact="問合せ窓口: 営業日の 9 時から 17 時まで"
       />

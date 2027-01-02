@@ -1,4 +1,5 @@
 """ログイン・ログアウト・権限の確認(FN-042)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -36,27 +37,40 @@ class Login:
     previous は、同じブラウザに残っている Cookie のセッション ID(利用者区分ごと)。
     """
 
-    def __init__(self, uow_factory: AccessUnitOfWorkFactory, provider: IdentityProvider, clock: Clock,
-                 new_session_id: Callable[[], str]):
+    def __init__(
+        self,
+        uow_factory: AccessUnitOfWorkFactory,
+        provider: IdentityProvider,
+        clock: Clock,
+        new_session_id: Callable[[], str],
+    ):
         self.uow_factory = uow_factory
         self.provider = provider
         self.clock = clock
         self.new_session_id = new_session_id
 
-    def by_password(self, login_id: str, password: str, client_address: str | None,
-                    previous: Mapping[str, str | None] | None = None) -> LoginResult:
-        return self._login(lambda: self.provider.authenticate(login_id, password), login_id, client_address,
-                           previous or {})
+    def by_password(
+        self, login_id: str, password: str, client_address: str | None, previous: Mapping[str, str | None] | None = None
+    ) -> LoginResult:
+        return self._login(
+            lambda: self.provider.authenticate(login_id, password), login_id, client_address, previous or {}
+        )
 
-    def by_callback(self, params: dict, client_address: str | None,
-                    previous: Mapping[str, str | None] | None = None) -> LoginResult:
+    def by_callback(
+        self, params: dict, client_address: str | None, previous: Mapping[str, str | None] | None = None
+    ) -> LoginResult:
         verify = getattr(self.provider, "verify_callback", None)
         if verify is None:
             raise BusinessError("LOGIN_FAILED")
         return self._login(lambda: verify(params), None, client_address, previous or {})
 
-    def _login(self, authenticate: Callable[[], AuthResult], login_id: str | None,
-               client_address: str | None, previous: Mapping[str, str | None]) -> LoginResult:
+    def _login(
+        self,
+        authenticate: Callable[[], AuthResult],
+        login_id: str | None,
+        client_address: str | None,
+        previous: Mapping[str, str | None],
+    ) -> LoginResult:
         with self.uow_factory() as uow:
             user = uow.users.find_by_login(login_id, for_update=True) if login_id else None
             try:
@@ -79,8 +93,14 @@ class Login:
             self._record_failure(uow, user, login_id, client_address)
         raise failure
 
-    def _open_session(self, uow: AccessUnitOfWork, user: User, result: AuthResult, client_address: str | None,
-                      previous_session_id: str | None) -> LoginResult:
+    def _open_session(
+        self,
+        uow: AccessUnitOfWork,
+        user: User,
+        result: AuthResult,
+        client_address: str | None,
+        previous_session_id: str | None,
+    ) -> LoginResult:
         now = self.clock()
         session_id = self.new_session_id()
         actor = Actor(user.user_id, "FN-042")
@@ -89,12 +109,18 @@ class Login:
             uow.sessions.delete(session_hash(previous_session_id))
         uow.sessions.create(session_hash(session_id), user.user_id, now, now + IDLE_LIMIT, result.temporary, actor)
         RecordOperation(uow.operation_logs, self.clock).record(
-            user_id=user.user_id, operation_type=audit.LOGIN, function_id="FN-042", target_table="app_user",
-            target_key=user.user_id, client_address=client_address)
+            user_id=user.user_id,
+            operation_type=audit.LOGIN,
+            function_id="FN-042",
+            target_table="app_user",
+            target_key=user.user_id,
+            client_address=client_address,
+        )
         return LoginResult(session_id, user.user_type, PATH_PASSWORD if result.temporary else PATH_MENU)
 
-    def _record_failure(self, uow: AccessUnitOfWork, user: User | None, login_id: str | None,
-                        client_address: str | None) -> None:
+    def _record_failure(
+        self, uow: AccessUnitOfWork, user: User | None, login_id: str | None, client_address: str | None
+    ) -> None:
         """登録の無いログイン ID は利用者 ID を空にして、入力されたログイン ID を残す(DC-178)。
 
         ロックになっていたら、同じ取引で本人のセッションを全部消す。
@@ -102,8 +128,11 @@ class Login:
         RecordOperation(uow.operation_logs, self.clock).record(
             user_id=user.user_id if user else None,
             login_id_input=None if user else (login_id[:254] if login_id else None),
-            operation_type=audit.LOGIN, function_id="FN-042", result=audit.DENIED,
-            client_address=client_address)
+            operation_type=audit.LOGIN,
+            function_id="FN-042",
+            result=audit.DENIED,
+            client_address=client_address,
+        )
         if user and not user.is_batch and self.provider.status(user.login_id)["locked"]:
             uow.sessions.delete_for_user(user.user_id)
 
@@ -118,8 +147,14 @@ class Logout:
     def run(self, user_id: str, session_id_hash: str, reason: str | None, client_address: str | None) -> None:
         with self.uow_factory() as uow:
             RecordOperation(uow.operation_logs, self.clock).record(
-                user_id=user_id, operation_type=audit.LOGOUT, function_id="FN-042", target_table="app_user",
-                target_key=user_id, operation_detail=reason, client_address=client_address)
+                user_id=user_id,
+                operation_type=audit.LOGOUT,
+                function_id="FN-042",
+                target_table="app_user",
+                target_key=user_id,
+                operation_detail=reason,
+                client_address=client_address,
+            )
             uow.sessions.delete(session_id_hash)
 
 
@@ -146,8 +181,9 @@ class AuthorizeRequest:
         self.uow_factory = uow_factory
         self.clock = clock
 
-    def resolve_session(self, session_id: str | None, user_types: tuple[str, ...] = (EMPLOYEE, CONTACT),
-                        *, extend: bool = True) -> Principal | None:
+    def resolve_session(
+        self, session_id: str | None, user_types: tuple[str, ...] = (EMPLOYEE, CONTACT), *, extend: bool = True
+    ) -> Principal | None:
         """有効なセッションの持ち主。無い・切れた・口の違うときは None。期限切れの行は消す。"""
         if not session_id:
             return None
@@ -185,8 +221,9 @@ class AuthorizeRequest:
                 scope = DataScope(None)
             else:
                 own, assigned, office = uow.users.scope_sources(user)
-                scope = DataScope.decide(roles.usable_roles(permission.roles), own=own, assigned=assigned,
-                                         office=office)
+                scope = DataScope.decide(
+                    roles.usable_roles(permission.roles), own=own, assigned=assigned, office=office
+                )
         return Authorization(scope, roles.role_codes)
 
     def record_denied(self, user_id: str, api_id: str, client_address: str | None) -> None:
@@ -197,5 +234,10 @@ class AuthorizeRequest:
             kind = audit.CANCEL
         with self.uow_factory() as uow:
             RecordOperation(uow.operation_logs, self.clock).record(
-                user_id=user_id, operation_type=kind, function_id=permission.function_id, result=audit.DENIED,
-                operation_detail=api_id, client_address=client_address)
+                user_id=user_id,
+                operation_type=kind,
+                function_id=permission.function_id,
+                result=audit.DENIED,
+                operation_detail=api_id,
+                client_address=client_address,
+            )

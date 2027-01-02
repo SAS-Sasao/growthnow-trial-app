@@ -74,7 +74,11 @@ async function failure(response: Response): Promise<ApiError> {
 }
 
 /** 返事を待つ。本文を読み終える（read）までを 1 つの上限で数え、過ぎたら待つのをやめる */
-async function exchange<T>(path: string, options: RequestOptions, read: (response: Response) => Promise<T>): Promise<T> {
+async function exchange<T>(
+  path: string,
+  options: RequestOptions,
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
   const waiting = new AbortController();
   const stop = () => waiting.abort();
   let late = false;
@@ -99,9 +103,14 @@ async function exchange<T>(path: string, options: RequestOptions, read: (respons
  * 本文を自分で読む呼び出し（CSV の出力）。作るのに時間がかかるので、待つ上限は付けない。
  * 中止の合図（signal）は、本文を読み終えるまで効く
  */
-export const send = (path: string, options: RequestOptions = {}): Promise<Response> => open(path, options, options.signal);
+export const send = (path: string, options: RequestOptions = {}): Promise<Response> =>
+  open(path, options, options.signal);
 
-async function open(path: string, { method = "GET", body, query, quiet }: RequestOptions, signal?: AbortSignal): Promise<Response> {
+async function open(
+  path: string,
+  { method = "GET", body, query, quiet }: RequestOptions,
+  signal?: AbortSignal,
+): Promise<Response> {
   // 画面の確認から漏れても、途中まで入れた日付を空や別の値として送らない
   if (incomplete(body) || incomplete(query)) throw new ApiError("VALIDATION_ERROR", 0);
   let response: Response;
@@ -131,7 +140,9 @@ export const MAX_PAGE_SIZE = 100;
 export async function readAll<T>(path: string, query: Query): Promise<T[]> {
   const items: T[] = [];
   for (let page = 1; ; page += 1) {
-    const found = await request<{ items: T[]; total: number }>(path, { query: { ...query, page, size: MAX_PAGE_SIZE } });
+    const found = await request<{ items: T[]; total: number }>(path, {
+      query: { ...query, page, size: MAX_PAGE_SIZE },
+    });
     items.push(...found.items);
     if (found.items.length === 0 || items.length >= found.total) return items;
   }

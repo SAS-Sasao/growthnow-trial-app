@@ -1,4 +1,5 @@
 """契約単価の保守と承認(FN-036・FN-037。API-057〜061)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -8,8 +9,16 @@ from ...domain.master.contract_price import APPROVED, ENTERED, REJECTED, Contrac
 from ...domain.master.standard_price import PeriodOverlap, day_before, periods_to_close
 from ...domain.master.validity_period import ValidityPeriod
 from ..audit_app import CREATE, UPDATE, record_change
-from ..common import (Actor, BusinessError, Clock, ConcurrencyConflict, business_date,
-                      changes_detail, check_result_limit, invalid)
+from ..common import (
+    Actor,
+    BusinessError,
+    Clock,
+    ConcurrencyConflict,
+    business_date,
+    changes_detail,
+    check_result_limit,
+    invalid,
+)
 from .price_ports import ContractCriteria, ContractKey, PriceUnitOfWorkFactory
 
 FUNCTION = "FN-036"
@@ -23,47 +32,62 @@ class MaintainContractPrice:
         self.uow_factory = uow_factory
         self.clock = clock
 
-    def search(self, criteria: ContractCriteria, *, scope: frozenset[str] | None, page: int,
-               size: int) -> tuple[list[dict], int]:
+    def search(
+        self, criteria: ContractCriteria, *, scope: frozenset[str] | None, page: int, size: int
+    ) -> tuple[list[dict], int]:
         price_on = criteria.valid_on or business_date(self.clock())
         with self.uow_factory() as uow:
             total = uow.contracts.count(criteria, scope=scope)
             check_result_limit(total, OVER_LIMIT)
-            rows = uow.contracts.search(criteria, scope=scope, price_on=price_on, limit=size,
-                                        offset=(page - 1) * size)
+            rows = uow.contracts.search(criteria, scope=scope, price_on=price_on, limit=size, offset=(page - 1) * size)
         return [_shown(row) for row in rows], total
 
-    def register(self, key: ContractKey, *, price: Decimal, valid_to: dt.date | None, actor_id: str,
-                 client_address: str | None) -> dict:
+    def register(
+        self, key: ContractKey, *, price: Decimal, valid_to: dt.date | None, actor_id: str, client_address: str | None
+    ) -> dict:
         period = _period(key.valid_from, valid_to)
         actor = Actor(actor_id, FUNCTION)
         with self.uow_factory() as uow:
-            if (not uow.contracts.institution_exists(key.institution_code)
-                    or uow.products.get(key.product_code) is None):
+            if not uow.contracts.institution_exists(key.institution_code) or uow.products.get(key.product_code) is None:
                 raise BusinessError("MASTER_NOT_FOUND")
-            uow.contracts.insert({
-                "institution_code": key.institution_code, "product_code": key.product_code,
-                "valid_from": period.start, "valid_to": period.end, "contract_price": price,
-                "approval_status": ENTERED, "entered_by": actor_id}, actor)
+            uow.contracts.insert(
+                {
+                    "institution_code": key.institution_code,
+                    "product_code": key.product_code,
+                    "valid_from": period.start,
+                    "valid_to": period.end,
+                    "contract_price": price,
+                    "approval_status": ENTERED,
+                    "entered_by": actor_id,
+                },
+                actor,
+            )
             self._record(uow, key, actor_id, client_address, CREATE, None)
         return {"approval_status": ENTERED, "version": 1}
 
-    def update(self, key: ContractKey, *, version: int, price: Decimal, valid_to: dt.date | None,
-               actor_id: str, client_address: str | None) -> dict:
+    def update(
+        self,
+        key: ContractKey,
+        *,
+        version: int,
+        price: Decimal,
+        valid_to: dt.date | None,
+        actor_id: str,
+        client_address: str | None,
+    ) -> dict:
         period = _period(key.valid_from, valid_to)
-        changes = {"contract_price": price, "valid_to": period.end, "approval_status": ENTERED,
-                   "reject_reason": None}
+        changes = {"contract_price": price, "valid_to": period.end, "approval_status": ENTERED, "reject_reason": None}
         with self.uow_factory() as uow:
             row = _require(uow.contracts.lock(key), version)
             if not _contract(row).editable:
                 raise BusinessError("PRICE_NOT_EDITABLE")
             new_version = uow.contracts.update(key, changes, Actor(actor_id, FUNCTION))
-            self._record(uow, key, actor_id, client_address, UPDATE,
-                         changes_detail(LABELS, row, changes) or None)
+            self._record(uow, key, actor_id, client_address, UPDATE, changes_detail(LABELS, row, changes) or None)
         return {"approval_status": ENTERED, "version": new_version}
 
-    def approve(self, key: ContractKey, *, version: int, scope: frozenset[str] | None, actor_id: str,
-                client_address: str | None) -> dict:
+    def approve(
+        self, key: ContractKey, *, version: int, scope: frozenset[str] | None, actor_id: str, client_address: str | None
+    ) -> dict:
         _require_own_office(scope, key)
         actor = Actor(actor_id, FUNCTION)
         approved_at = self.clock()
@@ -75,28 +99,40 @@ class MaintainContractPrice:
             _require_pending(row)
             details = [changes_detail(LABELS, row, {"approval_status": APPROVED})]
             details += self._close_approved(uow, key, rows, actor)
-            new_version = uow.contracts.update(key, {
-                "approval_status": APPROVED, "approved_by": actor_id, "approved_at": approved_at}, actor)
+            new_version = uow.contracts.update(
+                key, {"approval_status": APPROVED, "approved_by": actor_id, "approved_at": approved_at}, actor
+            )
             self._record(uow, key, actor_id, client_address, UPDATE, "、".join(details))
         return {"approval_status": APPROVED, "approved_at": approved_at, "version": new_version}
 
-    def reject(self, key: ContractKey, *, version: int, reason: str, scope: frozenset[str] | None,
-               actor_id: str, client_address: str | None) -> dict:
+    def reject(
+        self,
+        key: ContractKey,
+        *,
+        version: int,
+        reason: str,
+        scope: frozenset[str] | None,
+        actor_id: str,
+        client_address: str | None,
+    ) -> dict:
         _require_own_office(scope, key)
         with self.uow_factory() as uow:
             row = _require(uow.contracts.lock(key), version)
             _require_pending(row)
             new_version = uow.contracts.update(
-                key, {"approval_status": REJECTED, "reject_reason": reason}, Actor(actor_id, FUNCTION))
-            self._record(uow, key, actor_id, client_address, UPDATE,
-                         changes_detail(LABELS, row, {"approval_status": REJECTED}))
+                key, {"approval_status": REJECTED, "reject_reason": reason}, Actor(actor_id, FUNCTION)
+            )
+            self._record(
+                uow, key, actor_id, client_address, UPDATE, changes_detail(LABELS, row, {"approval_status": REJECTED})
+            )
         return {"approval_status": REJECTED, "version": new_version}
 
     @staticmethod
     def _close_approved(uow, key: ContractKey, rows: list[dict], actor: Actor) -> list[str]:
         """新しい開始日にかかる承認した版を閉じ、操作内容(前後の値)を返す。"""
-        periods = [_contract(r).period for r in rows
-                   if r["approval_status"] == APPROVED and r["valid_from"] != key.valid_from]
+        periods = [
+            _contract(r).period for r in rows if r["approval_status"] == APPROVED and r["valid_from"] != key.valid_from
+        ]
         try:
             closing = periods_to_close(periods, key.valid_from)
         except PeriodOverlap:
@@ -111,10 +147,18 @@ class MaintainContractPrice:
         return details
 
     def _record(self, uow, key: ContractKey, actor_id, client_address, operation_type, detail) -> None:
-        record_change(uow, self.clock, actor_id=actor_id, client_address=client_address,
-                      operation_type=operation_type, function_id=FUNCTION, table="contract_price",
-                      key=f"{key.institution_code}/{key.product_code}/{key.valid_from.isoformat()}",
-                      detail=detail, institution_code=key.institution_code)
+        record_change(
+            uow,
+            self.clock,
+            actor_id=actor_id,
+            client_address=client_address,
+            operation_type=operation_type,
+            function_id=FUNCTION,
+            table="contract_price",
+            key=f"{key.institution_code}/{key.product_code}/{key.valid_from.isoformat()}",
+            detail=detail,
+            institution_code=key.institution_code,
+        )
 
 
 def _period(valid_from: dt.date, valid_to: dt.date | None) -> ValidityPeriod:
@@ -124,9 +168,13 @@ def _period(valid_from: dt.date, valid_to: dt.date | None) -> ValidityPeriod:
 
 
 def _contract(row: dict) -> ContractPrice:
-    return ContractPrice(row["institution_code"], row["product_code"],
-                         ValidityPeriod(row["valid_from"], row["valid_to"]), row["contract_price"],
-                         row["approval_status"])
+    return ContractPrice(
+        row["institution_code"],
+        row["product_code"],
+        ValidityPeriod(row["valid_from"], row["valid_to"]),
+        row["contract_price"],
+        row["approval_status"],
+    )
 
 
 def _require(row: dict | None, version: int) -> dict:

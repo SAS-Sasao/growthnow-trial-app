@@ -11,7 +11,15 @@ import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { useOffices } from "../institutions";
-import { DEFAULT_CONDITIONS, keyOf, rowKeyOf, searchContracts, type ContractConditions, type ContractKey, type ContractRow } from "./contractData";
+import {
+  DEFAULT_CONDITIONS,
+  keyOf,
+  rowKeyOf,
+  searchContracts,
+  type ContractConditions,
+  type ContractKey,
+  type ContractRow,
+} from "./contractData";
 import { ContractPane } from "./ContractPane";
 import { ContractList, ContractSearch } from "./ContractSearch";
 import { useCodes, userNameOf } from "./masterCodes";

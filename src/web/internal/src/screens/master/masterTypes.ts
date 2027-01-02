@@ -1,4 +1,4 @@
-// マスタの API の応答の形（specs/design/sales/openapi.yaml の API-038・039・048・049・052・057・062）
+// マスタの API の応答の形（API 一覧の API-038・039・048・049・052・057・062）
 export type InstitutionType = "病院" | "診療所" | "調剤薬局";
 export type ClosingDayType = "月末" | "20日" | "25日";
 export type TradeStatus = "取引中" | "取引停止";

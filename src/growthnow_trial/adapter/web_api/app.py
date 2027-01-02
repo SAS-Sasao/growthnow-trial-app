@@ -2,6 +2,7 @@
 
 設定は環境の変数から読み、ユースケースは adapter.bootstrap が組み立てる。DB の接続は PGHOST などで渡す。
 """
+
 from __future__ import annotations
 
 import logging

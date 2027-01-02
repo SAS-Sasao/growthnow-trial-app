@@ -1,6 +1,16 @@
 // SC-06 90 日未満の了承（営業事務。API-047）
 import { useState } from "react";
-import { DateField, EntryFact, EntryGrid, SelectField, TextField, choicesOf, formatDate, message, todayJst } from "../../../../shared";
+import {
+  DateField,
+  EntryFact,
+  EntryGrid,
+  SelectField,
+  TextField,
+  choicesOf,
+  formatDate,
+  message,
+  todayJst,
+} from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { incomplete } from "../../../../shared/screen/DateEntry";
 import { countWrong, institutionUrl, type Block, type BlockContext, type TabSection } from "./block";
@@ -21,7 +31,13 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
     registered ? consent?.version : undefined,
   );
   const [showErrors, setShowErrors] = useState(false);
-  const section: TabSection = { tab: "90 日未満の了承", view: null, dirty: false, errors: 0, revert: () => draft.reset() };
+  const section: TabSection = {
+    tab: "90 日未満の了承",
+    view: null,
+    dirty: false,
+    errors: 0,
+    revert: () => draft.reset(),
+  };
   if (!detail) return { sections: [section], actions: [] };
   const { form } = draft;
   const today = todayJst();
@@ -69,9 +85,34 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
 
   const view = editable ? (
     <EntryGrid>
-      <SelectField label="了承状態" required showErrors={showErrors} error={errors.consent_status} placeholder="選んでください" options={choicesOf(["了承", "取り下げ"])} value={form.status} onChange={(status) => set({ status: status as typeof form.status }, "consent_status")} />
-      <DateField label="了承日" required showErrors={showErrors} error={errors.consented_on} max={today} value={form.consentedOn} onChange={(consentedOn) => set({ consentedOn }, "consented_on")} />
-      <TextField label="了承者役職" required showErrors={showErrors} error={errors.consenter_title} maxLength={60} value={form.title} onChange={(title) => set({ title }, "consenter_title")} />
+      <SelectField
+        label="了承状態"
+        required
+        showErrors={showErrors}
+        error={errors.consent_status}
+        placeholder="選んでください"
+        options={choicesOf(["了承", "取り下げ"])}
+        value={form.status}
+        onChange={(status) => set({ status: status as typeof form.status }, "consent_status")}
+      />
+      <DateField
+        label="了承日"
+        required
+        showErrors={showErrors}
+        error={errors.consented_on}
+        max={today}
+        value={form.consentedOn}
+        onChange={(consentedOn) => set({ consentedOn }, "consented_on")}
+      />
+      <TextField
+        label="了承者役職"
+        required
+        showErrors={showErrors}
+        error={errors.consenter_title}
+        maxLength={60}
+        value={form.title}
+        onChange={(title) => set({ title }, "consenter_title")}
+      />
     </EntryGrid>
   ) : (
     <EntryGrid>

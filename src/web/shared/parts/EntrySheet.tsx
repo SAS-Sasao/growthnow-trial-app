@@ -19,18 +19,28 @@ export interface EntrySheetProps {
 }
 
 /** 見出しと、その右の端の「読み直す」か案内 */
-function Head({ as: Tag, no, title, onReload, note }: Pick<EntrySheetProps, "no" | "onReload" | "note"> & { as: "h2" | "h3"; title: string }) {
+function Head({
+  as: Tag,
+  no,
+  title,
+  onReload,
+  note,
+}: Pick<EntrySheetProps, "no" | "onReload" | "note"> & { as: "h2" | "h3"; title: string }) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   return (
     <div className={Tag === "h2" ? styles.head : styles.band}>
       <Tag ref={heading} tabIndex={-1}>
         {no && <span className={styles.number}>{no}</span>}
-        <span className={styles.title} title={title}>{title}</span>
+        <span className={styles.title} title={title}>
+          {title}
+        </span>
       </Tag>
       {onReload ? (
         <>
-          <span id={id} className={styles.note}>読み直すと、入れた値は消えます</span>
+          <span id={id} className={styles.note}>
+            読み直すと、入れた値は消えます
+          </span>
           <button
             type="button"
             aria-describedby={id}
@@ -52,7 +62,12 @@ function Head({ as: Tag, no, title, onReload, note }: Pick<EntrySheetProps, "no"
 
 export function EntrySheet({ no, title, label, onReload, note, children }: EntrySheetProps) {
   return (
-    <section className={styles.sheet} aria-label={title === undefined ? label : [no, title].filter(Boolean).join(" ")} data-entry="" data-sheet="">
+    <section
+      className={styles.sheet}
+      aria-label={title === undefined ? label : [no, title].filter(Boolean).join(" ")}
+      data-entry=""
+      data-sheet=""
+    >
       {title !== undefined && <Head as="h2" no={no} title={title} onReload={onReload} note={note} />}
       {children}
     </section>
@@ -60,10 +75,20 @@ export function EntrySheet({ no, title, label, onReload, note, children }: Entry
 }
 
 /** 入力の欄の並び。after は欄の下に添える 1 行。誤りの文で高さを超えたときだけ、ここを送る */
-export function EntryGrid({ columns = 3, after, children }: { columns?: 1 | 2 | 3 | 4; after?: ReactNode; children: ReactNode }) {
+export function EntryGrid({
+  columns = 3,
+  after,
+  children,
+}: {
+  columns?: 1 | 2 | 3 | 4;
+  after?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className={styles.body}>
-      <div className={styles.grid} data-names="above" data-columns={columns}>{children}</div>
+      <div className={styles.grid} data-names="above" data-columns={columns}>
+        {children}
+      </div>
       {after && <p className={styles.after}>{after}</p>}
     </div>
   );
@@ -71,7 +96,11 @@ export function EntryGrid({ columns = 3, after, children }: { columns?: 1 | 2 | 
 
 /** 2 列分より広く取る欄（名前・住所） */
 export function EntryWide({ span, children }: { span: 2 | 3 | 4; children: ReactNode }) {
-  return <div className={styles.wide} data-span={span}>{children}</div>;
+  return (
+    <div className={styles.wide} data-span={span}>
+      {children}
+    </div>
+  );
 }
 
 /** 欄と同じ場所に出す、見るだけの値。入り切らない分は省き、重ねると全部を出す */
@@ -79,7 +108,9 @@ export function EntryFact({ label, value, code }: { label: string; value: ReactN
   return (
     <dl className={styles.fact}>
       <dt>{label}</dt>
-      <dd className={code ? styles.code : undefined} title={typeof value === "string" ? value : undefined}>{value || EMPTY}</dd>
+      <dd className={code ? styles.code : undefined} title={typeof value === "string" ? value : undefined}>
+        {value || EMPTY}
+      </dd>
     </dl>
   );
 }
@@ -114,15 +145,25 @@ export function EntrySplit({ list, title, row, newCount = 0, children }: EntrySp
     <div className={styles.split}>
       <div className={styles.list}>{list}</div>
       <section className={styles.side} aria-labelledby={id}>
-        <h3 ref={heading} id={id} tabIndex={-1}>{title}</h3>
-        <div ref={body} className={styles.sideBody} data-names="left">{children}</div>
+        <h3 ref={heading} id={id} tabIndex={-1}>
+          {title}
+        </h3>
+        <div ref={body} className={styles.sideBody} data-names="left">
+          {children}
+        </div>
       </section>
     </div>
   );
 }
 
 /** 左に入力の欄、右に見るだけの表。表が 2 つなら上下に分ける */
-export function EntryAside({ items, children }: { items: readonly { title: string; body: ReactNode }[]; children: ReactNode }) {
+export function EntryAside({
+  items,
+  children,
+}: {
+  items: readonly { title: string; body: ReactNode }[];
+  children: ReactNode;
+}) {
   return (
     <div className={styles.split}>
       {children}
@@ -140,14 +181,28 @@ export function EntryAside({ items, children }: { items: readonly { title: strin
 
 /** 帯の見出しの区画（EntryBand）を、左右の列（EntryColumn）に積む */
 export function EntryColumns({ children }: { children: ReactNode }) {
-  return <div className={`${styles.body} ${styles.columns}`} data-names="above">{children}</div>;
+  return (
+    <div className={`${styles.body} ${styles.columns}`} data-names="above">
+      {children}
+    </div>
+  );
 }
 
 export function EntryColumn({ children }: { children: ReactNode }) {
   return <div className={styles.column}>{children}</div>;
 }
 
-export function EntryBand({ title, onReload, note, children }: { title: string; onReload?: () => void; note?: ReactNode; children: ReactNode }) {
+export function EntryBand({
+  title,
+  onReload,
+  note,
+  children,
+}: {
+  title: string;
+  onReload?: () => void;
+  note?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className={styles.column} aria-label={title}>
       <Head as="h3" title={title} onReload={onReload} note={note} />

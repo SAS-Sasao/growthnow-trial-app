@@ -51,20 +51,46 @@ function factsOf(detail: UserDetail): PaneFact[] {
     { label: "利用者区分", value: detail.user_type },
     { label: "利用状態", value: <StatusMark kind="利用状態" status={detail.user_status} /> },
   ];
-  if (detail.contact_no) facts.push({ label: "医療機関担当者番号", shownLabel: "担当者番号", value: formatCode(detail.contact_no), code: true });
+  if (detail.contact_no)
+    facts.push({
+      label: "医療機関担当者番号",
+      shownLabel: "担当者番号",
+      value: formatCode(detail.contact_no),
+      code: true,
+    });
   if (detail.user_type !== "社員") facts.push({ label: "多要素認証要否", shownLabel: "多要素認証要否", value: "はい" });
-  if (detail.suspended_on) facts.push({ label: "停止日", shownLabel: "停止日", value: formatDate(detail.suspended_on) });
+  if (detail.suspended_on)
+    facts.push({ label: "停止日", shownLabel: "停止日", value: formatDate(detail.suspended_on) });
   if (detail.locked) {
     // 年は省く（解けるのは 15 分後）
-    facts.push({ label: "ロックの状態", value: `ロック中（${formatDateTime(detail.locked_until).slice(5)} に解ける）` });
+    facts.push({
+      label: "ロックの状態",
+      value: `ロック中（${formatDateTime(detail.locked_until).slice(5)} に解ける）`,
+    });
   }
   if (contact) {
-    facts.push({ label: "医療機関", shownLabel: "医療機関", value: `${contact.institution_code ?? ""} ${contact.institution_name ?? ""}`.trim() });
+    facts.push({
+      label: "医療機関",
+      shownLabel: "医療機関",
+      value: `${contact.institution_code ?? ""} ${contact.institution_name ?? ""}`.trim(),
+    });
   }
   return facts;
 }
 
-export function UserPane({ detail, form, onChange, roles, offices, showErrors, errors, suspendedOn, onSuspendedOn, today, actions }: UserPaneProps) {
+export function UserPane({
+  detail,
+  form,
+  onChange,
+  roles,
+  offices,
+  showErrors,
+  errors,
+  suspendedOn,
+  onSuspendedOn,
+  today,
+  actions,
+}: UserPaneProps) {
   const isNew = detail === null;
   const staff = form.userType === "社員";
 
@@ -131,7 +157,10 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
                   options={choicesOf(["在籍", "退職"])}
                   value={form.employmentStatus}
                   onChange={(v) =>
-                    onChange({ employmentStatus: v as UserForm["employmentStatus"], retiredOn: v === "在籍" ? "" : form.retiredOn })
+                    onChange({
+                      employmentStatus: v as UserForm["employmentStatus"],
+                      retiredOn: v === "在籍" ? "" : form.retiredOn,
+                    })
                   }
                 />
               </PanePair>
@@ -252,7 +281,9 @@ export function UserPane({ detail, form, onChange, roles, offices, showErrors, e
           required
           showErrors={showErrors}
           error={errors.role_codes || undefined}
-          options={roles.filter((r) => r.user_type === form.userType).map((r) => ({ value: r.role_code, label: r.role_name }))}
+          options={roles
+            .filter((r) => r.user_type === form.userType)
+            .map((r) => ({ value: r.role_code, label: r.role_name }))}
           values={form.roles}
           onChange={(next) => onChange({ roles: next })}
         />
