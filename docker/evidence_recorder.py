@@ -129,7 +129,7 @@ def call_kind(opened: bool, prepared: bool, method: str, path: str) -> tuple[boo
 
 def about_login(text: str) -> bool:
     """ログインそのものを確かめるパターンか（名前と期待値の文で決める）。ほかのパターンでは、ログインは準備とみて DB の前を取り直す。"""
-    return bool(re.search(r"ログイン|ログアウト|セッション|ロック|パスワード", text))
+    return bool(re.search(r"ログイン(?! ?ID)|ログアウト|セッション|ロック|パスワード", text))
 
 
 def local_row(row: dict) -> dict:
