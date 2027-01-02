@@ -212,3 +212,16 @@ def test_理由の一覧は結合テストの原本にあるパターンだけ�
     reasons = load("evidence_books").reasons()
     assert reasons and set(reasons) <= known
     assert all(isinstance(v, str) and len(v) >= 10 for v in reasons.values())
+
+
+def test_未実施の理由が_記録と合っていなければ知らせる():
+    """理由の表は人が書くので、実施できた物に古い理由が残り、途中までの物の理由が抜けた。"""
+    def r(verdict, note="", runs=1):
+        return {"verdict": verdict, "note": note, "runs": runs}
+    results = {("IT-17", "P1"): r("OK"), ("IT-17", "P2"): r("OK"), ("IT-17", "P8"): r("未実施", "確かめの記録が無い期待値 2"),
+               ("IT-17", "P17"): r("未実施", "実施の記録が無い", 0), ("IT-17", "P19"): r("保留", "INQ-130 の回答待ち。確かめの記録が無い期待値 2"),
+               ("IT-17", "P20"): r("保留", "INQ-130 の回答待ち"), ("IT-01", "P1"): r("未実施", "実施の記録が無い", 0)}
+    why = {"IT-17 P2": "試験をまだ作っていない", "IT-17 P17": "画面がまだ無い", "IT-17 P20": "途中まで"}
+    lacking, stale = load("evidence_books").unmatched(results, why)
+    assert lacking == ["IT-17 P8", "IT-17 P19"]  # 1 件も実施していないシナリオ（IT-01）は数えない
+    assert stale == ["IT-17 P2", "IT-17 P20"]
