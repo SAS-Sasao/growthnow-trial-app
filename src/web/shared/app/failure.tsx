@@ -86,7 +86,7 @@ export function useFailure() {
     });
   }, [asked, notify, pathname, side]);
 
-  // 画面を離れたか。操作の後の読み直しを待つ間に離れたら、移った先で結果の窓を出さない
+  // 画面を離れたか。操作の途中で離れても、できたことは移った先で知らせる
   const gone = useRef(false);
   useEffect(() => {
     gone.current = false;
@@ -94,7 +94,6 @@ export function useFailure() {
       gone.current = true;
     };
   }, []);
-  const left = useCallback(() => gone.current, []);
 
   const clear = useCallback(() => {
     setAsked(null);
@@ -143,6 +142,11 @@ export function useFailure() {
       const code = error instanceof ApiError ? error.code : null;
       const { show: place } = shownOf({ code, on: "action" });
       if (place === "login" || place === "password") return;
+      // 離れた後は「読み直す」のボタンが無いので、できたことだけを知らせる
+      if (gone.current) {
+        notify({ kind: "完了", ...done });
+        return;
+      }
       const { id, kind, text } = message("MSG-C26");
       const saved = done.text.endsWith("。") ? done.text : `${done.text}。`;
       notify({ kind: noticeKind(kind), id, text: saved + text, target: done.target, returnTo: RELOAD, onClose: () => setStale(true) });
@@ -175,7 +179,6 @@ export function useFailure() {
       unread,
       invalid,
       fix,
-      left,
       /** 画面の先頭に出す「読み直す」。登録の欄の見出しに出す画面では使わず、stale を見る */
       notice(reload: () => void): ReactNode {
         if (!stale) return undefined;
@@ -188,6 +191,6 @@ export function useFailure() {
         );
       },
     }),
-    [guide, fields, stale, clear, show, report, unread, invalid, fix, left],
+    [guide, fields, stale, clear, show, report, unread, invalid, fix],
   );
 }
