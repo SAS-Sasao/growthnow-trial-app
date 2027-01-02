@@ -10,7 +10,7 @@ items:
   input: {口のファイル: ST_0001_20270405_1100.csv（5 列・3 行）}
   expected: ファイル 1 本を受け取り、物流センター在庫取込へ渡す。センター在庫 3 行ができ、受け取りの記録は件数 3・状態 済
 - id: UT-237
-  name: 在庫の受け取りに失敗すると 3 回再試行して止め、情報システム部と保守窓口に知らせる
+  name: 在庫の受け取りは 3 回再試行で止め、情報システム部と保守窓口に知らせる
   target: {module: MD-25, function: WmsFileGateway.fetch_stocks}
   fn: [FN-019]
   technique: エラー
