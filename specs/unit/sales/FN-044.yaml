@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-792
+  name: 親の請求先が無い移行の行は、理由を残して外す
   target:
     module: MD-11
     function: RecordConverter.convert
@@ -16,6 +17,7 @@ items:
     行: TKS_CD=H000000099・請求先 B000000099（請求先の表に無い）
   expected: MIGRATION_ROW_REJECTED（取り込めない行です）。置き場に理由「外部キーの親が無い（請求先 B000000099）」つきで残し、本番の医療機関は 0 件増えない。取り込めなかった一覧に 1 行
 - id: UT-793
+  name: 移行の件数が合わないと、承認の状態にしない
   target:
     module: MD-23
     function: ReconcileMigration.execute
@@ -29,6 +31,7 @@ items:
     取り込んだ件数: 1,199
   expected: RECONCILE_MISMATCH（件数か金額が合いません）。差 1 件を出し、承認の状態にしない
 - id: UT-794
+  name: 件数と金額が合えば、移行の照合は一致にする
   target:
     module: MD-23
     function: ReconcileMigration.execute
@@ -42,6 +45,7 @@ items:
     件数: 3,400 と 3,400
   expected: 差 0。照合の結果を一致にする
 - id: UT-795
+  name: 前の取込が動いている間は、移行を動かさない
   target:
     module: MD-23
     function: ImportMigrationData.load
@@ -54,6 +58,7 @@ items:
     前提: 前の回の移行データ取込がまだ動いている（ジョブのロックを取れない）
   expected: LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）で何もせず終わる。置き場も本番の表も変えない
 - id: UT-796
+  name: 受注の移行が途中で止まると、戻して入れ直す
   target:
     module: MD-23
     function: ImportMigrationData.load
@@ -66,6 +71,7 @@ items:
     前提: 受注明細の 120,000 件目で止まる
   expected: そのまとまりは受注 0 件・受注明細 0 件に戻る。置き場を空にして入れ直すと 60,000・240,000（重ならない）
 - id: UT-797
+  name: 移行の出荷実績は、古いものを保管に入れる
   target:
     module: MD-11
     function: RecordConverter.convert
@@ -76,6 +82,7 @@ items:
     出荷実績: 出荷日 2019-06-15 の 1 行と 2026-06-15 の 1 行
   expected: 2019-06-15 の行は保管出荷実績に 1 行、2026-06-15 の行は出荷実績（取込区分 移行）に 1 行
 - id: UT-798
+  name: 読み替え表に無い区分の行は、理由を残して外す
   target:
     module: MD-11
     function: CodeMapping.map
@@ -88,6 +95,7 @@ items:
   expected: MIGRATION_ROW_REJECTED。置き場に理由「読み替えに無いコード（受注区分 9）」つきで残す
 # ---- 2026-12-24 改訂の 5 回目（DC-193・194）
 - id: UT-1553
+  name: 差分の移行は、元に無い項目を上書きしない
   target:
     module: MD-23
     function: ImportMigrationData.load

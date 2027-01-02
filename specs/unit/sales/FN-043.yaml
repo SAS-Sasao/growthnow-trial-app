@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-785
+  name: 操作記録の検索は、1,000 件を超えると断る
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -17,6 +18,7 @@ items:
     前提: 条件に合う記録 1,001
   expected: RESULT_LIMIT_OVER（条件に合う操作記録が 1,000 件（CSV は 100,000 行）を超えました。条件を絞ってください）。一覧を出さない
 - id: UT-786
+  name: 操作記録を 1,000 件まで返し、照会も記録する
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -29,6 +31,7 @@ items:
     前提: 条件に合う記録 1,000
   expected: 1,000 件を返す。照会したことを操作記録（参照）1 行に残す
 - id: UT-787
+  name: 操作記録を残せない業務の更新は、全部戻す
   target:
     module: MD-22
     function: RecordOperation.record
@@ -42,6 +45,7 @@ items:
     前提: 操作記録の表に書けない
   expected: OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。請求先 0 件・操作記録 0 行（業務の更新ごとロールバック）
 - id: UT-788
+  name: 経理は、操作記録を検索できない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -54,6 +58,7 @@ items:
     呼ぶ API: API-094 操作記録検索
   expected: 403 FORBIDDEN（この操作をする権限がありません）。一覧を出さない
 - id: UT-789
+  name: 操作日時の範囲が逆の検索は断る
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -66,6 +71,7 @@ items:
     操作日時の範囲: 2027-10-31〜2027-10-01（逆）
   expected: 400 VALIDATION_ERROR。一覧を出さない
 - id: UT-790
+  name: 業務の更新 1 回に、操作記録は 1 行だけ残す
   target:
     module: MD-22
     function: RecordOperation.record
@@ -77,6 +83,7 @@ items:
     業務の更新: 医療機関 H000000001 の締め日の変更 1 回
   expected: 操作記録 1 行（操作種別 変更・対象 医療機関 H000000001）。同じ更新で 2 行足さない
 - id: UT-791
+  name: 版の違いで戻った更新は、操作記録も残さない
   target:
     module: MD-22
     function: RecordOperation.record
@@ -91,6 +98,7 @@ items:
   expected: VERSION_CONFLICT で業務の更新が戻り、操作記録も 0 行
 # ---- 2026-12-21 改訂（DC-082。U1 の抜け）
 - id: UT-964
+  name: 照会の記録を残せないと、操作記録を返さない
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -109,6 +117,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、120 行の結果を返さない。操作記録は増えない
 # ---- 2026-12-21 改訂の 2 回目（DC-088。受付記録の期限での削除 BT-14）
 - id: UT-989
+  name: 受付の記録は、24 時間を過ぎた分だけを消す
   target:
     module: MD-22
     function: PurgeExpiredData.purge_idempotency_log
@@ -126,6 +135,7 @@ items:
   expected: 期限の 24 時間を過ぎた A だけを消す（受付記録は B・C の 2 行が済のまま残る）。ジョブ記録は正常終了・受付記録の消した件数 1。同じ日に流し直しても B・C は消さない
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1329
+  name: 操作記録の CSV は、100,000 行まで出せる
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -141,6 +151,7 @@ items:
   expected: 100,000 行は CSV 1 本を返す。100,001 行は RESULT_LIMIT_OVER を返し CSV 0 本
 # ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
 - id: UT-1490
+  name: 権限が無い操作は、拒否の記録を残して断る
   target:
     module: MD-22
     function: RecordOperation.record
@@ -156,6 +167,7 @@ items:
     呼ぶ API: API-094 操作記録検索（使う権限が無い）
   expected: 403 FORBIDDEN を返し、業務の更新の無い短いトランザクションで結果「拒否」の操作記録を 1 件（利用者 U0004）残す
 - id: UT-1491
+  name: 拒否を記録できなくても、権限なしとして返す
   target:
     module: MD-22
     function: RecordOperation.record
@@ -172,6 +184,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 403 FORBIDDEN を返す（500 にしない）。操作記録は 0 件で、アプリのログに ERROR を 1 件出す
 - id: UT-1492
+  name: 拒否で絞ると、入力されたログイン ID も出る
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -186,6 +199,7 @@ items:
     前提: 成功の行 5 件と、拒否の行 2 件（1 件は登録の無いログイン ID nobody の失敗したログイン）
   expected: 拒否の 2 件だけを返し、各行に結果「拒否」と入力ログイン ID（該当の行は nobody、ほかは空）を出す。CSV にも同じ 2 列がある
 - id: UT-1493
+  name: 期限を過ぎたログインの状態だけを消す
   target:
     module: MD-22
     function: PurgeExpiredData.purge_sessions
@@ -202,6 +216,7 @@ items:
   expected: 期限を過ぎた A だけを消し、B は残る。ジョブ記録は正常終了
 # ---- 2026-12-24 改訂の 4 回目（DC-191・DC-192）
 - id: UT-1527
+  name: 式に見えるログイン ID は、無害にして CSV に出す
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -217,6 +232,7 @@ items:
   expected: CSV の入力ログイン ID の値はどれも頭に ' が付く（例 '=1+1）。日時と番号の項目には付けない
 # ---- 2026-12-24 改訂の 5 回目（DC-193・194）
 - id: UT-1554
+  name: 操作記録には、氏名やメールの値を残さない
   target:
     module: MD-22
     function: RecordOperation.record
@@ -230,6 +246,7 @@ items:
   expected: 操作記録の操作内容は対象の番号と変えた項目の名前（氏名・部署名・メールアドレス）だけで、「架空 花子」「new@example.test」「用度課」の値を含まない
 # ---- 2026-12-26 改訂（DC-208）
 - id: UT-1641
+  name: 操作記録の一覧に、利用者の氏名と ID を出す
   target:
     module: MD-22
     function: SearchOperationLogs.execute
@@ -244,6 +261,7 @@ items:
   expected: はじめの 2 行は利用者の氏名とログイン ID を返す。3 行目は氏名とログイン ID が空で、入力ログイン ID が nobody。CSV にも氏名とログイン ID の列がある
 # ---- 2027-01-01 改訂（DC-249）
 - id: UT-1713
+  name: CSV の対象データは、日本語の名前で出す
   target:
     module: MD-22
     function: SearchOperationLogs.execute

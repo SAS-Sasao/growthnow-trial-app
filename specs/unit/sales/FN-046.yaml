@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-816
+  name: 入金の一部を割り当てると、一部消込になる
   target:
     module: MD-06
     function: Receipt.allocate
@@ -15,6 +16,7 @@ items:
     割り当て: 請求 IV0000000001 に 60,000
   expected: 入金の消込状態は一部消込・消込済金額 60,000・版 2。消込 1 件（消込方法 手動）
 - id: UT-817
+  name: 残りを割り当てると、入金は消込済になる
   target:
     module: MD-06
     function: Receipt.allocate
@@ -27,6 +29,7 @@ items:
     割り当て: 請求 IV0000000002 に 40,000
   expected: 入金の消込状態は消込済・消込済金額 100,000・版 3
 - id: UT-818
+  name: 消込を取り消すと、入金と請求は元に戻る
   target:
     module: MD-06
     function: Receipt.cancel_allocation
@@ -39,6 +42,7 @@ items:
     消込: 1 件（有効・消込額 110,000・請求 IV0000000001）
   expected: 消込は取り消し、入金は未消込・消込済金額 0・版 3、請求の入金済金額 0・未入金
 - id: UT-819
+  name: 合計が入金額を超える割り当ては断る
   target:
     module: MD-06
     function: Receipt.allocate
@@ -52,6 +56,7 @@ items:
     割り当て: 請求 IV0000000001 に 60,000 と 請求 IV0000000002 に 40,001（合計 100,001）
   expected: ALLOCATION_OVER_RECEIPT（入金の残りを超えています。請求書ごとの消込額を入金の残りの中で割り当ててください）。消込 0 件、入金は未消込のまま
 - id: UT-820
+  name: 請求の残りを超える割り当ては断る
   target:
     module: MD-06
     function: Receipt.allocate
@@ -65,6 +70,7 @@ items:
     割り当て: 請求 IV0000000003（請求の残り 30,000）に 30,001
   expected: ALLOCATION_OVER_INVOICE（請求の残りを超えています）。消込は増えない、入金は一部消込のまま
 - id: UT-821
+  name: 残りの無い入金には、割り当てられない
   target:
     module: MD-06
     function: Receipt.allocate
@@ -78,6 +84,7 @@ items:
     割り当て: 請求 IV0000000004 に 1
   expected: ALLOCATION_OVER_RECEIPT。消込は増えない、入金は消込済のまま
 - id: UT-822
+  name: 取り消した請求には、消し込めない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -91,6 +98,7 @@ items:
     割り当て: 請求 IV0000000005（状態 取り消し）に 50,000
   expected: INVOICE_NOT_ISSUED（発行していない請求書です）。消込 0 件、請求は取り消しのまま
 - id: UT-823
+  name: 入金の残りを超える消込は受け付けない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -104,6 +112,7 @@ items:
     割り当て: 請求 IV0000000006 に 30,001
   expected: 422 ALLOCATION_OVER_RECEIPT。消込は増えない
 - id: UT-824
+  name: 請求金額を超える消込は受け付けない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -117,6 +126,7 @@ items:
     割り当て: 請求 IV0000000007（請求金額 80,000・入金済金額 0）に 80,001
   expected: 422 ALLOCATION_OVER_INVOICE。消込 0 件
 - id: UT-825
+  name: 発行していない請求には消し込めない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -130,6 +140,7 @@ items:
     割り当て: 請求 IV0000000008（状態 締め確定）に 50,000
   expected: 422 INVOICE_NOT_ISSUED。消込 0 件
 - id: UT-826
+  name: 請求が使用中で待てないと、消込を戻す
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -145,6 +156,7 @@ items:
     前提: 請求 IV0000000001 の行を入金明細取込が取ったまま 5 秒を過ぎる
   expected: 503 LOCK_TIMEOUT。ロールバックし、消込 0 件・請求の入金済金額は変えない
 - id: UT-827
+  name: ほかの人が先に更新した入金の消込は断る
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -161,6 +173,7 @@ items:
     割り当て: 請求 IV0000000001 に 50,000
   expected: 409 VERSION_CONFLICT。消込 0 件、入金は版 3 のまま
 - id: UT-828
+  name: 取り消し済の消込は、もう一度取り消せない
   target:
     module: MD-18
     function: AllocateReceipt.cancel
@@ -173,6 +186,7 @@ items:
     消込: AL0001（状態 取り消し）
   expected: 422 ALLOCATION_ALREADY_CANCELLED（この消込はもう取り消しています）。入金・請求の金額は変えない
 - id: UT-829
+  name: 請求が使用中で待てないと、消込を取り消さない
   target:
     module: MD-18
     function: AllocateReceipt.cancel
@@ -186,6 +200,7 @@ items:
     前提: 請求 IV0000000001 の行をほかの取り込みが取ったまま 5 秒を過ぎる
   expected: 503 LOCK_TIMEOUT。ロールバックし、消込は有効のまま
 - id: UT-830
+  name: ほかの人が先に更新した消込の取り消しは断る
   target:
     module: MD-18
     function: AllocateReceipt.cancel
@@ -201,6 +216,7 @@ items:
     画面で読んだ版: 3
   expected: 409 VERSION_CONFLICT。消込は有効のまま
 - id: UT-831
+  name: 消込額 0 は受け付けない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -215,6 +231,7 @@ items:
     割り当て: 請求 IV0000000001 に 0
   expected: 400 VALIDATION_ERROR（入力に誤りがあります。印の付いた欄を直してください）。消込 0 件
 - id: UT-832
+  name: 消込額 1 で消し込める
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -228,6 +245,7 @@ items:
     割り当て: 請求 IV0000000001 に 1
   expected: 消込 1 件（消込額 1）。入金は一部消込・消込済金額 1
 - id: UT-833
+  name: 同じ消込を 2 回送っても、消込は 1 件だけ
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -240,6 +258,7 @@ items:
     操作: 同じ受付の番号・同じ割り当て（請求 IV0000000001 に 50,000）を 2 回送る
   expected: 消込は 1 件だけ。2 回目は 1 回目の結果（入金の版 2）を返す
 - id: UT-834
+  name: 移行した残高の請求にも、入金を消し込める
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -251,6 +270,7 @@ items:
     割り当て: 請求 MG0000000001（請求区分 移行残高・状態 発行確定・請求金額 50,000）に 30,000
   expected: 消込 1 件。請求の入金済金額 30,000・一部入金、残りの 20,000 は売掛に残る
 - id: UT-835
+  name: 請求番号が空の消込は受け付けない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -263,6 +283,7 @@ items:
     割り当て: 請求書番号 空・消込額 50,000
   expected: 400 VALIDATION_ERROR。消込 0 件
 - id: UT-836
+  name: 営業事務は、入金を消し込めない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -275,6 +296,7 @@ items:
     呼ぶ API: API-075 入金消込
   expected: 403 FORBIDDEN。消込 0 件
 - id: UT-845
+  name: 消込を全部取り消すと、入金は未消込に戻る
   target:
     module: MD-06
     function: Receipt.cancel_allocation
@@ -287,6 +309,7 @@ items:
     消込: AL0010（有効・消込額 60,000・請求 IV0000000001）を取り消す
   expected: 消込 AL0010 は取り消し、入金は未消込・消込済金額 0・版 3、請求 IV0000000001 の入金済金額は 60,000 減る
 - id: UT-846
+  name: 2 件のうち 1 件を取り消すと、一部消込に戻る
   target:
     module: MD-06
     function: Receipt.cancel_allocation
@@ -300,6 +323,7 @@ items:
   expected: 消込 AL0012 は取り消し・AL0011 は有効のまま、入金は一部消込・消込済金額 60,000・版 4、請求 IV0000000002 の入金済金額は 40,000 減る
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-967
+  name: 処理中の消込を送り直すと、二重にしない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -317,6 +341,7 @@ items:
     受付記録: 同じ受付の番号・経理の利用者・API-075 の行が受付状態 処理中（受付日時は 10 秒前）
   expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、消し込まない。2 回目で消込は増えず、請求の入金済金額も増えない
 - id: UT-968
+  name: 同じ受付番号で消込額が違えば断る
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -333,6 +358,7 @@ items:
     2 回目: 同じ受付の番号で請求 IV0000000001 に 60,000
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、消込は 1 件・消込額 50,000、請求 IV0000000001 の入金済金額は 50,000 のまま
 - id: UT-969
+  name: 操作記録を残せない消込は、全部戻す
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -351,6 +377,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで消込 0 件・入金は未消込・版 1、請求の入金済金額は変えない。受付記録の処理中の行は消え 0 件になる。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
 - id: UT-970
+  name: 操作記録を残せない消込の取り消しは戻す
   target:
     module: MD-18
     function: AllocateReceipt.cancel
@@ -368,6 +395,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで AL0012 は有効・入金は消込済金額 100,000・版 3、請求 IV0000000002 の入金済金額は変えない
 # ---- 2026-12-24 改訂の 5 回目（DC-193・194）
 - id: UT-1559
+  name: 操作記録を残せないと、入金の中身を返さない
   target:
     module: MD-18
     function: AllocateReceipt.get
@@ -385,6 +413,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）。振込依頼人名を含む中身は返さない
 # ---- 2026-12-31 改訂（入力の誤り VALIDATION_ERROR を機能のエラーに足したのに合わせた分）
 - id: UT-1654
+  name: 消込の取消の理由は、1〜200 字でなければ断る
   target:
     module: MD-18
     function: AllocateReceipt.cancel
@@ -401,6 +430,7 @@ items:
     取消の理由: 空・200 字・201 字の 3 とおり
   expected: 空と 201 字は 400 VALIDATION_ERROR（入力に誤りがあります。印の付いた欄を直してください）で、消込は有効・入金は版 2 のまま。200 字は 200 を返し、消込は取り消し・入金は版 3
 - id: UT-1655
+  name: 誤った行が混じる消込は、1 件も登録しない
   target:
     module: MD-18
     function: AllocateReceipt.execute
@@ -420,6 +450,7 @@ items:
   expected: 1 回目は 400 VALIDATION_ERROR で、正しい行の分も含めて消込 0 件・入金は未消込・版 1 のまま、受付記録の処理中の行は残らない。2 回目は 201 を返し、消込 2 件・入金の消込済金額 50,001・一部消込・版 2
 # ---- 2026-12-31 改訂（割り当ては 1 行以上。DC-221）
 - id: UT-1669
+  name: 割り当てが 0 行の消込は受け付けない
   target:
     module: MD-18
     function: AllocateReceipt.execute

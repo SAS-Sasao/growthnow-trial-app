@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-799
+  name: 請求番号と金額が合う入金は、自動で消し込む
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -17,6 +18,7 @@ items:
     請求: IV0000000001（発行確定・未入金・請求金額 110,000）
   expected: 自動で消し込む。消込 1 件（消込方法 自動・状態 有効・消込額 110,000）、請求の入金済金額 110,000・入金済、入金の消込状態 消込済
 - id: UT-800
+  name: 番号も名義も当たらない入金は、消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -31,6 +33,7 @@ items:
     入金額: 110000
   expected: 消し込まない。消込 0 件、入金は未消込のまま一覧に出す
 - id: UT-801
+  name: 請求番号が 2 つある入金は消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -44,6 +47,7 @@ items:
     入金額: 220000
   expected: 消し込まない。消込 0 件、入金は未消込
 - id: UT-802
+  name: 請求より 1 円少ない入金は消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -58,6 +62,7 @@ items:
     請求: IV0000000001（発行確定・未入金・請求金額 110,000）
   expected: 消し込まない。消込 0 件、入金は未消込、請求は未入金のまま
 - id: UT-803
+  name: 締め確定の請求への入金は消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -71,6 +76,7 @@ items:
     請求: IV0000000001（状態 締め確定・未入金・請求金額 110,000）
   expected: 消し込まない。消込 0 件、入金は未消込
 - id: UT-804
+  name: 取り消した請求への入金は消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -84,6 +90,7 @@ items:
     請求: IV0000000009（状態 取り消し・請求金額 110,000）
   expected: 消し込まない。消込 0 件、入金は未消込
 - id: UT-805
+  name: 入金済の請求への入金は消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -97,6 +104,7 @@ items:
     請求: IV0000000010（発行確定・入金済・請求金額 110,000）
   expected: 消し込まない。消込 0 件、入金は未消込、請求の入金済金額は 110,000 のまま
 - id: UT-806
+  name: 無い請求番号の入金は、消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -111,6 +119,7 @@ items:
     入金額: 110000
   expected: 消し込まない。消込 0 件、入金は未消込
 - id: UT-807
+  name: 請求より 1 円多い入金は消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -124,6 +133,7 @@ items:
     請求: IV0000000001（発行確定・未入金・請求金額 110,000）
   expected: 消し込まない（多い）。消込 0 件、入金は未消込
 - id: UT-808
+  name: 自動で消し込んだ入金は、消込済になる
   target:
     module: MD-06
     function: Receipt.apply_auto_allocation
@@ -136,6 +146,7 @@ items:
     請求: IV0000000001（発行確定・未入金・請求金額 110,000）
   expected: 入金の消込状態は消込済・消込済金額 110,000
 - id: UT-809
+  name: 取り込み済と同じ入金ファイルは断る
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -150,6 +161,7 @@ items:
     受付の番号: 7f1c0b0e-0000-4000-8000-000000000072
   expected: 409 FILE_ALREADY_IMPORTED（取り込み済みのファイルです）。入金は増えない
 - id: UT-810
+  name: 入金額の列が無いファイルは取り込まない
   target:
     module: MD-25
     function: BankStatementReader.read
@@ -163,6 +175,7 @@ items:
     ファイル: nyukin_20271102.csv（入金額の列が無い）
   expected: 422 FILE_FORMAT_ERROR（ファイルの形が違います。銀行から取り直してください）。入金 0 件
 - id: UT-811
+  name: 請求が使用中で待てないと、取込を全部戻す
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -177,6 +190,7 @@ items:
     前提: 請求 IV0000000001 の行を入金消込（経理）が取ったまま 5 秒を過ぎる
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）。ファイル全部をロールバックし、入金 0 件・消込 0 件
 - id: UT-812
+  name: 使用済の受付番号で別のファイルは断る
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -190,6 +204,7 @@ items:
     ファイル: nyukin_20271105.csv
   expected: 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）。入金 0 件
 - id: UT-813
+  name: 受付の記録を残せないと、入金を取り込まない
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -202,6 +217,7 @@ items:
     前提: 受付の記録を書けない
   expected: ロールバックする。入金 0 件・消込 0 件・請求の入金済金額は変えない
 - id: UT-814
+  name: 入金を取り込み、消し込めた件数を返す
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -212,6 +228,7 @@ items:
     ファイル: nyukin_20271107.csv（30 行・自動で消し込める 20 行・合わない 10 行）
   expected: 取り込んだ 30・自動で消し込んだ 20・合わずに残った 10 を返す。入金 30 件（消込済 20・未消込 10）
 - id: UT-815
+  name: 営業事務は、入金明細を取り込めない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -225,6 +242,7 @@ items:
   expected: 403 FORBIDDEN。入金 0 件
 # ---- 2026-12-21 改訂（DC-082・DC-084。U1・TC2 の抜け）
 - id: UT-965
+  name: 処理中の取込を送り直すと、二重に取り込まない
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -241,6 +259,7 @@ items:
     受付記録: 同じ受付の番号・経理の利用者・API-072 の行が受付状態 処理中（受付日時は 30 秒前）
   expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、取り込まない。2 回目で入金・消込・連携記録は増えない
 - id: UT-966
+  name: 操作記録を残せない入金の取込は、全部戻す
   target:
     module: MD-18
     function: ImportReceiptStatements.execute
@@ -259,6 +278,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで入金 0 件・消込 0 件・請求の入金済金額は変わらず・連携記録 0 件。受付記録の処理中の行は消え 0 件になり、同じ受付の番号で取り込み直せる。ログに重さ ERROR で 1 件残し、監視（AR-15）が情報システム部へ知らせる
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1330
+  name: 入金の検索は、1,000 件を超えると返さない
   target:
     module: MD-18
     function: AllocateReceipt.search
@@ -274,6 +294,7 @@ items:
     該当件数: 1,001 件
   expected: 422 RESULT_LIMIT_OVER（メッセージ「条件に合う入金が 1,000 件を超えました。条件を絞ってください」）を返し、一覧は返さない
 - id: UT-1331
+  name: 名義と金額が 1 件だけ合えば、自動で消し込む
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -289,6 +310,7 @@ items:
     請求: 請求先 B000000001（振込名義カナ「カクウソウゴウビヨウイン」）の発行確定・未入金の請求は IV0000000001（110,000）と IV0000000002（55,000）
   expected: IV0000000001 に自動で消し込む。消込 1 件（消込方法 自動・消込額 110,000）、請求は入金済、入金は消込済
 - id: UT-1332
+  name: 同じ金額の請求が 2 件あれば、消し込まない
   target:
     module: MD-06
     function: AutoMatchPolicy.decide
@@ -306,6 +328,7 @@ items:
   expected: 消し込まない。消込 0 件、入金は未消込
 # ---- 2026-12-24 改訂の 5 回目（DC-193・194）
 - id: UT-1558
+  name: 操作記録を残せないと、入金の一覧を返さない
   target:
     module: MD-18
     function: AllocateReceipt.search
