@@ -4,6 +4,7 @@
 #   ジョブの名前 shipment-archive
 items:
 - id: UT-221
+  name: 出荷日が 5 年を過ぎた実績だけを保管に移す
   target: {module: MD-14, function: ImportShipments.archive}
   fn: [FN-017]
   technique: 同値分割
@@ -11,6 +12,7 @@ items:
   input: {基準日: 2027-04-05, 出荷実績明細: SD-1001（出荷日 2021-03-15）と SD-2001（出荷日 2023-06-01）}
   expected: SD-1001 だけ保管出荷実績 1 行（元の出荷実績明細 ID SD-1001・医療機関名・商品名・ロット番号 LOT-Z001・使用期限を写す）を作る。SD-2001 は移さない。ジョブの記録は移した件数 1
 - id: UT-222
+  name: 移した実績は、流し直しても二重に移さない
   target: {module: MD-14, function: ImportShipments.archive}
   fn: [FN-017]
   technique: 同値分割
@@ -18,6 +20,7 @@ items:
   input: {基準日: 2027-04-05, 保管出荷実績: SD-1001 の行がもうある, 起こすこと: 同じジョブをもう 1 度流す}
   expected: 元の出荷実績明細 ID の一意の制約で SD-1001 を 2 度作らない。保管出荷実績は 1 行のまま、移した件数 0
 - id: UT-223
+  name: 前の回が終わっていないと、移さず次の回に回す
   target: {module: MD-14, function: ImportShipments.archive}
   fn: [FN-017]
   technique: エラー
@@ -26,6 +29,7 @@ items:
   input: {ジョブのロック shipment-archive: 前の回が持ったまま, 起動: 今の回}
   expected: 今の回は何もせず終わる。保管出荷実績は増えない（次の回に移す）
 - id: UT-224
+  name: 移す途中で失敗した月は、全部戻して知らせる
   target: {module: MD-14, function: ImportShipments.archive}
   fn: [FN-017]
   technique: エラー
@@ -34,6 +38,7 @@ items:
   input: {基準日: 2027-04-05, 移す月: 2021-03（出荷実績明細 120 行）, 起こすこと: 80 行目を作るところで DB のエラー}
   expected: 2021-03 の分をロールバックし保管出荷実績は 0 行。情報システム部へ「出荷実績を保管へ移せませんでした」を 1 通知らせる。流し直すと 2021-03 の 120 行を移す
 - id: UT-225
+  name: 締めで請求済にした実績は、取り消すと未請求に戻る
   target: {module: MD-02, function: Shipment.mark_billed}
   fn: [FN-017]
   technique: 状態遷移
@@ -41,6 +46,7 @@ items:
   input: {出荷実績明細: SD-2001（請求状態 未請求）, 操作: 締めで請求済にする}
   expected: 請求状態が請求済になる。請求書を取り消すと未請求に戻る
 - id: UT-226
+  name: 請求状態に無い値は受け付けない
   target: {module: MD-02, function: Shipment.mark_billed}
   fn: [FN-017]
   technique: エラー
@@ -48,6 +54,7 @@ items:
   input: {出荷実績明細: SD-2001（請求状態 未請求）, 渡す請求状態: 保留（未請求・請求済のどちらでもない）}
   expected: 値の誤りの例外を投げ、請求状態は未請求のまま
 - id: UT-227
+  name: 医療機関の担当者には、出荷実績を返さない
   target: {module: MD-28, function: InternalRouter.get_shipments}
   fn: [FN-017]
   technique: 権限
@@ -58,6 +65,7 @@ items:
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、出荷実績を返さない。qa01（品質保証・薬事）なら 200
 # ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
 - id: UT-1069
+  name: 移行で入れた行と、移した行は重複と見ない
   target: {module: MD-14, function: ImportShipments.archive}
   fn: [FN-017]
   technique: 同値分割
