@@ -7,7 +7,7 @@ roots: [src, db, docker, seeds, .devcontainer, .github/workflows, compose.yaml, 
 trim: [src/growthnow_trial/, src/]   # 表に出すパスの頭から省く文字（長い方が先）
 
 skip:   # 載せない物と理由
-  - {glob: tests/docs/**, reason: 文書の用語の確かめ（プログラムの試験でない）}
+  - {glob: tests/docs/**, reason: 文書の用語確認（プログラムの試験でない）}
   - {glob: bk/**, reason: 前の仕組みの写し（参照だけ）}
   - {glob: '**/.gitkeep', reason: 空のフォルダを残すための印}
   - {glob: docker/README.md, reason: 説明の文書}
