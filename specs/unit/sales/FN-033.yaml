@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-699
+  name: 医療機関の担当者には、社内の照会を返さない
   target:
     module: MD-28
     function: InternalRouter.get_institution
@@ -19,6 +20,7 @@ items:
     要求: GET /api/internal/institutions/H000000001（社内向けの医療機関の照会 API-039。自分の医療機関でも同じ）
   expected: 401 UNAUTHENTICATED を返し（拒否の操作記録は残さない）、医療機関の情報を返さない
 - id: UT-700
+  name: 営業には、担当の医療機関だけを返す
   target:
     module: MD-19
     function: MaintainMedicalInstitution.search
@@ -30,6 +32,7 @@ items:
     条件: 名前に「架空」を含む（該当 5 件）
   expected: 2 件（H000000001・H000000003）だけ返す
 - id: UT-701
+  name: 移行の投入を流し直しても、医療機関は重ならない
   target:
     module: MD-23
     function: ImportMigrationData.load

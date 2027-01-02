@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-652
+  name: 締めた請求から、返品を引いた売上仕訳を作る
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -14,6 +15,7 @@ items:
     請求: IV0000000001（税区分 T010・税率 10% の明細。出荷 2027-10-20 の税抜 100,000 と返品日 2027-10-20 の返品の明細 税抜 -5,000、請求税額 9,500）
   expected: 売上仕訳 1 件（仕訳区分 売上・税区分 T010・税率 10%・計上日 2027-10-20・税抜 95,000・消費税 9,500・送信状態 未送信）。CSV 1 本（12 項目・Shift_JIS）を送信待ちに入れる
 - id: UT-653
+  name: 締めが終わる前は、売上仕訳を作らない
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -26,6 +28,7 @@ items:
     締め: CL0000000001（処理状態 実行中）
   expected: CLOSING_NOT_FINISHED で作らずに終わる。売上仕訳 0 件・送信待ち 0 件
 - id: UT-654
+  name: 前の回が動いていると、売上仕訳を作らない
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -38,6 +41,7 @@ items:
     前提: 売上仕訳作成の前の回がまだ動いている（ジョブのロックを取れない）
   expected: LOCK_TIMEOUT で何もせず終わる。売上仕訳 0 件
 - id: UT-655
+  name: 会計の税区分が未登録なら、仕訳を 1 件も作らない
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -51,6 +55,7 @@ items:
     前提: 税区分 T099 に会計税区分コードが無い（請求 1 件が T099 を含む）
   expected: MASTER_NOT_FOUND。その締めの売上仕訳 0 件・CSV 0 本（ロールバック）、経理と情報システム部へ知らせ 1 件
 - id: UT-656
+  name: 仕訳の作成を流し直しても、仕訳は増えない
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -63,6 +68,7 @@ items:
     操作: 売上仕訳作成を流し直す
   expected: 売上仕訳は 120 件のまま（請求 × 計上日 × 税区分 × 税率 × 仕訳区分の一意で作り足さない）。CSV は同じ名前で置き直し 1 本
 - id: UT-657
+  name: 営業事務は、請求書を出し直せない
   target:
     module: MD-21
     function: AuthorizeRequest.check
@@ -77,6 +83,7 @@ items:
   expected: 403 FORBIDDEN。取り消しの売上仕訳・出し直しの請求とも 0 件
 # ---- 2026-12-21 改訂（DC-069。TC2 の抜け）
 - id: UT-930
+  name: 会計へ送った後の流し直しは、何も作り直さない
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -95,6 +102,7 @@ items:
   expected: 売上仕訳を作り直さず、CSV も置き直さずに終わる（流し直しのジョブ記録は正常終了・結果内容に「この締めの売上仕訳はもう送りました」）。売上仕訳は 120 件・送信済のまま、送信待ちの行は増えない
 # ---- 2026-12-24 改訂（仮置きの答えと足した異常系・境界値）
 - id: UT-1318
+  name: 税率の違う出荷は、売上仕訳を分ける
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -109,6 +117,7 @@ items:
     請求: IV0000000002（出荷日 2027-09-30 の税抜 100,000・税率 10.0% と 2027-10-01 の税抜 100,000・税率 12.0%。税区分 T010）
   expected: 売上仕訳 2 件。計上日 2027-09-30・T010・税率 10.0%・税抜 100,000・消費税 10,000 と、計上日 2027-10-01・T010・税率 12.0%・税抜 100,000・消費税 12,000
 - id: UT-1319
+  name: 返品の仕訳は返品日で、元の税率を使って作る
   target:
     module: MD-17
     function: CreateSalesJournal.run
@@ -123,6 +132,7 @@ items:
     請求: IV0000000003（返品日 2027-10-05・税抜 -10,000。元の出荷日 2027-09-30）
   expected: 売上仕訳 1 件。計上日 2027-10-05（返品日）・税率 10.0%（元の出荷日の税率）・税抜 -10,000・消費税 -1,000
 - id: UT-1320
+  name: 仕訳を作る前の取り消しは、取消の仕訳を作らない
   target:
     module: MD-17
     function: CloseBilling.cancel_invoice

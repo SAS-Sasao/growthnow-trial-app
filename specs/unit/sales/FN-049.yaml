@@ -2,6 +2,7 @@
 # 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
 items:
 - id: UT-1352
+  name: 未登録の年の暦は、土日を休みにして返す
   target:
     module: MD-19
     function: MaintainBusinessCalendar.get
@@ -16,6 +17,7 @@ items:
     物流センター: '0001'
   expected: 物流センター 0001 の 2030 年の全部の日（365 日）を返す。どの日も版なしで is_default が真。営業日は月〜金が真・土日が偽。画面は「この年の暦はまだ登録されていません。既定の営業日を出しています。違う日を直して保存してください」を出す
 - id: UT-1353
+  name: 祝日を保存すると、営業日の暦に 1 行できる
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -29,6 +31,7 @@ items:
     日: 2028-01-01（営業日 いいえ・祝日名「元日」・版なし〈行が無い〉）
   expected: 200 を返し、営業日カレンダーに 1 行（営業日 いいえ・祝日名「元日」）ができる。操作記録 1 件
 - id: UT-1354
+  name: 選んだ年の外の日は保存しない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -46,6 +49,7 @@ items:
     日: 2029-01-01（年の外）
   expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）。0 行のまま
 - id: UT-1355
+  name: 祝日名は 40 字まで保存できる
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -60,6 +64,7 @@ items:
     祝日名: 40 字と 41 字の 2 とおり
   expected: 40 字は保存できる。41 字は 400 VALIDATION_ERROR で何も保存しない
 - id: UT-1356
+  name: マスタに無い物流センターの稼働日は保存できない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_center_days
@@ -75,6 +80,7 @@ items:
     物流センター: 9999（マスタに無い）
   expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）。0 行のまま
 - id: UT-1357
+  name: 物流部は、営業日の暦を直せない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -90,6 +96,7 @@ items:
     日: '2028-01-01'
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、営業日カレンダーは変えない。同じ利用者が API-109 でセンター稼働日を保存するのは通る
 - id: UT-1358
+  name: 情報システム部は、センターの稼働日を直せない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_center_days
@@ -105,6 +112,7 @@ items:
     日: '2028-01-08'
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、センター稼働日は変えない
 - id: UT-1359
+  name: 1 日でも版が古ければ、暦を 1 日も変えない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -119,6 +127,7 @@ items:
     日: 2 日分（2028-01-01 は画面の版 1・今の版 1、2028-01-02 は画面の版 1・今の版 2）
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、2 日とも変えない
 - id: UT-1360
+  name: ほかの人が先に直した稼働日の保存は断る
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_center_days
@@ -134,6 +143,7 @@ items:
     日: 2028-01-08（画面の版 1・今の版 2）
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、稼働の値は変えない
 - id: UT-1361
+  name: 同じ保存を 2 回送ると、2 回目は断る
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -146,6 +156,7 @@ items:
     操作: 版 1 の 2028-01-01 を保存するボタンを 2 回続けて送る
   expected: 1 回目は 200 で版 2。2 回目は VERSION_CONFLICT で版 2 のまま（行は 1 つ）
 - id: UT-1362
+  name: 操作記録を残せない暦の保存は、全部戻す
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -161,6 +172,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、2 日とも変えない
 - id: UT-1363
+  name: 操作記録を残せない稼働日の保存は戻す
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_center_days
@@ -177,6 +189,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、センター稼働日は変えない
 # ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
 - id: UT-1444
+  name: 暦の行を既定に戻すと、行を消して既定で返す
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -190,6 +203,7 @@ items:
     利用者: 情報システム部（SH-06）
   expected: 2028-01-01 の行を消し、次の取得は版なし・is_default 真で返す。行の無い日は何もしない
 - id: UT-1445
+  name: 稼働日を既定に戻すと、行を消す
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_center_days
@@ -203,6 +217,7 @@ items:
     利用者: 物流部（SH-03）
   expected: センター稼働日の行を消し、既定（土曜は物流センターの土曜稼働）に戻る
 - id: UT-1446
+  name: 登録の無い土曜は、土曜稼働のセンターなら稼働
   target:
     module: MD-19
     function: MaintainBusinessCalendar.get
@@ -217,6 +232,7 @@ items:
     前提: 行が無い
   expected: 2028-01-08（土）は稼働、2028-01-09（日）は稼働しない。営業日カレンダーはどちらも休み
 - id: UT-1447
+  name: マスタに無い物流センターの暦は返さない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.get
@@ -231,6 +247,7 @@ items:
     物流センター: 9999（無い）
   expected: 422 MASTER_NOT_FOUND（メッセージ「マスタに無いコードです」）
 - id: UT-1448
+  name: 2 人が新しい日を保存すると、後の人は断る
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -245,6 +262,7 @@ items:
     操作: 2 人目が版なしで保存する
   expected: 409 VERSION_CONFLICT。1 人目の値のまま
 - id: UT-1565
+  name: 年の外の日は、既定に戻さず記録も残さない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.save_calendar
@@ -264,6 +282,7 @@ items:
   expected: 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）。2029-01-01 の行は消えずに残り、操作記録は増えない
 # ---- 2026-12-26 改訂（DC-208。対象の年の範囲）
 - id: UT-1648
+  name: 2000 年と 9999 年の暦は表示できる
   target:
     module: MD-19
     function: MaintainBusinessCalendar.get
@@ -281,6 +300,7 @@ items:
     物流センター: '0001'
   expected: どちらも 200。2000 は 366 日、9999 は 365 日を返す。行の無い日は既定の値で返す
 - id: UT-1649
+  name: 1999 年と 10000 年の暦は受け付けない
   target:
     module: MD-19
     function: MaintainBusinessCalendar.get
