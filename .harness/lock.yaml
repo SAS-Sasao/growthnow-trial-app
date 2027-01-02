@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
 harness_version: 0.11.1
-harness_commit: bd028d1d2a74dae64f2fc0d37f191c8f13d4b612
+harness_commit: 1772423744687593edbebe4bf1dbb37f64e0d5ed
 payload: app
 created: '2026-12-19'
 synced: '2027-01-03'
@@ -10,7 +10,7 @@ files:
   .claude/agents/data-architect.md: 090228a579e6577bc785493158b73747e123b19dd0904cadb3ea594e0fa021a5
   .claude/agents/design-reviewer.md: dfb96655f3679e1cb556d4d68b3e70025ccdc2a1a43f7158b780f1a2551d006c
   .claude/agents/doc-visualizer.md: cf22635cb07e48bd45b53ab4159ea1ae0267b6bc7c6eacb3dd2e67ff389ebd7f
-  .claude/agents/env-engineer.md: c6a1be18dc82da70a84b4cd11b138e28f2e14039a5247d16b132ff0782981196
+  .claude/agents/env-engineer.md: 72f5d9f787d693a84f5d23daf95025f4c219051a0afc5c2fae4b99014151d41c
   .claude/agents/estimator.md: cbaa6e365feb59ba05eaf71447357b74b8485b2cda5f601c2c19079999a63b48
   .claude/agents/evidence-reporter.md: 38e5c6e213ff05beca7e3e96263604b217fe8435446b103edb525da272e45569
   .claude/agents/fr-analyst.md: c2f30f573f65b8b1f05048f2dccbe8a2d3839c0277f2346f06c5a53b3d3c679e
@@ -36,7 +36,7 @@ files:
   .claude/agents/spec-challenger.md: 7006e87add117f51f99a8c98757bfb100d02ba9cff8e79a3b8004ff575de601c
   .claude/agents/spec-writer.md: 233c1712e4e4e7bfb3e65b34e2af55b7fb75d9a26e93d1b871244d78d7207602
   .claude/agents/stakeholder-analyst.md: 40a3ba7b84ced65d56172500327916cfdaed35f34a23fc9c543a6b72815370fb
-  .claude/agents/system-architect.md: 4c096dc48e25187a776f496742263d0e4e9c131530b056266da67ca1b23e7852
+  .claude/agents/system-architect.md: 9bee1439dbbe10c78f3199eec70499e88188934e6dfdc1e5ea2adf9d32f00e4b
   .claude/agents/test-designer.md: 73d9f5ffc176a04117ba89d7995ec8f4bc792c8934d58cfb695c053e305a0bcf
   .claude/agents/test-planner.md: 45dc993171a6de22411a4c21ff25a1ad6e02df59078aac6301f6890945f2ae86
   .claude/agents/test-writer.md: b59296fa4810075d2277f1ba12788e942d06422d4dda247a65b4a8f0c0bc807e
@@ -76,26 +76,27 @@ files:
   .claude/rules/security.md: c4e7173c0e65960139784eb2ab41e6605e7005f86aab8c05dda7ae7922cadf73
   .claude/rules/spec-anchor.md: 76153629d846da025b748ef83ddedd2d34b07d929890d5cec3e79daff81c9067
   .claude/rules/spec-writing.md: 3b75222cd13ca0356f29bb8502514e6ca1a1f0943fba59c02781e285b249ea5b
-  .claude/rules/tech-stack.md: 9f48927a319537cbb4b9502d2076abbadfe877f95695c503fb58a36463dfa5f8
+  .claude/rules/tech-stack.md: 01aac7c3fcfa538f7fd0ca9e2bef3d29438370ef1ce2b86906e686c11b518bbc
   .claude/rules/testing.md: 39c8cd65788a5d4ab7863f851f09287bb2352d7c5c6e4d84c0635c8ad7890970
   .claude/rules/ui.md: d74ea23da8367140049210eb5b5d977c8f25c01cee9a2cbaa3ee6e4b6dd2495a
   .claude/settings.json: 6e20699b6bdd15bd636366170be3f2a29ae80ba06180a4c2f14293700e52d046
   .claude/skills/build-loop/SKILL.md: 4b2b0ab20fb4fdfa3548d3eebc4bcac102d5c6295038d897f25782361364a4d3
-  .claude/skills/build-loop/references/evidence.md: 77e3e49e4a7850529f814535332c03b6205b1ec5d87130bed6f90aa871ff87bb
+  .claude/skills/build-loop/references/evidence.md: 1d2e22162110ee63021985378239d6fc233e21f0bd2c8dcbdd77a0aeb5a522ac
   .claude/skills/build-loop/references/scope.md: ba783314b7add9f7e54e4f343e821c7d1e899d39645106fa4db01ed07c826b9d
   .claude/skills/build-loop/references/skeleton.md: e690eddad76a135fcb7e04d3e4fe26c5a4f70f6abf33c05952c2fe52ada21a55
   .claude/skills/customer-docs/SKILL.md: 5286a760f7111e3d1902dac15c20179274662db453d761520c5c7554a91691c9
   .claude/skills/customer-docs/references/deliverable-types.md: 0b82ef9d51df0f41d2cfea0c7645c3c51b6d592a682110ff6b1872f15bce71f1
   .claude/skills/customer-docs/references/slide-points.md: aad1d428fb23e9a760cd76e2b9a67bbcc283afda7535449401d6af2f66e8c1f4
   .claude/skills/design-docs/SKILL.md: 9bd68cb91ea74447110c92fbd319d4bfb4d6444b75b65872d31d99b0b76a7b08
-  .claude/skills/design-docs/references/schemas.md: 09994f6747be389b957c9160935bbd23b41fbce5ed4ba06f4bf1c0991b12bd28
-  .claude/skills/design-team/SKILL.md: 38da07b1debe9b4cb301a00d35c473bbe885a7cb78a2d2133820e88067870eff
+  .claude/skills/design-docs/references/schemas.md: fe870d776afe459a5cb7ff9db140aa034d8080ad8a7e8ed90f8658a488023117
+  .claude/skills/design-team/SKILL.md: 62293b490b0773451b90db03f22d2c4e2c22ab022e023fe11e7ea4c5f03f4f2b
   .claude/skills/doc-import/SKILL.md: d15789dcf499b10e14f28c1e9e62bffb2b46b522a8b5d03a7a0501ad9cdbc314
   .claude/skills/doc-import/references/review-sheet.md: bfe689eb4f1c2e1f355cb47ff5429aa10ce342a5967ce8081634378d4ca48a24
   .claude/skills/doc-render/SKILL.md: 9f7b4c6f9fd61f66af0114a42a315a2a13087ce69fed9da4e6638fd8635f0179
   .claude/skills/doc-talk/SKILL.md: c74cc22e740c3abac700833352cd6486e62c4d6160a0a5734927fed2f40fc87e
-  .claude/skills/env-setup/SKILL.md: 21d5a3829e139c6173fea052a16eb07d43f794a009b76fd3ab439b945e3b113f
-  .claude/skills/env-setup/references/components.md: 7bd8fbb57679b6db550dde5ea13c697885a6026ba84122976581c3434aeb322b
+  .claude/skills/env-setup/SKILL.md: 112d12304f87ac01ed3bf5fffbf2443a483b8e90e95fbab6a7511c1d7f202723
+  .claude/skills/env-setup/references/components.md: 07e19162ce8be00d2e4ef0a26e750900c3dbbd999e14a9d4f6f43759ddcf8ef2
+  .claude/skills/env-setup/references/setup-types.md: 6709dad62b06f95c4ec0304ef1a45cbe2624df053ab44199b55ba6ea6983c094
   .claude/skills/estimate/SKILL.md: e54a776bd43dfc61ae68bda44d818efbf27201522dbfd6eb124365d8b06f4875
   .claude/skills/feedback-intake/SKILL.md: 948401065c7a033e516c8c690bf7936cd8f9a242b30319b25c26c27118629581
   .claude/skills/lead/SKILL.md: 5eefaa89276b47a98814c89084fa976f5d1814f4cf194bbb7529de94a0c20ef9
@@ -111,11 +112,11 @@ files:
   .claude/skills/pj/SKILL.md: 9eb3b5aabafd6b8d5d32d31cd7109a7cc092a3bfd5ecfa4791ab884117b42c1e
   .claude/skills/pm-team/SKILL.md: 589d19b67ef6e6d2e9f402721602fcab7bbba611b627b0049b8ea1efddc52e1b
   .claude/skills/pm-team/references/questions.md: fa0ed062e769c9339364b2bb6677d74b77eb38e69d314111b17808a953d2ef1d
-  .claude/skills/poc/SKILL.md: e151abfc56a4cb463e05b7095b19346a6799ad9c302cfda293c7abee472387f2
+  .claude/skills/poc/SKILL.md: 3c85ada238782541a735f176633d20762f4fb9d3502de26827abe185da063b77
   .claude/skills/req-docs/SKILL.md: 8f1292ae6ec8d81d7433ef20868a5b8133f6b56bf26ffe8fc4b2b4517a2f3cb2
   .claude/skills/req-docs/references/schemas.md: 06c5a90155713aa5cdfcf7df7c187131a41e3d606bcbad748ea224304d91a878
   .claude/skills/req-extract/SKILL.md: 98062867f5d0eeecf64db21fdbfc699aaca12d75a45a0b1d64f263f257ac950d
-  .claude/skills/req-team/SKILL.md: a899319d2c3b7ad8ab3049d29652cf15df5164d3659ae1a7e6d4be1f2505f1e3
+  .claude/skills/req-team/SKILL.md: 38ff9d7a0ac1e05ac56cc70436d1050607695a194b0e8d751527cba82900cda5
   .claude/skills/req-team/references/subsystems.md: 891ca2a7aa61388d23912adedfbc3ded2f3b9fd04cba483adf7f86ddf0d0d57e
   .claude/skills/review/SKILL.md: ccf6c5f2747ef3168fc77f56c0569de8dbdf5f51034d43f76420fe3221753978
   .claude/skills/review/references/viewpoints.md: 3da58ad1f7fcef4f7dba1e034e865c28947ec14227c4dc9c82261584c1bf2a60
@@ -148,7 +149,7 @@ files:
   templates/blank/原本/docs/00-project/plan-reviews.yaml: b309f6fb37251d1ddc41d3e203f9b9d5f3d40a6062ab4500666538c601bf0070
   templates/blank/原本/docs/00-project/review-analysis.yaml: 2e593fbdd113b6a2e05bbb4ebb325e7046a3f35f8a54dae5887cd43141d07ffe
   templates/blank/原本/docs/00-project/revisions.yaml: c4d952fa1589b28eae82b61b9a8fe7da7702f96a046730a644531f1ee7c3ea77
-  templates/blank/原本/docs/00-project/test-results.yaml: 64237874e49fa455d746fce26870fdd36a782ab08b19f0200f629995b245c992
+  templates/blank/原本/docs/00-project/test-results.yaml: 843596e6bccf688bd3f00ad76577a5c083245e99ed8b163050d829cca2be9cdd
   templates/blank/原本/docs/01-requirements/00-input/intake.yaml: b1827dfaea79386b13c245c401ec97483a264b9b4564e0b025b5e51f7ed7deb4
   templates/blank/原本/docs/01-requirements/00-input/legacy-assets.yaml: 55d69cc311629709086e36a1af491060e771c1ab01edefc0170c0fbbaa7be81c
   templates/blank/原本/docs/01-requirements/00-input/legacy-spec.yaml: 4fb41067be8e54ef102987930367d2a4a9476a4cadfe048be7f56e75d5f8faac
@@ -396,7 +397,7 @@ files:
   tests/tools/specs/program_list.yaml: e4403988b1ab161489a531d917773c3cac14dc42317a98a6c2e2436748aa6d01
   tests/tools/specs/stack.yaml: dd88a334b769bb928f6723cf79ebb1465de517b2375145fc6041acf55fd9a310
   tests/tools/specs/stack_core_words.yaml: 20f238c213f4e028a8eee37590f6b04c492fa271b5da593352ff088d7497345d
-  tests/tools/specs/stack_env.yaml: 6edd8cc7a8eaf2474b8299510fb05ac16bfffaa17f05fd9de1042a2f1b3b4ee0
+  tests/tools/specs/stack_env.yaml: 41547877af76122e6f33113987338b3aff2999efb9a09d77ab352461aaf70ba7
   tests/tools/specs/stack_guards.yaml: 702ebdd6ddab05d3cd41b16aaa8e90d4cd43a3cd7bded46adfdf48ae9b0a97f8
   tests/tools/specs/stack_launch.yaml: 8d486aef05a800ee3406352e96c2b14d5e39b79138e30e3370e601164ae0a450
   tests/tools/specs/stack_run.yaml: 60df419b3dac583d3796219e7d3076e8cf976f6be97397396c7b5ee30a83ebfc
@@ -470,6 +471,7 @@ files:
   tests/tools/test_evidence_counts.py: 81953e6fc7679fae01919955eee1e547c01d013ec9f3c03daf5aee9b041e2ed8
   tests/tools/test_evidence_gate.py: 6b86d64f378d0ad8e70b920c854f5126724acfce75fa101d396556f932b2b924
   tests/tools/test_evidence_names.py: 77f17ffffe1e177fa26808345e14f42320bbf0f71c0b0383aca6b7ae5e2d9ec0
+  tests/tools/test_evidence_real_output.py: 7936feb178806e1a0ce6f13206fd904768b6976536fcf12f7c7cab16e09e3484
   tests/tools/test_feedback_ledger.py: a3dbb4688289be5b3af81fc187b9241d098cd70153a79faa694cea560d6e3c0f
   tests/tools/test_figure_lint.py: e944dfe08d7db4440a5e63a27fdeedb3ec93185fbe848743f2a742d971244f57
   tests/tools/test_fit_comment.py: 2139426ffae05178d0ef8946d9bfe95944ee41585e3f8251100f38ceb86ea4a3
@@ -613,7 +615,7 @@ files:
   tests/tools/test_source_yaml_reuse.py: d0d30aa4563a9a03664ffafa4a5b80c3d98eeab3fe86b62a28bf872c3f5c0ca3
   tests/tools/test_spec_check.py: f2f84971b157adef2aa409c0827163bddb09da979599bcd7f083c26674d22bbe
   tests/tools/test_stack.py: fc4cd1d3a90eeddbcb5c4cd79163f62a6d09ee47df4d734309e117b841ae7224
-  tests/tools/test_stack_env.py: 756c120135fcd3bea405c6d7f97d72ebe61c6b6b0d3daf6f15286f0c9b2f6f33
+  tests/tools/test_stack_env.py: c757f84cf9ba0d11d1607f8100e69bb2f8002bf6f96718db1fd1e5bb10585104
   tests/tools/test_stack_guards.py: 3b8b9a04c3e9ca0456540a62623d5915acf9d155dfaabcc8e5fa87c21d3bb052
   tests/tools/test_stack_launch.py: 27ef5aadcbf747e6d8c802e6f8f66acf431247bd694fcac472746dc6bd6403c8
   tests/tools/test_stack_run.py: a3ca51ea701dfb537d3f5b2a6a3b879ea200d741f52aa2f76ae673e0057f59c5
@@ -702,9 +704,9 @@ files:
   tools/er_diagram.py: ff588271b84229ff727c38ebf33e9a7ae3e5936aaaff60035f0270817927e641
   tools/er_sheets.py: 3386b8a2ef08fc123d01763df03964e021c482b26d369bbd0426e717b3bd1ddd
   tools/estimate.py: 76ed02180a8b8066277f4e5e9ce99357fb58a51df86da95e01d7bf83ad633b4a
-  tools/evidence_book.py: c1369072d83b5d81ef9685a6f64fe94c9e2314f225fd592786797b26850858b6
-  tools/evidence_capture.py: ddf2ca45dd1cc215b73d117d6b76b4ffa663b9df9308e2cad9c2aff4806b8eaa
-  tools/evidence_leaks.py: f00149972f786f183cf095ae58e1170fd4963b85a82e0a8801d6dd466fc06ce1
+  tools/evidence_book.py: 7d4c9d963ac60a2584edf6ea650ac2eab94d47c25b1625386ea6eb6bde912220
+  tools/evidence_capture.py: 12ff9e6e4999a0f353d468fb757e5e1de93d8def03b12824945bde2bf0a2c6f4
+  tools/evidence_leaks.py: 4d16a560d03970aad07c4eb8feb06433c107a493b8a910d89cfa1cd5a2a3f763
   tools/feedback_ledger.py: f80a6e3064c70fb0a84acca6b114e0a44cfa140adffafa6c0f482e586c4f171e
   tools/fig_zoom.py: f050b11711d39556c7ccf247d9546a104c1bde4d64ed6942ee8771a9337ead00
   tools/figure_lint.py: 333b02e8d03fc7e18058aa69f62c0439c8bc12e9c4d257ecbfdc09c00042062b
@@ -777,7 +779,7 @@ files:
   tools/quote_cuts.py: b7f6cfca307ddad98251a2bb6224f1e0fe7acc59168ec10ddc084f3958e7d5e5
   tools/red_check.py: f6f17256eada539b038f40d70d1557d9f94c6891b668c3a7c0a8ed0caeed4036
   tools/refs.py: d525fb131274514d91f67a8de732aea12bdbebac98c0318c9064270f375448ac
-  tools/render.py: 704b0d66a73275e5ed29e873292109563e50c4dedfa59b8823faed51756516c8
+  tools/render.py: 1dc332e41977772185b00fadc9efca49309769934c3b03c64f0415f9808be1e5
   tools/render_forms.py: 7ad9d43b75feb8e3b4f467723b3bc337218231b3a290d2bfff418aa1b9819849
   tools/render_slides.py: 2586a32d1f77273ed2ac24c643bcc4d72d43fdb3457700654a0b00cb9a9d01ea
   tools/req_model.py: 1c530e5ff48a65d6025d16578fb41cd098f78e6d9c1d474f49f75947283b33cf
@@ -798,7 +800,7 @@ files:
   tools/stacks/definition.py: d2bec38b24fb8cdf1ae70772f3dcf4d5c0edf1ed0d3d06ddacbf515ad7719c1e
   tools/stacks/e2e-up.sh: de84b20f37ffc6b2f2ee696894ecfede3ebd449eb35dd6f8423ed74b8234d967
   tools/stacks/env/action.yml: 89de92a2576dced39257b34573ded38fa528d6a4a172417d017874fbf4c84a7d
-  tools/stacks/environment.py: 89c901d2f7caf0741f7fc62ece316fadd2f64b3a0613608dc666ce362d621e76
+  tools/stacks/environment.py: af0bf84d1f7ce519dadb1a7f84ea6978d7c5755738761851e65c64f53d85a5b7
   tools/stacks/guards.py: 0725550ac6356c0bb5da9bfe1881262cd988946fe5222d25251fc618891ae98b
   tools/stacks/launch.py: 5e4da216a12e3d6800ee495b065e5383eb596522620814ef8cc948d62ad57606
   tools/stacks/outside.py: 66880c392b58dfb071bb36a15ac03a89a17025a369aa5ad32dc3d0543744e915
