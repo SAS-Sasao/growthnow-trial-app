@@ -106,6 +106,34 @@ def test_時刻は画面と同じ日本時間で欄に収まる形にする():
         {"at": "2027-01-02 23:31:09.52159", "on": "2027-01-02", "n": 3, "memo": "x"}
 
 
+def test_登録と更新の共通の列は省き省いた事を実施の環境に書く():
+    module = load("evidence_recorder")
+    assert module.local_row({"id": 1, "created_by": "a", "updated_at": "b", "updated_program": "c", "version": 2}) == {"id": 1, "version": 2}
+    assert "created_" in module.SHOWN and "updated_" in module.SHOWN and "セッション" in module.SHOWN
+
+
+def test_ログインを確かめないパターンは使った時刻だけが動いたセッションを載せない():
+    chosen = load("evidence_recorder").chosen
+    names = {"session": "セッション", "app_user": "利用者"}
+    before = {"session": ([{"id": 1, "last_accessed_at": "a", "expires_at": "b", "version": 1}], 1), "app_user": ([{"id": 1}], 1)}
+    after = {"session": ([{"id": 1, "last_accessed_at": "c", "expires_at": "d", "version": 1}], 1), "app_user": ([{"id": 2}], 1)}
+    assert [e["table"] for e, _, _ in chosen(before, after, "登録できる", names, 200)] == ["app_user"]
+    assert [e["table"] for e, _, _ in chosen(before, after, "ログインできる", names, 200)] == ["session", "app_user"]
+    gone = {**after, "session": ([], 0)}
+    assert [e["table"] for e, _, _ in chosen(before, gone, "登録できる", names, 200)] == ["session", "app_user"]
+
+
+@pytest.mark.parametrize("opened, prepared, method, path, expected", [
+    (False, False, "POST", "/api/internal/users", (True, False)),          # 画面を開く前の登録は、前提のデータ
+    (True, False, "POST", "/api/internal/users", (False, True)),           # 開いた後の登録は、手順の操作
+    (True, True, "POST", "/api/internal/users", (True, False)),            # 準備の補助の中
+    (True, False, "GET", "/api/internal/users", (False, False)),
+    (True, False, "POST", "/api/auth/local/login", (False, False)),
+])
+def test_APIの呼び出しが前提か手順の操作か(opened, prepared, method, path, expected):
+    assert load("evidence_recorder").call_kind(opened, prepared, method, path) == expected
+
+
 @pytest.mark.parametrize("text, expected", [("利用者 1 件ができる", False), ("止めた利用者はログインできない", True),
                                             ("セッションは 0 行", True), ("ロックが解ける", True), ("仮のパスワード", True)])
 def test_ログインを確かめるパターンだけログインの行を載せる(text, expected):
