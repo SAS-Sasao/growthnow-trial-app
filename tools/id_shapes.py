@@ -159,6 +159,8 @@ TAG_ID = NOT_IN_METHOD + r"[A-Z]{2,3}-\d{2,3}"                                  
 CANDIDATE = r"C-[A-Z]{2,3}-\d{2,3}"                                                                # 採番前の問合せの候補
 CANDIDATE_LOOSE = r"C-[A-Z]{2,}-\d+"
 TEST_NAME_UT = r"(?<![A-Za-z])UT_?(\d+)"   # テストの関数の名前の中の UT 番号（test_UT_001_…。桁は決めない。input_1 は読まない）
+# コードの中の UT 番号（UT-001・UT_001・testUT001・ut_001。言語によらない。INPUT_12 と output_12 は読まない。tools/stacks）
+UT_IN_CODE = r"(?:(?<![A-Z0-9])UT[-_]?|(?<![A-Za-z0-9])ut[-_])(\d+)"
 
 # ---------------------------------------------------------------- 形の違う参照（spec_check の Y6）
 # 参照の項目の値が ID のつもりなのに形が違うと、どの検査も読まずに通る（SC-01a・SC01・SC－01・sc-01）
@@ -168,6 +170,29 @@ _SEP = r"[\s\-‐‑‒–—―−ー_.]"
 SHAPE_RE = re.compile(rf"(?<![A-Za-z0-9_]){NOT_IN_METHOD}(?:{CANDIDATE_LOOSE}|(?:{_KIND_ALT})-\d+)(?![A-Za-z0-9_])")
 # ID の書き損じに見える形（区切りが無いものは 2 桁以上だけ。EC2・Q3 のような語を拾わない）
 LOOSE_RE = re.compile(rf"{NOT_IN_METHOD}(?:C{_SEP}+)?(?:{_KIND_ALT})(?:{_SEP}+\d+|\d{{2,}})(?:[-_.]?[A-Za-z]{{1,3}})?", re.I)
+
+
+def opened(text: str, kinds: tuple[str, ...]) -> list[str]:
+    """文にある kinds の番号（出た順・重なりなし）。「API-086〜093」「PA-02〜06・13」も 1 つずつに開く。"""
+    one = "|".join(kinds)
+    run = re.compile(rf"(?<![A-Za-z0-9]){NOT_IN_METHOD}({one})-(\d+)((?:\s*[〜・、]\s*(?:(?:{one})-)?\d+(?![\d.]))*)")
+    out = []
+    for m in run.finditer(text):
+        kind, last = m[1], m[2]
+        out.append(f"{kind}-{last}")
+        for mark, other, n in re.findall(rf"([〜・、])\s*(?:({one})-)?(\d+)", m[3]):
+            kind = other or kind
+            if mark == "〜" and int(n) - int(last) < 200:
+                out += [f"{kind}-{x:0{len(last)}d}" for x in range(int(last) + 1, int(n) + 1)]
+            else:
+                out.append(f"{kind}-{n}")
+            last = n
+    return list(dict.fromkeys(out))
+
+
+def without_tail(text: str, kinds: tuple[str, ...]) -> str:
+    """文の終わりにある、番号だけの括弧（「受注の登録（FN-001・SC-02〜04）。」）を除く。"""
+    return re.sub(rf"\s*[(（](?:(?:{'|'.join(kinds)})-\d+|[\d・〜。、,~ ])+[)）](?=。?$)", "", text)
 
 
 def malformed(value: str, id_only: bool) -> bool:
@@ -186,3 +211,8 @@ def malformed(value: str, id_only: bool) -> bool:
     if not SHAPE_RE.search(v):
         return True
     return bool(LOOSE_RE.search(unicodedata.normalize("NFKC", SHAPE_RE.sub(" ", v))))
+
+# 値が番号だけか（テストの証跡で、伏せる語を含む名前の値を残すか決めるときに見る）。業務の番号（A000012・12）と、機械が付けた番号（数・UUID）
+_UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+CODE_VALUE = re.compile(rf"^(?:[A-Z]{{0,4}}-?[0-9]{{1,12}}|{_UUID})$", re.I)
+MACHINE_VALUE = re.compile(rf"^(?:[0-9]{{1,9}}|{_UUID})$", re.I)

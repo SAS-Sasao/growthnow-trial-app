@@ -8,7 +8,6 @@ import subprocess
 import sys
 
 HOOKS = pathlib.Path(__file__).resolve().parent
-LEAD_ACTIVE = ".claude/state/lead/active"   # 対話で /lead 任せる と言われた印（/lead 戻り で消す）
 LEAD_MARK = "[lead-guard]"                  # 案件リードの守りで止めた印（tools/lead_run.py が数える）
 
 
@@ -167,7 +166,8 @@ def test_locks():
 
 def lead_session(inp: dict) -> bool:
     """人がいない間の案件リードのセッションか（担当を含む）。人と話しているふつうのセッションは絞らない。"""
-    return os.environ.get("GROWTHNOW_LEAD") == "1" or (root(inp) / LEAD_ACTIVE).exists()
+    import after_bash
+    return os.environ.get("GROWTHNOW_LEAD") == "1" or after_bash.entrusted(str(root(inp)))
 
 
 def lead_config(inp: dict):
@@ -175,6 +175,16 @@ def lead_config(inp: dict):
     sys.path.insert(0, str(HOOKS.parent.parent / "tools"))
     import lead_authority
     return lead_authority, lead_authority.load(root(inp))
+
+
+def nobody(inp: dict) -> bool:
+    """聞いても答える人がいない実行か（判定は tools/lead_authority.py の 1 か所）。読めなければ、いないと見る。"""
+    try:
+        sys.path.insert(0, str(HOOKS.parent.parent / "tools"))
+        import lead_authority
+        return lead_authority.nobody(root(inp))
+    except Exception:
+        return True
 
 
 def who(inp: dict) -> str:
@@ -190,6 +200,8 @@ def who(inp: dict) -> str:
 def deny(reason: str) -> None:
     if os.environ.get("GROWTHNOW_LEAD") == "1" and not reason.startswith(LEAD_MARK):
         reason = f"{LEAD_MARK} {reason}"
+    import after_bash
+    reason += after_bash.older(str(root({})))
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                              "permissionDecisionReason": reason}}, ensure_ascii=False))
     sys.exit(0)

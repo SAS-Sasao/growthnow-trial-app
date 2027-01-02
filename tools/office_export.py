@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import uuid
+import pdf_guard
 
 TIMEOUT = 600
 
@@ -35,8 +36,14 @@ def _run(args, **kw):
     return subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=kw.pop("timeout", TIMEOUT), cwd=cwd, **kw)
 
 
-def _win_temp() -> tuple[str, pathlib.Path]:
+NO_WINDOWS = "Windows を呼べない（cmd.exe の返事が空。WSL の空きメモリーが足りないと起きる。ほかの重い処理が終わってからやり直す）"
+
+
+def _win_temp() -> tuple[str, pathlib.Path] | None:
+    """Windows の一時フォルダ（Windows の書き方, WSL の書き方）。Windows を呼べなければ None。"""
     r = _run(["cmd.exe", "/c", "echo %TEMP%"], timeout=60)
+    if not r.stdout.strip():
+        return None
     wt = r.stdout.strip().splitlines()[-1].strip()
     wl = _run(["wslpath", wt], timeout=60).stdout.strip()
     return wt, pathlib.Path(wl)
@@ -109,7 +116,9 @@ def measure_pptx(path: pathlib.Path) -> dict:
     path = pathlib.Path(path)
     if not shutil.which("powershell.exe"):
         return {"error": "Windows の PowerShell が見つからない（Windows の Office が無い環境では使えない）"}
-    wt, wl = _win_temp()
+    if (temp := _win_temp()) is None:
+        return {"error": NO_WINDOWS}
+    wt, wl = temp
     job = f"gn-office-{uuid.uuid4().hex[:8]}"
     wdir, ldir = f"{wt}\\{job}", wl / job
     ldir.mkdir(parents=True, exist_ok=True)
@@ -151,16 +160,21 @@ def _clear(out: pathlib.Path, stem: str) -> None:
                 p.unlink()
 
 
+@pdf_guard.guard()
 def _readable(pdf: pathlib.Path) -> bool:
     """1 頁以上ある PDF として開けるか。"""
     import pymupdf
     try:
-        with pymupdf.open(pdf) as doc:
-            return doc.page_count > 0
+        with pdf_guard.guard():
+            with pymupdf.open(pdf) as doc:
+                return doc.page_count > 0
+    except MemoryError:   # 開けない PDF と、メモリーが足りないのを分ける
+        raise
     except Exception:  # noqa: BLE001
         return False
 
 
+@pdf_guard.guard()
 def export(path: pathlib.Path, out: pathlib.Path, width: int = 1600, height: int = 900, dpi: int = 110, pngs: bool = True) -> dict:
     """path を本物の Office で PNG（と PDF）にして out に置く。pngs=False なら PDF だけ。返す: {"engine", "pdf", "pngs"} か {"error"}。"""
     path, out = pathlib.Path(path), pathlib.Path(out)
@@ -172,7 +186,9 @@ def export(path: pathlib.Path, out: pathlib.Path, width: int = 1600, height: int
     app = {".pptx": "PowerPoint", ".docx": "Word", ".xlsx": "Excel"}[ext]
     if not shutil.which("powershell.exe"):
         return {"error": "Windows の PowerShell が見つからない（Windows の Office が無い環境では使えない）"}
-    wt, wl = _win_temp()
+    if (temp := _win_temp()) is None:
+        return {"error": NO_WINDOWS}
+    wt, wl = temp
     job = f"gn-office-{uuid.uuid4().hex[:8]}"
     wdir, ldir = f"{wt}\\{job}", wl / job
     ldir.mkdir(parents=True, exist_ok=True)

@@ -52,6 +52,7 @@ model: opus
 1. `uv run python tools/phase_close.py check PH-n`（`--pr N`）で完了の条件を確かめる。要件定義のフェーズには、取り決めの指摘（PK1〜PK6）が 0 件で未合意の単位が無いという条件「取り決め」がある
 2. 満たしていない条件を PM に見せ、直す担当を呼ぶ。満たしたら `--apply` で台帳に書く（状態は承認待ち）
 3. **承認は人が行う**。人が承認した後に、人の指示で `uv run python tools/phase_close.py approve PH-n --by 会議体` を打つ（AI の判断で打たない）
+4. 計画の見直し（`docs/00-project/plan-reviews.yaml`）を始めた案件で、終わらない分を後のフェーズへ送るときは、`uv run python tools/plan_review.py propose` で新しい版の案を起こし、**足した作業 1 件ごとに元を書く**（`reviews` の最後の行の `added` の `from`）。前の作業の残りなら `["前の作業の uid"]`（ `plan_review.py origin 見直しの番号 --phase フェーズの名前` に出る）、元の作業が一覧に無ければ `[PH-3]`、残りでなければ `新しい作業`。どれか分からなければ、推して書かずに PM に聞く（`新しい作業` と書くと、承認の前でも前のフェーズの結果が変わる）。作業とフェーズの `uid` は道具が振るので、書かず、直さず、行を写して足すときは消す。フェーズを分けた・束ねた・無くしたとき、手順の名前を直した・減らしたときは、`propose` が `moved_phases`・`renamed_steps` に置く行の `to` に、今のフェーズか今の手順の名前を書く（分からなければ PM に聞く）。書いたら `plan_review.py check` で PV10〜PV14 が 0 件になったことを確かめる。書き方と例は [schemas.md](../req-docs/references/schemas.md) の「足した作業の元」「無くなったフェーズと手順」
 
 ## 4. 続き
 
@@ -60,7 +61,7 @@ model: opus
 ## 5. 終わり方（必ず PR まで出す）
 
 1. `uv run python tools/spec_check.py` と `uv run python tools/render.py --office-fit off`。続けて Skill `visual-check` で PJ 計画書・会議体一覧・ステークホルダー一覧・見積内訳・PJ 運営ガイドラインを見る
-2. ブランチ `pm/{YYYY-MM-DD}-{要旨}` を切り、`git add docs/00-project docs/01-requirements deliverables` → commit → push
+2. ブランチ `pm/{YYYY-MM-DD}-{要旨}` を切り、`git add docs/00-project docs/01-requirements deliverables .harness/made-files.txt` → commit → push
 3. `uv run python tools/gh_rest.py pr-create --draft --title "…" --body-file <本文のファイル>`。本文: 決めた取り決めと合意の状態・確認中の取り決め（問合せの番号と期限）・検査の結果・**確かめていないこと**・PM に決めてもらうこと
 4. 実行の記録を `result: 完了` と PR の番号で閉じる
 

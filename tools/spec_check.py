@@ -20,6 +20,9 @@
      データ設計の標準（templates/standards/data.yaml。tools/data_std.py。オーナー指摘 2026-12-21）: D9 共通カラム / D10 履歴の持ち方 /
      D11 エンティティの名前（「の」はエラー・ヘッダと明細の名前・D11.物理名 テーブルの物理名の決まり）/ D12 網羅（概念のエンティティ・業務の状態 → 状態の列）/
      D13 正規化（繰り返しの列・マスタの属性の写し）/ D14 ER（主キー・外部キーの先・孤立）/ D15 規模の目安 / D25 時期で変わる値（税率・単価など）を持つマスタの適用期間。
+     D26 任意の欄の書き忘れと食い違い（モジュールの container・方式の http_api。一部のモジュールだけの container はエラー）。
+     D33 伝票がマスタを指すのに、その時点の値を残すか今の値を出すかの決めが無い（知らせ）・決めの書き方の誤り（エラー）/
+     D34 残すと決めた値を、画面・帳票・連携・API が今のマスタから出している（tools/master_values.py。決めの無い所には効かない）。
      形の誤りはエラー、ほかは警告 /
      D16〜D18（オーナー指摘 2026-12-21。tools/func_design.py）: D16 異常とデータの保護（方式設計書のトランザクションの境界・
      排他（楽観ロックか悲観ロックか）・途中で止まったとき・バッチの再開・二重登録の防止）/ D17 画面の入出力（検索条件が
@@ -52,7 +55,7 @@
   LV テストの段ごとのシナリオの網羅（tools/level_cover.py。結合テストは内部結合と外部結合に分ける）:
      LV1 内部結合（画面の遷移・業務フローの機能の受け渡し）/ LV2 外部結合（外部 IF ごとのシナリオと要る観点・相手と環境）/
      LV3 総合（業務フロー・終わり・総合テストの観点）/ LV4 Gherkin の段のタグ（@外部結合・@総合）と仕様の段の食い違い
-  U  単体テストと実装の側: U1 パターンの不足 / U2 出どころ・期待値 / 以下は --build だけ: U3 UT とテストの対応（テストの抜けは、凍結して確定した feature の分だけ） /
+  U  単体テストと実装の側: U1 パターンの不足 / U2 出どころ・期待値 / U7 ケースの題（checks.unit_case_title） / 以下は --build だけ: U3 UT とテストの対応（テストの抜けは、凍結して確定した feature の分だけ） /
      U4 契約のテストの飛ばし・除外・収集の失敗・失敗（tools/contract_tests.py）/ U5 確定の一覧との食い違い /
      U6 確定の一覧に無い契約のテスト（tools/test_lock.py。一覧が 1 つでもあればエラー。汎用版 0.7.12）
   M  原本の YAML の置き場所と meta（どの文書の元か。docs/documents.yaml）
@@ -65,7 +68,8 @@
      N3 生成した成果物一覧（DOC-X01）で作成する顧客提示の成果物と、成果物定義書（DOC-X04）の一覧表の成果物が食い違う（エラー。
      render.py で作り直す） / N4 成果物定義書の記載の定義（docs/00-project/deliverable-definitions.yaml）が目録に無い成果物・章を指す、
      形が違う（エラー）、定義書に載る成果物の章に定義が無い（警告）
-     N5 客先向けの生成物に社内の語がある（語は templates/standards/customer-words.yaml と、案件の tailoring.yaml の words。目録の向き先が社内の文書と内部管理は見ない）
+     N5 客先向けの生成物に社内の語がある（語は templates/standards/customer-words.yaml と、案件の tailoring.yaml の words。目録の向き先が社内の文書と内部管理は見ない。
+     PR の CI で、その PR が足した語はエラー。案件の同期の枝では警告）
      N7 成果物の関連の図の更新漏れ: 図に箱が出るのに線が 1 本も無い文書・相手の箱も理由（map_reason）も無い map: false（エラー。
      tools/map_lint.py。統括 2026-12-25）
   F  図: HTML の文書の章に figures（図）も no_figure（図が要らない理由）も無い・知らない図の種類
@@ -79,6 +83,7 @@
      V4 アプリとして要る機能（templates/checklists/common-functions.yaml。パスワードの再設定・ロック・ログアウト・一覧の出力・
      同時の更新 など）が機能要件・画面・非機能要件に無い・除外（functions_excluded）に理由が無い（警告。オーナー指摘 2026-12-20 夕）。
      V5 画面を持たない機能要件（種類が 外部IF・データ のほか）に、画面の代わりの種類（no_screen）が無い（TBD を含む。警告。画面一覧があるときだけ） /
+     V6 全員が使う画面（ログイン・メニュー・パスワード・エラー・ヘルプ）に社内の役割が 1 つか 2 つだけ無い・設計の画面の権限の役割が要件の使う人に無い（警告） /
      V3・V4 の抜けは tools/common_check.py propose で問合せの候補（種類「提案」）にでき、出した提案の状態も添える
   J  大日程（plan の master_schedule）: J1 始めが終わりより後・WBS に無いフェーズ / J2 表の範囲の外・TBD に問合せが無い
   W  詳細な WBS（plan の wbs）: W1 フェーズ・タスクが無い・schedule に無いフェーズ・日付の前後が逆 /
@@ -159,6 +164,8 @@
      が無い・提供元が無い（警告）、ID の重なり・知らない区画・無い要素を指す流れ（エラー。tools/cloud_figure.py。
      オーナー指示 2026-12-21）/ I5 構成図の要素の技術が根拠の方式（AR）の挙げる技術と違う・方式設計か技術スタックのクラウドが構成図の
      提供元と違う（警告）
+  TF 技術の組と置き場所（tools/tech_fit.py が fit の欄を読む。表は templates/standards/tech-fit.yaml）: TF1 設計で確定した技術が置き場所で使えない・
+     fit の誤りか抜け（警告。--release spec でエラー。部分の凍結でも）/ TF2 要件の案の同じ物・照らした組の数と条件つき・未確認の名前（情報）。凍結の時は、全部の行の扱いを 1 行ずつ
   TR テスト結果報告書（tools/stage_report.py。原本は docs/00-project/test-results.yaml）: 番号の意味は道具の説明にある
   OM 運用保守の原本（tools/ops_docs.py。原本は docs/03-operations/）: 同上
   DU 文書を書く時期（tools/doc_due.py）: DU1 目録に due のある文書が、作るフェーズの実施中に無い（警告）・終わるときに無い（エラー）
@@ -179,12 +186,15 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import pathlib
 import re
+import subprocess
 import sys
 import unicodedata
 import zipfile
 from typing import NamedTuple
+from xml.etree import ElementTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import id_shapes  # noqa: E402
@@ -199,8 +209,10 @@ import revisions  # noqa: E402  （改版の記録。文書と同じ読み方）
 import naming  # noqa: E402  （名前の決まり。オーナー指摘 102）
 import legacy  # noqa: E402  （現行の引き継ぎの原本の検査。LG1〜LG5）
 import mig_check  # noqa: E402  （現行の引き継ぎの対応の原本の検査。MG1）
+import master_values  # noqa: E402  （伝票に残す時点の値と、今のマスタから引く値の決め。D33・D34）
 import data_std  # noqa: E402  （データ設計の標準。D9〜D15・D25。オーナー指摘 2026-12-21）
 import common_scan  # noqa: E402  （画面の型と共通部品。UI1〜UI15。オーナー指摘 2026-12-24）
+import unit_title  # noqa: E402  （単体テストのケースの題の決まり。仕様書の冊の分け方もここ）
 import check_levels  # noqa: E402  （警告の優先度・残す理由・ゲートの記録と格上げ。オーナー承認 2026-12-22）
 
 # 参照として読む ID の形（定義は tools/id_shapes.py の 1 か所。桁は決めない。無い ID は Y3 が見つける）
@@ -232,6 +244,7 @@ CATALOG = "docs/documents.yaml"
 CANDIDATES = "docs/01-requirements/shared/candidates/"
 QUOTE_RE = re.compile(r"「[^「」]*」")
 # 設計の側で、要件の ID を引き継いで広げるファイル（新しい ID だけを定義として数える）
+NOT_RENDERED = {"build-definition.yaml", "program-map.yaml", "coding-standard.yaml"}   # どの文書の元でもない原本（道具が読む定義。tools/stacks・tools/program_scan.py・tools/coding_std.py）。meta を求めない
 EXTENDS = {"functions.yaml", "tech-stack.yaml", "architecture.yaml"}
 DONE_INQ = {"回答済", "反映済", "仮置き"}   # 比べる前に naming.sumi で前の「済み」をそろえる
 
@@ -623,6 +636,14 @@ def check_bool_keys(repo: "Repo", rep: Report):
 
 
 # ---------------------------------------------------------------- 検査
+def _without_reasons(doc):
+    """作り方の定義の absent（書かない欄 → 無くてよい理由）を除いた物。欄の名前が参照の項目（screens など）と同じでも、値は理由の文である。"""
+    parts = doc.get("components") if isinstance(doc, dict) else None
+    if not isinstance(parts, list):
+        return doc
+    return {**doc, "components": [{k: v for k, v in c.items() if k != "absent"} if isinstance(c, dict) else c for c in parts]}
+
+
 def check_refs(repo: Repo, rep: Report):
     """どの文書でも、外部キーの ID が実在するか。"""
     sources = [(repo.rp(n), d) for n, d in repo.req.items()]
@@ -632,7 +653,7 @@ def check_refs(repo: Repo, rep: Report):
     sources += [(e["_file"], e) for e in list(repo.entities.values()) + list(repo.rules.values()) + list(repo.screens.values())]
     sources += [(w, u) for w, u in repo.units]
     for where, doc in sources:
-        for key, val in walk(doc):
+        for key, val in walk(_without_reasons(doc) if where.endswith("/build-definition.yaml") else doc):
             if key not in REF_KEYS:
                 continue
             for i in ID_RE.findall(val):
@@ -973,9 +994,31 @@ def check_common(repo: Repo, rep: Report, build: bool = False):
         (rep.err if level == "error" else rep.warn)(code, where or repo.dp(common_scan.STEM + ".yaml"), msg)
 
 
+AGREEMENT_KEYS = ("file", "version", "owner", "check")   # interfaces.yaml の agreement に書ける欄
+
+
+def near_agreement(key: str) -> bool:
+    """欄の名前が agreement の打ち間違いか（大文字と小文字の違い、または 2 字までの抜け・余り・書き違い・隣の入れ替え）。
+    名前の形から推し量るので、知らせるだけに使う。"""
+    want, got = "agreement", key.lower()
+    if key == want or abs(len(got) - len(want)) > 2:
+        return False
+    rows = [list(range(len(want) + 1))]
+    for i, c in enumerate(got, 1):
+        row = [i]
+        for j, w in enumerate(want, 1):
+            cost = min(rows[-1][j] + 1, row[j - 1] + 1, rows[-1][j - 1] + (c != w))
+            if i > 1 and j > 1 and c == want[j - 2] and got[i - 2] == w:
+                cost = min(cost, rows[-2][j - 2] + 1)
+            row.append(cost)
+        rows.append(row)
+    return rows[-1][-1] <= 2
+
+
 def check_interface_details(repo: Repo, rep: Report):
     """D5 IF 詳細設計書の中身: 項目の対応・エラーの扱い・再送。相手の担当と合意する表なので、欠けは警告で出す。
     入出力の項目（fields）は必須（オーナー指摘 2026-12-21「IF 情報足りなくね？」）。"""
+    people_ids = {str(p.get("id")) for p in items_of(repo.r("stakeholders.yaml")) if str(p.get("status") or "") != "削除"}
     for itf in items_of(repo.d("interfaces.yaml")):
         iid = itf.get("id")
         if not itf.get("fields"):
@@ -989,6 +1032,71 @@ def check_interface_details(repo: Repo, rep: Report):
             rep.warn("D5", repo.dp("interfaces.yaml"), f"{iid} にエラーの扱い（errors）が無い")
         if not itf.get("retry"):
             rep.warn("D5", repo.dp("interfaces.yaml"), f"{iid} に再送の決め（retry: 回数・間隔・止めた後）が無い")
+        for k in itf:
+            if near_agreement(str(k)):
+                rep.warn("D5.打ち間違い", repo.dp("interfaces.yaml"), f"{iid} の欄「{k}」は agreement（取り決めのファイル）の打ち間違いに見える。"
+                                                              "このままでは設計書に「取り決めのファイル」「設計書との照合」の 2 行が出ない")
+        if "agreement" in itf:
+            a = itf["agreement"]
+            file = str(a.get("file") or "").strip() if isinstance(a, dict) else ""
+            unknown = sorted(str(k) for k in a if k not in AGREEMENT_KEYS) if isinstance(a, dict) else []
+            if unknown:
+                rep.err("D5", repo.dp("interfaces.yaml"), f"{iid} の agreement に知らない欄がある: {'・'.join(unknown)}（書けるのは {'・'.join(AGREEMENT_KEYS)}）")
+            owners = as_list(a.get("owner")) if isinstance(a, dict) else []
+            gone = [str(x) for x in owners if str(x).startswith("SH-") and str(x) not in people_ids]
+            if gone:
+                rep.err("D5", repo.dp("interfaces.yaml"), f"{iid} の agreement の owner {'・'.join(gone)} が関係者（stakeholders.yaml）に無い")
+            if not file:
+                rep.warn("D5", repo.dp("interfaces.yaml"), f"{iid} の agreement（取り決めのファイル）に file（リポジトリの直下からの場所）が無い")
+            elif pathlib.PurePosixPath(file).is_absolute() or not (repo.root / file).is_file():
+                rep.warn("D5", repo.dp("interfaces.yaml"), f"{iid} の取り決めのファイル {file} が無い（場所はリポジトリの直下から書く）")
+
+
+PROGRAM_KINDS = {"screen", "app", "api", "batch", "queue"}   # 方式の図の kind のうち、プログラムを置く構成要素（DB・認証・外のサービスは除く）
+
+
+def check_design_components(repo: Repo, rep: Report):
+    """D26 任意の欄の書き忘れと食い違い: モジュールの container（モジュール設計書の「構成要素」の列）と、
+    architecture.yaml の http_api（API 一覧の「HTTP のほかの方式」の 1 文）。"""
+    arch = repo.d("architecture.yaml")
+    if not isinstance(arch, dict) or not arch:
+        return
+    rows = [c for c in arch.get("containers") or [] if isinstance(c, dict)]
+    known = {str(c[k]) for c in rows for k in ("name", "label") if c.get(k)}
+    mods = [m for m in items_of(repo.d("modules.yaml")) if str(m.get("status") or "") != "削除"]
+    where = repo.dp("modules.yaml")
+
+    def named(list_: list) -> str:
+        hits = [f"{m.get('label') or m.get('name')}（{m.get('id')}）" for m in list_]
+        return "・".join(hits[:8]) + (f" ほか {len(hits) - 8} 件" if len(hits) > 8 else "")
+
+    written = [m for m in mods if as_list(m.get("container"))]
+    missing = [m for m in mods if not as_list(m.get("container"))]
+    for m in written:
+        for v in as_list(m.get("container")):
+            if str(v) not in known:
+                rep.warn("D26", where, f"{m.get('id')} の container「{v}」が方式設計書の構成要素（architecture.yaml の containers）に無い")
+    if written and missing:
+        rep.err("D26", where, f"container があるモジュールと無いモジュールが混じっている。無いのは {named(missing)}")
+    elif missing:
+        diagram = arch.get("diagram") if isinstance(arch.get("diagram"), dict) else {}
+        places = [c for layer in diagram.get("layers") or [] if isinstance(layer, dict)
+                  for c in layer.get("components") or [] if isinstance(c, dict) and c.get("kind") in PROGRAM_KINDS]
+        if len(places) > 1:
+            rep.warn("D26.未記入", where, f"プログラムを置く構成要素が {len(places)} あるのに、container の無いモジュールがある: {named(missing)}"
+                                       "（書くと、モジュール設計書に「構成要素」の列が出る）")
+
+    at = repo.dp("architecture.yaml")
+    flag, ops = arch.get("http_api"), [str(i) for i, _ in repo.api_ops()]
+    if flag is not None and not isinstance(flag, bool):
+        rep.warn("D26", at, f"http_api は true か false で書く（今は「{flag}」）")
+    elif flag is False and ops:
+        rep.warn("D26", at, f"http_api が false なのに、API の定義に操作がある（{'・'.join(ops[:5])}）")
+    elif flag is False and not items_of(repo.d("interfaces.yaml")):
+        rep.warn("D26", at, "http_api が false なのに外部 IF が無い。API の一覧と項目は外部 IF（interfaces.yaml）に書く")
+    elif flag is not False and not ops:
+        rep.warn("D26.未記入", at, "API の定義に操作が 1 つも無い。HTTP の API が無いシステムなら http_api: false を書く"
+                                 "（API 一覧が「該当なし」になる。取り決めのファイルがあるつなぎがあれば、示し先の 1 文も出る）")
 
 
 def check_integration_tests(repo: Repo, rep: Report):
@@ -1035,6 +1143,19 @@ def check_function_anchor(repo: Repo, rep: Report, release: str | None):
         import function_anchor
         for level, code, where, msg in function_anchor.check(repo, release):
             getattr(rep, "err" if level == "error" else "warn")(code, where, msg)
+
+
+def check_changes(repo: Repo, rep: Report, release: str | None, gate_name: str | None = None):
+    """CH1〜CH14 追加開発（変更の要求）。台帳（tools/change_log.py）と変更のファイル（tools/change_file.py）。どちらも無い案件では何も出ない。"""
+    import change_record
+    if not change_record.in_use(repo.root):
+        return
+    import change_file
+    import change_log
+    for level, code, msg in change_file.ledger_levels(repo.root, change_log.check_items(repo.root), release):
+        rep.add(level, code, change_log.FILE, msg)
+    for level, code, where, msg in change_file.check(repo.root, release, gate_name):
+        rep.add(level, code, where, msg)
 
 
 def check_business_groups(repo: Repo, rep: Report):
@@ -1199,22 +1320,95 @@ def required_patterns(repo: Repo) -> dict[str, int]:
     return need
 
 
-def check_unit_spec(repo: Repo, rep: Report):
+def shared_part_ids(repo: Repo) -> set[str]:
+    """画面の型・共通部品・共通メッセージの ID（ui-parts.yaml）。単体テストの出どころに書ける。"""
+    doc = repo.d("ui-parts.yaml") or {}
+    return {str(x["id"]) for key in ("patterns", "parts", "messages") for x in doc.get(key) or [] if isinstance(x, dict) and x.get("id")}
+
+
+def own_screens(root: pathlib.Path) -> list[str]:
+    """作り方の定義で、案件が自分で書いた画面の部品（共有の部品の置き場所を持つ物）。使えない定義は stack.py check が言う。"""
+    import own_definition
+    from stacks import definition
+    try:
+        g = own_definition.own(root)
+    except definition.DefinitionError:
+        return []
+    return [c.id for c in g.d.components if "bundle" not in c.data and (c.data.get("screens") or {}).get("shared")] if g else []
+
+
+def _some(ids: list[str], limit: int = 10) -> str:
+    return "・".join(ids[:limit]) + (f" ほか（全部で {len(ids)} 件）" if len(ids) > limit else "")
+
+
+def check_unit_titles(repo: Repo, rep: Report) -> tuple[bool, str]:
+    """U7 ケースの題（tools/unit_title.py）。checks.unit_case_title が error の案件は原本ごとに誤りにする（止めない案件は
+    直す件数を 1 行にまとめて返す）。返すのは (止める案件か, 知らせる文)。"""
+    mode = str(repo.checks.get(unit_title.KEY, "warn"))
+    if mode not in ("error", "warn"):
+        rep.err("U7", "project.yaml", f"checks.{unit_title.KEY} は error か warn を書く（今は {mode}）")
+    strict = mode != "warn"          # 書き間違いは、止める側に倒す
+    names = {str(m.get("id")): str(m.get("name") or "") for m in items_of(repo.d("modules.yaml"))}
+    module = lambda ut: names.get(str((ut.get("target") if isinstance(ut.get("target"), dict) else {}).get("module")), "")  # noqa: E731
+    found: dict[tuple[str, str], list[str]] = {}
+    mixed: list[str] = []
+    for where, ut in repo.units:
+        for kind in unit_title.faults(ut, module(ut)):
+            found.setdefault((kind, where), []).append(str(ut.get("id")))
+        if not unit_title.faults(ut, module(ut)) and unit_title.mentions(ut, module(ut)):
+            mixed.append(str(ut.get("id")))
+    same = unit_title.duplicates(repo.units)
+    if mixed and strict:
+        rep.add("info", "U7", "specs/unit/", f"題に番号やエラーの記号・部品の名前が混ざるケースが {len(mixed)} 件（{_some(mixed, 5)}）。題は業務の言葉で書く")
+    if strict:
+        for (kind, where), ids in sorted(found.items(), key=lambda x: (x[0][1], x[0][0])):
+            said = "が無い" if kind == unit_title.MISSING else f"が{unit_title.SAYS[kind]}"
+            rep.err("U7", where, f"ケースの題（name）{said}: {_some(ids)}（書き方は .claude/skills/test-plan の「ケースの題」）")
+        for rows in same:
+            rep.err("U7", rows[0][0], f"同じ冊でケースの題（name）が重なる: {_some([str(u.get('id')) for _, u in rows])}「{rows[0][1]['name']}」")
+    note = ""
+    # project.yaml の無い場所（部品だけの確かめ）には、切り替えの欄が無いので知らせない
+    if not strict and (found or same) and (repo.root / "project.yaml").is_file():
+        count = {kind: sum(len(v) for (k, _), v in found.items() if k == kind) for kind in unit_title.SAYS}
+        count[unit_title.SAME] = sum(len(rows) for rows in same)
+        parts = "・".join(f"{unit_title.SAYS[k]} {n} 件" for k, n in count.items() if n)
+        note = (f"単体テスト仕様のケースの題（name）に直す所がある: {parts}。書き終えたら project.yaml の checks に "
+                f"{unit_title.KEY}: error を足すと、検査が止める")
+    return strict, note
+
+
+def check_unit_spec(repo: Repo, rep: Report, release: str | None = None):
     need = required_patterns(repo)
     if not need and not repo.units:
         return
+    shared = shared_part_ids(repo)
     have: dict[str, int] = {}
+    untitled: list[tuple[str, str]] = []
+    strict, note = check_unit_titles(repo, rep)
     for where, ut in repo.units:
         src = ut.get("from", "")
         have[src] = have.get(src, 0) + 1
-        if src and src.split("#")[0] not in repo.ids:
+        if src and src.split("#")[0] not in repo.ids and src.split("#")[0] not in shared:
             rep.err("U2", where, f"{ut.get('id')} の出どころ {src} が設計に無い")
         if empty(ut.get("expected")):
             rep.err("U2", where, f"{ut.get('id')} に期待値が無い")
+        if empty(ut.get("name")) and empty(ut.get("from")):
+            untitled.append((where, str(ut.get("id"))))
+    if untitled and not strict:      # 止める案件は、題が無いことを check_unit_titles が誤りにする
+        # 止めない案件は、版のタグを打つ検査（--release）では知らせるだけにする（中の警告はここで誤りに変わる）
+        (rep.warn if not release else lambda *a: rep.add("info", *a))("U7", "specs/unit/", f"題（name）も出どころ（from）も無いケースが {len(untitled)} 件（{len({w for w, _ in untitled})} 本の原本）。"
+                                      f"{'・'.join(i for _, i in untitled[:5])}{' ほか' if len(untitled) > 5 else ''}。"
+                                      "単体テスト仕様書の「ケース」の欄が「—」になる。name に何を確かめるかを 1 行で書く"
+                                      + (f"（{note}）" if note else ""))   # かっこの中は、ゲートの記録と比べる鍵に入らない
+    elif note:
+        rep.add("info", "U7", "specs/unit/", note)
     for src, n in sorted(need.items()):
         if have.get(src, 0) < n:
             (rep.err if repo.units else rep.warn)(
                 "U1", "specs/unit/", f"{src} の単体テストのパターンが足りない（要る {n} / ある {have.get(src, 0)}）")
+    if repo.units and shared and (own := own_screens(repo.root)) and not any(src.split("#")[0] in shared for src in have):
+        rep.warn("U1", "specs/unit/", f"部品 {'・'.join(own)} の共有の部品の単体テストが 1 件も無い（出どころに PA-NN か MSG-CNN を書く。"
+                                      "番号の無い試験は確定できないので、共通部品の周が止まる）")
 
 
 def check_test_trace(repo: Repo, rep: Report, release: str | None):
@@ -1228,8 +1422,11 @@ def check_test_trace(repo: Repo, rep: Report, release: str | None):
 def check_level_cover(repo: Repo, rep: Report, release: str | None):
     """LV1〜LV4 テストの段（内部結合・外部結合・総合）ごとのシナリオの網羅と段のタグ（tools/level_cover.py）。"""
     import level_cover
+    import partner_mock
     for level, code, where, msg in level_cover.check(repo, release):
         rep.add(level, code, where, msg)
+    for where, msg in partner_mock.drift(repo):   # 作った模擬は確定の指紋から外れるので、原本から作り直した物と照らす
+        rep.err("LV2", where, msg)
 
 
 def check_unit_tests(repo: Repo, rep: Report):
@@ -1247,6 +1444,17 @@ def check_unit_tests(repo: Repo, rep: Report):
             for i in ids - spec_ids:
                 rep.err("U3", str(p.relative_to(repo.root)), f"{m.group(1)} の {i} が単体テスト仕様に無い")
             found |= ids
+    import test_lock
+    if g := test_lock.own(repo.root):          # 作り方の定義のある案件は、定義の契約の試験からも読む
+        from stacks import stack
+        names = stack.units(repo.root, g.d)[2]
+        for f in g.files():
+            if g.kind(f) != "test" or f.startswith("tests/unit/"):
+                continue
+            for n, _ in sorted(g.units(f, (repo.root / f).read_text(encoding="utf-8", errors="replace"))):
+                if n not in names:
+                    rep.err("U3", f, f"UT-{n:03} が単体テスト仕様に無い")
+                found.add(names.get(n, f"UT-{n:03}"))
     if not repo.units:
         return
     for i, why in sorted(unit_test_scope(repo, rep, found).items()):
@@ -1383,6 +1591,11 @@ def check_contract_tests(repo: Repo, rep: Report):
         report("U6", "tests/", f"確定の一覧に無い契約のテストが {len(rest)} 件（{', '.join(rest[:3])}{' ほか' if len(rest) > 3 else ''}）。"
                                  f"期待値が決まったら test_lock.py lock --feature <名前>{old}")
     bad = contract_tests.run(repo.root)
+    if g := test_lock.own(repo.root):
+        mine = [c.id for c in g.d.components if "bundle" not in c.data and c.globs["test"]]
+        if mine:
+            rep.add("info", "U4", "tests/", f"部品 {'・'.join(mine)} の試験は、ここでは走らせない（結果の照らしは、CI の parts の組と終わりの守りがする。"
+                                            "手元では uv run python tools/stacks/parts.py test --all）")
     for where, msg in bad[:20]:
         rep.err("U4", where, msg)
     if len(bad) > 20:
@@ -1418,6 +1631,8 @@ def check_meta(repo: Repo, rep: Report):
             rep.warn("M3", rel, f"{name} は目録（{CATALOG}）の layout に無いファイル")
         elif str(pathlib.PurePosixPath(rel).parent) != exp:
             rep.warn("M3", rel, f"置き場所が目録と違う（{exp}/ に置く）")
+        if name in NOT_RENDERED:
+            continue
         meta = doc.get("meta") if isinstance(doc, dict) else None
         if not isinstance(meta, dict):
             rep.warn("M1", rel, "meta（どの文書の元か）が無い")
@@ -1520,7 +1735,7 @@ def check_definition_list(repo: Repo, rep: Report):
 
 
 def check_definition_decisions(repo: Repo, rep: Report):
-    """N6 作成の要否を人が決めていない顧客提示の成果物（成果物定義書の確定待ち）。承認のゲートではエラー。"""
+    """N6 作成の要否を人が決めていない顧客提示の成果物（成果物定義書の確定待ち）。承認のゲートではエラー。N6.新しい は、新しい版で増えただけの成果物（情報）。"""
     import deliverable_spec as DS_
     import render_forms
     try:
@@ -1529,10 +1744,20 @@ def check_definition_decisions(repo: Repo, rep: Report):
         return
     if not any(str(d.get("id")) == DS_.DOC_ID for d in DS_.documents(cat)):
         return
-    ids = [str(d["id"]) for d in DS_.pending(cat)]
+    import tailor
+    # 新しい版で増えた成果物は、使い始める（原本を置く）までは知らせるだけにする。版を上げただけの案件の関門を止めない
+    used = lambda d: any((repo.root / str(x)).exists() for p in d.get("parts") or [] for x in p.get("expects") or [])   # noqa: E731
+    undecided = DS_.pending(cat)
+    undecided += [d for d in cat.get("documents") or [] if isinstance(d, dict) and tailor.waiting(d) and d not in undecided]   # 内部管理にしただけの物も、作るかは決まっていない
+    fresh = [d for d in undecided if tailor.waiting(d) and not used(d)]
+    ids = [str(d["id"]) for d in undecided if d not in fresh]
     if ids:
         rep.warn("N6", "docs/00-project/tailoring.yaml", f"作成の要否を人が決めていない成果物が {len(ids)} 件ある（{'・'.join(ids[:6])}）。"
                  "発注元と決め、tools/tailor.py set で記録する")
+    if fresh:
+        rep.warn("N6.新しい", "docs/00-project/tailoring.yaml", f"新しい版で増えた成果物のうち、作るかを決めていない物が {len(fresh)} 件ある"
+                 f"（{'・'.join(f'{d['id']} {d.get('name', '')}' for d in fresh[:6])}）。決めるまでは作らず、ほかの文書にも載せない。"
+                 f"作るなら tools/tailor.py set {fresh[0]['id']} 作成=作成する で記録する")
 
 
 def check_definitions(repo: Repo, rep: Report):
@@ -2045,6 +2270,14 @@ def check_kickoff(repo: "Repo", rep: Report, release):
         (rep.err if level == "error" else rep.warn)(code, kickoff.FILE, msg)
 
 
+def check_plan_review(repo: "Repo", rep: Report):
+    """PV1〜PV14 計画の見直し（tools/plan_review.py）。見直しの記録の原本がある案件だけ見る。"""
+    import plan_review
+    if (repo.root / plan_review.FILE).exists():
+        for level, code, msg in plan_review.check(repo.root):
+            (rep.err if level == "error" else rep.warn)(code, plan_review.FILE, msg)
+
+
 def check_rate_exposure(repo: "Repo", rep: Report):
     """K5 客先向けの文書に単金が出ている（オーナー指摘 2026-12-20「単金は開発側の内部の管理。PJ 計画には載せない」）。
     見積の原本のうち客先向けの文書に出る文（社内だけの節と method.day_rate・internal_notes を除く）と、deliverables/ の生成物
@@ -2142,17 +2375,7 @@ def check_estimate_basis(repo: "Repo", rep: Report):
     l1_rows = [r for r in sched if "." not in _s(r.get("wbs")) and _s(r.get("wbs"))]
     l1 = [_s(r.get("task")) for r in l1_rows]
     l1_no = {_s(r.get("task")): _s(r.get("wbs")) for r in l1_rows}   # 作業の種類の phase は L1 の名前（前方一致）か番号で受ける
-    # WBS の L6 の名前: plan.yaml の wbs.steps と、成果物の行（wbs.items）の steps（文字か {step: …}）
-    wbs = plan.get("wbs") if isinstance(plan, dict) and isinstance(plan.get("wbs"), dict) else {}
-    l5 = {_s(x) for x in wbs.get("steps") or [] if _s(x)}
-    for it in wbs.get("items") or []:
-        for st in (it.get("steps") or []) if isinstance(it, dict) and isinstance(it.get("steps"), list) else []:
-            name = _s(st.get("step")) if isinstance(st, dict) else _s(st)
-            if name:
-                l5.add(name)
-    # 2 回目のレビューなどの括弧書き（「客先レビュー（2 回目）」）は外して数える（WBS の割り振りの比の引き方と同じ）。
-    # 「一括」は steps: [] の行（L6 に分けない）なので突き合わせない
-    l5 = {re.split(r"[（(]", s, maxsplit=1)[0].strip() for s in l5} - {"一括", ""}
+    l5 = set(estimate.l6_names(plan))
     phases = {_s(t.get("phase")) for t in types if _s(t.get("phase"))}
     if l1:
         for ph in sorted(phases):
@@ -2173,10 +2396,12 @@ def check_estimate_basis(repo: "Repo", rep: Report):
         return
     if empty(sb.get("change_note")):
         rep.warn("K4", where, "見積の前提に、承認の後に増える画面・機能の扱い（会議体で認識を合わせ、変更管理台帳で管理し、追加の費用になる場合がある旨。change_note）が無い")
+    import plan_review
+    replan = plan_review.scope_moved(repo.root) if (repo.root / plan_review.FILE).exists() else {}   # 承認した前提のまま一覧が変わった単位は、計画の見直し（PV4）が言う
     for r in estimate.size_rows(doc):
         u = _s(r.get("unit"))
         held = estimate.num(r.get("count"))
-        if u in counted and held is not None and held != counted[u][0]:
+        if u in counted and u not in replan and held is not None and held != counted[u][0]:
             rep.warn(
                 "K4", where, f"見積の前提の{u}の数 {held:g} が、{counted[u][1]}の件数 {counted[u][0]} と食い違う（estimate.py sizes --update で数え直す）")
         if r.get("override") is not None and empty(r.get("reason")):
@@ -2293,6 +2518,13 @@ def check_infra(repo: "Repo", rep: Report, release: str | None):
         (rep.err if level == "error" else rep.warn)(code, where, msg)
 
 
+def check_tech_fit(repo: "Repo", rep: Report, release: str | None):
+    """TF1 設計で確定した技術の組が置き場所で使えない・fit の誤り / TF2 要件の案の同じ物と、止めない知らせ（tools/tech_fit.py の spec_findings）。"""
+    import tech_fit
+    for level, code, where, msg in tech_fit.spec_findings(repo.root, freeze=release == "spec"):
+        rep.add(level, code, where, msg)
+
+
 def check_wbs(repo: "Repo", rep: Report):
     """W1 詳細な WBS（plan.yaml の wbs）を作れない（フェーズ・タスクが無い・日付の前後が逆）/
     W2 抜けと食い違い（担当・成果物・予定の日付が無い・状況と実績が合わない・schedule と二重・フェーズの期間の外・フェーズの古い名前）/
@@ -2366,7 +2598,7 @@ def check_screens(repo: "Repo", rep: Report):
     """V1 想定の画面（functional-requirements の screens）が原本に無い機能・人・業務・遷移先を指す（エラー）/
     V2 人が画面で使う機能がどの画面にも無い・screens が無い（警告）/
     V3 種類「画面」の機能要件が残っている・共通の画面の点検表の画面が無い（警告。オーナー指摘 2026-12-20）/
-    V5 画面を持たない機能要件（種類が 外部IF・データ のほか）に no_screen が無い・TBD（警告）。"""
+    V5 画面を持たない機能要件（種類が 外部IF・データ のほか）に no_screen が無い・TBD（警告）/ V6 使う人の足し忘れ（check_screen_users）。"""
     where = repo.rp("functional-requirements.yaml")
     doc = repo.r("functional-requirements.yaml")
     if not isinstance(doc, dict) or not items_of(doc):
@@ -2445,6 +2677,40 @@ def check_screens(repo: "Repo", rep: Report):
         rep.warn("V3", where, f"共通の画面 {g['id']}「{g['name']}」が画面一覧に無い{at}。{g['why']}。足し方: {g['hint']}。"
                               f"要らなければ screens_excluded に id と理由を書く。{_proposal_note(proposed.get(g['id']))}")
     check_common_functions(repo, rep, doc, proposed)
+    check_screen_users(repo, rep, where, screens)
+
+
+# 全員が使う画面（V6）: ログイン・メニューの種類と、名前で分かるもの
+EVERYONE_TYPES = ("ログイン・認証", "メニュー")
+# 名前の形で見る（「取込エラー一覧」「ヘルプデスクの受付」のような業務の画面は当てない）
+EVERYONE_NAMES = re.compile(r"パスワードの?(変更|再設定|再発行)|^(共通の?|システム)?エラー(の?(画面|案内|表示))?$|^(操作の?)?ヘルプ(の?(画面|表示))?$")
+
+
+def check_screen_users(repo: "Repo", rep: Report, where: str, screens: list[dict]) -> None:
+    """V6 使う人の足し忘れ: 全員が使う画面に社内の役割が 1 つか 2 つだけ無い・設計の画面の権限（roles）の役割が要件の使う人に無い（警告）。
+    使う人が未定（TBD）の画面は見ない。"""
+    import org_layout
+    people = {str(i.get("id")): i for i in items_of(repo.r("stakeholders.yaml"))}
+    users = {}
+    for sc in screens:
+        got = [_s(u) for u in as_list(sc.get("users"))]
+        if got and all(u in people for u in got):
+            users[_s(sc.get("id"))] = got
+    inner = [u for u in people if org_layout.side_or_guess(people[u]) not in org_layout.EXT_SIDES and any(u in v for v in users.values())]
+    for sc in screens:
+        sid, name = _s(sc.get("id")), _s(sc.get("name"))
+        if sid not in users or not (_s(sc.get("type")) in EVERYONE_TYPES or EVERYONE_NAMES.search(name)):
+            continue
+        lack = [u for u in inner if u not in users[sid]]
+        if 1 <= len(lack) <= 2 and len(inner) - len(lack) >= 2:
+            rep.warn("V6", where, f"全員が使う画面 {sid}「{name}」の使う人に、社内の {'・'.join(lack)} だけが無い。足し忘れなら users に足す"
+                                  "（無いままだと、画面と使う人の表で社内の画面に数えられ、表の形が変わる）")
+    for sc in items_of(repo.d("screens.yaml")):
+        sid = _s(sc.get("id"))
+        if sid not in users:
+            continue
+        if lack := [r for r in (_s(x) for x in as_list(sc.get("roles"))) if r in people and r not in users[sid]]:
+            rep.warn("V6", where, f"設計の画面 {sid} の権限（roles）にある {'・'.join(lack)} が、要件の画面の使う人（users）に無い。どちらが正しいかを決めてそろえる")
 
 
 def _proposed_checks(repo: "Repo") -> dict:
@@ -2571,6 +2837,55 @@ def check_map_lint(repo: Repo, rep: Report):
         rep.err("N7", CATALOG, f"{did}: {msg}")
 
 
+def _git_out(root: pathlib.Path, *args: str) -> bytes | None:
+    try:
+        p = subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=false", *args], capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return p.stdout if p.returncode == 0 else None
+
+
+def pr_changed(root: pathlib.Path, rel: str) -> tuple[str, dict[str, str | None], list[str]] | None:
+    """PR の CI（GITHUB_BASE_REF がある）の、(分かれた所のコミット, 足した・変えた rel の下のファイル → 前の名前（新しい物は None）, 前からあるファイル)。
+    名前は root から。PR の外・比べる枝が読めないときは None。"""
+    base = os.environ.get("GITHUB_BASE_REF")
+    sha = base and (_git_out(root, "merge-base", f"origin/{base}", "HEAD") or b"").decode().strip()
+    if not sha:
+        return None
+    diff = _git_out(root, "diff", "--name-status", "-M", "--relative", "-z", "--diff-filter=d", sha, "HEAD", "--", rel)
+    tree = _git_out(root, "ls-tree", "-r", "--name-only", "-z", sha, "--", rel)
+    if diff is None or tree is None:
+        return None
+    fields, changed = iter(diff.decode("utf-8", "replace").split("\0")), {}
+    for status in fields:
+        if not status:
+            break
+        old = next(fields)
+        new = next(fields) if status[0] in "RC" else old
+        changed[new] = None if status[0] == "A" else old
+    return sha, changed, [x for x in tree.decode("utf-8", "replace").split("\0") if x]
+
+
+def _new_words(root: pathlib.Path, where: str, before: tuple) -> list[str]:
+    """where の社内の語のうち、分かれた所の同じ文書に無かった物と、数が増えた物。"""
+    import customer_words
+    sha, changed, tree = before
+    old = changed[where]
+    names = [old] if old else [x for x in tree if customer_words.doc_key(pathlib.PurePath(x).name) == customer_words.doc_key(pathlib.PurePath(where).name)]
+    had: dict[str, int] = {}
+    for name in names:
+        blob = _git_out(root, "show", f"{sha}:./{name}")
+        if blob is None:
+            continue
+        try:
+            counts = customer_words.tally(pathlib.Path(name), root, blob)
+        except (ValueError, KeyError, zipfile.BadZipFile, ElementTree.ParseError):   # 前の版が読めないときは、その版に語は無かったとする
+            continue
+        for w, n in counts.items():
+            had[w] = max(had.get(w, 0), n)
+    return sorted(w for w, n in customer_words.tally(root / where, root).items() if n > had.get(w, 0))
+
+
 def check_customer_words(repo: Repo, rep: Report):
     """N5 客先向けの生成物に社内の語か壊れた文がある（tools/customer_words.py）。"""
     out = repo.root / DP.OUT
@@ -2581,12 +2896,24 @@ def check_customer_words(repo: Repo, rep: Report):
     internal = {str(d.get("id")) for d in (repo.catalog or {}).get("documents") or []
                 if (tailor.info(d).get("show") == "内部管理" or tailor.internal(d))
                 and not (tailor.internal(d) and tailor.published(d))}   # 公開に出す社内向けの文書は語を見る（rev107 の (f)）
-    for rel, words in customer_words.scan(out, internal, repo.root).items():
+    before = pr_changed(repo.root, DP.OUT)   # PR で足した語は、仕様の確定を待たずに止める（前からある分は警告のまま）
+    hits = customer_words.scan(out, internal, repo.root)
+    if hits and before is None and os.environ.get("GITHUB_BASE_REF") and _git_out(repo.root, "rev-parse", "--is-inside-work-tree") is not None:
+        rep.warn("N5", DP.OUT, f"比べる枝 origin/{os.environ['GITHUB_BASE_REF']} が読めないので、今回足した語を分けられなかった（全部を警告にした）")
+    import ci_scope
+    # 同期の枝は、様式の変わった文書と新しい文書を作るので、前からある語でも「足した」に見える。止めずに知らせる
+    # 名前だけでは偽れるので、同期の記録（.harness/lock.yaml）を変えていることも条件にする
+    sync = bool(before and os.environ.get("GITHUB_HEAD_REF", "").startswith(ci_scope.SYNC_PREFIX)
+                and (_git_out(repo.root, "diff", "--name-only", "--relative", before[0], "HEAD", "--", ".harness/lock.yaml") or b"").strip())
+    for rel, words in hits.items():
+        where = f"{DP.OUT}/{rel}"
+        new = _new_words(repo.root, where, before) if before and where in before[1] else []
+        say, why = (rep.warn if sync else rep.err, f"この変更で足した語がある（{'・'.join(new[:8])}）。") if new else (rep.warn, "")
         if rel.rsplit("/", 1)[-1].lstrip("_").startswith(customer_words.OVERVIEW_DOC):
-            rep.warn("N5", f"{DP.OUT}/{rel}", f"案件概要に、はじめて参画する人に通じない語がある（{'・'.join(words[:8])}）。"
-                                               "元の文（決定・改版の記録・課題など）を、文書の名前か中身の言葉に直す")
+            say("N5", where, f"{why}案件概要に、はじめて参画する人に通じない語がある（{'・'.join(words[:8])}）。"
+                             "元の文（決定・改版の記録・課題など）を、文書の名前か中身の言葉に直す")
             continue
-        rep.warn("N5", f"{DP.OUT}/{rel}", f"客先向けの文書に社内の語か、番号を消した跡の壊れた文がある（{'・'.join(words[:8])}）。原本の文を、客先の言葉（役割の名前・文書の状態・中身）に直す。この案件で出してよい語は {tailor.FILE} の words の allow に書く")
+        say("N5", where, f"{why}客先向けの文書に社内の語か、番号を消した跡の壊れた文がある（{'・'.join(words[:8])}）。原本の文を、客先の言葉（役割の名前・文書の状態・中身）に直す。この案件で出してよい語は {tailor.FILE} の words の allow に書く")
 
 
 def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | None = None,
@@ -2628,8 +2955,10 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_onboarding(repo, rep)
     check_pj_manage(repo, rep, release)
     check_kickoff(repo, rep, release)
+    check_plan_review(repo, rep)
     check_plan_docs(repo, rep, release)
     check_infra(repo, rep, release)
+    check_tech_fit(repo, rep, release)
     check_wbs(repo, rep)
     check_screens(repo, rep)
     check_subsystems(repo, rep)
@@ -2644,6 +2973,7 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     check_screen_details(repo, rep)
     check_common(repo, rep, build and not release)   # 凍結の検査は、凍結の後に作る物を求めない
     check_interface_details(repo, rep)
+    check_design_components(repo, rep)
     check_integration_tests(repo, rep)
     check_function_details(repo, rep)
     check_business_groups(repo, rep)
@@ -2651,13 +2981,15 @@ def run(root: pathlib.Path, release: str | None, build: bool, gate_name: str | N
     mig_check.check(repo, rep)
     data_std.check(repo, rep, release)
     data_std.check_refs(repo, rep, release)
+    master_values.check(repo, rep)
     check_func_design(repo, rep, release)
     check_operations(repo, rep)
     check_design_trace(repo, rep, release)
     check_function_anchor(repo, rep, release)
     check_design_conflicts(repo, rep, release)
+    check_changes(repo, rep, release, gate_name)
     check_gherkin(repo, rep, release)
-    check_unit_spec(repo, rep)
+    check_unit_spec(repo, rep, release)
     check_test_trace(repo, rep, release)
     check_operation_docs(repo, rep)
     check_level_cover(repo, rep, release)
@@ -2687,6 +3019,15 @@ def run_basics(root: pathlib.Path) -> Report:
     parse_features(repo, rep)
     rep.items = [i for i in rep.errors if i["code"] in BASICS]
     return rep
+
+
+def _tell_loose_levels(items: list[dict]) -> None:
+    """大日程のどのフェーズにも当たらないテストの段を、表の後に 1 行にまとめて出す（表の多くの行に埋もれると、大日程を書く時に気付かない）。"""
+    import phase_close
+    import stage_report
+    names = [i["where"].removeprefix(f"{stage_report.PLAN} ") for i in items if i.get("rule") == "TR3.段"]
+    if names:
+        print(f"大日程のどのフェーズにも当たらないテストの段 {len(names)} 件: {'・'.join(names)}（{phase_close.PLAN} の、この段が終わるフェーズの行に test_level を書く）")
 
 
 def main() -> int:
@@ -2728,14 +3069,17 @@ def main() -> int:
     if a.json:
         print(json.dumps({"errors": rep.errors, "warnings": rep.warnings, "infos": rep.infos}, ensure_ascii=False))
     else:
+        if text := master_values.notice(rep.items):      # 表は何百行にもなるので、人が見る物を先に出す
+            print(text)
         if rep.items:
             order = {"error": 0, "warn": 1, "info": 2}
             label = {"error": "エラー", "warn": "警告", "info": "情報"}
             print("| 重さ | 検査 | 優先度 | 場所 | 中身 |\n|---|---|---|---|---|")
             for i in sorted(rep.items, key=lambda x: (order[x["level"]], x["code"])):
                 msg = i["msg"].replace("|", "\\|")   # 表の中の縦棒は逃がす（直し方の文は中身を変えない）
-                print(f"| {label[i['level']]} | {i['code']} | {i.get('priority') or '—'} | {i['where']} | {msg} |")
+                print(f"| {label[i['level']]} | {i.get('rule') or i['code']} | {i.get('priority') or '—'} | {i['where']} | {msg} |")
             print()
+        _tell_loose_levels(rep.items)
         print(f"spec-check: エラー {len(rep.errors)} 件 / 警告 {len(rep.warnings)} 件 / 情報 {len(rep.infos)} 件")
     if a.record_gate and not rep.errors:
         print(check_levels.record_gate(pathlib.Path(a.root), a.release, a.record_gate, rep.items), file=sys.stderr)
@@ -2824,7 +3168,7 @@ def check_operation_docs(repo: "Repo", rep: Report):
     import ops_docs
     import stage_report
     cat = repo.catalog or {}
-    for source, look in ((stage_report.FILE, lambda: stage_report.check(repo.root)), (OPS_DIR, lambda: ops_docs.check(repo.root, cat)),
+    for source, look in ((stage_report.FILE, lambda: stage_report.check(repo.root) + stage_report.check_plan(repo.root)), (OPS_DIR, lambda: ops_docs.check(repo.root, cat)),
                          (doc_due.PHASES, lambda: doc_due.check(repo.root, cat))):
         try:
             found = look()

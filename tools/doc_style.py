@@ -31,6 +31,7 @@ def load(path: str | None = None) -> dict:
     return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
 
 
+@functools.lru_cache(maxsize=None)
 def color(name: str) -> str:
     """色の名前（ink・indigo…）か "#RRGGBB" を、# なしの大文字の 6 桁にする。"""
     v = str((load().get("color") or {}).get(name, name))
@@ -46,6 +47,7 @@ def hex(name: str) -> str:  # noqa: A001  （HTML 用。組み込みの hex と�
     return "#" + color(name)
 
 
+@functools.lru_cache(maxsize=None)
 def pt(kind: str, medium: str) -> float:
     v = (load().get("size") or {}).get(kind)
     if isinstance(v, dict):
@@ -80,6 +82,7 @@ def is_tbd(text: str) -> bool:
     return str(text).strip().upper().startswith("TBD")
 
 
+@functools.lru_cache(maxsize=None)
 def mix(a: str, b: str, t: float) -> str:
     """色 a と b を t（0〜1、b の割合）で混ぜる。ダークの表示の色を style.yaml の色から作るのに使う。"""
     ca, cb = color(a), color(b)
@@ -402,10 +405,27 @@ def word_page(doc) -> None:
 
 
 # ---------------------------------------------------------------- Excel
+@functools.lru_cache(maxsize=None)
 def excel_fonts():
+    """(本文の字, 見出しの字)。どのセルにも同じ 1 つを使う。書き換えない（変えたいときは新しい Font を作る）。"""
     from openpyxl.styles import Font
     name, sz = font(), pt("table", "excel")
     return (Font(name=name, sz=sz, color=color("ink")), Font(name=name, sz=pt("table_head", "excel"), bold=True, color=color("ink")))
+
+
+def quick_styles(wb) -> None:
+    """ブックの体裁の一覧（字・塗り・線・そろえ・保護）を StyleIndex に替える。様式から読んだブックにも使える（並びと番号は変わらない）。"""
+    import style_index   # openpyxl を読むので、Excel を作るときだけ
+    for table in ("_fonts", "_fills", "_borders", "_alignments", "_protections"):
+        setattr(wb, table, style_index.StyleIndex(getattr(wb, table)))
+    for value in (*excel_fonts(), excel_grid()):   # どのセルにも同じ 1 つを使う物。中身を比べるのを 1 度で済ませる
+        style_index.share(value)
+
+
+def excel_align(**kw):
+    """そろえ方。同じ指定には同じ 1 つを返すので、書き換えない。"""
+    import style_index
+    return style_index.align(**kw)
 
 
 def excel_workbook(wb) -> None:
@@ -415,6 +435,7 @@ def excel_workbook(wb) -> None:
     from openpyxl.utils.indexed_list import IndexedList
     if len(wb._fonts) == 1:   # Workbook() の直後だけ（まだ誰も字体を足していない）
         wb._fonts = IndexedList([Font(name=font(), sz=pt("body", "excel"), family=3, charset=128)])
+    quick_styles(wb)
 
 
 def _line_spec() -> dict:
@@ -427,7 +448,7 @@ ITEMS_MARK = "_gn_items"
 
 
 def mark_items(ws, kind: str = "items") -> None:
-    """kind は style.yaml の表の種類（items: 1 件 1 行の項目と内容 / anchor: 機能要件）。"""
+    """kind は style.yaml の表の種類（items: 1 件 1 行の項目と内容 / anchor: 機能要件 / review: 計画の見直しの差）。"""
     from openpyxl.workbook.defined_name import DefinedName
     ws.defined_names[ITEMS_MARK] = DefinedName(ITEMS_MARK, attr_text="TRUE" if kind == "items" else f'"{kind}"', hidden=True)
 
@@ -456,6 +477,7 @@ def table_kind(cols: int, heads=()) -> str:
     return "text"
 
 
+@functools.lru_cache(maxsize=None)
 def line_color(kind: str, part: str) -> str | None:
     """種類 kind の表の、外枠（frame）・行の間（row）・列の間（col）の線の色。引かないなら None。"""
     v = _line_spec()["kinds"][kind][part]
@@ -479,26 +501,50 @@ def excel_pad(width: float | None = None) -> int:
     return 0 if width is not None and width < rule["min_width"] else rule["indent"]
 
 
+def _make_edges(left: str | None, right: str | None, top: str | None, bottom: str | None):
+    """四方の細い線（色。None は引かない）。"""
+    from openpyxl.styles import Border, Side
+    import style_index
+    return style_index.share(Border(**{k: Side(style="thin", color=v) if v else Side()
+                                       for k, v in (("left", left), ("right", right), ("top", top), ("bottom", bottom))}))
+
+
+# 同じ指定には同じ 1 つを返す。飾り（@）で書くと、スライドの指紋（tools/gen_fingerprint.py）に入り、案件の PowerPoint が古い扱いになる
+_edges = functools.lru_cache(maxsize=None)(_make_edges)
+
+
 def excel_lines(ws, r1: int, c1: int, r2: int, c2: int, kind: str) -> None:
     """表の範囲に、種類ごとの線を引く。Excel の表の線の色と引き方を決めるのはここだけ。結合した範囲は、中のセルにも引いてよい（見えない）。"""
-    from openpyxl.styles import Border, Side
-    side = {p: Side(style="thin", color=x) if (x := line_color(kind, p)) else Side() for p in ("frame", "row", "col")}
+    side = {p: line_color(kind, p) for p in ("frame", "row", "col")}
     side["label"] = side["col"]
     if label := label_line(kind):
-        side["label"] = Side(style="thin", color=label[0]) if label[0] else Side()
+        side["label"] = label[0]
     for r in range(r1, r2 + 1):
         for c in range(c1, c2 + 1):
-            ws.cell(row=r, column=c).border = Border(
-                left=side["frame" if c == c1 else "label" if c == c1 + 1 else "col"],
-                right=side["frame" if c == c2 else "label" if c == c1 else "col"],
-                top=side["frame" if r == r1 else "row"], bottom=side["frame" if r == r2 else "row"])
+            around = ("frame" if c == c1 else "label" if c == c1 + 1 else "col", "frame" if c == c2 else "label" if c == c1 else "col",
+                      "frame" if r == r1 else "row", "frame" if r == r2 else "row")
+            ws.cell(row=r, column=c).border = _edges(*[side[k] for k in around])   # 組は多くて十数とおり
 
 
+@functools.lru_cache(maxsize=None)
 def excel_grid():
     """一覧の表のセル 1 つの四方の線。範囲で引けない所（入力の欄が離れて並ぶ上の欄など）だけで使う。"""
     from openpyxl.styles import Border, Side
     side = Side(style="thin", color=line_color("list", "frame"))
     return Border(left=side, right=side, top=side, bottom=side)
+
+
+def excel_same(src, dst) -> None:
+    """src の体裁（字・網・線・位置）を、値を変えずに dst へ写す。"""
+    from copy import copy
+    dst._style = copy(src._style)
+
+
+def excel_close(cell, head) -> None:
+    """頁で切る表の、前の頁の最後の行の下に、表の外枠の線を引く（外枠は見出しの行の上の線と同じ）。"""
+    from openpyxl.styles import Border
+    b = cell.border
+    cell.border = Border(left=b.left, right=b.right, top=b.top, bottom=head.border.top)
 
 
 def excel_header(cell) -> None:
@@ -548,8 +594,14 @@ def excel_no_formulas(ws) -> None:
                 c.data_type = "s"
 
 
+@functools.lru_cache(maxsize=None)
+def _body_align(wrap: bool, horizontal: str | None):
+    from openpyxl.styles import Alignment
+    return Alignment(wrap_text=wrap, vertical="top", horizontal=horizontal)
+
+
 def excel_body(cell) -> None:
-    from openpyxl.styles import Alignment, Font
+    from openpyxl.styles import Font
     tr = table_rule()
     bf, _ = excel_fonts()
     v = cell.value
@@ -568,7 +620,8 @@ def excel_body(cell) -> None:
             cell.number_format = "#,##0" if float(v).is_integer() else "#,##0.###"
     elif isinstance(v, str) and is_num(v):
         horiz = "right"
-    cell.alignment = Alignment(wrap_text=True if al.wrap_text is None else al.wrap_text, vertical="top", horizontal=horiz)
+    import style_index
+    cell.alignment = style_index.share(_body_align(True if al.wrap_text is None else al.wrap_text, horiz))
 
 
 def excel_table(ws, head_row: int, first_col: int, last_row: int, last_col: int, label_col: bool = False,

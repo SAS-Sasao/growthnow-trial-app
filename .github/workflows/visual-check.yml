@@ -30,6 +30,7 @@ on:
       - "tools/doc_layout.py"
       - "tools/doc_style.py"
       - "tools/line_breaks.py"
+      - "tools/pdf_guard.py"
       - "tools/function_anchor.py"
       - "tools/xlsx_figures.py"
       - "tools/id_shapes.py"
@@ -51,6 +52,8 @@ jobs:
         with:
           fetch-depth: 2   # HEAD^1（base の先端）と比べるため
       - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"   # 汎用版の .tool-versions と同じ
       - run: uv sync --frozen || uv sync
       - name: 撮る組を決める
         id: plan
@@ -107,6 +110,8 @@ jobs:
         with:
           fetch-depth: 2
       - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"   # 汎用版の .tool-versions と同じ
       - name: 道具の置き場の名前
         id: key
         env:
@@ -147,7 +152,8 @@ jobs:
           echo "$code" > "visual-$GROUP.exit"   # 最後まで回った印。無ければ時間の上限で打ち切られた
           exit "$code"
       - name: PNG を残す
-        if: always()
+        # 公開のリポジトリの成果物はサインインした誰でも取れるので、画面の画像は非公開のときだけ上げる（公開なら手元の .claude/state/visual で見る）
+        if: always() && github.event.repository.private
         uses: actions/upload-artifact@v4
         with:
           name: visual-check-${{ matrix.group }}

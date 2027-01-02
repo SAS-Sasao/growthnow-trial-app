@@ -143,12 +143,13 @@ def keep_ids(ids) -> str:
     """参照の ID の並び（問合せ・未決の一覧）を、説明の文の ID を消す処理から守って「・」でつなぐ。"""
     return "・".join(f"\ue004{i}\ue005" for i in _as_list(ids) if norm(i))   # nid の「名前（ID）」の ID（見出しの小さな従のリンクとして残す）
 _RCACHE: dict[str, str] = {}
+_PP_FROM: tuple | None = None   # いまの呼び名の表を作った元（変わったら、折り方の覚えを捨てる）
 
 
 def set_people(data: dict | None) -> None:
     """人と ID の呼び名を data（全部の原本）から用意する。図・表を作る入口で呼ぶ。
     説明の文の ID は people.Names.prose で日本語に（名前の ID は名前に、問合せ・RFP などの参照は文から消す）。"""
-    global _PP
+    global _PP, _PP_FROM
     rows: list[dict] = []
     stack: list[Any] = list((data or {}).values())
     while stack:
@@ -159,8 +160,12 @@ def set_people(data: dict | None) -> None:
             stack.extend(x.values())
         elif isinstance(x, list):
             stack.extend(x)
-    _PP = _people.Names(rows, _items((data or {}).get("stakeholders"), "items"))
+    made_from = (rows, _items((data or {}).get("stakeholders"), "items"))
+    _PP = _people.Names(*made_from)
     _RCACHE.clear()
+    if made_from != _PP_FROM:
+        LB.forget()
+        _PP_FROM = made_from
 
 
 def _field_sp(m: re.Match) -> str:
@@ -3404,7 +3409,10 @@ def fig_screen_flow(data: dict, *, doc_id: str, of=None, purpose=None, detail=No
     ids = list(by)
     layer = RM.screen_layers(scs, edges)
     blocks = RM.flow_pages(ids, {i: RM.stype(by[i]) for i in ids}, edges, layer, max_rows=10 ** 6)
-    BW, BH, GX, GY = 170.0, 54.0, 64.0, 26.0
+    BW, GX, GY = 170.0, 64.0, 26.0
+    texts = {i: (norm(by[i].get("label")) or norm(by[i].get("name")) or i, "［" + (SCREEN_TYPE_MARK.get(RM.stype(by[i]), RM.stype(by[i])) or "種類 未定") + "］")
+             for i in ids}
+    BH = max([54.0, *(box_need(name, BW, size=11, sub=sub) for name, sub in texts.values())])   # 長い名前の箱が下の箱に重ならない高さ
     f = Fig("sflow", doc_id)
     f.text(0, 4, f"想定の画面の遷移図（画面 {len(scs)}・遷移 {len(edges)}）", size=14, weight=700)
     y, W, n_back = 28.0, 640.0, 0
@@ -3426,8 +3434,8 @@ def fig_screen_flow(data: dict, *, doc_id: str, of=None, purpose=None, detail=No
         for i, (x, yy) in box.items():
             sc = by[i]
             ty = RM.stype(sc)
-            name = norm(sc.get("label")) or norm(sc.get("name")) or i
-            f.box(x, yy, BW, BH, name, sub="［" + (SCREEN_TYPE_MARK.get(ty, ty) or "種類 未定") + "］", size=11,
+            name, sub = texts[i]
+            f.box(x, yy, BW, BH, name, sub=sub, size=11,
                   fill=SYSF if ty in RM.HUB_TYPES else BG2, stroke=AC, tbd=screen_open(sc), href=f"#id-{i}", ref=i,
                   sw=1.6 if ty in RM.HUB_TYPES else 1.3)
         ncol = max(c for c, _ in grid.values()) + 1
@@ -4984,6 +4992,8 @@ def render_figure(kind: str, data: dict, *, doc_id: str = "", of: str | None = N
         return missing(title, "元になる記載が無い: " + "・".join(FILE_WORDS.get(n, n) for n in lack))
     try:
         return fn(data, doc_id=doc_id, of=of, purpose=purpose, detail=detail, **opts)
+    except MemoryError:   # 図の欠けた文書を作らない。並べているときは 1 本でやり直す（tools/book_pool.py）
+        raise
     except Exception as e:  # 図が壊れても文書の生成は止めない
         return missing(title, f"描く途中で失敗した（{type(e).__name__}: {e}）")
 

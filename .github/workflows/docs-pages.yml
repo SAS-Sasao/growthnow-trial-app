@@ -8,12 +8,12 @@ name: docs-pages
 on:
   push:
     branches: [main]
-    paths: ["deliverables/**", "docs/00-project/usage/**"]
+    paths: ["deliverables/**", ".harness/made-files.txt", "docs/00-project/usage/**"]
   schedule:
     - cron: "30 21 * * *"
   pull_request:
     types: [opened, synchronize, reopened, closed]
-    paths: ["deliverables/**"]
+    paths: ["deliverables/**", ".harness/made-files.txt"]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +60,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$records" = "no" ]; then publish=false; fi
           { echo "records=$records"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@v6   # 組み立て（公開の関門が原本の YAML を読む）と利用量の頁が使う
+        with:
+          version: "0.14.0"   # 汎用版の .tool-versions と同じ
         if: steps.usage.outputs.publish == 'true'
       - name: 開いている PR の文書を集める
         if: steps.usage.outputs.publish == 'true'
@@ -79,6 +81,10 @@ jobs:
             # docs は、案件概要の本文の金額をその PR の原本と比べるために取る（サイトには載せない）
             if git -C main archive FETCH_HEAD deliverables docs > "$dir.tar" 2>/dev/null; then
               tar -xf "$dir.tar" -C "$dir"
+              # 道具が作った物の記録（無い枝もある）。一覧に無いファイルは公開に出さない
+              if git -C main show FETCH_HEAD:.harness/made-files.txt > "$dir.made" 2>/dev/null; then
+                mkdir -p "$dir/.harness" && cp "$dir.made" "$dir/.harness/made-files.txt"
+              fi
               args+=(--preview "$num=$dir/deliverables:$title")
             fi
           done < prs.tsv
