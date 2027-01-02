@@ -90,7 +90,8 @@ def test_手順と期待が道具の記録の形で残りNGでも行を残して
             return 'api-1  | 2027 INFO "GET /health HTTP/1.1" 200\napi-1  | 2027 INFO "POST /api/x HTTP/1.1" 201\n'
         if "information_schema" in args[-1]:
             return "operation_log\n"
-        return json.dumps({"operation_log": {"rows": [{"log_no": next(counts)}], "total": 1}})
+        # PostgreSQL の json_agg は、行の間に改行を入れて返す
+        return f'{{"operation_log" : {{"rows" : [{{"log_no": {next(counts)}}}, \n {{"log_no": 0}}], "total" : 2}}}}\n'
 
     take = recorder.Take(tmp_path, {"spec_tag": "spec/v7", "commit": "8b193a8d", "executor": "自動実行",
                                     "started": "2027-01-03T00:00:00+09:00"}, runner=run)
