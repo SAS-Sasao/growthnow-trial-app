@@ -4,6 +4,7 @@
 # 正は architecture.yaml の「入力の検査」と、openapi.yaml の要求の本文の additionalProperties: false
 items:
 - id: UT-1661
+  name: どの入力にも、知らない項目があれば断る
   target: {module: MD-28, function: RequestBody.validate}
   technique: エラー
   aspect: 入力の誤り
@@ -12,6 +13,7 @@ items:
   input: "要求: 本文を受ける全部の API（64 本）を 1 本ずつ、形の合う本文の一番上に、要求に無い項目 unknown_item（値 1）を 1 つ足して、使ってよい利用者で呼ぶ"
   expected: "64 本とも 400 VALIDATION_ERROR を返し、業務のデータと受付記録は変わらない。どの API も、openapi.yaml の要求の本文が additionalProperties: false である"
 - id: UT-1662
+  name: 明細の中の知らない項目も断る
   target: {module: MD-28, function: RequestBody.validate}
   technique: エラー
   aspect: 入力の誤り

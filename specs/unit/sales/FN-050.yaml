@@ -2,6 +2,7 @@
 # 架空のデータで書く。期待値が仮置きの決定に頼るケースは pending に問合せの ID を書く
 items:
 - id: UT-1364
+  name: 再設定を申し込むと、30 分のリンクを送る
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -15,6 +16,7 @@ items:
     利用者: 利用者 byoin01（ログイン ID byoin01@example.test・利用中）
   expected: 202 を返し、30 分で切れる 1 回だけのリンクのメールを 1 通送る。操作記録 1 件。パスワードの値は残さない
 - id: UT-1365
+  name: 未登録や停止中の ID にも、同じ返事をする
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -27,6 +29,7 @@ items:
     ログイン ID: 登録の無い nobody@example.test と、停止した利用者のログイン ID の 2 とおり
   expected: どちらも登録があるときと同じ 202 と同じ本文を返し、メールは 0 通
 - id: UT-1366
+  name: 再設定の ID は、空と 254 文字超を受け付けない
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -40,6 +43,7 @@ items:
     ログイン ID: 254 文字と 255 文字と空の 3 とおり
   expected: 254 文字は 202。255 文字と空は 400 VALIDATION_ERROR（メッセージ「入力に誤りがあります。印の付いた欄を直してください」）
 - id: UT-1367
+  name: 操作記録を残せない再設定は、受け付けない
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -55,6 +59,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まず、メールは 0 通
 - id: UT-1368
+  name: 続けて 2 回申し込んでも、同じ返事にする
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -67,6 +72,7 @@ items:
     操作: 同じログイン ID で続けて 2 回申し込む
   expected: 2 回とも同じ 202 を返す。利用者は 1 件のままで版は変わらず、操作記録は 2 件。セッションは消さない
 - id: UT-1369
+  name: 29 分 59 秒のリンクで、パスワードを変えられる
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -80,6 +86,7 @@ items:
     新しいパスワード: Kakuu-pass-2027
   expected: 204 を返し、新しいパスワードになる。本人の全部のセッションが消える
 - id: UT-1370
+  name: 30 分たったリンクは使えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -95,6 +102,7 @@ items:
     新しいパスワード: Kakuu-pass-2027
   expected: RESET_TOKEN_INVALID（メッセージ「このリンクは期限が切れたか、もう使われています。もう一度申し込んでください」）。パスワードは変わらない
 - id: UT-1371
+  name: 一度使った再設定のリンクは使えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -108,6 +116,7 @@ items:
     リンク: 1 回使って設定した後の同じリンク（発行から 5 分）
   expected: RESET_TOKEN_INVALID。パスワードは 1 回目の値のまま
 - id: UT-1372
+  name: 11 文字の再設定パスワードは使えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -123,6 +132,7 @@ items:
     リンク: 有効
   expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらず、リンクの有効期限内は使える
 - id: UT-1373
+  name: 12 文字の再設定パスワードは使える
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -137,6 +147,7 @@ items:
     リンク: 有効
   expected: 204 を返し設定する
 - id: UT-1374
+  name: 64 文字の再設定パスワードは使える
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -151,6 +162,7 @@ items:
     リンク: 有効
   expected: 204 を返し設定する
 - id: UT-1375
+  name: 65 文字の再設定パスワードは使えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -166,6 +178,7 @@ items:
     リンク: 有効
   expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらず、リンクの有効期限内は使える
 - id: UT-1376
+  name: 推測しやすい再設定パスワードは使えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -181,6 +194,7 @@ items:
     リンク: 有効
   expected: どれも PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。パスワードは変わらない
 - id: UT-1377
+  name: 操作記録を残せない再設定は、変えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -196,6 +210,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まずパスワードは変わらない
 - id: UT-1378
+  name: パスワードを変えると、ほかのログインは切る
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -210,6 +225,7 @@ items:
     新しいパスワード: Kakuu-pass-2028
   expected: 204 を返し変える。いまのセッションは残し、ほかの 2 つは消える
 - id: UT-1379
+  name: 今のパスワードが違うと変更しない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -225,6 +241,7 @@ items:
     新しいパスワード: Kakuu-pass-2028
   expected: CURRENT_PASSWORD_MISMATCH（メッセージ「今のパスワードが違います」）。パスワードもセッションも変わらない
 - id: UT-1380
+  name: 11 文字のパスワードには変更できない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -240,6 +257,7 @@ items:
     新しいパスワード: 11 文字（一覧に無く、ログイン ID を含まない）
   expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらない
 - id: UT-1381
+  name: 12 文字のパスワードに変更できる
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -254,6 +272,7 @@ items:
     新しいパスワード: 12 文字（一覧に無く、ログイン ID を含まない）
   expected: 204 を返し変える
 - id: UT-1382
+  name: 64 文字のパスワードに変更できる
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -268,6 +287,7 @@ items:
     新しいパスワード: 64 文字（一覧に無く、ログイン ID を含まない）
   expected: 204 を返し変える
 - id: UT-1383
+  name: 65 文字のパスワードには変更できない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -283,6 +303,7 @@ items:
     新しいパスワード: 65 文字（一覧に無く、ログイン ID を含まない）
   expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらない
 - id: UT-1384
+  name: 今と同じパスワードには変更できない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -298,6 +319,7 @@ items:
     新しいパスワード: 今と同じ値
   expected: PASSWORD_POLICY_VIOLATION（メッセージ「このパスワードは使えません」）。変わらない
 - id: UT-1385
+  name: ログインしていないと、パスワードを変えない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -311,6 +333,7 @@ items:
     利用者: ログインしていない（セッションなし）
   expected: 401 UNAUTHENTICATED（メッセージ「ログインの期限が切れました。ログインし直してください」）。何も変えない
 - id: UT-1386
+  name: 操作記録を残せない変更は、変えない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -327,6 +350,7 @@ items:
     起こすこと: 操作記録の表への書き込みが失敗する
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、認証の仕組みに頼まずパスワードは変わらない
 - id: UT-1387
+  name: 認証側の変更に失敗したら、何も変えない
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -342,6 +366,7 @@ items:
     起こすこと: 認証の仕組みの呼び出しが失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。操作記録もセッションの削除も戻し、パスワードは変わらない
 - id: UT-1388
+  name: 仮のパスワードを発行し、ログインを切る
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -356,6 +381,7 @@ items:
     版: 3
   expected: 200 を返し版 4。仮のパスワードの案内メール 1 通、本人のセッションは 0。印がある間は PASSWORD_CHANGE_REQUIRED
 - id: UT-1389
+  name: 版が古い仮パスワードの発行は断る
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -372,6 +398,7 @@ items:
     版: 3
   expected: 409 VERSION_CONFLICT（メッセージ「他の人が先に更新しました。読み直してから、もう一度操作してください」）を返し、仮のパスワードは発行せずセッションも消さない
 - id: UT-1390
+  name: 発行を 2 回送っても、案内は 1 通だけ
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -384,6 +411,7 @@ items:
     操作: 版 3 で発行のボタンを 2 回続けて送る
   expected: 1 回目は版 4、2 回目は VERSION_CONFLICT。案内メールは 1 通
 - id: UT-1391
+  name: 権限が無い仮パスワードの発行は断る
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -397,6 +425,7 @@ items:
     利用者: 営業事務（SH-02）と、本番の認証の基盤がパスワードを持たない社内の利用者を対象にした情報システム部の 2 とおり
   expected: 403 FORBIDDEN（メッセージ「この操作をする権限がありません」）を返し、発行しない
 - id: UT-1392
+  name: 停止中や無い利用者には、仮パスワードを出さない
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -410,6 +439,7 @@ items:
     対象: 停止した利用者と、無い利用者 ID の 2 とおり
   expected: 404 NOT_FOUND（メッセージ「見つかりません」）。発行しない
 - id: UT-1393
+  name: 操作記録を残せない仮の発行はしない
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -426,6 +456,7 @@ items:
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、版 3 のまま、仮のパスワードは発行しない
 # ---- 2026-12-24 改訂の 2 回目（DC-177〜185）
 - id: UT-1449
+  name: メールの無い利用者に、仮パスワードを出さない
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -441,6 +472,7 @@ items:
     版: 3
   expected: 422 MAIL_NOT_REGISTERED（メッセージ「メールアドレスが登録されていないため、案内を送れません」）。仮のパスワードは発行せず、版 3 のまま
 - id: UT-1450
+  name: メールが無い人の再設定も、同じ返事にする
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -453,6 +485,7 @@ items:
     ログイン ID: メールアドレスの無い利用者と、登録の無い nobody の 2 とおり
   expected: どちらも 202 と同じ案内を返し、メールは 0 通。操作記録を残す（nobody は利用者 ID が空で login_id_input に nobody）
 - id: UT-1451
+  name: 再設定すると、ロックも解ける
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -469,6 +502,7 @@ items:
     新しいパスワード: Kakuu-pass-2029
   expected: 設定でき、失敗の回数は 0・ロックは解け、すぐにログインできる
 - id: UT-1452
+  name: 変更の確定に失敗しても、認証側は新しいまま
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -484,6 +518,7 @@ items:
   expected: 認証の側の新しいパスワードは残り、アプリのログに誤りを 1 件出し、500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）を返す。新しいパスワードでログインできる
 # ---- 2026-12-24 改訂の 3 回目（DC-182・186〜189）
 - id: UT-1498
+  name: 再設定の案内は、1 時間の 5 通目まで送る
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -499,6 +534,7 @@ items:
     操作: 5 回目を申し込む
   expected: 202。案内メールを 1 通送る（1 時間の 5 通目）。利用者の版は変わらない
 - id: UT-1499
+  name: 1 時間の 6 通目の再設定の案内は送らない
   target:
     module: MD-21
     function: RequestPasswordReset.execute
@@ -514,6 +550,7 @@ items:
     操作: 6 回目を申し込む
   expected: 5 回目までと同じ 202 と本文を返し、メールは送らない。操作記録は残し、利用者の版は変わらない
 - id: UT-1500
+  name: 失敗 4 回目までは、ロックせず違うと返す
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -528,6 +565,7 @@ items:
     今のパスワード: 違う値
   expected: 4 回目として数え、CURRENT_PASSWORD_MISMATCH。ロックせず、セッションは残る
 - id: UT-1501
+  name: 5 回目の誤りでロックし、全部のログインを切る
   target:
     module: MD-21
     function: ChangePassword.execute
@@ -544,6 +582,7 @@ items:
     今のパスワード: 違う値
   expected: 423 ACCOUNT_LOCKED（メッセージ「ログインに続けて失敗したため、15 分間ログインできません」）。ロックし、jimu01 のセッションは全部消える。パスワードは変わらない
 - id: UT-1506
+  name: 認証側で再設定に失敗したら、何も変えない
   target:
     module: MD-21
     function: SetNewPassword.execute
@@ -562,6 +601,7 @@ items:
     起こすこと: 認証の仕組みの依頼が失敗する
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、パスワードは変わらず、リンクは期限内なら使える。セッションも残る
 - id: UT-1507
+  name: 認証側で仮の発行に失敗したら、何も変えない
   target:
     module: MD-21
     function: IssueTemporaryPassword.execute
@@ -578,6 +618,7 @@ items:
   expected: 500 INTERNAL_ERROR（メッセージ「システムの中で誤りが起きました。時間をおいてもう一度操作してください」）。全部をロールバックし、版 3 のまま、セッションは 1 つ残り、案内メールは 0 通
 # ---- 2026-12-24 改訂（DC-188。再設定の申込は認証の仕組みの失敗を応答に出さない）
 - id: UT-1086
+  name: 認証側が再設定に失敗しても、同じ返事にする
   target: {module: MD-21, function: RequestPasswordReset.execute}
   fn: [FN-050]
   technique: エラー
