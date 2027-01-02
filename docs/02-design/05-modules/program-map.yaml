@@ -1,0 +1,132 @@
+# プログラム一覧の分け方。人が書くのはこの 1 枚だけで、本数と行数は道具がソースから数える（tools/program_list.py）。
+# どの欄も上から見て、先に当たった行を使う。どれにも当たらないファイルがあれば、一覧を作るのを止める。
+schema: 1
+
+roots: [src, db, docker, seeds, .devcontainer, .github/workflows, compose.yaml, Dockerfile, .dockerignore, .env.example, pyproject.toml, uv.lock]   # 載せる場所
+
+trim: [src/growthnow_trial/, src/]   # 表に出すパスの頭から省く文字（長い方が先）
+
+skip:   # 載せない物と理由
+  - {glob: tests/docs/**, reason: 文書の用語の確かめ（プログラムの試験でない）}
+  - {glob: bk/**, reason: 前の仕組みの写し（参照だけ）}
+  - {glob: '**/.gitkeep', reason: 空のフォルダを残すための印}
+  - {glob: docker/README.md, reason: 説明の文書}
+  - {glob: docker/common-passwords-LICENSE.txt, reason: 使用許諾の文}
+
+layers:   # 層の順と、関連図の列
+  - {name: 画面, column: 画面}
+  - {name: 外とのつなぎ, column: API}
+  - {name: 処理の流れ, column: 処理}
+  - {name: 業務の中心, column: 業務の中心・DB の読み書き}
+
+areas:   # 業務機能のまとまり。common: true は業務をまたいで使う物
+  - {id: order, name: 受注, about: 販売許可の期限が近い医療機関の一覧と、月曜の朝の知らせ。受注登録はまだ無い}
+  - {id: shipping, name: 出荷, about: 使用期限が 90 日未満の品を出してよいという了承の登録。出荷指示はまだ無い}
+  - {id: billing, name: 請求, about: 請求書に載せる発行元と振込先の設定。締めと請求書はまだ無い}
+  - {id: master, name: マスタ, about: 医療機関・請求先・商品・契約単価・営業日カレンダーの登録と検索、初期データの取り込み}
+  - {id: access, name: 利用者と権限, about: ログイン、パスワード、利用者と役割の登録、API ごとの権限の確認}
+  - {id: audit, name: 操作記録, about: 誰がいつ何をしたかの記録と照会}
+  - {id: server, name: サーバーの共通, about: 時計・取引の単位・DB の読み書き・起動・定時のジョブ, common: true}
+  - {id: screen, name: 画面の共通部品, about: 画面の型と部品、メニュー、API の呼び出し、メッセージ。業務の画面はこれを組んで作る, common: true}
+  - {id: catalog, name: 部品の見本, about: 部品の見え方を確かめる頁。開発のときだけ開き、本番には出ない, common: true}
+  - {id: data, name: DB と初期の値, about: 表を作る文、DB の利用者と権限、手元の見本データ, common: true}
+  - {id: env, name: 環境と設定, about: コンテナ・組み立て・ライブラリの版・自動の検査の設定, common: true}
+
+files:   # ファイル → 業務機能
+  - {glob: 'src/web/{package.json,package-lock.json,tsconfig.json,vite.config.ts,.dockerignore}', area: env}
+  - {glob: '{db,seeds}/**', area: data}
+  - {glob: [docker/db/*, docker/seed-*, docker/local-users.csv.example], area: data}
+  - {glob: [docker/**, .devcontainer/**, .github/**, compose.yaml, Dockerfile, .dockerignore, .env.example, pyproject.toml, uv.lock], area: env}
+  - {glob: [src/growthnow_trial/domain/order/**, src/growthnow_trial/application/order_app/**], area: order}
+  - {glob: src/growthnow_trial/application/shipping_app/**, area: shipping}
+  - {glob: src/growthnow_trial/application/billing_app/**, area: billing}
+  - {glob: 'src/web/internal/src/screens/master/{InvoiceIssuer.tsx,IssuerSections.tsx,issuerForm.ts}', area: billing}
+  - {glob: [src/growthnow_trial/domain/master/**, src/growthnow_trial/application/master_app/**], area: master}
+  - {glob: 'src/growthnow_trial/adapter/{persistence,bootstrap}/master_*.py', area: master}
+  - {glob: 'src/growthnow_trial/adapter/web_api/{routes,schemas}_master_*.py', area: master}
+  - {glob: src/web/internal/src/screens/master/**, area: master}
+  - {glob: src/web/internal/src/screens/institutions.ts, area: master}
+  - {glob: [src/growthnow_trial/domain/access/**, src/growthnow_trial/application/access_app/**, src/growthnow_trial/adapter/auth/**], area: access}
+  - {glob: src/growthnow_trial/adapter/persistence/users.py, area: access}
+  - {glob: 'src/growthnow_trial/adapter/web_api/{routes_auth,routes_admin,gate}.py', area: access}
+  - {glob: 'src/web/internal/src/screens/{Users.tsx,UserPane.tsx,userForm.ts}', area: access}
+  - {glob: 'src/web/shared/app/{Login.tsx,PasswordChange.tsx,PasswordReset.tsx,passwordTexts.ts,session.tsx,roles.ts}', area: access}
+  - {glob: [src/growthnow_trial/domain/audit/**, src/growthnow_trial/application/audit_app/**], area: audit}
+  - {glob: src/growthnow_trial/adapter/persistence/operation_log.py, area: audit}
+  - {glob: 'src/web/internal/src/screens/{OperationLogs.tsx,logNames.ts}', area: audit}
+  - {glob: src/growthnow_trial/**, area: server}
+  - {glob: src/web/shared/catalog/**, area: catalog}
+  - {glob: src/web/**, area: screen}
+
+modules:   # ファイル → 設計のモジュール（modules.yaml の MD）。層の中は、書いた順に前から後ろへ呼ぶ
+  - {glob: src/web/internal/**, key: internal, name: 社内向けの画面, layer: 画面}
+  - {glob: src/web/portal/**, key: portal, name: 医療機関向けの画面, layer: 画面}
+  - {glob: src/web/shared/**, key: shared, name: 画面の共通部品, layer: 画面, md: MD-31}
+  - {glob: src/growthnow_trial/jobs/**, key: jobs, name: 定時のジョブの入口, layer: 外とのつなぎ, md: MD-29, role: entry}
+  - {glob: src/growthnow_trial/seed_local.py, key: seed, name: 見本データの投入, layer: 外とのつなぎ, md: MD-30, role: wiring}
+  - {glob: src/growthnow_trial/adapter/web_api/**, key: web_api, name: API の入口, layer: 外とのつなぎ, md: MD-28, role: entry}
+  - {glob: [src/growthnow_trial/adapter/bootstrap/**, src/growthnow_trial/adapter/errors.py], key: bootstrap, name: 起動と組み立て, layer: 外とのつなぎ, md: MD-30, role: wiring}
+  - {glob: src/growthnow_trial/adapter/auth/**, key: auth, name: 認証, layer: 外とのつなぎ, md: MD-26, column: 業務の中心・DB の読み書き}
+  - {glob: src/growthnow_trial/adapter/mail/**, key: mail, name: メールの送信, layer: 外とのつなぎ, md: MD-25, column: 業務の中心・DB の読み書き}
+  - {glob: src/growthnow_trial/adapter/persistence/**, key: persistence, name: DB の読み書き, layer: 外とのつなぎ, md: MD-24, role: store, column: 業務の中心・DB の読み書き}
+  - {glob: src/growthnow_trial/application/order_app/**, key: order_app, name: 受注の処理, layer: 処理の流れ, md: MD-13}
+  - {glob: src/growthnow_trial/application/shipping_app/**, key: shipping_app, name: 出荷の処理, layer: 処理の流れ, md: MD-14}
+  - {glob: src/growthnow_trial/application/billing_app/**, key: billing_app, name: 請求の処理, layer: 処理の流れ, md: MD-17}
+  - {glob: src/growthnow_trial/application/master_app/**, key: master_app, name: マスタの処理, layer: 処理の流れ, md: MD-19}
+  - {glob: src/growthnow_trial/application/access_app/**, key: access_app, name: 利用者と権限の処理, layer: 処理の流れ, md: MD-21}
+  - {glob: src/growthnow_trial/application/audit_app/**, key: audit_app, name: 操作記録の処理, layer: 処理の流れ, md: MD-22}
+  - {glob: src/growthnow_trial/application/common/**, key: app_common, name: 処理の流れの共通, layer: 処理の流れ, md: MD-12}
+  - {glob: src/growthnow_trial/domain/order/**, key: order, name: 受注, layer: 業務の中心, md: MD-01}
+  - {glob: src/growthnow_trial/domain/master/**, key: master, name: マスタ, layer: 業務の中心, md: MD-07}
+  - {glob: src/growthnow_trial/domain/access/**, key: access, name: 利用者と権限, layer: 業務の中心, md: MD-09}
+  - {glob: src/growthnow_trial/domain/audit/**, key: audit, name: 操作記録, layer: 業務の中心, md: MD-10}
+  - {glob: src/growthnow_trial/domain/access_codes.py, key: codes, name: 固定のコード, layer: 業務の中心}
+  - {glob: [src/growthnow_trial/__init__.py, src/growthnow_trial/*/__init__.py], key: null, reason: 層の印だけのファイル。図に出さない}
+
+kinds:   # ファイル → 種類。count: false は一覧に載せるが、規模に数えない
+  - {glob: [db/schema.sql, uv.lock, src/web/package-lock.json], kind: 自動で作る物, count: false}
+  - {glob: ['**/*.csv', '**/*.csv.example', '**/common_passwords.txt', src/web/shared/messages.json], kind: データ, count: false}
+  - {glob: '**/*.py', kind: Python, count: true}
+  - {glob: src/web/vite.config.ts, kind: 設定, count: false}
+  - {glob: '**/*.{ts,tsx}', kind: TypeScript, count: true}
+  # 部品 1 つに 1 本ずつある書式。同じ名前の部品（DataTable.tsx など）の見た目だけを持つので、ファイルごとの説明は書かない
+  - {glob: '**/*.module.css', kind: 部品の書式, count: true}
+  - {glob: '**/*.css', kind: CSS, count: true}
+  - {glob: '**/*.html', kind: HTML, count: true}
+  - {glob: '**/*.sql', kind: SQL, count: true}
+  - {glob: '**/*.sh', kind: シェル, count: true}
+  - {glob: ['**/Dockerfile', Dockerfile, '**/*.yaml', compose.yaml, '**/*.yml', '**/*.json', '**/*.toml', pyproject.toml, '**/.dockerignore', .dockerignore, .env.example], kind: 設定, count: false}
+
+tests:   # 試験 → 種類と業務機能。業務機能は番号（UT → 機能 → モジュール）で決まらない時だけ場所で決める。first: true は場所が先
+  kinds:
+    - {glob: tests/steps/**, kind: シナリオ}
+    - {glob: tests/e2e/**, kind: 画面}
+    - {glob: [tests/unit/**, tests/web/**, tests/env/**], kind: 単体}
+  areas:
+    - {glob: tests/unit/internal/access/**, area: access}
+    - {glob: tests/unit/internal/master/**, area: master}
+    - {glob: tests/unit/api_common/**, area: server, first: true}
+    - {glob: tests/e2e/access/**, area: access}
+    - {glob: tests/e2e/master/test_master_it25_*, area: billing}
+    - {glob: tests/e2e/master/**, area: master}
+    - {glob: 'tests/{unit,e2e}/{screen_operation,shared}/**', area: screen, first: true}
+    - {glob: tests/web/**, area: screen}
+    - {glob: tests/env/**, area: env}
+    - {glob: tests/steps/access/**, area: access}
+    - {glob: tests/steps/master/**, area: master}
+
+figures:   # 業務機能ごとの関連図の分け方。箱が 24 を超える業務機能だけ、機能か画面で分ける
+  - {id: order, area: order, name: 受注, glob: '**'}
+  - {id: billing, area: billing, name: 請求, glob: '**'}
+  - {id: m_inst, area: master, name: マスタ（医療機関）, glob: ['**/Institution*', '**/institutionForm.ts', '**/institutionText.ts', '**/block.ts', '**/expiry.ts', '**/useConsent.tsx', '**/useCreditLimit.tsx', '**/useDestinations.tsx', '**/useInstitutionMain.tsx', '**/useLicenses.tsx', '**/master_app/institution*.py', '**/medical_institution.py'], fn: [FN-032]}
+  - {id: m_bill, area: master, name: マスタ（請求先）, glob: '**/{BillingParty.tsx,BillingSections.tsx,billingForm.ts,billing_parties.py,billing_party.py}', fn: [FN-047]}
+  - {id: m_prod, area: master, name: マスタ（商品）, glob: '**/{Product*,productForm.ts,products.py,product.py,standard_price.py}', fn: [FN-034, FN-035]}
+  - {id: m_price, area: master, name: マスタ（契約単価）, glob: '**/{Contract*,contract*.ts,contract*.tsx,useContract*,contract_price*.py,unit_price.py}', fn: [FN-036, FN-037]}
+  - {id: m_cal, area: master, name: マスタ（営業日カレンダー）, glob: '**/{BusinessCalendar.tsx,Calendar*,calendarData.ts,calendar.py,calendar_log.py,business_calendar.py}', fn: [FN-049]}
+  - {id: m_init, area: master, name: マスタ（初期データ）, glob: '**/{initial_data*.py,tax_type.py}', fn: [FN-048]}
+  - {id: m_list, area: master, name: マスタ（一覧の画面）, glob: '**/{MasterList.tsx,list*.ts,list*.tsx}'}
+  - {id: m_ui, area: master, name: マスタ（画面の共通）, glob: src/web/**}
+  - {id: m_common, area: master, name: マスタ（API と DB の共通）, glob: '**'}
+  - {id: a_login, area: access, name: 利用者と権限（ログイン）, glob: ['**/Login.tsx', '**/session.tsx', '**/routes_auth.py', '**/auth/*.py', '**/access_app/auth.py', '**/access_app/me.py', '**/access_app/screens.py', '**/access_app/common.py', '**/lock.py'], fn: [FN-042, FN-051]}
+  - {id: a_pass, area: access, name: 利用者と権限（パスワード）, glob: ['**/PasswordChange.tsx', '**/PasswordReset.tsx', '**/passwordTexts.ts', '**/access_app/passwords.py', '**/limits.py', '**/password.py', '**/temporary.py'], fn: [FN-050]}
+  - {id: a_user, area: access, name: 利用者と権限（利用者の登録と権限）, glob: '**'}

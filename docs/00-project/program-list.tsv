@@ -1,0 +1,580 @@
+区分	パス	業務機能	モジュール	種類	規模に数える	実コード	全部の行	単体	シナリオ	画面
+プログラム	.devcontainer/compose.yaml	env		設定	数えない	43	44			
+プログラム	.devcontainer/devcontainer.json	env		設定	数えない	11	11			
+プログラム	.dockerignore	env		設定	数えない	5	6			
+プログラム	.env.example	env		設定	数えない	25	43			
+プログラム	.github/workflows/build-loop.yml	env		設定	数えない	129	147			
+プログラム	.github/workflows/change-approve.yml	env		設定	数えない	81	86			
+プログラム	.github/workflows/ci.yml	env		設定	数えない	258	283			
+プログラム	.github/workflows/deploy.yml	env		設定	数えない	148	164			
+プログラム	.github/workflows/docs-pages.yml	env		設定	数えない	103	117			
+プログラム	.github/workflows/nightly.yml	env		設定	数えない	190	210			
+プログラム	.github/workflows/poc-deploy.yml	env		設定	数えない	51	60			
+プログラム	.github/workflows/req-release.yml	env		設定	数えない	41	43			
+プログラム	.github/workflows/spec-check.yml	env		設定	数えない	79	81			
+プログラム	.github/workflows/spec-release.yml	env		設定	数えない	74	80			
+プログラム	.github/workflows/visual-check.yml	env		設定	数えない	259	275			
+プログラム	Dockerfile	env		設定	数えない	44	55			
+プログラム	compose.yaml	env		設定	数えない	122	147			
+プログラム	db/schema.sql	data		自動で作る物	数えない	3539	3712			
+プログラム	docker/a5-reader.sh	env		シェル	数える	11	17			
+プログラム	docker/check-ports.sh	env		シェル	数える	58	71			
+プログラム	docker/db/05-roles.sql	data		SQL	数える	10	15			
+プログラム	docker/db/10-init.sh	data		シェル	数える	6	12			
+プログラム	docker/db/20-grants.sql	data		SQL	数える	7	14			
+プログラム	docker/db/30-a5-reader.sql	data		SQL	数える	31	44			
+プログラム	docker/e2e-ci-env.sh	env		シェル	数える	13	23			
+プログラム	docker/e2e-up.sh	env		シェル	数える	10	17			
+プログラム	docker/e2e_ci_plugin.py	env		Python	数える	24	40			
+プログラム	docker/evidence_books.py	env		Python	数える	49	81			
+プログラム	docker/evidence_recorder.py	env		Python	数える	260	378			
+プログラム	docker/local-users.csv.example	data		データ	数えない	16	16			
+プログラム	docker/seed-local-users.sql	data		SQL	数える	52	60			
+プログラム	docker/seed-users.sh	data		シェル	数える	14	19			
+プログラム	docker/up.sh	env		シェル	数える	12	16			
+プログラム	docker/web/Dockerfile	env		設定	数えない	8	10			
+プログラム	pyproject.toml	env		設定	数えない	34	38			
+プログラム	seeds/local/app_user.csv	data		データ	数えない	16	16			
+プログラム	seeds/local/billing_party.csv	data		データ	数えない	2	2			
+プログラム	seeds/local/business_calendar.csv	data		データ	数えない	4	4			
+プログラム	seeds/local/center_operating_day.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/contract_price.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/credit_limit.csv	data		データ	数えない	2	2			
+プログラム	seeds/local/delivery_destination.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/device_category.csv	data		データ	数えない	5	5			
+プログラム	seeds/local/distribution_center.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/employee.csv	data		データ	数えない	13	13			
+プログラム	seeds/local/invoice_issuer.csv	data		データ	数えない	2	2			
+プログラム	seeds/local/license_kind.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/medical_institution.csv	data		データ	数えない	2	2			
+プログラム	seeds/local/medical_institution_contact.csv	data		データ	数えない	4	4			
+プログラム	seeds/local/number_sequence.csv	data		データ	数えない	2	2			
+プログラム	seeds/local/product.csv	data		データ	数えない	4	4			
+プログラム	seeds/local/role.csv	data		データ	数えない	16	16			
+プログラム	seeds/local/sales_license.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/sales_office.csv	data		データ	数えない	2	2			
+プログラム	seeds/local/standard_price.csv	data		データ	数えない	4	4			
+プログラム	seeds/local/tax_type.csv	data		データ	数えない	3	3			
+プログラム	seeds/local/user_role.csv	data		データ	数えない	16	16			
+プログラム	src/growthnow_trial/__init__.py	server		Python	数える	0	1			
+プログラム	src/growthnow_trial/adapter/__init__.py	server		Python	数える	0	1			
+プログラム	src/growthnow_trial/adapter/auth/__init__.py	access	auth	Python	数える	3	6			
+プログラム	src/growthnow_trial/adapter/auth/cookie.py	access	auth	Python	数える	14	26			
+プログラム	src/growthnow_trial/adapter/auth/local.py	access	auth	Python	数える	343	414			
+プログラム	src/growthnow_trial/adapter/bootstrap/__init__.py	server	bootstrap	Python	数える	223	271			
+プログラム	src/growthnow_trial/adapter/bootstrap/master_org.py	master	bootstrap	Python	数える	37	49			
+プログラム	src/growthnow_trial/adapter/bootstrap/master_party.py	master	bootstrap	Python	数える	24	34			
+プログラム	src/growthnow_trial/adapter/bootstrap/master_price.py	master	bootstrap	Python	数える	19	29			
+プログラム	src/growthnow_trial/adapter/bootstrap/shared.py	server	bootstrap	Python	数える	13	22			
+プログラム	src/growthnow_trial/adapter/errors.py	server	bootstrap	Python	数える	2	5			
+プログラム	src/growthnow_trial/adapter/mail/__init__.py	server	mail	Python	数える	24	32			
+プログラム	src/growthnow_trial/adapter/persistence/__init__.py	server	persistence	Python	数える	26	29			
+プログラム	src/growthnow_trial/adapter/persistence/engine.py	server	persistence	Python	数える	22	31			
+プログラム	src/growthnow_trial/adapter/persistence/errors.py	server	persistence	Python	数える	12	19			
+プログラム	src/growthnow_trial/adapter/persistence/history.py	server	persistence	Python	数える	59	75			
+プログラム	src/growthnow_trial/adapter/persistence/jobs.py	server	persistence	Python	数える	68	89			
+プログラム	src/growthnow_trial/adapter/persistence/locking.py	server	persistence	Python	数える	40	61			
+プログラム	src/growthnow_trial/adapter/persistence/master_org.py	master	persistence	Python	数える	135	171			
+プログラム	src/growthnow_trial/adapter/persistence/master_party.py	master	persistence	Python	数える	252	316			
+プログラム	src/growthnow_trial/adapter/persistence/master_price.py	master	persistence	Python	数える	197	238			
+プログラム	src/growthnow_trial/adapter/persistence/operation_log.py	audit	persistence	Python	数える	71	87			
+プログラム	src/growthnow_trial/adapter/persistence/outbox.py	server	persistence	Python	数える	25	34			
+プログラム	src/growthnow_trial/adapter/persistence/query.py	server	persistence	Python	数える	32	64			
+プログラム	src/growthnow_trial/adapter/persistence/rows.py	server	persistence	Python	数える	36	50			
+プログラム	src/growthnow_trial/adapter/persistence/seed.py	server	persistence	Python	数える	37	48			
+プログラム	src/growthnow_trial/adapter/persistence/unit_of_work.py	server	persistence	Python	数える	42	54			
+プログラム	src/growthnow_trial/adapter/persistence/users.py	access	persistence	Python	数える	230	284			
+プログラム	src/growthnow_trial/adapter/persistence/versions.py	server	persistence	Python	数える	31	38			
+プログラム	src/growthnow_trial/adapter/web_api/__init__.py	server	web_api	Python	数える	0	1			
+プログラム	src/growthnow_trial/adapter/web_api/app.py	server	web_api	Python	数える	7	15			
+プログラム	src/growthnow_trial/adapter/web_api/common.py	server	web_api	Python	数える	39	71			
+プログラム	src/growthnow_trial/adapter/web_api/factory.py	server	web_api	Python	数える	67	82			
+プログラム	src/growthnow_trial/adapter/web_api/gate.py	access	web_api	Python	数える	114	152			
+プログラム	src/growthnow_trial/adapter/web_api/problem.py	server	web_api	Python	数える	87	110			
+プログラム	src/growthnow_trial/adapter/web_api/routes_admin.py	access	web_api	Python	数える	207	235			
+プログラム	src/growthnow_trial/adapter/web_api/routes_auth.py	access	web_api	Python	数える	91	116			
+プログラム	src/growthnow_trial/adapter/web_api/routes_master_org.py	master	web_api	Python	数える	32	47			
+プログラム	src/growthnow_trial/adapter/web_api/routes_master_party.py	master	web_api	Python	数える	211	247			
+プログラム	src/growthnow_trial/adapter/web_api/routes_master_price.py	master	web_api	Python	数える	140	163			
+プログラム	src/growthnow_trial/adapter/web_api/schemas.py	server	web_api	Python	数える	80	134			
+プログラム	src/growthnow_trial/adapter/web_api/schemas_master_org.py	master	web_api	Python	数える	37	53			
+プログラム	src/growthnow_trial/adapter/web_api/schemas_master_party.py	master	web_api	Python	数える	85	121			
+プログラム	src/growthnow_trial/adapter/web_api/schemas_master_price.py	master	web_api	Python	数える	51	75			
+プログラム	src/growthnow_trial/application/__init__.py	server		Python	数える	0	1			
+プログラム	src/growthnow_trial/application/access_app/__init__.py	access	access_app	Python	数える	37	40			
+プログラム	src/growthnow_trial/application/access_app/auth.py	access	access_app	Python	数える	195	243			
+プログラム	src/growthnow_trial/application/access_app/common.py	access	access_app	Python	数える	61	88			
+プログラム	src/growthnow_trial/application/access_app/me.py	access	access_app	Python	数える	42	55			
+プログラム	src/growthnow_trial/application/access_app/passwords.py	access	access_app	Python	数える	163	204			
+プログラム	src/growthnow_trial/application/access_app/ports.py	access	access_app	Python	数える	87	158			
+プログラム	src/growthnow_trial/application/access_app/scope.py	access	access_app	Python	数える	4	10			
+プログラム	src/growthnow_trial/application/access_app/screens.py	access	access_app	Python	数える	163	181			
+プログラム	src/growthnow_trial/application/access_app/users.py	access	access_app	Python	数える	370	436			
+プログラム	src/growthnow_trial/application/audit_app/__init__.py	audit	audit_app	Python	数える	18	21			
+プログラム	src/growthnow_trial/application/audit_app/purge.py	audit	audit_app	Python	数える	38	61			
+プログラム	src/growthnow_trial/application/audit_app/record.py	audit	audit_app	Python	数える	72	93			
+プログラム	src/growthnow_trial/application/audit_app/search.py	audit	audit_app	Python	数える	53	66			
+プログラム	src/growthnow_trial/application/billing_app/__init__.py	billing	billing_app	Python	数える	2	5			
+プログラム	src/growthnow_trial/application/billing_app/invoice_issuer.py	billing	billing_app	Python	数える	57	71			
+プログラム	src/growthnow_trial/application/common/__init__.py	server	app_common	Python	数える	94	162			
+プログラム	src/growthnow_trial/application/common/job_run.py	server	app_common	Python	数える	45	63			
+プログラム	src/growthnow_trial/application/master_app/__init__.py	master	master_app	Python	数える	18	26			
+プログラム	src/growthnow_trial/application/master_app/billing_parties.py	master	master_app	Python	数える	97	114			
+プログラム	src/growthnow_trial/application/master_app/calendar.py	master	master_app	Python	数える	184	220			
+プログラム	src/growthnow_trial/application/master_app/calendar_log.py	master	master_app	Python	数える	23	35			
+プログラム	src/growthnow_trial/application/master_app/codes.py	master	master_app	Python	数える	10	15			
+プログラム	src/growthnow_trial/application/master_app/contract_prices.py	master	master_app	Python	数える	174	205			
+プログラム	src/growthnow_trial/application/master_app/initial_data.py	master	master_app	Python	数える	122	153			
+プログラム	src/growthnow_trial/application/master_app/initial_data_format.py	master	master_app	Python	数える	178	216			
+プログラム	src/growthnow_trial/application/master_app/initial_data_rules.py	master	master_app	Python	数える	79	101			
+プログラム	src/growthnow_trial/application/master_app/institution_parts.py	master	master_app	Python	数える	172	192			
+プログラム	src/growthnow_trial/application/master_app/institutions.py	master	master_app	Python	数える	218	249			
+プログラム	src/growthnow_trial/application/master_app/party_common.py	master	master_app	Python	数える	37	49			
+プログラム	src/growthnow_trial/application/master_app/price_ports.py	master	master_app	Python	数える	87	132			
+プログラム	src/growthnow_trial/application/master_app/products.py	master	master_app	Python	数える	161	181			
+プログラム	src/growthnow_trial/application/master_app/reader.py	master	master_app	Python	数える	21	39			
+プログラム	src/growthnow_trial/application/master_app/unit_price.py	master	master_app	Python	数える	13	20			
+プログラム	src/growthnow_trial/application/master_app/values.py	master	master_app	Python	数える	13	16			
+プログラム	src/growthnow_trial/application/order_app/__init__.py	order	order_app	Python	数える	3	6			
+プログラム	src/growthnow_trial/application/order_app/check_sales_license.py	order	order_app	Python	数える	35	52			
+プログラム	src/growthnow_trial/application/order_app/license_notice.py	order	order_app	Python	数える	37	49			
+プログラム	src/growthnow_trial/application/shipping_app/__init__.py	shipping	shipping_app	Python	数える	2	5			
+プログラム	src/growthnow_trial/application/shipping_app/short_expiry_consent.py	shipping	shipping_app	Python	数える	48	59			
+プログラム	src/growthnow_trial/domain/__init__.py	server		Python	数える	0	1			
+プログラム	src/growthnow_trial/domain/access/__init__.py	access	access	Python	数える	20	23			
+プログラム	src/growthnow_trial/domain/access/common_passwords.txt	access		データ	数えない	10000	10000			
+プログラム	src/growthnow_trial/domain/access/data_scope.py	access	access	Python	数える	24	35			
+プログラム	src/growthnow_trial/domain/access/limits.py	access	access	Python	数える	13	25			
+プログラム	src/growthnow_trial/domain/access/lock.py	access	access	Python	数える	18	26			
+プログラム	src/growthnow_trial/domain/access/password.py	access	access	Python	数える	22	31			
+プログラム	src/growthnow_trial/domain/access/permission.py	access	access	Python	数える	361	378			
+プログラム	src/growthnow_trial/domain/access/role.py	access	access	Python	数える	34	47			
+プログラム	src/growthnow_trial/domain/access/temporary.py	access	access	Python	数える	10	18			
+プログラム	src/growthnow_trial/domain/access/user.py	access	access	Python	数える	30	44			
+プログラム	src/growthnow_trial/domain/access_codes.py	server	codes	Python	数える	40	54			
+プログラム	src/growthnow_trial/domain/audit/__init__.py	audit	audit	Python	数える	33	44			
+プログラム	src/growthnow_trial/domain/master/__init__.py	master	master	Python	数える	15	24			
+プログラム	src/growthnow_trial/domain/master/billing_party.py	master	master	Python	数える	11	19			
+プログラム	src/growthnow_trial/domain/master/business_calendar.py	master	master	Python	数える	12	21			
+プログラム	src/growthnow_trial/domain/master/contract_price.py	master	master	Python	数える	26	40			
+プログラム	src/growthnow_trial/domain/master/medical_institution.py	master	master	Python	数える	45	64			
+プログラム	src/growthnow_trial/domain/master/product.py	master	master	Python	数える	21	35			
+プログラム	src/growthnow_trial/domain/master/standard_price.py	master	master	Python	数える	12	27			
+プログラム	src/growthnow_trial/domain/master/tax_type.py	master	master	Python	数える	21	29			
+プログラム	src/growthnow_trial/domain/master/validity_period.py	master	master	Python	数える	23	37			
+プログラム	src/growthnow_trial/domain/order/__init__.py	order	order	Python	数える	2	5			
+プログラム	src/growthnow_trial/domain/order/license_expiry.py	order	order	Python	数える	15	29			
+プログラム	src/growthnow_trial/jobs/__init__.py	server	jobs	Python	数える	58	79			
+プログラム	src/growthnow_trial/jobs/__main__.py	server	jobs	Python	数える	24	32			
+プログラム	src/growthnow_trial/seed_local.py	server	seed	Python	数える	90	115			
+プログラム	src/web/.dockerignore	env		設定	数えない	2	2			
+プログラム	src/web/internal/index.html	screen	internal	HTML	数える	13	14			
+プログラム	src/web/internal/src/main.tsx	screen	internal	TypeScript	数える	39	46			
+プログラム	src/web/internal/src/screens/InternalMenu.tsx	screen	internal	TypeScript	数える	130	143			
+プログラム	src/web/internal/src/screens/OperationLogs.tsx	audit	internal	TypeScript	数える	349	372			
+プログラム	src/web/internal/src/screens/UserPane.tsx	access	internal	TypeScript	数える	290	305			
+プログラム	src/web/internal/src/screens/Users.tsx	access	internal	TypeScript	数える	580	637			
+プログラム	src/web/internal/src/screens/institutions.ts	master	internal	TypeScript	数える	56	64			
+プログラム	src/web/internal/src/screens/logNames.ts	audit	internal	TypeScript	数える	104	107			
+プログラム	src/web/internal/src/screens/master/BillingParty.tsx	master	internal	TypeScript	数える	128	142			
+プログラム	src/web/internal/src/screens/master/BillingSections.tsx	master	internal	TypeScript	数える	154	161			
+プログラム	src/web/internal/src/screens/master/BusinessCalendar.tsx	master	internal	TypeScript	数える	232	258			
+プログラム	src/web/internal/src/screens/master/CalendarSections.tsx	master	internal	TypeScript	数える	120	129			
+プログラム	src/web/internal/src/screens/master/CalendarTarget.module.css	master	internal	部品の書式	数える	76	78			
+プログラム	src/web/internal/src/screens/master/CalendarTarget.tsx	master	internal	TypeScript	数える	96	102			
+プログラム	src/web/internal/src/screens/master/ContractPane.module.css	master	internal	部品の書式	数える	104	107			
+プログラム	src/web/internal/src/screens/master/ContractPane.tsx	master	internal	TypeScript	数える	200	214			
+プログラム	src/web/internal/src/screens/master/ContractPrice.tsx	master	internal	TypeScript	数える	174	192			
+プログラム	src/web/internal/src/screens/master/ContractSearch.tsx	master	internal	TypeScript	数える	123	132			
+プログラム	src/web/internal/src/screens/master/Institution.tsx	master	internal	TypeScript	数える	143	162			
+プログラム	src/web/internal/src/screens/master/InstitutionBasic.tsx	master	internal	TypeScript	数える	206	213			
+プログラム	src/web/internal/src/screens/master/InstitutionBilling.tsx	master	internal	TypeScript	数える	85	90			
+プログラム	src/web/internal/src/screens/master/InvoiceIssuer.tsx	billing	internal	TypeScript	数える	95	104			
+プログラム	src/web/internal/src/screens/master/IssuerSections.tsx	billing	internal	TypeScript	数える	135	141			
+プログラム	src/web/internal/src/screens/master/MasterList.tsx	master	internal	TypeScript	数える	115	127			
+プログラム	src/web/internal/src/screens/master/Product.tsx	master	internal	TypeScript	数える	256	279			
+プログラム	src/web/internal/src/screens/master/ProductSections.module.css	master	internal	部品の書式	数える	47	48			
+プログラム	src/web/internal/src/screens/master/ProductSections.tsx	master	internal	TypeScript	数える	258	266			
+プログラム	src/web/internal/src/screens/master/billingForm.ts	master	internal	TypeScript	数える	74	83			
+プログラム	src/web/internal/src/screens/master/block.ts	master	internal	TypeScript	数える	44	69			
+プログラム	src/web/internal/src/screens/master/calendarData.ts	master	internal	TypeScript	数える	149	188			
+プログラム	src/web/internal/src/screens/master/contractActions.ts	master	internal	TypeScript	数える	78	88			
+プログラム	src/web/internal/src/screens/master/contractColumns.tsx	master	internal	TypeScript	数える	35	39			
+プログラム	src/web/internal/src/screens/master/contractData.ts	master	internal	TypeScript	数える	119	141			
+プログラム	src/web/internal/src/screens/master/edits.ts	master	internal	TypeScript	数える	8	17			
+プログラム	src/web/internal/src/screens/master/expiry.ts	master	internal	TypeScript	数える	10	14			
+プログラム	src/web/internal/src/screens/master/institutionForm.ts	master	internal	TypeScript	数える	145	159			
+プログラム	src/web/internal/src/screens/master/institutionText.ts	master	internal	TypeScript	数える	15	20			
+プログラム	src/web/internal/src/screens/master/issuerForm.ts	billing	internal	TypeScript	数える	97	111			
+プログラム	src/web/internal/src/screens/master/listBillingParties.tsx	master	internal	TypeScript	数える	89	98			
+プログラム	src/web/internal/src/screens/master/listCommon.ts	master	internal	TypeScript	数える	16	25			
+プログラム	src/web/internal/src/screens/master/listContractPrices.tsx	master	internal	TypeScript	数える	82	90			
+プログラム	src/web/internal/src/screens/master/listInstitutions.tsx	master	internal	TypeScript	数える	257	271			
+プログラム	src/web/internal/src/screens/master/listProducts.tsx	master	internal	TypeScript	数える	162	173			
+プログラム	src/web/internal/src/screens/master/masterCodes.ts	master	internal	TypeScript	数える	39	53			
+プログラム	src/web/internal/src/screens/master/masterDraft.ts	master	internal	TypeScript	数える	51	66			
+プログラム	src/web/internal/src/screens/master/masterLookups.ts	master	internal	TypeScript	数える	85	96			
+プログラム	src/web/internal/src/screens/master/masterRoles.ts	master	internal	TypeScript	数える	10	12			
+プログラム	src/web/internal/src/screens/master/masterTypes.ts	master	internal	TypeScript	数える	119	132			
+プログラム	src/web/internal/src/screens/master/productForm.ts	master	internal	TypeScript	数える	169	190			
+プログラム	src/web/internal/src/screens/master/useConsent.tsx	master	internal	TypeScript	数える	121	128			
+プログラム	src/web/internal/src/screens/master/useContractOperations.ts	master	internal	TypeScript	数える	174	202			
+プログラム	src/web/internal/src/screens/master/useContractPane.ts	master	internal	TypeScript	数える	45	58			
+プログラム	src/web/internal/src/screens/master/useCreditLimit.tsx	master	internal	TypeScript	数える	78	84			
+プログラム	src/web/internal/src/screens/master/useDestinations.tsx	master	internal	TypeScript	数える	295	308			
+プログラム	src/web/internal/src/screens/master/useInstitutionMain.tsx	master	internal	TypeScript	数える	204	216			
+プログラム	src/web/internal/src/screens/master/useLicenses.tsx	master	internal	TypeScript	数える	288	306			
+プログラム	src/web/internal/src/screens/master/useRecord.ts	master	internal	TypeScript	数える	133	175			
+プログラム	src/web/internal/src/screens/userForm.ts	access	internal	TypeScript	数える	162	186			
+プログラム	src/web/package-lock.json	env		自動で作る物	数えない	1963	1963			
+プログラム	src/web/package.json	env		設定	数えない	31	31			
+プログラム	src/web/portal/index.html	screen	portal	HTML	数える	13	14			
+プログラム	src/web/portal/src/main.tsx	screen	portal	TypeScript	数える	19	24			
+プログラム	src/web/portal/src/screens/PortalMenu.tsx	screen	portal	TypeScript	数える	18	19			
+プログラム	src/web/shared/app/AppRoot.module.css	screen	shared	部品の書式	数える	6	8			
+プログラム	src/web/shared/app/AppRoot.tsx	screen	shared	TypeScript	数える	185	204			
+プログラム	src/web/shared/app/ErrorGuide.tsx	screen	shared	TypeScript	数える	82	98			
+プログラム	src/web/shared/app/HelpScreen.module.css	screen	shared	部品の書式	数える	38	39			
+プログラム	src/web/shared/app/HelpScreen.tsx	screen	shared	TypeScript	数える	104	116			
+プログラム	src/web/shared/app/Login.tsx	access	shared	TypeScript	数える	145	159			
+プログラム	src/web/shared/app/MenuScreen.tsx	screen	shared	TypeScript	数える	43	50			
+プログラム	src/web/shared/app/PasswordChange.tsx	access	shared	TypeScript	数える	129	141			
+プログラム	src/web/shared/app/PasswordReset.tsx	access	shared	TypeScript	数える	159	173			
+プログラム	src/web/shared/app/api.ts	screen	shared	TypeScript	数える	131	160			
+プログラム	src/web/shared/app/dirty.ts	screen	shared	TypeScript	数える	14	19			
+プログラム	src/web/shared/app/discard.tsx	screen	shared	TypeScript	数える	38	46			
+プログラム	src/web/shared/app/failure.tsx	screen	shared	TypeScript	数える	185	219			
+プログラム	src/web/shared/app/fieldLeft.ts	screen	shared	TypeScript	数える	12	15			
+プログラム	src/web/shared/app/helpData.ts	screen	shared	TypeScript	数える	16	21			
+プログラム	src/web/shared/app/listSearch.ts	screen	shared	TypeScript	数える	149	191			
+プログラム	src/web/shared/app/notify.tsx	screen	shared	TypeScript	数える	94	114			
+プログラム	src/web/shared/app/passwordTexts.ts	access	shared	TypeScript	数える	4	5			
+プログラム	src/web/shared/app/paths.ts	screen	shared	TypeScript	数える	20	24			
+プログラム	src/web/shared/app/roles.ts	access	shared	TypeScript	数える	18	20			
+プログラム	src/web/shared/app/session.tsx	access	shared	TypeScript	数える	78	99			
+プログラム	src/web/shared/app/types.ts	screen	shared	TypeScript	数える	118	144			
+プログラム	src/web/shared/app/unchanged.ts	screen	shared	TypeScript	数える	8	13			
+プログラム	src/web/shared/catalog/Catalog.module.css	catalog	shared	部品の書式	数える	76	93			
+プログラム	src/web/shared/catalog/Catalog.tsx	catalog	shared	TypeScript	数える	88	94			
+プログラム	src/web/shared/catalog/base/entry.tsx	catalog	shared	TypeScript	数える	110	118			
+プログラム	src/web/shared/catalog/base/foundations.tsx	catalog	shared	TypeScript	数える	178	186			
+プログラム	src/web/shared/catalog/base/index.tsx	catalog	shared	TypeScript	数える	94	96			
+プログラム	src/web/shared/catalog/base/menu.tsx	catalog	shared	TypeScript	数える	73	82			
+プログラム	src/web/shared/catalog/base/parts.tsx	catalog	shared	TypeScript	数える	408	426			
+プログラム	src/web/shared/catalog/base/password.tsx	catalog	shared	TypeScript	数える	65	71			
+プログラム	src/web/shared/catalog/base/retained.tsx	catalog	shared	TypeScript	数える	85	92			
+プログラム	src/web/shared/catalog/base/states.tsx	catalog	shared	TypeScript	数える	139	153			
+プログラム	src/web/shared/catalog/base/windows.tsx	catalog	shared	TypeScript	数える	103	107			
+プログラム	src/web/shared/catalog/patterns/common.tsx	catalog	shared	TypeScript	数える	56	68			
+プログラム	src/web/shared/catalog/patterns/forms.tsx	catalog	shared	TypeScript	数える	517	531			
+プログラム	src/web/shared/catalog/patterns/index.tsx	catalog	shared	TypeScript	数える	46	49			
+プログラム	src/web/shared/catalog/patterns/lists.tsx	catalog	shared	TypeScript	数える	674	697			
+プログラム	src/web/shared/catalog/tables/index.tsx	catalog	shared	TypeScript	数える	25	27			
+プログラム	src/web/shared/catalog/tables/samples.tsx	catalog	shared	TypeScript	数える	615	670			
+プログラム	src/web/shared/catalog/types.ts	catalog	shared	TypeScript	数える	10	23			
+プログラム	src/web/shared/format.ts	screen	shared	TypeScript	数える	85	119			
+プログラム	src/web/shared/index.ts	screen	shared	TypeScript	数える	51	52			
+プログラム	src/web/shared/messages.json	screen		データ	数えない	29	29			
+プログラム	src/web/shared/messages.ts	screen	shared	TypeScript	数える	53	73			
+プログラム	src/web/shared/parts/ActionBar.module.css	screen	shared	部品の書式	数える	94	110			
+プログラム	src/web/shared/parts/ActionBar.tsx	screen	shared	TypeScript	数える	285	331			
+プログラム	src/web/shared/parts/AppShell.module.css	screen	shared	部品の書式	数える	84	102			
+プログラム	src/web/shared/parts/AppShell.tsx	screen	shared	TypeScript	数える	96	116			
+プログラム	src/web/shared/parts/BarcodeReader.module.css	screen	shared	部品の書式	数える	59	59			
+プログラム	src/web/shared/parts/BarcodeReader.tsx	screen	shared	TypeScript	数える	173	198			
+プログラム	src/web/shared/parts/CalendarTable.module.css	screen	shared	部品の書式	数える	49	57			
+プログラム	src/web/shared/parts/CalendarTable.tsx	screen	shared	TypeScript	数える	83	102			
+プログラム	src/web/shared/parts/CodeField.module.css	screen	shared	部品の書式	数える	126	132			
+プログラム	src/web/shared/parts/CodeField.tsx	screen	shared	TypeScript	数える	215	241			
+プログラム	src/web/shared/parts/Concurrency.tsx	screen	shared	TypeScript	数える	39	46			
+プログラム	src/web/shared/parts/DataTable.module.css	screen	shared	部品の書式	数える	232	244			
+プログラム	src/web/shared/parts/DataTable.tsx	screen	shared	TypeScript	数える	493	557			
+プログラム	src/web/shared/parts/DateInput.tsx	screen	shared	TypeScript	数える	38	47			
+プログラム	src/web/shared/parts/DetailPane.module.css	screen	shared	部品の書式	数える	130	135			
+プログラム	src/web/shared/parts/DetailPane.tsx	screen	shared	TypeScript	数える	128	160			
+プログラム	src/web/shared/parts/EntryForm.module.css	screen	shared	部品の書式	数える	89	98			
+プログラム	src/web/shared/parts/EntryForm.tsx	screen	shared	TypeScript	数える	40	52			
+プログラム	src/web/shared/parts/EntrySheet.module.css	screen	shared	部品の書式	数える	242	246			
+プログラム	src/web/shared/parts/EntrySheet.tsx	screen	shared	TypeScript	数える	184	217			
+プログラム	src/web/shared/parts/ExportButtons.module.css	screen	shared	部品の書式	数える	11	12			
+プログラム	src/web/shared/parts/ExportButtons.tsx	screen	shared	TypeScript	数える	112	133			
+プログラム	src/web/shared/parts/FieldError.module.css	screen	shared	部品の書式	数える	3	3			
+プログラム	src/web/shared/parts/FieldError.tsx	screen	shared	TypeScript	数える	18	22			
+プログラム	src/web/shared/parts/FieldGrid.module.css	screen	shared	部品の書式	数える	9	9			
+プログラム	src/web/shared/parts/FieldGrid.tsx	screen	shared	TypeScript	数える	5	7			
+プログラム	src/web/shared/parts/FieldList.module.css	screen	shared	部品の書式	数える	36	43			
+プログラム	src/web/shared/parts/FieldList.tsx	screen	shared	TypeScript	数える	26	30			
+プログラム	src/web/shared/parts/FieldRound.tsx	screen	shared	TypeScript	数える	39	48			
+プログラム	src/web/shared/parts/Fields.module.css	screen	shared	部品の書式	数える	177	219			
+プログラム	src/web/shared/parts/Fields.tsx	screen	shared	TypeScript	数える	588	645			
+プログラム	src/web/shared/parts/FileImport.module.css	screen	shared	部品の書式	数える	54	55			
+プログラム	src/web/shared/parts/FileImport.tsx	screen	shared	TypeScript	数える	95	105			
+プログラム	src/web/shared/parts/Formats.module.css	screen	shared	部品の書式	数える	7	8			
+プログラム	src/web/shared/parts/Formats.tsx	screen	shared	TypeScript	数える	28	35			
+プログラム	src/web/shared/parts/GuidePanel.module.css	screen	shared	部品の書式	数える	33	40			
+プログラム	src/web/shared/parts/GuidePanel.tsx	screen	shared	TypeScript	数える	60	68			
+プログラム	src/web/shared/parts/HistoryTable.module.css	screen	shared	部品の書式	数える	46	48			
+プログラム	src/web/shared/parts/HistoryTable.tsx	screen	shared	TypeScript	数える	56	61			
+プログラム	src/web/shared/parts/JobStatus.module.css	screen	shared	部品の書式	数える	35	35			
+プログラム	src/web/shared/parts/JobStatus.tsx	screen	shared	TypeScript	数える	67	77			
+プログラム	src/web/shared/parts/LinesTable.module.css	screen	shared	部品の書式	数える	68	72			
+プログラム	src/web/shared/parts/LinesTable.tsx	screen	shared	TypeScript	数える	174	195			
+プログラム	src/web/shared/parts/Loading.module.css	screen	shared	部品の書式	数える	30	35			
+プログラム	src/web/shared/parts/Loading.tsx	screen	shared	TypeScript	数える	47	53			
+プログラム	src/web/shared/parts/MenuEntries.module.css	screen	shared	部品の書式	数える	140	167			
+プログラム	src/web/shared/parts/MenuEntries.tsx	screen	shared	TypeScript	数える	177	199			
+プログラム	src/web/shared/parts/Message.module.css	screen	shared	部品の書式	数える	93	115			
+プログラム	src/web/shared/parts/Message.tsx	screen	shared	TypeScript	数える	191	225			
+プログラム	src/web/shared/parts/NoticeCounts.module.css	screen	shared	部品の書式	数える	37	43			
+プログラム	src/web/shared/parts/NoticeCounts.tsx	screen	shared	TypeScript	数える	34	41			
+プログラム	src/web/shared/parts/Permitted.tsx	screen	shared	TypeScript	数える	4	6			
+プログラム	src/web/shared/parts/PickerDialog.module.css	screen	shared	部品の書式	数える	55	56			
+プログラム	src/web/shared/parts/PickerDialog.tsx	screen	shared	TypeScript	数える	192	217			
+プログラム	src/web/shared/parts/SearchPanel.module.css	screen	shared	部品の書式	数える	141	147			
+プログラム	src/web/shared/parts/SearchPanel.tsx	screen	shared	TypeScript	数える	254	294			
+プログラム	src/web/shared/parts/Section.module.css	screen	shared	部品の書式	数える	14	14			
+プログラム	src/web/shared/parts/Section.tsx	screen	shared	TypeScript	数える	13	15			
+プログラム	src/web/shared/parts/SectionTabs.module.css	screen	shared	部品の書式	数える	58	59			
+プログラム	src/web/shared/parts/SectionTabs.tsx	screen	shared	TypeScript	数える	95	111			
+プログラム	src/web/shared/parts/ShellProvider.tsx	screen	shared	TypeScript	数える	64	91			
+プログラム	src/web/shared/parts/StatusMark.module.css	screen	shared	部品の書式	数える	26	31			
+プログラム	src/web/shared/parts/StatusMark.tsx	screen	shared	TypeScript	数える	22	30			
+プログラム	src/web/shared/parts/TargetTabs.module.css	screen	shared	部品の書式	数える	11	12			
+プログラム	src/web/shared/parts/TargetTabs.tsx	screen	shared	TypeScript	数える	17	20			
+プログラム	src/web/shared/parts/TextBlock.module.css	screen	shared	部品の書式	数える	43	45			
+プログラム	src/web/shared/parts/TextBlock.tsx	screen	shared	TypeScript	数える	32	37			
+プログラム	src/web/shared/parts/ViewPane.module.css	screen	shared	部品の書式	数える	67	68			
+プログラム	src/web/shared/parts/ViewPane.tsx	screen	shared	TypeScript	数える	85	104			
+プログラム	src/web/shared/parts/ime.ts	screen	shared	TypeScript	数える	4	7			
+プログラム	src/web/shared/parts/pickers.ts	screen	shared	TypeScript	数える	111	126			
+プログラム	src/web/shared/parts/retained.ts	screen	shared	TypeScript	数える	37	55			
+プログラム	src/web/shared/parts/returnRow.ts	screen	shared	TypeScript	数える	9	14			
+プログラム	src/web/shared/parts/returning.ts	screen	shared	TypeScript	数える	110	137			
+プログラム	src/web/shared/parts/working.ts	screen	shared	TypeScript	数える	24	38			
+プログラム	src/web/shared/patterns/PageFrame.module.css	screen	shared	部品の書式	数える	24	31			
+プログラム	src/web/shared/patterns/PageFrame.tsx	screen	shared	TypeScript	数える	77	93			
+プログラム	src/web/shared/patterns/forms.module.css	screen	shared	部品の書式	数える	23	31			
+プログラム	src/web/shared/patterns/forms.tsx	screen	shared	TypeScript	数える	102	117			
+プログラム	src/web/shared/patterns/lists.module.css	screen	shared	部品の書式	数える	47	50			
+プログラム	src/web/shared/patterns/lists.tsx	screen	shared	TypeScript	数える	139	161			
+プログラム	src/web/shared/screen/DateEntry.ts	screen	shared	TypeScript	数える	8	18			
+プログラム	src/web/shared/screen/DraftVersion.ts	screen	shared	TypeScript	数える	33	49			
+プログラム	src/web/shared/screen/ErrorView.ts	screen	shared	TypeScript	数える	67	81			
+プログラム	src/web/shared/screen/KeyBar.ts	screen	shared	TypeScript	数える	177	245			
+プログラム	src/web/shared/screen/ListPage.ts	screen	shared	TypeScript	数える	25	33			
+プログラム	src/web/shared/screen/MenuRows.ts	screen	shared	TypeScript	数える	85	105			
+プログラム	src/web/shared/screen/MessageQueue.ts	screen	shared	TypeScript	数える	22	29			
+プログラム	src/web/shared/screen/MessageWindow.ts	screen	shared	TypeScript	数える	46	59			
+プログラム	src/web/shared/screen/NumberEntry.ts	screen	shared	TypeScript	数える	16	25			
+プログラム	src/web/shared/screen/ReturnTarget.ts	screen	shared	TypeScript	数える	184	205			
+プログラム	src/web/shared/screen/SearchConditions.ts	screen	shared	TypeScript	数える	5	8			
+プログラム	src/web/shared/screen/SectionTabs.ts	screen	shared	TypeScript	数える	98	117			
+プログラム	src/web/shared/screen/WaitLimit.ts	screen	shared	TypeScript	数える	8	18			
+プログラム	src/web/shared/statuses.ts	screen	shared	TypeScript	数える	64	95			
+プログラム	src/web/shared/styles/base.css	screen	shared	CSS	数える	144	176			
+プログラム	src/web/shared/styles/tokens.css	screen	shared	CSS	数える	88	101			
+プログラム	src/web/shared/symbols.ts	screen	shared	TypeScript	数える	11	12			
+プログラム	src/web/shared/validation.ts	screen	shared	TypeScript	数える	59	77			
+プログラム	src/web/tsconfig.json	env		設定	数えない	16	16			
+プログラム	src/web/vite.config.ts	env		設定	数えない	25	31			
+プログラム	uv.lock	env		自動で作る物	数えない	1646	1722			
+試験	tests/e2e/access/test_access_it18.py	access								16
+試験	tests/e2e/access/test_access_it21.py	access								21
+試験	tests/e2e/access/test_access_it22.py	access								12
+試験	tests/e2e/access/test_access_it23.py	access								4
+試験	tests/e2e/access/test_access_scenarios.py	access							5	
+試験	tests/e2e/access/test_manual_shots.py	access								2
+試験	tests/e2e/access/test_screens_behaviour.py	access								3
+試験	tests/e2e/access/test_screens_look.py	access								1
+試験	tests/e2e/master/test_master_it16_billing.py	master								11
+試験	tests/e2e/master/test_master_it16_institution.py	master								14
+試験	tests/e2e/master/test_master_it17_price.py	master								27
+試験	tests/e2e/master/test_master_it24_calendar.py	master								11
+試験	tests/e2e/master/test_master_it25_issuer.py	billing								6
+試験	tests/e2e/master/test_master_it26_initial_data.py	master								9
+試験	tests/e2e/master/test_master_saves.py	master								1
+試験	tests/e2e/master/test_master_scenarios.py	billing							1	
+試験	tests/e2e/master/test_master_scenarios.py	master							1	
+試験	tests/e2e/master/test_master_screens_look.py	master								1
+試験	tests/e2e/screen_operation/test_approve_then_back.py	master							1	
+試験	tests/e2e/screen_operation/test_bars_and_keys.py	screen							12	
+試験	tests/e2e/screen_operation/test_calendar_holiday.py	screen								1
+試験	tests/e2e/screen_operation/test_calendar_holiday_clear.py	master							2	
+試験	tests/e2e/screen_operation/test_created_unread.py	screen								3
+試験	tests/e2e/screen_operation/test_ctrl_enter_fields.py	screen							1	3
+試験	tests/e2e/screen_operation/test_date_entry_fields.py	master							2	
+試験	tests/e2e/screen_operation/test_date_entry_fields.py	screen								3
+試験	tests/e2e/screen_operation/test_draft_overlap.py	master							2	
+試験	tests/e2e/screen_operation/test_draft_overlap.py	screen								2
+試験	tests/e2e/screen_operation/test_draft_released.py	screen								2
+試験	tests/e2e/screen_operation/test_entered_by_width.py	master							1	
+試験	tests/e2e/screen_operation/test_entry_cleared.py	screen								5
+試験	tests/e2e/screen_operation/test_entry_marks.py	screen								2
+試験	tests/e2e/screen_operation/test_entry_pane.py	screen							7	
+試験	tests/e2e/screen_operation/test_export_done_text.py	screen								1
+試験	tests/e2e/screen_operation/test_fit.py	screen							9	
+試験	tests/e2e/screen_operation/test_guides.py	screen							1	6
+試験	tests/e2e/screen_operation/test_help_origin.py	access							1	
+試験	tests/e2e/screen_operation/test_help_origin.py	screen								1
+試験	tests/e2e/screen_operation/test_leave_and_cancel.py	screen								6
+試験	tests/e2e/screen_operation/test_leaving.py	master							2	
+試験	tests/e2e/screen_operation/test_leaving.py	access							2	
+試験	tests/e2e/screen_operation/test_leaving.py	screen							1	
+試験	tests/e2e/screen_operation/test_list_rows.py	screen								1
+試験	tests/e2e/screen_operation/test_list_unread.py	master							4	
+試験	tests/e2e/screen_operation/test_list_unread.py	access							1	
+試験	tests/e2e/screen_operation/test_list_unread.py	screen								4
+試験	tests/e2e/screen_operation/test_login.py	access							7	
+試験	tests/e2e/screen_operation/test_login_blank.py	access							2	
+試験	tests/e2e/screen_operation/test_login_reasons.py	screen								1
+試験	tests/e2e/screen_operation/test_masters.py	master							2	
+試験	tests/e2e/screen_operation/test_masters.py	screen							1	
+試験	tests/e2e/screen_operation/test_menu.py	access							5	
+試験	tests/e2e/screen_operation/test_menu_login_look.py	access							3	
+試験	tests/e2e/screen_operation/test_menu_login_look.py	screen								2
+試験	tests/e2e/screen_operation/test_money_field.py	master							1	
+試験	tests/e2e/screen_operation/test_money_field.py	screen								2
+試験	tests/e2e/screen_operation/test_money_forms.py	master							1	
+試験	tests/e2e/screen_operation/test_money_forms.py	screen								3
+試験	tests/e2e/screen_operation/test_names_not_ids.py	screen								2
+試験	tests/e2e/screen_operation/test_names_unread.py	screen								4
+試験	tests/e2e/screen_operation/test_one_failure_window.py	screen								3
+試験	tests/e2e/screen_operation/test_open_row_fields.py	screen								2
+試験	tests/e2e/screen_operation/test_password_boxes.py	screen								4
+試験	tests/e2e/screen_operation/test_password_windows.py	screen								3
+試験	tests/e2e/screen_operation/test_price_field.py	master							3	
+試験	tests/e2e/screen_operation/test_price_field.py	screen								5
+試験	tests/e2e/screen_operation/test_reload_failure.py	master							1	
+試験	tests/e2e/screen_operation/test_reload_failure.py	screen								2
+試験	tests/e2e/screen_operation/test_resize_without_search.py	audit							1	
+試験	tests/e2e/screen_operation/test_resize_without_search.py	screen								2
+試験	tests/e2e/screen_operation/test_return_after_move.py	screen							1	3
+試験	tests/e2e/screen_operation/test_return_mark.py	screen								4
+試験	tests/e2e/screen_operation/test_return_to_row.py	screen							1	3
+試験	tests/e2e/screen_operation/test_save_unchanged.py	screen								7
+試験	tests/e2e/screen_operation/test_search_conditions.py	screen								7
+試験	tests/e2e/screen_operation/test_search_keeps_entry.py	master							1	
+試験	tests/e2e/screen_operation/test_search_keeps_entry.py	screen								1
+試験	tests/e2e/screen_operation/test_sizes.py	screen							1	
+試験	tests/e2e/screen_operation/test_tab_input_kept.py	master							1	
+試験	tests/e2e/screen_operation/test_tab_keys.py	master							3	
+試験	tests/e2e/screen_operation/test_tab_keys.py	screen							1	7
+試験	tests/e2e/screen_operation/test_tab_names_and_errors.py	master							2	
+試験	tests/e2e/screen_operation/test_tabs.py	master							5	
+試験	tests/e2e/screen_operation/test_user_heading.py	screen								6
+試験	tests/e2e/screen_operation/test_user_list_names.py	screen								1
+試験	tests/e2e/screen_operation/test_user_windows.py	screen								4
+試験	tests/e2e/screen_operation/test_wait_limit.py	screen								8
+試験	tests/e2e/screen_operation/test_windows.py	screen							13	
+試験	tests/e2e/screen_operation/test_working_fields.py	master							1	
+試験	tests/e2e/screen_operation/test_working_fields.py	screen								2
+試験	tests/e2e/shared/test_browser_environment.py	screen								3
+試験	tests/e2e/shared/test_formats_messages.py	screen								5
+試験	tests/e2e/shared/test_functions.py	screen								5
+試験	tests/e2e/shared/test_parts.py	screen								52
+試験	tests/e2e/shared/test_retained_contract.py	screen								8
+試験	tests/e2e/shared/test_states_patterns.py	screen								14
+試験	tests/e2e/shared/test_window_parts.py	screen								8
+試験	tests/env/a5/test_a5_reader.py	env						9		
+試験	tests/env/a5/test_db_comments.py	env						4		
+試験	tests/env/test_check_ports.py	env						7		
+試験	tests/env/test_e2e_ci_plugin.py	env						3		
+試験	tests/env/test_evidence_recorder.py	access							1	
+試験	tests/env/test_evidence_recorder.py	env						19		
+試験	tests/env/test_local_password_guide.py	env						4		
+試験	tests/env/test_local_users.py	env						2		
+試験	tests/env/test_report_pdf.py	env						1		
+試験	tests/steps/access/test_access_steps.py	access							44	
+試験	tests/steps/access/test_access_steps.py	audit							6	
+試験	tests/steps/master/org/test_master_org_access_steps.py	access							1	
+試験	tests/steps/master/org/test_master_org_calendar_steps.py	billing							3	
+試験	tests/steps/master/org/test_master_org_calendar_steps.py	master							7	
+試験	tests/steps/master/org/test_master_org_steps.py	order							4	
+試験	tests/steps/master/org/test_master_org_steps.py	master							8	
+試験	tests/steps/master/party/test_master_party_steps.py	shipping							2	
+試験	tests/steps/master/party/test_master_party_steps.py	master							23	
+試験	tests/steps/master/price/test_master_price_approve_version_steps.py	master							1	
+試験	tests/steps/master/price/test_master_price_steps.py	master							25	
+試験	tests/unit/access/test_access_authorize.py	access						13		
+試験	tests/unit/access/test_access_data_scope.py	access						4		
+試験	tests/unit/access/test_access_local_auth.py	access						3		
+試験	tests/unit/access/test_access_lock.py	access						13		
+試験	tests/unit/access/test_access_login.py	access						24		
+試験	tests/unit/access/test_access_operation_csv_names.py	audit						1		
+試験	tests/unit/access/test_access_operation_record.py	audit						6		
+試験	tests/unit/access/test_access_operation_search.py	audit						8		
+試験	tests/unit/access/test_access_operation_search_user.py	audit						1		
+試験	tests/unit/access/test_access_password_change.py	access						13		
+試験	tests/unit/access/test_access_password_request.py	access						9		
+試験	tests/unit/access/test_access_password_reset.py	access						11		
+試験	tests/unit/access/test_access_password_temporary.py	access						8		
+試験	tests/unit/access/test_access_purge.py	audit						2		
+試験	tests/unit/access/test_access_users_change.py	access						19		
+試験	tests/unit/access/test_access_users_register.py	access						14		
+試験	tests/unit/access/test_access_users_state.py	access						13		
+試験	tests/unit/access/test_access_users_view.py	access						5		
+試験	tests/unit/api_common/test_api_unknown_item.py	server						4		
+試験	tests/unit/internal/access/test_access_internal_catalog.py	access						11		
+試験	tests/unit/internal/access/test_access_internal_design.py	access						4		
+試験	tests/unit/internal/access/test_access_internal_help.py	access						1		
+試験	tests/unit/internal/access/test_access_internal_runtime.py	access						6		
+試験	tests/unit/internal/access/test_access_review_password.py	access						5		
+試験	tests/unit/internal/access/test_access_review_race.py	access						3		
+試験	tests/unit/internal/access/test_access_review_session.py	access						4		
+試験	tests/unit/internal/access/test_access_review_users.py	access						9		
+試験	tests/unit/internal/master/test_master_foundation.py	master						6		
+試験	tests/unit/internal/master/test_master_org_internal.py	master						3		
+試験	tests/unit/internal/master/test_master_party_internal.py	master						4		
+試験	tests/unit/internal/master/test_master_price_internal.py	master						3		
+試験	tests/unit/internal/master/test_master_review_org.py	master						8		
+試験	tests/unit/internal/master/test_master_review_party.py	master						11		
+試験	tests/unit/internal/master/test_master_review_price.py	master						4		
+試験	tests/unit/master/org/test_master_org_batch_user.py	master						4		
+試験	tests/unit/master/org/test_master_org_calendar.py	master						10		
+試験	tests/unit/master/org/test_master_org_calendar_conflict.py	master						6		
+試験	tests/unit/master/org/test_master_org_calendar_range.py	master						2		
+試験	tests/unit/master/org/test_master_org_calendar_year.py	master						2		
+試験	tests/unit/master/org/test_master_org_initial_data.py	master						11		
+試験	tests/unit/master/org/test_master_org_issuer.py	billing						9		
+試験	tests/unit/master/org/test_master_org_license_notice.py	order						5		
+試験	tests/unit/master/party/test_master_party_billing.py	master						21		
+試験	tests/unit/master/party/test_master_party_billing_lock.py	master						1		
+試験	tests/unit/master/party/test_master_party_billing_view.py	master						1		
+試験	tests/unit/master/party/test_master_party_credit_consent.py	shipping						8		
+試験	tests/unit/master/party/test_master_party_credit_consent.py	master						8		
+試験	tests/unit/master/party/test_master_party_credit_fn009.py	master						1		
+試験	tests/unit/master/party/test_master_party_destination.py	master						12		
+試験	tests/unit/master/party/test_master_party_institution_change.py	master						17		
+試験	tests/unit/master/party/test_master_party_institution_register.py	master						10		
+試験	tests/unit/master/party/test_master_party_license.py	master						13		
+試験	tests/unit/master/party/test_master_party_license_fn008.py	master						3		
+試験	tests/unit/master/party/test_master_party_portal_session.py	master						1		
+試験	tests/unit/master/price/test_master_price_approve.py	master						8		
+試験	tests/unit/master/price/test_master_price_contract.py	master						23		
+試験	tests/unit/master/price/test_master_price_portal_session.py	master						1		
+試験	tests/unit/master/price/test_master_price_product.py	master						15		
+試験	tests/unit/master/price/test_master_price_register_split.py	master						4		
+試験	tests/unit/master/price/test_master_price_search.py	master						3		
+試験	tests/unit/master/price/test_master_price_search_valid_on.py	master						2		
+試験	tests/unit/master/price/test_master_price_standard.py	master						12		
+試験	tests/unit/master/price/test_master_price_standard_fn007.py	order						3		
+試験	tests/unit/master/price/test_master_price_standard_fn007.py	master						1		
+試験	tests/unit/screen_operation/test_date_entry.py	screen						2		
+試験	tests/unit/screen_operation/test_draft_version.py	screen						2		
+試験	tests/unit/screen_operation/test_key_bar.py	screen						21		
+試験	tests/unit/screen_operation/test_key_bar_masters.py	screen						5		
+試験	tests/unit/screen_operation/test_key_bar_tabs.py	screen						5		
+試験	tests/unit/screen_operation/test_list_page.py	screen						7		
+試験	tests/unit/screen_operation/test_menu_rows.py	screen						15		
+試験	tests/unit/screen_operation/test_message_errors.py	screen						16		
+試験	tests/unit/screen_operation/test_message_window.py	screen						10		
+試験	tests/unit/screen_operation/test_number_entry.py	screen						3		
+試験	tests/unit/screen_operation/test_number_entry_price.py	screen						3		
+試験	tests/unit/screen_operation/test_return_target_login.py	screen						1		
+試験	tests/unit/screen_operation/test_section_tabs.py	screen						6		
+試験	tests/unit/screen_operation/test_section_tabs_screens.py	screen						1		
+試験	tests/web/test_draft_release.py	screen						4		
+試験	tests/web/test_operation_log_words.py	screen						3		
+試験	tests/web/test_return_targets.py	screen						3		
+試験	tests/web/test_shared_tables.py	screen						7		
+試験	tests/web/test_wait_limit_code.py	screen						2		
