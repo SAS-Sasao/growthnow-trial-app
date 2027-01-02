@@ -226,6 +226,41 @@ def first_sentence(head: list[str]) -> str:
     return (parts[0] + (parts[1] if len(parts[0]) < 22 and len(parts) > 1 else "")).strip()
 
 
+# ---------------------------------------------------------------- 部品の書式
+STYLES = (".css", ".scss", ".sass", ".less")
+COMPONENTS = (".tsx", ".jsx", ".vue", ".svelte")                        # 画面の部品。ts は *.component.ts だけ
+# 説明の頭を名前とみなさない形: 読点や括弧が途中にある・文や句で終わる
+NOT_A_NAME = re.compile(r"[、，,（）()]|[うくぐすつぬぶむるただをがはにへとでの]$")
+PARTICLES = tuple("のはをがにへとで")                                     # 設計の番号の後がこれなら、番号を指して続く文（SC-07 の …）
+NAME_LENGTH = 24
+
+
+def name_of(desc: str) -> str:
+    """説明の頭が部品の名前なら、その名前。名前と言い切れなければ空（呼ぶ側はファイルの名前を使う）。"""
+    lead = re.match(rf"(?:{'|'.join(map(id_shapes.of, NAMED))})(?![\w-])\s*[:：]?\s*", desc)
+    rest = desc[lead.end():] if lead else desc
+    if lead and rest.startswith(PARTICLES):
+        return ""
+    text = re.split(r"。|：|: ", rest)[0].strip().rstrip(".")
+    text = re.sub(r"（[^（）]*）$", "", text).strip()
+    odd = len(text) > NAME_LENGTH or NOT_A_NAME.search(text) or id_shapes.opened(text, NAMED) or text.endswith("書式")      # 書式の書式、と重ねない
+    return "" if odd else text
+
+
+def _name_styles(rows: list[dict]) -> None:
+    """部品の書式は、説明を書かないのが普通。同じフォルダの同じ名前の部品の隣にある、説明の無い書式だけを「○○の書式」にする。本に出る字だけを変え、数と説明の有無は変えない。"""
+    by = {r["path"]: r for r in rows}
+    for r in rows:
+        path = pathlib.PurePosixPath(r["path"])
+        if r["desc"] or path.suffix not in STYLES:
+            continue
+        stem = path.stem.removesuffix(".module")
+        ends = (*COMPONENTS, ".ts") if stem.endswith(".component") else COMPONENTS
+        if part := next((by[p] for x in ends if (p := str(path.with_name(stem + x))) in by), None):
+            name = name_of(part["desc"]) or stem
+            r["desc"] = f"{name}{' ' if name[-1].isascii() and name[-1].isalnum() else ''}の書式"
+
+
 # ---------------------------------------------------------------- 読み手
 def _git(root: pathlib.Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=false", *args], capture_output=True, text=True, encoding="utf-8").stdout
@@ -596,6 +631,7 @@ def measure(root: pathlib.Path, lost: list[str] | None = None) -> dict:
             r["writes"] = [stem]                                          # テーブルの名前を付けたデータ
         fig = next((f for f in plan.figures if f["area"] == r["area"] and D.hit(globs_of(f), r["path"])), None)
         r["figure"] = fig["id"] if fig and r["counted"] else None
+    _name_styles(rows)
     used = collections.Counter(t for r in rows for t in set(r["uses"]))
     for r in rows:
         r["used_by"] = used[r["path"]]

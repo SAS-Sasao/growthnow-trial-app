@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 
+import program_scan
 import pytest
 import source_yaml as yaml
 from own_tools import own
@@ -335,3 +336,70 @@ def test_リポジトリの下の階層の案件でも_新しいソースの説�
     assert tool(root, "write")[0] == 0
     code, out = tool(root, "check", "--base", "HEAD")
     assert code == 1 and "src/app/domain/fresh.py: 新しく足した" in out, out
+
+
+# ---------------------------------------------------------------- 部品の書式の説明
+def described(root: pathlib.Path, files: dict) -> dict:
+    """画面の部品と書式を足した案件を測る。パス → 行。"""
+    project(root)
+    data = copy.deepcopy(SPEC["base"]["map"])
+    data["kinds"] += [{"glob": "**/*.{css,scss,sass,less}", "kind": "書式", "count": True}, {"glob": "**/*.{jsx,vue,svelte,csv}", "kind": "画面", "count": True}]
+    put(root, {MAP: yaml.safe_dump(data, allow_unicode=True, sort_keys=False), **files})
+    return {r["path"]: r for r in program_scan.measure(root)["rows"]}
+
+
+BARE_STYLE = ".a { color: red; }\n"
+PART = "// PA-01 操作の帯。社内向けはキーの帯を出す。\nexport const A = 1;\n"
+BARE_PART = "export const A = 1;\n"
+# (名前, 置くファイル, 見るファイル, 出る説明)
+STYLES = [
+    ("部品の説明の先頭の名前", {"Bar.tsx": PART, "Bar.module.css": BARE_STYLE}, "Bar.module.css", "操作の帯の書式"),
+    ("module の付かない名前", {"Bar.tsx": PART, "Bar.css": BARE_STYLE}, "Bar.css", "操作の帯の書式"),
+    ("名前が書式で終われば重ねずにファイルの名前", {"Formats.tsx": "// PA-09 書式。右寄せは置く側が決める\nexport const A = 1;\n", "Formats.module.css": BARE_STYLE}, "Formats.module.css", "Formats の書式"),
+    ("部品に説明が無ければファイルの名前", {"Bar.tsx": BARE_PART, "Bar.module.css": BARE_STYLE}, "Bar.module.css", "Bar の書式"),
+    ("日本語のファイルの名前", {"帯.tsx": BARE_PART, "帯.css": BARE_STYLE}, "帯.css", "帯の書式"),
+    ("jsx の部品", {"Bar.jsx": PART, "Bar.css": BARE_STYLE}, "Bar.css", "操作の帯の書式"),
+    ("vue の部品", {"Bar.vue": "<template></template>\n", "Bar.css": BARE_STYLE}, "Bar.css", "Bar の書式"),
+    ("svelte の部品", {"Bar.svelte": "<div></div>\n", "Bar.css": BARE_STYLE}, "Bar.css", "Bar の書式"),
+    ("Angular の部品", {"bar.component.ts": PART, "bar.component.css": BARE_STYLE}, "bar.component.css", "操作の帯の書式"),
+    ("scss", {"Bar.tsx": PART, "Bar.module.scss": ".a { b: 1 }\n"}, "Bar.module.scss", "操作の帯の書式"),
+    ("less", {"Bar.tsx": PART, "Bar.less": ".a { b: 1 }\n"}, "Bar.less", "操作の帯の書式"),
+    ("説明のある書式は自分の説明", {"Bar.tsx": PART, "Bar.module.css": "/* 帯の余白 */\n" + BARE_STYLE}, "Bar.module.css", "帯の余白"),
+    ("隣に部品が無い", {"tokens.css": BARE_STYLE}, "tokens.css", ""),
+    ("別のフォルダの同じ名前", {"a/Bar.tsx": PART, "b/Bar.css": BARE_STYLE}, "b/Bar.css", ""),
+    ("名前が違う部品", {"Bar.tsx": PART, "BarList.css": BARE_STYLE}, "BarList.css", ""),
+    ("部品でない ts の隣", {"theme.ts": PART, "theme.css": BARE_STYLE}, "theme.css", ""),
+    ("書式でないファイル", {"Bar.tsx": PART, "Bar.csv": "a,b\n"}, "Bar.csv", ""),
+]
+
+
+@pytest.mark.parametrize("files,of,want", [pytest.param(f, o, w, id=n) for n, f, o, w in STYLES])
+def test_部品の隣の説明の無い書式は_部品の名前の書式と出す(tmp_path, files, of, want):
+    got = described(tmp_path, {f"src/web/shared/{k}": v for k, v in files.items()})
+    row = got[f"src/web/shared/{of}"]
+    assert row["desc"] == want
+    assert row["head"] == (want == "帯の余白" or of.endswith(".csv"))      # 説明の有無の扱い（check の数と止め方）は変えない
+
+
+# 名前として使える説明の頭。前に設計の番号、後ろに続きの文が付いても、この字だけを取る
+NAMES = ["操作の帯", "部品の見本", "CSV と PDF の出力", "ヘルプ・問合せ窓口", "社内向けと医療機関向けで共通の骨組み", "まとまり"]
+LEADS = ["", "PA-01 ", "SC-34 "]
+TAILS = ["", "。", "。押すと一覧へ進む", "（開発のサーバだけで開く）。", "（PA-15 ほか）。左に使い方を出す", "：右に寄せる"]
+# 名前でない説明の頭（番号を指して続く文・文・読点や括弧が途中にある・長すぎる）。ファイルの名前にする
+NOT_NAMES = [
+    "SC-07 の 2 つのタブの中身。", "PA-02 のうち、行を選ばない履歴の表。", "SC-35 の対象の年の行。", "PT-04 の対象の切り替え。", "案 B（登録を別の画面にする）の 1 枚。",
+    "PA-24 メニューの行と PA-25 よく使う機能。", "伝票の見出しのように、上と下を分ける。", "受注を一覧で表示する。", "押すと確認の窓を開く", "入力した値を確かめます",
+    "受注の一覧を出した", "選んだ行の中身を", "（社内向け）の帯。", "選んだ 1 件の中身を右に出し直せない項目は文字で出すための欄", "PA-01", "PA-01 。",
+]
+
+
+def test_部品の名前の読み取りは_組を総当たりにして確かめる(tmp_path):
+    cases = [(f"{lead}{name}{tail}", f"{name}の書式") for lead in LEADS for name in NAMES for tail in TAILS]
+    cases += [(said, None) for said in NOT_NAMES]
+    files = {}
+    for i, (said, _) in enumerate(cases):
+        files[f"src/web/shared/P{i:03}.tsx"] = f"// {said}\nexport const A = 1;\n"
+        files[f"src/web/shared/P{i:03}.module.css"] = BARE_STYLE
+    got = described(tmp_path, files)
+    wrong = {said: have for i, (said, want) in enumerate(cases) if (have := got[f"src/web/shared/P{i:03}.module.css"]["desc"]) != (want or f"P{i:03} の書式")}
+    assert not wrong

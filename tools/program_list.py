@@ -190,7 +190,7 @@ def check(root: pathlib.Path, base: str | None, book: bool) -> int:
         print(f"program_list: {base} と比べられないので、新しく足したソースの先頭の説明は確かめていない（比べる先を取り直して、もう一度打つ）", file=sys.stderr)
     fresh = new or set()
     bad += [f"{p}: 新しく足したソースに、先頭の説明が無い（何をするファイルかを 1 文で書く）" for p in bare if p in fresh]
-    notes = [f"先頭の説明が無いソース {len(left)} 本（前からある分。一覧には「ソースに説明なし」と出る）"] if (left := [p for p in bare if p not in fresh]) else []
+    notes = [f"先頭の説明が無いソース {len(left)} 本（前からある分。本には「ソースに説明なし」と出る。画面の部品の隣の書式は「○○の書式」）"] if (left := [p for p in bare if p not in fresh]) else []
     unknown = [r for r in m["rows"] if r["counted"] and r["code"] is None]
     notes += [f"{r['path']}: {UNKNOWN}（{r['why']}）" for r in unknown]
     notes += [f"{r['path']}: 行き先の分からない相手 {'・'.join(r['unresolved'])}" for r in m["rows"] if r["unresolved"]]

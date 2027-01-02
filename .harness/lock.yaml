@@ -1,6 +1,6 @@
 # 汎用版（growthnow-harness）から配ったファイルの記録。/sync-projects が読み書きする。手で直さない。
 harness_version: 0.11.1
-harness_commit: 1772423744687593edbebe4bf1dbb37f64e0d5ed
+harness_commit: a4de3d3bb1503bc9ce2e41c0c7ae00775ad27676
 payload: app
 created: '2026-12-19'
 synced: '2027-01-03'
@@ -481,7 +481,7 @@ files:
   tests/tools/test_func_design.py: d0793c93eba79c7aba308aa26238afd0c1990dfd81423c31426dbd2e73dcc24a
   tests/tools/test_function_anchor.py: 764503f7ba4a17c0c2117bac6f752060b0b0365dc504a59190f228de1d60d0be
   tests/tools/test_function_spec_sheet.py: ceccf08df21fdef5b00352e010546af70228e26163151e471c1677a372413d35
-  tests/tools/test_gen_ddl.py: 59afcd1e8ffb03ef1e12cc571d4cdfd65cb5e3a5278fcd6ce97fbf92f4c1b101
+  tests/tools/test_gen_ddl.py: 6602b9511ce9943dc0a1ecce32f92897dd6f26ffa9c249254694cb4e8c2a3c9a
   tests/tools/test_gen_fingerprint.py: de8badca30bedbff2168ff4b2e50104eb68b4322d0193a7a53ca8f065736d646
   tests/tools/test_gh_rest.py: cba4324b8dd1f4343e21d189f1a6063297f2f5061ecfa0f6e910168d80dfc602
   tests/tools/test_git_start.py: 2ee19066fbf3fc8e00f7700aae7de404fec5f92d565607ae1d745b5058b83e06
@@ -584,10 +584,10 @@ files:
   tests/tools/test_plan_review_trace.py: f2f36b49a9274983783390ed38169aa1f303e85e0d2806af036f4d227f105823
   tests/tools/test_plan_review_uid.py: a127843855bcfcb60352fa9217af5c45f275c30bf9d6f38d8012846a8690d9e0
   tests/tools/test_pm_team_flow.py: 306bc0b329990fc55d7b1a1097222fc4349435cb275d686fb920c04ae96cc3f1
-  tests/tools/test_program_book.py: a68ed32b74ba158b2cae066e3e25b664eca2f457daf819fbd6a704eb380c9bcc
+  tests/tools/test_program_book.py: 860177e136b21fbafc11d2fc5474b7c0ea64280112da3722e8c84434707bf759
   tests/tools/test_program_count.py: 3ff9fe9628bf3a7d842ecc53f48711f2903b51deccca56d2e876e4b0d62f6fdd
   tests/tools/test_program_figures.py: 392d062de06241d9fae8acb4e2dd1cf4f841f8fec68029968b71d0b737c4fa9d
-  tests/tools/test_program_list.py: e047ba62fd1ecbe49cb68ab1aa2c7ced5a79d1dab053d5216b1dcfb4d248155b
+  tests/tools/test_program_list.py: 73de1a233bab668a4c17a40da41a19668f37ce4fa40c7065fc4b6caacfdd1e2e
   tests/tools/test_program_sources.py: cddc4a2524c9b6da876b10a4da8f954030e074662fa021535742619ff2e20a6e
   tests/tools/test_public_money.py: 45ea39a2ad6f66241f01ac27a34ebd876cd1c6512bf4981a9375f500070d2994
   tests/tools/test_publish_keys.py: 999fa1bedbc5cddd9a70f9ab0c4ff42c7058b4bd952c9300838a11158cc5530a
@@ -716,7 +716,7 @@ files:
   tools/freeze_scope.py: eec29e3acfc179a59b796e7725e7e1538f6009122fa3f7f1b17c8251aee35364
   tools/func_design.py: 431acbfd522f8cea7b1d8641d7321704d2a0b7b24e1b1cdd9f9fb48adc77f1e0
   tools/function_anchor.py: 7245fb5406779b5c81198c9980c081667bbb949927fd42b0945be62bde6ee455
-  tools/gen_ddl.py: b0affd4ca1c0e8c3b22f848632f538866a6f2508a36d8b272db81f391626a8ac
+  tools/gen_ddl.py: 9263e10d5e440e50c3d44262b87be8b3185365d747c50b25d9a8c35070178c8f
   tools/gen_fingerprint.py: f697245ba7bf251ef3afa1e033d15c8455052ab3ee3e5c285bc0f36920943e91
   tools/gh_rest.py: bb3462e9d87507bdc2e3e556ced6d673316375d99114dad8379cd2499a1af2f8
   tools/id_shapes.py: 4ab41a5506564a967a49833ddfb18e680880d4014b860c2f622f66d6bd8c17ff
@@ -769,12 +769,12 @@ files:
   tools/pj_manage.py: 40c74c1dcb967851b00841516ebcfb15a52804238b2f24dd5c8aafa162c56d59
   tools/plan_docs.py: 80f9bbceb6304a77cade17c7737b3e15eb0f90b95237f6b460a2dee7ddcb13d3
   tools/plan_review.py: 2e7e5045e2ba557daca146fa5faa5cb752e401ae2ce55e099368b6fdb42df69b
-  tools/program_book.py: 9732c18bdb11a56c7de1d15805fbc16e24fba79d7cccfb44a6c8644bb248d713
+  tools/program_book.py: 90ad61696ce3378d25d25e57ceba3ada2043aa8e9f0a9ea27e116b2298f4d87d
   tools/program_canvas.py: 3c0aa194f0285a3b336a6c5d5c8c67e99bfd31531dc70fe26b5b862a08b28422
   tools/program_graph.py: a749f3f96673bbf6c2bb227d787b360b05c593ffa6e9d0a3ef283dbb1c4ca588
-  tools/program_list.py: b6d027a2815949f5f3bc497fb8272694c228de7daa5bd95cd019f186f162be52
+  tools/program_list.py: d9564faba9477f9856b19c05a36bb4dc11f6237eaad06c9b5a3cc842a49849b0
   tools/program_overview.py: 24f37ae06cd2fdcc7b760b1840ecfa9973997979370badbb1e5e54a79dff1cbe
-  tools/program_scan.py: 16a3a2036d59ded3239cfcf34a43349764f4becf6147459f88da56457d45b125
+  tools/program_scan.py: b4bb1fcb951e464acd83feef6a3dcbd660aed3357940a2cb74b2d2ed717e162d
   tools/publish_keys.py: 75d1a7c9824c7b4a637962fe4c72592ed0795756f8df47b4f8cf08788df1999b
   tools/quote_cuts.py: b7f6cfca307ddad98251a2bb6224f1e0fe7acc59168ec10ddc084f3958e7d5e5
   tools/red_check.py: f6f17256eada539b038f40d70d1557d9f94c6891b668c3a7c0a8ed0caeed4036

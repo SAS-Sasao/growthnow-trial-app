@@ -89,6 +89,23 @@ def test_シートの並びと_リンクの行き先(made):
         assert got and got[1] in wb.sheetnames, (at, to)
 
 
+def test_部品の隣の書式は_本の処理の概要に_部品の名前の書式と出て_読み方に訳が出る(tmp_path):
+    root = project(tmp_path)
+    data = yaml.safe_load((root / MAP).read_text(encoding="utf-8"))
+    data["kinds"].append({"glob": "**/*.css", "kind": "書式", "count": True})
+    put(root, {MAP: yaml.safe_dump(data, allow_unicode=True, sort_keys=False),
+               "src/web/shared/Table.module.css": ".a { color: red; }\n", "src/web/shared/base.css": ".b { color: red; }\n"})
+    assert tool(root, "write")[0] == 0
+    code, out = tool(root, "book")
+    assert code == 0, out
+    m = program_scan.measure(root)
+    wb = load(root / program_list.BOOK)
+    told = {row[3]: row[6] for x in shown(wb, m).values() for row in x}
+    assert (told["Table.module.css"], told["base.css"]) == ("一覧の表の書式", "ソースに説明なし")
+    rows = {r[0]: r[1] for r in wb["読み方"].iter_rows(min_row=3, max_col=2, values_only=True)}
+    assert "○○の書式" in rows["処理の概要"]
+
+
 def test_数えていないファイルは_0_行でなく_数えられないと出し_合計に本数を付ける(made):
     _, m, wb = made
     cell = next(x for x in shown(wb, m)["order"] if x[3] == "broken.py")

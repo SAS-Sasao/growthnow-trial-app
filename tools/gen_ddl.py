@@ -76,7 +76,8 @@ def order(ents: list[dict]) -> list[dict]:
 def generate(ents: list[dict], std: dict | None = None) -> str:
     std = data_std.load_standard() if std is None else std
     by_id = {e["id"]: e for e in ents}
-    lines = ["-- 生成物。手で直さない（tools/gen_ddl.py がエンティティ定義の YAML から作る）", ""]
+    # 1 行目はプログラム一覧の本（発注元が読む）に載る。道具の名前と作り方は 2 行目から下に書く
+    lines = ["-- データベースの表・索引・制約の定義。テーブル定義から自動で作る", "-- 生成物。手で直さない（tools/gen_ddl.py がエンティティ定義の YAML から作る）", ""]
     for e in order(ents):
         lines += _table(e, data_std.physical_attributes(e, std), by_id)
         h = data_std.history_table(e, std)
