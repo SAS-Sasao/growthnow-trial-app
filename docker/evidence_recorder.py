@@ -53,14 +53,14 @@ LIST = re.compile(r"\[(?:'[^'\[\]]*'(?:, )?)*\]")
 
 
 def plain(actual: str, names: dict[str, str]) -> str:
-    """発注元が読む「実際」の欄の文。応答の生の形・一覧の形・手元の URL・役割の記号だけを言い換え、値は変えない。"""
+    """発注元が読む「実際」の欄の文。応答の生の形・一覧の形・手元の画面の URL・役割の記号だけを言い換え、値は変えない（番地の始まりだけの URL は、確かめた値なので残す）。"""
     def problem(m):
         code, title = (re.search(rf'"{k}":"([^"]*)"', m.group(0)) for k in ("code", "title"))
         return f"{code.group(1)}「{title.group(1)}」" if code and title else m.group(0)
 
     text = PROBLEM.sub(problem, actual)
     text = LIST.sub(lambda m: "・".join(re.findall(r"'([^']*)'", m.group(0))) or "無し", text)
-    text = re.sub(r"https?://(?:127\.0\.0\.1|localhost):\d+(/[\w\-/]*)?(?:\?[\w=&%\-]*)?", lambda m: f"{m.group(1) or '/'} の画面", text)
+    text = re.sub(r"https?://(?:127\.0\.0\.1|localhost):\d+(/[\w\-/]*)?(?:\?[\w=&%\-]*)?", lambda m: f"{m.group(1)} の画面" if m.group(1) else m.group(0), text)
     for code in sorted(names, key=len, reverse=True):
         text = re.sub(rf"(?<![A-Z0-9_]){re.escape(code)}(?![A-Z0-9_])", names[code], text)
     return text
