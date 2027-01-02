@@ -5,7 +5,8 @@
 試験が使う記録の書き方（tests/e2e/access/evidence.py の Evidence）の 3 つの口 step・hold・expect を、
 道具の Recorder（evidence_capture.py）で書く物に差し替える。判定の式と期待値は試験のまま。EVIDENCE_TOOLS の既定は tools/。
 
-- DB の前: 直前の手順の後。1 番目の手順は、準備が済んで画面を開いた時（retakes）。表はシナリオの機能が作る・直す・消す表（capture_plan）
+- DB の前: 直前の手順の後。1 番目の手順は、準備が済んで画面を開いた時（retakes）。表はシナリオの機能が作る・直す・消す表（capture_plan）の
+  うち、変わった表と期待値が名指しする表（chosen）
 - ログ: 手順の始めから終わりまでの api のログ。api のログに要求の ID が無いので時刻で絞り、見張りの GET /health は除く
 - 手順の途中で試験が落ちたら、次の手順に「止まった」を残す（成績書で NG になる）
 """
@@ -82,6 +83,49 @@ def snapshot_sql(tables: list[tuple[str, list[str]]], limit: int) -> str:
     return "select json_build_object(" + ", ".join(parts) + ")"
 
 
+LOG_TABLE = "operation_log"      # 増えるだけの表。参照のたびに行が増えるので、手順の間の行だけを載せる
+
+
+def chosen(before: dict, after: dict, text: str, names: dict[str, str], limit: int) -> list[tuple[dict, tuple, tuple]]:
+    """成績書に載せる表 [(取り方, 前, 後)]。変わった表と、期待値が名指しする表（変わらないことを示す）。どちらも無ければ行のある表の全部。
+    絞った条件は取り方の where に書く（成績書の見出しに出る）。"""
+    out, rest = [], []
+    for table, old in before.items():
+        new, entry = after[table], {"table": table}
+        if table == LOG_TABLE:
+            last = max((r["log_no"] for r in old[0]), default=0)
+            views = bool(re.search(r"種別[ 「]?参照", text))
+            entry["where"] = f"log_no > {last}" + ("" if views else " and operation_type <> '参照'")
+            rows = [r for r in new[0] if r["log_no"] > last and (views or r["operation_type"] != "参照")]
+            old, new = ([], 0), (rows, len(rows))
+            if len(rows) >= limit:      # 手順の間に上限より多く増えた
+                entry["newest"] = limit
+        elif max(old[1], new[1]) > limit:
+            entry["newest"] = limit
+        one = (entry, old, new)
+        if old != new or names.get(table) and names[table] in text:
+            out.append(one)
+        elif old[1]:
+            rest.append(one)
+    return out or rest
+
+
+def about_login(text: str) -> bool:
+    """ログインそのものを確かめるパターンか（名前と期待値の文で決める）。ほかのパターンでは、ログインは準備とみて DB の前を取り直す。"""
+    return bool(re.search(r"ログイン|ログアウト|セッション|ロック|パスワード", text))
+
+
+def local_row(row: dict) -> dict:
+    """DB の行の日時を「日付 時刻」にする（DB は日本時間。時差の +09:00 まで付くと、成績書の欄で切れる）。"""
+    return {k: re.sub(r"^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d(?:\.\d+)?)\+09:00$", r"\1 \2", v) if isinstance(v, str) else v for k, v in row.items()}
+
+
+def local_log(line: str) -> str:
+    """ログの行の頭の時刻（世界時）を、画面の時刻と同じ日本時間にする。"""
+    return re.sub(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3})\d*Z",
+                  lambda m: dt.datetime.fromisoformat(m.group(1) + "+00:00").astimezone(JST).isoformat(timespec="milliseconds"), line, count=1)
+
+
 class Take:
     """1 回の実施。道具の Recorder を 1 つ持つ。"""
 
@@ -94,11 +138,14 @@ class Take:
                 return outer.taken[table]
 
             def logs(self, since, until, rid):
-                return [line for line in super().logs(since, until, rid) if '"GET /health ' not in line]
+                return [local_log(line) for line in super().logs(since, until, rid) if '"GET /health ' not in line]
 
         self.meta = meta
         self.rec = Recorder(ROOT, folder, meta, runner=runner)
         self.plan = book.capture_plan(ROOT)
+        self.names = {t: e["name"] for t, e in self.rec.ent.items()}
+        self.texts = {(i["id"], p["id"]): " ".join([str(p.get("name")), *map(str, p.get("expected") or [])])
+                      for i in book.load_spec(ROOT) for p in i["patterns"]}
         self.taken: dict = {}
         found = self._psql("select table_name from information_schema.tables where table_schema = current_schema()")
         self.exist = set(found.split())
@@ -117,7 +164,7 @@ class Take:
         if not tables:
             return {}
         got = json.loads(self._psql(snapshot_sql([(t, self.rec.ent[t]["key"]) for t in tables], self.ec.ROW_LIMIT)))
-        return {t: (got[t]["rows"], int(got[t]["total"])) for t in tables}
+        return {t: ([local_row(r) for r in got[t]["rows"]], int(got[t]["total"])) for t in tables}
 
     def case(self, it: str, pattern: str) -> Case:
         return Case(self, it, pattern)
@@ -131,7 +178,7 @@ class Case:
 
     def __init__(self, take: Take, it: str, pattern: str):
         self.take, self.it, self.pattern = take, it, pattern
-        self.tables = take.tables(it, pattern)
+        self.tables, self.text = take.tables(it, pattern), take.texts.get((it, pattern), "")
         self.last, self.page, self.said = 0, None, set()
         self.open()
 
@@ -146,14 +193,19 @@ class Case:
         if retakes(self.last == 0, self.prep, self.login, self.changed):
             self.open()
 
+    def logged_in(self) -> None:
+        """画面のログインが通った直後。ログインが準備にすぎないパターンでは、ここを前にする。"""
+        if not self.changed and not about_login(self.text):
+            self.open()
+
     def _close(self, page, no: int, mark: dict) -> None:
         rec = self.take.rec
         rec._append({"kind": "begin", "it": self.it, "pattern": self.pattern, "no": no, "at": self.start})
-        self.take.taken = after = self.take.snapshot(self.tables)
-        db = [{"table": t, **({"newest": self.take.ec.ROW_LIMIT} if max(self.before[t][1], after[t][1]) > self.take.ec.ROW_LIMIT else {})}
-              for t in self.tables]
+        picked = chosen(self.before, self.take.snapshot(self.tables), self.text, self.take.names, self.take.ec.ROW_LIMIT)
+        self.take.taken = {entry["table"]: new for entry, _, new in picked}
         name = rec._free(self.take.ec.request_id(self.it, self.pattern, no, "S"))
-        rec._after(self.it, self.pattern, no, name, None, self.start, page, db, True, dict(enumerate(self.before.values())), "", mark)
+        rec._after(self.it, self.pattern, no, name, None, self.start, page, [entry for entry, _, _ in picked], True,
+                   {i: old for i, (_, old, _) in enumerate(picked)}, "", mark)
         self.last = max(self.last, no)
         self.open()
 
@@ -225,6 +277,12 @@ def _requested(request) -> None:
             case.changed = True
 
 
+def _answered(response) -> None:
+    if response.request.method == "POST" and response.url.endswith("/login") and response.status < 300:
+        for case in _cases:
+            case.logged_in()
+
+
 def _patch_playwright() -> None:
     from playwright.sync_api import Browser, Page
 
@@ -233,6 +291,7 @@ def _patch_playwright() -> None:
     def context(self, **options):
         made = new_context(self, **options)
         made.on("request", _requested)
+        made.on("response", _answered)
         return made
 
     def going(self, url, **options):
