@@ -4,6 +4,7 @@
 #   受注 J00000000007（明細 2 行・状態 保留・保留理由 与信超過・版 1）。利用者 kacho01（経理の課長 SH-19）・jimu01（営業事務 SH-02）
 items:
 - id: UT-115
+  name: 税込の金額が与信の残りと同じ受注は、限度内にする
   target: {module: MD-01, function: CreditCheck.check}
   fn: [FN-009]
   technique: 境界値
@@ -14,6 +15,7 @@ items:
   input: {与信限度額: 5000000, 売掛の残り（税込）: 2000000, 未請求の出荷（税抜）: 500000, 確定した受注の未出荷（税抜）: 500000, 確認して請求の前の預託在庫の消費（税抜）: 100000, 消費税率: 10%, 受注の金額（税抜）: 1627273}
   expected: '与信の残り 1,790,000。受注の金額は税込 1,790,000（1,627,273 + 消費税 162,727）で残りと同じなので与信判定 限度内'
 - id: UT-116
+  name: 税込の金額が与信の残りを 1 円超える受注は保留にする
   target: {module: MD-01, function: CreditCheck.check}
   fn: [FN-009]
   technique: 境界値
@@ -24,6 +26,7 @@ items:
   input: {与信限度額: 5000000, 売掛の残り（税込）: 2000000, 未請求の出荷（税抜）: 500000, 確定した受注の未出荷（税抜）: 500000, 確認して請求の前の預託在庫の消費（税抜）: 100000, 消費税率: 10%, 受注の金額（税抜）: 1627274}
   expected: '受注の金額は税込 1,790,001（1,627,274 + 消費税 162,727）で与信の残り 1,790,000 を 1 円超える。与信判定 超過。受注明細は保留・保留理由 与信超過になる'
 - id: UT-117
+  name: 与信限度の無い請求先の受注は、与信超過の保留にする
   target: {module: MD-01, function: CreditCheck.check}
   fn: [FN-009]
   technique: デシジョンテーブル
@@ -34,6 +37,7 @@ items:
   input: {医療機関: '1000000003（請求先に与信限度の行が無い）', 受注の金額（税抜）: 10000}
   expected: 与信判定 超過・受注明細は保留・保留理由 与信超過。送信待ちは 0 行（限度の設定は営業事務が経理へ頼む。システムは知らせを出さない）
 - id: UT-118
+  name: 経理の課長が承認すると、承認者と日時が残る
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: デシジョンテーブル
@@ -42,6 +46,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 承認日時: 2027-04-05T10:30:00+09:00, 版: 1}
   expected: 受注の与信判定は超過のまま、与信承認者 kacho01・与信承認日時 2027-04-05T10:30:00+09:00 が入る。受注の版は 2
 - id: UT-119
+  name: 与信超過だけの保留の明細は、承認で確定する
   target: {module: MD-01, function: OrderLine.approve_credit}
   fn: [FN-009]
   technique: 状態遷移
@@ -50,6 +55,7 @@ items:
   input: {明細の状態: 保留, 保留理由: 与信超過だけ, 承認: kacho01}
   expected: 明細の状態が確定になり保留理由が空になる
 - id: UT-120
+  name: 保留の明細を却下すると、取り消して理由が残る
   target: {module: MD-01, function: OrderLine.reject_credit}
   fn: [FN-009]
   technique: 状態遷移
@@ -59,6 +65,7 @@ items:
   input: {明細の状態: 保留, 保留理由: 与信超過, 却下: kacho01, 却下の理由: 支払いの遅れ}
   expected: 明細の状態が取り消しになり、取消理由に「支払いの遅れ」が入る
 - id: UT-121
+  name: 保留でない受注は承認できない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -67,6 +74,7 @@ items:
   input: {受注番号: 'J00000000008（明細の状態 確定）', 利用者: kacho01, 版: 1}
   expected: 422 NOT_ON_HOLD（メッセージ「保留の受注ではありません」）を返し、明細は確定・版 1 のまま
 - id: UT-122
+  name: 単価なしの保留は、経理の課長でも承認できない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -76,6 +84,7 @@ items:
   input: {受注番号: 'J00000000009（与信も超過だが、先の順の単価なしが当たり、明細 1・明細 2 とも保留・保留理由 単価なし）', 利用者: kacho01, 版: 1}
   expected: 422 HOLD_NOT_APPROVABLE（メッセージ「与信超過でない保留は承認できません（営業事務が直します）」）を返し、2 行とも保留・版 1 のまま
 - id: UT-123
+  name: ほかの人が先に更新した受注の承認は断る
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -85,6 +94,7 @@ items:
   input: {受注番号: 'J00000000007（今の版 2）', 画面の版: 1, 利用者: kacho01}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・与信承認者は空・版 2 のまま
 - id: UT-124
+  name: 行の取り合いで承認を待ちきれないと、何も変えない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -93,6 +103,7 @@ items:
   input: {受注番号: 'J00000000007', 医療機関 1000000001 の行: 別のトランザクションが 6 秒持つ, 版: 1}
   expected: 503 LOCK_TIMEOUT を返し、ロールバックで明細は保留・与信承認者は空・版 1 のまま
 - id: UT-125
+  name: 保留でない受注は却下できない
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -102,6 +113,7 @@ items:
   input: {受注番号: 'J00000000008（明細の状態 確定）', 利用者: kacho01, 版: 1, 取消理由: 支払いの遅れ}
   expected: 422 NOT_ON_HOLD を返し、明細は確定・版 1 のまま
 - id: UT-126
+  name: ほかの人が先に更新した受注の却下は断る
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -112,6 +124,7 @@ items:
   input: {受注番号: 'J00000000007（今の版 2）', 画面の版: 1, 利用者: kacho01, 取消理由: 支払いの遅れ}
   expected: 409 VERSION_CONFLICT を返し、明細は保留・版 2 のまま
 - id: UT-127
+  name: 同じ承認を 2 回送っても、版は 1 回しか上がらない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009]
   technique: 同値分割
@@ -119,6 +132,7 @@ items:
   input: {受注番号: 'J00000000007', 受付の番号: 6f1c2a9e-0000-4000-8000-000000000127, 送る回数: 2（中身は同じ）, 版: 1}
   expected: 2 回とも 200 で同じ結果（明細 確定・版 2）を返す。版は 2 のまま（3 にならない）、操作記録は 1 件
 - id: UT-128
+  name: 同じ受付の番号で理由を変えた却下は受け付けない
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -129,6 +143,7 @@ items:
   input: {受注番号: 'J00000000007', 受付の番号: 6f1c2a9e-0000-4000-8000-000000000128, 1 回目: 却下（却下の理由 支払いの遅れ。200 で済）, 2 回目: 同じ受付の番号・同じ API-007 で却下の理由 与信の見直し}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、明細は取り消し・取消理由「支払いの遅れ」・版 2 のまま（受付記録は受付の番号・利用者・API の組で持つので、承認 API-002 で使った番号を却下で送っても別の行になり、この誤りにはならない）
 - id: UT-129
+  name: 版が空の承認は受け付けない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009]
   technique: エラー
@@ -137,6 +152,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 版: 空}
   expected: 400 VALIDATION_ERROR（版は必須）を返し、明細は保留のまま
 - id: UT-130
+  name: 営業事務は承認できず、経理の課長は承認できる
   target: {module: MD-28, function: InternalRouter.post_order_approve}
   fn: [FN-009]
   technique: 権限
@@ -145,6 +161,7 @@ items:
   input: {利用者: jimu01（営業事務 SH-02）, 要求: POST /api/internal/orders/J00000000007/approve, 版: 1}
   expected: 403 FORBIDDEN を返し、明細は保留・版 1 のまま。kacho01 なら 200
 - id: UT-131
+  name: 保留の知らせを送れないと、担当部署に知らせる
   target: {module: MD-25, function: OutboxWorker.send}
   fn: [FN-009]
   technique: エラー
@@ -154,6 +171,7 @@ items:
   input: {送信待ちの行: 保留受注通知のメールの送信待ち 1 行（担当の営業 eigyo01 宛て。受注を受けた日の翌営業日から数えて 2 日目の朝になった保留の受注 J00000000007）, メールの送り: 4 回とも失敗}
   expected: 5 分おきに 3 回まで送り直し、送信待ちの行を失敗（回数 3）にする。情報システム部へ「保留の受注の知らせを送れませんでした」を 1 通知らせる
 - id: UT-132
+  name: ほかの人が先に更新した与信限度額の変更は断る
   target: {module: MD-19, function: MaintainMedicalInstitution.set_credit_limit}
   fn: [FN-032, FN-009]
   technique: エラー
@@ -165,6 +183,7 @@ items:
   expected: 409 VERSION_CONFLICT を返し、請求先の与信限度の行は限度額 5,000,000・版 5 のまま（医療機関の版は使わない）
 # ---- 2026-12-21 改訂（DC-071・DC-077・DC-082・DC-084。独立レビュー R2-06 と U1・TC2 の抜け）
 - id: UT-880
+  name: 処理中の承認と同じ再送は断り、版を上げない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -174,6 +193,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000880, 受付記録: 同じ受付の番号・kacho01・API-002 の行が受付状態 処理中（受付日時は 5 秒前）, 版: 1}
   expected: 2 回目は 409 DUPLICATE_REQUEST（メッセージ「同じ操作を受け付けています。結果を一覧で確認してください」）を返し、業務の処理をしない。2 回目で版は上がらず、操作記録も増えない
 - id: UT-881
+  name: 同じ受付の番号で別の受注を承認すると断る
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -183,6 +203,7 @@ items:
   input: {受付の番号: 6f1c2a9e-0000-4000-8000-000000000881, 1 回目: 受注 J00000000007 を版 1 で承認（200 で済）, 2 回目: 同じ受付の番号・同じ API-002 で受注 J00000000011 を承認}
   expected: 2 回目は 422 IDEMPOTENCY_KEY_MISMATCH（メッセージ「操作をやり直してください。画面を開き直してから、もう一度入力してください」）を返し、受注 J00000000011 は保留・版 1 のまま。J00000000007 は確定・版 2 のまま
 - id: UT-882
+  name: 操作記録を残せない承認は、何も変えない
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: エラー
@@ -192,6 +213,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 版: 1, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000882, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED（メッセージ「操作の記録を残せなかったため、処理を取り消しました。もう一度操作してください」）を返し、ロールバックで明細は保留・与信承認者は空・版 1 のまま。受付記録の処理中の行は消え 0 件になる
 - id: UT-883
+  name: 処理中の却下と同じ再送は断り、版を上げない
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -201,6 +223,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 受付の番号: 6f1c2a9e-0000-4000-8000-000000000883, 受付記録: 同じ受付の番号・kacho01・API-007 の行が受付状態 処理中（受付日時は 5 秒前）, 却下の理由: 支払いの遅れ}
   expected: 2 回目は 409 DUPLICATE_REQUEST を返し、業務の処理をしない。2 回目で版は上がらず、操作記録も増えない
 - id: UT-884
+  name: 操作記録を残せない却下は、何も変えない
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -210,6 +233,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 版: 1, 却下の理由: 支払いの遅れ, 起こすこと: 操作記録の表への書き込みが失敗する}
   expected: 500 OPERATION_LOG_FAILED を返し、ロールバックで明細は保留・取消理由 空・版 1 のまま。受付記録の処理中の行は消え 0 件になる
 - id: UT-885
+  name: 行の取り合いで却下を待ちきれないと、何も変えない
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -220,6 +244,7 @@ items:
   input: {受注番号: 'J00000000007', 利用者: kacho01, 版: 1, 却下の理由: 支払いの遅れ, 医療機関 1000000001 の行: 別のトランザクションが FOR UPDATE で 6 秒持つ}
   expected: 503 LOCK_TIMEOUT（メッセージ「混み合っています。もう一度操作してください」）を返し、ロールバックで明細は保留・版 1 のまま
 - id: UT-886
+  name: 打ち切った数量は、与信の残りの計算に含めない
   target: {module: MD-01, function: CreditCheck.check}
   fn: [FN-009]
   technique: 同値分割
@@ -229,6 +254,7 @@ items:
   input: {与信限度額: 5000000, 売掛の残り（税込）: 2000000, 未請求の出荷（税抜）: 500000, 消費税率: 10%, 未出荷の明細 a: 確定・数量 46・単価 10000, 未出荷の明細 b: 一部出荷の残りを打ち切って出荷確定・数量 10・出荷済数量 6・打ち切り数量 4・単価 10000, 未出荷の明細 c: 打ち切り・数量 5・打ち切り数量 5・単価 20000, 受注の金額（税抜）: 1767273}
   expected: '確定した受注の未出荷は税抜 460,000（税込 506,000。明細 a だけ。打ち切った数量の 40,000 と 100,000 は数えない）、与信の残り 5,000,000 − (2,000,000 + 550,000 + 506,000) = 1,944,000。受注の金額は税込 1,944,000（1,767,273 + 消費税 176,727）で同じなので与信判定 限度内'
 - id: UT-887
+  name: 2 日目の朝も保留の受注は、営業と営業事務に知らせる
   target: {module: MD-13, function: ApproveHeldOrder.list_overdue_holds}
   fn: [FN-009]
   technique: デシジョンテーブル
@@ -239,6 +265,7 @@ items:
   input: {受注: J00000000007（保留・保留理由 与信超過・受付日 2027-04-05 月曜）, 担当の営業: eigyo01, その営業所の営業事務: jimu01 と jimu02 の 2 人, 知らせる日: 2027-04-07 水曜 7 時（翌営業日 4/6 から数えて 2 日目）}
   expected: 保留の受注の一覧に J00000000007 を 1 行載せ、メールの送信待ちを宛先ごとに 1 行で 3 行（eigyo01・jimu01・jimu02 宛て）作り、社内メニューにも出す。受注は保留・版 1 のまま。承認も取り消しもされなければ 4/8 の 7 時にも送る
 - id: UT-888
+  name: 承認済の受注は、保留の一覧にも知らせにも載せない
   target: {module: MD-13, function: ApproveHeldOrder.list_overdue_holds}
   fn: [FN-009]
   technique: デシジョンテーブル
@@ -248,6 +275,7 @@ items:
   expected: 保留の受注の一覧に載せず、メールの送信待ちは 0 行
 # ---- 2026-12-24 改訂（仮置きの決定の反映と U1・TC2 の抜け）
 - id: UT-1001
+  name: 却下すると全明細を取り消し、営業事務と営業に知らせる
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009, FN-010]
   technique: デシジョンテーブル
@@ -258,6 +286,7 @@ items:
   input: {受注番号: J00000000007（2 行とも保留 与信超過・版 1・登録した営業事務 jimu01・担当の営業 eigyo01）, 利用者: kacho01, 却下の理由: 支払いの遅れ, 版: 1}
   expected: 200 を返し、2 行とも取り消し・取消理由「支払いの遅れ」・受注の版 2。jimu01 と eigyo01 への知らせを送信待ちに入れ、操作記録 1 件
 - id: UT-1014
+  name: 知らせの日数は、土曜を数えない
   target: {module: MD-13, function: ApproveHeldOrder.list_overdue_holds}
   fn: [FN-009]
   technique: 境界値
@@ -268,6 +297,7 @@ items:
   input: {受注: J00000000018（保留・与信超過・受付日 2027-04-09 金曜）, 知らせる日: 2027-04-12 月曜 7 時と 2027-04-13 火曜 7 時の 2 とおり}
   expected: 4/12 は翌営業日なので一覧に載せない（メール 0 通）。4/13 は翌営業日から数えて 2 日目の朝（土曜は数えない）なので 1 行載せてメールを送信待ちに入れる
 - id: UT-1015
+  name: 法人一括の請求先は、病院を合わせて与信を見る
   target: {module: MD-01, function: CreditCheck.check}
   fn: [FN-009]
   technique: 境界値
@@ -277,6 +307,7 @@ items:
   input: {請求先: 法人一括（医療機関 1000000001 と 1000000002）, 与信限度額: 5000000, 1000000001 の売掛の残り（税込）: 3000000, 1000000002 の確定した受注の未出荷（税抜）: 1000000, 消費税率: 10%, 1000000001 の受注の金額（税抜）: 818182 と 818183 の 2 とおり}
   expected: '2 つの病院を合わせた与信の残りは 5,000,000 − (3,000,000 + 1,100,000) = 900,000。818,182（税込 900,000）は限度内、818,183（税込 900,001）は超過で保留理由 与信超過'
 - id: UT-1016
+  name: 保留の一覧は 1,000 件まで返し、1,001 件は断る
   target: {module: MD-28, function: InternalRouter.get_order_holds}
   fn: [FN-009]
   technique: 境界値
@@ -289,6 +320,7 @@ items:
   expected: '1001 件なら 422 RESULT_LIMIT_OVER（メッセージ「条件に合う保留受注が 1,000 件を超えました。条件を絞ってください」）を返し、一覧を返さない。1000 件なら 200 で 1 ページ目の 50 件と総件数 1,000 を返す'
 # ---- 2026-12-24 改訂の 2 回目（DC-179〜183 の突き合わせの決め）
 - id: UT-1042
+  name: 販売許可の再確認の保留は、却下できない
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: エラー
@@ -299,6 +331,7 @@ items:
   input: {受注番号: 'J00000000010（保留 販売許可再確認・版 1）', 利用者: kacho01, 版: 1, 取消理由: 支払いの遅れ}
   expected: 422 HOLD_NOT_APPROVABLE（メッセージ「与信超過でない保留は承認できません（営業事務が直します）」）を返し、明細は保留・版 1 のまま。知らせの送信待ちは 0 行
 - id: UT-1043
+  name: 却下の理由は空と 201 字を断り、200 字は受け付ける
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: 境界値
@@ -308,6 +341,7 @@ items:
   input: {受注番号: 'J00000000007（保留 与信超過・版 1）', 利用者: kacho01, 版: 1, 取消理由: '空・200 字・201 字の 3 とおり'}
   expected: '空と 201 字は 400 VALIDATION_ERROR で保留・版 1 のまま。200 字は 200 を返し、明細は取り消し・版 2'
 - id: UT-1044
+  name: 版の違いは、保留かどうかより先に断る
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009]
   technique: デシジョンテーブル
@@ -318,6 +352,7 @@ items:
   expected: '版 1 は 409 VERSION_CONFLICT（版を状態より先に比べる）。版 2 は 422 NOT_ON_HOLD。どちらも明細は確定・版 2 のまま'
 # ---- 2026-12-24 改訂の 3 回目（レビューの指摘への決め DC-182・DC-186〜189）
 - id: UT-1056
+  name: 承認した受注の確定日時は、承認の日時にする
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009, FN-010]
   technique: 同値分割
@@ -327,6 +362,7 @@ items:
   expected: 受注明細の全部が確定・確定日時 2027-04-05T10:30:00+09:00（受付日時は使わない）
 # ---- 2026-12-24 改訂の 4 回目（採り直しのレビューの決め DC-191・DC-192）
 - id: UT-1068
+  name: 承認は請求先、医療機関、受注の順に行を押さえる
   target: {module: MD-13, function: ApproveHeldOrder.approve}
   fn: [FN-009]
   technique: 同値分割
@@ -336,6 +372,7 @@ items:
   expected: '行は 請求先、医療機関、受注 の順に取り、200 を返して明細が確定になる'
 # ---- 2026-12-24 改訂の 5 回目（採り直し 3 回目の決め DC-193・DC-194）
 - id: UT-1077
+  name: 却下すると、税抜合計金額は 0 になる
   target: {module: MD-13, function: ApproveHeldOrder.reject}
   fn: [FN-009]
   technique: 同値分割
