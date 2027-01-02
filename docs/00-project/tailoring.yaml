@@ -78,6 +78,7 @@ items:
   - {doc: DOC-O02, create: 作成する, reason: 稼働の後にくり返す作業を、担当が替わっても同じ手順で行うため, decided_on: '2026-12-31'}  # 運用手順書
   - {doc: DOC-O03, create: 作成する, reason: 利用者への操作の説明に使うため, decided_on: '2026-12-31'}  # 操作マニュアル
   - {doc: DOC-O11, create: 作成する, reason: 運用と保守の担当へ引き渡す物を漏れなく渡すため, decided_on: '2026-12-31'}  # 引継ぎ一覧
+  - {doc: DOC-B10, create: 作成する, reason: 保守の範囲の確かめと、追加の開発の見積の根拠に使うため, decided_on: '2027-01-02'}  # プログラム一覧
 activities:
   - {activity: データの照合, create: 作成する, decided_on: '2026-12-26'}
   - {activity: 移行リハーサル, create: 作成する, decided_on: '2026-12-26'}
