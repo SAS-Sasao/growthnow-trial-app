@@ -30,10 +30,11 @@ import { useDirty } from "../../../shared/app/dirty";
 import { useUnchanged } from "../../../shared/app/unchanged";
 import { DISCARD_BACK, useDiscardConfirm } from "../../../shared/app/discard";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
+import { useFieldLeft } from "../../../shared/app/fieldLeft";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
 import { useListSearch } from "../../../shared/app/listSearch";
 import { incomplete } from "../../../shared/screen/DateEntry";
-import { hold, versionOf, type Held } from "../../../shared/screen/DraftVersion";
+import { hold, release, versionOf, type Held } from "../../../shared/screen/DraftVersion";
 import { useNotify } from "../../../shared/app/notify";
 import type { CreatedUser, Page, RoleRow, UserDetail, UserRow } from "../../../shared/app/types";
 import { primaryOf } from "../../../shared/screen/KeyBar";
@@ -157,6 +158,10 @@ export function UsersScreen() {
   /** 一覧で選んだ利用者を読んでいる */
   const [reading, setReading] = useState(false);
   const act = useSubmitOnce((run: () => Promise<void>) => run());
+
+  useFieldLeft(() => {
+    if (Object.keys(held).length > 0) setValues((now) => ({ ...now, held: release(now) }));
+  });
 
   const detail = selected.isNew ? null : selected.detail;
   const dirty = isDirtyForm(form, saved);

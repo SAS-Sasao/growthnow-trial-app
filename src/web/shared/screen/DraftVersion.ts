@@ -26,6 +26,10 @@ export const hold = ({ form, saved, loaded, held, version }: Draft & { loaded: o
       .map((key) => [key, key in held ? held[key] : version]),
   );
 
+/** 欄を離れたとき。ほかの人の値に合わせた欄は、重なりが無くなったので前の版を手放す */
+export const release = ({ form, saved, held }: Draft & { held: Held }): Held =>
+  Object.fromEntries(Object.entries(held).filter(([key]) => !same(at(form, key), at(saved, key))));
+
 /** keys を保存するときに送る版。version は今の版 */
 export function versionOf({ form, saved, held, version, keys }: Draft & { held: Held; version: Version; keys: readonly string[] }): Version {
   const overlapped = keys.find((key) => key in held && !same(at(form, key), at(saved, key)));
