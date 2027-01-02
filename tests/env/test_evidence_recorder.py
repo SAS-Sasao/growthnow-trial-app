@@ -68,6 +68,50 @@ def test_1回の問合せで全部の表を読み表の名前を引用符で囲�
     assert sql.count(";") == 0
 
 
+LOG = [{"log_no": n, "operation_type": t} for n, t in ((5, "参照"), (4, "変更"), (3, "参照"), (2, "登録"), (1, "登録"))]
+
+
+def test_操作記録は手順の間に増えた行だけを載せ条件を書き添える():
+    chosen = load("evidence_recorder").chosen
+    before, after = {"operation_log": (LOG[3:], 2)}, {"operation_log": (LOG, 5)}
+    [(entry, old, new)] = chosen(before, after, "利用者を直す", {}, 200)
+    assert entry == {"table": "operation_log", "where": "log_no > 2 and operation_type <> '参照'"}
+    assert old == ([], 0) and new == ([LOG[1]], 1)
+    [(entry, _, new)] = chosen(before, after, "種別 参照の操作記録が 2 件増える", {}, 200)
+    assert entry["where"] == "log_no > 2" and new[1] == 3
+
+
+def test_変わった表と期待値が名指しする表を載せほかの変わらない表は省く():
+    chosen = load("evidence_recorder").chosen
+    same, moved = ([{"id": 1}], 1), ([{"id": 2}, {"id": 1}], 2)
+    names = {"app_user": "利用者", "session": "セッション", "employee": "社員", "job_log": "ジョブ記録"}
+    before = {"app_user": same, "session": same, "employee": same, "job_log": ([], 0)}
+    after = {**before, "app_user": moved}
+    assert [e["table"] for e, _, _ in chosen(before, after, "セッションは残る", names, 200)] == ["app_user", "session"]
+    # 何も変わらず名指しも無ければ、行のある表の全部で、変わらないことを示す
+    assert [e["table"] for e, _, _ in chosen(before, before, "断る", names, 200)] == ["app_user", "session", "employee"]
+
+
+def test_行が上限を超える表は新しい行だけと書き添える():
+    before = {"product": ([{"id": 1}], 201)}
+    [(entry, _, _)] = load("evidence_recorder").chosen(before, {"product": ([{"id": 2}], 202)}, "", {}, 200)
+    assert entry == {"table": "product", "newest": 200}
+
+
+def test_時刻は画面と同じ日本時間で欄に収まる形にする():
+    module = load("evidence_recorder")
+    assert module.local_log('api-1  | 2027-01-02T14:31:08.638060366Z INFO: "GET /x HTTP/1.1" 200') == \
+        'api-1  | 2027-01-02T23:31:08.638+09:00 INFO: "GET /x HTTP/1.1" 200'
+    assert module.local_row({"at": "2027-01-02T23:31:09.52159+09:00", "on": "2027-01-02", "n": 3, "memo": "x"}) == \
+        {"at": "2027-01-02 23:31:09.52159", "on": "2027-01-02", "n": 3, "memo": "x"}
+
+
+@pytest.mark.parametrize("text, expected", [("利用者 1 件ができる", False), ("止めた利用者はログインできない", True),
+                                            ("セッションは 0 行", True), ("ロックが解ける", True), ("仮のパスワード", True)])
+def test_ログインを確かめるパターンだけログインの行を載せる(text, expected):
+    assert load("evidence_recorder").about_login(text) is expected
+
+
 # ---------------------------------------------------------------- 記録係
 class Page:
     def screenshot(self, path, **options):
