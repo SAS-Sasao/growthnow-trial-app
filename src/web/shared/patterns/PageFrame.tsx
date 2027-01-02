@@ -23,13 +23,15 @@ export interface FrameProps {
   sectionTabs?: SectionTabsProps;
   /** 下の帯の右の端に出す短い案内 */
   tip?: string;
+  /** 下の帯の、処理の途中を知らせる所に出す短い知らせ */
+  notice?: string;
   /** 登録の欄に出す別の 1 件を読んでいる間 true。読み終わると替わるので、欄を直せなくする */
   reading?: boolean;
 }
 
 type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "ownNotice" | "screenId"> & { pattern: string; children: ReactNode };
 
-export function PageFrame({ pattern, alerts, actions = [], tools, keys, sectionTabs, tip, reading, children, ...shell }: PageFrameProps) {
+export function PageFrame({ pattern, alerts, actions = [], tools, keys, sectionTabs, tip, notice, reading, children, ...shell }: PageFrameProps) {
   return (
     <div data-pattern={pattern}>
       <AppShell {...shell}>
@@ -37,7 +39,7 @@ export function PageFrame({ pattern, alerts, actions = [], tools, keys, sectionT
           {alerts && <div className={styles.alerts}>{alerts}</div>}
           {children}
         </WorkingContext.Provider>
-        <ActionBar actions={actions} tools={tools} keys={keys} tabs={sectionTabs} tip={tip} anonymous={shell.anonymous} />
+        <ActionBar actions={actions} tools={tools} keys={keys} tabs={sectionTabs} tip={tip} notice={notice} anonymous={shell.anonymous} />
       </AppShell>
     </div>
   );

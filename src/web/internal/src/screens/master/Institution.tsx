@@ -5,6 +5,7 @@ import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, type
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
@@ -46,6 +47,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
     operate: record.operate,
     errorsOf: record.errorsOf,
     invalid: record.invalid,
+    unchanged: () => unchanged.tell(),
     fix: record.fix,
   };
   const salesAdmin = hasRole(me.roles, SALES_ADMIN);
@@ -62,6 +64,8 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   const sections = all.flatMap((block) => block.sections);
   const edited = sections.filter((s) => s.dirty).map((s) => s.tab);
   useDirty(edited.length > 0);
+  const open = sections.find((s) => s.tab === tab);
+  const unchanged = useUnchanged(edited.join(), tab, open?.row, record.busy);
 
   // 操作が失敗したら、誤りのある最初のタブを開く。エラーの窓を閉じると、その中の最初の誤りの欄へ戻る
   const seen = useRef(failures);
@@ -75,7 +79,6 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
   // 帯に出すのは、開いているタブの操作だけ。どれが主な操作かは KeyBar.ts の表で決まる
-  const open = sections.find((s) => s.tab === tab);
   const primary = primaryOf({ screen: "SC-06", selected: code || null, tab, roles: me.roles, row: open?.row });
   const own = all.find((block) => open && block.sections.includes(open))?.actions ?? [];
   const actions: Action[] = record.loading
@@ -107,6 +110,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
       title="医療機関マスタ登録"
       sectionTabs={sectionTabs}
       actions={actions}
+      notice={unchanged.notice}
       sections={
         record.loading ? (
           <TableSkeleton />

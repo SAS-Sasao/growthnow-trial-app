@@ -7,6 +7,7 @@ import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { arrive } from "../../../../shared/parts/returning";
 import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
@@ -84,6 +85,7 @@ function ProductEntry({ code }: { code: string }) {
   const dirty = edited.length > 0;
   const isNew = code === "";
   useDirty(dirty);
+  const unchanged = useUnchanged(edited.join(), tab, busy);
 
   // 登録の後に変更で開き直したとき。押したボタンは作り直されて無いので、最初の欄へ移る
   const reopened = (location.state as { registered?: boolean } | null)?.registered === true;
@@ -141,7 +143,8 @@ function ProductEntry({ code }: { code: string }) {
       },
     );
 
-  const update = () =>
+  const update = () => {
+    if (wrongOf[PRODUCT_TAB].length === 0 && !product.dirty) return unchanged.tell();
     operate(
       "商品を変更",
       PRODUCT_TAB,
@@ -149,6 +152,7 @@ function ProductEntry({ code }: { code: string }) {
       { text: message("MSG-C14", { 対象: "商品" }).text, target },
       () => product.settle(PRODUCT_FIELDS),
     );
+  };
 
   const addPrice = () =>
     operate(
@@ -214,6 +218,7 @@ function ProductEntry({ code }: { code: string }) {
       title="商品マスタ登録"
       sectionTabs={sectionTabs}
       actions={actions}
+      notice={unchanged.notice}
       sections={
         record.loading ? (
           <TableSkeleton />

@@ -6,6 +6,7 @@ import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { API_NAMES, EMPTY_ISSUER, ISSUER_FIELDS, issuerBody, issuerFormOf, issuerValid, type Issuer } from "./issuerForm";
 import { IssuerSections } from "./IssuerSections";
@@ -23,6 +24,7 @@ export function InvoiceIssuerScreen() {
   const draft = useDraft(found ? issuerFormOf(found) : EMPTY_ISSUER, found?.version);
   const [showErrors, setShowErrors] = useState(false);
   useDirty(draft.dirty);
+  const unchanged = useUnchanged(draft.dirty, record.busy);
 
   const save = () => {
     if (!issuerValid(draft.form)) {
@@ -30,6 +32,7 @@ export function InvoiceIssuerScreen() {
       record.invalid("issuer");
       return;
     }
+    if (found?.registered && !draft.dirty) return unchanged.tell();
     record.operate(
       "issuer",
       async () => {
@@ -60,6 +63,7 @@ export function InvoiceIssuerScreen() {
     <MasterEntryPage
       title="請求書発行元設定"
       actions={actions}
+      notice={unchanged.notice}
       sections={
         found ? (
           <EntrySheet label="請求書発行元設定">

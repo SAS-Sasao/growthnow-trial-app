@@ -41,6 +41,7 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
   const submit = () => {
     setShowErrors(true);
     if (Object.values(found).some(Boolean)) return context.invalid("了承を登録");
+    if (registered && !draft.dirty) return context.unchanged();
     context.operate(
       "了承を登録",
       async () => {

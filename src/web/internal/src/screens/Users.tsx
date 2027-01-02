@@ -27,6 +27,7 @@ import {
 } from "../../../shared";
 import { request, type Query } from "../../../shared/app/api";
 import { useDirty } from "../../../shared/app/dirty";
+import { useUnchanged } from "../../../shared/app/unchanged";
 import { DISCARD_BACK, useDiscardConfirm } from "../../../shared/app/discard";
 import { ErrorGuide } from "../../../shared/app/ErrorGuide";
 import { useFailure, type ScreenText } from "../../../shared/app/failure";
@@ -43,6 +44,7 @@ import {
   EMPTY_FORM,
   changeCautions,
   createBody,
+  fieldsChanged,
   formOf,
   isDirtyForm,
   keepEdits,
@@ -159,6 +161,7 @@ export function UsersScreen() {
   const detail = selected.isNew ? null : selected.detail;
   const dirty = isDirtyForm(form, saved);
   useDirty(dirty);
+  const unchanged = useUnchanged(dirty, fieldsChanged(form, saved), round, act.busy);
   const discard = useDiscardConfirm(dirty);
 
   useEffect(() => {
@@ -298,6 +301,7 @@ export function UsersScreen() {
 
   const change = (user: UserDetail) => {
     if (!complete(false)) return;
+    if (!fieldsChanged(form, saved)) return unchanged.tell();
     operate(
       () => post(user.user_id, "", updateBody(form, versionFor(CHANGE_FIELDS)), "PUT"),
       message("MSG-C14", { 対象: "利用者" }).text,
@@ -481,6 +485,7 @@ export function UsersScreen() {
         title="利用者・権限管理"
         actions={actions}
         reading={reading}
+        notice={unchanged.notice}
         keys={{ search, clear: users.clear }}
         tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={

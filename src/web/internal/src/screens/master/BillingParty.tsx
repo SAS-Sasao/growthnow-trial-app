@@ -7,6 +7,7 @@ import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { API_NAMES, EMPTY_BILLING, createBody, formOf, hasProblem, updateBody } from "./billingForm";
@@ -36,6 +37,7 @@ function BillingEditor({ code }: { code: string }) {
   const [showErrors, setShowErrors] = useState(false);
   const [changed, setChanged] = useState<readonly LinkedInstitution[]>([]);
   useDirty(draft.dirty);
+  const unchanged = useUnchanged(draft.dirty, record.busy);
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
 
@@ -63,6 +65,7 @@ function BillingEditor({ code }: { code: string }) {
 
   const change = () => {
     if (!check()) return;
+    if (!draft.dirty) return unchanged.tell();
     setChanged([]);
     record.operate(
       "billing",
@@ -102,6 +105,7 @@ function BillingEditor({ code }: { code: string }) {
     <MasterEntryPage
       title="請求先マスタ登録"
       actions={actions}
+      notice={unchanged.notice}
       sections={
         record.loading ? (
           <TableSkeleton />

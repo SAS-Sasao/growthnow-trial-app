@@ -22,6 +22,8 @@ export interface BlockContext {
   errorsOf: (tab: string) => Readonly<Record<string, string>>;
   /** 画面の確認で誤りがあったとき。action は押した操作の名前 */
   invalid: (action: string) => void;
+  /** 変わった所が無いので送らなかったとき */
+  unchanged: () => void;
   /** 直した項目の、API が返した誤りを消す。tab は直した欄のあるタブ */
   fix: (tab: string, names: readonly string[]) => void;
 }

@@ -98,6 +98,7 @@ export function useInstitutionMain(
     if (!detail) return;
     const value = merged(draft.saved, draft.form, keys);
     if (!check(action, value, keys)) return;
+    if (!draft.dirtyIn(keys)) return context.unchanged();
     operate(
       action,
       async () => {

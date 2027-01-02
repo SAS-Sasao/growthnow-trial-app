@@ -143,11 +143,13 @@ export interface ActionBarProps {
   tabs?: SectionTabsProps;
   /** 帯の右の端に出す短い案内。省くと、主な操作があるときに Ctrl+Enter の案内を出す。tools があるときは出さない */
   tip?: string;
+  /** 処理の途中を知らせる所に出す短い知らせ。処理の途中は「処理しています」を先に出す */
+  notice?: string;
   /** ログインの前の画面 */
   anonymous?: boolean;
 }
 
-export function ActionBar({ actions, tools, keys = {}, tabs, tip, anonymous }: ActionBarProps) {
+export function ActionBar({ actions, tools, keys = {}, tabs, tip, notice, anonymous }: ActionBarProps) {
   const id = useId();
   const slot = useContext(BackSlot);
   const helpAddress = useContext(HelpAddress);
@@ -260,7 +262,7 @@ export function ActionBar({ actions, tools, keys = {}, tabs, tip, anonymous }: A
 
   const working = (
     <span className={styles.busy} role="status">
-      {busy && "処理しています"}
+      {busy ? "処理しています" : notice}
     </span>
   );
   const hint = tip ?? (primary && `Ctrl+Enter でも${primary.short ?? primary.label}`);
