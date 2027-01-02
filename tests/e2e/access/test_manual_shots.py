@@ -19,8 +19,7 @@ import sys
 import pytest
 from playwright.sync_api import expect
 
-from e2e_access_kit import (ROOT, URLS, button, field, mailed_password, menu_link, open_screen, psql, q, route, sample_admin,
-                       ui_login)
+from e2e_access_kit import ROOT, URLS, button, field, mailed_password, menu_link, psql, q, route, sample_admin, ui_login
 
 TOOLS = pathlib.Path(os.environ.get("EVIDENCE_TOOLS", ROOT / "tools"))
 sys.path.insert(0, str(TOOLS))
@@ -48,12 +47,26 @@ def recorder():
     return EC.Recorder(ROOT, where, {"spec_tag": tag, "commit": commit, "executor": "説明書向けの撮影", "started": started})
 
 
+def sample_names() -> tuple[str, dict[str, list[str]]]:
+    """見本の営業所の名前と、社員の番号 → 名前・メール。"""
+    office = psql("SELECT office_name FROM sales_office WHERE office_code = 'L001'")
+    return office, {n: psql(f"SELECT employee_name || '|' || email FROM employee WHERE employee_no = {q(n)}").split("|")  # noqa: S608  値はこのファイルの固定の番号だけ
+                    for n in SEED_PEOPLE}
+
+
+def rename(office: str, staff) -> None:
+    """見本の営業所と社員の名前を置き換える。"""
+    psql(f"UPDATE sales_office SET office_name = {q(office)} WHERE office_code = 'L001'")  # noqa: S608  値は撮影の固定の名前か、いま読んだ元の名前だけ
+    for number, (name, address) in staff.items():
+        psql(f"UPDATE employee SET employee_name = {q(name)}, email = {q(address)} WHERE employee_no = {q(number)}")  # noqa: S608  同じ
+
+
 @pytest.fixture
 def people(new_api):
     """説明書向けの利用者を作り、見本の名前を置き換える。作り直しても同じ形になる。"""
 
     def make(name, address, number, role):
-        if not psql(f"SELECT user_id FROM app_user WHERE login_id = {q(address)}"):
+        if not psql(f"SELECT user_id FROM app_user WHERE login_id = {q(address)}"):  # noqa: S608  値はこのファイルの固定の宛先だけ
             body = {"login_id": address, "role_codes": [role], "user_type": "社員", "employee_no": number,
                     "employee": {"employee_name": name, "office_code": "L001", "email": address}}
             made = new_api("internal", sample_admin()).call("POST", "/api/internal/users", body)
@@ -66,16 +79,10 @@ def people(new_api):
         return type("U", (), {"login_id": address, "password": PASSWORD, "name": name, "side": "internal"})
 
     admin, target = make(*ADMIN), make(*TARGET)
-    office = psql("SELECT office_name FROM sales_office WHERE office_code = 'L001'")
-    staff = {number: psql(f"SELECT employee_name FROM employee WHERE employee_no = {q(number)}") for number in SEED_PEOPLE}
-    mails = {number: psql(f"SELECT email FROM employee WHERE employee_no = {q(number)}") for number in SEED_PEOPLE}
-    psql(f"UPDATE sales_office SET office_name = {q(OFFICE)} WHERE office_code = 'L001'")
-    for number, (name, address) in SEED_PEOPLE.items():
-        psql(f"UPDATE employee SET employee_name = {q(name)}, email = {q(address)} WHERE employee_no = {q(number)}")
+    before = sample_names()
+    rename(OFFICE, SEED_PEOPLE)
     yield admin, target
-    psql(f"UPDATE sales_office SET office_name = {q(office)} WHERE office_code = 'L001'")
-    for number in SEED_PEOPLE:
-        psql(f"UPDATE employee SET employee_name = {q(staff[number])}, email = {q(mails[number])} WHERE employee_no = {q(number)}")
+    rename(*before)
 
 
 def test_manual_password_reset(new_page, recorder):
