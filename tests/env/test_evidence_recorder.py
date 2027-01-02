@@ -225,3 +225,28 @@ def test_未実施の理由が_記録と合っていなければ知らせる():
     lacking, stale = load("evidence_books").unmatched(results, why)
     assert lacking == ["IT-17 P8", "IT-17 P19"]  # 1 件も実施していないシナリオ（IT-01）は数えない
     assert stale == ["IT-17 P2", "IT-17 P20"]
+
+
+def test_番地そのものを確かめる実際の文は_番地を残す():
+    """画面の番地は「/login の画面」に言い換えるが、番地の始まりだけの値は確かめた値そのもの（IT-21 P23 で消えた）。"""
+    plain = load("evidence_recorder").plain
+    assert plain("リンクの始まり ['http://127.0.0.1:15173', 'http://127.0.0.1:15174']", {}) == \
+        "リンクの始まり http://127.0.0.1:15173・http://127.0.0.1:15174"
+    assert plain("http://127.0.0.1:15173/login?next=1", {}) == "/login の画面"
+
+
+def test_期待値の字と実際が違う所の説明は_判定を変えずに備考へ出す():
+    books = load("evidence_books")
+    notes = {"IT-17 P5": "画面の文は画面の設計のとおりで、期待値の文と違う"}
+    assert books.with_reason("IT-17", "P5", "OK", "", [], {}, {}, notes) == "期待値との違い: 画面の文は画面の設計のとおりで、期待値の文と違う"
+    assert books.with_reason("IT-17", "P5", "未実施", "実施の記録が無い", [], {}, {}, notes) == "実施の記録が無い"
+    assert books.with_reason("IT-17", "P1", "OK", "", [], {}, {}, notes) == ""
+
+
+def test_期待値との違いの一覧は結合テストの原本にあるパターンだけを指す():
+    import yaml
+
+    items = yaml.safe_load((ROOT / "docs/02-design/06-tests/integration-tests.yaml").read_text(encoding="utf-8"))["items"]
+    known = {f"{i['id']} {p['id']}" for i in items for p in i["patterns"]}
+    notes = load("evidence_books").differences()
+    assert notes and set(notes) <= known and all(len(v) >= 10 for v in notes.values())
