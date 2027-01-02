@@ -15,7 +15,12 @@ export function FieldList({ items }: { items: readonly FieldListItem[] }) {
   return (
     <dl className={styles.list}>
       {items.map((item) => (
-        <div key={item.label} className={styles.pair} data-kind={item.kind ?? "text"} data-total={item.total || undefined}>
+        <div
+          key={item.label}
+          className={styles.pair}
+          data-kind={item.kind ?? "text"}
+          data-total={item.total || undefined}
+        >
           <dt>{item.label}</dt>
           <dd>{item.value === null || item.value === undefined || item.value === "" ? EMPTY : item.value}</dd>
         </div>

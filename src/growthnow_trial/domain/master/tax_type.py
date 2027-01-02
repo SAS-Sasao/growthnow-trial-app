@@ -1,4 +1,5 @@
 """税区分の版(適用期間)。同じ税区分コードの版の期間は重ねない(DC-177・DC-189)。"""
+
 from __future__ import annotations
 
 from collections.abc import Iterable

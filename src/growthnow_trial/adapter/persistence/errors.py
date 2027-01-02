@@ -1,4 +1,5 @@
 """DB の例外を、処理の流れの例外に読み替える。"""
+
 from __future__ import annotations
 
 from sqlalchemy.exc import DBAPIError

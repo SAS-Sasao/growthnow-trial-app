@@ -92,7 +92,15 @@ function usePress(actions: readonly Action[]): { press: (action: Action) => void
   };
 }
 
-function ActionItem({ action, onPress, reasonId }: { action: Action; onPress: (action: Action) => void; reasonId?: string }) {
+function ActionItem({
+  action,
+  onPress,
+  reasonId,
+}: {
+  action: Action;
+  onPress: (action: Action) => void;
+  reasonId?: string;
+}) {
   return (
     <button
       type="button"
@@ -118,11 +126,14 @@ export function PaneActions({ actions }: { actions: readonly Action[] }) {
       {shown.map((a) => (
         <ActionItem key={a.id} action={a} onPress={press} reasonId={a.disabledReason ? `${id}-${a.id}` : undefined} />
       ))}
-      {shown.map((a) => a.disabledReason && (
-        <span key={a.id} id={`${id}-${a.id}`} className={styles.reason}>
-          {a.disabledReason}
-        </span>
-      ))}
+      {shown.map(
+        (a) =>
+          a.disabledReason && (
+            <span key={a.id} id={`${id}-${a.id}`} className={styles.reason}>
+              {a.disabledReason}
+            </span>
+          ),
+      )}
       {dialog}
     </div>
   );
@@ -165,7 +176,8 @@ export function ActionBar({ actions, tools, keys = {}, tabs, tip, notice, anonym
   const busy = shown.some((a) => a.busy);
   // 押せない理由が同じ操作は、文を 1 つにまとめて同じ文を指す
   const reasons = [...new Set(shown.flatMap((a) => a.disabledReason ?? []))];
-  const reasonId = (a?: Action) => (a?.disabledReason ? `${id}-reason-${reasons.indexOf(a.disabledReason)}` : undefined);
+  const reasonId = (a?: Action) =>
+    a?.disabledReason ? `${id}-reason-${reasons.indexOf(a.disabledReason)}` : undefined;
 
   const state = (): ScreenState => ({
     side: document.documentElement.dataset.side === "portal" ? "portal" : "internal",
@@ -235,7 +247,9 @@ export function ActionBar({ actions, tools, keys = {}, tabs, tip, notice, anonym
   const withKeys = keyItems.length > 0;
   const middle = shown.filter((a) => a.kind === "normal" && !(withKeys && a === fresh));
   const danger = shown.filter((a) => a.kind === "danger");
-  const button = (a: Action) => <ActionItem key={a.id} action={busy ? { ...a, busy } : a} onPress={press} reasonId={reasonId(a)} />;
+  const button = (a: Action) => (
+    <ActionItem key={a.id} action={busy ? { ...a, busy } : a} onPress={press} reasonId={reasonId(a)} />
+  );
 
   const keyButton = ({ key, op, label, enabled }: (typeof keyItems)[number]) => {
     const action = op === "primary" ? primary : op === "new" ? fresh : undefined;

@@ -2,6 +2,7 @@
 
 単価は商品・単価の処理、稼働日は営業日カレンダーの処理が実装して、組み立てで渡す。
 """
+
 from __future__ import annotations
 
 import datetime as dt

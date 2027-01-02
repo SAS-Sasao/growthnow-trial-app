@@ -3,8 +3,24 @@ import type { ReactNode } from "react";
 import type { ShellSettings } from "../../parts/ShellProvider";
 import type { CatalogPage } from "../types";
 import { ACCOUNTING, ANONYMOUS, APPROVER, SALES } from "./common";
-import { GuideErrorSample, LoginSample, MenuSample, OrderEntrySample, OrderViewSample, PasswordChangeSample, ProductEntrySample } from "./forms";
-import { ApprovalSample, ImportErrorSample, MasterListSample, OrderListSample, PaymentSample, ReportSample, SendErrorSample } from "./lists";
+import {
+  GuideErrorSample,
+  LoginSample,
+  MenuSample,
+  OrderEntrySample,
+  OrderViewSample,
+  PasswordChangeSample,
+  ProductEntrySample,
+} from "./forms";
+import {
+  ApprovalSample,
+  ImportErrorSample,
+  MasterListSample,
+  OrderListSample,
+  PaymentSample,
+  ReportSample,
+  SendErrorSample,
+} from "./lists";
 
 const page = (path: string, title: string, element: ReactNode, shell: ShellSettings = SALES): CatalogPage => ({
   path,

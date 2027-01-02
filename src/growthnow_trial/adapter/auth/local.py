@@ -4,6 +4,7 @@
 LOCAL_FILE_DIR/auth/state.json を合わせて読む。state.json は一時のファイルに書いてから置き換える。
 パスワード・受付の値は、ハッシュだけを持つ。
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -30,8 +31,8 @@ from ..mail import LocalFileMailSender
 RESET_PATH = "/password-reset"
 _CODE = re.compile(r"[0-9]{6}")  # 利用者の一覧の code
 _UNUSABLE = "!"  # どの値も合わない
-_SCRYPT = (2 ** 14, 8, 5)  # 新しく作る値の n・r・p
-_SCRYPT_OLD = (2 ** 14, 8, 1)  # 値に n・r・p を書いていない(前に作った)値
+_SCRYPT = (2**14, 8, 5)  # 新しく作る値の n・r・p
+_SCRYPT_OLD = (2**14, 8, 1)  # 値に n・r・p を書いていない(前に作った)値
 _PROCESS_LOCK = threading.RLock()
 _HELD = threading.local()  # このスレッドが状態のロックを持っているか
 
@@ -169,7 +170,8 @@ class LocalIdentityProvider:
     @staticmethod
     def _count_failure(entry: dict, now: dt.datetime) -> None:
         failures, until = LoginLockPolicy.register_failure(
-            entry.get("failures", 0), _time(entry.get("locked_until")), now)
+            entry.get("failures", 0), _time(entry.get("locked_until")), now
+        )
         entry["failures"] = failures
         entry["locked_until"] = until.isoformat() if until else None
 
@@ -212,8 +214,7 @@ class LocalIdentityProvider:
         with self._state() as state:
             entry = state.setdefault(login_id, {})
             locked = self._locked_now(entry, now)
-            ok = (not locked and self._matches(login_id, entry, password)
-                  and not self._expired_temporary(entry, now))
+            ok = not locked and self._matches(login_id, entry, password) and not self._expired_temporary(entry, now)
             if not ok and not locked:
                 self._count_failure(entry, now)
                 locked = self._locked_now(entry, now)
@@ -244,8 +245,9 @@ class LocalIdentityProvider:
             entry = {"account": login_id not in self._codes, "email": email}
             self._set_password(entry, password, temporary=True)
             state[login_id] = entry
-            self._write_and_mail(state, before, email, "仮のパスワードのお知らせ",
-                                 self._temporary_body(login_id, password, user_type))
+            self._write_and_mail(
+                state, before, email, "仮のパスワードのお知らせ", self._temporary_body(login_id, password, user_type)
+            )
 
     def issue_temporary_password(self, login_id: str, *, email: str, user_type: str) -> None:
         password = generate_temporary_password(login_id)
@@ -258,14 +260,19 @@ class LocalIdentityProvider:
                 entry["account"] = True
             entry["email"] = email
             self._set_password(entry, password, temporary=True)
-            self._write_and_mail(state, before, email, "仮のパスワードのお知らせ",
-                                 self._temporary_body(login_id, password, user_type))
+            self._write_and_mail(
+                state, before, email, "仮のパスワードのお知らせ", self._temporary_body(login_id, password, user_type)
+            )
 
     def _temporary_body(self, login_id: str, password: str, user_type: str | None) -> str:
         url = self.public_urls.get(user_type or "")
-        lines = ["仮のパスワードを発行しました。", f"仮のパスワード: {password}", "",
-                 "有効な期間は発行から 7 日です。最初のログインで新しいパスワードに変えてください。",
-                 f"ログイン ID: {login_id}"]
+        lines = [
+            "仮のパスワードを発行しました。",
+            f"仮のパスワード: {password}",
+            "",
+            "有効な期間は発行から 7 日です。最初のログインで新しいパスワードに変えてください。",
+            f"ログイン ID: {login_id}",
+        ]
         if url:
             lines.append(f"ログイン: {url}/login")
         return "\n".join(lines) + "\n"
@@ -304,8 +311,12 @@ class LocalIdentityProvider:
                 entry["temporary_issued_at"] = None
             if old_email:
                 self._write_and_mail(
-                    state, before, old_email, "メールアドレスが変わりました",
-                    "登録のメールアドレスが変わりました。心当たりが無いときは、問合せの窓口へ連絡してください。\n")
+                    state,
+                    before,
+                    old_email,
+                    "メールアドレスが変わりました",
+                    "登録のメールアドレスが変わりました。心当たりが無いときは、問合せの窓口へ連絡してください。\n",
+                )
             else:
                 self._write(state)
 
@@ -339,9 +350,13 @@ class LocalIdentityProvider:
             entry["reset_sent"] = [*(t.isoformat() for t in sent), now.isoformat()]
             link = f"{self.public_urls[user_type]}{RESET_PATH}?token={token}"
             self._write_and_mail(
-                state, before, email, "パスワードの再設定のご案内",
+                state,
+                before,
+                email,
+                "パスワードの再設定のご案内",
                 "パスワードの再設定の申込を受け付けました。次のリンクは 30 分以内に 1 回だけ使えます。\n"
-                f"{link}\nログイン ID: {login_id}\n心当たりが無いときは、このメールを破棄してください。\n")
+                f"{link}\nログイン ID: {login_id}\n心当たりが無いときは、このメールを破棄してください。\n",
+            )
 
     def note_reset_request(self, login_id: str) -> None:
         """案内を送らない申込。状態は変えずに、送る申込と同じ 1 回だけ書く。"""
@@ -358,8 +373,12 @@ class LocalIdentityProvider:
         hashed = _digest(token)
         for login_id, entry in state.items():
             reset = entry.get("reset")
-            if (reset and hmac.compare_digest(reset["token_hash"], hashed) and not entry.get("disabled")
-                    and now < _time(reset["expires_at"])):
+            if (
+                reset
+                and hmac.compare_digest(reset["token_hash"], hashed)
+                and not entry.get("disabled")
+                and now < _time(reset["expires_at"])
+            ):
                 return login_id
         return None
 
@@ -387,6 +406,9 @@ class LocalIdentityProvider:
         with self._locked():
             entry = self._read().get(login_id, {})
         locked = self._locked_now(entry, self.clock())
-        return {"password_managed": True, "locked": locked,
-                "locked_until": _time(entry.get("locked_until")) if locked else None,
-                "temporary_password": bool(entry.get("temporary"))}
+        return {
+            "password_managed": True,
+            "locked": locked,
+            "locked_until": _time(entry.get("locked_until")) if locked else None,
+            "temporary_password": bool(entry.get("temporary")),
+        }

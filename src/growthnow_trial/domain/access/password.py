@@ -1,4 +1,5 @@
 """新しいパスワードの決まり(NF-45・DC-107)。"""
+
 from __future__ import annotations
 
 import functools

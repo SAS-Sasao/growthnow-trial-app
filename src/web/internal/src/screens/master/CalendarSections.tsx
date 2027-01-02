@@ -81,7 +81,14 @@ export function BusinessSection({ calendar, month, edits, onEdit, editable }: Ca
   );
 }
 
-export function CenterSection({ calendar, month, edits, onEdit, editable, centerName }: CalendarSectionProps & { centerName: string }) {
+export function CenterSection({
+  calendar,
+  month,
+  edits,
+  onEdit,
+  editable,
+  centerName,
+}: CalendarSectionProps & { centerName: string }) {
   const valueOf = (date: string) => edits.center[date] ?? loadedOperating(calendar, date);
 
   const columns: CalendarColumn[] = [

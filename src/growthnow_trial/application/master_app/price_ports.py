@@ -1,4 +1,5 @@
 """商品・単価の処理が使う口(実装は adapter.persistence.master_price)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -12,10 +13,30 @@ from ..common import Actor
 
 
 # 検索で並べ替えられる項目
-PRODUCT_SORT_KEYS = ("product_code", "product_name", "specification", "maker_name", "class_code", "gtin",
-                     "sales_unit", "units_per_sales_unit", "sales_status", "standard_price")
-CONTRACT_SORT_KEYS = ("institution_code", "product_code", "valid_from", "valid_to", "contract_price",
-                      "approval_status", "entered_by", "institution_name", "product_name", "standard_price")
+PRODUCT_SORT_KEYS = (
+    "product_code",
+    "product_name",
+    "specification",
+    "maker_name",
+    "class_code",
+    "gtin",
+    "sales_unit",
+    "units_per_sales_unit",
+    "sales_status",
+    "standard_price",
+)
+CONTRACT_SORT_KEYS = (
+    "institution_code",
+    "product_code",
+    "valid_from",
+    "valid_to",
+    "contract_price",
+    "approval_status",
+    "entered_by",
+    "institution_name",
+    "product_name",
+    "standard_price",
+)
 
 
 @dataclass(frozen=True)
@@ -77,8 +98,7 @@ class ProductRepository(Protocol):
 
     def insert_standard_price(self, values: dict, actor: Actor) -> None: ...
 
-    def close_standard_price(self, product_code: str, valid_from: dt.date, valid_to: dt.date,
-                             actor: Actor) -> None: ...
+    def close_standard_price(self, product_code: str, valid_from: dt.date, valid_to: dt.date, actor: Actor) -> None: ...
 
 
 class ContractPriceRepository(Protocol):
@@ -97,8 +117,9 @@ class ContractPriceRepository(Protocol):
 
     def count(self, criteria: ContractCriteria, *, scope: frozenset[str] | None) -> int: ...
 
-    def search(self, criteria: ContractCriteria, *, scope: frozenset[str] | None, price_on: dt.date,
-               limit: int, offset: int) -> list[dict]: ...
+    def search(
+        self, criteria: ContractCriteria, *, scope: frozenset[str] | None, price_on: dt.date, limit: int, offset: int
+    ) -> list[dict]: ...
 
 
 class PriceUnitOfWork(AuditUnitOfWork, Protocol):

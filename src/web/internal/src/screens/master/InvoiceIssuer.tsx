@@ -8,7 +8,15 @@ import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
-import { API_NAMES, EMPTY_ISSUER, ISSUER_FIELDS, issuerBody, issuerFormOf, issuerValid, type Issuer } from "./issuerForm";
+import {
+  API_NAMES,
+  EMPTY_ISSUER,
+  ISSUER_FIELDS,
+  issuerBody,
+  issuerFormOf,
+  issuerValid,
+  type Issuer,
+} from "./issuerForm";
 import { IssuerSections } from "./IssuerSections";
 import { useDraft } from "./masterDraft";
 import { useRecord } from "./useRecord";
@@ -48,7 +56,15 @@ export function InvoiceIssuerScreen() {
   };
 
   const actions: Action[] = [];
-  if (found) actions.push({ id: "save", kind: "primary", label: "発行元設定を保存", short: "保存", busy: record.busy, onClick: save });
+  if (found)
+    actions.push({
+      id: "save",
+      kind: "primary",
+      label: "発行元設定を保存",
+      short: "保存",
+      busy: record.busy,
+      onClick: save,
+    });
   actions.push(backAction("メニューに戻る", draft.dirty, () => navigate(screenPath("SC-14"))));
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;

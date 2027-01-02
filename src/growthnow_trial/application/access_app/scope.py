@@ -1,4 +1,5 @@
 """見られる医療機関の範囲を、ほかの業務の組み立てへ渡す(決まりは domain.access.DataScope)。"""
+
 from __future__ import annotations
 
 from ...domain.access import DataScope

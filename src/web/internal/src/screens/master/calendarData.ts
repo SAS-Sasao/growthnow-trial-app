@@ -49,7 +49,8 @@ export async function readCalendar(year: number, center: string): Promise<Calend
   const found = await request<{ days: BusinessDay[]; center_operating_days: CenterDay[] }>(CALENDAR, {
     query: { year, center_code: center },
   });
-  const byDate = <T extends { calendar_date: string }>(days: readonly T[]) => new Map(days.map((d) => [d.calendar_date, d]));
+  const byDate = <T extends { calendar_date: string }>(days: readonly T[]) =>
+    new Map(days.map((d) => [d.calendar_date, d]));
   return { year, center, business: byDate(found.days), centerDays: byDate(found.center_operating_days) };
 }
 
@@ -60,7 +61,8 @@ export const loadedBusiness = (calendar: Calendar, date: string): BusinessValue 
   return { business: day?.is_business_day ?? !isWeekend(date), holidayName: day?.holiday_name ?? "" };
 };
 
-export const loadedOperating = (calendar: Calendar, date: string): boolean => calendar.centerDays.get(date)?.is_operating ?? false;
+export const loadedOperating = (calendar: Calendar, date: string): boolean =>
+  calendar.centerDays.get(date)?.is_operating ?? false;
 
 /** 祝日名は休みの日だけが持つので、営業日に入れたら休みにする。消したら、そのために休みになった日だけを営業日に戻す（DC-250） */
 export function withHolidayName(value: BusinessValue, holidayName: string): BusinessValue {
@@ -69,7 +71,8 @@ export function withHolidayName(value: BusinessValue, holidayName: string): Busi
 }
 
 /** 登録の無い日の既定（DC-183） */
-export const isDefaultBusiness = (date: string, value: BusinessValue) => value.business === !isWeekend(date) && value.holidayName === "";
+export const isDefaultBusiness = (date: string, value: BusinessValue) =>
+  value.business === !isWeekend(date) && value.holidayName === "";
 
 /**
  * 物流センターの稼働の既定（DC-183）。土曜はセンターの設定で、応答に既定の土曜が 1 日も無いと分からない（undefined）
@@ -87,7 +90,12 @@ function without<T>(record: Readonly<Record<string, T>>, key: string): Record<st
   return next;
 }
 
-export function editBusiness(edits: CalendarEdits, calendar: Calendar, date: string, value: BusinessValue): CalendarEdits {
+export function editBusiness(
+  edits: CalendarEdits,
+  calendar: Calendar,
+  date: string,
+  value: BusinessValue,
+): CalendarEdits {
   const saved = loadedBusiness(calendar, date);
   const same = saved.business === value.business && saved.holidayName === value.holidayName;
   return { ...edits, business: same ? without(edits.business, date) : { ...edits.business, [date]: value } };
@@ -114,11 +122,17 @@ export function keepCalendarEdits(edits: CalendarEdits, calendar: Calendar): Cal
 }
 
 /** 変えた日の登録がほかの人の直しで変わっていたら、その日は直し始めたときの版のまま持つ（DC-253） */
-function holdDays<T extends BusinessDay | CenterDay>(edited: object, before: ReadonlyMap<string, T>, found: ReadonlyMap<string, T>, valueOf: (day: T) => string) {
+function holdDays<T extends BusinessDay | CenterDay>(
+  edited: object,
+  before: ReadonlyMap<string, T>,
+  found: ReadonlyMap<string, T>,
+  valueOf: (day: T) => string,
+) {
   return new Map(
     [...found].map(([date, day]) => {
       const old = before.get(date);
-      const overlapped = date in edited && old && old.version !== day.version && (old.held || valueOf(old) !== valueOf(day));
+      const overlapped =
+        date in edited && old && old.version !== day.version && (old.held || valueOf(old) !== valueOf(day));
       return [date, overlapped ? { ...day, version: old.version, held: true } : day];
     }),
   );
@@ -127,7 +141,12 @@ function holdDays<T extends BusinessDay | CenterDay>(edited: object, before: Rea
 /** before は出していた暦、found は読み直した暦、edits は残す入れかけ */
 export const holdCalendar = (before: Calendar, found: Calendar, edits: CalendarEdits): Calendar => ({
   ...found,
-  business: holdDays(edits.business, before.business, found.business, (d) => `${d.is_business_day} ${d.holiday_name ?? ""}`),
+  business: holdDays(
+    edits.business,
+    before.business,
+    found.business,
+    (d) => `${d.is_business_day} ${d.holiday_name ?? ""}`,
+  ),
   centerDays: holdDays(edits.center, before.centerDays, found.centerDays, (d) => String(d.is_operating)),
 });
 

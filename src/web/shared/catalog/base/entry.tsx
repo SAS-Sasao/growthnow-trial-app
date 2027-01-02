@@ -30,10 +30,22 @@ export function EntryFormSample() {
         note="利用時間の案内をここに出します。"
       >
         <TextField label="ログイン ID" value={loginId} onChange={setLoginId} required code />
-        <PasswordField label="パスワード" value={password} onChange={setPassword} required autoComplete="current-password" />
+        <PasswordField
+          label="パスワード"
+          value={password}
+          onChange={setPassword}
+          required
+          autoComplete="current-password"
+        />
       </EntryForm>
       <EntryForm label="ボタンを操作の帯に置く形" onSubmit={() => setSent(sent + 1)}>
-        <PasswordField label="今のパスワード" value={password} onChange={setPassword} error="今のパスワードが違います。" autoComplete="current-password" />
+        <PasswordField
+          label="今のパスワード"
+          value={password}
+          onChange={setPassword}
+          error="今のパスワードが違います。"
+          autoComplete="current-password"
+        />
       </EntryForm>
     </>
   );
@@ -92,7 +104,13 @@ export function NoticeTextSample() {
   return (
     <NoticeCounts
       items={[
-        { label: "承認待ちの保留の受注", count: 3, to: "/catalog", kind: "注意", text: "承認待ちの保留の受注が 3 件あります" },
+        {
+          label: "承認待ちの保留の受注",
+          count: 3,
+          to: "/catalog",
+          kind: "注意",
+          text: "承認待ちの保留の受注が 3 件あります",
+        },
         { label: "取り込めなかった注文", count: 0, to: "/catalog", kind: "注意", text: "0 件は出しません" },
       ]}
     />

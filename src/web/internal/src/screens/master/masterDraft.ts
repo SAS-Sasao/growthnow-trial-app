@@ -20,7 +20,15 @@ function keepEdits<T extends object>(form: T, saved: T, loaded: T): T {
  */
 export function useDraft<T extends object>(loaded: T, version: Version, identity = "") {
   // round は、欄の中身を入れ替えた回数（FieldRound に渡す）
-  const [state, setState] = useState({ identity, form: loaded, saved: loaded, source: loaded, version, held: {} as Held, round: 0 });
+  const [state, setState] = useState({
+    identity,
+    form: loaded,
+    saved: loaded,
+    source: loaded,
+    version,
+    held: {} as Held,
+    round: 0,
+  });
   if (state.identity !== identity || state.version !== version || !same(state.source, loaded)) {
     const kept = state.identity === identity;
     const form = kept ? keepEdits(state.form, state.saved, loaded) : loaded;
@@ -43,13 +51,16 @@ export function useDraft<T extends object>(loaded: T, version: Version, identity
       setState((now) => ({
         ...now,
         form: keys ? { ...now.form, ...pick(now.saved, keys) } : now.saved,
-        held: keys ? Object.fromEntries(Object.entries(now.held).filter(([key]) => !keys.includes(key as keyof T))) : {},
+        held: keys
+          ? Object.fromEntries(Object.entries(now.held).filter(([key]) => !keys.includes(key as keyof T)))
+          : {},
         round: now.round + (keys ? 0 : 1),
       })),
     /** 別の 1 件か新しい 1 件へ移るとき。保存できた値も残さず、読んだ値（新規なら空）に戻す */
     restart: () => setState((now) => ({ ...now, form: now.source, saved: now.source, held: {}, round: now.round + 1 })),
     dirtyIn: (keys: readonly (keyof T)[]) => keys.some((key) => !same(state.form[key], state.saved[key])),
     /** 送って保存できた項目は入れかけでなくする。次に読んだ値がそのまま入る */
-    settle: (keys: readonly (keyof T)[]) => setState((now) => ({ ...now, saved: { ...now.saved, ...pick(now.form, keys) } })),
+    settle: (keys: readonly (keyof T)[]) =>
+      setState((now) => ({ ...now, saved: { ...now.saved, ...pick(now.form, keys) } })),
   };
 }

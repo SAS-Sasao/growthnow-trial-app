@@ -1,4 +1,5 @@
 """操作記録(SqlOperationLogRepository)。足すだけで直さない。"""
+
 from __future__ import annotations
 
 import dataclasses
@@ -9,13 +10,17 @@ from ...application.audit_app.search import LOG_SORT_KEYS, LogCriteria
 from ...domain.access import BATCH_USER_ID
 from ...domain.audit import OperationLog
 
-_ITEMS = ("log_no, operated_at, user_id, login_id_input, operation_type, result, function_id, target_table, "
-          "target_key, operation_detail, client_address")
+_ITEMS = (
+    "log_no, operated_at, user_id, login_id_input, operation_type, result, function_id, target_table, "
+    "target_key, operation_detail, client_address"
+)
 # 利用者の氏名(社員か医療機関担当者)とログイン ID。利用者 ID が空の行では両方とも空(DC-208)
-_WITH_USER = ("SELECT l.*, u.login_id, coalesce(c.contact_name, e.employee_name) AS display_name FROM ({logs}) l "
-              "LEFT JOIN app_user u ON u.user_id = l.user_id "
-              "LEFT JOIN employee e ON e.employee_no = u.employee_no "
-              "LEFT JOIN medical_institution_contact c ON c.contact_no = u.contact_no ORDER BY {order}")
+_WITH_USER = (
+    "SELECT l.*, u.login_id, coalesce(c.contact_name, e.employee_name) AS display_name FROM ({logs}) l "
+    "LEFT JOIN app_user u ON u.user_id = l.user_id "
+    "LEFT JOIN employee e ON e.employee_no = u.employee_no "
+    "LEFT JOIN medical_institution_contact c ON c.contact_no = u.contact_no ORDER BY {order}"
+)
 
 
 class SqlOperationLogRepository:
@@ -25,8 +30,9 @@ class SqlOperationLogRepository:
     def add(self, log: OperationLog) -> None:
         values = dataclasses.asdict(log)
         writer = log.user_id or BATCH_USER_ID
-        values.update(created_by=writer, created_program=log.function_id, updated_by=writer,
-                      updated_program=log.function_id)
+        values.update(
+            created_by=writer, created_program=log.function_id, updated_by=writer, updated_program=log.function_id
+        )
         names = ", ".join(values)
         marks = ", ".join(f":{name}" for name in values)
         self.session.execute(text(f"INSERT INTO operation_log ({names}) VALUES ({marks})"), values)
@@ -37,8 +43,9 @@ class SqlOperationLogRepository:
 
     def search(self, criteria: LogCriteria, *, limit: int | None, offset: int) -> list[dict]:
         where, params = self._conditions(criteria)
-        keys = [(name, "DESC" if desc else "ASC") for name, desc in criteria.sort
-                if name in LOG_SORT_KEYS] or [("operated_at", "DESC")]
+        keys = [(name, "DESC" if desc else "ASC") for name, desc in criteria.sort if name in LOG_SORT_KEYS] or [
+            ("operated_at", "DESC")
+        ]
         keys.append(("log_no", "DESC"))
         sql = f"SELECT {_ITEMS} FROM operation_log{where} ORDER BY {', '.join(f'{n} {d}' for n, d in keys)}"
         if limit is not None:
@@ -50,18 +57,25 @@ class SqlOperationLogRepository:
 
     def entity_names(self) -> dict[str, str]:
         """テーブルの物理名 → エンティティの名前。名前はエンティティの定義から作った表の注釈(COMMENT ON TABLE)を読む。"""
-        sql = ("SELECT relname, obj_description(oid, 'pg_class') AS name FROM pg_class "
-               "WHERE relkind IN ('r', 'p') AND pg_table_is_visible(oid)")
+        sql = (
+            "SELECT relname, obj_description(oid, 'pg_class') AS name FROM pg_class "
+            "WHERE relkind IN ('r', 'p') AND pg_table_is_visible(oid)"
+        )
         return {row["relname"]: row["name"] for row in self.session.execute(text(sql)).mappings() if row["name"]}
 
     @staticmethod
     def _conditions(criteria: LogCriteria) -> tuple[str, dict]:
         parts, params = [], {}
-        conditions = (("operated_at_from", "operated_at >= :operated_at_from"),
-                      ("operated_at_to", "operated_at <= :operated_at_to"),
-                      ("user_id", "user_id = :user_id"), ("function_id", "function_id = :function_id"),
-                      ("target_table", "target_table = :target_table"), ("target_key", "target_key = :target_key"),
-                      ("client_address", "client_address = :client_address"), ("result", "result = :result"))
+        conditions = (
+            ("operated_at_from", "operated_at >= :operated_at_from"),
+            ("operated_at_to", "operated_at <= :operated_at_to"),
+            ("user_id", "user_id = :user_id"),
+            ("function_id", "function_id = :function_id"),
+            ("target_table", "target_table = :target_table"),
+            ("target_key", "target_key = :target_key"),
+            ("client_address", "client_address = :client_address"),
+            ("result", "result = :result"),
+        )
         for name, condition in conditions:
             value = getattr(criteria, name)
             if value:

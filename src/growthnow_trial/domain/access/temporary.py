@@ -1,4 +1,5 @@
 """仮のパスワードを作る(16 文字。NF-45 の決まりに合うもの。DC-191)。"""
+
 from __future__ import annotations
 
 import secrets

@@ -1,7 +1,15 @@
 // PA-11 読み込み中。表の形の骨組みと、時間のかかる処理の進み具合
 import styles from "./Loading.module.css";
 
-export function TableSkeleton({ rows = 8, columns = 5, label = "読み込み中" }: { rows?: number; columns?: number; label?: string }) {
+export function TableSkeleton({
+  rows = 8,
+  columns = 5,
+  label = "読み込み中",
+}: {
+  rows?: number;
+  columns?: number;
+  label?: string;
+}) {
   return (
     <div data-testid="skeleton" aria-busy="true">
       <span className="ui-visually-hidden" role="status">

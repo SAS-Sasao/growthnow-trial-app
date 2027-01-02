@@ -33,7 +33,10 @@ export interface ContractActions {
 
 export function contractActions(input: ContractActionInput): ContractActions {
   const { row, canEnter, canApprove, busy } = input;
-  const primary = row || input.isNew ? primaryOf({ screen: "SC-08", selected: row?.approval_status ?? null, roles: input.roles }) : null;
+  const primary =
+    row || input.isNew
+      ? primaryOf({ screen: "SC-08", selected: row?.approval_status ?? null, roles: input.roles })
+      : null;
   const bar: Action[] = [];
   const pane: Action[] = [];
 
@@ -41,10 +44,24 @@ export function contractActions(input: ContractActionInput): ContractActions {
     bar.push({ id: "create", kind: "primary", label: primary, short: "登録", busy, onClick: input.onCreate });
   }
   if (row && primary === "契約単価を変更") {
-    bar.push({ id: "change", kind: "primary", label: primary, short: "変更", busy, onClick: () => input.onUpdate(row) });
+    bar.push({
+      id: "change",
+      kind: "primary",
+      label: primary,
+      short: "変更",
+      busy,
+      onClick: () => input.onUpdate(row),
+    });
   }
   if (canEnter) {
-    bar.push({ id: "new", kind: "normal", label: "新しい契約単価を入れる", short: "新規", fkey: "F2", onClick: input.onOpenNew });
+    bar.push({
+      id: "new",
+      kind: "normal",
+      label: "新しい契約単価を入れる",
+      short: "新規",
+      fkey: "F2",
+      onClick: input.onOpenNew,
+    });
   }
   if (row && canApprove && row.approval_status === "入力") {
     pane.push({ id: "reject", kind: "normal", label: "差し戻す", busy, onClick: () => input.onReject(row) });

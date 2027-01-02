@@ -84,7 +84,8 @@ const INSTITUTION_TABS: Readonly<Record<string, { roles: readonly string[]; chan
   納品先: { roles: ["SALES_ADMIN"], change: "納品先を変更", add: "納品先を足す" },
 };
 
-const overlaps = (wanted: readonly string[], roles: readonly string[] = []) => wanted.some((role) => roles.includes(role));
+const overlaps = (wanted: readonly string[], roles: readonly string[] = []) =>
+  wanted.some((role) => roles.includes(role));
 
 function institution({ selected, row, tab = "", roles }: Situation): string | null {
   if (!selected) return overlaps(["SALES_ADMIN"], roles) ? "医療機関を登録" : null;
@@ -106,7 +107,8 @@ function contractPrice({ selected, roles = [] }: Parameters<PrimaryRule>[0]): st
 const PRIMARY: Readonly<Record<string, PrimaryRule>> = {
   "SC-02": ({ selected }) => (selected ? "注文を変更" : "注文を出す"),
   "SC-06": institution,
-  "SC-07": ({ selected, tab }) => (tab === "標準単価の履歴" ? "標準単価を足す" : selected ? "商品を変更" : "商品を登録"),
+  "SC-07": ({ selected, tab }) =>
+    tab === "標準単価の履歴" ? "標準単価を足す" : selected ? "商品を変更" : "商品を登録",
   "SC-08": contractPrice,
   "SC-22": ({ selected }) => (selected ? "利用者を変更" : "利用者を登録"),
   "SC-23": () => SEARCH,
@@ -146,7 +148,10 @@ export const VIEW_ONLY = "この区画は見るだけです";
 const noteOf = (state: ScreenState) => (state.tab && state.selected && primaryOf(state) === null ? VIEW_ONLY : null);
 
 /** タブを切り替えるキーの名前と、同じ動きの矢印のキー */
-const TAB_KEYS = { prevTab: { name: "前のタブ", arrow: "ArrowLeft" }, nextTab: { name: "次のタブ", arrow: "ArrowRight" } } as const;
+const TAB_KEYS = {
+  prevTab: { name: "前のタブ", arrow: "ArrowLeft" },
+  nextTab: { name: "次のタブ", arrow: "ArrowRight" },
+} as const;
 const isTabOp = (op: KeyOp): op is keyof typeof TAB_KEYS => op in TAB_KEYS;
 
 /** 帯の並び。使えないキーも同じ位置に残す。タブを切り替えるキーは、タブのある画面だけに並べる（PA-27） */

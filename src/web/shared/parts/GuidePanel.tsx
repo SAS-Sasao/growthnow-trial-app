@@ -3,7 +3,10 @@ import { useId, type ReactNode } from "react";
 import { Link } from "react-router";
 import styles from "./GuidePanel.module.css";
 
-export type GuideAction = { label: string } & ({ to: string; onClick?: undefined } | { to?: undefined; onClick: () => void });
+export type GuideAction = { label: string } & (
+  | { to: string; onClick?: undefined }
+  | { to?: undefined; onClick: () => void }
+);
 
 export interface GuidePanelProps {
   title: string;

@@ -4,7 +4,8 @@ import type { FieldOption } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import type { CodeItem } from "./masterTypes";
 
-export type CodeKind = "sales-offices" | "distribution-centers" | "device-classes" | "license-types" | "tax-categories" | "employees";
+export type CodeKind =
+  "sales-offices" | "distribution-centers" | "device-classes" | "license-types" | "tax-categories" | "employees";
 
 /** 読み終わる前の一覧。読めなかったとき（空）と見分ける */
 const LOADING: readonly CodeItem[] = [];
@@ -43,6 +44,10 @@ export const userNameOf = (items: readonly CodeItem[], userId: string | null | u
 
 /** 選択肢。使えないコードは出さないが、今の値は残す */
 export function optionsOf(items: readonly CodeItem[], current = ""): FieldOption[] {
-  const options = items.filter((item) => item.active !== false || item.code === current).map((item) => ({ value: item.code, label: item.name }));
-  return current && !options.some((o) => o.value === current) ? [...options, { value: current, label: current }] : options;
+  const options = items
+    .filter((item) => item.active !== false || item.code === current)
+    .map((item) => ({ value: item.code, label: item.name }));
+  return current && !options.some((o) => o.value === current)
+    ? [...options, { value: current, label: current }]
+    : options;
 }

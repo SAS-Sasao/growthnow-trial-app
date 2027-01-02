@@ -161,7 +161,11 @@ export function OperationLogsScreen() {
     if (error) return;
     // 利用者の欄に入れた文字が利用者に結び付かないまま探すと、全員の記録が出てしまう
     if (cond.login && cond.user?.login !== cond.login) {
-      notify({ kind: "エラー", text: "利用者が決まっていません。候補から選ぶか、欄を空にしてください", returnTo: "利用者" });
+      notify({
+        kind: "エラー",
+        text: "利用者が決まっていません。候補から選ぶか、欄を空にしてください",
+        returnTo: "利用者",
+      });
       return;
     }
     logs.search(cond);
@@ -173,7 +177,10 @@ export function OperationLogsScreen() {
   };
 
   const exportCsv = async (_format: string, signal: AbortSignal) => {
-    const response = await send("/api/internal/operation-logs", { query: { ...paramsOf(query.cond), format: "csv" }, signal });
+    const response = await send("/api/internal/operation-logs", {
+      query: { ...paramsOf(query.cond), format: "csv" },
+      signal,
+    });
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement("a");
     link.href = url;
@@ -194,7 +201,14 @@ export function OperationLogsScreen() {
   const tableOf = (name?: string) => (name ? (TABLE_NAMES[name] ?? name) : "");
 
   const columns: (RemoteColumn<OperationLog> & { sortable?: false })[] = [
-    { key: "operated_at", header: "操作日時", width: 150, pinned: true, mono: true, render: (r) => formatDateTime(r.operated_at) },
+    {
+      key: "operated_at",
+      header: "操作日時",
+      width: 150,
+      pinned: true,
+      mono: true,
+      render: (r) => formatDateTime(r.operated_at),
+    },
     { key: "user", header: "利用者", width: 190, render: userOf },
     { key: "operation_type", header: "操作種別", width: 80, render: (r) => r.operation_type },
     { key: "result", header: "結果", width: 92, render: (r) => <StatusMark kind="操作結果" status={r.result} /> },
@@ -232,7 +246,15 @@ export function OperationLogsScreen() {
           searching={logs.searching}
           onSearch={submit}
           onClear={clear}
-          dateRanges={[{ label: "操作日時", time: true, value: cond.range, onChange: (range) => setCond({ ...cond, range }), error: invalid }]}
+          dateRanges={[
+            {
+              label: "操作日時",
+              time: true,
+              value: cond.range,
+              onChange: (range) => setCond({ ...cond, range }),
+              error: invalid,
+            },
+          ]}
           more={{
             values: moreOf(cond),
             defaults: moreOf(defaults()),
@@ -258,8 +280,21 @@ export function OperationLogsScreen() {
                   value={cond.table}
                   onChange={(table) => setCond({ ...cond, table })}
                 />
-                <TextField label="対象キー" code maxLength={100} hint="受注番号・医療機関コードなど" value={cond.key} onChange={(key) => setCond({ ...cond, key })} />
-                <TextField label="接続元" code maxLength={45} value={cond.address} onChange={(address) => setCond({ ...cond, address })} />
+                <TextField
+                  label="対象キー"
+                  code
+                  maxLength={100}
+                  hint="受注番号・医療機関コードなど"
+                  value={cond.key}
+                  onChange={(key) => setCond({ ...cond, key })}
+                />
+                <TextField
+                  label="接続元"
+                  code
+                  maxLength={45}
+                  value={cond.address}
+                  onChange={(address) => setCond({ ...cond, address })}
+                />
               </>
             ),
           }}

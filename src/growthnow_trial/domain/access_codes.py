@@ -3,6 +3,7 @@
 利用者と権限(domain.access)のほか、マスタの役割ごとの項目や初期データの確認も読む。
 業務の間の依存を作らないように、どの業務のフォルダにも入れない。
 """
+
 from __future__ import annotations
 
 SALES = "SALES"
@@ -26,9 +27,23 @@ CONTACT = "医療機関担当者"
 
 # 役割は固定の 15 個で、役割ごとの利用者区分も固定(EN-005・DC-177)
 USER_TYPE_BY_ROLE = {
-    **{code: EMPLOYEE for code in (
-        SALES, SALES_ADMIN, LOGISTICS, ACCOUNTING, QA_REGULATORY, IT_ADMIN, ACCOUNTING_MANAGER, PRODUCT,
-        CONSIGNMENT_SALES, INVOICE_MAILING, BRANCH_MANAGER, INTERNAL_AUDIT)},
+    **{
+        code: EMPLOYEE
+        for code in (
+            SALES,
+            SALES_ADMIN,
+            LOGISTICS,
+            ACCOUNTING,
+            QA_REGULATORY,
+            IT_ADMIN,
+            ACCOUNTING_MANAGER,
+            PRODUCT,
+            CONSIGNMENT_SALES,
+            INVOICE_MAILING,
+            BRANCH_MANAGER,
+            INTERNAL_AUDIT,
+        )
+    },
     **{code: CONTACT for code in (HOSPITAL_ORDER, HOSPITAL_CONSUMPTION, HOSPITAL_INVOICE)},
 }
 

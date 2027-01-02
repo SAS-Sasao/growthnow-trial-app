@@ -12,7 +12,7 @@ export interface CommonMessage {
 /** 部品の Message と並べないところで使う呼び名（index.ts は CommonMessage だけを出す） */
 export type Message = CommonMessage;
 
-export type MessageValues= Readonly<Record<string, string | number>>;
+export type MessageValues = Readonly<Record<string, string | number>>;
 
 interface Entry extends CommonMessage {
   code?: string;

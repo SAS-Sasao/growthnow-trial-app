@@ -50,7 +50,12 @@ const NEEDS_TARGET = [...ON_FIELD, "REPORT_OUTPUT_FAILED"];
 const CAUTIONS = ["DUPLICATE_REQUEST", "RESULT_LIMIT_OVER"];
 
 export function of({ code, on, target = null, own = {} }: ErrorCase): ErrorShown {
-  const shown = (show: Place, message: string, kind: NoticeKind = "エラー", field: string | null = null): ErrorShown => ({
+  const shown = (
+    show: Place,
+    message: string,
+    kind: NoticeKind = "エラー",
+    field: string | null = null,
+  ): ErrorShown => ({
     show,
     kind,
     message,
@@ -67,5 +72,10 @@ export function of({ code, on, target = null, own = {} }: ErrorCase): ErrorShown
   const known = code !== null && Object.hasOwn(SERVER_ERRORS, code) ? SERVER_ERRORS[code] : undefined;
   if (!known || code === null || (NEEDS_TARGET.includes(code) && !target)) return shown("window", UNEXPECTED);
   const field = ON_FIELD.includes(code) ? target : null;
-  return shown(on === "input" && field ? "field" : "window", known.messages[0], CAUTIONS.includes(code) ? "注意" : "エラー", field);
+  return shown(
+    on === "input" && field ? "field" : "window",
+    known.messages[0],
+    CAUTIONS.includes(code) ? "注意" : "エラー",
+    field,
+  );
 }

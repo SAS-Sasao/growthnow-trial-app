@@ -91,7 +91,12 @@ export function LoginScreen({ audience }: { audience: string }) {
   useEffect(() => {
     // 期限切れと失敗の理由は窓で知らせ、閉じた後も同じ文を区画に残す（PA-07・SC-11）
     if (back?.kind === "注意" || back?.kind === "エラー") {
-      notify({ kind: back.kind, id: reason === "UNAUTHENTICATED" ? "MSG-C06" : undefined, text: back.text, returnTo: "ログイン ID" });
+      notify({
+        kind: back.kind,
+        id: reason === "UNAUTHENTICATED" ? "MSG-C06" : undefined,
+        text: back.text,
+        returnTo: "ログイン ID",
+      });
     }
   }, [reason, back, notify]);
   const shown = result ?? back;
@@ -124,7 +129,16 @@ export function LoginScreen({ audience }: { audience: string }) {
         >
           {LOCAL_AUTH && (
             <>
-              <TextField label="ログイン ID" value={loginId} onChange={setLoginId} required showErrors={showErrors} autoComplete="username" code size={32} />
+              <TextField
+                label="ログイン ID"
+                value={loginId}
+                onChange={setLoginId}
+                required
+                showErrors={showErrors}
+                autoComplete="username"
+                code
+                size={32}
+              />
               <PasswordField
                 label="パスワード"
                 value={password}

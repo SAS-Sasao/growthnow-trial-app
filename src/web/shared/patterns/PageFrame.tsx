@@ -29,9 +29,25 @@ export interface FrameProps {
   reading?: boolean;
 }
 
-type PageFrameProps = FrameProps & Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "ownNotice" | "screenId"> & { pattern: string; children: ReactNode };
+type PageFrameProps = FrameProps &
+  Pick<AppShellProps, "anonymous" | "centered" | "bare" | "hideMenu" | "headerTools" | "ownNotice" | "screenId"> & {
+    pattern: string;
+    children: ReactNode;
+  };
 
-export function PageFrame({ pattern, alerts, actions = [], tools, keys, sectionTabs, tip, notice, reading, children, ...shell }: PageFrameProps) {
+export function PageFrame({
+  pattern,
+  alerts,
+  actions = [],
+  tools,
+  keys,
+  sectionTabs,
+  tip,
+  notice,
+  reading,
+  children,
+  ...shell
+}: PageFrameProps) {
   return (
     <div data-pattern={pattern}>
       <AppShell {...shell}>
@@ -39,17 +55,38 @@ export function PageFrame({ pattern, alerts, actions = [], tools, keys, sectionT
           {alerts && <div className={styles.alerts}>{alerts}</div>}
           {children}
         </WorkingContext.Provider>
-        <ActionBar actions={actions} tools={tools} keys={keys} tabs={sectionTabs} tip={tip} notice={notice} anonymous={shell.anonymous} />
+        <ActionBar
+          actions={actions}
+          tools={tools}
+          keys={keys}
+          tabs={sectionTabs}
+          tip={tip}
+          notice={notice}
+          anonymous={shell.anonymous}
+        />
       </AppShell>
     </div>
   );
 }
 
 /** 型の区画。名前は読み上げに伝える。中身が無ければ区画ごと出さない */
-export function Zone({ name, children, narrow, fill }: { name: string; children?: ReactNode; narrow?: boolean; fill?: boolean }) {
+export function Zone({
+  name,
+  children,
+  narrow,
+  fill,
+}: {
+  name: string;
+  children?: ReactNode;
+  narrow?: boolean;
+  fill?: boolean;
+}) {
   if (children === undefined || children === null || children === false || children === "") return null;
   return (
-    <section aria-label={name} className={[styles.zone, narrow && styles.narrow, fill && styles.fill].filter(Boolean).join(" ")}>
+    <section
+      aria-label={name}
+      className={[styles.zone, narrow && styles.narrow, fill && styles.fill].filter(Boolean).join(" ")}
+    >
       {children}
     </section>
   );

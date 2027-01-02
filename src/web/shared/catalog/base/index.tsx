@@ -21,7 +21,16 @@ import {
 } from "./parts";
 import { FirstPasswordHelp, FirstPasswordOther, FirstPasswordState, RESTRICTED } from "./password";
 import { RetainedState } from "./retained";
-import { ConfirmState,ConflictState, DisabledState, EmptyState, ErrorState, LimitRowsState, LimitState, LoadingState } from "./states";
+import {
+  ConfirmState,
+  ConflictState,
+  DisabledState,
+  EmptyState,
+  ErrorState,
+  LimitRowsState,
+  LimitState,
+  LoadingState,
+} from "./states";
 
 export const basePages: CatalogPage[] = [
   { path: "tokens", title: "色・字・余白", group: "土台", element: <Tokens /> },
@@ -54,11 +63,32 @@ export const basePages: CatalogPage[] = [
   { path: "state-empty", title: "探した結果が無いとき", group: "状態", element: <EmptyState /> },
   { path: "state-limit", title: "件数が上限を超えたとき", group: "状態", element: <LimitState /> },
   { path: "state-limit-rows", title: "上限を超えても行を出す一覧", group: "状態", element: <LimitRowsState /> },
-  { path: "state-first-password", title: "仮のパスワードの間", group: "状態", element: <FirstPasswordState />, bare: true, shell: RESTRICTED },
-  { path: "state-first-password-help", title: "仮のパスワードの間の問合せ窓口", group: "状態", element: <FirstPasswordHelp />, bare: true, shell: RESTRICTED },
-  { path: "state-first-password-other", title: "仮のパスワードの間のほかの画面", group: "状態", element: <FirstPasswordOther />, bare: true, shell: RESTRICTED },
+  {
+    path: "state-first-password",
+    title: "仮のパスワードの間",
+    group: "状態",
+    element: <FirstPasswordState />,
+    bare: true,
+    shell: RESTRICTED,
+  },
+  {
+    path: "state-first-password-help",
+    title: "仮のパスワードの間の問合せ窓口",
+    group: "状態",
+    element: <FirstPasswordHelp />,
+    bare: true,
+    shell: RESTRICTED,
+  },
+  {
+    path: "state-first-password-other",
+    title: "仮のパスワードの間のほかの画面",
+    group: "状態",
+    element: <FirstPasswordOther />,
+    bare: true,
+    shell: RESTRICTED,
+  },
   { path: "state-retained", title: "検索条件の保持", group: "状態", element: <RetainedState /> },
-  { path: "state-loading",title: "読み込んでいるとき", group: "状態", element: <LoadingState /> },
+  { path: "state-loading", title: "読み込んでいるとき", group: "状態", element: <LoadingState /> },
   { path: "state-error", title: "失敗と入力の誤り", group: "状態", element: <ErrorState /> },
   { path: "state-confirm", title: "取り消す前の確認", group: "状態", element: <ConfirmState /> },
   { path: "state-conflict", title: "他の人が先に更新したとき", group: "状態", element: <ConflictState /> },

@@ -9,7 +9,9 @@ export const endDateOf = (value: string | null | undefined): string => (!value |
 
 /** 途中まで入れた日付の誤りは、日付の欄の部品が出す */
 export const endError = (validFrom: string, validTo: string): string | undefined =>
-  validTo !== "" && validFrom !== "" && !incomplete(validTo) && validTo < validFrom ? "適用開始日以後の日を入れてください。" : undefined;
+  validTo !== "" && validFrom !== "" && !incomplete(validTo) && validTo < validFrom
+    ? "適用開始日以後の日を入れてください。"
+    : undefined;
 
 /** 単価（decimal(12,2)・0.01 円以上。DC-153・DC-182） */
 export const PRICE_RULE = { min: "0.01", max: "9999999999.99", decimals: 2 } as const;

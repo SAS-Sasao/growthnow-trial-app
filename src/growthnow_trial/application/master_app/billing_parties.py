@@ -1,4 +1,5 @@
 """請求先の検索・照会・登録・変更(MD-19 MaintainBillingParty。API-048〜051)。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,9 +14,16 @@ TABLE = "billing_party"
 LIMIT_MESSAGE = "条件に合う請求先が 1,000 件を超えました。条件を絞ってください"
 SORT_KEYS = ("billing_code", "billing_name", "billing_type")
 _LABELS = {
-    "billing_name": "請求先名", "billing_type": "請求区分", "closing_day_type": "締め日区分", "attention": "宛名部署",
-    "postal_code": "郵便番号", "address": "住所", "phone_no": "電話番号",
-    "invoice_email": "請求書通知メールアドレス", "payer_name_kana": "振込名義カナ"}
+    "billing_name": "請求先名",
+    "billing_type": "請求区分",
+    "closing_day_type": "締め日区分",
+    "attention": "宛名部署",
+    "postal_code": "郵便番号",
+    "address": "住所",
+    "phone_no": "電話番号",
+    "invoice_email": "請求書通知メールアドレス",
+    "payer_name_kana": "振込名義カナ",
+}
 
 
 @dataclass(frozen=True)
@@ -32,8 +40,9 @@ def _check_closing(billing_type: str, closing: str | None) -> None:
 
 
 class MaintainBillingParty(PartyCase):
-    def search(self, criteria: BillingCriteria, *, page: int, size: int, actor_id: str,
-               client_address: str | None) -> tuple[list[dict], int]:
+    def search(
+        self, criteria: BillingCriteria, *, page: int, size: int, actor_id: str, client_address: str | None
+    ) -> tuple[list[dict], int]:
         with self.uow_factory() as uow:
             total = uow.billing_parties.count(criteria)
             check_result_limit(total, LIMIT_MESSAGE)
@@ -60,8 +69,7 @@ class MaintainBillingParty(PartyCase):
             self._record(uow, (actor_id, client_address), CREATE, FUNCTION, TABLE, code)
         return {"billing_code": code, "version": 1}
 
-    def change(self, code: str, version: int, values: dict, *, actor_id: str,
-               client_address: str | None) -> dict:
+    def change(self, code: str, version: int, values: dict, *, actor_id: str, client_address: str | None) -> dict:
         actor = Actor(actor_id, FUNCTION)
         group = values["billing_type"] == GROUP
         if not group:
@@ -82,8 +90,9 @@ class MaintainBillingParty(PartyCase):
             changed = []
             if group and closing != before["closing_day_type"]:
                 changed = self._align_members(uow, code, closing, actor)
-            self._record(uow, (actor_id, client_address), UPDATE, FUNCTION, TABLE, code,
-                         changed_names(_LABELS, before, after))
+            self._record(
+                uow, (actor_id, client_address), UPDATE, FUNCTION, TABLE, code, changed_names(_LABELS, before, after)
+            )
         return {"billing_code": code, "version": new_version, "changed_institutions": changed}
 
     @staticmethod
@@ -94,7 +103,12 @@ class MaintainBillingParty(PartyCase):
             if member["closing_day_type"] == closing:
                 continue
             member_version = uow.billing_parties.set_member_closing(member["institution_code"], closing, actor)
-            changed.append({"institution_code": member["institution_code"],
-                            "institution_name": member["institution_name"], "closing_day_type": closing,
-                            "version": member_version})
+            changed.append(
+                {
+                    "institution_code": member["institution_code"],
+                    "institution_name": member["institution_name"],
+                    "closing_day_type": closing,
+                    "version": member_version,
+                }
+            )
         return changed

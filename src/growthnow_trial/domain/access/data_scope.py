@@ -1,4 +1,5 @@
 """見られる医療機関の範囲(DC-186・DC-191)。"""
+
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -17,8 +18,9 @@ class DataScope:
     institution_codes: frozenset[str] | None
 
     @staticmethod
-    def decide(usable_roles: Iterable[str], *, own: Iterable[str], assigned: Iterable[str],
-               office: Iterable[str]) -> "DataScope":
+    def decide(
+        usable_roles: Iterable[str], *, own: Iterable[str], assigned: Iterable[str], office: Iterable[str]
+    ) -> "DataScope":
         """その API を呼べる役割だけの中で広い方を取る。own・assigned・office は各範囲の医療機関コード。"""
         codes: set[str] = set()
         for role in usable_roles:

@@ -1,4 +1,5 @@
 """利用者(EN-004)。"""
+
 from __future__ import annotations
 
 import datetime as dt

@@ -15,7 +15,12 @@ export function StatusMark({ kind, status, ...rest }: StatusMarkProps) {
 }
 
 /** 色の役割を直に渡す形。共有の部品と見本の中だけで使う（index.ts からは出さない） */
-export function ToneMark({ tone, label, className, ...rest }: Attributes & { tone: StatusTone | undefined; label: string }) {
+export function ToneMark({
+  tone,
+  label,
+  className,
+  ...rest
+}: Attributes & { tone: StatusTone | undefined; label: string }) {
   return (
     <span {...rest} className={[styles.mark, className].filter(Boolean).join(" ")} data-tone={tone}>
       {tone && <span aria-hidden="true">{STATUS_SYMBOLS[tone]}</span>}

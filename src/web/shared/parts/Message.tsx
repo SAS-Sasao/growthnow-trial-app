@@ -191,7 +191,15 @@ export function ConfirmDialog({ open, ...ask }: ConfirmDialogProps) {
   return open ? <Asking {...ask} /> : null;
 }
 
-function Asking({ message, target, confirmLabel, cancelLabel, danger, onConfirm, onCancel }: Omit<ConfirmDialogProps, "open">) {
+function Asking({
+  message,
+  target,
+  confirmLabel,
+  cancelLabel,
+  danger,
+  onConfirm,
+  onCancel,
+}: Omit<ConfirmDialogProps, "open">) {
   useLayoutEffect(() => {
     count(1);
     return () => count(-1);

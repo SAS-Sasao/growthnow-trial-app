@@ -26,7 +26,12 @@ export function HistoryTable<Row>({ caption, columns, rows, rowKey }: HistoryTab
         <thead>
           <tr>
             {columns.map(({ header, width, look }) => (
-              <th key={header} scope="col" style={{ width: `${width}%` }} className={look === "number" ? styles.number : undefined}>
+              <th
+                key={header}
+                scope="col"
+                style={{ width: `${width}%` }}
+                className={look === "number" ? styles.number : undefined}
+              >
                 {header}
               </th>
             ))}
@@ -38,7 +43,11 @@ export function HistoryTable<Row>({ caption, columns, rows, rowKey }: HistoryTab
               {columns.map(({ header, look, render }) => {
                 const content = render(row) ?? EMPTY;
                 return (
-                  <td key={header} className={look && styles[look]} title={typeof content === "string" ? content : undefined}>
+                  <td
+                    key={header}
+                    className={look && styles[look]}
+                    title={typeof content === "string" ? content : undefined}
+                  >
                     {content}
                   </td>
                 );

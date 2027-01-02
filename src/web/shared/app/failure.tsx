@@ -107,34 +107,40 @@ export function useFailure() {
     [],
   );
 
-  const report = useCallback((error: unknown, { load = false, on = load ? "open" : "action", texts = {}, values, userType }: ReportOptions = {}) => {
-    const code = error instanceof ApiError ? error.code : null;
-    const own = code === null ? undefined : (texts[code] ?? COMMON[code]);
-    const shown = shownOf({
-      code,
-      // 入力が残っている間は、後から届いた読み込みの失敗でも画面を替えない（入力が消える）
-      on: on === "open" && isDirty(pathname) ? "action" : on,
-      target: values?.対象 === undefined ? null : String(values.対象),
-      own: code !== null && own ? { [code]: { id: code, kind: noticeKind(own.kind) } } : {},
-    });
-    if (shown.show === "login" || shown.show === "password") return;
-    if (shown.show === "guide") {
-      setGuide(GUIDES[shown.message] ?? "notfound");
-      return;
-    }
-    const returned = error instanceof ApiError ? error.fields : {};
-    const wrong = own?.field ? { ...returned, [own.field]: own.text } : returned;
-    setFields(wrong);
-    setAsked({
-      kind: shown.kind,
-      text: own?.text ?? (shown.message === "MSG-C17" ? message("MSG-C17") : messageForCode(code ?? "", values)).text,
-      id: own ? undefined : shown.message,
-      code,
-      own: own !== undefined,
-      onField: Object.keys(wrong).length > 0,
-      userType,
-    });
-  }, [pathname]);
+  const report = useCallback(
+    (
+      error: unknown,
+      { load = false, on = load ? "open" : "action", texts = {}, values, userType }: ReportOptions = {},
+    ) => {
+      const code = error instanceof ApiError ? error.code : null;
+      const own = code === null ? undefined : (texts[code] ?? COMMON[code]);
+      const shown = shownOf({
+        code,
+        // 入力が残っている間は、後から届いた読み込みの失敗でも画面を替えない（入力が消える）
+        on: on === "open" && isDirty(pathname) ? "action" : on,
+        target: values?.対象 === undefined ? null : String(values.対象),
+        own: code !== null && own ? { [code]: { id: code, kind: noticeKind(own.kind) } } : {},
+      });
+      if (shown.show === "login" || shown.show === "password") return;
+      if (shown.show === "guide") {
+        setGuide(GUIDES[shown.message] ?? "notfound");
+        return;
+      }
+      const returned = error instanceof ApiError ? error.fields : {};
+      const wrong = own?.field ? { ...returned, [own.field]: own.text } : returned;
+      setFields(wrong);
+      setAsked({
+        kind: shown.kind,
+        text: own?.text ?? (shown.message === "MSG-C17" ? message("MSG-C17") : messageForCode(code ?? "", values)).text,
+        id: own ? undefined : shown.message,
+        code,
+        own: own !== undefined,
+        onField: Object.keys(wrong).length > 0,
+        userType,
+      });
+    },
+    [pathname],
+  );
 
   /** 保存はできたが、その後に最新の内容を読めなかったとき。done は保存できたことの文。窓は 1 つにし、画面は替えない */
   const unread = useCallback(
@@ -149,21 +155,38 @@ export function useFailure() {
       }
       const { id, kind, text } = message("MSG-C26");
       const saved = done.text.endsWith("。") ? done.text : `${done.text}。`;
-      notify({ kind: noticeKind(kind), id, text: saved + text, target: done.target, returnTo: RELOAD, onClose: () => setStale(true) });
+      notify({
+        kind: noticeKind(kind),
+        id,
+        text: saved + text,
+        target: done.target,
+        returnTo: RELOAD,
+        onClose: () => setStale(true),
+      });
     },
     [notify],
   );
 
   /** 画面の確認で誤りがあったとき */
   const invalid = useCallback(
-    () => setAsked({ kind: "エラー", text: message("MSG-C09").text, id: "MSG-C09", code: "VALIDATION_ERROR", own: false, onField: true }),
+    () =>
+      setAsked({
+        kind: "エラー",
+        text: message("MSG-C09").text,
+        id: "MSG-C09",
+        code: "VALIDATION_ERROR",
+        own: false,
+        onField: true,
+      }),
     [],
   );
 
   /** 直した欄の、サーバーが返した誤りだけを消す */
   const fix = useCallback((names: readonly string[]) => {
     setFields((now) =>
-      names.some((name) => name in now) ? Object.fromEntries(Object.entries(now).filter(([name]) => !names.includes(name))) : now,
+      names.some((name) => name in now)
+        ? Object.fromEntries(Object.entries(now).filter(([name]) => !names.includes(name)))
+        : now,
     );
   }, []);
 

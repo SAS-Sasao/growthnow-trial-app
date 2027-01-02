@@ -1,4 +1,5 @@
 """医療機関の決まり(FN-032・DC-179・DC-192・DC-193)。"""
+
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping
@@ -13,8 +14,19 @@ TRADING, TRADE_STOPPED = "取引中", "取引停止"
 TRADE_STATUSES = (TRADING, TRADE_STOPPED)
 
 # 区画ごとの項目(SC-06)。版と医療機関コードは含めない
-BASIC_FIELDS = ("institution_name", "institution_name_kana", "institution_type", "office_code", "sales_rep_no",
-                "postal_code", "address", "phone_no", "consignment_enabled", "trade_status", "trade_stopped_on")
+BASIC_FIELDS = (
+    "institution_name",
+    "institution_name_kana",
+    "institution_type",
+    "office_code",
+    "sales_rep_no",
+    "postal_code",
+    "address",
+    "phone_no",
+    "consignment_enabled",
+    "trade_status",
+    "trade_stopped_on",
+)
 WEB_FIELDS = ("web_order_enabled", "edi_enabled", "edi_partner_code")
 BILLING_FIELDS = ("billing_code", "closing_day_type", "invoice_mail_required", "lot_on_invoice")
 _EDITABLE = {SALES_ADMIN: BASIC_FIELDS + WEB_FIELDS, ACCOUNTING: BILLING_FIELDS, IT_ADMIN: WEB_FIELDS}

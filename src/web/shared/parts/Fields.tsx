@@ -22,7 +22,10 @@ import styles from "./Fields.module.css";
 import { useWorking } from "./working";
 
 /** 欄の外から足す名前と誤り（明細の表の LineInputProps をそのまま渡せる） */
-export type FieldInputProps = Pick<InputHTMLAttributes<HTMLInputElement>, "aria-label" | "aria-invalid" | "aria-describedby">;
+export type FieldInputProps = Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  "aria-label" | "aria-invalid" | "aria-describedby"
+>;
 
 export interface FieldCommonProps {
   label: string;
@@ -130,12 +133,37 @@ export type TextFieldProps = FieldCommonProps &
     check?: (value: string) => string | undefined;
   };
 
-export function TextField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, code, type = "text", onBlur, className, check, ...rest }: TextFieldProps) {
+export function TextField({
+  label,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  id,
+  value,
+  onChange,
+  code,
+  type = "text",
+  onBlur,
+  className,
+  check,
+  ...rest
+}: TextFieldProps) {
   const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
   const { typed } = useWorking();
   const formatError = visible && value !== "" ? check?.(value) : undefined;
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? formatError}>
+    <FieldShell
+      id={id}
+      label={label}
+      required={required}
+      hint={hint}
+      hideLabel={hideLabel}
+      inputProps={inputProps}
+      error={error ?? requiredError ?? formatError}
+    >
       {(control) => (
         <input
           {...rest}
@@ -196,7 +224,27 @@ function useInside(watch: boolean) {
   return { input, inside };
 }
 
-export function NumberField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, decimals = 0, unit, commas = false, onBlur, className, ref, ...rest }: NumberFieldProps) {
+export function NumberField({
+  label,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  id,
+  value,
+  onChange,
+  min,
+  max,
+  decimals = 0,
+  unit,
+  commas = false,
+  onBlur,
+  className,
+  ref,
+  ...rest
+}: NumberFieldProps) {
   const { typed } = useWorking();
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors);
   const { input, inside } = useInside(commas);
@@ -204,7 +252,8 @@ export function NumberField({ label, required, error, showErrors, hint, hideLabe
   /** 欄にいる間に打った文字。数字だけに直した値で出し直すと、打っている所が動く */
   const [raw, setRaw] = useState("");
   const typing = commas && inside && plain(raw, decimals) === value;
-  const wrong = typing && !showErrors && partial(raw, decimals) ? undefined : numberError(value, { min, max, decimals });
+  const wrong =
+    typing && !showErrors && partial(raw, decimals) ? undefined : numberError(value, { min, max, decimals });
   const grouped = commas && !inside && value !== "" && !wrong;
   return (
     <FieldShell
@@ -252,14 +301,37 @@ export type DateFieldProps = FieldCommonProps &
     max?: string;
   };
 
-export function DateField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, min, max, onBlur, ...rest }: DateFieldProps) {
+export function DateField({
+  label,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  id,
+  value,
+  onChange,
+  min,
+  max,
+  onBlur,
+  ...rest
+}: DateFieldProps) {
   const { visible, requiredError, leave } = useRequiredError(label, required, value, showErrors);
   const { typed } = useWorking();
   // 年を打っている途中で出ないように、欄を離れてから確かめる
   const half = incomplete(value);
   const dateError = !visible ? undefined : half ? HALF_TEXT : dateRangeError(value, min, max);
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError ?? dateError}>
+    <FieldShell
+      id={id}
+      label={label}
+      required={required}
+      hint={hint}
+      hideLabel={hideLabel}
+      inputProps={inputProps}
+      error={error ?? requiredError ?? dateError}
+    >
       {(control) => (
         <DateInput
           {...rest}
@@ -290,11 +362,34 @@ export type SelectFieldProps = FieldCommonProps &
     ref?: Ref<HTMLSelectElement>;
   };
 
-export function SelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, options, placeholder, onBlur, ...rest }: SelectFieldProps) {
+export function SelectField({
+  label,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  id,
+  value,
+  onChange,
+  options,
+  placeholder,
+  onBlur,
+  ...rest
+}: SelectFieldProps) {
   const { working, chosen, closed } = useWorking();
   const { requiredError, leave } = useRequiredError(label, required, value, showErrors, { choose: true });
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint} hideLabel={hideLabel} inputProps={inputProps} error={error ?? requiredError}>
+    <FieldShell
+      id={id}
+      label={label}
+      required={required}
+      hint={hint}
+      hideLabel={hideLabel}
+      inputProps={inputProps}
+      error={error ?? requiredError}
+    >
       {(control) => (
         <select
           {...rest}
@@ -338,7 +433,20 @@ export interface CheckFieldProps {
   text?: string;
 }
 
-export function CheckField({ label, checked, onChange, required, error, showErrors, hint, hideLabel, inputProps, disabled, name, text }: CheckFieldProps) {
+export function CheckField({
+  label,
+  checked,
+  onChange,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  disabled,
+  name,
+  text,
+}: CheckFieldProps) {
   const { working, chosen } = useWorking();
   const id = useId();
   const { requiredError, leave } = useRequiredError(label, required, checked, showErrors);
@@ -390,7 +498,15 @@ export type PasswordFieldProps = FieldCommonProps &
 /** 目のアイコン。文字で見せている間は斜めの線を付ける */
 function EyeIcon({ crossed }: { crossed: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
       <circle cx="12" cy="12" r="3" />
       {crossed && <path d="M4 20 20 4" />}
@@ -398,7 +514,22 @@ function EyeIcon({ crossed }: { crossed: boolean }) {
   );
 }
 
-export function PasswordField({ label, required, error, showErrors, hint, hideLabel, inputProps, id, value, onChange, onBlur, resetKey, sendKey, ...rest }: PasswordFieldProps) {
+export function PasswordField({
+  label,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  id,
+  value,
+  onChange,
+  onBlur,
+  resetKey,
+  sendKey,
+  ...rest
+}: PasswordFieldProps) {
   const { typed } = useWorking();
   // 文字で見せた時の印を覚え、送った後・失敗した後は伏せ字に戻る
   const now = `${resetKey ?? 0}:${sendKey ?? 0}`;
@@ -453,7 +584,18 @@ export type MultiSelectFieldProps = FieldCommonProps & {
   options: readonly FieldOption[];
 };
 
-export function MultiSelectField({ label, required, error, showErrors, hint, hideLabel, inputProps, values, onChange, options }: MultiSelectFieldProps) {
+export function MultiSelectField({
+  label,
+  required,
+  error,
+  showErrors,
+  hint,
+  hideLabel,
+  inputProps,
+  values,
+  onChange,
+  options,
+}: MultiSelectFieldProps) {
   const { working, chosen } = useWorking();
   const id = useId();
   const { requiredError, leave } = useRequiredError(label, required, values, showErrors);

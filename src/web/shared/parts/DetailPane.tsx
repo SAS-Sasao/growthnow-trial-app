@@ -23,7 +23,16 @@ export interface DetailPaneProps {
 
 const FIELDS = "input:not([type=hidden], :disabled), select:not(:disabled), textarea:not(:disabled)";
 
-export function DetailPane({ selectedNo, title, kind, onClose, keepFocus = false, newCount = 0, onReload, children }: DetailPaneProps) {
+export function DetailPane({
+  selectedNo,
+  title,
+  kind,
+  onClose,
+  keepFocus = false,
+  newCount = 0,
+  onReload,
+  children,
+}: DetailPaneProps) {
   const id = useId();
   const pane = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -55,11 +64,21 @@ export function DetailPane({ selectedNo, title, kind, onClose, keepFocus = false
   };
 
   return (
-    <section ref={pane} className={styles.pane} aria-label={kind && `${selectedNo} ${title} ${kind}`} aria-labelledby={kind ? undefined : `${id}-title`} data-entry="">
+    <section
+      ref={pane}
+      className={styles.pane}
+      aria-label={kind && `${selectedNo} ${title} ${kind}`}
+      aria-labelledby={kind ? undefined : `${id}-title`}
+      data-entry=""
+    >
       <div className={styles.head}>
         <h2 ref={heading} id={`${id}-title`} tabIndex={-1}>
-          <span className={styles.number} title={selectedNo}>{selectedNo}</span>
-          <span className={styles.title} title={title}>{title}</span>
+          <span className={styles.number} title={selectedNo}>
+            {selectedNo}
+          </span>
+          <span className={styles.title} title={title}>
+            {title}
+          </span>
         </h2>
         {onReload && (
           <button
@@ -74,14 +93,20 @@ export function DetailPane({ selectedNo, title, kind, onClose, keepFocus = false
             読み直す
           </button>
         )}
-        {onClose && <button type="button" onClick={close}>閉じる</button>}
+        {onClose && (
+          <button type="button" onClick={close}>
+            閉じる
+          </button>
+        )}
       </div>
       {onReload && (
         <p id={`${id}-reload`} className={styles.note}>
           読み直すと、入れた値は消えます
         </p>
       )}
-      <div ref={body} className={styles.body}>{children}</div>
+      <div ref={body} className={styles.body}>
+        {children}
+      </div>
     </section>
   );
 }
@@ -98,7 +123,11 @@ export function PaneGroup({ label, action, children }: { label: string; action?:
 
 /** 1 行に並べる 2 つの欄。狭い幅では縦に並べる */
 export function PanePair({ children }: { children: ReactNode }) {
-  return <div className={styles.pair} data-pair="">{children}</div>;
+  return (
+    <div className={styles.pair} data-pair="">
+      {children}
+    </div>
+  );
 }
 
 /** 操作と、それに使う欄の並び */

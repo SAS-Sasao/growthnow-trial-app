@@ -1,4 +1,5 @@
 """組み立て: 商品・契約単価。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -21,6 +22,8 @@ class PriceCases:
 
 def compose(shared: Shared) -> PriceCases:
     uow_factory = shared.uow_factory(products=SqlProductRepository, contracts=SqlContractPriceRepository)
-    return PriceCases(products=MaintainProduct(uow_factory, shared.clock),
-                      contracts=MaintainContractPrice(uow_factory, shared.clock),
-                      price_reader=UnitPriceLookup(uow_factory))
+    return PriceCases(
+        products=MaintainProduct(uow_factory, shared.clock),
+        contracts=MaintainContractPrice(uow_factory, shared.clock),
+        price_reader=UnitPriceLookup(uow_factory),
+    )

@@ -19,7 +19,13 @@ interface Draft {
 const at = (values: object, key: string) => (values as Record<string, unknown>)[key];
 
 /** form は読み直した値（loaded）に直しかけを載せた後、saved と version は読み直す前の物 */
-export const hold = ({ form, saved, loaded, held, version }: Draft & { loaded: object; held: Held; version: Version }): Held =>
+export const hold = ({
+  form,
+  saved,
+  loaded,
+  held,
+  version,
+}: Draft & { loaded: object; held: Held; version: Version }): Held =>
   Object.fromEntries(
     Object.keys(loaded)
       .filter((key) => !same(at(form, key), at(loaded, key)) && (key in held || !same(at(saved, key), at(loaded, key))))
@@ -31,7 +37,13 @@ export const release = ({ form, saved, held }: Draft & { held: Held }): Held =>
   Object.fromEntries(Object.entries(held).filter(([key]) => !same(at(form, key), at(saved, key))));
 
 /** keys を保存するときに送る版。version は今の版 */
-export function versionOf({ form, saved, held, version, keys }: Draft & { held: Held; version: Version; keys: readonly string[] }): Version {
+export function versionOf({
+  form,
+  saved,
+  held,
+  version,
+  keys,
+}: Draft & { held: Held; version: Version; keys: readonly string[] }): Version {
   const overlapped = keys.find((key) => key in held && !same(at(form, key), at(saved, key)));
   return overlapped === undefined ? version : held[overlapped];
 }

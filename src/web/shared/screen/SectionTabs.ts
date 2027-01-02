@@ -62,15 +62,30 @@ export function marks({ input, errors }: { input: boolean; errors: number }) {
 export type TabOperation = "back" | "row" | "switch" | "show";
 
 /** 捨ててよいかを聞くか。back は画面を戻る、row はそのタブの行を選ぶ・新しく入れる、show は表を出し直す */
-export function discard({ dirty, operation, tab }: { dirty: readonly string[]; operation: TabOperation; tab?: string | null }) {
-  const lost =
-    operation === "switch" ? [] : operation === "row" ? dirty.filter((name) => name === tab) : [...dirty];
+export function discard({
+  dirty,
+  operation,
+  tab,
+}: {
+  dirty: readonly string[];
+  operation: TabOperation;
+  tab?: string | null;
+}) {
+  const lost = operation === "switch" ? [] : operation === "row" ? dirty.filter((name) => name === tab) : [...dirty];
   const message = lost.length === 0 ? null : operation === "back" ? "MSG-C12" : "MSG-C25";
   return { message, targets: lost };
 }
 
 /** 保存した（読み直した）後に、最新に替えるタブと、入力の印が残るタブ */
-export function saved({ dirty, action, result }: { dirty: readonly string[]; action: string; result: "ok" | "reload" | "failed" }) {
+export function saved({
+  dirty,
+  action,
+  result,
+}: {
+  dirty: readonly string[];
+  action: string;
+  result: "ok" | "reload" | "failed";
+}) {
   const refresh = result === "failed" ? [] : [...(SAVES[action] ?? [])];
   return { refresh, dirty: dirty.filter((name) => !refresh.includes(name)) };
 }
@@ -82,7 +97,17 @@ export function errors({ errors: found, action }: { errors: Readonly<Record<stri
 }
 
 /** 左右の矢印で移る先。押せないタブは飛ばし、端の先へは動かない */
-export function move({ tabs, disabled, current, key }: { tabs: readonly string[]; disabled: readonly string[]; current: string; key: string }): string {
+export function move({
+  tabs,
+  disabled,
+  current,
+  key,
+}: {
+  tabs: readonly string[];
+  disabled: readonly string[];
+  current: string;
+  key: string;
+}): string {
   const step = key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : 0;
   if (step === 0) return current;
   for (let i = tabs.indexOf(current) + step; i >= 0 && i < tabs.length; i += step) {

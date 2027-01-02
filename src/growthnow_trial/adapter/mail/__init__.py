@@ -1,4 +1,5 @@
 """メールの送信の手元の代わり(MD-25 の LocalFileMailSender)。送らずに 1 通 1 ファイルで書き出す。"""
+
 from __future__ import annotations
 
 import os

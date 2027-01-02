@@ -1,4 +1,5 @@
 """初期データの CSV の形(FN-048・DC-177)。ファイルと列の名前はテーブルと列の物理名。"""
+
 from __future__ import annotations
 
 import csv
@@ -98,32 +99,74 @@ class TableFormat:
 _C = Column
 # 扱う順(参照される値を先に入れる)
 FORMATS: tuple[TableFormat, ...] = (
-    TableFormat("device_category", ("class_code",), (
-        _C("class_code", "分類コード", _text(2)), _C("class_name", "分類名", _text(40)),
-        _C("class_rank", "管理段階", _integer(2_147_483_647)),
-        _C("license_check_required", "販売許可確認要否", _boolean))),
-    TableFormat("license_kind", ("license_type_code",), (
-        _C("license_type_code", "許可種別コード", _text(4)), _C("license_type_name", "許可種別名", _text(60)),
-        _C("max_class_code", "上限医療機器分類", _text(2)))),
-    TableFormat("sales_office", ("office_code",), (
-        _C("office_code", "営業所コード", _text(4)), _C("office_name", "営業所名", _text(60)),
-        _C("office_type", "拠点区分", _one_of("本社", "営業所")),
-        _C("phone_no", "電話番号", _text(20), required=False))),
-    TableFormat("distribution_center", ("center_code",), (
-        _C("center_code", "物流センターコード", _text(4)), _C("center_name", "物流センター名", _text(60)),
-        _C("wms_site_code", "WMS の拠点コード", _text(20), required=False),
-        _C("saturday_open", "土曜稼働", _boolean), _C("center_status", "状態", _one_of("稼働", "停止")))),
-    TableFormat("tax_type", ("tax_code", "valid_from"), (
-        _C("tax_code", "税区分コード", _text(4)), _C("valid_from", "適用開始日", _date),
-        _C("valid_to", "適用終了日", _date), _C("tax_name", "税区分名", _text(40)), _C("tax_rate", "税率", _rate),
-        _C("accounting_tax_code", "会計税区分コード", _text(10), required=False))),
-    TableFormat("number_sequence", ("number_type",), (
-        _C("number_type", "番号種類", _text(64)), _C("next_value", "次番号", _integer(2**63 - 1, 1)))),
-    TableFormat("role", ("role_code",), (
-        # 役割は固定の 15 個(EN-005・DC-177)
-        _C("role_code", "役割コード", _one_of(*USER_TYPE_BY_ROLE)), _C("role_name", "役割名", _text(60)),
-        _C("user_type", "利用者区分", _one_of(EMPLOYEE, CONTACT)),
-        _C("role_description", "説明", _text(400), required=False))),
+    TableFormat(
+        "device_category",
+        ("class_code",),
+        (
+            _C("class_code", "分類コード", _text(2)),
+            _C("class_name", "分類名", _text(40)),
+            _C("class_rank", "管理段階", _integer(2_147_483_647)),
+            _C("license_check_required", "販売許可確認要否", _boolean),
+        ),
+    ),
+    TableFormat(
+        "license_kind",
+        ("license_type_code",),
+        (
+            _C("license_type_code", "許可種別コード", _text(4)),
+            _C("license_type_name", "許可種別名", _text(60)),
+            _C("max_class_code", "上限医療機器分類", _text(2)),
+        ),
+    ),
+    TableFormat(
+        "sales_office",
+        ("office_code",),
+        (
+            _C("office_code", "営業所コード", _text(4)),
+            _C("office_name", "営業所名", _text(60)),
+            _C("office_type", "拠点区分", _one_of("本社", "営業所")),
+            _C("phone_no", "電話番号", _text(20), required=False),
+        ),
+    ),
+    TableFormat(
+        "distribution_center",
+        ("center_code",),
+        (
+            _C("center_code", "物流センターコード", _text(4)),
+            _C("center_name", "物流センター名", _text(60)),
+            _C("wms_site_code", "WMS の拠点コード", _text(20), required=False),
+            _C("saturday_open", "土曜稼働", _boolean),
+            _C("center_status", "状態", _one_of("稼働", "停止")),
+        ),
+    ),
+    TableFormat(
+        "tax_type",
+        ("tax_code", "valid_from"),
+        (
+            _C("tax_code", "税区分コード", _text(4)),
+            _C("valid_from", "適用開始日", _date),
+            _C("valid_to", "適用終了日", _date),
+            _C("tax_name", "税区分名", _text(40)),
+            _C("tax_rate", "税率", _rate),
+            _C("accounting_tax_code", "会計税区分コード", _text(10), required=False),
+        ),
+    ),
+    TableFormat(
+        "number_sequence",
+        ("number_type",),
+        (_C("number_type", "番号種類", _text(64)), _C("next_value", "次番号", _integer(2**63 - 1, 1))),
+    ),
+    TableFormat(
+        "role",
+        ("role_code",),
+        (
+            # 役割は固定の 15 個(EN-005・DC-177)
+            _C("role_code", "役割コード", _one_of(*USER_TYPE_BY_ROLE)),
+            _C("role_name", "役割名", _text(60)),
+            _C("user_type", "利用者区分", _one_of(EMPLOYEE, CONTACT)),
+            _C("role_description", "説明", _text(400), required=False),
+        ),
+    ),
 )
 
 

@@ -2,6 +2,7 @@
 
 30 分の期限はサーバの側(セッションの行)で切る。
 """
+
 from __future__ import annotations
 
 import secrets
@@ -18,8 +19,7 @@ class SessionCookie:
 
     @classmethod
     def set(cls, response, user_type: str, session_id: str) -> None:
-        response.set_cookie(cls.NAMES[user_type], session_id, httponly=True, secure=True, samesite="lax",
-                            path="/")
+        response.set_cookie(cls.NAMES[user_type], session_id, httponly=True, secure=True, samesite="lax", path="/")
 
     @classmethod
     def clear(cls, response, user_type: str) -> None:

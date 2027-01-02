@@ -1,4 +1,5 @@
 """有効期間(始め・終わり)。終わりの無い期間の終わりは 9999-12-31 で持つ(DC-182)。"""
+
 from __future__ import annotations
 
 import datetime as dt

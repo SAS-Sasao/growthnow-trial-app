@@ -1,4 +1,5 @@
 """自分の情報(API-080・084)とヘルプ(API-112)。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,9 +27,11 @@ class GetMe:
             profile = uow.users.profile(user)
             roles = uow.users.role_codes(user_id)
         result = {
-            "user_id": user.user_id, "user_type": user.user_type,
+            "user_id": user.user_id,
+            "user_type": user.user_type,
             "display_name": profile.get("contact_name") or profile.get("employee_name"),
-            "roles": roles, "screens": [s.screen_id for s in screens_for(roles)],
+            "roles": roles,
+            "screens": [s.screen_id for s in screens_for(roles)],
         }
         if user.is_contact:
             result["institution_code"] = profile.get("institution_code")
@@ -46,6 +49,7 @@ class GetHelp:
             roles = uow.users.role_codes(user_id)
         return {
             "contact": {"phone_no": self.contact.phone_no, "email": self.contact.email, "hours": self.contact.hours},
-            "screens": [{"screen_id": s.screen_id, "screen_name": s.screen_name, "usage": s.usage}
-                        for s in screens_for(roles)],
+            "screens": [
+                {"screen_id": s.screen_id, "screen_name": s.screen_name, "usage": s.usage} for s in screens_for(roles)
+            ],
         }

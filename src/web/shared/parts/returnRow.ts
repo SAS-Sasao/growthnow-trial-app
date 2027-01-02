@@ -10,4 +10,5 @@ export const RETURN_KEYS = {
 } as const;
 
 /** [選ぶ行, 覚える, 忘れる]。登録の画面は、新しく登録できたときに登録した行を覚える */
-export const useReturnRow = (returnKey: string | undefined) => useRetainedState<string | null>(`${returnKey}-opened`, null);
+export const useReturnRow = (returnKey: string | undefined) =>
+  useRetainedState<string | null>(`${returnKey}-opened`, null);

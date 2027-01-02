@@ -29,7 +29,18 @@ export interface InstitutionForm {
 export type FormKey = keyof InstitutionForm;
 
 export const BASIC_KEYS: readonly FormKey[] = [
-  "code", "name", "kana", "type", "office", "salesRep", "postalCode", "address", "phone", "consignment", "tradeStatus", "stoppedOn",
+  "code",
+  "name",
+  "kana",
+  "type",
+  "office",
+  "salesRep",
+  "postalCode",
+  "address",
+  "phone",
+  "consignment",
+  "tradeStatus",
+  "stoppedOn",
 ];
 export const WEB_KEYS: readonly FormKey[] = ["webOrder", "edi", "ediCode"];
 export const BILLING_KEYS: readonly FormKey[] = ["billing", "closing", "invoiceMail", "lotOnInvoice"];
@@ -142,5 +153,7 @@ export function problems(f: InstitutionForm, keys: readonly FormKey[]): FormKey[
     postalCode: postalCodeError(f.postalCode),
     phone: phoneNumberError(f.phone),
   };
-  return keys.filter((key) => (required.includes(key) && (f[key] === "" || incomplete(f[key]))) || Boolean(broken[key]));
+  return keys.filter(
+    (key) => (required.includes(key) && (f[key] === "" || incomplete(f[key]))) || Boolean(broken[key]),
+  );
 }

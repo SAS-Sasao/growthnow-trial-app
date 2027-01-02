@@ -61,24 +61,62 @@ export function ContractPane(props: ContractPaneProps) {
           </>
         ) : (
           <>
-            <CodeField label="医療機関" subject="医療機関" required {...checked("institution_code")} value={form.institution}
-              onChange={(code) => onChange({ institution: code })} lookup={lookupInstitution} onResolved={setInstitution}
-              picker={institutionCodePicker(offices)} shortPicker hideName />
+            <CodeField
+              label="医療機関"
+              subject="医療機関"
+              required
+              {...checked("institution_code")}
+              value={form.institution}
+              onChange={(code) => onChange({ institution: code })}
+              lookup={lookupInstitution}
+              onResolved={setInstitution}
+              picker={institutionCodePicker(offices)}
+              shortPicker
+              hideName
+            />
             <Value label="医療機関名" value={institution?.name} />
-            <CodeField label="商品" subject="商品" required {...checked("product_code")} value={form.product}
-              onChange={(code) => onChange({ product: code })} lookup={lookupProduct} onResolved={setProduct}
-              picker={productCodePicker} shortPicker hideName />
+            <CodeField
+              label="商品"
+              subject="商品"
+              required
+              {...checked("product_code")}
+              value={form.product}
+              onChange={(code) => onChange({ product: code })}
+              lookup={lookupProduct}
+              onResolved={setProduct}
+              picker={productCodePicker}
+              shortPicker
+              hideName
+            />
             <Value label="商品名" value={product?.name} />
-            <DateField label="適用開始日" required {...checked("valid_from")}
-              value={form.validFrom} onChange={(validFrom) => onChange({ validFrom })} />
+            <DateField
+              label="適用開始日"
+              required
+              {...checked("valid_from")}
+              value={form.validFrom}
+              onChange={(validFrom) => onChange({ validFrom })}
+            />
           </>
         )}
         {editable ? (
           <>
-            <DateField label="適用終了日" showErrors={showErrors} error={errors.valid_to || endError(form.validFrom, form.validTo)}
-              value={form.validTo} onChange={(validTo) => onChange({ validTo })} />
-            <NumberField label="契約単価" required {...checked("contract_price")} {...PRICE_RULE} commas unit="円"
-              value={form.price} onChange={(price) => onChange({ price })} />
+            <DateField
+              label="適用終了日"
+              showErrors={showErrors}
+              error={errors.valid_to || endError(form.validFrom, form.validTo)}
+              value={form.validTo}
+              onChange={(validTo) => onChange({ validTo })}
+            />
+            <NumberField
+              label="契約単価"
+              required
+              {...checked("contract_price")}
+              {...PRICE_RULE}
+              commas
+              unit="円"
+              value={form.price}
+              onChange={(price) => onChange({ price })}
+            />
           </>
         ) : (
           row && (
@@ -89,7 +127,9 @@ export function ContractPane(props: ContractPaneProps) {
           )
         )}
         <Value label="標準単価" value={money(row ? row.standard_price : product?.standardPrice)} look="number" />
-        {row && <Value label="承認状態" value={<StatusMark kind="承認状態" status={row.approval_status} />} look="plain" />}
+        {row && (
+          <Value label="承認状態" value={<StatusMark kind="承認状態" status={row.approval_status} />} look="plain" />
+        )}
         {row && (rejectable || row.reject_reason) && <Reason {...props} />}
       </section>
       {row && <History rows={props.history} nameOf={props.nameOf} />}
@@ -123,7 +163,9 @@ function Reason({ row, form, onChange, rejectable, actions, rejectError, errors 
         <div className={styles.reasonHead}>
           <span id={id}>差し戻し理由</span>
         </div>
-        <div className={styles.box} role="group" aria-labelledby={id} tabIndex={0}>{row?.reject_reason}</div>
+        <div className={styles.box} role="group" aria-labelledby={id} tabIndex={0}>
+          {row?.reject_reason}
+        </div>
       </div>
     );
   }

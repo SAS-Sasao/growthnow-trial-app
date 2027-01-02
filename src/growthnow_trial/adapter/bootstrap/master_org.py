@@ -1,4 +1,5 @@
 """組み立て: 初期データ・暦・発行元・期限の知らせ。"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,8 +11,12 @@ from ...application.master_app.initial_data import RegisterInitialData
 from ...application.order_app import CheckSalesLicense, NotifyExpiringLicenses
 from ..persistence.jobs import SqlJobLog
 from ..persistence.locking import AdvisoryJobLock
-from ..persistence.master_org import (SqlCalendarRepository, SqlInitialDataRepository, SqlIssuerRepository,
-                                      SqlLicenseNoticeRepository)
+from ..persistence.master_org import (
+    SqlCalendarRepository,
+    SqlInitialDataRepository,
+    SqlIssuerRepository,
+    SqlLicenseNoticeRepository,
+)
 from .shared import Shared
 
 
@@ -40,4 +45,5 @@ def compose(shared: Shared) -> OrgCases:
         issuer=MaintainInvoiceIssuer(shared.uow_factory(issuer=SqlIssuerRepository), clock),
         initial_data=RegisterInitialData(shared.uow_factory(initial=SqlInitialDataRepository), journal, lock, clock),
         check_sales_license=CheckSalesLicense(licenses, clock, visible_institutions),
-        license_notice=NotifyExpiringLicenses(licenses, journal, lock, clock))
+        license_notice=NotifyExpiringLicenses(licenses, journal, lock, clock),
+    )

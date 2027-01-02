@@ -19,7 +19,10 @@ const TITLES: Readonly<Record<GuideKind, string>> = {
 };
 
 const STEPS: Readonly<Record<GuideKind, readonly string[]>> = {
-  forbidden: ["メニューに戻り、使える画面から操作してください。", "この画面が必要なときは、問合せの窓口へご連絡ください。"],
+  forbidden: [
+    "メニューに戻り、使える画面から操作してください。",
+    "この画面が必要なときは、問合せの窓口へご連絡ください。",
+  ],
   notfound: ["メニューに戻り、探し直してください。"],
   stopped: ["時間をおいて、もう一度操作してください。", "続くときは問合せの窓口へご連絡ください。"],
 };
@@ -68,7 +71,13 @@ export function ErrorGuide({ kind }: { kind: GuideKind }) {
   const actions: Action[] = [];
   if (signedIn) {
     actions.push({ id: "menu", kind: "back", label: "メニューに戻る", onClick: () => void toMenu() });
-    if (!keyBar) actions.push({ id: "help", kind: "normal", label: "ヘルプ・問合せ窓口", onClick: () => navigate("/help", { state: { back: true, screen: SCREEN } }) });
+    if (!keyBar)
+      actions.push({
+        id: "help",
+        kind: "normal",
+        label: "ヘルプ・問合せ窓口",
+        onClick: () => navigate("/help", { state: { back: true, screen: SCREEN } }),
+      });
   } else {
     // 上の帯でなく下の帯に置き、Esc でも動かす
     actions.push({ id: "login", kind: "normal", label: "ログインに戻る", onClick: toLogin });

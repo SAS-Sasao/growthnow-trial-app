@@ -1,4 +1,5 @@
 """MD-21 のポート。実装は adapter(MD-24・MD-26)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -20,7 +21,7 @@ class AuthResult:
 
     login_id: str
     temporary: bool = False  # 仮のパスワード
-    disabled: bool = False   # 認証の仕組みの側で止まっている
+    disabled: bool = False  # 認証の仕組みの側で止まっている
 
 
 @dataclass(frozen=True)
@@ -126,8 +127,15 @@ class UserRepository(Protocol):
 
 
 class SessionStore(Protocol):
-    def create(self, session_hash: str, user_id: str, now: dt.datetime, expires_at: dt.datetime,
-               password_change_required: bool, actor: Actor) -> None: ...
+    def create(
+        self,
+        session_hash: str,
+        user_id: str,
+        now: dt.datetime,
+        expires_at: dt.datetime,
+        password_change_required: bool,
+        actor: Actor,
+    ) -> None: ...
 
     def get(self, session_hash: str) -> dict | None: ...
 

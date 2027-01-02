@@ -2,6 +2,7 @@
 
 空の文字は「省かれた」と読む(BlankAsAbsent)。形の確認は画面の確認(SC-06・29)と同じ。
 """
+
 from __future__ import annotations
 
 import datetime as dt

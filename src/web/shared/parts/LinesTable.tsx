@@ -43,7 +43,17 @@ export interface LinesTableProps<Row> {
 const TONES = { ok: "完了", warning: "注意", error: "エラー" } as const;
 const FIELD = "input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])";
 
-export function LinesTable<Row>({ caption, columns, rows, rowKey, onAddRow, onRemoveRow, maxRows, rowResult, totals }: LinesTableProps<Row>) {
+export function LinesTable<Row>({
+  caption,
+  columns,
+  rows,
+  rowKey,
+  onAddRow,
+  onRemoveRow,
+  maxRows,
+  rowResult,
+  totals,
+}: LinesTableProps<Row>) {
   const id = useId();
   const body = useRef<HTMLTableSectionElement>(null);
   const pending = useRef<number | null>(null);
@@ -129,7 +139,9 @@ export function LinesTable<Row>({ caption, columns, rows, rowKey, onAddRow, onRe
               const result = rowResult?.(row, index);
               return (
                 <tr key={rowKey(row)}>
-                  <th scope="row" className={styles.number}>{index + 1}</th>
+                  <th scope="row" className={styles.number}>
+                    {index + 1}
+                  </th>
                   {columns.map((column) => {
                     const error = result?.errors?.[column.key];
                     const errorId = `${id}-${rowKey(row)}-${column.key}`;
@@ -144,11 +156,7 @@ export function LinesTable<Row>({ caption, columns, rows, rowKey, onAddRow, onRe
                       </td>
                     );
                   })}
-                  {rowResult && (
-                    <td>
-                      {result && <ToneMark label={result.text} tone={TONES[result.tone]} />}
-                    </td>
-                  )}
+                  {rowResult && <td>{result && <ToneMark label={result.text} tone={TONES[result.tone]} />}</td>}
                   <td>
                     <button type="button" aria-label={`${index + 1}行目の行を消す`} onClick={() => onRemoveRow(index)}>
                       行を消す

@@ -1,4 +1,5 @@
 """エラーの応答(MD-28 の ProblemDetailsHandler。openapi の Problem の形)。"""
+
 from __future__ import annotations
 
 import logging
@@ -13,23 +14,50 @@ from ...application.common import MESSAGES, BusinessError, ConcurrencyConflict, 
 log = logging.getLogger("growthnow_trial.web")
 
 STATUS = {
-    "VALIDATION_ERROR": 400, "UNAUTHENTICATED": 401, "LOGIN_FAILED": 401, "FORBIDDEN": 403,
-    "ACCOUNT_SUSPENDED": 403, "PASSWORD_CHANGE_REQUIRED": 403, "NOT_FOUND": 404, "VERSION_CONFLICT": 409,
-    "DUPLICATE_KEY": 409, "ACCOUNT_LOCKED": 423, "LOCK_TIMEOUT": 503, "OPERATION_LOG_FAILED": 500,
-    "INTERNAL_ERROR": 500, "MASTER_NOT_FOUND": 422, "ROLE_NOT_ALLOWED": 422, "RESULT_LIMIT_OVER": 422,
-    "PASSWORD_POLICY_VIOLATION": 422, "CURRENT_PASSWORD_MISMATCH": 422, "RESET_TOKEN_INVALID": 422,
-    "MAIL_NOT_REGISTERED": 422, "DESTINATION_LIMIT_OVER": 422, "GTIN_REQUIRED": 422, "PRICE_NOT_EDITABLE": 422,
-    "NOT_PENDING_APPROVAL": 422, "BILLING_TYPE_MISMATCH": 422, "CLOSING_GROUP_MISMATCH": 422,
+    "VALIDATION_ERROR": 400,
+    "UNAUTHENTICATED": 401,
+    "LOGIN_FAILED": 401,
+    "FORBIDDEN": 403,
+    "ACCOUNT_SUSPENDED": 403,
+    "PASSWORD_CHANGE_REQUIRED": 403,
+    "NOT_FOUND": 404,
+    "VERSION_CONFLICT": 409,
+    "DUPLICATE_KEY": 409,
+    "ACCOUNT_LOCKED": 423,
+    "LOCK_TIMEOUT": 503,
+    "OPERATION_LOG_FAILED": 500,
+    "INTERNAL_ERROR": 500,
+    "MASTER_NOT_FOUND": 422,
+    "ROLE_NOT_ALLOWED": 422,
+    "RESULT_LIMIT_OVER": 422,
+    "PASSWORD_POLICY_VIOLATION": 422,
+    "CURRENT_PASSWORD_MISMATCH": 422,
+    "RESET_TOKEN_INVALID": 422,
+    "MAIL_NOT_REGISTERED": 422,
+    "DESTINATION_LIMIT_OVER": 422,
+    "GTIN_REQUIRED": 422,
+    "PRICE_NOT_EDITABLE": 422,
+    "NOT_PENDING_APPROVAL": 422,
+    "BILLING_TYPE_MISMATCH": 422,
+    "CLOSING_GROUP_MISMATCH": 422,
     "PRICE_PERIOD_OVERLAP": 422,
 }
 
 
-def problem(request: Request, code: str, message: str | None = None,
-            errors: list[dict[str, str]] | None = None) -> JSONResponse:
+def problem(
+    request: Request, code: str, message: str | None = None, errors: list[dict[str, str]] | None = None
+) -> JSONResponse:
     status = STATUS.get(code, 500)
     message = message or MESSAGES.get(code, code)
-    body = {"type": "about:blank", "title": message, "status": status, "code": code, "detail": message,
-            "errors": errors or [], "correlation_id": getattr(request.state, "correlation_id", "")}
+    body = {
+        "type": "about:blank",
+        "title": message,
+        "status": status,
+        "code": code,
+        "detail": message,
+        "errors": errors or [],
+        "correlation_id": getattr(request.state, "correlation_id", ""),
+    }
     return JSONResponse(body, status_code=status, media_type="application/problem+json")
 
 
@@ -64,9 +92,13 @@ def register_handlers(app: FastAPI) -> None:
 
     def invalid_request(request: Request, error: RequestValidationError):
         # 入力の値は応答にもログにも写さない
-        errors = [{"field": ".".join(str(p) for p in item["loc"][1:]) or str(item["loc"][0]),
-                   "message": _VALIDATION_MESSAGES.get(item["type"], "形が違います")}
-                  for item in error.errors()]
+        errors = [
+            {
+                "field": ".".join(str(p) for p in item["loc"][1:]) or str(item["loc"][0]),
+                "message": _VALIDATION_MESSAGES.get(item["type"], "形が違います"),
+            }
+            for item in error.errors()
+        ]
         return problem(request, "VALIDATION_ERROR", errors=errors)
 
     def http_error(request: Request, error: HTTPException):

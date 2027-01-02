@@ -64,7 +64,14 @@ export function SectionTabsSample() {
   const [current, setCurrent] = useState("基本");
   return (
     <div>
-      <SectionTabs id={id} label="登録の区画" tabs={TABS} current={current} onSelect={setCurrent} note="左右の矢印のキーで移ります" />
+      <SectionTabs
+        id={id}
+        label="登録の区画"
+        tabs={TABS}
+        current={current}
+        onSelect={setCurrent}
+        note="左右の矢印のキーで移ります"
+      />
       {TABS.map(({ name }) => (
         <TabPanel key={name} tabs={id} name={name} current={current}>
           <p>{name}の区画です。</p>

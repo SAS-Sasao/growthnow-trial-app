@@ -1,4 +1,5 @@
 """受注に当たる単価を読む(RL-01)。"""
+
 from __future__ import annotations
 
 import datetime as dt

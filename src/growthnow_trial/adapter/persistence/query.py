@@ -2,6 +2,7 @@
 
 表と列の名前はコードの中の固定の値だけを渡す(利用者の入力を名前にしない)。値は束縛で渡す。
 """
+
 from __future__ import annotations
 
 import re
@@ -47,11 +48,12 @@ def count_rows(session, source: str, where: str, params: Mapping) -> int:
     return session.execute(text(f"SELECT count(*) FROM {source} WHERE {where}"), dict(params)).scalar()
 
 
-def page_rows(session, select: str, *, where: str, order: str, params: Mapping, limit: int,
-              offset: int) -> list[dict]:
+def page_rows(session, select: str, *, where: str, order: str, params: Mapping, limit: int, offset: int) -> list[dict]:
     """条件・並び順・1 ページ分を足して読む。select と where と order は固定の値から組んだ式。"""
-    rows = session.execute(text(f"{select} WHERE {where} ORDER BY {order} LIMIT :limit OFFSET :offset"),
-                           {**params, "limit": limit, "offset": offset}).mappings()
+    rows = session.execute(
+        text(f"{select} WHERE {where} ORDER BY {order} LIMIT :limit OFFSET :offset"),
+        {**params, "limit": limit, "offset": offset},
+    ).mappings()
     return [dict(row) for row in rows]
 
 

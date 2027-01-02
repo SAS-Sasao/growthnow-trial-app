@@ -1,6 +1,15 @@
 // 社内向けと医療機関向けで共通の骨組み。道筋・ログインの確認・使える画面の出し分け・ヘルプの重ね方
 import { Activity, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useSearchParams, type Location } from "react-router";
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+  type Location,
+} from "react-router";
 import { AppShell } from "../parts/AppShell";
 import styles from "./AppRoot.module.css";
 import { TableSkeleton } from "../parts/Loading";

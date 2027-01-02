@@ -296,14 +296,21 @@ export function UsersScreen() {
   const create = () => {
     if (!complete(true)) return;
     operate(
-      async () => (await request<CreatedUser>("/api/internal/users", { method: "POST", body: createBody(form) })).user_id,
+      async () =>
+        (await request<CreatedUser>("/api/internal/users", { method: "POST", body: createBody(form) })).user_id,
       message("MSG-C13", { 対象: "利用者" }).text,
-      { ROLE_NOT_ALLOWED: NOT_ALLOWED, DUPLICATE_KEY: DUPLICATE, MASTER_NOT_FOUND: NO_MASTER, MAIL_NOT_REGISTERED: NO_MAIL_CREATE },
+      {
+        ROLE_NOT_ALLOWED: NOT_ALLOWED,
+        DUPLICATE_KEY: DUPLICATE,
+        MASTER_NOT_FOUND: NO_MASTER,
+        MAIL_NOT_REGISTERED: NO_MAIL_CREATE,
+      },
     );
   };
 
   /** 区画の値を送る操作の版。ほかの人の直しと重なった欄は、直し始めたときの版（DC-253） */
-  const versionFor = (keys: readonly (keyof UserForm)[]) => versionOf({ form, saved, held, version: detail?.version, keys });
+  const versionFor = (keys: readonly (keyof UserForm)[]) =>
+    versionOf({ form, saved, held, version: detail?.version, keys });
 
   const change = (user: UserDetail) => {
     if (!complete(false)) return;
@@ -326,7 +333,14 @@ export function UsersScreen() {
   const kindOf = (label: string) => (label === primary ? "primary" : "normal");
 
   if (selected.isNew && created === null) {
-    actions.push({ id: "create", kind: kindOf("利用者を登録"), label: "利用者を登録", short: "登録", onClick: create, busy });
+    actions.push({
+      id: "create",
+      kind: kindOf("利用者を登録"),
+      label: "利用者を登録",
+      short: "登録",
+      onClick: create,
+      busy,
+    });
   }
   actions.push({
     id: "new",
@@ -383,7 +397,8 @@ export function UsersScreen() {
         label: "仮のパスワードを発行",
         busy,
         confirm: {
-          message: "仮のパスワードを発行して本人へメールで送ります。使えるのは 7 日間です。今のログインは切れます。発行しますか",
+          message:
+            "仮のパスワードを発行して本人へメールで送ります。使えるのは 7 日間です。今のログインは切れます。発行しますか",
           target,
           confirmLabel: "はい（発行する）",
           cancelLabel: "いいえ（発行しない）",
@@ -402,7 +417,12 @@ export function UsersScreen() {
         kind: "normal",
         label: "ロックを解除",
         busy,
-        confirm: { message: "この利用者のロックを解除します。解除しますか", target, confirmLabel: "はい（解除する）", cancelLabel: "いいえ（解除しない）" },
+        confirm: {
+          message: "この利用者のロックを解除します。解除しますか",
+          target,
+          confirmLabel: "はい（解除する）",
+          cancelLabel: "いいえ（解除しない）",
+        },
         onClick: () => operate(() => post(id, "/unlock", { version }), "ロックを解除しました。すぐにログインできます"),
       };
     }
@@ -421,14 +441,18 @@ export function UsersScreen() {
         kind: "danger",
         label: "利用者を止める",
         busy,
-        disabledReason: suspendedOn === "" || incomplete(suspendedOn) || suspendedOn > todayJst() ? "停止日に今日以前の日を入れてください。" : undefined,
+        disabledReason:
+          suspendedOn === "" || incomplete(suspendedOn) || suspendedOn > todayJst()
+            ? "停止日に今日以前の日を入れてください。"
+            : undefined,
         confirm: {
           message: "この利用者を止めます。今のログインはすべて切れます。止めますか",
           target,
           confirmLabel: "はい（止める）",
           cancelLabel: "いいえ（止めない）",
         },
-        onClick: () => operate(() => post(id, "/suspend", { version, suspended_on: suspendedOn }), "利用者を止めました"),
+        onClick: () =>
+          operate(() => post(id, "/suspend", { version, suspended_on: suspendedOn }), "利用者を止めました"),
       };
     }
   }
@@ -455,8 +479,19 @@ export function UsersScreen() {
     { key: "user_type", header: "利用者区分", width: 114, render: (r) => r.user_type },
     { key: "display_name", header: "氏名", width: 152, pinned: true, render: (r) => r.display_name },
     { key: "login_id", header: "ログイン ID", width: 141, mono: true, render: (r) => r.login_id },
-    { key: "roles", header: "役割", width: 84, stretch: true, render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・") },
-    { key: "user_status", header: "利用状態", width: 88, render: (r) => <StatusMark kind="利用状態" status={r.user_status} /> },
+    {
+      key: "roles",
+      header: "役割",
+      width: 84,
+      stretch: true,
+      render: (r) => r.roles.map((c) => roleNames.get(c) ?? c).join("・"),
+    },
+    {
+      key: "user_status",
+      header: "利用状態",
+      width: 88,
+      render: (r) => <StatusMark kind="利用状態" status={r.user_status} />,
+    },
     { key: "locked", header: "ロック中", width: 70, render: (r) => (r.locked ? "ロック中" : "") },
     { key: "last_login_at", header: "最終ログイン日時", width: 159, render: (r) => formatDateTime(r.last_login_at) },
   ];
@@ -480,7 +515,14 @@ export function UsersScreen() {
           onChange={(office) => setCond({ ...cond, office })}
         />
       ) : (
-        <TextField label="所属営業所" code hint="営業所コード" maxLength={4} value={cond.office} onChange={(office) => setCond({ ...cond, office })} />
+        <TextField
+          label="所属営業所"
+          code
+          hint="営業所コード"
+          maxLength={4}
+          value={cond.office}
+          onChange={(office) => setCond({ ...cond, office })}
+        />
       )}
     </>
   );
@@ -502,7 +544,9 @@ export function UsersScreen() {
             more={{
               values: moreOf(cond),
               defaults: moreOf(DEFAULTS),
-              dateRanges: [{ label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) }],
+              dateRanges: [
+                { label: "最終ログイン日時", value: cond.login, onChange: (login) => setCond({ ...cond, login }) },
+              ],
               children: moreFields,
             }}
           >
@@ -513,7 +557,12 @@ export function UsersScreen() {
               value={cond.userType}
               onChange={(userType) => setCond({ ...cond, userType })}
             />
-            <TextField label="氏名" hint="ログイン ID の一部も可" value={cond.keyword} onChange={(keyword) => setCond({ ...cond, keyword })} />
+            <TextField
+              label="氏名"
+              hint="ログイン ID の一部も可"
+              value={cond.keyword}
+              onChange={(keyword) => setCond({ ...cond, keyword })}
+            />
             <SelectField
               label="役割"
               placeholder="指定なし"
@@ -553,33 +602,33 @@ export function UsersScreen() {
           />
         }
         detail={
-            <DetailPane
-              selectedNo={selected.isNew ? "新規" : saved.loginId}
-              title={selected.isNew ? "利用者" : nameOf(saved)}
-              kind={selected.isNew ? undefined : "利用者"}
-              keepFocus={selected.still}
-              newCount={newCount}
-              onReload={reloadable && (failure.stale || created !== null) ? () => refresh(reloadable) : undefined}
-            >
-              <FieldRound value={round}>
-                <UserPane
-                  detail={detail}
-                  form={form}
-                  onChange={(patch) => {
-                    setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
-                    failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
-                  }}
-                  roles={roles}
-                  offices={offices}
-                  showErrors={showErrors}
-                  errors={failure.fields}
-                  suspendedOn={suspendedOn}
-                  onSuspendedOn={setSuspendedOn}
-                  today={todayJst()}
-                  actions={operations}
-                />
-              </FieldRound>
-            </DetailPane>
+          <DetailPane
+            selectedNo={selected.isNew ? "新規" : saved.loginId}
+            title={selected.isNew ? "利用者" : nameOf(saved)}
+            kind={selected.isNew ? undefined : "利用者"}
+            keepFocus={selected.still}
+            newCount={newCount}
+            onReload={reloadable && (failure.stale || created !== null) ? () => refresh(reloadable) : undefined}
+          >
+            <FieldRound value={round}>
+              <UserPane
+                detail={detail}
+                form={form}
+                onChange={(patch) => {
+                  setValues((now) => ({ ...now, form: { ...now.form, ...patch } }));
+                  failure.fix(Object.keys(patch).map((key) => API_NAMES[key as keyof UserForm] ?? key));
+                }}
+                roles={roles}
+                offices={offices}
+                showErrors={showErrors}
+                errors={failure.fields}
+                suspendedOn={suspendedOn}
+                onSuspendedOn={setSuspendedOn}
+                today={todayJst()}
+                actions={operations}
+              />
+            </FieldRound>
+          </DetailPane>
         }
       />
       {discard.dialog}

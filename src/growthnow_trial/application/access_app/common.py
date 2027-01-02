@@ -2,6 +2,7 @@
 
 段の順は 検査 → 版の比較と更新 → 操作記録 → セッションの削除 → 認証の仕組みに頼む → コミット。
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -30,8 +31,9 @@ class ProviderCalls:
         self.undos: list[tuple[Callable[[], None], bool]] = []  # (戻す呼び出し, コミットの失敗でも戻すか)
         self.kept_on_commit = 0  # コミットが失敗しても戻さない依頼の数
 
-    def __call__(self, method: Callable, *args, undo: Callable[[], None] | None = None,
-                 undo_on_commit: bool = False, **kwargs):
+    def __call__(
+        self, method: Callable, *args, undo: Callable[[], None] | None = None, undo_on_commit: bool = False, **kwargs
+    ):
         try:
             result = method(*args, **kwargs)
         except BusinessError:

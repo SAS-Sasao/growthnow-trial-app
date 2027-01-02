@@ -1,4 +1,5 @@
 """暦に行の無い日の決まり(DC-183)。行がある日は行の値を使う。"""
+
 from __future__ import annotations
 
 import datetime as dt

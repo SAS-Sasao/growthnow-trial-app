@@ -1,4 +1,5 @@
 """処理の流れの共通(MD-12)。時計・取引の単位・業務のエラー。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -53,9 +54,15 @@ MESSAGES: dict[str, str] = {
 class BusinessError(Exception):
     """業務のエラー。logged が真なら、呼び出し側でもうログに出した。"""
 
-    def __init__(self, code: str, message: str | None = None,
-                 field_errors: list[dict[str, str]] | None = None, *, logged: bool = False,
-                 login_id: str | None = None):
+    def __init__(
+        self,
+        code: str,
+        message: str | None = None,
+        field_errors: list[dict[str, str]] | None = None,
+        *,
+        logged: bool = False,
+        login_id: str | None = None,
+    ):
         self.code = code
         self.message = message or MESSAGES.get(code, code)
         self.field_errors = field_errors or []
@@ -109,8 +116,11 @@ def changes_detail(labels: Mapping[str, str], before: Mapping, after: Mapping) -
 
     labels の順に、after にあって before と違う項目を並べる。
     """
-    return "、".join(f"{label} {_shown(before.get(name))} → {_shown(after[name])}"
-                    for name, label in labels.items() if name in after and after[name] != before.get(name))
+    return "、".join(
+        f"{label} {_shown(before.get(name))} → {_shown(after[name])}"
+        for name, label in labels.items()
+        if name in after and after[name] != before.get(name)
+    )
 
 
 def changed_names(labels: Mapping[str, str], before: Mapping | None, after: Mapping) -> str:

@@ -2,6 +2,7 @@
 
 /api/ の下は権限の表(domain.access.API_PERMISSIONS)の全部の API をここで確かめる。
 """
+
 from __future__ import annotations
 
 import logging
@@ -24,8 +25,9 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 def _compile() -> list[tuple[str, re.Pattern, ApiPermission]]:
     # 固定の道を、値の入る道より先に当てる
     ordered = sorted(API_PERMISSIONS, key=lambda p: p.path.count("{"))
-    return [(p.method, re.compile("^" + re.sub(r"\\\{[^}]*\\\}", "[^/]+", re.escape(p.path)) + "$"), p)
-            for p in ordered]
+    return [
+        (p.method, re.compile("^" + re.sub(r"\\\{[^}]*\\\}", "[^/]+", re.escape(p.path)) + "$"), p) for p in ordered
+    ]
 
 
 _ROUTES = _compile()
@@ -73,8 +75,9 @@ class Gate:
     def _principal(self, request: Request, sides: tuple[str, ...], *, extend: bool):
         authorize = request.app.state.authorize_request
         for side in self._ordered(request, sides):
-            principal = authorize.resolve_session(request.cookies.get(SessionCookie.NAMES[side]), (side,),
-                                                  extend=extend)
+            principal = authorize.resolve_session(
+                request.cookies.get(SessionCookie.NAMES[side]), (side,), extend=extend
+            )
             if principal is not None:
                 return principal
         return None
@@ -107,8 +110,8 @@ class Gate:
         request.state.principal = principal
         try:
             request.state.authorization = request.app.state.authorize_request.check(
-                principal.user.user_id, permission.api_id,
-                password_change_required=principal.password_change_required)
+                principal.user.user_id, permission.api_id, password_change_required=principal.password_change_required
+            )
         except BusinessError as error:
             return business_error(request, error)
         return None
@@ -128,8 +131,7 @@ class Gate:
             except LockTimeout:
                 response = problem(request, "LOCK_TIMEOUT")
             except Exception as exc:  # noqa: BLE001  例外の文は値を含みうるので、種類だけをログに出す
-                log.error("想定外の例外（%s correlation_id=%s）", type(exc).__name__,
-                          request.state.correlation_id)
+                log.error("想定外の例外（%s correlation_id=%s）", type(exc).__name__, request.state.correlation_id)
                 response = problem(request, "INTERNAL_ERROR")
             headers = response.headers
             headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"

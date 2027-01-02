@@ -3,6 +3,7 @@
 行を待つのは接続の lock_timeout 5 秒まで(engine.py)で、超えたら LockTimeout。
 表をまたぐときは 請求先 → 医療機関 → そのほか の順に、呼ぶ側が取る。
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -28,8 +29,7 @@ class RowLocker:
     def lock_all(session, table: str, key: dict, *, order_by: Sequence[str]) -> list[dict]:
         """key に当たる行を、order_by(主キー)の昇順に FOR UPDATE で取る。"""
         order = ", ".join(identifier(name) for name in order_by)
-        statement = text(f"SELECT * FROM {identifier(table)} WHERE {key_condition(key)} "
-                         f"ORDER BY {order} FOR UPDATE")
+        statement = text(f"SELECT * FROM {identifier(table)} WHERE {key_condition(key)} ORDER BY {order} FOR UPDATE")
         try:
             return [dict(row) for row in session.execute(statement, key_params(key)).mappings()]
         except DBAPIError as error:

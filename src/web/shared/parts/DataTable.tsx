@@ -1,5 +1,15 @@
 // PA-02 一覧の表
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { EMPTY, formatQuantity } from "../format";
 import { message } from "../messages";
 import { page_for, size as sizeOf } from "../screen/ListPage";
@@ -29,7 +39,10 @@ interface ColumnBase<Row> {
 
 /** 表の中で並べ替える列。並べ替えてよい列（sortable）は比べ方が要る */
 export type Column<Row> = ColumnBase<Row> &
-  ({ sortable?: false; compare?: (a: Row, b: Row) => number } | { sortable: true; compare: (a: Row, b: Row) => number });
+  (
+    | { sortable?: false; compare?: (a: Row, b: Row) => number }
+    | { sortable: true; compare: (a: Row, b: Row) => number }
+  );
 
 /** 呼び出し側（API）で並べ替える表の列。onSortChange と組で使う */
 export type RemoteColumn<Row> = ColumnBase<Row> & { sortable?: boolean; compare?: (a: Row, b: Row) => number };
@@ -62,7 +75,11 @@ type PagedRows = {
   onSizeChange?: (size: number) => void;
 };
 
-type Sorting<Row> = { columns: readonly RemoteColumn<Row>[]; sort: SortState | null; onSortChange: (sort: SortState) => void };
+type Sorting<Row> = {
+  columns: readonly RemoteColumn<Row>[];
+  sort: SortState | null;
+  onSortChange: (sort: SortState) => void;
+};
 
 type Mode<Row> =
   | (AllRows & { columns: readonly Column<Row>[]; sort?: never; onSortChange?: never })
@@ -84,31 +101,32 @@ type Selection<Row> =
     }
   | { selection?: never; selectedKeys?: never; onSelectionChange?: never; isRowSelectable?: never };
 
-export type DataTableProps<Row> = Mode<Row> & Selection<Row> & {
-  /** 表の名前（読み上げに使う） */
-  caption: string;
-  /** 共通メッセージに差し込む対象の名前（受注など） */
-  subject: string;
-  rows: readonly Row[];
-  rowKey: (row: Row) => string;
-  pageSize?: number;
-  max?: number;
-  /** 行を押したとき・Enter を押したとき（選ぶ欄を押したときは呼ばない） */
-  onActivate?: (row: Row) => void;
-  loading?: boolean;
-  /** API が上限超えを返したとき */
-  overLimit?: boolean;
-  /** 上限超えの扱い。"hide" は行を出さない（既定）、"rows" は上限までの行と注意を並べる */
-  overLimitMode?: "hide" | "rows";
-  /** 上限超えの知らせの文の差し替え */
-  limitText?: string;
-  /** 区画の高さの全部を使い、入る件数だけを 1 ページに出す。列も区画の幅に収める（高さの決まった区画に置く） */
-  fit?: boolean;
-  /** 区画の高さの全部を使い、ページに分けずに全部の行を表の中で送る（1 件の中の明細の表）。文字を渡すと、件数の後に添える */
-  scroll?: boolean | string;
-  /** 行を開いて別の画面へ移る一覧で、開いた行を覚える名前。戻ったときにその行を選ぶ（一覧ごとに変える） */
-  returnKey?: string;
-};
+export type DataTableProps<Row> = Mode<Row> &
+  Selection<Row> & {
+    /** 表の名前（読み上げに使う） */
+    caption: string;
+    /** 共通メッセージに差し込む対象の名前（受注など） */
+    subject: string;
+    rows: readonly Row[];
+    rowKey: (row: Row) => string;
+    pageSize?: number;
+    max?: number;
+    /** 行を押したとき・Enter を押したとき（選ぶ欄を押したときは呼ばない） */
+    onActivate?: (row: Row) => void;
+    loading?: boolean;
+    /** API が上限超えを返したとき */
+    overLimit?: boolean;
+    /** 上限超えの扱い。"hide" は行を出さない（既定）、"rows" は上限までの行と注意を並べる */
+    overLimitMode?: "hide" | "rows";
+    /** 上限超えの知らせの文の差し替え */
+    limitText?: string;
+    /** 区画の高さの全部を使い、入る件数だけを 1 ページに出す。列も区画の幅に収める（高さの決まった区画に置く） */
+    fit?: boolean;
+    /** 区画の高さの全部を使い、ページに分けずに全部の行を表の中で送る（1 件の中の明細の表）。文字を渡すと、件数の後に添える */
+    scroll?: boolean | string;
+    /** 行を開いて別の画面へ移る一覧で、開いた行を覚える名前。戻ったときにその行を選ぶ（一覧ごとに変える） */
+    returnKey?: string;
+  };
 
 // 列の幅は「パソコンの字（14）のときの値」で持ち、実際の幅は字の大きさに掛けて出す
 const BASE_FONT = 14;
@@ -123,9 +141,32 @@ const SORT_MARKS = { ascending: ` ${SYMBOLS.昇順}`, descending: ` ${SYMBOLS.�
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const {
-    caption, subject, rows, rowKey, pageSize = 13, max = LIST_LIMIT, total, page, unread = false, onPageChange, resetKey, sort, onSortChange,
-    selection, selectedKeys = [], onSelectionChange, isRowSelectable, onActivate, loading = false, overLimit = false,
-    overLimitMode = "hide", limitText, fit = false, scroll = false, onSizeChange, returnKey,
+    caption,
+    subject,
+    rows,
+    rowKey,
+    pageSize = 13,
+    max = LIST_LIMIT,
+    total,
+    page,
+    unread = false,
+    onPageChange,
+    resetKey,
+    sort,
+    onSortChange,
+    selection,
+    selectedKeys = [],
+    onSelectionChange,
+    isRowSelectable,
+    onActivate,
+    loading = false,
+    overLimit = false,
+    overLimitMode = "hide",
+    limitText,
+    fit = false,
+    scroll = false,
+    onSizeChange,
+    returnKey,
   } = props;
   const columns: readonly RemoteColumn<Row>[] = props.columns;
   const uid = useId();
@@ -207,7 +248,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const freeze = (from: Element): Record<string, number> => {
     if (!(fit || scroll) || Object.keys(widths).length > 0) return {};
     const cells = [...(from.closest("tr")?.cells ?? [])].slice(multiple ? 1 : 0);
-    return Object.fromEntries(columns.map((c, i) => [c.key, Math.round((cells[i]?.offsetWidth ?? DEFAULT_WIDTH) / scaleOf(from))]));
+    return Object.fromEntries(
+      columns.map((c, i) => [c.key, Math.round((cells[i]?.offsetWidth ?? DEFAULT_WIDTH) / scaleOf(from))]),
+    );
   };
   const resize = (key: string, width: number, frozen: Record<string, number> = {}) =>
     setWidths((w) => ({ ...frozen, ...w, [key]: Math.max(MIN_WIDTH, Math.round(width)) }));
@@ -302,7 +345,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   const pinnedKey = (columns.find((c) => c.pinned) ?? columns[0])?.key;
   const cellClass = (column: RemoteColumn<Row>, font?: string) =>
-    [column.align === "end" ? styles.end : font, column.key === pinnedKey ? styles.pinned : ""].filter(Boolean).join(" ") || undefined;
+    [column.align === "end" ? styles.end : font, column.key === pinnedKey ? styles.pinned : ""]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const actionable = selection !== undefined || onActivate !== undefined;
   const pageKeys = shown.filter((row) => blockedReason(row) === null).map(rowKey);
@@ -318,131 +363,155 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       )}
       {loading && <TableSkeleton columns={columns.length} label="" />}
       {showTable && (
-          <div className={styles.frame}>
-            <table
-              className={styles.table}
-              data-multiple={multiple || undefined} data-within={stretched ? "stretch" : within ? "share" : undefined}
-              style={{ "--表の幅": totalWidth / BASE_FONT } as CSSProperties}
-            >
-              <caption className={styles.hidden}>{caption}</caption>
-              <colgroup>
-                {multiple && <col className={styles.checkColumn} />}
-                {columns.map((column) => (
-                  <col
-                    key={column.key}
-                    className={stretched && column.stretch ? undefined : styles.column}
-                    style={{ "--幅": widthOf(column) / BASE_FONT, "--割合": `${(widthOf(column) / totalWidth) * 100}%` } as CSSProperties}
-                  />
-                ))}
-              </colgroup>
-              <thead>
-                <tr>
-                  {multiple && (
-                    <th scope="col" className={styles.checkCell}>
-                      <label className={styles.check}>
-                        <input
-                          type="checkbox"
-                          checked={allChecked}
-                          disabled={pageKeys.length === 0}
-                          aria-label="このページの行をすべて選ぶ"
-                          onChange={() =>
-                            !busy && onSelectionChange?.(
-                              allChecked
-                                ? selectedKeys.filter((k) => !pageKeys.includes(k))
-                                : [...new Set([...selectedKeys, ...pageKeys])],
-                            )
-                          }
-                        />
-                      </label>
-                    </th>
-                  )}
-                  {columns.map((column) => {
-                    const direction = activeSort?.key === column.key ? activeSort.direction : undefined;
-                    return (
-                      <th
-                        key={column.key}
-                        scope="col"
-                        aria-sort={column.sortable ? (direction ?? "none") : undefined}
-                        className={cellClass(column)}
-                      >
-                        {column.sortable ? (
-                          <button type="button" className={styles.sort} onClick={() => toggleSort(column.key)}>
-                            {column.header}
-                            <span aria-hidden="true">{direction ? SORT_MARKS[direction] : " ◇"}</span>
-                          </button>
-                        ) : (
-                          column.header
-                        )}
-                        <span
-                          className={styles.handle}
-                          role="separator"
-                          aria-orientation="vertical"
-                          aria-label={`${column.header}の列の幅`}
-                          aria-valuenow={widthOf(column)}
-                          aria-valuemin={MIN_WIDTH}
-                          tabIndex={0}
-                          onPointerDown={(e) => startDrag(column, e)}
-                          onKeyDown={(e) => {
-                            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-                            e.preventDefault();
-                            const frozen = freeze(e.currentTarget);
-                            resize(column.key, (frozen[column.key] ?? widthOf(column)) + (e.key === "ArrowRight" ? STEP : -STEP), frozen);
-                          }}
-                        />
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody ref={body}>
-                {shown.map((row) => {
-                  const key = rowKey(row);
-                  // 入り切らない文字は末尾を省くので、全部の文字を吹き出しで見せる
-                  const cells = columns.map((column) => ({ column, content: column.render(row) ?? EMPTY }));
-                  const selected = selectedKeys.includes(key);
-                  const reason = selection ? blockedReason(row) : null;
-                  const reasonId = reason ? `${uid}-reason-${key}` : undefined;
+        <div className={styles.frame}>
+          <table
+            className={styles.table}
+            data-multiple={multiple || undefined}
+            data-within={stretched ? "stretch" : within ? "share" : undefined}
+            style={{ "--表の幅": totalWidth / BASE_FONT } as CSSProperties}
+          >
+            <caption className={styles.hidden}>{caption}</caption>
+            <colgroup>
+              {multiple && <col className={styles.checkColumn} />}
+              {columns.map((column) => (
+                <col
+                  key={column.key}
+                  className={stretched && column.stretch ? undefined : styles.column}
+                  style={
+                    {
+                      "--幅": widthOf(column) / BASE_FONT,
+                      "--割合": `${(widthOf(column) / totalWidth) * 100}%`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </colgroup>
+            <thead>
+              <tr>
+                {multiple && (
+                  <th scope="col" className={styles.checkCell}>
+                    <label className={styles.check}>
+                      <input
+                        type="checkbox"
+                        checked={allChecked}
+                        disabled={pageKeys.length === 0}
+                        aria-label="このページの行をすべて選ぶ"
+                        onChange={() =>
+                          !busy &&
+                          onSelectionChange?.(
+                            allChecked
+                              ? selectedKeys.filter((k) => !pageKeys.includes(k))
+                              : [...new Set([...selectedKeys, ...pageKeys])],
+                          )
+                        }
+                      />
+                    </label>
+                  </th>
+                )}
+                {columns.map((column) => {
+                  const direction = activeSort?.key === column.key ? activeSort.direction : undefined;
                   return (
-                    <tr
-                      key={key}
-                      data-row-key={key}
-                      tabIndex={actionable ? 0 : undefined}
-                      aria-selected={selection ? selected : undefined}
-                      aria-current={key === returned || undefined}
-                      aria-describedby={reasonId}
-                      className={actionable ? styles.actionable : undefined}
-                      onClick={actionable ? (e) => { e.currentTarget.focus(); activate(row); } : undefined}
-                      onKeyDown={actionable ? (e) => onRowKeyDown(row, e) : undefined}
+                    <th
+                      key={column.key}
+                      scope="col"
+                      aria-sort={column.sortable ? (direction ?? "none") : undefined}
+                      className={cellClass(column)}
                     >
-                      {multiple && (
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <label className={styles.check}>
-                            <input
-                              type="checkbox"
-                              checked={selected}
-                              disabled={reason !== null}
-                              aria-label={`${key} を選ぶ`}
-                              aria-describedby={reasonId}
-                              onChange={() => toggle(row)}
-                            />
-                          </label>
-                        </td>
+                      {column.sortable ? (
+                        <button type="button" className={styles.sort} onClick={() => toggleSort(column.key)}>
+                          {column.header}
+                          <span aria-hidden="true">{direction ? SORT_MARKS[direction] : " ◇"}</span>
+                        </button>
+                      ) : (
+                        column.header
                       )}
-                      {cells.map(({ column, content }, index) => (
-                        <td key={column.key} title={typeof content === "string" ? content : undefined} className={cellClass(column, column.mono ? styles.mono : "")}>
-                          {index === 0 && selected && <span className="ui-visually-hidden">選択中</span>}
-                          {content}
-                          {index === 0 && reason && (
-                            <span id={reasonId} className={styles.reason}>{reason}</span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
+                      <span
+                        className={styles.handle}
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label={`${column.header}の列の幅`}
+                        aria-valuenow={widthOf(column)}
+                        aria-valuemin={MIN_WIDTH}
+                        tabIndex={0}
+                        onPointerDown={(e) => startDrag(column, e)}
+                        onKeyDown={(e) => {
+                          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                          e.preventDefault();
+                          const frozen = freeze(e.currentTarget);
+                          resize(
+                            column.key,
+                            (frozen[column.key] ?? widthOf(column)) + (e.key === "ArrowRight" ? STEP : -STEP),
+                            frozen,
+                          );
+                        }}
+                      />
+                    </th>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+            <tbody ref={body}>
+              {shown.map((row) => {
+                const key = rowKey(row);
+                // 入り切らない文字は末尾を省くので、全部の文字を吹き出しで見せる
+                const cells = columns.map((column) => ({ column, content: column.render(row) ?? EMPTY }));
+                const selected = selectedKeys.includes(key);
+                const reason = selection ? blockedReason(row) : null;
+                const reasonId = reason ? `${uid}-reason-${key}` : undefined;
+                return (
+                  <tr
+                    key={key}
+                    data-row-key={key}
+                    tabIndex={actionable ? 0 : undefined}
+                    aria-selected={selection ? selected : undefined}
+                    aria-current={key === returned || undefined}
+                    aria-describedby={reasonId}
+                    className={actionable ? styles.actionable : undefined}
+                    onClick={
+                      actionable
+                        ? (e) => {
+                            e.currentTarget.focus();
+                            activate(row);
+                          }
+                        : undefined
+                    }
+                    onKeyDown={actionable ? (e) => onRowKeyDown(row, e) : undefined}
+                  >
+                    {multiple && (
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <label className={styles.check}>
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            disabled={reason !== null}
+                            aria-label={`${key} を選ぶ`}
+                            aria-describedby={reasonId}
+                            onChange={() => toggle(row)}
+                          />
+                        </label>
+                      </td>
+                    )}
+                    {cells.map(({ column, content }, index) => (
+                      <td
+                        key={column.key}
+                        title={typeof content === "string" ? content : undefined}
+                        className={cellClass(column, column.mono ? styles.mono : "")}
+                      >
+                        {index === 0 && selected && <span className="ui-visually-hidden">選択中</span>}
+                        {content}
+                        {index === 0 && reason && (
+                          <span id={reasonId} className={styles.reason}>
+                            {reason}
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
       {/* 読み込み中・件数・0 件は、ずっと在るこの 1 つの領域の文を差し替えて伝える */}
       <div className={showTable ? styles.pager : undefined}>
@@ -453,10 +522,19 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             <>
               {showTable && (
                 <p>
-                  {scroll ? `全 ${formatQuantity(count, " 件")}${typeof scroll === "string" ? `（${scroll}）` : ""}` : <>{formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜{formatQuantity(Math.min(count, from + shown.length - 1), "件目")}</>}
+                  {scroll ? (
+                    `全 ${formatQuantity(count, " 件")}${typeof scroll === "string" ? `（${scroll}）` : ""}`
+                  ) : (
+                    <>
+                      {formatQuantity(count, "件")}のうち {formatQuantity(from, "")}〜
+                      {formatQuantity(Math.min(count, from + shown.length - 1), "件目")}
+                    </>
+                  )}
                 </p>
               )}
-              {!over && count === 0 && <p>{unread ? message("MSG-C27").text : message("MSG-C10", { 対象: subject }).text}</p>}
+              {!over && count === 0 && (
+                <p>{unread ? message("MSG-C27").text : message("MSG-C10", { 対象: subject }).text}</p>
+              )}
             </>
           )}
         </div>

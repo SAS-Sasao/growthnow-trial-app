@@ -1,4 +1,5 @@
 """ルータで共通に使う部品(要求した人・見られる範囲・検索の並びとページ)。"""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -28,7 +29,7 @@ def role_codes(request: Request) -> frozenset[str]:
 
 
 def sort_keys(value: str | None, allowed: tuple[str, ...], default):
-    """"-operated_at,log_no" の形を (キー, 降順) の並びにする。先頭の - は降順。"""
+    """ "-operated_at,log_no" の形を (キー, 降順) の並びにする。先頭の - は降順。"""
     if not value:
         return default
     result = []
