@@ -1,6 +1,7 @@
 // API を呼ぶ口はここ 1 つ。同じ送り元の /api を呼ぶ（開発のサーバが API へ渡す）。
 // UNAUTHENTICATED と PASSWORD_CHANGE_REQUIRED は、ここで土台（session）に知らせてから呼んだ側にも投げる
 import { incomplete } from "../screen/DateEntry";
+import { lateCode, WAIT_LIMIT_MS } from "../screen/WaitLimit";
 import type { Problem } from "./types";
 
 export type Side = "internal" | "portal";
@@ -72,7 +73,35 @@ async function failure(response: Response): Promise<ApiError> {
   return new ApiError(problem.code ?? CODE_BY_STATUS[response.status] ?? "INTERNAL_ERROR", response.status, fields);
 }
 
-export async function send(path: string, { method = "GET", body, query, signal, quiet }: RequestOptions = {}): Promise<Response> {
+/** 返事を待つ。本文を読み終える（read）までを 1 つの上限で数え、過ぎたら待つのをやめる */
+async function exchange<T>(path: string, options: RequestOptions, read: (response: Response) => Promise<T>): Promise<T> {
+  const waiting = new AbortController();
+  const stop = () => waiting.abort();
+  let late = false;
+  const timer = setTimeout(() => {
+    late = true;
+    stop();
+  }, WAIT_LIMIT_MS);
+  if (options.signal?.aborted) stop();
+  options.signal?.addEventListener("abort", stop);
+  try {
+    return await read(await open(path, options, waiting.signal));
+  } catch (error) {
+    if (late) throw new ApiError(lateCode(options.method ?? "GET", path), 0);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener("abort", stop);
+  }
+}
+
+/**
+ * 本文を自分で読む呼び出し（CSV の出力）。作るのに時間がかかるので、待つ上限は付けない。
+ * 中止の合図（signal）は、本文を読み終えるまで効く
+ */
+export const send = (path: string, options: RequestOptions = {}): Promise<Response> => open(path, options, options.signal);
+
+async function open(path: string, { method = "GET", body, query, quiet }: RequestOptions, signal?: AbortSignal): Promise<Response> {
   // 画面の確認から漏れても、途中まで入れた日付を空や別の値として送らない
   if (incomplete(body) || incomplete(query)) throw new ApiError("VALIDATION_ERROR", 0);
   let response: Response;
@@ -108,12 +137,13 @@ export async function readAll<T>(path: string, query: Query): Promise<T[]> {
   }
 }
 
-export async function request<T = void>(path: string, options?: RequestOptions): Promise<T> {
-  const response = await send(path, options);
-  if (response.status === 204) return undefined as T;
-  try {
-    return (await response.json()) as T;
-  } catch {
-    throw new ApiError("INTERNAL_ERROR", response.status);
-  }
+export function request<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+  return exchange(path, options, async (response) => {
+    if (response.status === 204) return undefined as T;
+    try {
+      return (await response.json()) as T;
+    } catch {
+      throw new ApiError("INTERNAL_ERROR", response.status);
+    }
+  });
 }

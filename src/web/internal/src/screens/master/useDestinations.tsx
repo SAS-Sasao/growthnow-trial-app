@@ -124,6 +124,7 @@ export function useDestinations(context: BlockContext, editable: boolean, center
 
   const change = (destination: Destination) => {
     if (!complete("納品先を変更")) return;
+    if (!draft.dirty) return context.unchanged();
     context.operate(
       "納品先を変更",
       async () => {

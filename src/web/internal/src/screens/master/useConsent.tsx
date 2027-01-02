@@ -41,6 +41,7 @@ export function useConsent(context: BlockContext, editable: boolean): Block {
   const submit = () => {
     setShowErrors(true);
     if (Object.values(found).some(Boolean)) return context.invalid("了承を登録");
+    // 同じ値でも送る。取り直した記録として、サーバーが登録者を書く
     context.operate(
       "了承を登録",
       async () => {

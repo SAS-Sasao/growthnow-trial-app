@@ -7,6 +7,7 @@ import { Message } from "../parts/Message";
 import { ORIGIN, wrongFields } from "../parts/returning";
 import { of as shownOf, type ErrorCase, type NoticeKind } from "../screen/ErrorView";
 import { RELOAD, of as returnOf } from "../screen/ReturnTarget";
+import { NO_REPLY, NO_REPLY_TEXT } from "../screen/WaitLimit";
 import { ApiError } from "./api";
 import { isDirty } from "./dirty";
 import { useNotify } from "./notify";
@@ -45,6 +46,8 @@ interface Asked extends Pick<ReportOptions, "userType"> {
 }
 
 const GUIDES: Readonly<Record<string, GuideKind>> = { "MSG-C05": "forbidden", "MSG-C17": "stopped" };
+/** どの画面でも同じ文で知らせる、表に無い失敗 */
+const COMMON: Readonly<Record<string, ScreenText>> = { [NO_REPLY]: { kind: "エラー", text: NO_REPLY_TEXT } };
 const RELOAD_LOSES = "読み直すと、入れた値は消えます";
 const noticeKind = (kind: MessageKind): NoticeKind => (kind === "エラー" ? "エラー" : "注意");
 
@@ -83,6 +86,15 @@ export function useFailure() {
     });
   }, [asked, notify, pathname, side]);
 
+  // 画面を離れたか。操作の途中で離れても、できたことは移った先で知らせる
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+
   const clear = useCallback(() => {
     setAsked(null);
     setStale(false);
@@ -97,7 +109,7 @@ export function useFailure() {
 
   const report = useCallback((error: unknown, { load = false, on = load ? "open" : "action", texts = {}, values, userType }: ReportOptions = {}) => {
     const code = error instanceof ApiError ? error.code : null;
-    const own = code === null ? undefined : texts[code];
+    const own = code === null ? undefined : (texts[code] ?? COMMON[code]);
     const shown = shownOf({
       code,
       // 入力が残っている間は、後から届いた読み込みの失敗でも画面を替えない（入力が消える）
@@ -130,6 +142,11 @@ export function useFailure() {
       const code = error instanceof ApiError ? error.code : null;
       const { show: place } = shownOf({ code, on: "action" });
       if (place === "login" || place === "password") return;
+      // 離れた後は「読み直す」のボタンが無いので、できたことだけを知らせる
+      if (gone.current) {
+        notify({ kind: "完了", ...done });
+        return;
+      }
       const { id, kind, text } = message("MSG-C26");
       const saved = done.text.endsWith("。") ? done.text : `${done.text}。`;
       notify({ kind: noticeKind(kind), id, text: saved + text, target: done.target, returnTo: RELOAD, onClose: () => setStale(true) });

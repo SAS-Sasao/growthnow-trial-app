@@ -7,6 +7,7 @@ import { EntryForm } from "../parts/EntryForm";
 import { PasswordField, TextField } from "../parts/Fields";
 import { Message } from "../parts/Message";
 import { SelfEntryPage } from "../patterns/forms";
+import { NO_REPLY, NO_REPLY_PASSWORD } from "../screen/WaitLimit";
 import { ApiError, request } from "./api";
 import { useFailure, type ScreenText } from "./failure";
 import { useNotify } from "./notify";
@@ -58,6 +59,7 @@ export function PasswordResetScreen({ audience }: { audience: string }) {
       setToken(null);
     } else if (code === "VALIDATION_ERROR") refuse(message("MSG-C09"));
     else if (code === "OPERATION_LOG_FAILED") refuse(message("MSG-C07"));
+    else if (code === NO_REPLY && token) refuse({ kind: "エラー", text: NO_REPLY_PASSWORD });
     else refuse(message("MSG-C17"));
   };
 

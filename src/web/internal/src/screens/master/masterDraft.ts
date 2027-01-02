@@ -1,6 +1,7 @@
 // 入れかけの値の持ち方（登録の画面はどれもこれを使う）。読み直しても、まだ保存していない項目は残す
 import { useState } from "react";
-import { hold, versionOf, type Held, type Version } from "../../../../shared/screen/DraftVersion";
+import { useFieldLeft } from "../../../../shared/app/fieldLeft";
+import { hold, release, versionOf, type Held, type Version } from "../../../../shared/screen/DraftVersion";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -26,6 +27,9 @@ export function useDraft<T extends object>(loaded: T, version: Version, identity
     const held = kept ? hold({ ...state, form, loaded }) : {};
     setState({ identity, form, saved: loaded, source: loaded, version, held, round: state.round + (kept ? 0 : 1) });
   }
+  useFieldLeft(() => {
+    if (Object.keys(state.held).length > 0) setState((now) => ({ ...now, held: release(now) }));
+  });
   return {
     form: state.form,
     saved: state.saved,

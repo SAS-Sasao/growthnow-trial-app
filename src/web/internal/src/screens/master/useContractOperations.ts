@@ -60,9 +60,11 @@ export interface ContractOperationInput {
   onSaved: () => Promise<unknown> | void;
   onOpenNew: () => void;
   onBack: () => void;
+  /** 変わった所が無いので送らなかったとき */
+  onUnchanged: () => void;
 }
 
-export function useContractOperations({ pane, roles, canEnter, canApprove, onSaved, onOpenNew, onBack }: ContractOperationInput) {
+export function useContractOperations({ pane, roles, canEnter, canApprove, onSaved, onOpenNew, onBack, onUnchanged }: ContractOperationInput) {
   const { record, draft, row, isNew, dirty } = pane;
   const { form, saved } = draft;
   const [showErrors, setShowErrors] = useState(false);
@@ -114,14 +116,17 @@ export function useContractOperations({ pane, roles, canEnter, canApprove, onSav
     );
 
   const update = (target: ContractRow) =>
-    checked(() =>
+    checked(() => {
+      // 差し戻された行は、値が同じでも送る。サーバーが承認状態を「入力」に戻し、もう一度承認を受けられる
+      const same = form.validTo === saved.validTo && Number(form.price) === Number(saved.price);
+      if (same && target.approval_status !== "差し戻し") return onUnchanged();
       run(
         () => updateContract(target, form, draft.versionOf(CHANGE_FIELDS)),
         message("MSG-C14", { 対象: "契約単価" }).text,
         CHANGE_FIELDS,
         targetOf(target),
-      ),
-    );
+      );
+    });
 
   const approve = (target: ContractRow) => run(() => approveContract(target), "承認しました。適用開始日から受注に当たります", [], targetOf(target), () =>
       // 承認した契約単価は差し戻せないので、途中まで入れた理由は捨てる

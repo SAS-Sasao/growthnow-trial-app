@@ -1,10 +1,11 @@
 // SC-06 医療機関マスタ登録。区画をタブで切り替え、区画ごとに直せる役割が違う。直せない区画は表示だけにする
 import { useEffect, useId, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 import { EntrySheet, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, type Action, type SectionTabsProps } from "../../../../shared";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
@@ -18,7 +19,7 @@ import { useCreditLimit } from "./useCreditLimit";
 import { useDestinations } from "./useDestinations";
 import { useInstitutionMain } from "./useInstitutionMain";
 import { useLicenses } from "./useLicenses";
-import { useRecord } from "./useRecord";
+import { useOpenedCode, useRecord } from "./useRecord";
 
 /** 医療機関を登録するまで押せないタブ */
 const AFTER_CREATED = ["与信限度", "販売許可", "90 日未満の了承", "納品先"];
@@ -46,6 +47,8 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
     operate: record.operate,
     errorsOf: record.errorsOf,
     invalid: record.invalid,
+    openCreated: (next) => record.openCreated(institutionUrl(next)),
+    unchanged: () => unchanged.tell(),
     fix: record.fix,
   };
   const salesAdmin = hasRole(me.roles, SALES_ADMIN);
@@ -62,6 +65,8 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   const sections = all.flatMap((block) => block.sections);
   const edited = sections.filter((s) => s.dirty).map((s) => s.tab);
   useDirty(edited.length > 0);
+  const open = sections.find((s) => s.tab === tab);
+  const unchanged = useUnchanged(edited.join(), tab, open?.row, record.busy);
 
   // 操作が失敗したら、誤りのある最初のタブを開く。エラーの窓を閉じると、その中の最初の誤りの欄へ戻る
   const seen = useRef(failures);
@@ -75,7 +80,6 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   if (failure.guide) return <ErrorGuide kind={failure.guide} />;
 
   // 帯に出すのは、開いているタブの操作だけ。どれが主な操作かは KeyBar.ts の表で決まる
-  const open = sections.find((s) => s.tab === tab);
   const primary = primaryOf({ screen: "SC-06", selected: code || null, tab, roles: me.roles, row: open?.row });
   const own = all.find((block) => open && block.sections.includes(open))?.actions ?? [];
   const actions: Action[] = record.loading
@@ -97,7 +101,7 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
   const sectionTabs: SectionTabsProps = {
     id: tabs,
     label: "医療機関の区画",
-    tabs: sections.map((s) => ({ name: s.tab, input: s.dirty, errors: s.errors, disabled: record.loading || (!code && AFTER_CREATED.includes(s.tab)) })),
+    tabs: sections.map((s) => ({ name: s.tab, input: s.dirty, errors: s.errors, disabled: (record.loading && !record.unread) || (!detail && AFTER_CREATED.includes(s.tab)) })),
     current: tab,
     onSelect: onTab,
   };
@@ -107,14 +111,16 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
       title="医療機関マスタ登録"
       sectionTabs={sectionTabs}
       actions={actions}
+      notice={unchanged.notice}
+      reading={record.unread}
       sections={
-        record.loading ? (
+        record.loading && !record.unread ? (
           <TableSkeleton />
         ) : (
           <EntrySheet
             no={code || "新規"}
             title={detail?.institution_name ?? "医療機関"}
-            onReload={detail && failure.stale ? reload : undefined}
+            onReload={(detail || record.unread) && failure.stale ? reload : undefined}
           >
             <SectionTabs {...sectionTabs} />
             {sections.map((s) => (
@@ -131,11 +137,10 @@ function InstitutionEditor({ code, tab, onTab }: EditorProps) {
 
 export function InstitutionScreen() {
   const me = useMe();
-  const [params] = useSearchParams();
-  const code = params.get("code") ?? "";
+  const { code, key } = useOpenedCode();
   // 登録すると登録した医療機関を変更で開くが、開いているタブは変えない
   const [tab, setTab] = useState(() => first({ screen: "SC-06", roles: me.roles }));
   // 新しく登録できるのは営業事務だけ
   if (!code && !hasRole(me.roles, SALES_ADMIN)) return <ErrorGuide kind="forbidden" />;
-  return <InstitutionEditor key={code} code={code} tab={tab} onTab={setTab} />;
+  return <InstitutionEditor key={key} code={code} tab={tab} onTab={setTab} />;
 }

@@ -1,7 +1,8 @@
 // 一覧を持つ型（PT-01〜05・11・12）。slots は ui-parts.yaml の patterns のとおり。省ける口は、渡さなければ区画ごと出ない
-import { useId, type ReactNode } from "react";
+import { useContext, useId, type ReactNode } from "react";
 import { SectionTabs, TabPanel, type SectionTabsProps } from "../parts/SectionTabs";
 import type { TargetTabsProps } from "../parts/TargetTabs";
+import { WorkingContext } from "../parts/working";
 import styles from "./lists.module.css";
 import { PageFrame, Zone, type FrameProps } from "./PageFrame";
 
@@ -10,11 +11,17 @@ interface ListSlots {
   list: ReactNode;
 }
 
+/** 別の 1 件を読む間も、探す条件は打てる（読み終わっても中身が替わらない）。操作の途中は今までどおり直せない */
+function Conditions({ children }: { children: ReactNode }) {
+  const now = useContext(WorkingContext);
+  return <WorkingContext.Provider value={now === "reading" ? "" : now}>{children}</WorkingContext.Provider>;
+}
+
 /** 検索条件の下に一覧を置き、残りの高さを一覧に渡す */
 function SearchAndList({ search, list }: ListSlots) {
   return (
     <>
-      <section aria-label="検索条件" className={styles.area}>{search}</section>
+      <section aria-label="検索条件" className={styles.area}><Conditions>{search}</Conditions></section>
       <section aria-label="一覧" className={`${styles.area} ${styles.list}`}>{list}</section>
     </>
   );

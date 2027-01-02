@@ -1,14 +1,14 @@
 // SC-07 商品マスタ登録。?code= があればその商品を直し、無ければ新しく登録する
-import { useEffect, useId, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { useId, useState } from "react";
+import { useNavigate } from "react-router";
 import { EntrySheet, FieldRound, MasterEntryPage, SectionTabs, TabPanel, TableSkeleton, message, type Action, type SectionTabsProps } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
-import { arrive } from "../../../../shared/parts/returning";
 import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { primaryOf } from "../../../../shared/screen/KeyBar";
 import { saved } from "../../../../shared/screen/SectionTabs";
@@ -31,7 +31,7 @@ import {
   type ProductDetail,
   type ProductForm,
 } from "./productForm";
-import { useRecord, type Done } from "./useRecord";
+import { REGISTERED, useOpenedCode, useRecord, type Done } from "./useRecord";
 
 const PRODUCT_TAB = "商品";
 const PRICE_TAB = "標準単価の履歴";
@@ -60,15 +60,13 @@ const PRICE_TEXTS: Readonly<Record<string, ScreenText>> = {
 };
 
 export function ProductScreen() {
-  const [params] = useSearchParams();
-  const code = params.get("code") ?? "";
-  return <ProductEntry key={code} code={code} />;
+  const { code, key } = useOpenedCode();
+  return <ProductEntry key={key} code={code} />;
 }
 
 function ProductEntry({ code }: { code: string }) {
   const navigate = useNavigate();
   const [, setReturnRow] = useReturnRow(RETURN_KEYS.products);
-  const location = useLocation();
   const record = useRecord<ProductDetail>(code ? pathOf(code) : "");
   const { data: detail, failure, busy } = record;
   const deviceClasses = useCodes("device-classes");
@@ -84,13 +82,7 @@ function ProductEntry({ code }: { code: string }) {
   const dirty = edited.length > 0;
   const isNew = code === "";
   useDirty(dirty);
-
-  // 登録の後に変更で開き直したとき。押したボタンは作り直されて無いので、最初の欄へ移る
-  const reopened = (location.state as { registered?: boolean } | null)?.registered === true;
-  const opened = detail !== null;
-  useEffect(() => {
-    if (reopened && opened) arrive(null);
-  }, [reopened, opened]);
+  const unchanged = useUnchanged(edited.join(), tab, busy);
 
   const errorsOf = { [PRODUCT_TAB]: record.errorsOf(PRODUCT_TAB), [PRICE_TAB]: record.errorsOf(PRICE_TAB) };
   const wrongOf = { [PRODUCT_TAB]: productWrong(product.form), [PRICE_TAB]: priceWrong(price.form) };
@@ -125,23 +117,20 @@ function ProductEntry({ code }: { code: string }) {
     operate(
       "商品を登録",
       PRODUCT_TAB,
-      () => request(PRODUCTS, { method: "POST", body: productCreateBody(product.form) }),
-      {
-        text: message("MSG-C13", { 対象: "商品" }).text,
-        target,
-        onClose: () =>
-          navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(product.form.productCode)}`, {
-            replace: true,
-            state: { registered: true },
-          }),
+      async () => {
+        await request(PRODUCTS, { method: "POST", body: productCreateBody(product.form) });
+        record.openCreated(pathOf(product.form.productCode));
+        navigate(`${screenPath("SC-07")}?code=${encodeURIComponent(product.form.productCode)}`, REGISTERED);
       },
+      { text: message("MSG-C13", { 対象: "商品" }).text, target },
       () => {
         product.settle(PRODUCT_FIELDS);
         setReturnRow(product.form.productCode);
       },
     );
 
-  const update = () =>
+  const update = () => {
+    if (wrongOf[PRODUCT_TAB].length === 0 && !product.dirty) return unchanged.tell();
     operate(
       "商品を変更",
       PRODUCT_TAB,
@@ -149,6 +138,7 @@ function ProductEntry({ code }: { code: string }) {
       { text: message("MSG-C14", { 対象: "商品" }).text, target },
       () => product.settle(PRODUCT_FIELDS),
     );
+  };
 
   const addPrice = () =>
     operate(
@@ -204,7 +194,7 @@ function ProductEntry({ code }: { code: string }) {
     current: tab,
     onSelect: (name) => setTab(name as Tab),
     tabs: [
-      { name: PRODUCT_TAB, input: product.dirty, errors: countOf(PRODUCT_TAB), disabled: record.loading },
+      { name: PRODUCT_TAB, input: product.dirty, errors: countOf(PRODUCT_TAB), disabled: record.loading && !record.unread },
       { name: PRICE_TAB, input: price.dirty, errors: countOf(PRICE_TAB), disabled: record.loading || isNew },
     ],
   };
@@ -214,12 +204,14 @@ function ProductEntry({ code }: { code: string }) {
       title="商品マスタ登録"
       sectionTabs={sectionTabs}
       actions={actions}
+      notice={unchanged.notice}
+      reading={record.unread}
       sections={
-        record.loading ? (
+        record.loading && !record.unread ? (
           <TableSkeleton />
         ) : (
           <EntrySheet
-            no={isNew ? "新規" : detail?.product_code}
+            no={code || "新規"}
             title={detail?.product_name ?? "商品"}
             onReload={failure.stale ? reload : undefined}
           >

@@ -1,19 +1,20 @@
 // SC-29 請求先マスタ登録（経理。API-049・050・051）
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 import { EntrySheet, MasterEntryPage, TableSkeleton, message, type Action } from "../../../../shared";
 import { request } from "../../../../shared/app/api";
 import { useDirty } from "../../../../shared/app/dirty";
 import { backAction } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import type { ScreenText } from "../../../../shared/app/failure";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { RETURN_KEYS, useReturnRow } from "../../../../shared/parts/returnRow";
 import { API_NAMES, EMPTY_BILLING, createBody, formOf, hasProblem, updateBody } from "./billingForm";
 import { BillingSections } from "./BillingSections";
 import { useDraft } from "./masterDraft";
 import type { BillingDetail, LinkedInstitution } from "./masterTypes";
-import { useRecord } from "./useRecord";
+import { REGISTERED, useOpenedCode, useRecord } from "./useRecord";
 
 /** MSG-07（SC-29.yaml） */
 const BILLING_TYPE_MISMATCH: ScreenText = {
@@ -36,6 +37,7 @@ function BillingEditor({ code }: { code: string }) {
   const [showErrors, setShowErrors] = useState(false);
   const [changed, setChanged] = useState<readonly LinkedInstitution[]>([]);
   useDirty(draft.dirty);
+  const unchanged = useUnchanged(draft.dirty, record.busy);
 
   if (record.failure.guide) return <ErrorGuide kind={record.failure.guide} />;
 
@@ -47,6 +49,10 @@ function BillingEditor({ code }: { code: string }) {
   };
 
   const target = `${draft.form.name}（${draft.form.code}）`;
+  const settle = () => {
+    draft.settle(BILLING_FIELDS);
+    setShowErrors(false);
+  };
   const create = () => {
     if (!check()) return;
     record.operate(
@@ -54,15 +60,18 @@ function BillingEditor({ code }: { code: string }) {
       async () => {
         await request("/api/internal/billing-parties", { method: "POST", body: createBody(draft.form) });
         setReturnRow(draft.form.code);
-        navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(draft.form.code)}`, { replace: true });
+        record.openCreated(urlOf(draft.form.code));
+        navigate(`${screenPath("SC-29")}?code=${encodeURIComponent(draft.form.code)}`, REGISTERED);
         return { text: message("MSG-C13", { 対象: "請求先" }).text, target };
       },
       { DUPLICATE_KEY: DUPLICATE, BILLING_TYPE_MISMATCH },
+      settle,
     );
   };
 
   const change = () => {
     if (!check()) return;
+    if (!draft.dirty) return unchanged.tell();
     setChanged([]);
     record.operate(
       "billing",
@@ -75,10 +84,7 @@ function BillingEditor({ code }: { code: string }) {
         return { text: message("MSG-C14", { 対象: "請求先" }).text, target };
       },
       { BILLING_TYPE_MISMATCH },
-      () => {
-        draft.settle(BILLING_FIELDS);
-        setShowErrors(false);
-      },
+      settle,
     );
   };
 
@@ -102,14 +108,16 @@ function BillingEditor({ code }: { code: string }) {
     <MasterEntryPage
       title="請求先マスタ登録"
       actions={actions}
+      notice={unchanged.notice}
+      reading={record.unread}
       sections={
-        record.loading ? (
+        record.loading && !record.unread ? (
           <TableSkeleton />
         ) : (
           <EntrySheet
             no={code || "新規"}
             title={detail?.billing_name ?? "請求先"}
-            onReload={detail && record.failure.stale ? () => void reload() : undefined}
+            onReload={(detail || record.unread) && record.failure.stale ? () => void reload() : undefined}
           >
             <BillingSections form={draft.form} set={set} billing={detail} changed={changed} showErrors={showErrors} errors={record.errorsOf("billing")} />
           </EntrySheet>
@@ -120,7 +128,6 @@ function BillingEditor({ code }: { code: string }) {
 }
 
 export function BillingPartyScreen() {
-  const [params] = useSearchParams();
-  const code = params.get("code") ?? "";
-  return <BillingEditor key={code} code={code} />;
+  const { code, key } = useOpenedCode();
+  return <BillingEditor key={key} code={code} />;
 }

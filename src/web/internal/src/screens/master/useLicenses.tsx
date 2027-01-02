@@ -145,6 +145,7 @@ export function useLicenses(context: BlockContext, editable: boolean, types: rea
 
   const change = (license: License) => {
     if (!complete("販売許可を変更")) return;
+    // 同じ値でも送る。確かめ直した記録として、サーバーが確認者を書く
     const path = `/licenses/${encodeURIComponent(license.license_type_code)}/${license.valid_from}`;
     context.operate(
       "販売許可を変更",

@@ -46,6 +46,7 @@ curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 | `DEV_MEM_LIMIT`・`DEV_CPUS`（devcontainer の `dev`） | 2g・2 |
 
 ポートは `.env` で変える。使われているときは `bash docker/check-ports.sh` が何が使っているかを出して止まる。
+WSL から Windows の側を確かめられなかったときは、そう出して続ける（使われていれば、コンテナの起動がエラーで止まる）。起動できても画面がいつもと違うときは、Windows の側で別の物が同じポートを使っていないかを見る。
 `docker compose up` を直接打つとこの確認はしない。
 
 コンテナ・DB のボリューム・イメージは compose のプロジェクト名ごとに分かれる。プロジェクト名は指定が無ければフォルダ名なので、
@@ -274,6 +275,28 @@ docker compose exec -T api python -m growthnow_trial.jobs BT-16 <フォルダ>  
   ログイン ID が DB の利用者に無い人は入れない。見本は `docker/local-users.csv.example`。本番の利用者の情報を混ぜない
 - 前に置いた `local-data/users/local-users.csv` は上書きしない。3 人の古い一覧が残っていたら、見本を写し直す
 - `docker/up.sh` は、一覧が無いときだけ見本を `local-data/users/local-users.csv` に置く。一覧が無いか `code` が 6 桁の数字でないと、`api` は起動を止める
+
+### 変えたパスワードを初めのコードに戻す・ログインできないとき
+
+- **5 回続けて間違えると、その人は 15 分ログインできない**（正しいパスワードを入れても入れない）。15 分待つか、`local-staff01` の利用者・権限管理の画面で「ロックを解除」を押す
+- パスワードを画面で変えた人は、上の表の 6 桁のコードでは入れない。変えた値は `local-data/files/auth/state.json` がハッシュで持つ。`docker compose down -v` で DB を作り直しても、このファイルは残る
+- 1 人だけを初めのコードに戻す（ロックも解ける）。1 行目のログイン ID を、戻す人の物に変えて流す。同じ時にほかの人がログインすると、その記録と重なって片方が消えることがあるので、だれも使っていない時に流す:
+
+```bash
+docker compose exec -T api python - local-staff01@example.com <<'PY'
+import json, os, pathlib, sys
+who, path = sys.argv[1], pathlib.Path(os.environ["LOCAL_FILE_DIR"], "auth", "state.json")
+state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+if who not in state:
+    sys.exit(f"{who} の記録が無い（変えていないか、ログイン ID が違う）。何も変えていない")
+for name in ("password", "temporary", "temporary_issued_at", "failures", "locked_until"):
+    state[who].pop(name, None)
+path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+print(f"{who} を初めのコードに戻した")
+PY
+```
+
+画面で新しく作った利用者には、初めのコードが無い。その人には、利用者・権限管理の画面で「仮のパスワードを発行」を押す（`local-data/mail/` に書き出される）。
 
 `docker/seed-users.sh`・`docker/seed-local-users.sql` は前の入れ方で、役割は入らない。`tests/env/test_local_users.py` を `seeds/local/app_user.csv` と比べる形に直したら外す。
 

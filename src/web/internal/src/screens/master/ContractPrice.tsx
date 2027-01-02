@@ -7,6 +7,7 @@ import { useDirty } from "../../../../shared/app/dirty";
 import { useDiscardConfirm } from "../../../../shared/app/discard";
 import { ErrorGuide } from "../../../../shared/app/ErrorGuide";
 import { stopAtHalfDate, useListSearch } from "../../../../shared/app/listSearch";
+import { useUnchanged } from "../../../../shared/app/unchanged";
 import { screenPath } from "../../../../shared/app/paths";
 import { useMe } from "../../../../shared/app/session";
 import { useOffices } from "../institutions";
@@ -56,6 +57,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
   });
   const discard = useDiscardConfirm(dirty);
   useDirty(dirty);
+  const unchanged = useUnchanged(dirty, draft.round, record.busy);
 
   /** 登録の欄を、選んだ 1 件か新しい契約単価に替える */
   const show = (next: "new" | ContractKey) =>
@@ -78,6 +80,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
     },
     onOpenNew: () => show("new"),
     onBack: () => navigate(screenPath("SC-21")),
+    onUnchanged: unchanged.tell,
   });
 
   const search = () => {
@@ -110,6 +113,7 @@ function ContractEntry({ opened }: { opened: ContractKey | null }) {
         title="契約単価登録"
         actions={operations.actions.bar}
         reading={record.reading}
+        notice={unchanged.notice}
         keys={{ search, clear: list.clear }}
         tip={`${main ? `Ctrl+Enter でも${main.short}・` : ""}一覧は矢印で選び Enter で開く`}
         search={
