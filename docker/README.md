@@ -24,6 +24,8 @@ curl -s http://127.0.0.1:18000/health   # {"status": "ok", "db": "ok"}
 
 画面を通す試験（`tests/e2e/`）の前に使う `docker/e2e-up.sh` は、上の 3 つ（`.env` が無ければ作る・起動・見本データ）を 1 回で行う。試験は 1 フォルダずつ回す（`uv run pytest tests/e2e/access` のように。まとめて回すと、2 つ目のフォルダから先がブラウザの取り合いで落ちる）。
 
+試験は、日本の言語・時刻の地域と画面の書体（BIZ UDPゴシック・BIZ UDゴシック）を前提にする（確かめは `tests/e2e/shared/test_browser_environment.py`）。言語が英語の PC では `LANGUAGE=ja_JP TZ=Asia/Tokyo` を付けて回す。毎晩の CI は `docker/e2e-ci-env.sh` がそろえ、試験のファイルごとに古い操作記録も消す。手元では消さないので、同じ日に重ねて回すと操作記録照会が 1,000 件の上限に当たる（`docker compose down -v` で DB を作り直す）。
+
 起動したら、ブラウザで次を開いてログインする（ログイン ID は `@example.com` まで入れる。コードは画面の「パスワード」の欄に入れる）。
 
 - 社内: http://127.0.0.1:15173/login に `local-staff01@example.com`・`111111`（情報システム部。利用者と権限・操作記録・営業日カレンダー）。メニューから画面を開く

@@ -13,3 +13,5 @@ fi
 # 起動して、全部のサービスが応えるまで待つ（応えなければ 0 でない値で終わる）
 bash docker/up.sh
 docker compose exec -T api python -m growthnow_trial.seed_local
+# CI では、この後の試験の言語・時刻の地域・書体・操作記録の片付けをそろえる
+if [ "${GITHUB_ACTIONS:-}" = true ]; then bash docker/e2e-ci-env.sh; fi
