@@ -3,6 +3,7 @@
 # 架空のデータ: 医療機関 H000000001（架空総合病院）・H000000002（架空クリニック）、請求先 B000000001、請求書番号 IV ＋ 10 桁、商品コード 20 桁
 items:
 - id: UT-676
+  name: 無い検索番号の回収対象は、一覧も CSV も出さない
   target:
     module: MD-20
     function: SearchRecallTargets.result
@@ -16,6 +17,7 @@ items:
     検索の番号: RS9999999999（無い）
   expected: 404 NOT_FOUND（見つかりません）。一覧も CSV も出さない
 - id: UT-677
+  name: CSV を置き場に書けないと断り、担当に知らせる
   target:
     module: MD-27
     function: ListExporter.export_recall
@@ -29,6 +31,7 @@ items:
     前提: CSV の置き場に書けない
   expected: REPORT_OUTPUT_FAILED（一覧を出せませんでした。急ぐときは控えのファイルを使ってください）。CSV 0 本、情報システム部へ知らせ 1 件、操作記録（出力）0 行
 - id: UT-678
+  name: 回収対象が 0 件なら、CSV を作らない
   target:
     module: MD-27
     function: ListExporter.export_recall
@@ -39,6 +42,7 @@ items:
     検索の番号: RS0000000002（終わり・0 行）
   expected: 「対象が無い」と返す。CSV 0 本
 - id: UT-679
+  name: 回収対象を CSV で出すと、操作記録が残る
   target:
     module: MD-27
     function: ListExporter.export_recall
@@ -50,6 +54,7 @@ items:
     形: CSV
   expected: CSV 1 本（見出し 1 行と 3 行）。操作記録（操作種別 出力）1 行
 - id: UT-680
+  name: 経理は、回収対象の一覧を見られない
   target:
     module: MD-21
     function: AuthorizeRequest.check
