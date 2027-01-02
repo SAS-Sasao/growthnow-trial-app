@@ -135,7 +135,7 @@ def test_手順と期待が道具の記録の形で残りNGでも行を残して
         if "information_schema" in args[-1]:
             return "operation_log\n"
         # PostgreSQL の json_agg は、行の間に改行を入れて返す
-        return f'{{"operation_log" : {{"rows" : [{{"log_no": {next(counts)}}}, \n {{"log_no": 0}}], "total" : 2}}}}\n'
+        return f'{{"operation_log" : {{"rows" : [{{"log_no": {next(counts)}, "operation_type": "登録"}}, \n {{"log_no": 0, "operation_type": "登録"}}], "total" : 2}}}}\n'
 
     take = recorder.Take(tmp_path, {"spec_tag": "spec/v7", "commit": "8b193a8d", "executor": "自動実行",
                                     "started": "2027-01-03T00:00:00+09:00"}, runner=run)
