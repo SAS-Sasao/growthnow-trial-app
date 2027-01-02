@@ -16,7 +16,7 @@
 プログラム	.github/workflows/visual-check.yml	env		設定	数えない	259	275			
 プログラム	Dockerfile	env		設定	数えない	44	55			
 プログラム	compose.yaml	env		設定	数えない	122	147			
-プログラム	db/schema.sql	data		自動で作る物	数えない	3539	3712			
+プログラム	db/schema.sql	data		自動で作る物	数えない	3539	3713			
 プログラム	docker/a5-reader.sh	env		シェル	数える	11	17			
 プログラム	docker/check-ports.sh	env		シェル	数える	58	71			
 プログラム	docker/db/05-roles.sql	data		SQL	数える	10	15			
@@ -26,7 +26,7 @@
 プログラム	docker/e2e-ci-env.sh	env		シェル	数える	13	23			
 プログラム	docker/e2e-up.sh	env		シェル	数える	10	17			
 プログラム	docker/e2e_ci_plugin.py	env		Python	数える	24	40			
-プログラム	docker/evidence_books.py	env		Python	数える	49	81			
+プログラム	docker/evidence_books.py	env		Python	数える	47	79			
 プログラム	docker/evidence_recorder.py	env		Python	数える	260	378			
 プログラム	docker/local-users.csv.example	data		データ	数えない	16	16			
 プログラム	docker/seed-local-users.sql	data		SQL	数える	52	60			
